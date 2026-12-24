@@ -11,6 +11,7 @@ import {
 import type { Block, Rich } from './blocks';
 import { channelStatus } from './channel-status';
 import { parseArticle } from './markdown';
+import { planFacts } from './plan-facts';
 
 const blogFiles = import.meta.glob<string>('./blog/*.md', {
 	query: '?raw',
@@ -54,7 +55,8 @@ function body(
 	const markdown = Object.entries(files).find(([key]) => key === path)?.[1];
 	if (markdown === undefined) return undefined;
 	const source = `${section}/${slug}.md`;
-	const blocks = parseArticle(channelStatus(unlinkWaiting(markdown), source), source);
+	const text = planFacts(channelStatus(unlinkWaiting(markdown), source), source);
+	const blocks = parseArticle(text, source);
 	parsed.set(path, blocks);
 	return blocks;
 }

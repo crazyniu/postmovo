@@ -97,4 +97,4 @@ The one where you already have viewers, or where you want to learn. [Shorts vs T
 
 ### Is this free?
 
-The queue is. PostMovo's Free plan covers three channels with 10 waiting posts each, which is two weeks of a clip every weekday on YouTube, TikTok and Instagram.
+The queue is, for the first {{trial}} days. After that PostMovo costs from {{essentials}} a month for five channels, enough for YouTube, TikTok, Instagram and two more.

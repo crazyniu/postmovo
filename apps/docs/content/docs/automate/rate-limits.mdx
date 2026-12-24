@@ -10,11 +10,11 @@ PostMovo counts API requests in three windows. A request must fit all three. Req
 
 | Plan       | Per 15 minutes | Per 24 hours | Per 30 days                                 |
 | ---------- | -------------- | ------------ | ------------------------------------------- |
-| Free       | 150            | 600          | 1,000 per connected channel, up to 3,000    |
 | Essentials | 450            | 1,800        | 3,000 per connected channel, up to 30,000   |
 | Team       | 1,500          | 6,000        | 10,000 per connected channel, up to 100,000 |
+| Agency     | 3,000          | 12,000       | 10,000 per connected channel, up to 300,000 |
 
-The 30-day number counts at least one channel. With two channels on Essentials you have 6,000 requests per 30 days.
+The 30-day number counts at least one channel. With two channels on Essentials you have 6,000 requests per 30 days. Before you choose a plan, you have 150 requests per 15 minutes, 600 per 24 hours and 1,000 per connected channel per 30 days, up to 3,000.
 
 ## What counts
 
@@ -77,7 +77,7 @@ async function request(url: string, init: RequestInit): Promise<Response> {
 
 ## Limits that are not request limits
 
-Plans also limit channels, scheduled posts and keys. Those answer `402` with the code `payment_required` and the limit in the message. The Free plan holds 10 scheduled posts per channel. See [pricing](https://postmovo.com/pricing) for each plan.
+Plans also limit channels, users and keys. Those answer `402` with the code `payment_required` and the limit in the message. Publishing or scheduling without a plan answers `402` with the code `plan_required`: choose a plan in PostMovo, then send the request again. See [pricing](https://postmovo.com/pricing) for each plan.
 
 <WhatsNext>
   <Card

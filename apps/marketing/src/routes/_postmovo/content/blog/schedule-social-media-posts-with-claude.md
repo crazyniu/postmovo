@@ -1,4 +1,4 @@
-Claude can schedule social media posts once you connect it to a scheduler: it writes the drafts and sets the times, and the scheduler publishes them. With PostMovo you paste one address into Claude and sign in, on the Free plan too. About ten minutes later the first draft waits for your approval.
+Claude can schedule social media posts once you connect it to a scheduler: it writes the drafts and sets the times, and the scheduler publishes them. With PostMovo you paste one address into Claude and sign in, on every plan. About ten minutes later the first draft waits for your approval.
 
 ## Who does what
 
@@ -138,7 +138,7 @@ If several people work on your channels, the Team plan has a stricter lock: with
 - Connect or reconnect a channel, or see the password of a social account.
 - Know today's prices, dates or news unless you paste them.
 - Take a large video from the chat. Upload it to the **Media library** first and give the file a clear name. [A week of Shorts with Claude](/blog/schedule-youtube-shorts-with-claude) works that way.
-- Go past your plan. On [the Free plan](/pricing) each channel holds 10 scheduled posts.
+- Go past [your plan](/pricing), for example its number of X posts a month.
 
 ## Frequently asked questions
 
@@ -148,7 +148,7 @@ Yes, through a scheduling tool connected over MCP. Claude writes the post and se
 
 ### Is it free to schedule posts with Claude?
 
-The PostMovo side is: the connection is part of every plan, and the Free plan covers three channels. Whether you can add a custom connector depends on your Claude account.
+The PostMovo side is, for the first {{trial}} days, and plans start at {{essentials}} a month after that. The connection is part of every plan. Whether you can add a custom connector depends on your Claude account.
 
 ### Will Claude post something without asking me?
 

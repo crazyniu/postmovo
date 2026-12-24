@@ -1,13 +1,13 @@
-To post to all social media at once, connect your accounts to one scheduler, write the post a single time, tick the networks and send it. PostMovo does this for 27 networks, from Instagram, Facebook, LinkedIn, TikTok and YouTube to Bluesky, Discord and Telegram, and three channels are free. The networks differ in length and format, so change the two or three versions that need it before you press the button.
+To post to all social media at once, connect your accounts to one scheduler, write the post a single time, tick the networks and send it. PostMovo does this for 27 networks, from Instagram, Facebook, LinkedIn, TikTok and YouTube to Bluesky, Discord and Telegram, and the first {{trial}} days are free. The networks differ in length and format, so change the two or three versions that need it before you press the button.
 
 ## Your options, from free to complete
 
-| Way                            | Reaches                | What it costs                                     |
-| ------------------------------ | ---------------------- | ------------------------------------------------- |
-| Copy and paste                 | Everything             | Your time, again for every network                |
-| Meta Business Suite            | Facebook and Instagram | Free                                              |
-| Sharing from the Instagram app | Facebook and Threads   | Free                                              |
-| **PostMovo**                   | 27 networks            | Free for three channels, paid from $6 per channel |
+| Way                            | Reaches                | What it costs                                         |
+| ------------------------------ | ---------------------- | ----------------------------------------------------- |
+| Copy and paste                 | Everything             | Your time, again for every network                    |
+| Meta Business Suite            | Facebook and Instagram | Free                                                  |
+| Sharing from the Instagram app | Facebook and Threads   | Free                                                  |
+| **PostMovo**                   | 27 networks            | {{trial}} days free, then from {{essentials}} a month |
 
 The two Meta ways are fine as long as you stay inside Meta. Once LinkedIn, TikTok, YouTube or a newsletter joins in, you need something that is not owned by one network.
 
@@ -101,7 +101,7 @@ Read the draft, change what is not you, and send it.
 
 ### Can I post to all social media at once for free?
 
-Yes, for up to three channels with PostMovo's Free plan, which has no end date. X is part of the paid plans. Meta Business Suite is free for Facebook and Instagram.
+Meta Business Suite is free for Facebook and Instagram. For more networks, PostMovo is free for the first {{trial}} days and costs from {{essentials}} a month after that. [Some tools have a free plan](/blog/free-social-media-schedulers) for up to three accounts.
 
 ### What app posts to all social media at once?
 

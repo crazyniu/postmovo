@@ -1,4 +1,4 @@
-There is no official Instagram MCP server for normal posts. Meta runs one for ads only. To let Claude or ChatGPT publish to Instagram, connect them to a scheduler that is allowed to: with PostMovo you paste one address, sign in, and the assistant can write posts, Reels, carousels and Stories, plan them and read their numbers. It is part of the Free plan.
+There is no official Instagram MCP server for normal posts. Meta runs one for ads only. To let Claude or ChatGPT publish to Instagram, connect them to a scheduler that is allowed to: with PostMovo you paste one address, sign in, and the assistant can write posts, Reels, carousels and Stories, plan them and read their numbers. It is part of every plan.
 
 ## What exists, as of December 2026
 
@@ -120,7 +120,7 @@ Not for normal posts, as of December 2026. Meta's own server is for ads.
 
 ### Is an Instagram MCP server free?
 
-PostMovo's is, on every plan. The Free plan covers three channels with 10 waiting posts each. Whether you can add a custom connector also depends on your Claude or ChatGPT account.
+PostMovo's costs nothing extra: it is part of every plan, and the first {{trial}} days are free. Whether you can add a custom connector also depends on your Claude or ChatGPT account.
 
 ### Is it allowed to post to Instagram with AI?
 

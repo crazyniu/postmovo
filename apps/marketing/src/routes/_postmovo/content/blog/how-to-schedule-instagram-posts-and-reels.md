@@ -1,4 +1,4 @@
-To schedule an Instagram post or Reel, open the extra options on the caption screen in the Instagram app, turn on **Schedule this post** and pick a date up to 30 days ahead. From a computer, Meta Business Suite does the same for free. For a whole week at once, with collab posts, first comments and other networks on the same calendar, use PostMovo, which is free for three channels.
+To schedule an Instagram post or Reel, open the extra options on the caption screen in the Instagram app, turn on **Schedule this post** and pick a date up to 30 days ahead. From a computer, Meta Business Suite does the same for free. For a whole week at once, with collab posts, first comments and other networks on the same calendar, use PostMovo, which is free for the first {{trial}} days.
 
 ## App, Business Suite or a scheduler: which one you need
 
@@ -54,7 +54,7 @@ Do you also post the clip on [TikTok](/channels/tiktok) or [YouTube](/channels/y
 
 [Connect your Instagram account for free](https://app.postmovo.com/register)
 
-The Free plan has room for three channels with 10 scheduled posts each, which is three weeks of Instagram at three posts a week. [Paid plans](/pricing) have no limit on scheduled posts.
+There is no limit on scheduled posts, so a month of Instagram fits into one sitting. [Plans](/pricing) start at {{essentials}} a month for five channels.
 
 ## Limits to plan around
 
@@ -82,7 +82,7 @@ A new visitor looks at your profile for a few seconds and decides. When you sche
 
 Captions written on the day, one at a time, tend to sound the same. Collect the raw material during the week and write them together.
 
-1. In PostMovo, open **Create** and choose **New idea** whenever something is worth a post. One line and a photo are enough. The [Ideas board](/features/create) holds 100 ideas on the Free plan.
+1. In PostMovo, open **Create** and choose **New idea** whenever something is worth a post. One line and a photo are enough. The [Ideas board](/features/create) keeps them in groups.
 2. Once a week, pick five. Start each caption with the line that would make you stop scrolling.
 3. Say one thing in each caption, and end with one action: save this, answer a question, tap the link in the bio.
 4. Choose **Create post** on each idea, add the picture or clip, and send it to the queue. Five captions fill five posting times.
@@ -115,7 +115,7 @@ Up to 30 days in the app, with at most 25 scheduled posts a day.
 
 ### Can I schedule one video for Reels, TikTok and YouTube Shorts?
 
-Yes, the same vertical file works on all three. In PostMovo you add the three channels to one post, give YouTube a title of its own and queue them together. That fits in the Free plan.
+Yes, the same vertical file works on all three. In PostMovo you add the three channels to one post, give YouTube a title of its own and queue them together.
 
 ### Can I schedule an Instagram collab post?
 

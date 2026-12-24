@@ -40,7 +40,7 @@ Write and schedule everything up to launch day at least one week ahead. In PostM
 
 [Put your launch on the calendar for free](https://app.postmovo.com/register)
 
-The Free plan of PostMovo holds 10 scheduled posts on each of three channels. That is the whole series up to launch day.
+PostMovo takes the whole series up to launch day into the queue at once.
 
 Add UTM labels to every link, with one name for the launch and one per post. [This takes ten minutes](/blog/utm-links-for-social-media) and tells you later which post sold something.
 

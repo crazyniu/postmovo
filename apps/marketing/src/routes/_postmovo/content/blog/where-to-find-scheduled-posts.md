@@ -78,7 +78,7 @@ Seven networks mean seven places to look, and none of them knows about the other
 
 [Put all your scheduled posts on one calendar](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) covers three channels with 10 waiting posts each, and has no end date. X needs a paid plan.
+[Every plan](/pricing) shows all networks in this one list, X included, and the first {{trial}} days are free.
 
 PostMovo shows the posts you plan in PostMovo. It does not list what already waits inside the Instagram app or in Business Suite. Let those go out, or delete them there and plan them again, so that nothing is published twice.
 

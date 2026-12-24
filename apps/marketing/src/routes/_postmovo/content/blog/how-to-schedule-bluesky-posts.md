@@ -1,4 +1,4 @@
-Bluesky has no scheduler of its own: the app saves drafts, but somebody still has to press Post. To schedule a Bluesky post, connect your account to a scheduling tool and give the post a time there. PostMovo does this on its free plan, with an app password instead of your real one, for single posts, threads, pictures and video.
+Bluesky has no scheduler of its own: the app saves drafts, but somebody still has to press Post. To schedule a Bluesky post, connect your account to a scheduling tool and give the post a time there. PostMovo does this with an app password instead of your real one, for single posts, threads, pictures and video.
 
 ## Can you schedule posts in the Bluesky app?
 
@@ -31,7 +31,7 @@ After its time, the post moves from **Queue** to **Sent**, with a link to the li
 
 [Connect your Bluesky account for free](https://app.postmovo.com/register)
 
-The Free plan holds 10 scheduled posts per channel and one scheduled thread at a time. That is two posts every weekday for a week. [Paid plans](/pricing) have no such limit.
+The first {{trial}} days are free, and [plans](/pricing) start at {{essentials}} a month for five channels, with no limit on scheduled posts or threads.
 
 ## Bluesky limits a scheduled post has to fit
 
@@ -99,7 +99,7 @@ No, not as of December 2026. The app has drafts. For scheduling you need a third
 
 ### Can I schedule Bluesky posts for free?
 
-Yes. Several tools include Bluesky in their free plan. PostMovo does, with up to three channels and 10 scheduled posts per channel.
+Yes. [Several tools](/blog/free-social-media-schedulers) include Bluesky in their free plan. PostMovo is free for the first {{trial}} days.
 
 ### Is it safe to give a tool access to Bluesky?
 
@@ -107,7 +107,7 @@ Yes, if you use an app password or a sign-in on Bluesky's own page, and never yo
 
 ### Can I schedule a thread on Bluesky?
 
-Yes, with a tool that supports threads. All parts are published together, in order. PostMovo's Free plan includes one scheduled thread at a time.
+Yes, with a tool that supports threads. All parts are published together, in order.
 
 ### Can I edit a scheduled Bluesky post?
 

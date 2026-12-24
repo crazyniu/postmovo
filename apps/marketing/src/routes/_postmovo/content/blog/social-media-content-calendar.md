@@ -69,7 +69,7 @@ Steps three to seven have a fixed place in PostMovo, and the first setup takes a
 
 [Build your content calendar for free](https://app.postmovo.com/register)
 
-The Free plan has the calendar, the queues and the board for three channels, with 10 scheduled posts on each. When a second person joins, a post can [wait for approval](/features/collaborate) on the Team plan.
+The calendar, the queues and the board are part of [every plan](/pricing). When a second person joins, a post can [wait for approval](/features/collaborate) on the Team plan.
 
 An AI assistant can do some of the routine. [Connected over MCP](/mcp), Claude or ChatGPT reads your calendar, points out a channel with nothing planned, and turns ideas from the board into drafts for the open slots.
 
@@ -121,7 +121,7 @@ As often as you can sustain with posts you are happy to sign. A steady two or th
 
 ### Is a spreadsheet enough for a content calendar?
 
-For planning only. It does not publish anything, so every post still has to be copied into each network by hand. A calendar in a scheduler plans and publishes, and it is free for three channels in PostMovo.
+For planning only. It does not publish anything, so every post still has to be copied into each network by hand. A calendar in a scheduler such as PostMovo plans and publishes.
 
 ### What is the difference between a content calendar and a content strategy?
 
@@ -129,4 +129,4 @@ The strategy says who you are talking to, about what, and why. The calendar is t
 
 ### Is the PostMovo calendar free to use?
 
-Yes. The Free plan includes the calendar, queues and the ideas board for up to three channels, with 10 scheduled posts per channel. Approval and team members are part of the Team plan.
+For the first {{trial}} days. After that it is part of every plan, from {{essentials}} a month for five channels. Approval and team members are part of the Team plan.

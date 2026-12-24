@@ -48,7 +48,7 @@ A channel that is silent for three weeks loses its readers. Ten posts keep it al
 
 [Queue your first month on Telegram for free](https://app.postmovo.com/register)
 
-All ten fit on the Free plan of PostMovo. [How to schedule Telegram channel posts](/blog/how-to-schedule-telegram-channel-posts) has every setting.
+PostMovo queues all ten at once. [How to schedule Telegram channel posts](/blog/how-to-schedule-telegram-channel-posts) has every setting.
 
 ## Useful limits
 

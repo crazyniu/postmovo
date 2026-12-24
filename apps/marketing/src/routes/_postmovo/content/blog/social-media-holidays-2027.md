@@ -47,7 +47,7 @@ Diwali has two dates for a reason. India's [government list](https://www.staffne
 
 [Plan your 2027 dates for free](https://app.postmovo.com/register)
 
-Drafts have no limit on the Free plan of PostMovo, so the whole year fits.
+Drafts have no limit in PostMovo, so the whole year fits.
 
 ## The 2027 calendar, month by month
 

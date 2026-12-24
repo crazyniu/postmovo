@@ -72,7 +72,7 @@ Two clips a week on four networks are eight uploads. Do them in one sitting:
 
 [Queue this week's clips for free](https://app.postmovo.com/register)
 
-The Free plan covers three channels, and paid plans have room for all of them.
+The first {{trial}} days are free, and [Essentials](/pricing) then has room for five of these channels.
 
 ## Use raids to meet other channels
 

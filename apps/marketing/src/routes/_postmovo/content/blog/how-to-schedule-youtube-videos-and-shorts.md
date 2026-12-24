@@ -1,4 +1,4 @@
-To schedule a YouTube video, upload it in YouTube Studio, choose **Schedule** on the Visibility step, and pick a date and time. A Short is scheduled the same way. If the same clip also goes to TikTok or another network, schedule it once in a planner such as PostMovo, which is free for up to three channels.
+To schedule a YouTube video, upload it in YouTube Studio, choose **Schedule** on the Visibility step, and pick a date and time. A Short is scheduled the same way. If the same clip also goes to TikTok or another network, schedule it once in a planner such as PostMovo, which is free for the first {{trial}} days.
 
 ## Studio or a scheduler: which one you need
 
@@ -27,7 +27,7 @@ To change the plan later, open the video in your Content list, select its visibi
 
 ## Schedule a week of Shorts in one sitting
 
-Studio asks for every step again with every Short. With a queue you set the posting times once and only add videos. This is how it works in PostMovo, on [the Free plan](/pricing) too:
+Studio asks for every step again with every Short. With a queue you set the posting times once and only add videos. This is how it works in PostMovo, on [every plan](/pricing):
 
 1. Choose **+** beside **Channels**, pick [YouTube](/channels/youtube) and sign in with the Google account that manages the channel.
 2. Open the gear beside the channel's name and set its posting times, for example weekdays at 17:00 in your viewers' time zone.
@@ -35,7 +35,7 @@ Studio asks for every step again with every Short. With a queue you set the post
 4. Choose **Add to Queue**. The Short takes the channel's next free posting time. Repeat with the next one.
 5. Open the calendar and look at the week. Drag a Short to another day if two similar ones stand side by side.
 
-Five Shorts take five uploads and five titles, and no dates to pick. The Free plan holds 10 scheduled posts per channel, which is two weeks of a Short every weekday.
+Five Shorts take five uploads and five titles, and no dates to pick.
 
 [Connect your YouTube channel for free](https://app.postmovo.com/register)
 
@@ -96,4 +96,4 @@ Yes. In Studio, open the video's visibility and pick a new date. In PostMovo, dr
 
 ### Is there a free way to schedule YouTube videos?
 
-Studio is free. PostMovo's Free plan covers three channels with 10 scheduled posts each. Paid plans start at $6 per channel a month, or $5 with yearly billing, and have no limit on scheduled posts.
+Studio is free. PostMovo is free for the first {{trial}} days. After that, plans start at {{essentials}} a month for five channels, or {{essentials-yearly}} with yearly billing, with no limit on scheduled posts.

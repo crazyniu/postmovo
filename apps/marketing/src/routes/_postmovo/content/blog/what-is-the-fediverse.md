@@ -106,7 +106,7 @@ Here is a cheap test. Search Mastodon for three hashtags your customers would us
 
 Yes. Mastodon servers can hold scheduled posts, and several apps show that function. The steps are in [how to schedule Mastodon posts](/blog/how-to-schedule-mastodon-posts).
 
-PostMovo plans posts for Mastodon, Pixelfed, PeerTube, Lemmy and PieFed next to [your other networks](/channels), and [the Free plan](/pricing) covers three channels. Its code is [open source](https://github.com/crazyniu/postmovo), which matters to many people in the fediverse. Lemmy servers with the new version 4 interface do not work with it yet.
+PostMovo plans posts for Mastodon, Pixelfed, PeerTube, Lemmy and PieFed next to [your other networks](/channels). Its code is [open source](https://github.com/crazyniu/postmovo), which matters to many people in the fediverse. Lemmy servers with the new version 4 interface do not work with it yet.
 
 ## Frequently asked questions
 

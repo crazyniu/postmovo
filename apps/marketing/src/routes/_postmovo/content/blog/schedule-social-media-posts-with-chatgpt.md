@@ -129,7 +129,7 @@ ChatGPT can open a file picker in the chat. The file goes straight to your PostM
 
 ## What ChatGPT cannot do here
 
-It cannot connect or reconnect a channel, and it never sees the password of a social account. It posts only to the channels you connected, and on YouTube you approve every video and every reply in PostMovo first. On [the Free plan](/pricing) each channel holds 10 scheduled posts, so a large batch stops there. Everything it does counts toward the request limit of your plan, which is 150 requests in 15 minutes on Free.
+It cannot connect or reconnect a channel, and it never sees the password of a social account. It posts only to the channels you connected, and on YouTube you approve every video and every reply in PostMovo first. Everything it does counts toward [the request limit of your plan](https://postmovo.com/docs/automate/rate-limits).
 
 ## Frequently asked questions
 
@@ -143,7 +143,7 @@ No. The post is stored in PostMovo. You can close ChatGPT or delete the chat.
 
 ### Is it free?
 
-On the PostMovo side, yes: the connection is part of every plan, and Free covers three channels with 10 scheduled posts each. On the ChatGPT side you need Developer mode and custom connections.
+On the PostMovo side the connection is part of every plan, the first {{trial}} days are free, and plans start at {{essentials}} a month. On the ChatGPT side you need Developer mode and custom connections.
 
 ### Can I change or cancel a post ChatGPT scheduled?
 

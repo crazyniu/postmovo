@@ -1,4 +1,4 @@
-To schedule a LinkedIn post, write it, select the clock icon next to the **Post** button, choose a date and time, and select **Schedule**. It is free, for a profile and for a company page, up to three months ahead. PostMovo queues LinkedIn posts at fixed times, including the polls and photo sets a page cannot schedule on LinkedIn itself, and is free for three channels.
+To schedule a LinkedIn post, write it, select the clock icon next to the **Post** button, choose a date and time, and select **Schedule**. It is free, for a profile and for a company page, up to three months ahead. PostMovo queues LinkedIn posts at fixed times, including the polls and photo sets a page cannot schedule on LinkedIn itself, and is free for the first {{trial}} days.
 
 ## Schedule a post on LinkedIn
 
@@ -44,13 +44,13 @@ A good LinkedIn post is often the best thing you wrote that week, and other netw
 
 [Connect your LinkedIn account for free](https://app.postmovo.com/register)
 
-The Free plan has 10 scheduled posts per channel, which is three weeks at three posts a week. X is part of the [paid plans](/pricing), which start at $6 per channel a month, or $5 with yearly billing.
+[Plans](/pricing) start at {{essentials}} a month for five channels, for example your profile, your company page, X, Threads and Bluesky. There is no limit on scheduled posts.
 
 After a few weeks, [Insights](/features/insights) lists your posts with the numbers LinkedIn reports. Sort them by engagement and look at the first lines of the top three. That is your next subject. Comments from both the profile and the page arrive in [Community](/features/community), so nothing waits unseen on the page.
 
 ## A weekly routine that takes half an hour
 
-1. **During the week, collect.** Open **Create** in PostMovo, choose **New idea** and note one line: a customer question, a decision, a lesson. The [Ideas board](/features/create) holds 100 of them on the Free plan.
+1. **During the week, collect.** Open **Create** in PostMovo, choose **New idea** and note one line: a customer question, a decision, a lesson. The [Ideas board](/features/create) keeps them until the day you write.
 2. **On Friday, pick three.** Drag them to **In Progress**.
 3. **Write all three in one sitting.** Draft fast, then cut each one by a fifth.
 4. **Choose Create post and add them to the queue.** They take your next three posting times.

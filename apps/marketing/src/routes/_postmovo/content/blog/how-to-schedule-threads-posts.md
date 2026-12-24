@@ -1,4 +1,4 @@
-To schedule a post on Threads, write it, tap the three dots at the top of the composer and tap **Schedule**. Pick a date and time, then tap **Schedule** again. The post waits in your drafts until it goes out. It is free, in the app and on the web. If you post most days, or also on Bluesky or X, PostMovo queues whole weeks and complete threads at fixed times, free for three channels.
+To schedule a post on Threads, write it, tap the three dots at the top of the composer and tap **Schedule**. Pick a date and time, then tap **Schedule** again. The post waits in your drafts until it goes out. It is free, in the app and on the web. If you post most days, or also on Bluesky, PostMovo queues whole weeks and complete threads at fixed times, free for the first {{trial}} days.
 
 ## Schedule a post in the Threads app
 
@@ -59,7 +59,7 @@ Answers from all three networks arrive in [Community](/features/community), so t
 
 [Queue your next Threads posts for free](https://app.postmovo.com/register)
 
-The Free plan holds 10 scheduled posts per channel, which is two a day for a working week.
+Ten posts in the queue are two a day for a working week.
 
 ## Schedule a thread with several parts
 
@@ -67,7 +67,7 @@ You can build a chain by tapping **Add to thread** in the composer. If your text
 
 Scheduling that chain is less clear. Meta does not say whether the built-in scheduler accepts more than one part, and we found no reliable confirmation. Try it once with two harmless posts and look in your drafts.
 
-PostMovo sends a whole chain at the planned time, all parts in order: choose **Add post** under the text for each part. The Free plan has room for one scheduled thread at a time.
+PostMovo sends a whole chain at the planned time, all parts in order: choose **Add post** under the text for each part.
 
 Or do without a chain. Write one post that makes the point, and attach the long text to it as a text attachment. It holds up to 10,000 characters, and it works on posts without media or a poll. How to write a good chain is in [how to schedule a thread](/blog/how-to-schedule-a-thread-on-x-threads-and-bluesky).
 
@@ -127,4 +127,4 @@ No, not with the built-in scheduler. Replies have to be written live.
 
 ### Can I schedule the same post for Threads, Bluesky and Mastodon?
 
-Yes. In PostMovo you tick all three channels, shorten the Bluesky version to 300 characters and queue them together. The Free plan has room for exactly these three.
+Yes. In PostMovo you tick all three channels, shorten the Bluesky version to 300 characters and queue them together. [Essentials](/pricing) has room for these three and two more.

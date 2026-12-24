@@ -1,6 +1,6 @@
 Comments arrive in several apps, at all hours, and half of them ask the same three questions you answered last week. Some get a quick reply, some get missed, and the missed ones are usually the people who most wanted an answer.
 
-Fifteen minutes a day are enough, with one inbox for all networks and a few saved replies. PostMovo has both, on the Free plan too.
+Fifteen minutes a day are enough, with one inbox for all networks and a few saved replies. PostMovo has both, on every plan.
 
 ## Why comments deserve a routine
 

@@ -2,24 +2,16 @@ package postmovoplans
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
-	"time"
 
 	"github.com/uptrace/bun"
-
-	"github.com/openpost/backend/internal/models"
 )
 
-// A channel has one free trial, whoever connects it: a new account with the
-// same channels does not get another. channel_trials remembers a fingerprint
-// of each channel for a year.
-const channelTrialYears = 1
-
-// Channel names an account at its network.
+// Channel names an account at its network. It has one free trial, whoever
+// connects it: a new account with the same channels does not get another.
 type Channel struct {
 	Platform    string `bun:"platform"`
 	AccountID   string `bun:"account_id"`
@@ -28,9 +20,9 @@ type Channel struct {
 	Name string `bun:"name"`
 }
 
-func (c Channel) fingerprint() string {
-	sum := sha256.Sum256([]byte(strings.Join([]string{c.Platform, c.AccountID, strings.ToLower(strings.TrimRight(c.InstanceURL, "/"))}, "\n")))
-	return hex.EncodeToString(sum[:])
+func (c Channel) is(other Channel) bool {
+	return c.Platform == other.Platform && c.AccountID == other.AccountID &&
+		strings.EqualFold(strings.TrimRight(c.InstanceURL, "/"), strings.TrimRight(other.InstanceURL, "/"))
 }
 
 // TrialOffer reports whether the organization can start a free trial.
@@ -69,56 +61,42 @@ func (c *Channel) name() string {
 	return c.Name
 }
 
-// trialElsewhere finds the first of the channels that had its trial in another
-// organization.
+// trialElsewhere finds the first of the channels that is also connected in
+// another organization, which had its trial. A channel that was disconnected
+// there does not count: the networks' terms ask us to delete what we know of
+// it, also a hash of its id.
 func (s *Service) trialElsewhere(ctx context.Context, db bun.IDB, organizationID string, channels []Channel) (*Channel, error) {
 	if len(channels) == 0 {
 		return nil, nil
 	}
-	fingerprints := make([]string, 0, len(channels))
+	accountIDs := make([]string, 0, len(channels))
 	for _, channel := range channels {
-		fingerprints = append(fingerprints, channel.fingerprint())
+		accountIDs = append(accountIDs, channel.AccountID)
 	}
-	var used []string
-	if err := db.NewSelect().Model((*models.ChannelTrial)(nil)).Column("channel").
-		Where("channel IN (?) AND organization_id <> ?", bun.List(fingerprints), organizationID).
-		Where("created_at > ?", s.trialMemory()).Scan(ctx, &used); err != nil {
-		return nil, fmt.Errorf("loading channel trials: %w", err)
+	var elsewhere []Channel
+	err := db.NewSelect().
+		TableExpr("social_accounts AS account").
+		ColumnExpr("account.platform, account.account_id, account.instance_url").
+		Join("JOIN workspaces AS workspace ON workspace.id = account.workspace_id").
+		Join("JOIN organization_plans AS plan ON plan.organization_id = workspace.organization_id").
+		Where("account.account_id IN (?)", bun.List(accountIDs)).
+		Where("account.is_active = ?", true).
+		Where("workspace.organization_id <> ?", organizationID).
+		Where("plan.trial_started_at IS NOT NULL").
+		Scan(ctx, &elsewhere)
+	if err != nil {
+		return nil, fmt.Errorf("loading channels that had a trial: %w", err)
 	}
-	for index, fingerprint := range fingerprints {
-		for _, taken := range used {
-			if taken == fingerprint {
-				return &channels[index], nil
-			}
+	for index, channel := range channels {
+		if slices.ContainsFunc(elsewhere, channel.is) {
+			return &channels[index], nil
 		}
 	}
 	return nil, nil
 }
 
-func (s *Service) trialMemory() time.Time { return s.now().AddDate(-channelTrialYears, 0, 0) }
-
-// rememberTrial stores that the channels had their trial in the organization.
-// One that had it elsewhere keeps its earlier entry.
-func (s *Service) rememberTrial(ctx context.Context, db bun.IDB, organizationID string, channels []Channel) error {
-	if _, err := db.NewDelete().Model((*models.ChannelTrial)(nil)).Where("created_at <= ?", s.trialMemory()).Exec(ctx); err != nil {
-		return fmt.Errorf("forgetting old channel trials: %w", err)
-	}
-	if len(channels) == 0 {
-		return nil
-	}
-	rows := make([]models.ChannelTrial, 0, len(channels))
-	for _, channel := range channels {
-		rows = append(rows, models.ChannelTrial{Channel: channel.fingerprint(), OrganizationID: organizationID, CreatedAt: s.now()})
-	}
-	if _, err := db.NewInsert().Model(&rows).On("CONFLICT (channel) DO NOTHING").Exec(ctx); err != nil {
-		return fmt.Errorf("saving channel trials: %w", err)
-	}
-	return nil
-}
-
 // CheckConnecting rejects connecting channels the plan leaves out: X on the
-// Free plan, and during a trial a channel that already had one elsewhere. It
-// writes through the caller's transaction.
+// Free plan, and during a trial a channel that already had one elsewhere.
 func (s *Service) CheckConnecting(ctx context.Context, db bun.IDB, workspaceID string, channels []Channel) error {
 	organizationID, err := organizationOfWorkspaceWithDB(ctx, db, workspaceID)
 	if errors.Is(err, ErrNoOrganization) {
@@ -146,5 +124,5 @@ func (s *Service) CheckConnecting(ctx context.Context, db bun.IDB, workspaceID s
 	if used != nil {
 		return &LimitError{Message: fmt.Sprintf("%s already had a free trial. You can connect it when your own trial is over.", used.Name)}
 	}
-	return s.rememberTrial(ctx, db, organizationID, channels)
+	return nil
 }

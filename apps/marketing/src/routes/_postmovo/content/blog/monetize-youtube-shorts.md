@@ -34,7 +34,7 @@ Do the math before you choose a path. 10 million views in 90 days is about 111,0
 
 [Queue your next month of Shorts for free](https://app.postmovo.com/register)
 
-The Free plan of PostMovo holds 10 scheduled videos on YouTube and has room for two more networks, where the same Shorts can run. Your income stays visible in YouTube Studio under **Revenue**.
+PostMovo can send the same Shorts to TikTok and Instagram as well. Your income stays visible in YouTube Studio under **Revenue**.
 
 ## How Shorts ad income works
 

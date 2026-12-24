@@ -1,18 +1,18 @@
-For a small team, our pick among the Hootsuite alternatives is PostMovo: with yearly billing, five accounts cost $25 a month instead of $69 and approvals cost $10 per channel for any number of people instead of $399 per user. Three channels are free. It publishes to 27 networks and shows comments and numbers on every plan.
+For a small team, our pick among the Hootsuite alternatives is PostMovo: with yearly billing, five accounts cost {{essentials-yearly}} a month instead of $69, and approvals for any number of people cost {{team-yearly}} instead of $399 per user. The first {{trial}} days are free. It publishes to 27 networks and shows comments and numbers on every plan.
 
 We make PostMovo. Hootsuite's prices are from [its plans page](https://www.hootsuite.com/plans), the others from the makers' own pages, all opened in December 2026. They are per month with yearly billing.
 
 ## What you save with PostMovo
 
-| Your setup                           | Hootsuite | PostMovo        | You save a year |
-| ------------------------------------ | --------- | --------------- | --------------- |
-| 1 person, 3 accounts                 | $69       | Free            | $828            |
-| 1 person, 5 accounts                 | $69       | 5 x $5 = $25    | $528            |
-| 1 person, 10 accounts                | $99       | 10 x $5 = $50   | $588            |
-| 3 people, 10 accounts                | $297      | 10 x $10 = $100 | $2,364          |
-| 3 people with approvals, 10 accounts | $1,197    | 10 x $10 = $100 | $13,164         |
+| Your setup                           | Hootsuite | PostMovo              | You save a year |
+| ------------------------------------ | --------- | --------------------- | --------------- |
+| 1 person, 3 accounts                 | $69       | {{essentials-yearly}} | $638            |
+| 1 person, 5 accounts                 | $69       | {{essentials-yearly}} | $638            |
+| 1 person, 10 accounts                | $99       | {{team-yearly}}       | $798            |
+| 3 people, 10 accounts                | $297      | {{team-yearly}}       | $3,174          |
+| 3 people with approvals, 10 accounts | $1,197    | {{team-yearly}}       | $13,974         |
 
-Hootsuite charges for every person who signs in. PostMovo Team charges for channels, so the client who approves one post a week costs nothing.
+Hootsuite charges for every person who signs in. PostMovo Team has one price for 15 channels, so the client who approves one post a week costs nothing.
 
 ## What you get in PostMovo
 
@@ -33,7 +33,7 @@ Listening, ad management and private messages are not part of PostMovo. If nobod
 
 ## Try it with your own channels
 
-You need ten minutes, no card, and nothing changes in Hootsuite.
+You need ten minutes, and nothing changes in Hootsuite.
 
 1. Sign up, name the workspace and choose its **Timezone**.
 2. Choose **+** beside **Channels** and connect the one account you post to most. For a page or a server, the person who connects it needs the rights to post there.
@@ -47,7 +47,7 @@ Delete each moved post in Hootsuite so that it does not go out twice. After a fu
 
 [Queue next week's posts for free](https://app.postmovo.com/register)
 
-If colleagues need access, start the 14-day Team trial and invite them. [Setting up approvals](/blog/social-media-approval-workflow-for-small-teams) takes one more step.
+If colleagues need access, choose Team, which is free for the first {{trial}} days too, and invite them. [Setting up approvals](/blog/social-media-approval-workflow-for-small-teams) takes one more step.
 
 ## The other six, in facts
 
@@ -60,7 +60,7 @@ If colleagues need access, start the 14-day Team trial and invite them. [Setting
 | Planable      | 50 posts in total              | $33 per workspace | Statistics and inbox are paid extras              |
 | Sprout Social | No, 30-day trial               | $79 per user      | Listening is a paid extra                         |
 
-- **[Buffer](https://buffer.com/pricing)** has the same price per channel as PostMovo and 16 networks fewer to choose from. [Buffer vs Hootsuite](/blog/buffer-vs-hootsuite) has the sums for 1 to 25 accounts, with PostMovo beside them.
+- **[Buffer](https://buffer.com/pricing)** charges for each channel and has 16 networks fewer to choose from than PostMovo. [Buffer vs Hootsuite](/blog/buffer-vs-hootsuite) has the sums for 1 to 25 accounts, with PostMovo beside them.
 - **[Metricool](https://metricool.com/pricing/)** allows 20 posts a month on its free plan. [More on Metricool](/blog/metricool-alternatives).
 - **[Zoho Social](https://www.zoho.com/social/pricing.html)** counts brands. Standard is for one brand and one user.
 - **[Publer](https://publer.com/plans)** charges per account and for each further person. Statistics need Business, from $8.
@@ -82,11 +82,11 @@ No. Hootsuite lists only paid plans, with a 14-day trial that turns into a paid 
 
 ### What is the best free Hootsuite alternative?
 
-We recommend our own, PostMovo: three channels with ten waiting posts each, comments, numbers and a report, with no end date. [Here are the limits of other free plans](/blog/free-social-media-schedulers).
+[These tools have a free plan](/blog/free-social-media-schedulers), for up to three accounts in most cases. PostMovo, which we make, is free for {{trial}} days and then, with yearly billing, costs less than a quarter of Hootsuite's smallest plan.
 
 ### What is the cheapest Hootsuite alternative for a team?
 
-Look at what is counted. In PostMovo Team, ten accounts cost $100 a month with approvals and any number of users. The same three people pay $1,197 at Hootsuite.
+Look at what is counted. PostMovo Team costs {{team-yearly}} a month with yearly billing, for up to 15 accounts, with approvals and any number of users. Three people with approvals pay $1,197 at Hootsuite.
 
 ### Can I move my scheduled posts from Hootsuite?
 
@@ -94,4 +94,4 @@ By copying them. Twenty posts take about half an hour. Connect the same accounts
 
 ### Is Buffer better than Hootsuite?
 
-It costs less for one person or a small team. For the same price as Buffer, PostMovo publishes to 27 networks.
+It costs less for one person or a small team. With five accounts PostMovo costs less than both, and it publishes to 27 networks.

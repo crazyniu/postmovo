@@ -1,4 +1,4 @@
-For a team that plans, approves and publishes, our pick among the Sprout Social alternatives is PostMovo: with yearly billing, three people with ten accounts pay $100 a month instead of $897, and a fourth or a tenth person adds nothing. Approvals, comments, numbers and 27 networks are included.
+For a team that plans, approves and publishes, our pick among the Sprout Social alternatives is PostMovo: with yearly billing, three people with ten accounts pay {{team-yearly}} a month instead of $897, and a fourth or a tenth person adds nothing. Approvals, comments, numbers and 27 networks are included.
 
 We make PostMovo. Sprout's prices are from [its pricing page](https://sproutsocial.com/pricing/), opened in December 2026 like those of the other tools, and all of them are per month with yearly billing.
 
@@ -6,18 +6,18 @@ We make PostMovo. Sprout's prices are from [its pricing page](https://sproutsoci
 
 Three people look after ten accounts of one company, and posts need an approval.
 
-|                                  | Sprout Social               | PostMovo        |
-| -------------------------------- | --------------------------- | --------------- |
-| Plan that fits                   | Professional                | Team            |
-| Price                            | 3 x $299 = $897             | 10 x $10 = $100 |
-| Per year                         | $10,764                     | $1,200          |
-| A fourth person                  | $299 more                   | $0              |
-| A client who only approves       | $299 more                   | $0              |
-| A manager who only reads reports | $299 more, or a PDF by mail | $0              |
+|                                  | Sprout Social               | PostMovo                               |
+| -------------------------------- | --------------------------- | -------------------------------------- |
+| Plan that fits                   | Professional                | Team                                   |
+| Price                            | 3 x $299 = $897             | {{team-yearly}}, for up to 15 accounts |
+| Per year                         | $10,764                     | $390                                   |
+| A fourth person                  | $299 more                   | $0                                     |
+| A client who only approves       | $299 more                   | $0                                     |
+| A manager who only reads reports | $299 more, or a PDF by mail | $0                                     |
 
-Standard costs $199 per seat, but it stops at five profiles. Essentials costs $79 for one person and five profiles. PostMovo's Free plan covers one person and three channels.
+Standard costs $199 per seat, but it stops at five profiles. Essentials costs $79 for one person and five profiles. PostMovo's Essentials covers one person and five channels for {{essentials-yearly}}.
 
-Over a year, the difference in this example is $9,564. That is a photographer, a small ad budget, or a good part of a salary.
+Over a year, the difference in this example is $10,374. That is a photographer, a small ad budget, or a good part of a salary.
 
 ## What you get in PostMovo
 
@@ -37,9 +37,9 @@ PostMovo stops where customer service begins. Private messages, reviews and list
 
 ## Try it with your own team
 
-The Team trial lasts 14 days and needs no card. The setup takes about ten minutes, and Sprout keeps running.
+Team is free for the first {{trial}} days. The setup takes about ten minutes, and Sprout keeps running.
 
-1. Sign up, name the workspace, then open **Settings → Plans and billing** and choose **Start free trial**.
+1. Sign up, name the workspace, then open **Settings → Plans and billing** and start the free trial of Team.
 2. Choose **+** beside **Channels** and connect two or three accounts. Open the gear beside each name and set its **Posting times**.
 3. Open **Settings → Team**, choose **Invite team member** and give the person who signs posts off the **Approver** role. PostMovo shows the invitation link once. Send it to them yourself.
 4. Choose **New** and copy in a post planned for next week. Open the menu beside the main button, select **Custom time**, pick the time and choose **Request approval**.
@@ -52,7 +52,7 @@ Delete each moved post in Sprout, so that it does not go out twice.
 
 [Test approvals with your own team for free](https://app.postmovo.com/register)
 
-After the trial you are on the Free plan with three channels and one user, unless you subscribe. Your posts and ideas stay.
+You can cancel on any of the {{trial}} days. Your posts and ideas stay.
 
 ## The other six, in facts
 
@@ -69,12 +69,12 @@ The cheapest plan of each that fits the same team, per month with yearly billing
 
 - **[Agorapulse](https://www.agorapulse.com/pricing/)** has no approvals on Standard. Profiles beyond ten cost $10 a month each.
 - **[Vista Social](https://vistasocial.com/pricing/)** starts at $80 for two users. Approvals begin with Advanced.
-- **[Buffer](https://buffer.com/pricing)** has the same team price as PostMovo and 16 networks fewer to choose from. [Side by side with Hootsuite](/blog/buffer-vs-hootsuite).
+- **[Buffer](https://buffer.com/pricing)** charges for each channel, also on Team, and has 16 networks fewer to choose from. [Side by side with Hootsuite](/blog/buffer-vs-hootsuite).
 - **[SocialPilot](https://www.socialpilot.co/pricing)** keeps three months of statistics on its first plan.
 - **[Metricool](https://metricool.com/pricing/)** counts brands. [More on it](/blog/metricool-alternatives).
 - **[Zoho Social](https://www.zoho.com/social/pricing.html)** has no approvals below Premium.
 
-A package with a fixed number of users looks cheap until the next person needs access. PostMovo's price depends on the channels alone.
+A package with a fixed number of users looks cheap until the next person needs access. PostMovo Team has one price for 15 channels, however many people use it.
 
 ## How to leave Sprout without gaps
 
@@ -93,11 +93,11 @@ Essentials costs $79 per seat with yearly billing, or $99 paid monthly. Standard
 
 ### Is there a free version of Sprout Social?
 
-No, there is a free trial of 30 days. PostMovo has a Free plan with three channels that does not end. [Other free schedulers](/blog/free-social-media-schedulers) are on one page.
+No, there is a free trial of 30 days. [Tools with a free plan](/blog/free-social-media-schedulers) are on one page.
 
 ### What is the best Sprout Social alternative for a small team?
 
-We recommend our own product, PostMovo Team, if your work is planning, approving, publishing and reporting: $12 per channel, or $10 with yearly billing, and no price per person.
+We recommend our own product, PostMovo Team, if your work is planning, approving, publishing and reporting: {{team}} a month for 15 channels, or {{team-yearly}} with yearly billing, and no price per person.
 
 ### Can clients approve posts without a paid seat?
 

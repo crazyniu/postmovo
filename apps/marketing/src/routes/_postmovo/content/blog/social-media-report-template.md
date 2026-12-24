@@ -197,7 +197,7 @@ One page. Attach the full table for those who want it. If you need more pages, t
 
 ### How do I make a social media report for free?
 
-Copy the template above into a document. Export the numbers from Insights in PostMovo, which is part of the Free plan for three channels, add the visits from Google Analytics, and send it as a PDF.
+Copy the template above into a document. Take the numbers from each network's own statistics, or export them from Insights in PostMovo, which is free for the first {{trial}} days. Add the visits from Google Analytics, and send it as a PDF.
 
 ### What is a good summary for a social media report?
 

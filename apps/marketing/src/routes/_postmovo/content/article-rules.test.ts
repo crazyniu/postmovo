@@ -2,7 +2,9 @@
 // bring sign-ups: an article that names the product late, or asks for nothing, fails here.
 import { describe, expect, test } from 'vitest';
 import { postmovoChannels, postmovoPostPlan } from '@openpost/social-images/postmovo-site';
+import { planTotal, pricingValues } from '../pricing';
 import { channelStatus } from './channel-status';
+import { planFacts } from './plan-facts';
 
 const files = import.meta.glob<string>('./blog/*.md', {
 	query: '?raw',
@@ -126,5 +128,25 @@ describe('the status line of a network', () => {
 		expect(() => channelStatus('{{status:five}}', 'a.md', channels)).toThrow(
 			'a.md: no channel is called "five"'
 		);
+	});
+});
+
+describe('the plan facts of an article', () => {
+	test('come from the plans', () => {
+		const { trial, essentials, team } = pricingValues;
+		expect(planFacts('{{trial}} days, then {{essentials}} or {{team}}', 'a.md')).toBe(
+			`${trial} days, then ${essentials} or ${team}`
+		);
+		const shown = Number(planFacts('{{team-yearly}}', 'a.md').slice(1));
+		expect(shown * 12).toBeCloseTo(planTotal('team', 'yearly'), 0);
+	});
+
+	test('leave the expressions of other tools alone', () => {
+		const code = '{{ $json.title }} and {{ secrets.POSTMOVO_API_KEY }}';
+		expect(planFacts(code, 'a.md')).toBe(code);
+	});
+
+	test('refuse a name nobody knows', () => {
+		expect(() => planFacts('{{price}}', 'a.md')).toThrow('a.md: no plan fact is called "price"');
 	});
 });

@@ -1,4 +1,4 @@
-Social media automation means letting software do the steps that are the same every time: publishing at a set hour, filling a queue, preparing drafts, collecting numbers. Leave answers, opinions and anything sensitive to a person. Most small teams need only the first level, a queue with fixed posting times, and in PostMovo that is free for three channels.
+Social media automation means letting software do the steps that are the same every time: publishing at a set hour, filling a queue, preparing drafts, collecting numbers. Leave answers, opinions and anything sensitive to a person. Most small teams need only the first level, a queue with fixed posting times, and that is what PostMovo starts with.
 
 ## What to automate and what to leave alone
 
@@ -30,7 +30,7 @@ This is the biggest gain for the least work. Someone who posts five times a week
 
 [Set up your first posting queue for free](https://app.postmovo.com/register)
 
-An hour on Monday covers the week, and [a longer session covers a month](/blog/batch-a-month-of-social-media-content). The Free plan holds 10 scheduled posts per channel, which is two weeks at one post per weekday.
+An hour on Monday covers the week, and [a longer session covers a month](/blog/batch-a-month-of-social-media-content).
 
 ## Level 2: an assistant that drafts
 
@@ -100,7 +100,7 @@ Scheduling and publishing through a network's official interface is allowed. Aut
 
 ### Can I automate social media for free?
 
-Yes, to a point. PostMovo's Free plan covers three channels with 10 scheduled posts each, and the networks have schedulers of their own. [This comparison](/blog/free-social-media-schedulers) lists other free plans.
+Yes, to a point. The networks have schedulers of their own, and [some tools have a free plan](/blog/free-social-media-schedulers) for a few accounts. PostMovo is free for the first {{trial}} days.
 
 ### Does automated posting hurt reach?
 

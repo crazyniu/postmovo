@@ -26,7 +26,7 @@ Bluesky has no scheduler of its own. So most people post when they happen to be 
 
 [Queue your first week on Bluesky for free](https://app.postmovo.com/register)
 
-Bluesky is part of PostMovo's Free plan. [How to schedule Bluesky posts](/blog/how-to-schedule-bluesky-posts) covers threads, links and pictures.
+The first {{trial}} days of PostMovo are free. [How to schedule Bluesky posts](/blog/how-to-schedule-bluesky-posts) covers threads, links and pictures.
 
 ## Set up a profile that explains itself
 

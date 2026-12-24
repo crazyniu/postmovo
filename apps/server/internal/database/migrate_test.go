@@ -16,7 +16,7 @@ import (
 
 // Tables of a fresh database without schema_versions. Raise it with a schema
 // file that adds tables.
-const schemaTables = 261
+const schemaTables = 260
 
 func appliedSchemaVersions(t *testing.T, db *bun.DB) []int64 {
 	t.Helper()

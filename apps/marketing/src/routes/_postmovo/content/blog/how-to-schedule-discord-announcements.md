@@ -1,4 +1,4 @@
-Discord has no send-later button for ordinary messages. To schedule a Discord message or announcement, connect the channel to a scheduler through a webhook, write the message and give it a time. PostMovo does this on its free plan, and the setup takes a minute or two.
+Discord has no send-later button for ordinary messages. To schedule a Discord message or announcement, connect the channel to a scheduler through a webhook, write the message and give it a time. PostMovo does this, and the setup takes a minute or two.
 
 ## What Discord can and cannot do by itself
 
@@ -29,7 +29,7 @@ Discord publishes the message under your webhook's name. In PostMovo it moves to
 
 [Connect your Discord channel for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) covers three channels with 10 scheduled posts each. One webhook posts to one Discord channel, so #announcements and #releases count as two. If you manage the server, you can install the PostMovo bot instead of pasting a webhook; the connect dialog offers both.
+One webhook posts to one Discord channel, so #announcements and #releases count as two of the five channels in [Essentials](/pricing). If you manage the server, you can install the PostMovo bot instead of pasting a webhook; the connect dialog offers both.
 
 > **Tip:** Treat a webhook URL like a password. Anyone who has it can post in that channel. If it leaks, delete the webhook in Discord, create a new one and connect it again.
 
@@ -118,4 +118,4 @@ Followers receive a message once it is published from the announcement channel. 
 
 ### Can I schedule Discord messages for free?
 
-Yes. PostMovo's Free plan covers up to three channels with 10 scheduled posts each. Each webhook you connect counts as one channel.
+Discord has no scheduler of its own. PostMovo is free for the first {{trial}} days and costs from {{essentials}} a month for five channels after that. Each webhook you connect counts as one channel.

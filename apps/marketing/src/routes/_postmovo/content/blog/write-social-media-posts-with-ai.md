@@ -148,7 +148,7 @@ LinkedIn says generic AI content is less likely to spread beyond your network. M
 
 ### Is there a free way to write and schedule posts with AI?
 
-Yes. PostMovo's Free plan covers three channels and works with your own assistant. The assistant has to allow custom connectors, or you paste its text into the composer.
+For the first {{trial}} days, yes. PostMovo works with your own assistant on every plan, from {{essentials}} a month after that. The assistant has to allow custom connectors, or you paste its text into the composer.
 
 ### Is it OK to use AI for social media posts?
 

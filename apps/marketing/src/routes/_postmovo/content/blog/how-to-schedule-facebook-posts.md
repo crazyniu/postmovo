@@ -1,4 +1,4 @@
-To schedule a Facebook post for a Page, open Meta Business Suite, choose **Create post**, turn on **Set date and time** and pick a moment up to 29 days ahead. It is free. Group admins have a calendar button inside the group, and a normal personal profile has no scheduler. PostMovo queues posts for your Page with no 29-day limit, and sends the same news to your other networks, free for three channels.
+To schedule a Facebook post for a Page, open Meta Business Suite, choose **Create post**, turn on **Set date and time** and pick a moment up to 29 days ahead. It is free. Group admins have a calendar button inside the group, and a normal personal profile has no scheduler. PostMovo queues posts for your Page with no 29-day limit, and sends the same news to your other networks, free for the first {{trial}} days.
 
 ## What you can schedule on Facebook
 
@@ -59,7 +59,7 @@ Customers who left Facebook need the opening hours too. Add [Instagram](/channel
 
 [Connect your Facebook Page for free](https://app.postmovo.com/register)
 
-The Free plan holds 10 scheduled posts per channel, which is five weeks at two posts a week. [Paid plans](/pricing) start at $6 per channel a month, or $5 with yearly billing, and have no such limit.
+After the first {{trial}} days, which are free, [plans](/pricing) start at {{essentials}} a month for five channels, or {{essentials-yearly}} with yearly billing. There is no limit on scheduled posts.
 
 ### Plan further ahead than 29 days
 
@@ -117,4 +117,4 @@ For a Page, in the Planner in Meta Business Suite. For a group, under Admin tool
 
 ### Can I schedule one post for Facebook and other networks?
 
-Yes. Business Suite sends a post to Facebook and Instagram together. In PostMovo you tick your Page and any other channels, such as Google Business, LinkedIn or Telegram, and change the text where it needs it. The Free plan covers three channels.
+Yes. Business Suite sends a post to Facebook and Instagram together. In PostMovo you tick your Page and any other channels, such as Google Business, LinkedIn or Telegram, and change the text where it needs it.

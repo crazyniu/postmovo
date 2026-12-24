@@ -1,4 +1,4 @@
-The best Meta Business Suite alternative for most small teams is a scheduler that covers Facebook and Instagram together with the rest of your networks. Our pick is PostMovo: it plans posts, Reels and Stories for both, adds LinkedIn, TikTok, YouTube, Google Business and 21 more, has no 29-day limit, and is free for three channels.
+The best Meta Business Suite alternative for most small teams is a scheduler that covers Facebook and Instagram together with the rest of your networks. Our pick is PostMovo: it plans posts, Reels and Stories for both, adds LinkedIn, TikTok, YouTube, Google Business and 21 more, has no 29-day limit, and is free for the first {{trial}} days.
 
 We make PostMovo. The facts about Meta come from its own help pages and those about other tools from their pricing pages, opened in December 2026.
 
@@ -8,7 +8,7 @@ Business Suite is free, and it is made for two networks.
 
 | What you need                              | In Business Suite                                                                                                                                              | In PostMovo                                            |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| LinkedIn, TikTok, YouTube, X, Google       | No                                                                                                                                                             | Yes, [27 networks](/channels), X on paid plans         |
+| LinkedIn, TikTok, YouTube, X, Google       | No                                                                                                                                                             | Yes, [27 networks](/channels)                          |
 | A post for a date two months ahead         | Page posts [up to 29 days ahead](https://www.facebook.com/help/389849807718635)                                                                                | Any date                                               |
 | A post for the next free slot              | A date and an hour for every post                                                                                                                              | A queue with your posting times                        |
 | A separate text for each network           | Facebook and Instagram                                                                                                                                         | Every network has its own tab                          |
@@ -33,7 +33,7 @@ Nothing has to be switched off first. A Page and an Instagram account can be con
 
 [Plan Facebook, Instagram and one more for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) holds 10 waiting posts on each of three channels, and a place is free again when a post goes out. If you need a fourth, all channels move to a paid plan: $6 per channel a month, or $5 with yearly billing.
+After the first {{trial}} days, [Essentials](/pricing) costs {{essentials}} a month for five channels, or {{essentials-yearly}} with yearly billing. That is Facebook, Instagram and three more, with no limit on scheduled posts.
 
 ## What you gain in a normal week
 
@@ -60,7 +60,7 @@ So this is less a change than a split: planning moves to one calendar, messages 
 
 | Tool         | Free plan                         | Paid from                     | What to check                            |
 | ------------ | --------------------------------- | ----------------------------- | ---------------------------------------- |
-| **PostMovo** | 3 channels, 10 waiting posts each | $6 per channel                | X needs a paid plan                      |
+| **PostMovo** | No, {{trial}}-day trial           | {{essentials}} for 5 channels | Approvals from Team                      |
 | Buffer       | 3 channels, 10 waiting posts each | $6 per channel                | 12 networks, no Discord or Telegram      |
 | Metricool    | 1 brand, 20 posts a month         | $25 for up to 5 brands        | No LinkedIn or X on Free                 |
 | Publer       | 3 accounts, no X                  | $5 for one account            | History after 24 hours needs a paid plan |
@@ -88,7 +88,7 @@ If a planned Instagram post did not go out, here are [the reasons and fixes](/bl
 
 ### What is the best free alternative to Meta Business Suite?
 
-We recommend our own, PostMovo: Facebook, Instagram and one more network on one calendar, with no end date and no card.
+For Facebook and Instagram alone, Business Suite is the free one. With a third network, the free plans of Buffer and Publer hold three accounts. We recommend our own, PostMovo, for all of them on one calendar: free for {{trial}} days, then {{essentials}} a month for five.
 
 ### Can I schedule Instagram posts without Meta Business Suite?
 

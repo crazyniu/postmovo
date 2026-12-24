@@ -83,7 +83,7 @@ Now the posts go onto the calendar.
 
 [Queue your next two weeks for free](https://app.postmovo.com/register)
 
-> **Tip:** On the Free plan each channel holds up to 10 scheduled posts. If your month is bigger than that, keep the rest as drafts and top up the queue halfway through. On paid plans the whole month fits at once.
+> **Tip:** The whole month fits into the queue at once: [every plan](/pricing) takes any number of scheduled posts. If you are not sure about the last week yet, leave it as drafts and queue it halfway through.
 
 ## A batch day you can copy
 
@@ -132,9 +132,9 @@ It depends on how many posts you need and how much of it is video. For about a d
 
 Far enough to remove the daily scramble, and no further than you can still vouch for. Two to four weeks is a sensible range for a small account. Posts about fast-moving subjects are better written close to the day.
 
-### Can I batch content on the Free plan?
+### How many posts can I schedule at once?
 
-Yes. The ideas board, tags, templates, queues and the calendar are part of the Free plan. Each channel holds up to 10 scheduled posts, so keep the rest of a big batch as drafts and schedule them as places open up.
+As many as you like. No [plan](/pricing) limits how many posts wait in a queue, and the ideas board, tags, templates and calendar are part of each one. Keep what is not decided yet as a draft and schedule it when it is.
 
 ### What should I not batch?
 

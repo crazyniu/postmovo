@@ -1,4 +1,4 @@
-A social media API lets your own code post to several networks through one interface: one key, one JSON format, one place to read the result. With the PostMovo API, one request creates a post for all your channels and a second one schedules it. The API is part of the Free plan, and every call below is ready to copy as `curl`.
+A social media API lets your own code post to several networks through one interface: one key, one JSON format, one place to read the result. With the PostMovo API, one request creates a post for all your channels and a second one schedules it. The API is part of every plan, and every call below is ready to copy as `curl`.
 
 ## One API, or one per network
 
@@ -117,24 +117,24 @@ A request times out, your script repeats it, and the announcement appears twice.
 - **Send an `Idempotency-Key`** with every write, built from something stable such as the release number. The same key with the same body returns the first result and does nothing again.
 - **Send `expected_revision`** with every change. If someone edited the post in the app, you get `409` and their work is safe. Read the post again, then decide.
 
-| Status           | What to do                                                              |
-| ---------------- | ----------------------------------------------------------------------- |
-| `401`, `403`     | Check the key, its access level and its workspace                       |
-| `402`            | A plan limit is reached, such as 10 scheduled posts per channel on Free |
-| `409`            | Read the post again and send the current revision                       |
-| `422`            | Fix the fields named in the answer                                      |
-| `429`            | Wait for the seconds in `Retry-After`                                   |
-| `5xx` on a write | Repeat with the same `Idempotency-Key`                                  |
+| Status           | What to do                                                   |
+| ---------------- | ------------------------------------------------------------ |
+| `401`, `403`     | Check the key, its access level and its workspace            |
+| `402`            | No plan has been chosen yet, or one of its limits is reached |
+| `409`            | Read the post again and send the current revision            |
+| `422`            | Fix the fields named in the answer                           |
+| `429`            | Wait for the seconds in `Retry-After`                        |
+| `5xx` on a write | Repeat with the same `Idempotency-Key`                       |
 
 ## Limits per plan
 
 | Plan       | Keys | Requests in 15 minutes | Requests in 24 hours |
 | ---------- | ---- | ---------------------- | -------------------- |
-| Free       | 1    | 150                    | 600                  |
 | Essentials | 3    | 450                    | 1,800                |
 | Team       | 5    | 1,500                  | 6,000                |
+| Agency     | 10   | 3,000                  | 12,000               |
 
-There is a 30-day limit too, which grows with your channels: 1,000 requests per channel on Free. One post needs about four requests, so a release script never comes near it. A loop over an old archive does. [Prices](/pricing) are per channel.
+There is a 30-day limit too, which grows with your channels: 3,000 requests per channel on Essentials. One post needs about four requests, so a release script never comes near it. A loop over an old archive does. [All plans](/pricing).
 
 ## When curl is not the right tool
 
@@ -147,7 +147,7 @@ There is a 30-day limit too, which grows with your channels: 1,000 requests per 
 
 ### Is there a free social media API?
 
-Yes. PostMovo's Free plan includes one API key for three channels and 10 scheduled posts per channel.
+PostMovo's is free for the first {{trial}} days, with all networks and API keys. After that it is part of every plan, from {{essentials}} a month.
 
 ### Do I need a developer app on each network?
 

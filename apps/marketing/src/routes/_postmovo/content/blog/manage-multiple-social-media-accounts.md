@@ -1,14 +1,14 @@
-To manage multiple social media accounts without logging in and out, connect them all to one tool, write each post once with a version per network, and let a queue send them. Then answer the comments in one sitting a day. In PostMovo this works for one brand on many networks, for several brands, and for several channels on the same network, and the first three channels are free.
+To manage multiple social media accounts without logging in and out, connect them all to one tool, write each post once with a version per network, and let a queue send them. Then answer the comments in one sitting a day. In PostMovo this works for one brand on many networks, for several brands, and for several channels on the same network, and the first {{trial}} days are free.
 
 ## Which kind of "multiple" you have
 
 The three cases need different setups, and different plans.
 
-| Your case                       | What must stay apart             | What can be shared         | In PostMovo                                        |
-| ------------------------------- | -------------------------------- | -------------------------- | -------------------------------------------------- |
-| One brand on many networks      | Text and format per network      | Ideas, files, schedule     | Free up to 3 channels, then $6 per channel a month |
-| Several channels on one network | Content and audience             | Production, style, routine | The same: each channel counts as one               |
-| Several brands or clients       | Channels, files, people, reports | Your routine               | One workspace per brand, on the Team plan          |
+| Your case                       | What must stay apart             | What can be shared         | In PostMovo                                |
+| ------------------------------- | -------------------------------- | -------------------------- | ------------------------------------------ |
+| One brand on many networks      | Text and format per network      | Ideas, files, schedule     | {{essentials}} a month for 5 channels      |
+| Several channels on one network | Content and audience             | Production, style, routine | The same: each channel counts as one       |
+| Several brands or clients       | Channels, files, people, reports | Your routine               | One workspace per brand, on Team or Agency |
 
 ## Put all accounts in one place
 
@@ -33,7 +33,7 @@ Check the list of networks before you move everything. PostMovo connects [27 of 
 
 Say one thing in several places without sounding like a copy. For a single post, here is [how to send it everywhere at once](/blog/post-to-all-social-media-at-once).
 
-- **Plan ideas, not posts.** Write the idea once, for example "why we changed our prices". The [Ideas board](/features/create) keeps up to 100 of them on the Free plan.
+- **Plan ideas, not posts.** Write the idea once, for example "why we changed our prices". The [Ideas board](/features/create) keeps them by group and tag.
 - **Choose where it goes.** Two or three networks per idea is normal. Not every idea belongs everywhere.
 - **Change the first line, the length and the last sentence** for each. [Finished examples](/blog/cross-post-without-sounding-like-a-robot) show how much is enough.
 
@@ -55,7 +55,7 @@ Here the danger is a post on the wrong account. It happens to careful people, us
 3. **One approval step** for brands where a mistake is expensive. [A light version](/blog/social-media-approval-workflow-for-small-teams) is enough for most.
 4. **One brand sheet:** tone, words to avoid, who approves, who to call when something goes wrong.
 
-Several workspaces, roles and approvals are part of [the Team plan](/pricing), at $12 per channel a month, or $10 with yearly billing, for any number of people. You can try it for 14 days without a card. For networks you open directly, use a separate browser profile per brand, each with its own color.
+Several workspaces, roles and approvals are part of [the Team plan](/pricing), at {{team}} a month for 15 channels and any number of people. Its first {{trial}} days are free. For networks you open directly, use a separate browser profile per brand, each with its own color.
 
 Block your time by brand, too. Two hours for one client, then two for the next, works better than switching every ten minutes.
 
@@ -93,7 +93,7 @@ If you need much more than three hours a week, look at the list of accounts befo
 - What happens when one channel fails?
 - Can you keep brands apart?
 
-PostMovo answers them like this: [27 networks](/channels), a price per channel and none per user, own text, times and time zone for each channel, a **Retry** button with the network's reason, and separate workspaces for brands on Team. How others count is in [Buffer alternatives](/blog/buffer-alternatives) and [free schedulers](/blog/free-social-media-schedulers).
+PostMovo answers them like this: [27 networks](/channels), one price for up to five, 15 or 100 channels and none per user, own text, times and time zone for each channel, a **Retry** button with the network's reason, and separate workspaces for brands on Team. How others count is in [Buffer alternatives](/blog/buffer-alternatives) and [free schedulers](/blog/free-social-media-schedulers).
 
 ## Frequently asked questions
 
@@ -103,7 +103,7 @@ Connect them to one tool, plan ideas once, write a version per network, and let 
 
 ### Is there a free app to manage multiple social media accounts?
 
-Yes, several. PostMovo's Free plan covers three channels with 10 scheduled posts each, comments and numbers included.
+[Several tools have a free plan](/blog/free-social-media-schedulers), most of them for up to three accounts. PostMovo is free for the first {{trial}} days, comments and numbers included.
 
 ### Can I post to all my accounts at the same time?
 

@@ -66,7 +66,7 @@ In PostMovo you do this in one window:
 
 [Write one post that fits every network, free](https://app.postmovo.com/register)
 
-X is part of PostMovo's paid plans and the 14-day trial. Developers find the same numbers for the API in [the docs](https://postmovo.com/docs/automate/character-limits).
+X is part of every [PostMovo plan](/pricing). Developers find the same numbers for the API in [the docs](https://postmovo.com/docs/automate/character-limits).
 
 If the idea does not fit, it may want to be a thread. [How to write and schedule one](/blog/how-to-schedule-a-thread-on-x-threads-and-bluesky).
 

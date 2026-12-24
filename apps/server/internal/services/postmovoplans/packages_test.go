@@ -142,6 +142,7 @@ func TestAChannelHasOneFreeTrial(t *testing.T) {
 	available, _ = offer("first")
 	require.False(t, available, "the trial runs once")
 	require.NoError(t, joining("first", "blog"), "a trial takes in new channels")
+	test.connect("first", "threads", "blog")
 
 	// The same channel in another account does not start a second trial.
 	test.connect("second", "threads", "shop")
@@ -149,8 +150,9 @@ func TestAChannelHasOneFreeTrial(t *testing.T) {
 	require.False(t, available)
 	require.Equal(t, "@shop", used)
 
-	// Nor does it join a trial that began with other channels.
-	test.connect("third", "threads", "other")
+	// Nor does it join a trial that began with other channels. The same name on
+	// another network is another channel.
+	test.connect("third", "bluesky", "shop")
 	available, _ = offer("third")
 	require.True(t, available)
 	test.subscribe("third", StatusTrialing, Essentials)
@@ -161,10 +163,12 @@ func TestAChannelHasOneFreeTrial(t *testing.T) {
 	}
 	require.NoError(t, joining("first", "shop"), "its own channel comes back")
 
-	// Whoever pays connects what they like, and a year later it is forgotten.
+	// Whoever pays connects what they like, and nothing is remembered of a
+	// channel after it was disconnected.
 	test.subscribe("third", "active", Essentials)
 	require.NoError(t, joining("third", "shop"))
-	test.plans.now = func() time.Time { return testNow.AddDate(1, 0, 1) }
+	_, err := test.db.NewUpdate().Model((*models.SocialAccount)(nil)).Set("is_active = FALSE").Where("workspace_id = ?", "ws-first").Exec(t.Context())
+	require.NoError(t, err)
 	available, _ = offer("second")
 	require.True(t, available)
 }

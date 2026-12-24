@@ -1,4 +1,4 @@
-An Instagram collab post is one post with several authors. On the caption screen, tap **Tag people**, then **Invite collaborator**, and choose up to five accounts. Once they accept, the post carries every name, appears on every profile and collects one set of likes and comments. Instagram's app cannot schedule a collab post. PostMovo can, with up to three collaborators, and the Free plan includes it.
+An Instagram collab post is one post with several authors. On the caption screen, tap **Tag people**, then **Invite collaborator**, and choose up to five accounts. Once they accept, the post carries every name, appears on every profile and collects one set of likes and comments. Instagram's app cannot schedule a collab post. PostMovo can, with up to three collaborators, on every plan.
 
 ## What a collab post does
 
@@ -66,7 +66,7 @@ Plan the posts around it in the same sitting: a teaser two days before, and a th
 
 [Schedule your next collab post for free](https://app.postmovo.com/register)
 
-PostMovo's [Free plan](/pricing) holds 10 scheduled posts for each of three channels. That covers the teaser, the collab and the thank-you, with room for the rest of the month. The other rules are in [Instagram posts and Reels](/blog/how-to-schedule-instagram-posts-and-reels).
+In PostMovo the teaser, the collab and the thank-you wait in one queue with the rest of the month, on [every plan](/pricing). The other rules are in [Instagram posts and Reels](/blog/how-to-schedule-instagram-posts-and-reels).
 
 ## Private accounts
 

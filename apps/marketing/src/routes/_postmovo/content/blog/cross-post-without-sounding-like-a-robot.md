@@ -31,7 +31,7 @@ This is how the versions come out of [one post in PostMovo](/features/publish):
 
 [Write one post for three networks for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) covers three channels with 10 scheduled posts each, chosen from [all networks except X](/channels), which needs a paid plan.
+[Every plan](/pricing) has [all networks](/channels), and the first {{trial}} days are free.
 
 ## What to change for each network
 
@@ -107,4 +107,4 @@ Better not. Spread the versions over hours or days, so that the same follower do
 
 ### Is there a free tool for cross-posting?
 
-Yes. PostMovo's Free plan sends one post to up to three channels, with its own text for each. Other tools with a free plan are in [our comparison](/blog/free-social-media-schedulers).
+For a while, or for a few accounts. PostMovo is free for the first {{trial}} days and sends one post to all your channels, with its own text for each. [Tools with a free plan](/blog/free-social-media-schedulers) stop at three accounts in most cases.

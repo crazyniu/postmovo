@@ -1,4 +1,4 @@
-To schedule a Pin, open Create Pin in a free Pinterest business account, choose **Publish at a later date** and set the day and time. Pinterest accepts ten scheduled Pins at once, up to 30 days ahead. PostMovo queues Pins without the 30-day limit, at fixed times you set once, next to your other networks, and is free for three channels.
+To schedule a Pin, open Create Pin in a free Pinterest business account, choose **Publish at a later date** and set the day and time. Pinterest accepts ten scheduled Pins at once, up to 30 days ahead. PostMovo queues Pins without the 30-day limit, at fixed times you set once, next to your other networks, and is free for the first {{trial}} days.
 
 ## The rules for scheduled Pins
 
@@ -53,11 +53,11 @@ A good Pin picture takes time to make, so let it work twice. Add [Instagram](/ch
 
 [Connect your Pinterest account for free](https://app.postmovo.com/register)
 
-PostMovo's Free plan holds 10 scheduled Pins as well, and [paid plans](/pricing) have no such limit. The difference on Free is the rhythm, the date beyond 30 days and the other networks in the same place.
+In PostMovo as many Pins as you like can wait, on [every plan](/pricing). The other differences are the rhythm, the date beyond 30 days and the other networks in the same place.
 
-### Keep the next ten Pins ready
+### Keep the next Pins ready
 
-Ten places fill quickly, and the other Pins need a home until one is free. Open **Create**, choose **New idea**, and save the picture with its title, description and link. A group for each month keeps them in order. When a place is free, open the next idea and choose **Create post**. The [Ideas board](/features/create) holds 100 ideas on the Free plan.
+Pins for the season after next need a home until their month comes. Open **Create**, choose **New idea**, and save the picture with its title, description and link. A group for each month keeps them in order. When the month comes, open the idea on the [Ideas board](/features/create) and choose **Create post**.
 
 ## Plan for search, not for the moment
 
@@ -100,7 +100,7 @@ Yes. A business account is free and can schedule up to ten Pins at a time.
 
 ### How many Pins can you schedule on Pinterest?
 
-Ten at once on Pinterest itself, and ten on PostMovo's Free plan. As soon as one is published, its place is free again. A CSV file takes up to 200 pictures or videos.
+Ten at once on Pinterest itself. As soon as one is published, its place is free again. A CSV file takes up to 200 pictures or videos. PostMovo has no such limit.
 
 ### How far in advance can you schedule Pins?
 

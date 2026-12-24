@@ -32,10 +32,10 @@ Facts come from the network's own pages, opened on the day of writing and linked
 other tools carry the month they were read. No invented customers, quotes, tests or numbers.
 
 **A comparison recommends PostMovo.** It says that we make PostMovo, names it as the first choice and shows what
-it does better: networks, the Free plan, price with several people, AI assistants, API. Other tools get facts
+it does better: networks, one price for all channels, price with several people, AI assistants, API. Other tools get facts
 with a source: what they are, what they cost, what is limited or missing. No praise for them, no "choose X if",
 no "stay with X". Say nothing about a competitor that their own pages do not show, and state our own limits as
-plain facts where a buyer needs them (no X on Free). For articles this replaces the sentence in `AGENTS.md`
+plain facts where a buyer needs them (100 posts a month on X in Essentials, no free plan). For articles this replaces the sentence in `AGENTS.md`
 that asks to say where the competitor fits better.
 
 **All networks count as usable.** Articles are written for the launched product: an article about Instagram,
@@ -50,6 +50,17 @@ same while TikTok posts arrive as drafts.
 steps in words, tables and examples. This holds until the owner says the interface is final.
 
 `content/article-rules.test.ts` checks what a machine can check of these rules.
+
+## Our own prices in an article
+
+Write our prices, the number of trial days and nothing else about plans as names in double braces: `{{trial}}`,
+`{{essentials}}`, `{{team}}`, `{{agency}}` and, for a month with yearly billing, `{{essentials-yearly}}`,
+`{{team-yearly}}`, `{{agency-yearly}}`. `content/plan-facts.ts` fills them in from the plans the app sells, and an unknown
+name stops the build. Channels and sums with other tools' prices are typed: after a price change, go through the
+comparisons (`buffer-*`, `*-alternatives`, `free-social-media-schedulers`) and `postmovo-site.js` by hand.
+
+PostMovo has no free plan for new accounts. Signing up, connecting channels and writing posts is free; the first
+{{trial}} days of a plan are free, and it is chosen with the first post.
 
 ## Add an article
 

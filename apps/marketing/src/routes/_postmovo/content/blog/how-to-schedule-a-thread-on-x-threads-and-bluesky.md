@@ -28,11 +28,11 @@ On the calendar the whole thread is one entry, and you drag it to move it. After
 
 [Schedule your first thread for free](https://app.postmovo.com/register)
 
-The Free plan takes one scheduled thread at a time, and [paid plans](/pricing) have no limit. If you add a channel that has no threads, such as Discord, the composer joins the parts into one message and says so.
+There is no limit on scheduled threads in [PostMovo's plans](/pricing). If you add a channel that has no threads, such as Discord, the composer joins the parts into one message and says so.
 
 ### Write the X version first
 
-280 characters is the tightest limit, and a thread that fits there fits everywhere. X needs a paid plan in PostMovo, because X charges tools for posting. Threads, Bluesky and Mastodon are in the Free plan.
+280 characters is the tightest limit, and a thread that fits there fits everywhere. Every part counts as one post on X, and a PostMovo plan holds from 100 of them a month. Threads, Bluesky and Mastodon have no such number.
 
 ## The limits, network by network
 
@@ -99,15 +99,15 @@ Use a single post when the idea fits in one breath. Four to eight parts is enoug
 
 ### Can you schedule a thread on X?
 
-Not in X's own composer, which schedules single posts. PostMovo publishes all parts at the time you choose, on a paid plan or in the 14-day trial. [How to schedule posts on X](/blog/how-to-schedule-posts-on-x) shows the built-in way for one post.
+Not in X's own composer, which schedules single posts. PostMovo publishes all parts at the time you choose, on every plan. [How to schedule posts on X](/blog/how-to-schedule-posts-on-x) shows the built-in way for one post.
 
 ### Can you schedule a thread on Threads?
 
-Single posts, yes. For a chain, Meta gives no clear answer about its own scheduler. In PostMovo a chain for Threads is one post with several parts, on the Free plan too. The other rules are in [how to schedule Threads posts](/blog/how-to-schedule-threads-posts).
+Single posts, yes. For a chain, Meta gives no clear answer about its own scheduler. In PostMovo a chain for Threads is one post with several parts. The other rules are in [how to schedule Threads posts](/blog/how-to-schedule-threads-posts).
 
 ### Can I schedule a Bluesky thread for free?
 
-Yes, with a tool. PostMovo's Free plan includes Bluesky and one scheduled thread at a time.
+Bluesky itself has no scheduler, so you need a tool. PostMovo is free for the first {{trial}} days, with threads and Bluesky in every plan.
 
 ### How long should a thread be?
 

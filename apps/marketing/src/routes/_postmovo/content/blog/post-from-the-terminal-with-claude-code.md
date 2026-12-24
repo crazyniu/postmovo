@@ -117,7 +117,7 @@ jobs:
             --schedule draft
 ```
 
-The key comes from **Settings › API › New key**. Choose the access level **CLI and automation**, limit it to this workspace and give it an expiration date. The Free plan includes one key. For your own program there is [the REST API](/blog/social-media-api-schedule-posts-with-one-request), and for a visual flow [the n8n node](/blog/automate-social-media-with-n8n).
+The key comes from **Settings › API › New key**. Choose the access level **CLI and automation**, limit it to this workspace and give it an expiration date. [Every plan](/pricing) includes API keys. For your own program there is [the REST API](/blog/social-media-api-schedule-posts-with-one-request), and for a visual flow [the n8n node](/blog/automate-social-media-with-n8n).
 
 ## Frequently asked questions
 
@@ -135,7 +135,7 @@ Yes, with the same address and a slightly different setup: [Cursor](/agents/curs
 
 ### Can I use it for free?
 
-PostMovo's Free plan includes the MCP server, three channels and 10 scheduled posts per channel. Claude Code itself runs on your own Claude account.
+PostMovo is free for the first {{trial}} days, the MCP server included, and costs from {{essentials}} a month after that. Claude Code itself runs on your own Claude account.
 
 ### Can the agent publish by accident?
 

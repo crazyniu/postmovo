@@ -14,7 +14,7 @@ Skim the list below once, then do this. It takes about 20 minutes.
 
 [Put your first five ideas on the board for free](https://app.postmovo.com/register)
 
-The Free plan holds 100 ideas and 10 scheduled posts per channel, which is about three weeks of posts.
+Ten posts in the queue are about three weeks.
 
 ## Ideas that show your work
 

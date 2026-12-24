@@ -49,7 +49,7 @@ Each channel then posts at its own time. The calendar shows the week for all of 
 
 [Connect your Tumblr blog for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) covers three channels with 10 scheduled posts each. A Tumblr post holds up to 30 photos or one MP4 video. In **Platform settings**, **Publish as** can also send the post to Tumblr's own queue or save it as a draft there.
+A Tumblr post holds up to 30 photos or one MP4 video. In **Platform settings**, **Publish as** can also send the post to Tumblr's own queue or save it as a draft there.
 
 The weak point: PostMovo does not read Tumblr. Notes, replies and reblogs stay in the Tumblr app, and queued reblogs are a job for Tumblr's own queue.
 
@@ -110,7 +110,7 @@ Say you draw comics and want your blog to stay alive while you work.
 
 ### Can you schedule posts on Tumblr for free?
 
-Yes. Scheduling and the queue are part of every Tumblr account. To schedule for Tumblr and two more networks at once, PostMovo's Free plan is enough.
+Yes. Scheduling and the queue are part of every Tumblr account. PostMovo schedules for Tumblr and your other networks at once, free for the first {{trial}} days.
 
 ### Why is my Tumblr queue not posting?
 

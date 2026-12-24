@@ -66,7 +66,7 @@ The same clip can go to TikTok and YouTube Shorts if you export it clean. Tick t
 
 [Queue your first month of Reels for free](https://app.postmovo.com/register)
 
-The Free plan of PostMovo has room for 100 ideas and 10 scheduled posts per channel, so eight Reels fit.
+PostMovo keeps all thirty ideas on one board and takes the eight Reels into the queue at once.
 
 ## The four-shot recipe
 

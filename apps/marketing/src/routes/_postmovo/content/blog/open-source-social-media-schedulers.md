@@ -1,4 +1,4 @@
-Five open source social media schedulers are maintained today: Postiz, Mixpost, BrightBean Studio, TryPost and OpenPost. Installing one takes an evening. Getting Instagram, TikTok and LinkedIn to accept it takes weeks, because you need your own developer app at each network. PostMovo is open source as well and runs hosted, with those approvals as our job, free for three channels.
+Five open source social media schedulers are maintained today: Postiz, Mixpost, BrightBean Studio, TryPost and OpenPost. Installing one takes an evening. Getting Instagram, TikTok and LinkedIn to accept it takes weeks, because you need your own developer app at each network. PostMovo is open source as well and runs hosted, with those approvals as our job, free for the first {{trial}} days.
 
 We make PostMovo, which is built on OpenPost. We have no packaged version for your own server, so it stands beside the table and not in it.
 
@@ -31,28 +31,28 @@ It is much easier with networks that need no review: **Bluesky, Mastodon, Discor
 
 [PostMovo](/) has [its code on GitHub](https://github.com/crazyniu/postmovo) under the AGPL-3.0, so you can read what happens to your posts and your keys. The server, the backups, the updates and the review at each network are on our side.
 
-|                                | On your own server              | PostMovo                                 |
-| ------------------------------ | ------------------------------- | ---------------------------------------- |
-| Until the first Instagram post | Days to weeks for Meta's review | Sign in and approve the access           |
-| Server                         | $5 to $25 a month               | Included                                 |
-| Updates when a network changes | You install them                | We do                                    |
-| Up to 3 channels               | Server and your time            | Free                                     |
-| 5 channels                     | Server and your time            | 5 x $6 = $30, or $25 with yearly billing |
-| API, n8n, MCP                  | Depends on the project          | Every plan                               |
+|                                | On your own server              | PostMovo                       |
+| ------------------------------ | ------------------------------- | ------------------------------ |
+| Until the first Instagram post | Days to weeks for Meta's review | Sign in and approve the access |
+| Server                         | $5 to $25 a month               | Included                       |
+| Updates when a network changes | You install them                | We do                          |
+| 5 channels                     | Server and your time            | {{essentials}} a month         |
+| 15 channels and a team         | Server and your time            | {{team}} a month               |
+| API, n8n, MCP                  | Depends on the project          | Every plan                     |
 
 It takes ten minutes to find out whether this is enough for you:
 
 1. Sign up, name the workspace and set its **Timezone**.
 2. Choose **+** beside **Channels** and pick a network. Bluesky asks for an app password, Mastodon opens your own server's sign-in page, and YouTube and TikTok open theirs. You register no developer app.
 3. Open the gear beside the channel's name and set its **Posting times**.
-4. Choose **New**, write a post and choose **Add to Queue**. Put in next week's posts, up to ten per channel.
+4. Choose **New**, write a post and choose **Add to Queue**. Put in next week's posts.
 5. Open **Publish → Calendar** and look at the week.
 
 {{status:instagram,facebook,linkedin,x}}
 
-[Test a queue on three channels for free](https://app.postmovo.com/register)
+[Test a queue on your channels for free](https://app.postmovo.com/register)
 
-PostMovo covers [27 networks](/channels), a comment inbox, statistics and, on Team, approvals. [Each channel after the tenth costs less](/pricing).
+PostMovo covers [27 networks](/channels), a comment inbox, statistics and, on Team, approvals. [All plans](/pricing).
 
 ## What each project needs
 
@@ -127,7 +127,7 @@ If you already run Postiz and are tired of it, [Postiz alternatives](/blog/posti
 
 ### What is the best open source social media scheduler?
 
-Without a server, we recommend our own, PostMovo: open source, hosted, free for three channels. For your own server, compare the five projects by the services they need and the date of the last release.
+Without a server, we recommend our own, PostMovo: open source, hosted, from {{essentials}} a month after {{trial}} free days. For your own server, compare the five projects by the services they need and the date of the last release.
 
 ### Is Postiz really free?
 

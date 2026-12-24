@@ -1,4 +1,4 @@
-Our pick among the Postiz alternatives is PostMovo: a free plan with three channels instead of a seven-day trial, a comment inbox, approvals, and no server to look after. It is open source too. If you want to run the software yourself, four maintained open source projects are compared further down.
+Our pick among the Postiz alternatives is PostMovo: {{trial}} free days instead of seven, five channels for {{essentials}} a month instead of $29, a comment inbox, approvals, and no server to look after. It is open source too. If you want to run the software yourself, four maintained open source projects are compared further down.
 
 We make PostMovo, which is built on one of those projects, OpenPost. Everything here was checked in December 2026.
 
@@ -6,22 +6,21 @@ We make PostMovo, which is built on one of those projects, OpenPost. Everything 
 
 Postiz has [four hosted plans](https://postiz.com/pricing), and the code is on [GitHub](https://github.com/gitroomhq/postiz-app).
 
-|                        | Postiz, hosted          | PostMovo                             |
-| ---------------------- | ----------------------- | ------------------------------------ |
-| Free plan              | No, 7-day trial         | 3 channels, 10 waiting posts each    |
-| 1 channel              | $29 a month             | Free, or $6 without limits           |
-| 3 channels             | $29 a month             | Free, or 3 x $6 = $18 without limits |
-| 5 channels             | $29 a month, one person | 5 x $6 = $30                         |
-| Comment inbox          | Not on the pricing page | Every plan                           |
-| Approvals              | Not on the pricing page | Team, $12 per channel                |
-| API and AI assistants  | Every paid plan         | Every plan, also Free                |
-| Refund on yearly plans | No                      | Try it free for as long as you like  |
+|                        | Postiz, hosted          | PostMovo                                   |
+| ---------------------- | ----------------------- | ------------------------------------------ |
+| Trial                  | 7 days                  | {{trial}} days                             |
+| Up to 5 channels       | $29 a month, one person | {{essentials}} a month, one person         |
+| 10 channels            | $39 a month             | {{team}} a month, for up to 15             |
+| Comment inbox          | Not on the pricing page | Every plan                                 |
+| Approvals              | Not on the pricing page | Team, {{team}} a month                     |
+| API and AI assistants  | Every paid plan         | Every plan                                 |
+| Refund on yearly plans | No                      | In full within 14 days of the first charge |
 
-Its plans hold 5, 10, 30 and 100 channels for $29, $39, $49 and $99 a month. If you have two or three, you pay for five.
+Its plans hold 5, 10, 30 and 100 channels for $29, $39, $49 and $99 a month. PostMovo's hold 5, 15 and 100 for {{essentials}}, {{team}} and {{agency}}, and the two larger ones include approvals and any number of people.
 
 ## What you get in PostMovo
 
-- **A start without a bill or a server.** Connect a channel, set the times, write. Postiz on your own machine needs Docker with PostgreSQL, Redis and Temporal.
+- **A start without a server.** Connect a channel, set the times, write. Postiz on your own machine needs Docker with PostgreSQL, Redis and Temporal.
 - **No developer apps.** On your own server you register an app at Meta, TikTok, LinkedIn and Google and wait for their reviews. In PostMovo you sign in to the network and approve the access.
 - **Answers, not only posts.** [Community](/features/community) collects comments from your channels, with saved replies.
 - **A second pair of eyes.** [Approvals](/features/collaborate) with a preview for each channel, feedback and a history of versions.
@@ -62,7 +61,7 @@ Whichever you choose, the software is the small part. You also need a domain, ba
 
 ## Other hosted tools
 
-- **[Buffer](https://buffer.com/pricing)** costs $6 per channel like PostMovo, for 12 networks. Its source is not public. [The comparison](/blog/buffer-alternatives).
+- **[Buffer](https://buffer.com/pricing)** costs $6 per channel, for 12 networks. Its source is not public. [The comparison](/blog/buffer-alternatives).
 - **[Zernio](https://zernio.com/pricing)** is an interface for developers without a calendar for people. The first two accounts are free, the third to tenth cost $6 a month each.
 
 ## Before you leave Postiz
@@ -73,7 +72,7 @@ Save your drafts and media in your own folder. If you hosted it yourself, remove
 
 ### Is there a free alternative to Postiz without a server?
 
-Yes. PostMovo has a hosted free plan with three channels, ten waiting posts on each, comments, numbers and an API key. [More free plans](/blog/free-social-media-schedulers).
+[Several hosted tools have a free plan](/blog/free-social-media-schedulers), with limits of their own. PostMovo is free for {{trial}} days, with all networks, comments, numbers and an API key, and costs {{essentials}} a month after that.
 
 ### Does Postiz have a free trial?
 

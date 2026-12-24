@@ -21,7 +21,7 @@ Opening four apps and copying figures takes longer than reading them. Set this u
 
 [See all your numbers on one page, free](https://app.postmovo.com/register)
 
-Insights and its export are part of the Free plan, for three channels.
+Insights and its export are part of every plan.
 
 ## Compare posts fairly
 
@@ -69,7 +69,7 @@ Once a week for ten minutes, on the same day. Daily checks show noise, because a
 
 ### Can I see the numbers of all networks in one place?
 
-Yes. Insights in PostMovo shows views, engagement and followers for all connected channels, next to the period before. It is part of the Free plan for three channels.
+Yes. Insights in PostMovo shows views, engagement and followers for all connected channels, next to the period before. It is part of every plan.
 
 ### Why do my numbers differ from the network's own app?
 

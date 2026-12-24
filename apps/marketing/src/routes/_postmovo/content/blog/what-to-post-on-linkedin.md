@@ -69,7 +69,7 @@ An idea is gone by Friday if nobody writes it down. In PostMovo, the [Ideas boar
 
 [Plan your next week on LinkedIn for free](https://app.postmovo.com/register)
 
-PostMovo's Free plan holds 100 ideas and 10 scheduled posts per channel. If you use Claude or ChatGPT, [connect it](/agents) and say "save this as an idea" at the end of a chat. LinkedIn's own scheduler is free as well, one post at a time. [Both ways, step by step](/blog/how-to-schedule-linkedin-posts).
+PostMovo keeps the ideas on one board and sends the posts at your times. If you use Claude or ChatGPT, [connect it](/agents) and say "save this as an idea" at the end of a chat. LinkedIn's own scheduler is free as well, one post at a time. [Both ways, step by step](/blog/how-to-schedule-linkedin-posts).
 
 A good LinkedIn post has a second life elsewhere. Tick [Threads](/channels/threads) or [Bluesky](/channels/bluesky) on the same draft, and shorten the text on that tab. How to change the tone in five minutes is in [cross-posting](/blog/cross-post-without-sounding-like-a-robot).
 
@@ -178,4 +178,4 @@ Yes, if there is something in it for the people who follow you at work. A story 
 
 ### Where should I keep my LinkedIn post ideas?
 
-In one list you open every week. A note on your phone works. PostMovo's Ideas board adds tags, photos and groups, holds 100 ideas for free, and turns an idea into a scheduled LinkedIn post with one button.
+In one list you open every week. A note on your phone works. PostMovo's Ideas board adds tags, photos and groups, and turns an idea into a scheduled LinkedIn post with one button.
