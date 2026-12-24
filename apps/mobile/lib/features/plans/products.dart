@@ -7,8 +7,9 @@ import 'plans_data.dart';
 const playSubscription = 'postmovo';
 
 extension Product on Order {
-  /// The product's name in both stores, such as `team-3-yearly`.
-  String get id => '$plan-$channels-${yearly ? 'yearly' : 'monthly'}';
+  /// The product's name in both stores, such as `team3yearly`. Apple refuses hyphens and Google
+  /// anything but hyphens, so it has only letters and digits.
+  String get id => '$plan$channels${yearly ? 'yearly' : 'monthly'}';
 
   /// Changing from [other] to this one is an upgrade and starts at once. Any other change
   /// waits for the end of the paid period. The server ranks them the same way.
@@ -25,7 +26,7 @@ final allProducts = [
   for (final plan in const ['essentials', 'team'])
     for (final yearly in const [false, true])
       for (var channels = 1; channels <= mostChannels; channels++)
-        Order(plan, channels, yearly: yearly),
+        if (Order(plan, channels, yearly: yearly).sold) Order(plan, channels, yearly: yearly),
 ];
 
 /// The order behind a product ID, or null for a name the stores do not sell.

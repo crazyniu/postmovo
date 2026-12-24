@@ -219,7 +219,7 @@ class _SpeakSheetState extends State<_SpeakSheet> with WidgetsBindingObserver {
     final note = switch (_mode) {
       _Mode.closed => t.micClosed,
       _Mode.silent => t.noRecogniser,
-      _ => t.speakNote,
+      _ => t.speakPrivacy,
     };
     return PopScope(
       canPop: false,

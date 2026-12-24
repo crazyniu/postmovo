@@ -148,8 +148,8 @@ class SettingsPage extends ConsumerWidget {
       children: [
         SheetTitle(context.t.language),
         for (final (code, name) in [
-          (null, context.t.languagePhone),
           for (final e in _tongues.entries) (e.key, e.value),
+          (null, context.t.languagePhone),
         ])
           PmRow(
             title: name,

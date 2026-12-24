@@ -585,6 +585,7 @@
   "paymentStrip": "有一笔扣款没成功",
   "isOn": "可用",
   "gotIt": "知道了",
+  "yearlyMost": "按年付最多 {count} 个渠道，按月付最多 {most} 个。",
   "storeSoon": "套餐还没有在 {store} 上架，不会扣款。",
   "inDollars": "合 {price} 美元",
   "nextPlan": "{day} 起改为 {plan}，{channels}",
@@ -747,5 +748,13 @@
   "widgetSignIn": "登录后查看帖子",
   "widgetPhoto": "用照片发帖",
   "widgetIdea": "记下灵感",
-  "widgetTurn": "该你发布"
+  "widgetTurn": "该你发布",
+  "speakPrivacy": "保存前，PostMovo 不会收到任何内容。",
+  "skipFailed": "这几个都不发了",
+  "altFilmTitle": "描述这段视频",
+  "altFilmText": "给看不见画面的人，平台也会读取。",
+  "partAdd": "再加一段",
+  "partRemove": "删掉这一段",
+  "partRemoved": "这一段已删掉。",
+  "partsShared": "这条分成了几段，请在“全部渠道”里修改。"
 }

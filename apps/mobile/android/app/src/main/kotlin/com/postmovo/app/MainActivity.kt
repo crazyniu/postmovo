@@ -2,6 +2,8 @@ package com.postmovo.app
 
 import android.content.ContentValues
 import android.content.Intent
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -10,12 +12,18 @@ import android.os.Looper
 import android.provider.MediaStore
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
+    private var films: ExecutorService? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "postmovo/phone").setMethodCallHandler { call, result ->
@@ -33,6 +41,16 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        val worker = Executors.newSingleThreadExecutor().also { films = it }
+        val screen = Handler(Looper.getMainLooper())
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "postmovo/film")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "frame") return@setMethodCallHandler result.notImplemented()
+                worker.execute {
+                    val picture = try { frame(call) } catch (_: Exception) { null }
+                    screen.post { result.success(picture) }
+                }
+            }
     }
 
     /** Puts a file among the phone's pictures. Before Android 10 that needs the right to all files,
@@ -72,5 +90,33 @@ class MainActivity : FlutterActivity() {
         val start = packageManager.getLaunchIntentForPackage(app) ?: return false
         startActivity(start.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return true
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        films?.shutdown()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    /** One picture of a film as JPEG, upright, no larger than asked for. */
+    private fun frame(call: MethodCall): ByteArray? {
+        val film = call.argument<String>("film")!!
+        val at = call.argument<Number>("at")!!.toLong() * 1000
+        val size = call.argument<Int>("size")!!
+        val reader = MediaMetadataRetriever()
+        try {
+            if (film.startsWith("/")) reader.setDataSource(film)
+            else reader.setDataSource(film, call.argument<Map<String, String>>("headers") ?: emptyMap())
+            val near = MediaMetadataRetriever.OPTION_CLOSEST
+            val picture = (
+                if (Build.VERSION.SDK_INT >= 27) reader.getScaledFrameAtTime(at, near, size, size)
+                else reader.getFrameAtTime(at, near)
+            ) ?: return null
+            val out = ByteArrayOutputStream()
+            picture.compress(Bitmap.CompressFormat.JPEG, 88, out)
+            picture.recycle()
+            return out.toByteArray()
+        } finally {
+            reader.release()
+        }
     }
 }

@@ -112,14 +112,16 @@ void main() {
     door = _Door();
   });
 
-  test('forty products, each with the name the server knows', () {
-    expect({for (final o in allProducts) o.id}, hasLength(40));
-    expect(const Order('team', 3, yearly: true).id, 'team-3-yearly');
+  test('thirty-eight products, each with the name the server knows', () {
+    expect({for (final o in allProducts) o.id}, hasLength(38));
+    expect(const Order('team', 3, yearly: true).id, 'team3yearly');
     for (final order in allProducts) {
       final read = orderOf(order.id)!;
       expect((read.plan, read.channels, read.yearly), (order.plan, order.channels, order.yearly));
     }
-    expect(orderOf('team-11-yearly'), isNull);
+    expect(orderOf('team11yearly'), isNull);
+    expect(orderOf('team9yearly'), isNull, reason: 'above the highest price of the App Store');
+    expect(const Order('team', 9, yearly: true).most, 8);
     expect(orderOf('postmovo'), isNull);
   });
 

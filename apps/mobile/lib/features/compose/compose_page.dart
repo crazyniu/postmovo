@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +26,7 @@ import '../posts/post_card.dart';
 import '../posts/posts_data.dart';
 import 'channel_settings.dart';
 import 'composer.dart';
+import 'film.dart';
 import 'help_sheet.dart';
 import 'kept.dart';
 import 'planned_page.dart';
@@ -79,6 +81,9 @@ class _ComposePageState extends ConsumerState<ComposePage> {
 
   /// The part that was written last.
   int _partAt = 0;
+
+  /// The part just added: the keyboard goes there.
+  int? _fresh;
 
   @override
   void initState() {
@@ -175,10 +180,38 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       final files = camera
           ? [?await picker.pickImage(source: ImageSource.camera)]
           : await picker.pickMultipleMedia();
-      if (files.isNotEmpty) await _post!.attach(files);
+      if (files.isNotEmpty) {
+        final post = _post!;
+        await post.attach(files, to: post.parts[_partAt.clamp(0, post.parts.length - 1)]);
+      }
     } on PlatformException {
       if (mounted) say(context, context.t.photosClosed, bad: true);
     }
+  }
+
+  void _goOn([int? at, Part? part]) {
+    final post = _post!, i = at ?? post.parts.length;
+    _texts.insert(i, TaggedText(text: part?.text ?? ''));
+    _partAt = i;
+    _fresh = part == null ? i : null;
+    _tab = null;
+    post.addPart(i, part);
+  }
+
+  void _dropPart(int i) {
+    final post = _post!, text = _texts.removeAt(i), old = post.removePart(i);
+    _partAt = _partAt.clamp(0, post.parts.length - 1);
+    _fresh = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) => text.dispose());
+    if (old.text.trim().isEmpty && old.media.isEmpty) return;
+    say(
+      context,
+      context.t.partRemoved,
+      action: context.t.undo,
+      onAction: () {
+        if (mounted) _goOn(i.clamp(1, _post!.parts.length), old);
+      },
+    );
   }
 
   Future<void> _close() async {
@@ -418,13 +451,32 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       for (final (i, part) in post.parts.indexed) ...[
         if (i > 0)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1, color: c.line),
+            padding: const EdgeInsets.only(top: 12, bottom: 4),
+            child: Row(
+              spacing: 8,
+              children: [
+                Text('${i + 1}', style: Ty.subS.on(c.ink3)),
+                Expanded(child: Divider(height: 1, color: c.line)),
+                Semantics(
+                  container: true,
+                  child: Press(
+                    label: t.partRemove,
+                    onTap: () => _dropPart(i),
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: Center(child: PmIcon('x', size: 18, color: c.ink2)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         _TextArea(
+          key: ObjectKey(_texts[i]),
           controller: _texts[i],
           focus: i == 0 ? _focus : null,
-          autofocus: i == 0 && part.text.isEmpty && widget.start.files.isEmpty,
+          autofocus: i == _fresh || (i == 0 && part.text.isEmpty && widget.start.files.isEmpty),
+          onTap: () => _partAt = i,
           hint: i == 0 ? t.writeHint : t.writeMore,
           onChanged: (text) {
             _partAt = i;
@@ -436,10 +488,16 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         _MediaRow(
           post: post,
           part: part,
-          onAdd: i == 0 ? _pick : null,
+          onAdd: i == 0 || part.media.isNotEmpty
+              ? () {
+                  _partAt = i;
+                  _pick();
+                }
+              : null,
           onFilm: (film) => openFilm(context, post, film, chosen),
         ),
       ],
+      Reveal(child: post.canGoOn ? _GoOn(onTap: _goOn) : null),
       _Issues(post: post, chosen: chosen, onOpen: chosen.length > 1 ? _show : null),
       if (single != null) ...[
         const SizedBox(height: 16),
@@ -453,7 +511,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     final own = version.text != null, locked = post.parts.length > 1 || version.arranged;
     return [
       if (locked)
-        Text(t.arrangedOnComputer, style: Ty.sub.on(c.ink3))
+        Text(version.arranged ? t.arrangedOnComputer : t.partsShared, style: Ty.sub.on(c.ink3))
       else
         Row(
           children: [
@@ -489,6 +547,11 @@ class _ComposePageState extends ConsumerState<ComposePage> {
           version.text = text == post.first.text ? null : text;
           post.touch();
         },
+      ),
+      Reveal(
+        child: !locked && post.canGoOn && (version.format?.endsWith('.thread') ?? false)
+            ? _GoOn(onTap: _goOn)
+            : null,
       ),
       _Issues(post: post, chosen: [channel]),
       const SizedBox(height: 16),
@@ -611,7 +674,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   Future<void> _help(List<Channel> chosen) async {
     final post = _post!, tab = chosen.where((ch) => ch.id == _tab).firstOrNull, t = context.t;
     if (tab != null && (post.parts.length > 1 || post.version(tab.id).arranged)) {
-      return say(context, t.arrangedOnComputer);
+      return say(context, post.version(tab.id).arranged ? t.arrangedOnComputer : t.partsShared);
     }
     final i = _partAt.clamp(0, post.parts.length - 1);
     final field = tab == null ? _texts[i] : _own, before = field.text;
@@ -701,12 +764,43 @@ class TaggedText extends TextEditingController {
   }
 }
 
+/// The way to the next part of a thread.
+class _GoOn extends StatelessWidget {
+  const _GoOn({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Semantics(
+      container: true,
+      child: Press(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              PmIcon('plus', size: 18, color: context.c.brandText),
+              Text(context.t.partAdd, style: Ty.subS.on(context.c.brandText)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _TextArea extends StatelessWidget {
   const _TextArea({
+    super.key,
     required this.controller,
     required this.hint,
     required this.onChanged,
     this.focus,
+    this.onTap,
     this.autofocus = false,
     this.readOnly = false,
   });
@@ -715,12 +809,14 @@ class _TextArea extends StatelessWidget {
   final String hint;
   final ValueChanged<String> onChanged;
   final FocusNode? focus;
+  final VoidCallback? onTap;
   final bool autofocus, readOnly;
 
   @override
   Widget build(BuildContext context) => TextField(
     controller: controller,
     focusNode: focus,
+    onTap: onTap,
     autofocus: autofocus,
     readOnly: readOnly,
     maxLines: null,
@@ -1116,7 +1212,10 @@ void describe(BuildContext context, Attachment item, VoidCallback onChanged) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetTitle(t.altTitle, sub: t.altText),
+        SheetTitle(
+          item.isVideo ? t.altFilmTitle : t.altTitle,
+          sub: item.isVideo ? t.altFilmText : t.altText,
+        ),
         Field(label: t.altLabel, controller: field, autofocus: true),
         const SizedBox(height: 14),
         BigButton(
@@ -1147,14 +1246,73 @@ class AttachmentCover extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: item.isVideo
-          ? Container(
-              width: size,
-              height: size,
-              color: context.c.fill,
-              alignment: Alignment.center,
-              child: PmIcon('play', size: size * .27, color: context.c.ink2),
-            )
+          ? FilmStill(item.file!, at: item.cover ?? 0, size: size)
           : LocalPicture(item.file!, size: size),
+    );
+  }
+}
+
+/// The cover of a film that lies on the phone.
+class FilmStill extends StatefulWidget {
+  const FilmStill(this.file, {super.key, required this.at, this.size});
+
+  final XFile file;
+  final int at;
+
+  /// Null fills the place it is given.
+  final double? size;
+
+  @override
+  State<FilmStill> createState() => _FilmStillState();
+}
+
+class _FilmStillState extends State<FilmStill> {
+  Uint8List? _still;
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  @override
+  void didUpdateWidget(FilmStill old) {
+    super.didUpdateWidget(old);
+    if (old.at != widget.at || old.file.path != widget.file.path) _read();
+  }
+
+  /// A film the phone cannot read keeps the plain sign.
+  Future<void> _read() async {
+    final asked = widget;
+    final still = await Film.frame(
+      Film.of(asked.file.path),
+      at: asked.at,
+      size: asked.size == null ? 1280 : 480,
+    );
+    final now = mounted && asked.at == widget.at && asked.file.path == widget.file.path;
+    if (now) setState(() => _still = still);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = _still;
+    return Container(
+      width: widget.size,
+      height: widget.size,
+      color: context.c.fill,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (still != null) Image.memory(still, fit: BoxFit.cover, gaplessPlayback: true),
+          Center(
+            child: PmIcon(
+              'play',
+              size: (widget.size ?? 148) * .27,
+              color: still == null ? context.c.ink2 : const Color(0xFFFFFFFF),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1189,7 +1347,7 @@ class MediaTile extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Press(
-            label: item.alt.isEmpty ? t.altTitle : item.alt,
+            label: item.alt.isNotEmpty ? item.alt : (item.isVideo ? t.film : t.altTitle),
             onTap: item.failed || item.waiting
                 ? onRetry
                 : (onChanged == null ? null : onOpen ?? () => describe(context, item, onChanged!)),

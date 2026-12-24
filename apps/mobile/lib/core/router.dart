@@ -182,6 +182,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (session == SessionState.signedOut) return at.startsWith('/welcome') ? null : '/welcome';
       return outside ? '/posts' : null;
     },
+    // A newer push or link can name a page this version does not have.
+    onException: (_, _, router) => router.go('/posts'),
     routes: [
       GoRoute(
         path: '/launch',

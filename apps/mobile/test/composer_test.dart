@@ -12,6 +12,7 @@ import 'package:postmovo/features/compose/versions_page.dart';
 /// Holds one post like the server does: revisions, conflicts, and one answer per key.
 class _Server implements HttpClientAdapter {
   Json? post;
+  List<Json> accounts = [];
   final calls = <String>[], _answers = <String, (String, String)>{};
 
   /// The next change arrives, but its answer does not.
@@ -21,7 +22,7 @@ class _Server implements HttpClientAdapter {
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? _, Future<void>? _) async {
     final path = o.path, key = o.headers['Idempotency-Key'] as String?;
     if (o.method != 'GET' && !path.contains('resolve')) calls.add('${o.method} $path');
-    if (path.contains('resolve')) return _say(200, {'destinations': <Object>[]});
+    if (path.contains('resolve')) return _say(200, {'accounts': accounts});
     if (o.method == 'GET') return _say(200, post!);
     final sent = jsonEncode(o.data);
     if (key != null && _answers[key] != null) {
@@ -139,6 +140,106 @@ void main() {
     expect(await post.deliver(), true);
     expect(server.calls.where((c) => c.endsWith('publish-now')), isEmpty);
     expect((post.refused, post.theirs), (null, null));
+  });
+
+  test('a needed setting that shows its default is sent, one without stays open', () async {
+    server.accounts = [
+      {
+        'account_id': 'ch-1',
+        'settings': [
+          for (final (key, own) in [('method', 'DIRECT_POST'), ('audience', null)])
+            {
+              'key': key,
+              'type': 'select',
+              'scope': 'destination',
+              'required': true,
+              'default': own,
+            },
+        ],
+      },
+    ];
+    final post = writer()..channels.add('ch-1');
+    post.touch(save: false);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    expect(post.version('ch-1').settings, {'method': 'DIRECT_POST'});
+  });
+
+  test('the name follows the first line until somebody names the post', () {
+    final post = writer();
+    void had(String title, String body) => post.saved = {
+      'title': title,
+      'segments': [
+        {'id': 'a', 'body': body},
+      ],
+    };
+    post.first.text = 'Three new coffees\nand more';
+    expect(post.title, 'Three new coffees');
+    had('Three', 'Three');
+    expect(post.title, 'Three new coffees', reason: 'saved in the middle of a word');
+    Json named(String title) =>
+        Version.of({
+          'title': title,
+          'segments': [
+            {'publication_segment_id': 'a', 'title_override': title, 'media_inherited': true},
+          ],
+        }).input(
+          'ch-1',
+          [Part(id: 'a')],
+          title: post.title,
+          was: 'Three',
+        );
+    expect(named('Three')['title'], 'Three new coffees');
+    expect(((named('Three')['segments'] as List).first as Json)['title_override'], isNull);
+    expect(named('For YouTube')['title'], 'For YouTube');
+    had('Spring launch', 'Three');
+    expect(post.title, 'Spring launch');
+  });
+
+  test('parts written here reach a thread, a part taken away leaves nothing behind', () async {
+    final post = writer()..channels.add('ch-1');
+    post.first.text = 'One';
+    post.fits = {
+      'ch-1': Fit({
+        'output_profile': 'threads.post',
+        'available_formats': [
+          {'output_profile': 'threads.post', 'compatible': true},
+          {'output_profile': 'threads.thread', 'compatible': true},
+        ],
+      }),
+    };
+    expect(post.canGoOn, isTrue);
+    post.addPart();
+    post.parts[1].text = 'Two';
+    Json sent() => post.version('ch-1').input('ch-1', post.parts);
+    expect(sent()['output_profile'], 'threads.thread');
+    expect(sent().containsKey('segments'), isFalse);
+
+    // As the server answers: one row for each part.
+    Json row(String id) => {
+      'publication_segment_id': id,
+      if (id == 'a') 'title_override': 'One',
+      'media_inherited': true,
+      'settings': null,
+    };
+    post.parts = [Part(id: 'a', text: 'One'), Part(id: 'b', text: 'Two')];
+    post.versions['ch-1'] = Version.of({
+      'title': 'One',
+      'output_profile': 'threads.thread',
+      'format_locked': true,
+      'segments': [row('a'), row('b')],
+    });
+    expect(post.canGoOn, isTrue);
+    post.addPart();
+    expect(sent().containsKey('segments'), isFalse, reason: 'the third part would be left out');
+    post
+      ..removePart(2)
+      ..removePart(1);
+    expect(
+      [for (final s in sent()['segments'] as List) (s as Json)['publication_segment_id']],
+      ['a'],
+    );
+    expect(sent()['format_locked'], isFalse);
+    post.settle();
   });
 
   test('both versions mark only what the other does not have', () {

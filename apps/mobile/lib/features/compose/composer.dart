@@ -233,7 +233,7 @@ class Version {
   Json get json => {'text': text, 'format': format, 'settings': settings, 'raw': raw};
 
   /// The same for a new post: its parts are not in the server's list yet.
-  Version loose(Map<String, String> partNames) {
+  Version loose(Map<String, String> partNames, {Object? was}) {
     final old = raw;
     if (old == null) return this;
     return Version(
@@ -241,7 +241,8 @@ class Version {
       format: format,
       settings: settings,
       raw: {
-        for (final key in ['target_key', 'profile', 'title', 'description']) key: old[key],
+        for (final key in ['target_key', 'profile', 'title', 'description'])
+          if (key != 'title' || old[key] != was) key: old[key],
         'segments': [
           for (final s in (old['segments'] as List? ?? const []).cast<Json>())
             {
@@ -277,18 +278,29 @@ class Version {
   /// Threads joined or rearranged on the computer keep their arrangement.
   bool get arranged {
     final segments = (raw?['segments'] as List? ?? const []).cast<Json>();
-    return segments.length > 1 ||
-        segments.any((s) => (s['source_overrides'] as List? ?? const []).isNotEmpty);
+    bool own(Json s) =>
+        s['media_inherited'] == false ||
+        (s['settings'] as Json? ?? const {}).isNotEmpty ||
+        (s['title_override'] != null && s['title_override'] != raw?['title']) ||
+        ['body', 'description', 'url'].any((k) => s['${k}_override'] != null);
+    return segments.any((s) => (s['source_overrides'] as List? ?? const []).isNotEmpty) ||
+        (segments.length > 1 && segments.any(own));
   }
 
-  Json input(String channelId, List<Part> parts) {
-    final old = raw, segments = (old?['segments'] as List? ?? const []).cast<Json>();
+  /// [title] names the whole post; a channel that had the old one, [was], follows it.
+  Json input(String channelId, List<Part> parts, {String title = '', Object? was}) {
+    final old = raw, there = {for (final p in parts) p.id};
+    // A part that was taken away has no words of its own anywhere any more.
+    final segments = [
+      for (final s in (old?['segments'] as List? ?? const []).cast<Json>())
+        if (there.contains(s['publication_segment_id'])) s,
+    ];
     return {
       'social_account_id': channelId,
       if (old != null) ...{
         'target_key': old['target_key'],
         'profile': old['profile'],
-        'title': old['title'],
+        'title': old['title'] == null || old['title'] == was ? title : old['title'],
         'description': old['description'],
         'schedule_override': ?old['schedule_override'],
       },
@@ -296,7 +308,8 @@ class Version {
       'delivery_mode': byPerson ? 'reminder' : 'automatic',
       'format_locked': format != null,
       'settings': settings,
-      if (arranged || (parts.length == 1 && (text != null || segments.isNotEmpty)))
+      // Without this the server lays the parts out itself: one after the other, or as one text.
+      if (arranged || text != null || (parts.length == 1 && segments.isNotEmpty))
         'segments': [
           if (segments.isEmpty)
             {
@@ -309,7 +322,7 @@ class Version {
               'publication_segment_id': s['publication_segment_id'],
               'source_overrides': ?s['source_overrides'],
               'body_override': ?(arranged ? s['body_override'] : text),
-              'title_override': ?s['title_override'],
+              if (s['title_override'] != old?['title']) 'title_override': ?s['title_override'],
               'description_override': ?s['description_override'],
               'url_override': ?s['url_override'],
               'media_inherited': s['media_inherited'] != false,
@@ -434,6 +447,41 @@ class Composer extends ChangeNotifier {
 
   Part get first => parts.first;
 
+  /// Whether a channel posts the parts one after the other. The others get them as one text.
+  bool threaded(String channelId) =>
+      parts.length > 1 && (fits[channelId]?.format ?? '').endsWith('.thread');
+
+  /// A post can go on in another part where a channel has threads and nobody has words of their own.
+  bool get canGoOn =>
+      channels.every((ch) => versions[ch]?.text == null && !(versions[ch]?.arranged ?? false)) &&
+      (parts.length > 1 || channels.any((ch) => _thread(ch) != null));
+
+  String? _thread(String channelId) => [
+    for (final f in fits[channelId]?.formats ?? const <Json>[])
+      if ((f['output_profile'] as String).endsWith('.thread')) f['output_profile'] as String,
+  ].firstOrNull;
+
+  void addPart([int? at, Part? part]) {
+    parts = [...parts]..insert(at ?? parts.length, part ?? Part());
+    for (final ch in channels) {
+      if (_thread(ch) case final String thread) version(ch).format = thread;
+    }
+    touch();
+  }
+
+  /// Gives back what was in it, for an undo.
+  Part removePart(int i) {
+    final old = parts[i];
+    parts = [...parts]..removeAt(i);
+    if (parts.length == 1) {
+      for (final ch in channels) {
+        if (version(ch).format?.endsWith('.thread') ?? false) version(ch).format = null;
+      }
+    }
+    touch();
+    return Part(text: old.text, media: old.media, raw: old.raw);
+  }
+
   Version version(String channelId) => versions[channelId] ??= Version();
   String textOf(String channelId) =>
       versions[channelId]?.text ?? parts.map((p) => p.text).join('\n\n');
@@ -460,10 +508,11 @@ class Composer extends ChangeNotifier {
       for (final (i, p) in parts.indexed)
         if (p.id != null) p.id!: 'p$i',
     };
+    final was = saved?['title'];
     saved = theirs = wish = late = refused = _creating = null;
     parts = [for (final p in parts) Part(text: p.text, media: p.media, raw: p.raw)];
     for (final e in [...versions.entries]) {
-      versions[e.key] = e.value.loose(names);
+      versions[e.key] = e.value.loose(names, was: was);
     }
     state = SaveState.dirty;
   }
@@ -540,13 +589,31 @@ class Composer extends ChangeNotifier {
 
   // ---- saving ----
 
+  /// The first line names the post, on YouTube to everybody. It follows the text until somebody
+  /// gives the post a name of its own.
+  String get title {
+    final own = first.raw['title'] as String? ?? '', now = saved?['title'] as String? ?? '';
+    if (own.isNotEmpty) return own;
+    final before =
+        ((saved?['segments'] as List?)?.firstOrNull as Json?)?['body'] as String? ??
+        saved?['source_text'] as String? ??
+        '';
+    final follows = now == 'Untitled publication' || _firstLine(before).startsWith(now);
+    return follows ? _firstLine(first.text) : now;
+  }
+
+  static String _firstLine(String text) =>
+      text.trim().split('\n').first.replaceAll(RegExp('[*_#`~]'), '').trim();
+
   Json _body() => {
-    'title': saved?['title'] ?? '',
+    'title': title,
     'creation_preset': saved?['creation_preset'] ?? 'post',
     'content_profile': saved?['content_profile'] ?? '',
     'source_text': parts.map((p) => p.text).join('\n\n'),
     'segments': [for (final (i, p) in parts.indexed) p.input(i)],
-    'renditions': [for (final ch in channels) version(ch).input(ch, parts)],
+    'renditions': [
+      for (final ch in channels) version(ch).input(ch, parts, title: title, was: saved?['title']),
+    ],
   };
 
   /// Writes everything the server does not have into the phone.
@@ -880,12 +947,28 @@ class Composer extends ChangeNotifier {
         for (final a in (answer['accounts'] as List? ?? const []).cast<Json>())
           a['account_id'] as String: Fit(a),
       };
-      final covered = _cover();
+      final filled = _fill(), covered = _cover();
       if (_gone) return;
-      covered ? touch() : notifyListeners();
+      filled || covered ? touch() : notifyListeners();
     } on ApiError {
       // The limits come back with the next change; writing goes on without them.
     }
+  }
+
+  /// Writes down the choice a needed setting shows by itself: the server counts only what is sent.
+  bool _fill() {
+    var changed = false;
+    for (final ch in channels) {
+      final fit = fits[ch], values = version(ch).settings;
+      if (fit == null) continue;
+      for (final s in fit.settings.where((s) => ChannelSettings.applies(s, fit, values)).toList()) {
+        final key = s['key'] as String, own = s['default'];
+        if (s['required'] != true || values.containsKey(key) || own == null || own == '') continue;
+        values[key] = own;
+        changed = true;
+      }
+    }
+    return changed;
   }
 
   /// Gives the chosen cover to every channel with a setting for it. True when that changed something.
@@ -1040,8 +1123,13 @@ int? roomLeft(Composer composer, List<Channel> chosen, {String? only}) {
     if (only == null && composer.versions[ch.id]?.text != null) continue;
     final limit = textLimit(composer, ch);
     if (limit == null) continue;
-    final left = limit - textLength(ch.platform, composer.textOf(ch.id));
-    if (least == null || left < least) least = left;
+    for (final text
+        in composer.threaded(ch.id)
+            ? composer.parts.map((p) => p.text)
+            : [composer.textOf(ch.id)]) {
+      final left = limit - textLength(ch.platform, text);
+      if (least == null || left < least) least = left;
+    }
   }
   return least;
 }
