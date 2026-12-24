@@ -15,6 +15,8 @@ const TypePostReview = "post_review"
 
 type PostReviewFacts struct {
 	RecipientUserID, WorkspaceID, PublicationID, ReviewID, State string
+	// Scheduled says that the approved post goes out by itself.
+	Scheduled bool
 }
 
 func NewPostReviewOutcome(facts PostReviewFacts) (Outcome, error) {
@@ -23,11 +25,16 @@ func NewPostReviewOutcome(facts PostReviewFacts) (Outcome, error) {
 	default:
 		return nil, ErrInvalidOutcome
 	}
-	return newOutcome(semanticOutcome{recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID, topic: TypePostReview, eventID: facts.ReviewID + ":" + facts.State, payload: map[string]any{"publication_id": facts.PublicationID, "review_id": facts.ReviewID, "state": facts.State}})
+	payload := map[string]any{"publication_id": facts.PublicationID, "review_id": facts.ReviewID, "state": facts.State}
+	if facts.Scheduled {
+		payload["scheduled"] = true
+	}
+	return newOutcome(semanticOutcome{recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID, topic: TypePostReview, eventID: facts.ReviewID + ":" + facts.State, payload: payload})
 }
 
 // PostReviewBatchFacts describes several reviews requested or approved in one
-// action, so the recipient gets one notification instead of one per post.
+// action, so the recipient gets one notification instead of one per post. The
+// approved posts are all scheduled.
 type PostReviewBatchFacts struct {
 	RecipientUserID, WorkspaceID, State string
 	ReviewIDs                           []string
@@ -43,6 +50,9 @@ func NewPostReviewBatchOutcome(facts PostReviewBatchFacts) (Outcome, error) {
 	slices.Sort(ids)
 	digest := sha256.Sum256([]byte(strings.Join(ids, "\x00")))
 	payload := map[string]any{"review_ids": ids, "state": facts.State}
+	if facts.State == "approved" {
+		payload["scheduled"] = true
+	}
 	if name := []rune(strings.Join(strings.Fields(facts.ActorName), " ")); len(name) > 0 {
 		payload["actor_name"] = string(name[:min(len(name), 120)])
 	}
@@ -64,7 +74,10 @@ func materializePostReview(value semanticOutcome) (createInput, error) {
 	input.Href = reviewInboxHref(value.workspaceID)
 	if state == "approved" {
 		input.Title = "Post approved"
-		input.Body = "The client approved this version. You can now schedule or publish it."
+		input.Body = "It isn't scheduled yet. Open it to schedule or publish it."
+		if scheduled, _ := value.payload["scheduled"].(bool); scheduled {
+			input.Body = "It's scheduled and goes out by itself."
+		}
 		input.Href = "/publications/" + url.PathEscape(id) + "?workspace_id=" + url.QueryEscape(value.workspaceID)
 	}
 	if state == "changes_requested" {
@@ -88,7 +101,7 @@ func materializePostReviewBatch(value semanticOutcome, count int) createInput {
 			actor = "Your client"
 		}
 		input.Title = actor + " approved " + posts
-		input.Body = "You can now schedule or publish the approved versions."
+		input.Body = "They're scheduled and go out by themselves."
 		input.Href = "/publications?workspace_id=" + url.QueryEscape(value.workspaceID)
 		input.Actions = []models.NotificationAction{{Label: "View posts", Href: input.Href, Kind: "primary"}}
 		return input

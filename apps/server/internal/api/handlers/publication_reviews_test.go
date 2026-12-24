@@ -92,16 +92,12 @@ func TestWorkspaceClientReviewRequirementBlocksUnsubmittedPosts(t *testing.T) {
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	var review PublicationReviewResponse
 	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &review))
-	clientServer := echo.New()
-	clientAPI := humaecho.NewV4WithGroup(clientServer, clientServer.Group("/api/v1"), huma.DefaultConfig("Client", "1"))
-	NewPublicationHandler(srv.db, reviewClientAuthenticator{}, nil).RegisterRoutes(clientAPI)
-	response = publicationApplicationRequest(ctx, t, clientServer, http.MethodPut, "/api/v1/publications/"+post.ID+"/reviews/"+review.ID, map[string]any{"expected_epoch": 1, "decision": "approved", "feedback": ""})
+	response = publicationApplicationRequest(ctx, t, reviewRoutes(srv, reviewClientAuthenticator{}), http.MethodPut, "/api/v1/publications/"+post.ID+"/reviews/"+review.ID, map[string]any{"expected_epoch": 1, "decision": "approved", "feedback": ""})
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	approved, err := h.publicationApplication().Get(ctx, "user-1", post.ID)
 	require.NoError(t, err)
-	queued, err := h.publicationApplication().Schedule(ctx, "user-1", post.ID, approved.Revision, providerreadiness.ExecutionIntentProduction)
-	require.NoError(t, err, "the approved version can be scheduled")
-	require.NotEmpty(t, queued.JobID)
+	require.Equal(t, models.PublicationStatusScheduled, approved.Status, "the approved version goes out")
+	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID))
 }
 
 func TestReviewEndpointsDoNotRevealStatusOutsideTheWorkspace(t *testing.T) {
@@ -149,10 +145,12 @@ func smallTeam(t *testing.T, everyPost bool) (*mcpTestServer, publicationApplica
 	return srv, srv.handler.publicationHandler().publicationApplication()
 }
 
+// reviewRoutes serves the posts to the person the authenticator names.
 func reviewRoutes(srv *mcpTestServer, authenticator middleware.Authenticator) *echo.Echo {
 	server := echo.New()
-	api := humaecho.NewV4WithGroup(server, server.Group("/api/v1"), huma.DefaultConfig("Test", "1"))
-	NewPublicationHandler(srv.db, authenticator, nil).RegisterRoutes(api)
+	handler := srv.handler.publicationHandler()
+	handler.auth = authenticator
+	handler.RegisterRoutes(humaecho.NewV4WithGroup(server, server.Group("/api/v1"), huma.DefaultConfig("Test", "1")))
 	return server
 }
 
@@ -182,8 +180,7 @@ func TestAdminApprovesTheDraftOfAnEditor(t *testing.T) {
 
 	approved, err := app.Get(ctx, "client-1", post.ID)
 	require.NoError(t, err)
-	_, err = app.Schedule(signedIn(ctx, "client-1"), "client-1", post.ID, approved.Revision, providerreadiness.ExecutionIntentProduction)
-	require.NoError(t, err)
+	require.Equal(t, models.PublicationStatusScheduled, approved.Status)
 	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID))
 	leaveWorkspace(t, srv, "user-1")
 	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID), "a scheduled post does not fail because its approver left")

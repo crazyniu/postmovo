@@ -1,10 +1,14 @@
 import type { components } from '@openpost/api-contract';
 
 export type ApprovalRequest = components['schemas']['PublicationReviewApprovalItem'];
-export type ApprovalResult = components['schemas']['PublicationReviewApprovalResult'];
+/** What this reads of the server's result for one item. */
+export type ApprovalResult = Pick<
+	components['schemas']['PublicationReviewApprovalResult'],
+	'review_id' | 'outcome'
+> & { review?: { problem?: string } };
 
-/** The batch approval endpoint accepts at most this many items per request. */
-const approvalChunkSize = 50;
+/** Each approval also schedules its post, so a request stays a few seconds long. */
+const approvalChunkSize = 20;
 
 export type ApprovalSummary = {
 	/** Review IDs that leave the inbox: approved, already decided, or no longer available. */
@@ -12,6 +16,8 @@ export type ApprovalSummary = {
 	/** Review IDs whose post changed after it was sent; they stay and need sending again. */
 	changed: Set<string>;
 	approved: number;
+	/** Approved posts that could not be scheduled and stay drafts. */
+	held: number;
 	alreadyDecided: number;
 	unavailable: number;
 	/** Items with no result because their request failed; they stay for a retry. */
@@ -27,6 +33,7 @@ export async function approveReviews(
 		removed: new Set(),
 		changed: new Set(),
 		approved: 0,
+		held: 0,
 		alreadyDecided: 0,
 		unavailable: 0,
 		failed: 0
@@ -46,6 +53,7 @@ export async function approveReviews(
 			results = [];
 		}
 		const byReview = new Map(results.map((result) => [result.review_id, result.outcome]));
+		summary.held += results.filter((result) => result.review?.problem).length;
 		for (const review of chunk) {
 			const outcome = byReview.get(review.id);
 			if (outcome === 'changed') summary.changed.add(review.id);

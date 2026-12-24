@@ -3270,7 +3270,7 @@ export interface paths {
         /** List the posts waiting for your approval */
         get: operations["list-assigned-publication-reviews"];
         put?: never;
-        /** Send several posts to a client for required approval */
+        /** Send several posts for approval */
         post: operations["request-publication-reviews"];
         delete?: never;
         options?: never;
@@ -3287,7 +3287,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Approve several submitted versions at once */
+        /**
+         * Approve several submitted versions at once
+         * @description An approved post is scheduled right away: at its planned time, or in the next free queue slot of each channel without a time ahead. When that is not possible, `problem` says why, and the post stays a draft with a valid approval.
+         */
         post: operations["approve-publication-reviews"];
         delete?: never;
         options?: never;
@@ -3625,7 +3628,7 @@ export interface paths {
         /** Read the last 50 review requests and submitted versions */
         get: operations["list-publication-reviews"];
         put?: never;
-        /** Send this version to a client for required approval */
+        /** Send this version for approval */
         post: operations["request-publication-review"];
         delete?: never;
         options?: never;
@@ -3641,7 +3644,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Approve a submitted version or request changes */
+        /**
+         * Approve a submitted version or request changes
+         * @description An approved post is scheduled right away: at its planned time, or in the next free queue slot of each channel without a time ahead. When that is not possible, `problem` says why, and the post stays a draft with a valid approval.
+         */
         put: operations["decide-publication-review"];
         post?: never;
         delete?: never;
@@ -10053,11 +10059,15 @@ export interface components {
             id: string;
             includes_schedule: boolean;
             note: string;
+            /** @description After an approval: why the approved post could not be scheduled. It stays a draft with a valid approval. */
+            problem?: string;
             publication_id: string;
             requested_by: string;
             /** @description Display name of the team member who sent this version, or their username. Empty when they have set neither. */
             requested_by_name: string;
             reviewer_id: string;
+            /** @description After an approval: when the post goes out on its first channel (ISO 8601) */
+            scheduled_at?: string;
             snapshot: components["schemas"]["PublicationResponse"];
             workspace_id: string;
         };

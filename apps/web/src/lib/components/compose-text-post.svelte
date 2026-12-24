@@ -3494,6 +3494,8 @@
 			throw new UserFacingError(m.compose_ai_build_failed());
 		await initializeFromPublication(post);
 		reviewBaseline = { id: post.id, workspaceId: selectedWorkspaceId, snapshot: getSaveSnapshot() };
+		// PostMovo fork: an approval schedules the post, which ends work on its draft.
+		if (post.status === 'scheduled') onSuccess?.(false);
 	}
 	async function prepareClientReview(): Promise<Publication> {
 		clearAutoSaveTimer();
@@ -5782,7 +5784,7 @@
 					/>
 				{/if}
 				<ApprovalBanner
-					state={isEditMode && reviewState === 'approved' ? '' : reviewState}
+					state={reviewState === 'approved' && !autoSavesDraft ? '' : reviewState}
 					changes={requestedChanges}
 					canRequest={approval.canRequest}
 					onOpen={openClientReview}

@@ -184,7 +184,11 @@ func reviewNotice(w wording.Words, f facts) notice {
 	switch f.text("state") {
 	case "approved":
 		if posts < 2 {
-			return notice{title: w.Say("postmovo_notice_approved"), body: w.Say("postmovo_notice_approved_body"), action: w.Say("workspace_activation_view_publication")}
+			text := notice{title: w.Say("postmovo_notice_approved"), body: w.Say("postmovo_notice_approved_body"), action: w.Say("workspace_activation_view_publication")}
+			if scheduled, _ := f["scheduled"].(bool); scheduled {
+				text.body = w.Say("postmovo_notice_approved_scheduled")
+			}
+			return text
 		}
 		text := notice{
 			title: w.Say("postmovo_notice_approved_many", "count", count),

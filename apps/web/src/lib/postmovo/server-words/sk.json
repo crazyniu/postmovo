@@ -126,6 +126,7 @@
 	"Add a channel to this post before adding it to the queue.": "Pred pridaním príspevku do fronty k nemu pripojte kanál.",
 	"The queue changed while this post was being added. Try again.": "Fronta sa počas pridávania tohto príspevku zmenila. Skúste to znova.",
 	"Only drafts can be added to the queue.": "Do fronty možno pridať iba koncepty.",
+	"A channel of this post can't publish right now. Check it in the channel settings.": "Kanál tohto príspevku teraz nemôže zverejňovať. Skontrolujte ho v nastaveniach kanálov.",
 	"Only scheduled posts and drafts with a date can be moved.": "Presúvať možno iba naplánované príspevky a koncepty s dátumom.",
 	"A channel appears twice in the order.": "V poradí sa kanál nachádza dvakrát.",
 	"cancel the schedule before sending this post for review": "Pred odoslaním tohto príspevku na schválenie zrušte jeho naplánovanie.",

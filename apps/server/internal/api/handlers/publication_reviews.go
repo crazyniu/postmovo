@@ -45,6 +45,8 @@ type PublicationReviewResponse struct {
 	RequestedByName string              `json:"requested_by_name" doc:"Display name of the team member who sent this version, or their username. Empty when they have set neither."`
 	Snapshot        PublicationResponse `json:"snapshot"`
 	Current         bool                `json:"current"`
+	ScheduledAt     string              `json:"scheduled_at,omitempty" doc:"After an approval: when the post goes out on its first channel (ISO 8601)"`
+	Problem         string              `json:"problem,omitempty" doc:"After an approval: why the approved post could not be scheduled. It stays a draft with a valid approval."`
 }
 type PublicationReviewOutput struct{ Body PublicationReviewResponse }
 type PublicationReviewsOutput struct{ Body []PublicationReviewResponse }
@@ -56,8 +58,8 @@ func reviewResponse(review models.PublicationReview, post *models.Publication) (
 }
 
 func (h *PublicationHandler) registerPublicationReviews(api huma.API) {
-	huma.Register(api, huma.Operation{OperationID: "request-publication-review", Method: http.MethodPost, Path: "/publications/{id}/reviews", Summary: "Send this version to a client for required approval", Tags: []string{tagPublications}, MaxBodyBytes: 16384, Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}, Errors: []int{403, 404, 409}}, h.requestPublicationReview)
-	huma.Register(api, huma.Operation{OperationID: "decide-publication-review", Method: http.MethodPut, Path: "/publications/{id}/reviews/{review_id}", Summary: "Approve a submitted version or request changes", Tags: []string{tagPublications}, MaxBodyBytes: 16384, Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}, Errors: []int{403, 404, 409}}, h.decidePublicationReview)
+	huma.Register(api, huma.Operation{OperationID: "request-publication-review", Method: http.MethodPost, Path: "/publications/{id}/reviews", Summary: "Send this version for approval", Tags: []string{tagPublications}, MaxBodyBytes: 16384, Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}, Errors: []int{403, 404, 409}}, h.requestPublicationReview)
+	huma.Register(api, huma.Operation{OperationID: "decide-publication-review", Method: http.MethodPut, Path: "/publications/{id}/reviews/{review_id}", Summary: "Approve a submitted version or request changes", Description: approvalSendsDescription, Tags: []string{tagPublications}, MaxBodyBytes: 16384, Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}, Errors: []int{403, 404, 409}}, h.decidePublicationReview)
 	huma.Register(api, huma.Operation{OperationID: "list-publication-reviews", Method: http.MethodGet, Path: "/publications/{id}/reviews", Summary: "Read the last 50 review requests and submitted versions", Tags: []string{tagPublications}, Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}}, h.listPublicationReviews)
 	h.registerPublicationReviewBatches(api)
 }
@@ -129,7 +131,7 @@ func (h *PublicationHandler) requestPublicationReviewTx(ctx context.Context, tx 
 		return PublicationReviewResponse{}, false, err
 	}
 	if notify {
-		if err := h.notifyPublicationReview(ctx, tx, review, review.ReviewerID, "pending"); err != nil {
+		if err := h.notifyPublicationReview(ctx, tx, review, review.ReviewerID, "pending", false); err != nil {
 			return PublicationReviewResponse{}, false, err
 		}
 	}
@@ -191,11 +193,8 @@ func (h *PublicationHandler) decidePublicationReviewTx(ctx context.Context, tx b
 	}
 	feedback := strings.TrimSpace(input.Feedback)
 	if review.Decision != "" {
-		if review.Decision == input.Decision && review.Feedback == feedback {
-			response, err := reviewResponse(review, post)
-			return response, false, err
-		}
-		return PublicationReviewResponse{}, false, errReviewDecided
+		response, err := replayReviewDecision(review, post, input.Decision, feedback)
+		return response, false, err
 	}
 	if post.ReviewState != "pending" {
 		return PublicationReviewResponse{}, false, errReviewNotPending
@@ -203,30 +202,48 @@ func (h *PublicationHandler) decidePublicationReviewTx(ctx context.Context, tx b
 	if input.Decision == "changes_requested" && feedback == "" {
 		return PublicationReviewResponse{}, false, huma.Error400BadRequest("describe the changes you need")
 	}
-	if input.Decision == "approved" {
-		if err := approveReviewedVersionTx(ctx, tx, post.ID, review.FingerprintsJSON, userID); err != nil {
-			return PublicationReviewResponse{}, false, err
-		}
-	}
 	review.Decision = input.Decision
 	review.Feedback = feedback
 	review.DecidedAt = time.Now().UTC()
-	if _, err := tx.NewUpdate().Model(&review).Column("decision", "feedback", "decided_at").WherePK().Exec(ctx); err != nil {
-		return PublicationReviewResponse{}, false, err
+	var sent approvedPost
+	if review.Decision == "approved" {
+		sent, err = h.approveReviewTx(ctx, tx, userID, post, &review)
+	} else {
+		err = storeReviewDecisionTx(ctx, tx, post, &review)
 	}
-	post.ReviewState = review.Decision
-	post.Revision++
-	post.UpdatedAt = review.DecidedAt
-	if _, err := tx.NewUpdate().Model(post).WherePK().Exec(ctx); err != nil {
+	if err != nil {
 		return PublicationReviewResponse{}, false, err
 	}
 	if notify {
-		if err := h.notifyPublicationReview(ctx, tx, review, review.RequestedBy, review.Decision); err != nil {
+		if err := h.notifyPublicationReview(ctx, tx, review, review.RequestedBy, review.Decision, !sent.scheduledAt.IsZero()); err != nil {
 			return PublicationReviewResponse{}, false, err
 		}
 	}
 	response, err := reviewResponse(review, post)
+	response.ScheduledAt, response.Problem = formatOptionalTime(sent.scheduledAt), sent.problem
 	return response, true, err
+}
+
+func replayReviewDecision(review models.PublicationReview, post *models.Publication, decision, feedback string) (PublicationReviewResponse, error) {
+	if review.Decision != decision || review.Feedback != feedback {
+		return PublicationReviewResponse{}, errReviewDecided
+	}
+	response, err := reviewResponse(review, post)
+	if post.Status == models.PublicationStatusScheduled {
+		response.ScheduledAt = formatOptionalTime(post.ScheduledAt)
+	}
+	return response, err
+}
+
+func storeReviewDecisionTx(ctx context.Context, tx bun.Tx, post *models.Publication, review *models.PublicationReview) error {
+	if _, err := tx.NewUpdate().Model(review).Column("decision", "feedback", "decided_at", "includes_schedule").WherePK().Exec(ctx); err != nil {
+		return err
+	}
+	post.ReviewState = review.Decision
+	post.Revision++
+	post.UpdatedAt = review.DecidedAt
+	_, err := tx.NewUpdate().Model(post).WherePK().Exec(ctx)
+	return err
 }
 
 // approveReviewedVersionTx makes sure an approval covers what would publish.
@@ -334,11 +351,11 @@ func (h *PublicationHandler) invalidatePublicationReviewTx(ctx context.Context, 
 	return true, err
 }
 
-func (h *PublicationHandler) notifyPublicationReview(ctx context.Context, tx bun.Tx, review models.PublicationReview, recipientID, state string) error {
+func (h *PublicationHandler) notifyPublicationReview(ctx context.Context, tx bun.Tx, review models.PublicationReview, recipientID, state string, scheduled bool) error {
 	if h.notifications == nil {
 		return nil
 	}
-	outcome, err := notifications.NewPostReviewOutcome(notifications.PostReviewFacts{RecipientUserID: recipientID, WorkspaceID: review.WorkspaceID, PublicationID: review.PublicationID, ReviewID: review.ID, State: state})
+	outcome, err := notifications.NewPostReviewOutcome(notifications.PostReviewFacts{RecipientUserID: recipientID, WorkspaceID: review.WorkspaceID, PublicationID: review.PublicationID, ReviewID: review.ID, State: state, Scheduled: scheduled})
 	if err != nil {
 		return err
 	}

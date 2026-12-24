@@ -126,6 +126,7 @@
 	"Add a channel to this post before adding it to the queue.": "キューに追加する前に、この投稿にチャンネルを追加してください。",
 	"The queue changed while this post was being added. Try again.": "この投稿を追加している間にキューが変更されました。もう一度お試しください。",
 	"Only drafts can be added to the queue.": "キューに追加できるのは下書きだけです。",
+	"A channel of this post can't publish right now. Check it in the channel settings.": "この投稿のチャンネルの1つは現在公開できません。チャンネル設定で確認してください。",
 	"Only scheduled posts and drafts with a date can be moved.": "移動できるのは、予約済みの投稿と日付のある下書きだけです。",
 	"A channel appears twice in the order.": "順番に同じチャンネルが2回表示されています。",
 	"cancel the schedule before sending this post for review": "この投稿をレビューに送る前に、予約をキャンセルしてください。",

@@ -125,9 +125,15 @@ describe('localizeNotification', () => {
 			said('post_review', { state: 'approved', review_ids: ['r1', 'r2'], actor_name: 'Mia' })
 		).toEqual([
 			'2 posts approved',
-			'Mia approved them. You can now schedule or publish them.',
+			'Mia approved them. They’re scheduled and go out by themselves.',
 			'View posts'
 		]);
+		expect(said('post_review', { state: 'approved', scheduled: true })[1]).toBe(
+			'It’s scheduled and goes out by itself.'
+		);
+		expect(said('post_review', { state: 'approved' })[1]).toBe(
+			'It isn’t scheduled yet. Open it to schedule or publish it.'
+		);
 		expect(said('post_review', { state: 'changes_requested' })[0]).toBe('Changes requested');
 		expect(said('post_review', { state: 'youtube_video' })).toEqual([
 			m.postmovo_notice_video(),

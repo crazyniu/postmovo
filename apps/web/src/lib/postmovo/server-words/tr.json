@@ -126,6 +126,7 @@
 	"Add a channel to this post before adding it to the queue.": "Gönderiyi kuyruğa eklemeden önce bir kanal ekle.",
 	"The queue changed while this post was being added. Try again.": "Bu gönderi eklenirken kuyruk değişti. Tekrar dene.",
 	"Only drafts can be added to the queue.": "Kuyruğa yalnızca taslaklar eklenebilir.",
+	"A channel of this post can't publish right now. Check it in the channel settings.": "Bu gönderinin bir kanalı şu anda yayın yapamıyor. Kanal ayarlarından kontrol et.",
 	"Only scheduled posts and drafts with a date can be moved.": "Yalnızca zamanlanmış gönderiler ve tarihi olan taslaklar taşınabilir.",
 	"A channel appears twice in the order.": "Sıralamada bir kanal iki kez yer alıyor.",
 	"cancel the schedule before sending this post for review": "Bu gönderiyi incelemeye göndermeden önce zamanlamayı iptal et.",

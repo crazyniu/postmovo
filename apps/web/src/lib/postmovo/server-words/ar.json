@@ -126,6 +126,7 @@
 	"Add a channel to this post before adding it to the queue.": "أضف قناة إلى هذا المنشور قبل إضافته إلى قائمة الانتظار.",
 	"The queue changed while this post was being added. Try again.": "تغيّرت قائمة الانتظار أثناء إضافة هذا المنشور. حاول مرة أخرى.",
 	"Only drafts can be added to the queue.": "لا يمكن إضافة سوى المسودات إلى قائمة الانتظار.",
+	"A channel of this post can't publish right now. Check it in the channel settings.": "إحدى قنوات هذا المنشور لا يمكنها النشر الآن. تحقق منها في إعدادات القنوات.",
 	"Only scheduled posts and drafts with a date can be moved.": "لا يمكن نقل سوى المنشورات المجدولة والمسودات التي لها تاريخ.",
 	"A channel appears twice in the order.": "تظهر إحدى القنوات مرتين في الترتيب.",
 	"cancel the schedule before sending this post for review": "ألغِ الجدولة قبل إرسال هذا المنشور للمراجعة.",

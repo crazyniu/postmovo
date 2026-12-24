@@ -11355,6 +11355,10 @@
 					"note": {
 						"type": "string"
 					},
+					"problem": {
+						"description": "After an approval: why the approved post could not be scheduled. It stays a draft with a valid approval.",
+						"type": "string"
+					},
 					"publication_id": {
 						"type": "string"
 					},
@@ -11366,6 +11370,10 @@
 						"type": "string"
 					},
 					"reviewer_id": {
+						"type": "string"
+					},
+					"scheduled_at": {
+						"description": "After an approval: when the post goes out on its first channel (ISO 8601)",
 						"type": "string"
 					},
 					"snapshot": {
@@ -34074,12 +34082,13 @@
 						"description": "Service Unavailable"
 					}
 				},
-				"summary": "Send several posts to a client for required approval",
+				"summary": "Send several posts for approval",
 				"tags": ["Publications"]
 			}
 		},
 		"/publication-reviews/approvals": {
 			"post": {
+				"description": "An approved post is scheduled right away: at its planned time, or in the next free queue slot of each channel without a time ahead. When that is not possible, `problem` says why, and the post stays a draft with a valid approval.",
 				"operationId": "approve-publication-reviews",
 				"requestBody": {
 					"content": {
@@ -36418,12 +36427,13 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Send this version to a client for required approval",
+				"summary": "Send this version for approval",
 				"tags": ["Publications"]
 			}
 		},
 		"/publications/{id}/reviews/{review_id}": {
 			"put": {
+				"description": "An approved post is scheduled right away: at its planned time, or in the next free queue slot of each channel without a time ahead. When that is not possible, `problem` says why, and the post stays a draft with a valid approval.",
 				"operationId": "decide-publication-review",
 				"parameters": [
 					{

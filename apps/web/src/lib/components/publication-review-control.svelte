@@ -7,7 +7,8 @@
 		publicationReviewKeys,
 		workspaceTeamQueryOptions,
 		workspaceAccountsQueryOptions,
-		type Publication
+		type Publication,
+		type PublicationReview
 	} from '@openpost/query-catalog';
 	import { publicationReviewQueryAPI } from '#lib/query/publication-reviews.ts';
 	import Disclosure from '#lib/components/disclosure.svelte';
@@ -23,6 +24,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
+	import { approveLabel, approvedWords } from '#lib/postmovo/publish/approved-send.ts';
 	import { approversFor } from '#lib/postmovo/team/approvers.ts';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
@@ -53,6 +55,7 @@
 	let open = $state(false),
 		busy = $state(false),
 		error = $state(''),
+		held = $state(''),
 		reviewerId = $state(''),
 		note = $state(''),
 		feedback = $state('');
@@ -114,6 +117,7 @@
 		const current = scope();
 		busy = true;
 		error = '';
+		held = '';
 		open = true;
 		try {
 			const next = prepare
@@ -177,12 +181,22 @@
 				body: { expected_epoch: request.epoch, decision, feedback }
 			});
 			if (result.error) throw apiProblem(result);
+			if (decision === 'approved' && current()) tellApproval(result.data);
 			await reconcile(target.id, current);
 		} catch (cause) {
 			if (current()) error = toUserMessage(cause, m.review_failed());
 		} finally {
 			if (current()) busy = false;
 		}
+	}
+	// PostMovo fork: an approved post is scheduled, so there is nothing left to do here.
+	function tellApproval(review: PublicationReview) {
+		if (review.problem) {
+			held = approvedWords(review);
+			return;
+		}
+		open = false;
+		showToast(approvedWords(review), 'success');
 	}
 	$effect(() => {
 		if (!openRequest) return;
@@ -224,6 +238,7 @@
 					}}
 					disabled={busy}>{m.common_retry()}</Button
 				>{/if}
+			{#if held}<InlineNotice tone="warning" message={held} />{/if}
 			{#if busy && !post}<p role="status">{m.common_loading()}</p>{/if}
 			{#if post}
 				{#if post.review_state}<p class="font-medium" role="status">
@@ -234,7 +249,11 @@
 					{#if latest.feedback}<p class="text-sm whitespace-pre-wrap">{latest.feedback}</p>{/if}
 				{/if}
 				{#if canDecide}
-					<PublicationReviewPreview publication={latest!.snapshot} accounts={accounts.data ?? []} />
+					<PublicationReviewPreview
+						publication={latest!.snapshot}
+						accounts={accounts.data ?? []}
+						approving
+					/>
 					<label class="grid gap-2 text-sm"
 						>{m.review_feedback()}<Textarea
 							bind:value={feedback}
@@ -246,7 +265,7 @@
 						<Button
 							onclick={() => void decide('approved')}
 							disabled={busy || accounts.isPending || Boolean(accounts.error)}
-							>{m.review_approve()}</Button
+							>{approveLabel(latest!.snapshot)}</Button
 						><Button
 							variant="outline"
 							onclick={() => void decide('changes_requested')}
@@ -271,7 +290,7 @@
 					<label class="grid gap-2 text-sm"
 						>{m.review_note()}<Textarea bind:value={note} maxlength={4000} disabled={busy} /></label
 					>
-					<PublicationReviewPreview publication={post} accounts={accounts.data ?? []} />
+					<PublicationReviewPreview publication={post} accounts={accounts.data ?? []} approving />
 				{:else if canEdit && post.status === 'scheduled'}<p class="text-sm">
 						{m.review_cancel_schedule()}
 					</p>{/if}

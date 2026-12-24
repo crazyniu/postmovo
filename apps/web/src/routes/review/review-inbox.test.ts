@@ -40,32 +40,43 @@ describe('approveReviews', () => {
 		});
 	});
 
-	it('sends more than 50 items in chunks of 50', async () => {
+	it('counts approved posts that could not be scheduled', async () => {
+		const result = await approveReviews([1, 2].map(review), async (items) =>
+			items.map((item) => ({
+				...item,
+				outcome: 'approved' as const,
+				review: item.review_id === 'r1' ? { problem: 'The plan is full.' } : {}
+			}))
+		);
+		expect(result).toMatchObject({ approved: 2, held: 1 });
+	});
+
+	it('sends more than 20 items in chunks of 20', async () => {
 		const sizes: number[] = [];
 		const result = await approveReviews(
-			Array.from({ length: 120 }, (_, n) => review(n)),
+			Array.from({ length: 50 }, (_, n) => review(n)),
 			async (items) => {
 				sizes.push(items.length);
 				return items.map((item) => ({ ...item, outcome: 'approved' as const }));
 			}
 		);
-		expect(sizes).toEqual([50, 50, 20]);
-		expect(result.removed.size).toBe(120);
+		expect(sizes).toEqual([20, 20, 10]);
+		expect(result.removed.size).toBe(50);
 	});
 
 	it('keeps items whose chunk failed or returned no result', async () => {
 		let call = 0;
 		const result = await approveReviews(
-			Array.from({ length: 51 }, (_, n) => review(n)),
+			Array.from({ length: 21 }, (_, n) => review(n)),
 			async (items) => {
 				call += 1;
 				if (call === 2) throw new Error('offline');
 				return items.slice(1).map((item) => ({ ...item, outcome: 'approved' as const }));
 			}
 		);
-		expect(result.removed.size).toBe(49);
+		expect(result.removed.size).toBe(19);
 		expect(result.removed.has('r0')).toBe(false);
-		expect(result.removed.has('r50')).toBe(false);
+		expect(result.removed.has('r20')).toBe(false);
 		expect(result.failed).toBe(2);
 	});
 });

@@ -126,6 +126,7 @@
 	"Add a channel to this post before adding it to the queue.": "Сначала добавьте канал к посту, затем добавьте пост в очередь.",
 	"The queue changed while this post was being added. Try again.": "Очередь изменилась, пока пост добавлялся. Попробуйте ещё раз.",
 	"Only drafts can be added to the queue.": "В очередь можно добавлять только черновики.",
+	"A channel of this post can't publish right now. Check it in the channel settings.": "Один из каналов этого поста сейчас не может публиковать. Проверьте его в настройках каналов.",
 	"Only scheduled posts and drafts with a date can be moved.": "Перемещать можно только запланированные посты и черновики с датой.",
 	"A channel appears twice in the order.": "В порядке публикаций канал указан дважды.",
 	"cancel the schedule before sending this post for review": "Отмените запланированную публикацию, прежде чем отправлять пост на согласование.",

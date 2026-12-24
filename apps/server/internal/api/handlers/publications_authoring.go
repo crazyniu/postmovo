@@ -640,7 +640,7 @@ func (h *PublicationHandler) insertRenditions(
 		}
 		account, ok := accounts[input.SocialAccountID]
 		if !ok {
-			return huma.Error400BadRequest("one or more social accounts are invalid, disconnected, or outside this workspace")
+			return errChannelsUnavailable
 		}
 		if account.Platform == capabilities.ProviderWhatsApp {
 			return huma.Error400BadRequest("WhatsApp accounts can't publish posts.")

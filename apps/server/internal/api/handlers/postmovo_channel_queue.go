@@ -171,7 +171,9 @@ type channelQueuePlan struct {
 	earliest     time.Time
 }
 
-func (h *PublicationHandler) planChannelQueue(ctx context.Context, db bun.IDB, publication *models.Publication) (channelQueuePlan, error) {
+// planChannelQueue leaves the destinations in keep, by rendition ID, at the
+// times given there.
+func (h *PublicationHandler) planChannelQueue(ctx context.Context, db bun.IDB, publication *models.Publication, keep map[string]time.Time) (channelQueuePlan, error) {
 	var workspace models.Workspace
 	if err := db.NewSelect().Model(&workspace).Where("id = ?", publication.WorkspaceID).Scan(ctx); err != nil {
 		return channelQueuePlan{}, err
@@ -199,7 +201,10 @@ func (h *PublicationHandler) planChannelQueue(ctx context.Context, db bun.IDB, p
 	reserved := map[string][]time.Time{}
 	plan := channelQueuePlan{at: map[string]time.Time{}}
 	for _, rendition := range renditions {
-		_, at, _, err := loadChannelNextSlotExcluding(ctx, db, publication.WorkspaceID, rendition.SocialAccountID, publication.ID, now, loc, delay, reserved[rendition.SocialAccountID])
+		at := keep[rendition.ID]
+		if at.IsZero() {
+			_, at, _, err = loadChannelNextSlotExcluding(ctx, db, publication.WorkspaceID, rendition.SocialAccountID, publication.ID, now, loc, delay, reserved[rendition.SocialAccountID])
+		}
 		if err != nil {
 			return channelQueuePlan{}, err
 		}
@@ -343,7 +348,7 @@ func (h *PublicationHandler) loadQueueableDraft(ctx context.Context, userID, pub
 // prepareChannelQueue plans the slots and runs the checks scheduling needs
 // before the transaction.
 func (h *PublicationHandler) prepareChannelQueue(ctx context.Context, userID string, post *models.Publication, expectedRevision int) (channelQueuePlan, preparedPublicationUpdate, error) {
-	plan, err := h.planChannelQueue(ctx, h.db, post)
+	plan, err := h.planChannelQueue(ctx, h.db, post, nil)
 	if err != nil {
 		return channelQueuePlan{}, preparedPublicationUpdate{}, err
 	}
@@ -380,7 +385,7 @@ func (h *PublicationHandler) commitChannelQueue(ctx context.Context, userID stri
 		if err := lockWorkspaceRow(ctx, tx, post.WorkspaceID); err != nil {
 			return err
 		}
-		current, err := h.planChannelQueue(ctx, tx, post)
+		current, err := h.planChannelQueue(ctx, tx, post, nil)
 		if err != nil {
 			return err
 		}
