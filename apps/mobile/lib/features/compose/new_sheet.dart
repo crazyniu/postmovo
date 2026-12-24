@@ -8,6 +8,7 @@ import '../../ui/controls.dart';
 import '../../ui/marks.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
+import '../ideas/kept_idea.dart';
 import '../posts/posts_data.dart';
 import 'compose_page.dart';
 import 'kept.dart';
@@ -36,6 +37,13 @@ class _NewSheet extends ConsumerWidget {
     } on PlatformException {
       if (context.mounted) say(context, sorry, bad: true);
     }
+  }
+
+  Future<void> _speak(BuildContext context, WidgetRef ref) async {
+    final under = Navigator.of(context, rootNavigator: true);
+    final box = ProviderScope.containerOf(context);
+    Navigator.of(context).pop();
+    await speakIdea(under.context, box);
   }
 
   @override
@@ -132,6 +140,7 @@ class _NewSheet extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
+        PmRow(icon: 'mic', title: t.speakIt, sub: t.speakItSub, onTap: () => _speak(context, ref)),
         PmRow(
           icon: 'clock',
           title: t.drafts,

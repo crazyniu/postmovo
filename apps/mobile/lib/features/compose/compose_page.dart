@@ -24,11 +24,13 @@ import '../posts/post_card.dart';
 import '../posts/posts_data.dart';
 import 'channel_settings.dart';
 import 'composer.dart';
+import 'help_sheet.dart';
 import 'kept.dart';
 import 'planned_page.dart';
 import 'preview_page.dart';
 import 'time_sheet.dart';
 import 'versions_page.dart';
+import 'video_page.dart';
 
 /// Where a new post starts: at a free time, from a picture, from another post, from an idea.
 class ComposeStart {
@@ -73,6 +75,9 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   final _own = TaggedText();
   final _focus = FocusNode();
   bool _busy = false;
+
+  /// The part that was written last.
+  int _partAt = 0;
 
   @override
   void initState() {
@@ -417,12 +422,18 @@ class _ComposePageState extends ConsumerState<ComposePage> {
           autofocus: i == 0 && part.text.isEmpty && widget.start.files.isEmpty,
           hint: i == 0 ? t.writeHint : t.writeMore,
           onChanged: (text) {
+            _partAt = i;
             part.text = text;
             post.touch();
           },
         ),
         const SizedBox(height: 16),
-        _MediaRow(post: post, part: part, onAdd: i == 0 ? _pick : null),
+        _MediaRow(
+          post: post,
+          part: part,
+          onAdd: i == 0 ? _pick : null,
+          onFilm: (film) => openFilm(context, post, film, chosen),
+        ),
       ],
       _Issues(post: post, chosen: chosen, onOpen: chosen.length > 1 ? _show : null),
       if (single != null) ...[
@@ -559,6 +570,8 @@ class _ComposePageState extends ConsumerState<ComposePage> {
               for (final (icon, label, act) in <(String, String, VoidCallback)>[
                 ('image', t.addPhotos, _pick),
                 ('camera', t.takePhoto, () => _pick(camera: true)),
+                if (ref.watch(writingHelpProvider).value ?? false)
+                  ('sparkles', t.helpTitle, () => _help(chosen)),
                 ('hash', t.addHashtag, () => _insert('#')),
               ])
                 Press(
@@ -582,6 +595,57 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         ],
       ),
     );
+  }
+
+  Future<void> _help(List<Channel> chosen) async {
+    final post = _post!, tab = chosen.where((ch) => ch.id == _tab).firstOrNull, t = context.t;
+    if (tab != null && (post.parts.length > 1 || post.version(tab.id).arranged)) {
+      return say(context, t.arrangedOnComputer);
+    }
+    final i = _partAt.clamp(0, post.parts.length - 1);
+    final field = tab == null ? _texts[i] : _own, before = field.text;
+    if (before.trim().isEmpty) return say(context, t.needText, bad: true);
+    FocusScope.of(context).unfocus();
+    final taken = await showHelp(
+      context,
+      post: post,
+      text: before,
+      channels: tab == null
+          ? [
+              for (final ch in chosen)
+                if (post.versions[ch.id]?.text == null) ch,
+            ]
+          : [tab],
+      fit: post.parts.length == 1,
+    );
+    if (taken == null || !mounted) return;
+    final one = taken['text'] ?? (chosen.length == 1 || tab != null ? taken.values.first : null);
+    if (one != null) {
+      void write(String text) {
+        field.text = text;
+        tab == null ? post.parts[i].text = text : post.version(tab.id).text = text;
+        post.touch();
+      }
+
+      write(one);
+      say(context, t.helpDone, action: t.undo, onAction: () => mounted ? write(before) : null);
+    } else {
+      taken.forEach((id, text) => post.version(id).text = text);
+      post.touch();
+      say(
+        context,
+        t.helpDoneEach,
+        action: t.undo,
+        onAction: () {
+          if (!mounted) return;
+          for (final id in taken.keys) {
+            post.version(id).text = null;
+          }
+          if (taken.containsKey(_tab)) _own.text = post.textOf(_tab!);
+          post.touch();
+        },
+      );
+    }
   }
 
   void _insert(String sign) {
@@ -953,11 +1017,17 @@ class _InViewState extends State<_InView> {
 }
 
 class _MediaRow extends StatelessWidget {
-  const _MediaRow({required this.post, required this.part, required this.onAdd});
+  const _MediaRow({
+    required this.post,
+    required this.part,
+    required this.onAdd,
+    required this.onFilm,
+  });
 
   final Composer post;
   final Part part;
   final VoidCallback? onAdd;
+  final ValueChanged<Attachment> onFilm;
 
   @override
   Widget build(BuildContext context) {
@@ -996,6 +1066,7 @@ class _MediaRow extends StatelessWidget {
               child: MediaTile(
                 m,
                 onChanged: post.touch,
+                onOpen: m.isVideo ? () => onFilm(m) : null,
                 onRetry: () => post.upload(m),
                 onRemove: () => post.remove(m),
               ),
@@ -1004,6 +1075,36 @@ class _MediaRow extends StatelessWidget {
       ),
     );
   }
+}
+
+void openFilm(BuildContext context, Composer post, Attachment film, List<Channel> channels) {
+  FocusScope.of(context).unfocus();
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => VideoPage(post, film, channels: channels)));
+}
+
+/// Words for people who do not see the picture.
+void describe(BuildContext context, Attachment item, VoidCallback onChanged) {
+  final field = TextEditingController(text: item.alt);
+  showSheet<void>(context, (sheet) {
+    final t = context.t;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetTitle(t.altTitle, sub: t.altText),
+        Field(label: t.altLabel, controller: field, autofocus: true),
+        const SizedBox(height: 14),
+        BigButton(
+          t.done,
+          onTap: () {
+            item.alt = field.text.trim();
+            onChanged();
+            Navigator.of(sheet).pop();
+          },
+        ),
+      ],
+    );
+  });
 }
 
 /// A picture or a film's cover, from the phone or from the server.
@@ -1040,6 +1141,7 @@ class MediaTile extends StatelessWidget {
     required this.onRetry,
     required this.onRemove,
     this.onChanged,
+    this.onOpen,
     this.size = 112,
   });
 
@@ -1048,30 +1150,10 @@ class MediaTile extends StatelessWidget {
 
   /// After the description changed. Null where pictures have none.
   final VoidCallback? onChanged;
-  final double size;
 
-  void _describe(BuildContext context) {
-    final field = TextEditingController(text: item.alt);
-    showSheet<void>(context, (sheet) {
-      final t = context.t;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetTitle(t.altTitle, sub: t.altText),
-          Field(label: t.altLabel, controller: field, autofocus: true),
-          const SizedBox(height: 14),
-          BigButton(
-            t.done,
-            onTap: () {
-              item.alt = field.text.trim();
-              onChanged?.call();
-              Navigator.of(sheet).pop();
-            },
-          ),
-        ],
-      );
-    });
-  }
+  /// Instead of the description: a film has a page of its own.
+  final VoidCallback? onOpen;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -1085,7 +1167,7 @@ class MediaTile extends StatelessWidget {
             label: item.alt.isEmpty ? t.altTitle : item.alt,
             onTap: item.failed || item.waiting
                 ? onRetry
-                : (onChanged == null ? null : () => _describe(context)),
+                : (onChanged == null ? null : onOpen ?? () => describe(context, item, onChanged!)),
             child: AttachmentCover(item, size: size, radius: 20),
           ),
           if (item.id == null)

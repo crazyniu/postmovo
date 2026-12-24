@@ -18,6 +18,7 @@ import '../compose/compose_page.dart';
 import '../compose/composer.dart';
 import '../compose/kept.dart';
 import 'kept_idea.dart';
+import 'speak_sheet.dart';
 
 /// One note: write, add pictures, sort it, turn it into a post. Leaving saves it.
 class IdeaPage extends ConsumerStatefulWidget {
@@ -210,6 +211,19 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
     }
   }
 
+  Future<void> _speak() async {
+    final text = await speak(context, keep: context.t.addText);
+    if (text == null || !mounted) return;
+    if (_title.text.trim().isEmpty && _body.text.trim().isEmpty) {
+      final (title, body) = splitIdea(text);
+      _title.text = title;
+      _body.text = body;
+    } else {
+      _body.text = [_body.text.trimRight(), text].where((s) => s.isNotEmpty).join('\n');
+    }
+    _touch();
+  }
+
   Future<void> _pick() async {
     try {
       final files = await ImagePicker().pickMultipleMedia();
@@ -278,6 +292,10 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
           else ...[
             field(_title, t.ideaTitle, Ty.title, first: true),
             field(_body, t.ideaBody, Ty.body),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SmallButton(t.speakIt, icon: 'mic', onTap: _speak),
+            ),
             Wrap(
               spacing: 10,
               runSpacing: 10,

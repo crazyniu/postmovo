@@ -5,16 +5,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
 import '../../core/offline.dart';
+import '../../core/session.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../compose/composer.dart';
 import '../compose/kept.dart';
 import 'ideas_data.dart';
+import 'speak_sheet.dart';
 
 export 'ideas_data.dart' show ideasProvider;
 
 /// Saves an idea in one go. The phone keeps it when the server cannot take it now.
-Future<ApiError?> keepIdea(WidgetRef ref, KeptIdea idea) async {
+Future<ApiError?> keepIdea(ProviderContainer ref, KeptIdea idea) async {
   final box = ref.read(outboxProvider.notifier)..open(idea.key);
   ApiError? trouble;
   try {
@@ -29,7 +31,7 @@ Future<ApiError?> keepIdea(WidgetRef ref, KeptIdea idea) async {
   }
   await box.close(idea.key);
   if (trouble == null) await HapticFeedback.lightImpact();
-  if (ref.context.mounted) ref.invalidate(ideasProvider);
+  ref.invalidate(ideasProvider);
   return trouble;
 }
 
@@ -44,6 +46,32 @@ void tellIdea(BuildContext context, ApiError? trouble) {
     action: full ? context.t.seePlans : null,
     onAction: full ? () => context.push('/plans') : null,
   );
+}
+
+/// Speak, look at the words, save them as an idea.
+Future<void> speakIdea(BuildContext context, ProviderContainer ref, {String? group}) async {
+  final text = await speak(context, keep: context.t.saveIdea);
+  if (text == null) return;
+  final workspace = await ref.read(workspaceProvider.future);
+  final (title, body) = splitIdea(text);
+  final trouble = await keepIdea(
+    ref,
+    KeptIdea(
+      key: Outbox.newKey(),
+      workspaceId: workspace.id,
+      title: title,
+      body: body,
+      group: group,
+    ),
+  );
+  if (!context.mounted) return;
+  trouble == null ? say(context, context.t.ideaSaved) : tellIdea(context, trouble);
+}
+
+/// A first line of its own is the title.
+(String, String) splitIdea(String text) {
+  final lines = text.trim().split('\n');
+  return (lines.first.trim(), lines.skip(1).join('\n').trim());
 }
 
 /// An idea on its way to the server.

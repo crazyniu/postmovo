@@ -1012,16 +1012,21 @@ const _limits = {
   'nostr': 15000, 'dribbble': 10000,
 };
 
+int? textLimit(Composer composer, Channel ch) {
+  final limit =
+      composer.fits[ch.id]?.textLimit ??
+      (ch.platform == 'x' && ch.longPosts ? 25000 : _limits[ch.platform]);
+  return limit == null || limit <= 0 ? null : limit;
+}
+
 /// The least room left over the channels of a shared text; null without a limit.
 int? roomLeft(Composer composer, List<Channel> chosen, {String? only}) {
   int? least;
   for (final ch in chosen) {
     if (only != null && ch.id != only) continue;
     if (only == null && composer.versions[ch.id]?.text != null) continue;
-    final limit =
-        composer.fits[ch.id]?.textLimit ??
-        (ch.platform == 'x' && ch.longPosts ? 25000 : _limits[ch.platform]);
-    if (limit == null || limit <= 0) continue;
+    final limit = textLimit(composer, ch);
+    if (limit == null) continue;
     final left = limit - textLength(ch.platform, composer.textOf(ch.id));
     if (least == null || left < least) least = left;
   }

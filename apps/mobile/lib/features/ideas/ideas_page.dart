@@ -39,18 +39,19 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
   }
 
   Future<void> _keep() async {
-    final lines = _quick.text.trim().split('\n');
-    if (_busy || lines.first.isEmpty) return;
+    final (title, body) = splitIdea(_quick.text);
+    if (_busy || title.isEmpty) return;
     setState(() => _busy = true);
+    final app = ProviderScope.containerOf(context);
     try {
       final workspace = await ref.read(workspaceProvider.future);
       final trouble = await keepIdea(
-        ref,
+        app,
         KeptIdea(
           key: Outbox.newKey(),
           workspaceId: workspace.id,
-          title: lines.first.trim(),
-          body: lines.skip(1).join('\n').trim(),
+          title: title,
+          body: body,
           group: (_group ?? '').isEmpty ? null : _group,
         ),
       );
@@ -62,6 +63,12 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  Future<void> _speak() => speakIdea(
+    context,
+    ProviderScope.containerOf(context),
+    group: (_group ?? '').isEmpty ? null : _group,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +123,7 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
                               autofocus: true,
                               onChanged: (_) => setState(() {}),
                             )
-                          : _Quick(controller: _quick, busy: _busy, onSave: _keep),
+                          : _Quick(controller: _quick, busy: _busy, onSave: _keep, onSpeak: _speak),
                     ),
                   if (board != null && board.groups.length > 1)
                     SizedBox(
@@ -175,11 +182,16 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
 }
 
 class _Quick extends StatelessWidget {
-  const _Quick({required this.controller, required this.busy, required this.onSave});
+  const _Quick({
+    required this.controller,
+    required this.busy,
+    required this.onSave,
+    required this.onSpeak,
+  });
 
   final TextEditingController controller;
   final bool busy;
-  final VoidCallback onSave;
+  final VoidCallback onSave, onSpeak;
 
   @override
   Widget build(BuildContext context) {
@@ -210,8 +222,8 @@ class _Quick extends StatelessWidget {
             builder: (_, value, _) {
               final ready = value.text.trim().isNotEmpty;
               return Press(
-                label: context.t.saveIdea,
-                onTap: ready && !busy ? onSave : null,
+                label: ready ? context.t.saveIdea : context.t.speakIt,
+                onTap: busy ? null : (ready ? onSave : onSpeak),
                 child: AnimatedContainer(
                   duration: Motion.tab,
                   width: 44,
@@ -230,7 +242,7 @@ class _Quick extends StatelessWidget {
                           ),
                         )
                       : PmIcon(
-                          ready ? 'arrow-up' : 'plus',
+                          ready ? 'arrow-up' : 'mic',
                           size: 20,
                           color: ready ? Palette.onBrand : c.brandText,
                         ),
