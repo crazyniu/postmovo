@@ -147,6 +147,11 @@ svg[data-mirror-rtl]:dir(rtl) {
     outline-color: var(--ring);
     outline-offset: 2px;
   }
+  /* The form reset brings a blue of its own for fields that have the focus. */
+  :root :is(input, textarea, select):focus {
+    --tw-ring-color: var(--ring);
+    border-color: var(--ring);
+  }
   a:not([class]) {
     text-decoration-color: color-mix(in oklch, currentColor 50%, transparent);
     text-underline-offset: 0.18em;

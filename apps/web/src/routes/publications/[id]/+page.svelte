@@ -31,6 +31,7 @@
 	import PostRecord from '#lib/postmovo/publish/post-record.svelte';
 	import VideoApproval from '#lib/postmovo/publish/video-approval.svelte';
 	import { awaitsVideoApproval } from '#lib/postmovo/publish/post-views.ts';
+	import ComposerLoading from '#lib/postmovo/composer/composer-loading.svelte';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PublicationReviewControl from '#lib/components/publication-review-control.svelte';
@@ -533,7 +534,9 @@
 	{/if}
 {/snippet}
 
-{#if !hasLoaded || (error && !publication) || (publication && readOnlyPublication)}
+{#if modal && !hasLoaded}
+	<ComposerLoading />
+{:else if !hasLoaded || (error && !publication) || (publication && readOnlyPublication)}
 	<PageContainer
 		title={!hasLoaded ? m.publication_edit_loading_title() : m.publication_detail_title()}
 		loading={!hasLoaded}

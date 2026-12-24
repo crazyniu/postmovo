@@ -138,6 +138,12 @@
 		editorOpen = true;
 	}
 
+	/** A new one shows where it went. */
+	async function save(title: string, body: string) {
+		await saveTemplate(workspaceId, editing?.id ?? '', title, body.trim());
+		if (!mine) choose('source', 'mine');
+	}
+
 	let deleting = $state.raw<PostTemplate>();
 	let deleteOpen = $state(false);
 	function askDelete(template: PostTemplate) {
@@ -268,7 +274,7 @@
 	titlePlaceholder={m.postmovo_tpl_announce_title()}
 	textPlaceholder={m.postmovo_tpl_announce_text()}
 	maxlength={5000}
-	onsave={(title, body) => saveTemplate(workspaceId, editing?.id ?? '', title, body.trim())}
+	onsave={save}
 	saveFailed={m.postmovo_tpl_save_failed()}
 	testId="template-editor"
 />

@@ -26,7 +26,7 @@
 		bind:ref
 		data-slot="command-input"
 		class={cn(
-			'h-full min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+			'h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-sm outline-hidden focus:ring-0 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
 			className
 		)}
 		{...restProps}
