@@ -8,14 +8,13 @@
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import * as Drawer from '@openpost/ui/components/drawer';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
-	import { m } from '#lib/paraglide/messages.js';
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { hasNoChannel } from '#lib/postmovo/channels/channel-standing.svelte.ts';
 	import { connectDialog } from '#lib/postmovo/channels/connect-dialog.svelte.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
+	import ComposerLoading from './composer-loading.svelte';
 	import {
 		composerModalTarget,
 		describesPost,
@@ -128,13 +127,7 @@
 	<Drawer.Content size="full" data-testid="composer-modal">
 		{#if mode}
 			{#await composerBody()}
-				<div class="grid flex-1 place-items-center" role="status" data-testid="composer-loading">
-					<ProtectedIcon
-						icon="loading"
-						class="size-6 animate-spin text-muted-foreground motion-reduce:animate-none"
-					/>
-					<span class="sr-only">{m.common_loading()}</span>
-				</div>
+				<ComposerLoading />
 			{:then { default: Body }}
 				<Body target={mode} />
 			{/await}
