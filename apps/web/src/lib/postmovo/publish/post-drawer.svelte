@@ -37,6 +37,7 @@
 	import { catalogWords, loadCatalogWords } from '../composer/catalog-words.svelte.ts';
 	import { choiceLabel, plainWords, settingText } from '../composer/option-labels.ts';
 	import PlatformTile from '../platform-tile.svelte';
+	import { serverWords } from '../server-words.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
 	import { addDays, renditionTitle } from './calendar.ts';
@@ -340,7 +341,9 @@
 									</p>
 								{/if}
 								{#if rendition.status === 'failed' && rendition.error_message}
-									<p class="mt-2 text-xs text-destructive">{rendition.error_message}</p>
+									<p class="mt-2 text-xs text-destructive">
+										{serverWords(rendition.error_message)}
+									</p>
 								{/if}
 								{#if destination}{@render destination(publication, rendition)}{/if}
 							</li>

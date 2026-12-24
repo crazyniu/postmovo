@@ -21,7 +21,7 @@
 		onConnected={(accountIDs) => void announceConnected(accountIDs, workspaceId)}
 	/>
 {:catch}
-	<InlineNotice tone="error" message={m.accounts_load_failed()}>
+	<InlineNotice tone="error" message={m.postmovo_channels_load_failed()}>
 		{#snippet actions()}
 			<Button variant="outline" size="sm" onclick={() => (networks = load())}>
 				{m.common_retry()}

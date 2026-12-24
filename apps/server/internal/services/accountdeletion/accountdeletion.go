@@ -176,7 +176,7 @@ func (s *Service) appendLegacyMembershipBlockers(ctx context.Context, userID str
 		if strings.TrimSpace(workspace.OrganizationID) == "" || !hasOrganizationMembership {
 			impact.Blockers = append(impact.Blockers, DeletionBlocker{
 				Code: "legacy_workspace_membership", WorkspaceID: workspace.ID,
-				Message: "Ask the instance operator to remove this legacy workspace membership before deleting the account.",
+				Message: "Your account still belongs to an old workspace. Contact support to remove it, then delete your account.",
 			})
 		}
 	}
@@ -215,7 +215,7 @@ func (s *Service) appendBillingBlockers(ctx context.Context, userID string, impa
 		if renewing {
 			impact.Blockers = append(impact.Blockers, DeletionBlocker{
 				Code: "active_billing", OrganizationID: organizationID,
-				Message: "Cancel your subscription under Settings › Billing before deleting this account.",
+				Message: "Cancel your subscription under Settings › Plans and billing before deleting this account.",
 			})
 		}
 	}
@@ -304,7 +304,7 @@ func (s *Service) planOrganizationDeletion(ctx context.Context, userID string) (
 		if memberCount <= 1 {
 			plan.blockers = append(plan.blockers, DeletionBlocker{
 				Code: "orphaned_organization_membership", OrganizationID: membership.OrganizationID,
-				Message: "Ask the instance operator to repair this organization membership before deleting the account.",
+				Message: "Your account needs a repair before it can be deleted. Contact support.",
 			})
 			continue
 		}

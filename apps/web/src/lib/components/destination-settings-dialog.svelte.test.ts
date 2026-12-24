@@ -726,7 +726,7 @@ describe('DestinationSettingsDialog', () => {
 			await trigger.click();
 			const everyoneOption = screen.getByRole('option', { name: /@everyone and @here/ });
 			await expect.element(everyoneOption).toHaveAttribute('aria-disabled', 'true');
-			await expect.element(everyoneOption).toHaveTextContent('Not available for this account');
+			await expect.element(everyoneOption).toHaveTextContent('Not available for this channel');
 			await userEventEscape();
 		});
 	});

@@ -143,7 +143,7 @@ func classifyLocalFailure(err error) (Failure, bool) {
 			Kind:    KindUnknown,
 			Code:    "publication_panic",
 			Action:  ActionEdit,
-			Message: "PostMovo could not finish publishing this destination.",
+			Message: "PostMovo could not finish publishing this post.",
 		}, true
 	}
 	return Failure{}, false
@@ -152,11 +152,11 @@ func classifyLocalFailure(err error) (Failure, bool) {
 func classifyAmbiguousWrite(err error) Failure {
 	if retryAfter, retryable := providerwrite.IsRetryable(err); retryable {
 		failure := failureForKind(KindProviderProcessing, "idempotent_provider_retry", 0, retryAfter)
-		failure.Message = "The provider result was interrupted. PostMovo will retry with the same provider idempotency key."
+		failure.Message = "The connection to the provider broke off. PostMovo will try again without posting twice."
 		return failure
 	}
 	failure := failureForKind(KindUnknown, "ambiguous_provider_write", 0, 0)
-	failure.Message = "The provider may have accepted this publish. PostMovo did not send it again. Check the provider before retrying manually."
+	failure.Message = "The provider may have published this post already, so PostMovo did not send it again. Check there before you try again."
 	failure.Action = ActionProvider
 	failure.Retryable = false
 	return failure
@@ -221,15 +221,15 @@ var providerFailureOverrides = map[string]providerFailureOverride{
 		message: "dev/null allows 10 commits a minute. PostMovo will retry.",
 	},
 	"google:invalid_rapt": {
-		message: "Google requires a new sign-in or approval from your Workspace administrator. Ask the administrator to trust PostMovo, then reconnect this account.",
+		message: "Google asks for a new sign-in, or your Google Workspace administrator must allow PostMovo first. Then reconnect this channel.",
 		action:  ActionReconnect,
 	},
 	"pinterest:board_permission:29": {
-		message: "This Pinterest account cannot publish to the selected board. Choose another board or reconnect the account if its access changed.",
+		message: "This Pinterest account cannot publish to the chosen board. Choose another board, or reconnect the channel if its access changed.",
 		action:  ActionEdit,
 	},
 	"youtube:thumbnail_channel_verification_required": {
-		message: "YouTube published the video but requires channel phone verification before it accepts a custom thumbnail. Verify the channel at youtube.com/verify, then set the thumbnail manually or retry it.",
+		message: "YouTube published the video without your thumbnail: it takes one only from channels with a verified phone number. Verify yours at youtube.com/verify, then set the thumbnail on YouTube.",
 		action:  ActionProvider,
 	},
 	"discord_attach_files_permission_lost": {
@@ -237,16 +237,27 @@ var providerFailureOverrides = map[string]providerFailureOverride{
 		kind:    KindPermission,
 	},
 	"discord_mention_permission_lost": {
-		message: "Allow the bot to mention those roles, people, or @everyone in this Discord channel, or update the post's mention settings.",
+		message: "Allow the bot to mention those roles, people or @everyone in this Discord channel, or change who the post mentions.",
 		kind:    KindPermission,
 		action:  ActionEdit,
 	},
+	"slack:not_in_channel":                        {message: slackChannelLostMessage},
+	"slack:channel_not_found":                     {message: slackChannelLostMessage},
+	"slack:is_archived":                           {message: "This Slack channel is archived. Restore it in Slack, then publish again."},
+	"slack:restricted_action":                     {message: slackChannelRestrictedMessage},
+	"slack:restricted_action_read_only_channel":   {message: slackChannelRestrictedMessage},
+	"slack:restricted_action_thread_only_channel": {message: slackChannelRestrictedMessage},
 }
+
+const (
+	slackChannelLostMessage       = "PostMovo cannot reach this Slack channel. Invite PostMovo to it in Slack, then publish again."
+	slackChannelRestrictedMessage = "This Slack channel does not let PostMovo post. Ask an admin of the Slack workspace to allow it, then publish again."
+)
 
 func classifyProviderSpecificFailure(err error, providerErr *platform.HTTPError) (Failure, bool) {
 	if providerErr.Code == "youtube:daily_upload_quota_exceeded" {
 		failure := failureForKind(KindRateLimited, providerErr.Code, providerErr.StatusCode, 0)
-		failure.Message = "YouTube's daily upload quota for this application is exhausted. Reschedule this post after the daily quota resets."
+		failure.Message = "YouTube takes no more uploads from PostMovo today. Reschedule this post for tomorrow."
 		failure.Retryable = false
 		failure.Action = ActionEdit
 		return failure, true
@@ -256,7 +267,7 @@ func classifyProviderSpecificFailure(err error, providerErr *platform.HTTPError)
 		// user credential. Reconnecting the user's Discord OAuth cannot fix
 		// it, so the failure must not mark their account for reconnection.
 		failure := failureForKind(KindPermission, providerErr.Code, providerErr.StatusCode, 0)
-		failure.Message = "The Discord bot token configured for this server was rejected. An administrator must update the Discord bot token in the server settings, then try publishing again."
+		failure.Message = "Discord rejected PostMovo's bot. This is not your channel's fault: contact support, then publish again."
 		return failure, true
 	}
 	if providerErr.Code == "pinterest:create_timeout:21" {
@@ -266,21 +277,21 @@ func classifyProviderSpecificFailure(err error, providerErr *platform.HTTPError)
 		failure := failureForKind(KindProviderProcessing, providerErr.Code, providerErr.StatusCode, 0)
 		failure.Retryable = false
 		failure.Action = ActionProvider
-		failure.Message = "Pinterest timed out while creating the Pin, so the Pin may already have been published. Check Pinterest before trying again."
+		failure.Message = "Pinterest took too long to answer, so the Pin may be published already. Check Pinterest before you try again."
 		return failure, true
 	}
 	if providerErr.Code == "pinterest:temporarily_refused:1" {
 		failure := failureForKind(KindProviderServer, providerErr.Code, providerErr.StatusCode, 0)
 		failure.Retryable = true
 		failure.Action = ActionRetry
-		failure.Message = "Pinterest temporarily refused this Pin. PostMovo will retry later."
+		failure.Message = "Pinterest refused this Pin for now. PostMovo will try again later."
 		return failure, true
 	}
 	if providerErr.Code == "linkedin:duplicate_content" {
 		failure := failureForKind(KindDuplicateContent, providerErr.Code, providerErr.StatusCode, 0)
 		failure.Retryable = false
 		failure.Action = ActionEdit
-		failure.Message = "LinkedIn reported this post as a duplicate of an existing post. Check LinkedIn before editing or republishing."
+		failure.Message = "LinkedIn says this post is a duplicate of one that exists. Check LinkedIn before you change or publish it again."
 		return failure, true
 	}
 	return classifyMetaFailure(err, providerErr)
@@ -389,42 +400,42 @@ func failureForKind(kind, code string, status int, retryAfter time.Duration) Fai
 	}
 	switch kind {
 	case KindValidation:
-		failure.Message = "The provider rejected this post. Edit the text, media or destination settings, then publish again."
+		failure.Message = "The provider rejected this post. Change its text, media or settings, then publish again."
 		failure.Action = ActionEdit
 	case KindAuthExpired:
-		failure.Message = "The provider session expired. Reconnect this account, then publish again."
+		failure.Message = "The provider signed this channel out. Reconnect it, then publish again."
 		failure.Action = ActionReconnect
 	case KindReconnectRequired:
-		failure.Message = "Reconnect this account, then publish again."
+		failure.Message = "Reconnect this channel, then publish again."
 		failure.Action = ActionReconnect
 	case KindPermission:
-		failure.Message = "The provider refused this publish. Reconnect the account and approve every permission it asks for, then publish again."
+		failure.Message = "The provider did not allow this post. Reconnect the channel and approve every permission it asks for, then publish again."
 		failure.Action = ActionProvider
 	case KindBillingRequired:
-		failure.Message = "Your current plan does not allow this publish. Open Billing to upgrade or add capacity, then publish again."
+		failure.Message = "Your plan does not allow this post. Upgrade under Settings › Plans and billing, then publish again."
 		failure.Action = ActionBilling
 	case KindDuplicateContent:
-		failure.Message = "The provider rejected this as duplicate content. Change the text or media so it differs from a recent post, then publish again."
+		failure.Message = "The provider rejected this post as a duplicate of a recent one. Change its text or media, then publish again."
 		failure.Action = ActionEdit
 	case KindRateLimited:
-		failure.Message = "The provider is rate limiting this account. PostMovo will retry."
+		failure.Message = "The provider limits how often this channel can post. PostMovo will try again."
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	case KindNetwork:
-		failure.Message = "PostMovo could not reach the provider. It will retry automatically. If this keeps failing, check the provider status page."
+		failure.Message = "PostMovo could not reach the provider and will try again by itself."
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	case KindProviderServer:
-		failure.Message = "The provider is temporarily unavailable. PostMovo will retry."
+		failure.Message = "The provider is not available right now. PostMovo will try again."
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	case KindProviderProcessing:
-		failure.Message = "The provider did not finish processing the media. PostMovo will retry."
+		failure.Message = "The provider did not finish processing the media. PostMovo will try again."
 		failure.Action = ActionRetry
 		failure.Retryable = true
 	default:
 		failure.Kind = KindUnknown
-		failure.Message = "The provider could not publish this destination and gave no usable reason. Review the text and media against the provider limits, then publish again. If it keeps failing, reconnect the account."
+		failure.Message = "The provider could not publish this post and gave no reason. Check its text and media, then publish again. If it keeps failing, reconnect the channel."
 		failure.Action = ActionEdit
 	}
 	return failure
@@ -452,12 +463,12 @@ func RetryDelay(attempt int, retryAfter time.Duration, jitterFraction float64) t
 
 func pendingProviderFailure(err error, retryAfter time.Duration) Failure {
 	failure := failureForKind(KindProviderProcessing, "provider_submission_pending", 0, retryAfter)
-	failure.Message = "The provider is still processing this publish. PostMovo will check its status without sending it again."
+	failure.Message = "The provider is still processing this post. PostMovo keeps checking and does not send it again."
 	var outcome *providerwrite.OutcomeError
 	if errors.As(err, &outcome) && outcome.ProviderState == "inbox_delivered" {
 		failure.Code = "tiktok_inbox_delivered"
 		failure.Action = ActionProvider
-		failure.Message = "Delivered to your TikTok inbox. Open TikTok to finish publishing. PostMovo will check for the published post."
+		failure.Message = "This post is in your TikTok inbox. Open TikTok to publish it."
 	}
 	return failure
 }
@@ -470,7 +481,7 @@ func classifyMediaUploadFailure(err error, retryClass platform.MediaRetryClassif
 	}
 	failure := failureForKind(KindProviderProcessing, "", 0, 0)
 	if retryClass == platform.MediaRetryTerminal {
-		failure.Message = "The provider rejected or could not process this media. Replace the media before publishing again."
+		failure.Message = "The provider could not use this media. Replace it, then publish again."
 		failure.Retryable = false
 		failure.Action = ActionEdit
 	}

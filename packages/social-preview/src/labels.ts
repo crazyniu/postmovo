@@ -22,7 +22,7 @@ export const defaultPreviewLabels = {
   yourDocumentTitle: "Your document title",
   untitledPost: "Untitled post",
   unavailableTitle: "Preview unavailable",
-  unavailableBody: "We cannot show a preview for this account yet.",
+  unavailableBody: "We cannot show a preview for this channel yet.",
 
   // Region names. `{platform}` and `{format}` are filled in.
   previewOf: "{platform} {format} preview",

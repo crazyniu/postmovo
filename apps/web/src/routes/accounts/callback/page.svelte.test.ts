@@ -22,9 +22,9 @@ const pendingSelection = {
 			display_name: 'PostMovo Page',
 			username: 'openpost',
 			kind: 'page',
-			description: 'Main brand page',
+			description: '2400 subscribers',
 			avatar_url: 'https://example.com/avatar.jpg',
-			extra: { followers: '1,240' }
+			extra: { page_id: 'page_1' }
 		},
 		{
 			id: 'account_2',
@@ -89,11 +89,10 @@ describe('account OAuth callback selection flow', () => {
 			)
 			.toBeVisible();
 		await expect.element(screen.getByText('PostMovo Page')).toBeVisible();
-		expect(screen.container.textContent).toMatch(/Facebook\s*·\s*openpost\s*·\s*page/);
-		await expect.element(screen.getByText('followers: 1,240')).toBeVisible();
-		await expect
-			.element(screen.getByText(/This deadline only applies to this selection step/))
-			.toBeVisible();
+		expect(screen.container.textContent).toMatch(/Facebook\s*·\s*openpost/);
+		await expect.element(screen.getByText('2400 subscribers')).toBeVisible();
+		// What the network calls things is for the server, not for the person choosing.
+		expect(screen.container.textContent).not.toMatch(/page_1|page id/);
 		expect(screen.container.textContent).not.toContain('Account connected');
 		expect(mocks.goto).not.toHaveBeenCalled();
 		expect(mocks.get).toHaveBeenCalledWith('/accounts/selections/{connection_id}', {

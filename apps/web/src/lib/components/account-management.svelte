@@ -69,7 +69,9 @@
 	const providersReady = $derived(providersQuery.data !== undefined && !providersDenied);
 	const providersLoading = $derived(providersQuery.isPending);
 	const providersLoadError = $derived(
-		providersQuery.error ? toUserMessage(providersQuery.error, m.accounts_load_failed()) : ''
+		providersQuery.error
+			? toUserMessage(providersQuery.error, m.postmovo_channels_load_failed())
+			: ''
 	);
 
 	function isAuthorizationError(cause: unknown) {

@@ -22,6 +22,7 @@
 	import { saveNote } from '#lib/scratchpad/client.ts';
 	import { showToast } from '#lib/toast.ts';
 	import CreateTabs from '../create/create-tabs.svelte';
+	import { serverWords } from '../server-words.ts';
 	import CuratedFeeds from './curated-feeds.svelte';
 	import { feedKey } from './curated.ts';
 	import { openComposerWith } from '../templates/open-composer.ts';
@@ -271,7 +272,7 @@
 						<div class="mb-4">
 							<InlineNotice
 								tone="warning"
-								message={m.postmovo_feeds_last_error({ reason: selected.last_error })}
+								message={m.postmovo_feeds_last_error({ reason: serverWords(selected.last_error) })}
 							/>
 						</div>
 					{/if}

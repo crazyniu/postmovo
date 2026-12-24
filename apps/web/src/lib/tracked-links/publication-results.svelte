@@ -70,7 +70,7 @@
 		<table class="w-full text-sm">
 			<thead class="text-muted-foreground">
 				<tr class="border-b">
-					<th scope="col" class="py-2 text-start font-normal">{m.common_account()}</th>
+					<th scope="col" class="py-2 text-start font-normal">{m.common_channel()}</th>
 					<th scope="col" class="py-2 ps-2 text-end font-normal">{m.analytics_impressions()}</th>
 					<th scope="col" class="py-2 ps-2 text-end font-normal">{m.analytics_likes()}</th>
 					<th scope="col" class="py-2 ps-2 text-end font-normal">{m.common_clicks()}</th>

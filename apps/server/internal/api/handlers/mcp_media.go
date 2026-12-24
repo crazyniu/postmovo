@@ -341,7 +341,7 @@ func (h *MCPHandler) deleteMedia(ctx context.Context, userID string, args map[st
 			return &mcpError{Code: -32603, Message: "failed to check usage"}
 		}
 		if summaries[media.ID].Blocking > 0 {
-			return &mcpError{Code: -32602, Message: "cannot delete media while it is used by a draft, design, template, or brand kit"}
+			return &mcpError{Code: -32602, Message: "This media is used in a draft, design, template or brand kit. Remove it there, then delete it."}
 		}
 		trashed, err := medialifecycle.TrashManualInTx(txCtx, tx, media.ID, media.WorkspaceID)
 		if err != nil {

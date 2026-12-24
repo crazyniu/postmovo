@@ -86,7 +86,6 @@ func (i *InstagramAdapter) listUnifiedInstagramSelections(ctx context.Context, t
 			Username:    textutil.FirstNonEmpty(account.Username, account.ID),
 			DisplayName: textutil.FirstNonEmpty(account.Username, account.ID),
 			Kind:        "Instagram professional",
-			Description: "Business or Creator account",
 		})
 	}
 	if len(options) == 0 {

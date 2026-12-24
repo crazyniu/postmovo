@@ -23,6 +23,7 @@ export const localeLabels = {
 	ja: '日本語',
 	ko: '한국어',
 	zh: '简体中文',
+	'zh-TW': '繁體中文',
 	ar: 'العربية'
 } satisfies Record<Locale, string>;
 
@@ -58,6 +59,8 @@ export function getLocaleTag(locale: Locale = getCurrentLocale()): string {
 			return 'ko-KR';
 		case 'zh':
 			return 'zh-CN';
+		case 'zh-TW':
+			return 'zh-TW';
 		case 'ar':
 			return 'ar-u-nu-latn';
 		case 'en':

@@ -301,7 +301,6 @@ func (i *InstagramAdapter) ListAccountSelections(ctx context.Context, token *Tok
 			DisplayName: textutil.FirstNonEmpty(ig.Name, ig.Username, page.Name),
 			AvatarURL:   textutil.FirstNonEmpty(ig.ProfilePictureURL, page.Picture.Data.URL),
 			Kind:        "Instagram professional",
-			Description: textutil.FirstNonEmpty(ig.AccountType, "Business or Creator account"),
 			Extra: map[string]string{
 				"page_id":      page.ID,
 				"account_type": strings.ToLower(ig.AccountType),

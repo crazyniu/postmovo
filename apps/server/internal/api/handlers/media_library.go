@@ -459,7 +459,7 @@ func (h *MediaHandler) trashMedia(ctx context.Context, media models.MediaAttachm
 		return huma.Error500InternalServerError("failed to check usage")
 	}
 	if usage.Blocking > 0 {
-		return huma.Error400BadRequest("cannot delete media while it is used by a draft, design, template, or brand kit")
+		return huma.Error400BadRequest("This media is used in a draft, design, template or brand kit. Remove it there, then delete it.")
 	}
 
 	trashed, err := medialifecycle.NewService(h.db, h.storage).TrashManual(ctx, media.ID, media.WorkspaceID)

@@ -1,5 +1,5 @@
 import { m } from '#lib/paraglide/messages.js';
 
 export function accountCountLabel(count: number): string {
-	return count === 1 ? m.common_1_account() : m.analytics_account_total({ count });
+	return count === 1 ? m.postmovo_plan_channel_one() : m.theme_preview_channels({ count });
 }

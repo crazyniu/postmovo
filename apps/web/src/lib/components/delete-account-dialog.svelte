@@ -7,6 +7,7 @@
 	import { apiProblem, UserFacingError } from '#lib/errors.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { serverWords } from '#lib/postmovo/server-words.ts';
 
 	interface Props {
 		open?: boolean;
@@ -88,7 +89,7 @@
 	{hasPasskey}
 	fallbackBlockers={blockers.map((blocker) => ({
 		key: blocker.code + (blocker.organization_id ?? ''),
-		message: blocker.message
+		message: serverWords(blocker.message)
 	}))}
 	fallbackExpectedConfirm={email}
 	blockerTitle={m.settings_delete_blockers()}

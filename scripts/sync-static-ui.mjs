@@ -38,7 +38,7 @@ const offline = `<!doctype html>
       <div class="op-recovery-body">
         <div>
           <h1>You're offline</h1>
-          <p class="op-recovery-copy">This page isn't available on this device yet. Reconnect to open it. Your saved local projects remain on this device.</p>
+          <p class="op-recovery-copy">This page isn't available on this device yet. Reconnect to open it.</p>
           <div class="op-recovery-actions"><a href="" data-static-action>Try again</a></div>
         </div>
       </div>
@@ -48,12 +48,13 @@ const offline = `<!doctype html>
       const savedLocale = document.cookie.match(/(?:^|;\\s*)PARAGLIDE_LOCALE=([^;]*)/)?.[1];
       const locales = [savedLocale, ...navigator.languages].filter(Boolean);
       for (const locale of locales) {
-        const key = locale.toLowerCase();
+        // Hong Kong and Macao read Traditional Chinese too.
+        const key = locale.toLowerCase().replace(/^zh-(?:hant.*|hk|mo)$/, 'zh-tw');
         const language = translations[key] ? key : key.split('-')[0];
         if (language === 'en') break;
         const copy = translations[language];
         if (!copy) continue;
-        document.documentElement.lang = language;
+        document.documentElement.lang = language === 'zh-tw' ? 'zh-TW' : language;
         document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
         document.title = copy[0] + ' | PostMovo';
         document.querySelector('h1').textContent = copy[0];

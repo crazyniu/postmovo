@@ -107,7 +107,7 @@ func TestProviderPrerequisiteFailuresGiveProviderGuidance(t *testing.T) {
 		code    string
 		status  int
 		message string
-	}{{"x:credits_depleted", 402, "X developer account"}, {"bluesky:unconfirmed_email", 403, "Verify your email"}, {"google:invalid_rapt", 401, "Workspace administrator"}, {"devnull:signature_rejected", 401, "SSH key on your GitHub account"}, {"devnull:commit_rejected", 422, "exceed 4000 characters"}} {
+	}{{"x:credits_depleted", 402, "X developer account"}, {"bluesky:unconfirmed_email", 403, "Verify your email"}, {"google:invalid_rapt", 401, "Workspace administrator"}, {"devnull:signature_rejected", 401, "SSH key on your GitHub account"}, {"devnull:commit_rejected", 422, "exceed 4000 characters"}, {"slack:not_in_channel", 403, "Invite PostMovo to it in Slack"}, {"slack:is_archived", 403, "archived"}, {"slack:restricted_action", 403, "admin of the Slack workspace"}} {
 		failure := deliveryfailure.Classify(&platform.HTTPError{StatusCode: test.status, Code: test.code})
 		require.Contains(t, failure.Message, test.message)
 		require.False(t, failure.Retryable)

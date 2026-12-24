@@ -69,6 +69,7 @@ describe('emoji data', () => {
 
 	it('names emoji in the app language when emojibase has it', () => {
 		expect(emojiLocale('zh')).toBe('zh');
+		expect(emojiLocale('zh-TW')).toBe('zh-hant');
 		expect(emojiLocale('pt-BR')).toBe('pt');
 		expect(emojiLocale('ar')).toBe('en');
 	});

@@ -59,7 +59,12 @@
 		removeUnsavedDraft,
 		writeUnsavedDraft
 	} from '#lib/composer/unsaved-draft-storage.ts';
-	import { composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
+	import {
+		composerModal,
+		composerPlace,
+		isComposerRoute,
+		openComposerDialog
+	} from '#lib/postmovo/composer/composer-modal.ts';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -113,7 +118,6 @@
 	import EmojiPicker from '#lib/postmovo/emoji/emoji-picker.svelte';
 	import FormatMenu from '#lib/postmovo/format/format-menu.svelte';
 	import { composerHeader } from '#lib/postmovo/composer/composer-header.svelte.ts';
-	import { isComposerRoute, openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
 	import { deliveryOutcomeBucket } from '#lib/delivery-outcome.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -216,13 +220,11 @@
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import DraftConflictDialog from './draft-conflict-dialog.svelte';
 	import MediaPicker from './media-picker.svelte';
-	import type { DraftConflictProblem } from '#lib/draft-conflict.ts';
 	import {
 		ComposerSession,
 		type ComposerWorkspaceSwitchState,
 		type PublicationDraft
 	} from '#lib/composer/session.ts';
-	import { composerErrorMessage } from '#lib/composer/error-presentation.ts';
 	import {
 		createComposerPublicationClient,
 		publicationDraft
@@ -314,6 +316,7 @@
 	const unsavedChanges = getOptionalUnsavedChanges();
 	// PostMovo fork: the composer dialog's URL when it is open over a page.
 	const place = composerPlace();
+	const composerWindow = composerModal();
 
 	// The domain controllers below read and write composer state only through this host. Getters
 	// are lazy, so they may reference state declared later in this script.
@@ -548,7 +551,7 @@
 	let error = $state('');
 	let success = $state('');
 	let activationPublicationID = $state('');
-	let draftConflict = $state<DraftConflictProblem | null>(null);
+	let draftConflict = $state(false);
 	let conflictDialogOpen = $state(false);
 	let linkUrl = $state('');
 	/** A prompt opened from Prompts, shown above the editor until dismissed. */
@@ -760,20 +763,7 @@
 					validationIssues = [...state.validationIssues];
 				}
 				if (state.conflict) {
-					draftConflict = {
-						code: 'draft_revision_conflict',
-						detail: state.error
-							? composerErrorMessage(state.error)
-							: m.compose_update_draft_failed(),
-						conflict: {
-							aggregate_type: 'publication',
-							aggregate_id: state.publicationId || publicationId,
-							expected_revision: state.conflict.expectedRevision,
-							current_revision: state.conflict.currentRevision,
-							status: state.status || 'draft',
-							changed_domains: []
-						}
-					};
+					draftConflict = true;
 					conflictDialogOpen = true;
 				}
 			});
@@ -839,7 +829,7 @@
 	const composerWorkspaceStateDirty = $derived(
 		hasPendingPasteMediaUploads ||
 			((hasContent || Boolean(lastSavedSnapshot)) && getSaveSnapshot() !== lastSavedSnapshot) ||
-			Boolean(draftConflict)
+			draftConflict
 	);
 
 	$effect(() => {
@@ -1596,7 +1586,7 @@
 			return m.compose_poll_join_conflict();
 		if (choice.mode === 'text') return '';
 		const fields = visibleSettings(account);
-		if (!supportsNativePoll(fields)) return m.compose_poll_unavailable();
+		if (!supportsNativePoll(fields)) return m.compose_poll_account_unsupported();
 		const definition = fields.find((field) => field.key === 'poll_options')!;
 		if ((getVariantMediaIds(account.id, post.key) ?? post.mediaIds).length)
 			return m.compose_poll_media_conflict();
@@ -1975,7 +1965,7 @@
 	function globalFormBlockers(): string[] {
 		const blockers: string[] = [];
 		if (!selectedWorkspaceId) blockers.push(m.compose_choose_workspace_blocker());
-		if (selectedAccountIds.length === 0) blockers.push(m.compose_choose_account_blocker());
+		if (selectedAccountIds.length === 0) blockers.push(m.compose_select_account());
 		if (!hasContent) blockers.push(m.compose_please_enter_content());
 		if (
 			isThread &&
@@ -3319,7 +3309,7 @@
 			reviewState = saved.review_state ?? '';
 			savedRenditions = saved.renditions;
 			refreshSavedTextCardPreviews();
-			draftConflict = null;
+			draftConflict = false;
 			lastSavedSnapshot = snapshot;
 			showSavedIndicator();
 			const previousScheduleAt = lastSavedScheduleAt;
@@ -3437,21 +3427,21 @@
 	async function reloadSavedTextDraft() {
 		if (!draftConflict) return;
 		const { data, error: loadError } = await client.GET('/publications/{id}', {
-			params: { path: { id: publicationId || draftConflict.conflict.aggregate_id } }
+			params: { path: { id: publicationId } }
 		});
 		if (loadError || !data) {
 			throw new UserFacingError(toUserMessage(loadError, m.compose_update_draft_failed()));
 		}
 		await initializeFromPublication(data);
 		error = '';
-		draftConflict = null;
+		draftConflict = false;
 	}
 
 	async function saveConflictedTextDraftAsCopy() {
 		const saved = await saveDraft({ saveAsCopy: true });
 		if (!saved) throw new UserFacingError(error || m.compose_save_draft_failed());
 		lastSavedSnapshot = getSaveSnapshot();
-		draftConflict = null;
+		draftConflict = false;
 		conflictDialogOpen = false;
 		success = m.common_draft_saved();
 		error = '';
@@ -3503,7 +3493,7 @@
 		savedRenditions = saved.renditions;
 		refreshSavedTextCardPreviews();
 		lastSavedSnapshot = getSaveSnapshot();
-		draftConflict = null;
+		draftConflict = false;
 		success = m.compose_changes_saved();
 		error = '';
 	}
@@ -3858,39 +3848,45 @@
 					)
 				: [];
 
-			// PostMovo fork: the time as the author chose it, read before the composer clears.
-			const scheduledFor = publishNow ? '' : formatScheduledDisplay();
-			soundPreferences.play('success');
-			void celebrateSchedule();
-			ui.invalidatePublications(
-				{
-					workspaceId: selectedWorkspaceId,
-					scopes: ['activity', 'calendar', 'drafts'],
-					dateKeys: publicationDateKeys(scheduledAt),
-					activities: ['draft', publishNow ? 'published' : 'scheduled']
-				},
-				{ immediate: true }
-			);
-			refreshPublishViews(selectedWorkspaceId);
-
 			// PostMovo fork: like Buffer, a scheduled post closes the composer and a toast
 			// leads back to it. Only a post going out now, or one a channel refused, keeps
 			// its result on screen.
 			const refused = deliveryFeedback.some((outcome) =>
 				['failed', 'manual'].includes(deliveryOutcomeBucket(outcome))
 			);
-			if (deliveryFeedback.length > 0 && (publishNow || refused)) return;
-			const postHref = resolveAppPath(`/publications/${encodeURIComponent(deliveryPublicationID)}`);
-			showToast(
-				publishNow ? m.compose_publishing_now() : m.compose_scheduled_success(),
-				'success',
-				{
-					description: scheduledFor || undefined,
-					actionLabel: m.workspace_activation_view_publication(),
-					onAction: () => void openPost(postHref)
-				}
-			);
-			leaveDeliveryFeedback();
+			const staysOpen = deliveryFeedback.length > 0 && (publishNow || refused);
+			const workspaceID = selectedWorkspaceId;
+			if (!staysOpen) {
+				const postHref = resolveAppPath(
+					`/publications/${encodeURIComponent(deliveryPublicationID)}`
+				);
+				showToast(
+					publishNow ? m.compose_publishing_now() : m.compose_scheduled_success(),
+					'success',
+					{
+						// The time as the author chose it, read before the composer clears.
+						description: publishNow ? undefined : formatScheduledDisplay() || undefined,
+						actionLabel: m.workspace_activation_view_publication(),
+						onAction: () => void openPost(postHref)
+					}
+				);
+				leaveDeliveryFeedback();
+			}
+			soundPreferences.play('success');
+			void celebrateSchedule();
+			// The closing window refreshes the page behind it, so the lists are read once.
+			if (staysOpen || !composerWindow) {
+				ui.invalidatePublications(
+					{
+						workspaceId: workspaceID,
+						scopes: ['activity', 'calendar', 'drafts'],
+						dateKeys: publicationDateKeys(scheduledAt),
+						activities: ['draft', publishNow ? 'published' : 'scheduled']
+					},
+					{ immediate: true }
+				);
+				refreshPublishViews(workspaceID);
+			}
 		} catch (cause) {
 			error = toUserMessage(cause, m.compose_publish_failed());
 			soundPreferences.play('error');
@@ -5807,7 +5803,7 @@
 									size="sm"
 									href={resolveAppPath(accountRecoveryHref(activeVariantAccount!.id))}
 									data-testid="composer-account-recovery"
-									>{m.compose_recovery_open_account()}</Button
+									>{m.postmovo_publish_reconnect_channel()}</Button
 								>
 							{/if}
 							<Button
@@ -6194,7 +6190,7 @@
 														accountControlLoading || !anyDestinationSupportsPolls}
 													<Tip
 														label={!accountControlLoading && !anyDestinationSupportsPolls
-															? m.compose_poll_unavailable()
+															? m.compose_poll_account_unsupported()
 															: ''}
 													>
 														{#snippet trigger(tipProps)}
@@ -6739,7 +6735,6 @@
 
 <DraftConflictDialog
 	bind:open={conflictDialogOpen}
-	conflict={draftConflict}
 	onReload={reloadSavedTextDraft}
 	onSaveCopy={saveConflictedTextDraftAsCopy}
 	onOverwrite={overwriteSavedTextDraft}

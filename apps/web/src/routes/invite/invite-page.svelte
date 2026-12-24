@@ -420,7 +420,7 @@
 				     decide what goes out. Land them where that happens. -->
 
 				<Button class="w-full" href={resolve('settings?tab=channels')}
-					>{m.invite_connect_accounts()}</Button
+					>{m.postmovo_home_channels_title()}</Button
 				>
 			{:else}
 				<Button class="w-full" href={resolve('/')}>

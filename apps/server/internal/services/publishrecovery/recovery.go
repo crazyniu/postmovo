@@ -120,7 +120,7 @@ func recoverStaleJobTx(ctx context.Context, tx bun.Tx, jobID string, cutoff time
 // aggregate. It cannot become pending without a scope, and replaying it could
 // repeat a provider write that already happened.
 func QuarantineUnscopedStaleJob(ctx context.Context, tx bun.Tx, jobID string, cutoff time.Time) error {
-	const message = "PostMovo could not identify the post for this interrupted job, so it did not retry it. Review the post before publishing again."
+	const message = "Publishing was interrupted, so PostMovo did not send this post again. Look at it before you publish it again."
 	result, err := tx.NewUpdate().Model((*models.Job)(nil)).
 		Set("status = ?", "failed").
 		Set("last_error = ?", message).

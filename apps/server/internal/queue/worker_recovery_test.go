@@ -260,7 +260,7 @@ func TestUnrecoverableStalePublicationJobDoesNotHaltTheQueue(t *testing.T) {
 	var poison, unrelated models.Job
 	require.NoError(t, db.NewSelect().Model(&poison).Where("id = ?", "poison-publication").Scan(t.Context()))
 	require.Equal(t, jobStatusFailed, poison.Status, "an unrecoverable job is quarantined, never replayed")
-	require.Contains(t, poison.LastError, "did not retry")
+	require.Contains(t, poison.LastError, "did not send this post again")
 	require.NoError(t, db.NewSelect().Model(&unrelated).Where("id = ?", "unrelated").Scan(t.Context()))
 	require.Equal(t, jobStatusCompleted, unrelated.Status)
 }

@@ -208,7 +208,7 @@
 				if (approved) {
 					await Promise.all(selectedWorkspaceIDs.map(loadAccounts));
 					if (!selectedWorkspaceIDs.every((workspaceID) => accountsByWorkspace[workspaceID])) {
-						throw new UserFacingError(m.oauth_authorize_accounts_failed());
+						throw new UserFacingError(m.compose_load_accounts_failed());
 					}
 				}
 				const body: components['schemas']['AuthorizeExternalApplicationInputBody'] = {
@@ -336,7 +336,7 @@
 					[workspaceID]: accounts.map((account) => account.id)
 				};
 			} catch (cause) {
-				const message = toUserMessage(cause, m.oauth_authorize_accounts_failed());
+				const message = toUserMessage(cause, m.compose_load_accounts_failed());
 				accountErrorByWorkspace = { ...accountErrorByWorkspace, [workspaceID]: message };
 				error = message;
 			} finally {

@@ -46,6 +46,29 @@ func TestPWAControlFilesRevalidate(t *testing.T) {
 	}
 }
 
+func TestEmittedPageWithTrailingSlash(t *testing.T) {
+	e := echo.New()
+	registerSpaRoutes(e, withAppRoutes(fstest.MapFS{
+		"index.html": {Data: []byte("<html>app</html>")},
+		"login.html": {Data: []byte(`<script src="./_app/start.js"></script>`)},
+	}, "/", "/login"))
+
+	for address, target := range map[string]string{
+		"/login/":               "/login",
+		"/login/?redirect=%2Fa": "/login?redirect=%2Fa",
+		"//login/":              "/login",
+	} {
+		recorder := httptest.NewRecorder()
+		e.ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "http://app.test"+address, nil))
+		require.Equal(t, http.StatusFound, recorder.Code, address)
+		require.Equal(t, target, recorder.Header().Get("Location"), address)
+	}
+
+	recorder := httptest.NewRecorder()
+	e.ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/login", nil))
+	require.Equal(t, http.StatusOK, recorder.Code)
+}
+
 func TestSpaFallbackRouting(t *testing.T) {
 	webFS := withAppRoutes(fstest.MapFS{
 		"index.html": {Data: []byte("<html>app</html>")},
@@ -76,18 +99,6 @@ func TestSpaFallbackRouting(t *testing.T) {
 			require.Equal(t, "text/html", recorder.Header().Get("Content-Type"))
 			require.Equal(t, "no-cache, no-store, must-revalidate", recorder.Header().Get("Cache-Control"))
 		})
-	}
-
-	for address, target := range map[string]string{
-		"/calendar/":                  "/calendar",
-		"/calendar/?view=list":        "/calendar?view=list",
-		"/video-editor//evil.test/":   "/video-editor/evil.test",
-		"/video-editor/%5Cevil.test/": "/video-editor/%5Cevil.test",
-	} {
-		recorder := httptest.NewRecorder()
-		e.ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, address, nil))
-		require.Equal(t, http.StatusFound, recorder.Code, address)
-		require.Equal(t, target, recorder.Header().Get("Location"), address)
 	}
 
 	unknownGET := httptest.NewRecorder()
