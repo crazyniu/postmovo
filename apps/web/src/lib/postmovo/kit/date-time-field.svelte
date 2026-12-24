@@ -76,10 +76,11 @@
 			</Button>
 		{/snippet}
 	</Popover.Trigger>
-	<Popover.Content align="start" class="w-auto gap-0 p-0">
+	<Popover.Content align="start" class="w-72 gap-0 p-0">
 		<Calendar
 			type="single"
 			captionLayout="dropdown"
+			class="w-full [--cell-size:2.35rem]"
 			locale={getLocaleTag()}
 			{weekStartsOn}
 			minValue={firstDay}

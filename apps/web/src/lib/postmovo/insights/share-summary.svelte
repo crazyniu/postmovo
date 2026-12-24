@@ -78,7 +78,7 @@
 					title={m.postmovo_insights_share()}
 					data-testid="insights-share"
 				>
-					<ThemeIcon role="share" class="size-4" />{m.chart_share()}
+					<ThemeIcon role="share" class="size-4" />{m.preview_share()}
 				</Button>
 			{/snippet}
 		</Popover.Trigger>

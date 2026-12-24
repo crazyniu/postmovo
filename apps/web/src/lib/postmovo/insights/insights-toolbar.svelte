@@ -61,7 +61,7 @@
 	{/if}
 	{#if groups.length}
 		<CheckMenu
-			label={m.preview_groups()}
+			label={m.postmovo_connections_groups()}
 			all={m.postmovo_connections_all_groups()}
 			options={groups.map((group) => ({ value: group.id, label: group.name }))}
 			chosen={filter.groups}

@@ -6,6 +6,7 @@
   "Expired": ["settings_invitation_status_expired", "settings_token_status_expired"],
   "Favorite": ["media_favorite", "preview_favorite"],
   "Format": ["video_editor_export_container", "video_editor_format"],
+  "Groups": ["postmovo_connections_groups", "preview_groups"],
   "Medium": ["stock_filter_medium", "workflows_utm_medium"],
   "Month": ["analytics_export_group_month", "calendar_month_view"],
   "More": ["chart_more", "sidebar_more"],
