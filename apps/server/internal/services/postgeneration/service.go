@@ -27,6 +27,7 @@ var (
 
 type Builder interface {
 	Shorten(context.Context, ShortenInput) (ShortenResult, error)
+	Write(context.Context, WritingInput, GenerateFunc) ([]WritingSuggestion, error)
 }
 
 type Service struct {
