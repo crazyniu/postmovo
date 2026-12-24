@@ -99,7 +99,7 @@
 							</dd>
 						</div>
 					</dl>
-					{#if usage.plan !== 'team'}
+					{#if usage.plan !== 'agency'}
 						<div class="mt-2 flex flex-wrap items-center gap-3 rounded-lg bg-muted/40 p-3">
 							<p class="min-w-0 flex-1 basis-56 text-muted-foreground">
 								{m.postmovo_api_usage_more()}

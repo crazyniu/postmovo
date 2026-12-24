@@ -9320,6 +9320,11 @@
 						"enum": ["none", "free", "essentials", "team", "agency"],
 						"type": "string"
 					},
+					"plan_after": {
+						"description": "The plan once this one ends and no other is paid for. Absent when this instance has no plans.",
+						"enum": ["none", "free"],
+						"type": "string"
+					},
 					"subscription": {
 						"$ref": "#/components/schemas/PlanSubscription",
 						"description": "The subscription that pays for the plan, also during its free trial. Absent without one and on a plan set by an instance admin."

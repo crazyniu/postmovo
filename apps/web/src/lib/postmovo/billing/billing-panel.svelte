@@ -13,7 +13,6 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -24,8 +23,14 @@
 		planName,
 		setBillingEmail
 	} from './plan-standing.svelte.ts';
-	import { FREE_CHANNEL_LIMIT, TRIAL_DAYS, paidPlans, planPrice } from './plans.ts';
-	import { billingEmailChanged, channelCount, planBillingLine } from './billing.ts';
+	import { FREE_CHANNEL_LIMIT, planPrice } from './plans.ts';
+	import {
+		billingEmailChanged,
+		channelCount,
+		longDate,
+		money,
+		planBillingLine
+	} from './billing.ts';
 	import CancelSubscriptionDialog from './cancel-subscription-dialog.svelte';
 	import { keepPlan, openLink, paymentMethodURL } from './checkout.ts';
 	import InvoiceList from './invoice-list.svelte';
@@ -37,35 +42,48 @@
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const plan = createPlanStanding(() => workspace?.id ?? '');
 
-	function longDate(value: string | undefined): string {
-		if (!value) return '';
-		return new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'long' }).format(new Date(value));
-	}
 	const trialEnds = $derived(longDate(plan.trialEndsAt));
+	const price = $derived(plan.offer ? planPrice(plan.offer, plan.cycle) : 0);
 	const periodLine = $derived.by(() => {
-		if (plan.endsAt) return m.postmovo_billing_ends({ date: longDate(plan.endsAt) });
+		if (plan.endsAt) {
+			const date = longDate(plan.endsAt);
+			return plan.planAfter === 'free'
+				? m.postmovo_billing_ends({ date })
+				: m.postmovo_billing_ends_on({ date });
+		}
+		if (plan.trialActive) return m.postmovo_billing_trial_ends({ date: trialEnds });
 		if (plan.renewsAt && !plan.pastDue) {
 			return m.postmovo_billing_renews({ date: longDate(plan.renewsAt) });
 		}
 		return '';
 	});
 	const planLine = $derived.by(() => {
-		if (plan.trialActive) return m.postmovo_billing_trial_ends({ date: trialEnds });
-		const paid = paidPlans.find((candidate) => candidate.id === plan.plan);
-		if (!plan.paid || !paid) return m.postmovo_billing_free_forever();
-		return planBillingLine(
-			plan.paidChannels,
-			plan.cycle,
-			planPrice(paid, plan.paidChannels, plan.cycle)
-		);
+		if (plan.plan === 'none') return m.postmovo_plan_needed();
+		if (plan.plan === 'free') return m.postmovo_billing_free_forever();
+		// Only what is paid here has our price: a phone's store has its own.
+		const channels = plan.channelLimit ?? 0;
+		return plan.subscribed ? planBillingLine(channels, plan.cycle, price) : channelCount(channels);
 	});
-	const channelsLine = $derived.by(() => {
-		const used = plan.usedChannels ?? 0;
-		if (plan.channelLimit === undefined) {
-			return m.postmovo_billing_channels_unlimited({ channels: channelCount(used) });
-		}
-		return m.postmovo_usage_title({ used, limit: plan.channelLimit });
+	const channelsLine = $derived(
+		m.postmovo_usage_title({ used: plan.usedChannels ?? 0, limit: plan.channelLimit ?? 0 })
+	);
+	// The bill that ends the trial, or none.
+	const firstBill = $derived.by(() => {
+		if (!plan.trialActive || plan.endsAt) return '';
+		if (plan.trialEndsByItself) return m.postmovo_billing_first_bill_body();
+		return plan.subscribed
+			? m.postmovo_billing_first_bill_on({ amount: money(price, 'USD'), date: trialEnds })
+			: '';
 	});
+	const trialOffer = $derived.by(() => {
+		if (!plan.canManage) return m.postmovo_plan_trial_ask_admin();
+		return plan.trialAtCheckout
+			? m.postmovo_plan_trial_checkout({ days: plan.trialDays })
+			: m.postmovo_plan_trial_offer_body();
+	});
+	const changeLabel = $derived(
+		plan.plan === 'none' ? m.postmovo_plan_choose() : m.settings_instance_change_plan()
+	);
 	const usersLine = $derived(
 		plan.memberLimit === undefined
 			? m.postmovo_billing_users_unlimited({ used: plan.members })
@@ -161,7 +179,7 @@
 						variant="outline"
 						class="[@media(pointer:coarse)]:min-h-11"
 						onclick={() => planDialog.show()}
-						data-testid="billing-change-plan">{m.settings_instance_change_plan()}</Button
+						data-testid="billing-change-plan">{changeLabel}</Button
 					>
 				{/if}
 				<DropdownMenu.Root>
@@ -270,13 +288,13 @@
 						>
 					</div>
 				{/if}
-				{#if plan.trialActive}
+				{#if firstBill}
 					<div class="flex items-center gap-4 p-4">
 						{@render mark(ShoppingCart)}
 						<div class="min-w-0 flex-1">
 							<h3 class="font-medium">{m.postmovo_billing_first_bill()}</h3>
-							<p class="mt-0.5 text-sm text-muted-foreground">
-								{m.postmovo_billing_first_bill_body()}
+							<p class="mt-0.5 text-sm text-muted-foreground" data-testid="billing-first-bill">
+								{firstBill}
 							</p>
 						</div>
 					</div>
@@ -284,20 +302,26 @@
 					<div class="flex flex-wrap items-center gap-4 p-4" data-testid="billing-trial-offer">
 						{@render mark(Sparkles)}
 						<div class="min-w-0 flex-1 basis-56">
-							<h3 class="font-medium">{m.postmovo_plan_trial_offer_title({ days: TRIAL_DAYS })}</h3>
-							<p class="mt-0.5 text-sm text-muted-foreground">
-								{plan.canManage
-									? m.postmovo_plan_trial_offer_body()
-									: m.postmovo_plan_trial_ask_admin()}
-							</p>
+							<h3 class="font-medium">
+								{plan.trialAtCheckout
+									? m.postmovo_plan_trial_start()
+									: m.postmovo_plan_trial_offer_title({
+											plan: planName('team'),
+											days: plan.trialDays
+										})}
+							</h3>
+							<p class="mt-0.5 text-sm text-muted-foreground">{trialOffer}</p>
 						</div>
 						{#if plan.canManage}
 							<Button
 								variant="focal"
 								class="[@media(pointer:coarse)]:min-h-11"
 								disabled={claiming}
-								onclick={startTrial}
-								data-testid="billing-trial-start">{m.postmovo_plan_trial_start()}</Button
+								onclick={plan.trialAtCheckout ? () => planDialog.show() : startTrial}
+								data-testid="billing-trial-start"
+								>{plan.trialAtCheckout
+									? m.postmovo_plan_choose()
+									: m.postmovo_plan_trial_start()}</Button
 							>
 						{/if}
 					</div>
@@ -336,7 +360,7 @@
 			{#if failure}
 				<InlineNotice tone="error" message={failure} class="mt-3" />
 			{/if}
-			{#if plan.trialActive}
+			{#if plan.trialEndsByItself}
 				<p class="mt-3 text-sm text-muted-foreground">
 					{m.postmovo_plan_trial_after({ count: FREE_CHANNEL_LIMIT })}
 				</p>
@@ -401,6 +425,7 @@
 				workspaceId={workspace.id}
 				plan={planName(plan.plan)}
 				until={longDate(plan.renewsAt)}
+				after={plan.planAfter}
 			/>
 		{/if}
 	{/if}

@@ -1,42 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import soldRates from '../../../../../server/internal/services/postmovobilling/rates.json';
-import { YEARLY_MONTHS, paidPlans, planPrice, renewalDate, trialDaysLeft } from './plans.ts';
+import sold from '../../../../../server/internal/services/postmovoplans/packages.json';
+import {
+	TRIAL_DAYS,
+	YEARLY_MONTHS,
+	fittingPlan,
+	paidPlans,
+	planPrice,
+	renewalDate,
+	trialDaysLeft,
+	trialEnd
+} from './plans.ts';
 
-const essentials = paidPlans.find((plan) => plan.id === 'essentials')!;
-const team = paidPlans.find((plan) => plan.id === 'team')!;
-
-describe('planPrice', () => {
-	it('charges per channel, and ten months for a year', () => {
-		expect(planPrice(essentials, 5, 'monthly')).toBe(30);
-		expect(planPrice(essentials, 5, 'yearly')).toBe(300);
-		expect(planPrice(team, 1, 'yearly')).toBe(120);
+describe('the plans on sale', () => {
+	it('are the ones the server sells', () => {
+		expect(TRIAL_DAYS).toBe(sold.trial_days);
+		expect(YEARLY_MONTHS).toBe(sold.yearly_months);
+		expect(
+			Object.fromEntries(paidPlans.map(({ id, monthly, channels }) => [id, { monthly, channels }]))
+		).toEqual(sold.packages);
 	});
 
-	it('charges less for each channel past ten, twenty-five and fifty', () => {
-		expect(planPrice(essentials, 10, 'monthly')).toBe(60);
-		expect(planPrice(essentials, 11, 'monthly')).toBe(64);
-		expect(planPrice(essentials, 25, 'monthly')).toBe(120);
-		expect(planPrice(essentials, 50, 'monthly')).toBe(195);
-		expect(planPrice(essentials, 51, 'monthly')).toBe(196);
-		expect(planPrice(team, 25, 'monthly')).toBe(180);
-		expect(planPrice(team, 50, 'monthly')).toBe(255);
-		expect(planPrice(team, 52, 'monthly')).toBe(259);
+	it('cost ten months for a year', () => {
+		const [essentials] = paidPlans;
+		expect(planPrice(essentials!, 'monthly')).toBe(19);
+		expect(planPrice(essentials!, 'yearly')).toBe(190);
 	});
+});
 
-	it('shows the rates the server sells', () => {
-		expect(soldRates.yearly_months).toBe(YEARLY_MONTHS);
-		for (const plan of paidPlans) {
-			const sold = soldRates.plans[plan.id];
-			expect(plan.rates.map((rate) => rate.monthly)).toEqual(sold.map((rate) => rate.monthly));
-			// The last rate has no end here; the server stops at a thousand channels.
-			expect(plan.rates.slice(0, -1).map((rate) => rate.through)).toEqual(
-				sold.slice(0, -1).map((rate) => rate.through)
-			);
-		}
-	});
-
-	it('never prices fewer than one channel', () => {
-		expect(planPrice(essentials, 0, 'monthly')).toBe(6);
+describe('fittingPlan', () => {
+	it('is the smallest plan that holds the channels and people', () => {
+		expect(fittingPlan(0, 1)).toBe('essentials');
+		expect(fittingPlan(5, 1)).toBe('essentials');
+		expect(fittingPlan(6, 1)).toBe('team');
+		expect(fittingPlan(2, 3)).toBe('team');
+		expect(fittingPlan(16, 1)).toBe('agency');
+		expect(fittingPlan(101, 1)).toBe('agency');
 	});
 });
 
@@ -51,6 +49,12 @@ describe('renewalDate', () => {
 	it('stays inside a shorter month', () => {
 		expect(renewalDate(day(2027, 1, 31), 'monthly')).toEqual(day(2027, 2, 28));
 		expect(renewalDate(day(2028, 2, 29), 'yearly')).toEqual(day(2029, 2, 28));
+	});
+});
+
+describe('trialEnd', () => {
+	it('is that many days later, also past the end of a year', () => {
+		expect(trialEnd(new Date(2026, 11, 24, 15), 14)).toEqual(new Date(2027, 0, 7, 15));
 	});
 });
 

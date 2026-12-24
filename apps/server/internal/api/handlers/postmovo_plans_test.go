@@ -71,6 +71,7 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	require.Equal(t, http.StatusOK, code)
 	require.True(t, plan.Enabled)
 	require.Equal(t, "free", plan.Plan)
+	require.Equal(t, "free", plan.PlanAfter)
 	require.True(t, plan.Trial.Available)
 	require.False(t, plan.CanManage)
 	require.EqualValues(t, 3, *plan.Limits.Channels)

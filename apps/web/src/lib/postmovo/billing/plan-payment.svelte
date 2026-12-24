@@ -1,6 +1,8 @@
 <script lang="ts">
 	// PostMovo fork: paying for a plan, in the plan dialog or on a page of its
 	// own. One half says what is bought, the other holds Paddle's payment form.
+	// An organization's first plan starts with its free trial: Paddle keeps the
+	// card and charges it when the trial ends.
 	// Paddle's own payment links (an unpaid invoice in an email) open here too,
 	// without an order and without signing in; Paddle then opens the payment by
 	// itself.
@@ -14,9 +16,8 @@
 	import { celebrateSchedule as celebrate } from '#lib/celebrate-schedule.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { errorStatus, toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { channelCount, money } from './billing.ts';
+	import { channelCount, longDate, money } from './billing.ts';
 	import {
 		confirmCheckout,
 		loadPaddle,
@@ -25,8 +26,8 @@
 		type PlanOrder
 	} from './checkout.ts';
 	import PlanOrderPanel from './plan-order-panel.svelte';
-	import { planName } from './plan-standing.svelte.ts';
-	import { paidPlans, planPrice, rateLines, renewalDate, type BillingCycle } from './plans.ts';
+	import { createPlanStanding, planName } from './plan-standing.svelte.ts';
+	import { paidPlans, planPrice, renewalDate, trialEnd, type BillingCycle } from './plans.ts';
 
 	let {
 		order,
@@ -49,15 +50,21 @@
 	const CONFIRM_ATTEMPTS = 20;
 	const CONFIRM_WAIT = 2000;
 
-	// The cycle can still be switched here; the plan and channels are chosen.
+	const standing = createPlanStanding(() => workspaceId);
+	// The cycle can still be switched here; the plan is chosen.
 	let cycle = $state<BillingCycle | undefined>();
 	const current = $derived(order && { ...order, cycle: cycle ?? order.cycle });
 	const plan = $derived(paidPlans.find((candidate) => candidate.id === order?.plan));
-	const title = $derived(
-		order
-			? m.postmovo_subscribe_title({ plan: planName(order.plan) })
-			: m.checkout_managed_heading()
-	);
+	// What the plan offers shows at once; the prepared payment then has the last word.
+	let prepared = $state.raw<{ trial: boolean } | undefined>();
+	const trial = $derived(Boolean(order) && (prepared?.trial ?? standing.trialAtCheckout));
+	const title = $derived.by(() => {
+		if (!order) return m.checkout_managed_heading();
+		const name = planName(order.plan);
+		return trial
+			? m.postmovo_plan_trial_offer_title({ plan: name, days: standing.trialDays })
+			: m.postmovo_subscribe_title({ plan: name });
+	});
 
 	let step = $state<'loading' | 'open' | 'confirming' | 'done' | 'failed' | 'closed'>('loading');
 	// Between pressing Paddle's key and the bank's answer the order must not change.
@@ -85,17 +92,15 @@
 	});
 
 	// What Paddle will charge replaces the list price as soon as it is known.
-	const listPrice = $derived(
-		current && plan ? planPrice(plan, current.channels, current.cycle) : 0
-	);
+	const listPrice = $derived(current && plan ? planPrice(plan, current.cycle) : 0);
 	const amount = (value: number) => money(value, totals?.currency ?? 'USD');
-	const renewsOn = $derived(
-		current
-			? new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'long' }).format(
-					renewalDate(new Date(), current.cycle)
-				)
-			: ''
-	);
+	const nextPayment = $derived.by(() => {
+		if (!current) return '';
+		const today = new Date();
+		return longDate(
+			trial ? trialEnd(today, standing.trialDays) : renewalDate(today, current.cycle)
+		);
+	});
 
 	function onPaddleEvent(event: PaddleEventData) {
 		if (started < 0) return;
@@ -154,6 +159,7 @@
 				});
 			}
 			transactionId = checkout.transaction_id;
+			prepared = checkout;
 			openPaddle(paddle, { frame: FRAME, dark, transactionId, email: checkout.email });
 		} catch (cause) {
 			if (mine === started) fail(cause);
@@ -224,9 +230,16 @@
 				: m.checkout_managed_success_heading()}</svelte:element
 		>
 		<p class="max-w-sm text-[15px] text-balance text-white/80">
-			{order
-				? m.postmovo_subscribe_done_body({ channels: channelCount(order.channels) })
-				: m.checkout_managed_success_description()}
+			{#if !plan}
+				{m.checkout_managed_success_description()}
+			{:else if trial}
+				{m.postmovo_subscribe_trial_done({
+					channels: channelCount(plan.channels),
+					date: nextPayment
+				})}
+			{:else}
+				{m.postmovo_subscribe_done_body({ channels: channelCount(plan.channels) })}
+			{/if}
 		</p>
 		<button
 			type="button"
@@ -252,53 +265,64 @@
 			order={current}
 			{place}
 			{brand}
+			connected={standing.usedChannels}
 			locked={busy}
 			onCycle={switchCycle}
 			onBack={current && onBack ? () => onBack(current) : undefined}
 		>
 			{#if totals || current}
 				<dl class="mt-6 grid gap-2.5 border-t border-white/20 pt-5 text-sm text-white/80">
-					{#if current && plan}
-						{#each rateLines(plan, current.channels, current.cycle) as line (line.price)}
+					{#if !trial}
+						{#if plan}
 							<div class="flex justify-between gap-4">
-								<dt class="tabular-nums">{channelCount(line.channels)} × ${line.price}</dt>
-								<dd class="tabular-nums">{amount(line.channels * line.price)}</dd>
+								<dt>{m.postmovo_plan_named({ plan: planName(plan.id) })}</dt>
+								<dd class="tabular-nums">{amount(listPrice)}</dd>
 							</div>
-						{/each}
-					{:else if totals}
-						{#each totals.items as item (item.id)}
+						{:else if totals}
+							{#each totals.items as item (item.id)}
+								<div class="flex justify-between gap-4">
+									<dt class="tabular-nums">{item.name} × {item.quantity}</dt>
+									<dd class="tabular-nums">{amount(item.amount)}</dd>
+								</div>
+							{/each}
+						{/if}
+						{#if totals}
+							{#if totals.discount > 0}
+								<div class="flex justify-between gap-4">
+									<dt>{m.postmovo_subscribe_discount()}</dt>
+									<dd class="tabular-nums">{amount(-totals.discount)}</dd>
+								</div>
+							{/if}
 							<div class="flex justify-between gap-4">
-								<dt class="tabular-nums">{item.name} × {item.quantity}</dt>
-								<dd class="tabular-nums">{amount(item.amount)}</dd>
-							</div>
-						{/each}
-					{/if}
-					{#if totals}
-						{#if totals.discount > 0}
-							<div class="flex justify-between gap-4">
-								<dt>{m.postmovo_subscribe_discount()}</dt>
-								<dd class="tabular-nums">{amount(-totals.discount)}</dd>
+								<dt>{m.postmovo_subscribe_tax()}</dt>
+								<dd class="tabular-nums">{amount(totals.tax)}</dd>
 							</div>
 						{/if}
-						<div class="flex justify-between gap-4">
-							<dt>{m.postmovo_subscribe_tax()}</dt>
-							<dd class="tabular-nums">{amount(totals.tax)}</dd>
-						</div>
 					{/if}
 					<div class="mt-1 flex items-baseline justify-between gap-4 text-white">
 						<dt class="text-base font-semibold">{m.postmovo_subscribe_total()}</dt>
 						<dd class="text-2xl font-bold tabular-nums" data-testid="subscribe-total">
-							{amount(totals?.total ?? listPrice)}
+							{amount(totals?.total ?? (trial ? 0 : listPrice))}
 						</dd>
 					</div>
+					{#if trial}
+						<div class="flex justify-between gap-4">
+							<dt>{m.postmovo_subscribe_first_payment({ date: nextPayment })}</dt>
+							<dd class="tabular-nums" data-testid="subscribe-first-payment">
+								{amount(totals?.renewal ?? listPrice)}
+							</dd>
+						</div>
+					{/if}
 				</dl>
 			{/if}
 			{#if current}
 				<p class="mt-3 text-[13px] leading-relaxed text-pretty text-white/75">
-					{m.postmovo_subscribe_renews({
-						date: renewsOn,
-						amount: amount(totals?.renewal ?? listPrice)
-					})}
+					{trial
+						? m.postmovo_subscribe_trial_note()
+						: m.postmovo_subscribe_renews({
+								date: nextPayment,
+								amount: amount(totals?.renewal ?? listPrice)
+							})}
 				</p>
 			{/if}
 		</PlanOrderPanel>

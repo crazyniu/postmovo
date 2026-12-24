@@ -105,6 +105,11 @@ func TestOnlyOlderOrganizationsKeepTheFreePlan(t *testing.T) {
 	require.Equal(t, testNow.AddDate(0, 0, 14), trial.TrialEndsAt.UTC())
 	require.EqualValues(t, 5, trial.PaidChannels)
 	require.NoError(t, goesOut("newer"))
+	for organization, want := range map[string]Plan{"newer": None, "older": Free} {
+		after, err := test.plans.PlanWithoutPayment(t.Context(), organization)
+		require.NoError(t, err)
+		require.Equal(t, want, after, organization)
+	}
 
 	// Without the subscription the organization is where it began.
 	test.subscribe("newer", "canceled", Essentials)

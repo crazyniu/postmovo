@@ -161,6 +161,12 @@ func (s *Service) standingWithDB(ctx context.Context, db bun.IDB, organizationID
 	return standing, nil
 }
 
+// PlanWithoutPayment is the plan the organization has once nothing pays for
+// another one: Free or None.
+func (s *Service) PlanWithoutPayment(ctx context.Context, organizationID string) (Plan, error) {
+	return s.planWithoutPayment(ctx, s.db, organizationID)
+}
+
 // planWithoutPayment is the plan of an organization that pays for none: Free
 // when it was made before that plan ended.
 func (s *Service) planWithoutPayment(ctx context.Context, db bun.IDB, organizationID string) (Plan, error) {

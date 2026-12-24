@@ -73,6 +73,7 @@
 	import PaidFeatureNotice from '../billing/paid-feature-notice.svelte';
 	import { serverWords } from '../server-words.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
+	import { hasTeam } from '../billing/plans.ts';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import ChannelGoal from './channel-goal.svelte';
 	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
@@ -347,9 +348,9 @@
 		)
 	);
 	// Buffer's Approvals tab: drafts sent for approval that are not approved
-	// yet. Approval comes with the Team plan, as Buffer's.
+	// yet. Approval comes with the Team and Agency plans.
 	const plan = createPlanStanding(() => openWorkspaceId);
-	const approvalsLocked = $derived(plan.enabled && plan.plan !== 'team');
+	const approvalsLocked = $derived(plan.enabled && !hasTeam(plan.plan));
 	const waitingApproval = $derived(drafts.filter(awaitsApproval));
 	// The tab also holds, on every plan, the YouTube videos an app planned: they
 	// go out once a person approved them.

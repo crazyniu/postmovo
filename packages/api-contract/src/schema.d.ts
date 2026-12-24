@@ -9187,6 +9187,11 @@ export interface components {
              * @enum {string}
              */
             plan: "none" | "free" | "essentials" | "team" | "agency";
+            /**
+             * @description The plan once this one ends and no other is paid for. Absent when this instance has no plans.
+             * @enum {string}
+             */
+            plan_after?: "none" | "free";
             /** @description The subscription that pays for the plan, also during its free trial. Absent without one and on a plan set by an instance admin. */
             subscription?: components["schemas"]["PlanSubscription"];
             trial: components["schemas"]["PlanTrial"];

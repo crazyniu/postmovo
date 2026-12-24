@@ -27,7 +27,6 @@
 	}
 	let { phone, links = storeLinks, onbrowser }: Props = $props();
 
-	const freeChannels = 3;
 	const stories = [
 		{ title: m.postmovo_get_app_post_title, text: m.postmovo_get_app_post_text },
 		{ title: m.postmovo_get_app_day_title, text: m.postmovo_get_app_day_text },
@@ -263,7 +262,7 @@
 		<div class="dock">
 			{#if phone}
 				{@render store(phone)}
-				<p class="note">{m.postmovo_get_app_note({ count: freeChannels })}</p>
+				<p class="note">{m.postmovo_get_app_note()}</p>
 			{:else}
 				<div class="scan">
 					<svg
@@ -276,7 +275,7 @@
 					</svg>
 					<div>
 						<p>{m.postmovo_get_app_scan()}</p>
-						<p class="note">{m.postmovo_get_app_note({ count: freeChannels })}</p>
+						<p class="note">{m.postmovo_get_app_note()}</p>
 					</div>
 				</div>
 				<div class="both">{@render store('iphone')}{@render store('android')}</div>

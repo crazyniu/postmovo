@@ -44,7 +44,7 @@
 	const plan = createPlanStanding(() => workspaceId);
 	const planShown = $derived(plan.loaded && plan.enabled && !plan.paid);
 	const usedChannels = $derived(plan.usedChannels ?? channels.length);
-	const channelLimit = $derived(planShown && !plan.trialActive ? plan.channelLimit : undefined);
+	const channelLimit = $derived(plan.enabled ? plan.channelLimit : undefined);
 	const pauses = createQuery(() => ({
 		...queuePausesQueryOptions(workspaceId),
 		enabled: Boolean(workspaceId)
@@ -105,17 +105,11 @@
 			<ThemeIcon role="launch" class="size-4" />{m.postmovo_plan_know_title()}
 		</h2>
 		<p class="mt-1 text-sm text-muted-foreground">
-			{#if plan.trialActive}
-				{plan.trialDaysLeft > 1
-					? m.postmovo_plan_current_trial({ days: plan.trialDaysLeft })
-					: m.postmovo_plan_current_trial_one()}
-			{:else}
-				{m.postmovo_plan_current_free({ count: plan.channelLimit ?? 0 })}
-			{/if}
+			{plan.statusLine}
 		</p>
 		{#if plan.canManage}
 			<Button variant="outline" size="sm" class="mt-3" onclick={() => planDialog.show()}>
-				{m.postmovo_plan_upgrade()}
+				{plan.plan === 'none' ? m.postmovo_plan_choose() : m.postmovo_plan_upgrade()}
 			</Button>
 		{/if}
 	</section>

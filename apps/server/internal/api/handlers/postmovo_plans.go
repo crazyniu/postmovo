@@ -88,6 +88,7 @@ type PlanLimits struct {
 type PlanBody struct {
 	Enabled           bool       `json:"enabled" doc:"False when this instance has no plans or limits"`
 	Plan              string     `json:"plan" enum:"none,free,essentials,team,agency" doc:"The plan in effect. With none, nothing is published until the organization picks a plan."`
+	PlanAfter         string     `json:"plan_after,omitempty" enum:"none,free" doc:"The plan once this one ends and no other is paid for. Absent when this instance has no plans."`
 	PaidChannels      int        `json:"paid_channels" doc:"Channels a plan with a price connects; 0 without one"`
 	BillingCycle      string     `json:"billing_cycle" enum:"monthly,yearly"`
 	Trial             PlanTrial  `json:"trial"`
@@ -285,8 +286,12 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to load the trial")
 	}
+	after, err := h.plans.PlanWithoutPayment(ctx, standing.OrganizationID)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to load the plan")
+	}
 	body := PlanBody{
-		Enabled: true, Plan: string(standing.Plan), PaidChannels: standing.PaidChannels, BillingCycle: standing.BillingCycle,
+		Enabled: true, Plan: string(standing.Plan), PlanAfter: string(after), PaidChannels: standing.PaidChannels, BillingCycle: standing.BillingCycle,
 		Trial: PlanTrial{Available: trialAvailable, UsedChannel: usedChannel, Active: standing.TrialActive, Days: postmovoplans.TrialDays},
 		Limits: PlanLimits{
 			Channels:                 planLimit(standing.Limits.Channels),

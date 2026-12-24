@@ -9,12 +9,22 @@ import { m } from '#lib/paraglide/messages.js';
 import { queryAPI } from '#lib/query/api.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
-import { FREE_CHANNEL_LIMIT, trialDaysLeft, type BillingCycle, type PlanID } from './plans.ts';
+import { channelCount } from './billing.ts';
+import {
+	TRIAL_DAYS,
+	paidPlans,
+	trialDaysLeft,
+	type BillingCycle,
+	type PaidPlan,
+	type PlanID
+} from './plans.ts';
 
 const planNames = {
+	none: m.postmovo_plan_none,
 	free: m.postmovo_plan_free,
 	essentials: m.postmovo_plan_essentials,
-	team: m.settings_plan_team
+	team: m.settings_plan_team,
+	agency: m.postmovo_plan_agency
 } satisfies Record<PlanID, () => string>;
 
 export function planName(id: PlanID): string {
@@ -45,7 +55,7 @@ export function storePlan(workspaceId: string, plan: PlanData): void {
 	queryClient.setQueryData(planQueryOptions(workspaceId).queryKey, plan);
 }
 
-/** Starts the organization's 14-day trial and refreshes everything the plan gates. */
+/** Starts the organization's trial without a card and refreshes everything the plan gates. */
 export async function claimTrial(workspaceId: string): Promise<void> {
 	const result = await client.POST('/workspaces/{id}/plan/trial', {
 		params: { path: { id: workspaceId } }
@@ -108,6 +118,24 @@ export function createPlanStanding(workspaceId: () => string) {
 	}));
 	const data = $derived(query.data);
 	const locked = $derived(new Set(data?.locked_account_ids ?? []));
+	const plan = $derived<PlanID>(data?.enabled ? data.plan : 'free');
+	const offer = $derived(paidPlans.find((candidate) => candidate.id === plan));
+	const channels = $derived(data?.limits.channels);
+	const daysLeft = $derived(trialDaysLeft(data?.trial.ends_at, new Date()));
+	const statusLine = $derived.by(() => {
+		if (!data?.enabled) return '';
+		if (data.trial.active) {
+			return daysLeft > 1
+				? m.postmovo_plan_current_trial({ plan: planName(plan), days: daysLeft })
+				: m.postmovo_plan_current_trial_one({ plan: planName(plan) });
+		}
+		if (plan === 'none') return m.postmovo_plan_needed();
+		if (plan === 'free') return m.postmovo_plan_current_free({ count: channels ?? 0 });
+		return m.postmovo_plan_current_paid({
+			plan: planName(plan),
+			channels: channelCount(channels ?? 0)
+		});
+	});
 	return {
 		get loaded(): boolean {
 			return data !== undefined;
@@ -120,28 +148,55 @@ export function createPlanStanding(workspaceId: () => string) {
 			return data?.enabled ?? false;
 		},
 		get plan(): PlanID {
-			return data?.enabled ? data.plan : 'free';
+			return plan;
+		},
+		/** The plan as it is sold; nothing without a plan and on Free. */
+		get offer(): PaidPlan | undefined {
+			return offer;
+		},
+		/** One sentence: the plan, or how long its trial still runs. */
+		get statusLine(): string {
+			return statusLine;
 		},
 		/** A plan the organization pays for, which a trial is not. */
 		get paid(): boolean {
-			return Boolean(data?.enabled) && data?.plan !== 'free' && !data?.trial.active;
+			return offer !== undefined && !data?.trial.active;
+		},
+		/** What remains once this plan ends and no other is paid for. */
+		get planAfter(): 'none' | 'free' {
+			return data?.plan_after ?? 'free';
 		},
 		get trialAvailable(): boolean {
 			return data?.trial.available ?? false;
 		},
+		/** The free trial starts with the first plan that is bought. */
+		get trialAtCheckout(): boolean {
+			return Boolean(data?.trial.available && data.checkout_available);
+		},
+		/** Until plans are on sale, the free trial starts without a card. */
+		get trialWithoutCard(): boolean {
+			return Boolean(data?.trial.available && !data.checkout_available);
+		},
+		/** A connected channel that had its free trial elsewhere, so that there is none here. */
+		get trialUsedChannel(): string | undefined {
+			return data?.trial.used_channel;
+		},
 		get trialActive(): boolean {
 			return data?.trial.active ?? false;
 		},
+		/** A running trial without a card: it ends by itself and nothing is paid. */
+		get trialEndsByItself(): boolean {
+			return Boolean(data?.trial.active && !data.subscription);
+		},
+		get trialDays(): number {
+			return data?.trial.days ?? TRIAL_DAYS;
+		},
 		get trialDaysLeft(): number {
-			return trialDaysLeft(data?.trial.ends_at, new Date());
+			return daysLeft;
 		},
 		/** How many channels the plan connects; undefined when it has no limit. */
 		get channelLimit(): number | undefined {
-			if (!data) return FREE_CHANNEL_LIMIT;
-			return data.limits.channels;
-		},
-		get paidChannels(): number {
-			return data?.paid_channels ?? 0;
+			return channels;
 		},
 		get cycle(): BillingCycle {
 			return data?.billing_cycle ?? 'monthly';

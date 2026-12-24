@@ -17,6 +17,7 @@
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
 	import { workspaceInitials } from '#lib/postmovo/account/workspace-initials.ts';
 	import { createPlanStanding } from '#lib/postmovo/billing/plan-standing.svelte.ts';
+	import { hasTeam } from '#lib/postmovo/billing/plans.ts';
 	import { settingsSectionShown } from '#lib/postmovo/settings-areas.ts';
 	import { workspaceSettingsQueryAPI } from '#lib/query/workspace-settings.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
@@ -36,12 +37,12 @@
 	const unsavedChanges = getOptionalUnsavedChanges();
 	const isAdmin = $derived(workspaceCtx.currentWorkspace?.role === 'admin');
 	const plan = createPlanStanding(() => workspaceCtx.currentWorkspace?.id ?? '');
-	// Approval needs a team plan. A switch that is already on stays, so it can be turned off.
+	// Approval needs a plan with a team. A switch that is already on stays, so it can be turned off.
 	const approvalShown = $derived(
 		isAdmin &&
 			((Boolean(workspaceCtx.currentWorkspace?.client_reviews_enabled) &&
 				plan.loaded &&
-				(!plan.enabled || plan.plan === 'team')) ||
+				(!plan.enabled || hasTeam(plan.plan))) ||
 				workspaceCtx.savedSettings.require_client_review ||
 				workspaceCtx.savedSettings.approver_review_only)
 	);
