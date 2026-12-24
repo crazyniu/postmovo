@@ -161,6 +161,9 @@ func TestYouTubeResumableUploadReconcilesAcceptedPlaylistAndCaptionWrites(t *tes
 	httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 		switch {
 		case req.Method == http.MethodPost && req.URL.Path == "/upload/youtube/v3/videos":
+			if req.URL.Query().Get("notifySubscribers") != "true" {
+				t.Fatalf("subscribers are told unless the author turned it off: %s", req.URL.RawQuery)
+			}
 			resp := jsonResponse(req, `{}`)
 			resp.Header.Set("Location", "https://www.googleapis.com/upload/youtube/v3/videos/session")
 			return resp, nil

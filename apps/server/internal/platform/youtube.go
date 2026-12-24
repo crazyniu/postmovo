@@ -26,7 +26,6 @@ const (
 	googleUserInfoURL          = "https://www.googleapis.com/oauth2/v2/userinfo"
 	youtubeAPIBaseURL          = "https://www.googleapis.com/youtube/v3"
 	youtubeUploadBaseURL       = "https://www.googleapis.com/upload/youtube/v3"
-	youtubeTitleMaxRunes       = 100
 	youtubeDataAPIMetricSource = "youtube_data_api"
 	// YouTube documents a finite but unspecified session lifetime. Stop
 	// automatic writes before the provider may forget the reconciliation URI.
@@ -453,9 +452,9 @@ func prepareYouTubeUpload(req UploadMediaRequest) (youtubeVideoInsertRequest, er
 	}
 	title := youtubeTitle(req)
 	if title == "" {
-		return youtubeVideoInsertRequest{}, fmt.Errorf("youtube upload requires an explicit title")
+		return youtubeVideoInsertRequest{}, fmt.Errorf("youtube upload requires a title or text to take it from")
 	}
-	if err := providerlimits.ValidateYouTubeTitleCharacters(textutil.FirstNonEmpty(settingString(req.Settings, "title"), strings.TrimSpace(req.Title))); err != nil {
+	if err := providerlimits.ValidateYouTubeTitleCharacters(title); err != nil {
 		return youtubeVideoInsertRequest{}, err
 	}
 	if err := providerlimits.ValidateYouTubeDescription(req.Description); err != nil {
@@ -916,7 +915,7 @@ func (y *YouTubeAdapter) startYouTubeResumableUpload(ctx context.Context, access
 	params := url.Values{}
 	params.Set("part", "snippet,status,paidProductPlacementDetails")
 	params.Set("uploadType", "resumable")
-	params.Set("notifySubscribers", fmt.Sprint(settingBool(req.Settings, "notify_subscribers")))
+	params.Set("notifySubscribers", strconv.FormatBool(settingBoolDefault(req.Settings, "notify_subscribers", true)))
 	endpoint := youtubeUploadBaseURL + "/videos?" + params.Encode()
 	resp, err := doYouTubeRequest(ctx, http.MethodPost, endpoint, bytes.NewReader(metaBytes), map[string]string{
 		headerAuthorization:       bearerPrefix + accessToken,
@@ -1424,8 +1423,10 @@ func youtubeNextUploadOffset(rangeHeader string) int64 {
 }
 
 func youtubeTitle(req UploadMediaRequest) string {
-	title := textutil.FirstNonEmpty(settingString(req.Settings, "title"), strings.TrimSpace(req.Title))
-	return truncateRunes(title, youtubeTitleMaxRunes)
+	if title := settingString(req.Settings, "title"); title != "" {
+		return truncateRunes(title, providerlimits.YouTubeTitleMaxCharacters)
+	}
+	return providerlimits.YouTubeTitleFromText(req.Title)
 }
 
 func youtubeTags(settings map[string]interface{}) []string {

@@ -13106,9 +13106,6 @@
 					"expires_at": {
 						"type": "string"
 					},
-					"format_selection_required": {
-						"type": "boolean"
-					},
 					"immediate_readiness": {
 						"$ref": "#/components/schemas/Decision"
 					},
@@ -13214,7 +13211,6 @@
 					"immediate_readiness",
 					"scheduled_readiness",
 					"compatible",
-					"format_selection_required",
 					"segment_strategy",
 					"available_formats",
 					"active_constraints",

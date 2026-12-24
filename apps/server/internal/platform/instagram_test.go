@@ -619,3 +619,33 @@ func TestInstagramResumePublishUnknownErrorIsRejectedOnlyForClientErrors(t *test
 		})
 	}
 }
+
+func TestInstagramReelFeedSharing(t *testing.T) {
+	originalClient := httpClient
+	defer func() { httpClient = originalClient }()
+	for name, tc := range map[string]struct {
+		profile  string
+		settings map[string]interface{}
+		want     []string
+	}{
+		"shown in the feed unless turned off": {"short_video", nil, []string{"true"}},
+		"turned off":                          {"short_video", map[string]interface{}{"share_to_feed": false}, []string{"false"}},
+		"trial reel stays out of the feed":    {"short_video", map[string]interface{}{"is_trial_reel": true, "graduation_strategy": "MANUAL"}, []string{"false"}},
+		"a story has no such choice":          {"story", nil, nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			containers := 0
+			httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				require.True(t, strings.HasSuffix(req.URL.Path, "/ig-1/media"), req.URL.Path)
+				containers++
+				require.Equal(t, tc.want, req.PostForm["share_to_feed"])
+				return jsonResponse(req, `{"id":"container-1"}`), nil
+			})}
+			adapter := NewInstagramAdapter("", "", "")
+			_, err := adapter.createMediaContainer(t.Context(), "token", "ig-1", "Launch", "https://media.example/clip.mp4", true, false, &PublishRequest{Profile: tc.profile, Settings: tc.settings}, nil, "")
+			require.NoError(t, err)
+			require.Equal(t, 1, containers)
+		})
+	}
+}

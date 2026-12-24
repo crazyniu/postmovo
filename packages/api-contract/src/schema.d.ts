@@ -10904,7 +10904,6 @@ export interface components {
                 [key: string]: components["schemas"]["Option"][] | null;
             };
             expires_at?: string;
-            format_selection_required: boolean;
             immediate_readiness: components["schemas"]["Decision"];
             intents: string[] | null;
             issues: components["schemas"]["ValidationIssue"][] | null;

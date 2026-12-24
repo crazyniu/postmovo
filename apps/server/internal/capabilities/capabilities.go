@@ -318,16 +318,15 @@ type ResolveSegment struct {
 
 type ResolvedCapability struct {
 	Capability
-	Compatible              bool                   `json:"compatible"`
-	FormatSelectionRequired bool                   `json:"format_selection_required"`
-	SegmentStrategy         string                 `json:"segment_strategy" enum:"preserve,join"`
-	AvailableFormats        []DestinationFormat    `json:"available_formats"`
-	ActiveConstraints       map[string]any         `json:"active_constraints"`
-	SettingGroups           []ResolvedSettingGroup `json:"setting_groups"`
-	DynamicOptions          map[string][]Option    `json:"dynamic_options,omitempty"`
-	CompleteOptionSources   []string               `json:"-"`
-	PostingAs               string                 `json:"posting_as,omitempty" doc:"Provider-reported name of the account this destination posts to"`
-	Issues                  []ValidationIssue      `json:"issues"`
+	Compatible            bool                   `json:"compatible"`
+	SegmentStrategy       string                 `json:"segment_strategy" enum:"preserve,join"`
+	AvailableFormats      []DestinationFormat    `json:"available_formats"`
+	ActiveConstraints     map[string]any         `json:"active_constraints"`
+	SettingGroups         []ResolvedSettingGroup `json:"setting_groups"`
+	DynamicOptions        map[string][]Option    `json:"dynamic_options,omitempty"`
+	CompleteOptionSources []string               `json:"-"`
+	PostingAs             string                 `json:"posting_as,omitempty" doc:"Provider-reported name of the account this destination posts to"`
+	Issues                []ValidationIssue      `json:"issues"`
 }
 
 type DestinationFormat struct {
@@ -401,15 +400,22 @@ func buildCatalog() []Capability {
 	instagramCarousel.MaxCount = providerlimits.InstagramCarouselMaxItems
 	threadsThreadMedia := publicMedia
 	threadsThreadMedia.MinCount = 0
+	threadsThreadMedia.MaxDurationSeconds = providerlimits.ThreadsVideoMaxDurationSeconds
 	threadsCarousel := MediaConstraint{
 		MinCount:               2,
 		MaxCount:               20,
 		AllowedMIMEs:           []string{"image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"},
+		MaxDurationSeconds:     providerlimits.ThreadsVideoMaxDurationSeconds,
 		RequiresPublicURL:      true,
 		RequiresHTTPSFetchable: true,
 	}
-	publicStory := publicMedia
-	publicStory.MaxCount = 1
+	facebookStory := publicMedia
+	facebookStory.MaxCount = 1
+	facebookStory.MaxDurationSeconds = providerlimits.FacebookStoryVideoMaxDurationSeconds
+	instagramStory := publicMedia
+	instagramStory.MaxCount = 1
+	instagramStory.MaxDurationSeconds = providerlimits.InstagramStoryVideoMaxDurationSeconds
+	instagramStory.MaxSizeBytes = providerlimits.InstagramStoryVideoMaxBytes
 	devnullImages := MediaConstraint{MinCount: 1, MaxCount: providerlimits.DevNullMaxImages, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp"}, MaxSizeBytes: providerlimits.DevNullMaxImageBytes, MaxWidth: providerlimits.DevNullMaxImageDimension, MaxHeight: providerlimits.DevNullMaxImageDimension}
 	video := MediaConstraint{MinCount: 1, MaxCount: 1, AllowedMIMEs: []string{"video/mp4", "video/quicktime"}, MaxSizeBytes: 2 * 1024 * 1024 * 1024}
 	shortVideo := video
@@ -440,9 +446,19 @@ func buildCatalog() []Capability {
 		RequiresPublicURL: true, RequiresHTTPSFetchable: true,
 	}
 	telegramMedia := MediaConstraint{MinCount: 1, MaxCount: 10, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/quicktime", "application/pdf"}}
-	publicShortVideo := shortVideo
-	publicShortVideo.RequiresPublicURL = true
-	publicShortVideo.RequiresHTTPSFetchable = true
+	publicVideo := video
+	publicVideo.RequiresPublicURL = true
+	publicVideo.RequiresHTTPSFetchable = true
+	threadsVideo := publicVideo
+	threadsVideo.MaxSizeBytes = providerlimits.ThreadsVideoMaxBytes
+	threadsVideo.MaxDurationSeconds = providerlimits.ThreadsVideoMaxDurationSeconds
+	facebookReel := publicVideo
+	facebookReel.MaxDurationSeconds = providerlimits.FacebookReelMaxDurationSeconds
+	facebookReel.AspectRatios = []string{"9:16"}
+	instagramReel := publicVideo
+	instagramReel.MaxSizeBytes = providerlimits.InstagramReelMaxBytes
+	instagramReel.MaxDurationSeconds = providerlimits.InstagramReelMaxDurationSeconds
+	instagramReel.AspectRatios = []string{"9:16", "4:5", "1:1"}
 	tiktokPhotos := MediaConstraint{
 		MinCount:               1,
 		MaxCount:               providerlimits.TikTokPhotoMaxCount,
@@ -536,7 +552,7 @@ func buildCatalog() []Capability {
 		defaultQueued(Capability{Provider: ProviderThreads, Profile: models.ContentProfileLinkShare, Label: "Threads link", TextLimit: 500, Media: text, Settings: append(linkSettings(), threadsSettings()...)}),
 		defaultQueued(Capability{Provider: ProviderThreads, Profile: models.ContentProfileImagePost, Label: "Threads media", TextLimit: 500, Media: publicImage, RequiresPublicMedia: true, Settings: threadsSettings()}),
 		defaultQueued(Capability{Provider: ProviderThreads, Profile: models.ContentProfileCarousel, Label: "Threads carousel", TextLimit: 500, Media: threadsCarousel, RequiresPublicMedia: true, Settings: threadsSettings()}),
-		defaultQueued(Capability{Provider: ProviderThreads, Profile: models.ContentProfileShortVideo, Label: "Threads video", TextLimit: 500, Media: publicShortVideo, RequiresPublicMedia: true, Settings: threadsSettings()}),
+		defaultQueued(Capability{Provider: ProviderThreads, Profile: models.ContentProfileShortVideo, Label: "Threads video", TextLimit: 500, Media: threadsVideo, RequiresPublicMedia: true, Settings: threadsSettings()}),
 
 		defaultQueued(Capability{Provider: ProviderLinkedIn, Profile: models.ContentProfileShortText, Label: "LinkedIn post", TextLimit: 3000, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: optionalLinkSettings(linkedinSettings())}),
 		defaultQueued(Capability{Provider: ProviderLinkedIn, Profile: models.ContentProfileThread, Label: "LinkedIn root plus comments", TextLimit: 1250, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: optionalLinkSettings(linkedinSettings())}),
@@ -551,14 +567,14 @@ func buildCatalog() []Capability {
 		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileLinkShare, Label: "Facebook Page link", TextLimit: 63206, Media: text, Settings: facebookSettings()}),
 		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileImagePost, Label: "Facebook Page photo", TextLimit: 63206, Media: publicImage, RequiresPublicMedia: true, Settings: facebookSettings()}),
 		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileCarousel, Label: "Facebook multi-photo", TextLimit: 63206, Media: publicCarousel, RequiresPublicMedia: true, Settings: facebookSettings()}),
-		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileStory, Label: "Facebook Page Story", Media: publicStory, RequiresPublicMedia: true, RequiresAppReview: true, Settings: facebookSettings()}),
-		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileShortVideo, Label: "Facebook Reel/video", TextLimit: 63206, Media: publicShortVideo, RequiresPublicMedia: true, Settings: facebookSettings()}),
+		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileStory, Label: "Facebook Page Story", Media: facebookStory, RequiresPublicMedia: true, RequiresAppReview: true, Settings: facebookSettings()}),
+		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileShortVideo, Label: "Facebook Reel", TextLimit: 63206, Media: facebookReel, RequiresPublicMedia: true, Settings: facebookSettings()}),
 		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileLongVideo, Label: "Facebook video", TextLimit: 63206, Media: longVideo, RequiresPublicMedia: true, Settings: facebookSettings()}),
 
 		defaultQueued(Capability{Provider: ProviderInstagram, Profile: models.ContentProfileImagePost, Label: "Instagram feed", TextLimit: providerlimits.InstagramCaptionMaxCharacters, Media: publicImage, RequiresPublicMedia: true, Settings: instagramSettings(models.ContentProfileImagePost), Content: instagramAltTextConstraint()}),
 		defaultQueued(Capability{Provider: ProviderInstagram, Profile: models.ContentProfileCarousel, Label: "Instagram carousel", TextLimit: providerlimits.InstagramCaptionMaxCharacters, Media: instagramCarousel, RequiresPublicMedia: true, Settings: instagramSettings(models.ContentProfileCarousel), Content: instagramAltTextConstraint()}),
-		defaultQueued(Capability{Provider: ProviderInstagram, Profile: models.ContentProfileStory, Label: "Instagram Story", Media: publicStory, RequiresPublicMedia: true, RequiresAppReview: true, Settings: instagramSettings(models.ContentProfileStory)}),
-		defaultQueued(Capability{Provider: ProviderInstagram, Profile: models.ContentProfileShortVideo, Label: "Instagram Reel", TextLimit: providerlimits.InstagramCaptionMaxCharacters, Media: publicShortVideo, RequiresPublicMedia: true, Settings: instagramSettings(models.ContentProfileShortVideo)}),
+		defaultQueued(Capability{Provider: ProviderInstagram, Profile: models.ContentProfileStory, Label: "Instagram Story", Media: instagramStory, RequiresPublicMedia: true, RequiresAppReview: true, Settings: instagramSettings(models.ContentProfileStory)}),
+		defaultQueued(Capability{Provider: ProviderInstagram, Profile: models.ContentProfileShortVideo, Label: "Instagram Reel", TextLimit: providerlimits.InstagramCaptionMaxCharacters, Media: instagramReel, RequiresPublicMedia: true, Settings: instagramSettings(models.ContentProfileShortVideo)}),
 
 		defaultQueued(Capability{Provider: ProviderYouTube, Profile: models.ContentProfileShortVideo, Label: "YouTube Short", TextLimit: providerlimits.YouTubeDescriptionMaxBytes, TitleRequired: true, DescriptionRequired: false, Media: shortVideo, Settings: youtubeSettings(), Caveats: []string{"Unaudited Google projects can force uploads private."}}),
 		defaultQueued(Capability{Provider: ProviderYouTube, Profile: models.ContentProfileLongVideo, Label: "YouTube video", TextLimit: providerlimits.YouTubeDescriptionMaxBytes, TitleRequired: true, DescriptionRequired: false, Media: longVideo, Settings: youtubeSettings(), Caveats: []string{"Unaudited Google projects can force uploads private."}}),
@@ -863,10 +879,6 @@ func ResolveCatalog(provider string, catalog []Capability, input ResolveInput) R
 	issues := append([]ValidationIssue{}, textCardIssues...)
 	selected := selectDestinationCapability(catalog, provider, input, shape, preset)
 	availableFormats := destinationFormats(catalog, provider, input, shape, preset)
-	formatSelectionRequired := destinationFormatSelectionRequired(catalog, provider, input, shape)
-	if textCardApplied {
-		formatSelectionRequired = false
-	}
 	if selected == nil {
 		message := fmt.Sprintf("%s does not expose a publishing format", provider)
 		issues = append(issues, validationIssue("unsupported_destination", message, provider, "", "output_profile"))
@@ -890,10 +902,6 @@ func ResolveCatalog(provider string, catalog []Capability, input ResolveInput) R
 	}
 
 	intent := firstCapabilityIntent(*selected)
-	if formatSelectionRequired {
-		message := fmt.Sprintf("Choose how this content should be published on %s", ProviderDisplayName(provider))
-		issues = append(issues, validationIssue("format_selection_required", message, provider, selected.Profile, "output_profile"))
-	}
 	segmentStrategy := destinationSegmentStrategy(*selected, len(input.Segments))
 	if textCardApplied {
 		segmentStrategy = "join"
@@ -928,11 +936,10 @@ func ResolveCatalog(provider string, catalog []Capability, input ResolveInput) R
 		issues = append(issues, segmentIssues...)
 	}
 	return ResolvedCapability{
-		Capability:              *selected,
-		Compatible:              !hasErrorIssues(issues),
-		FormatSelectionRequired: formatSelectionRequired,
-		SegmentStrategy:         segmentStrategy,
-		AvailableFormats:        availableFormats,
+		Capability:       *selected,
+		Compatible:       !hasErrorIssues(issues),
+		SegmentStrategy:  segmentStrategy,
+		AvailableFormats: availableFormats,
 		ActiveConstraints: map[string]any{
 			"creation_preset":   preset,
 			"intent":            intent,
@@ -1222,17 +1229,22 @@ func destinationVideoShapeScore(candidate Capability, segments []ResolveSegment)
 	if candidate.Profile == models.ContentProfileShortVideo || candidate.Profile == models.ContentProfileLongVideo {
 		score += 30
 	}
-	shortForm := sourceLooksShortForm(segments)
+	shortForm := sourceLooksShortForm(candidate.Provider, segments)
 	if candidate.Profile == models.ContentProfileShortVideo && shortForm {
 		score += 45
 	}
-	if candidate.Provider == ProviderYouTube && candidate.Profile == models.ContentProfileLongVideo && !shortForm {
+	if (candidate.Provider == ProviderYouTube || candidate.Provider == ProviderFacebook) &&
+		candidate.Profile == models.ContentProfileLongVideo && !shortForm {
 		score += 45
 	}
 	return score
 }
 
-func sourceLooksShortForm(segments []ResolveSegment) bool {
+func sourceLooksShortForm(provider string, segments []ResolveSegment) bool {
+	maxSeconds := int64(180)
+	if provider == ProviderFacebook {
+		maxSeconds = providerlimits.FacebookReelMaxDurationSeconds
+	}
 	for _, segment := range segments {
 		for _, media := range segment.Media {
 			if !strings.HasPrefix(strings.ToLower(media.MimeType), "video/") {
@@ -1242,28 +1254,10 @@ func sourceLooksShortForm(segments []ResolveSegment) bool {
 			// classification are available. A short landscape video is still a
 			// regular YouTube video, and incomplete media analysis must not guess.
 			return media.Width > 0 && media.Height > 0 && media.Height >= media.Width &&
-				media.DurationMS > 0 && media.DurationMS <= 180_000
+				media.DurationMS > 0 && media.DurationMS <= maxSeconds*1000
 		}
 	}
 	return false
-}
-
-func destinationFormatSelectionRequired(catalog []Capability, provider string, input ResolveInput, shape string) bool {
-	if strings.TrimSpace(input.RequestedOutputProfile) != "" {
-		return false
-	}
-	if !slices.Contains([]string{ProviderInstagram, ProviderFacebook, ProviderTikTok}, provider) {
-		return false
-	}
-
-	profiles := map[string]struct{}{}
-	for _, candidate := range catalog {
-		if candidate.Provider != provider || !slices.Contains(candidate.MediaShapes, shape) {
-			continue
-		}
-		profiles[candidate.OutputProfile] = struct{}{}
-	}
-	return len(profiles) > 1
 }
 
 func destinationFormats(catalog []Capability, provider string, input ResolveInput, shape, preset string) []DestinationFormat {
@@ -1977,6 +1971,7 @@ func ValidateTextContent(capability Capability, body, title, description string,
 	description = textutil.FirstNonEmpty(description, settingsValue(settings, "description"))
 	issues := []ValidationIssue{}
 	if provider == ProviderYouTube {
+		title = textutil.FirstNonEmpty(title, providerlimits.YouTubeTitleFromText(body))
 		if err := providerlimits.ValidateYouTubeTitleCharacters(title); err != nil {
 			issues = append(issues, ValidationIssue{Severity: "error", Code: "title_invalid", Message: err.Error(), Provider: provider, Profile: profile, Field: "title"})
 		}
@@ -2596,6 +2591,9 @@ func legacySettingSupported(provider, profile, key string) bool {
 	switch provider {
 	case ProviderX:
 		return key == "quote_tweet_id"
+	case ProviderFacebook:
+		// Saved by earlier versions; Facebook's Reels API has no such field.
+		return key == "share_to_feed"
 	case ProviderBluesky:
 		return key == "quote_uri" || key == "quote_cid" || key == "mention_dids"
 	case ProviderInstagram:
@@ -2862,14 +2860,14 @@ func validateMediaItem(capability Capability, item MediaItem) []ValidationIssue 
 		issues = append(issues, ValidationIssue{Severity: "error", Code: "media_analysis_failed", Message: textutil.FirstNonEmpty(item.AnalysisError, "Video analysis failed"), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
 	}
 	if capability.Media.MaxDurationSeconds > 0 && item.DurationMS > int64(capability.Media.MaxDurationSeconds)*1000 {
-		issues = append(issues, ValidationIssue{Severity: "error", Code: "media_duration", Message: fmt.Sprintf("Video must be %d seconds or less", capability.Media.MaxDurationSeconds), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
+		issues = append(issues, ValidationIssue{Severity: "error", Code: "media_duration", Message: VideoTooLongMessage(item.DurationMS, capability.Media.MaxDurationSeconds), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
 	}
 	if len(capability.Media.AspectRatios) > 0 && item.Width > 0 && item.Height > 0 && !ratioAllowed(item.Width, item.Height, capability.Media.AspectRatios) {
-		severity := "warning"
+		severity, message := "warning", "Made for %s. Other shapes may be cropped or get empty edges."
 		if capability.Provider == ProviderDribbble {
-			severity = "error" // Dribbble refuses other shapes.
+			severity, message = "error", "Use this aspect ratio: %s" // Dribbble refuses other shapes.
 		}
-		issues = append(issues, ValidationIssue{Severity: severity, Code: "media_aspect", Message: fmt.Sprintf("Use this aspect ratio: %s", strings.Join(capability.Media.AspectRatios, ", ")), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
+		issues = append(issues, ValidationIssue{Severity: severity, Code: "media_aspect", Message: fmt.Sprintf(message, strings.Join(capability.Media.AspectRatios, ", ")), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
 	}
 	if strings.HasPrefix(item.MimeType, "video/") && videoAspectRatioConstrained(capability.Media) {
 		switch {
@@ -2896,6 +2894,20 @@ func validateMediaItem(capability Capability, item MediaItem) []ValidationIssue 
 		}
 	}
 	return issues
+}
+
+// VideoTooLongMessage says how long a video is and how long it may be, as people
+// read times on a player.
+func VideoTooLongMessage(durationMS int64, limitSeconds int) string {
+	// Rounded up, so a video just over the limit never reads as long as the limit.
+	return fmt.Sprintf("This video is %s long. The limit is %s.", playerTime((durationMS+999)/1000), playerTime(int64(limitSeconds)))
+}
+
+func playerTime(seconds int64) string {
+	if seconds >= 3600 {
+		return fmt.Sprintf("%d:%02d:%02d", seconds/3600, seconds/60%60, seconds%60)
+	}
+	return fmt.Sprintf("%d:%02d", seconds/60, seconds%60)
 }
 
 func stringSliceContainsFold(values []string, candidate string) bool {
@@ -3158,7 +3170,6 @@ func facebookSettings() []SettingDefinition {
 		{Key: "video_description", Label: "Video description", Type: "textarea", MediaShapes: []string{MediaShapeVideo}},
 		{Key: "thumbnail_media_id", Label: "Thumbnail", Type: "media", Control: "media_picker", MediaShapes: []string{MediaShapeVideo}, UnavailableReason: "Facebook does not accept a thumbnail URL for this video publishing flow."},
 		{Key: "first_comment", Label: "First comment", Type: "textarea", Control: "follow_up", Scope: SettingScopeSegment},
-		{Key: "share_to_feed", Label: "Share Reel to feed", Type: "boolean", Intents: []string{IntentShortVideo}},
 	}
 }
 
@@ -3179,7 +3190,7 @@ func instagramSettings(profile string) []SettingDefinition {
 		SettingDefinition{Key: "product_tags", Label: "Tag products", Type: "json", Control: "media_tags", Scope: SettingScopeMediaItem, MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage}, Constraints: SettingConstraint{MaxItems: 5}, Capability: "product_tags", UnavailableReason: "Product tags require an eligible Instagram Shopping account."},
 		SettingDefinition{Key: "cover_media_id", Label: "Cover image", Type: "media", Control: "media_picker", Intents: []string{IntentShortVideo}},
 		SettingDefinition{Key: "thumbnail_timestamp_ms", Label: "Cover frame", Type: "number", Control: "cover_frame", Intents: []string{IntentShortVideo}},
-		SettingDefinition{Key: "share_to_feed", Label: "Share Reel to feed", Type: "boolean", Intents: []string{IntentShortVideo}},
+		SettingDefinition{Key: "share_to_feed", Label: "Share Reel to feed", Type: "boolean", Default: true, Intents: []string{IntentShortVideo}},
 		SettingDefinition{Key: "first_comment", Label: "First comment", Type: "textarea", Control: "follow_up", Scope: SettingScopeSegment},
 	)
 	return settings
@@ -3206,7 +3217,7 @@ func pinterestSettings() []SettingDefinition {
 		{Key: "section_id", Label: "Board section", Type: "select", Control: "remote_picker", OptionsSource: "pinterest_sections", Dependencies: []SettingCondition{{Key: "board_id", Operator: "present"}}},
 		{Key: "pin_title", Label: "Pin title", Type: "text", Constraints: SettingConstraint{MaxLength: 100}},
 		{Key: "destination_link", Label: "Destination link", Type: "url"},
-		{Key: "cover_media_id", Label: "Cover image", Type: "media", Control: "media_picker", Intents: []string{IntentShortVideo}, MediaShapes: []string{MediaShapeVideo}, Required: true, Constraints: SettingConstraint{Accept: []string{"image/jpeg", "image/png"}}},
+		{Key: "cover_media_id", Label: "Cover image", Type: "media", Control: "media_picker", Intents: []string{IntentShortVideo}, MediaShapes: []string{MediaShapeVideo}, Constraints: SettingConstraint{Accept: []string{"image/jpeg", "image/png"}}},
 		{Key: "alt_text", Label: "Alt text", Type: "textarea", Scope: SettingScopeMediaItem, Constraints: SettingConstraint{MaxLength: 500}},
 		{Key: "is_ai_generated", Label: "AI-generated content", Type: "boolean"},
 	}
@@ -3252,11 +3263,12 @@ func discordSettings() []SettingDefinition {
 
 func youtubeSettings() []SettingDefinition {
 	return []SettingDefinition{
-		{Key: "privacy", Label: "Privacy", Type: "select", Required: true, Options: []string{"public", "unlisted", "private"}},
-		{Key: "title", Label: "Title", Type: "text", Required: true, Constraints: SettingConstraint{MaxLength: 100}},
+		{Key: "privacy", Label: "Privacy", Type: "select", Required: true, Default: "public", Options: []string{"public", "unlisted", "private"}},
+		{Key: "title", Label: "Title", Type: "text", Constraints: SettingConstraint{MaxLength: providerlimits.YouTubeTitleMaxCharacters}, Help: "Left empty, the first line of the text becomes the title."},
 		{Key: "description", Label: "Description", Type: "textarea", Help: "Up to 5,000 UTF-8 bytes. Cannot contain < or >."},
 		{Key: "tags", Label: "Tags", Type: "tags", Help: "Add terms that help people find the video."},
-		{Key: "category_id", Label: "Category", Type: "select", Control: "remote_picker", Required: true, OptionsSource: "youtube_categories"},
+		// "22" is People & Blogs, the category YouTube itself gives a new video.
+		{Key: "category_id", Label: "Category", Type: "select", Control: "remote_picker", Required: true, Default: "22", OptionsSource: "youtube_categories"},
 		{Key: "playlist_id", Label: "Playlist", Type: "select", Control: "remote_picker", OptionsSource: "youtube_playlists"},
 		{Key: "thumbnail_media_id", Label: "Thumbnail", Type: "media", Control: "media_picker"},
 		{Key: "caption_media_id", Label: "Caption file", Type: "media", Control: "captions_file"},
@@ -3267,7 +3279,7 @@ func youtubeSettings() []SettingDefinition {
 		{Key: "self_declared_made_for_kids", Label: "Made for kids", Type: "boolean", Control: "optional_boolean"},
 		{Key: "contains_synthetic_media", Label: "Synthetic media", Type: "boolean", Control: "optional_boolean"},
 		{Key: "paid_placement", Label: "Contains paid promotion", Type: "boolean"},
-		{Key: "notify_subscribers", Label: "Notify subscribers", Type: "boolean"},
+		{Key: "notify_subscribers", Label: "Notify subscribers", Type: "boolean", Default: true},
 		{Key: "first_comment", Label: "First comment", Type: "textarea", Control: "follow_up", Scope: SettingScopeSegment},
 	}
 }

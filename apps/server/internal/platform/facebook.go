@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 
@@ -1093,9 +1092,6 @@ func facebookVideoFinishRequest(req *PublishRequest) (string, string, map[string
 	}
 	if title := textutil.FirstNonEmpty(settingString(req.Settings, "video_title"), req.Title); title != "" {
 		finishValues["title"] = title
-	}
-	if _, exists := req.Settings["share_to_feed"]; exists {
-		finishValues["share_to_feed"] = strconv.FormatBool(settingBool(req.Settings, "share_to_feed"))
 	}
 	return "video_reels", "facebook reel", finishValues
 }
