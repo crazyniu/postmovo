@@ -566,9 +566,6 @@ func (h *MCPHandler) schedulePublication(ctx context.Context, userID string, arg
 		if _, err := h.publicationHandler().publicationApplication().Validate(ctx, userID, publicationID); err != nil {
 			return nil, publicationMutationMCPError(err, "failed to validate post")
 		}
-		if rpcErr := h.refuseYouTubePost(ctx, publicationID); rpcErr != nil {
-			return nil, rpcErr
-		}
 		return h.mcpPostResult(ctx, userID, publicationID, "Post schedule validated: "+publicationID, "", args)
 	}
 	handler := h.publicationHandler()
@@ -650,9 +647,6 @@ func (h *MCPHandler) publishPublicationNow(ctx context.Context, userID string, a
 	if mcpDryRunFromArgs(args) {
 		if _, err := h.publicationHandler().publicationApplication().Validate(ctx, userID, publicationID); err != nil {
 			return nil, publicationMutationMCPError(err, "failed to validate post")
-		}
-		if rpcErr := h.refuseYouTubePost(ctx, publicationID); rpcErr != nil {
-			return nil, rpcErr
 		}
 		return h.mcpPostResult(ctx, userID, publicationID, "Post publish validated: "+publicationID, "", args)
 	}

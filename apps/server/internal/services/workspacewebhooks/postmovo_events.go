@@ -9,7 +9,6 @@ import (
 	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 // EnqueuePostPartial queues a post.partial event: a post finished with some
@@ -26,11 +25,11 @@ func EnqueuePostPartial(ctx context.Context, db bun.IDB, publication *models.Pub
 		switch rendition.Status {
 		case models.RenditionStatusPublished:
 			published = append(published, map[string]any{
-				"variant_id": rendition.ID, "account_id": rendition.SocialAccountID, "url": postURL(rendition),
+				"variant_id": rendition.ID, "account_id": rendition.SocialAccountID, "url": rendition.ExternalURL,
 			})
 		case models.RenditionStatusFailed:
 			failed = append(failed, map[string]any{
-				"variant_id": rendition.ID, "account_id": rendition.SocialAccountID, "message": failureMessage(rendition),
+				"variant_id": rendition.ID, "account_id": rendition.SocialAccountID, "message": rendition.ErrorMessage,
 			})
 		default:
 			return nil
@@ -62,7 +61,7 @@ func EnqueueAccountConnected(ctx context.Context, db bun.IDB, account *models.So
 	payload, err := json.Marshal(map[string]any{
 		"id": eventID, "type": "account.connected", "created_at": at.UTC().Format(time.RFC3339Nano),
 		"workspace_id": account.WorkspaceID, "data": map[string]any{
-			"account_id": account.ID, "platform": account.Platform, "username": channelName(*account),
+			"account_id": account.ID, "platform": account.Platform, "username": account.AccountUsername,
 			"reconnected": reconnected,
 		},
 	})
@@ -75,7 +74,7 @@ func EnqueueAccountConnected(ctx context.Context, db bun.IDB, account *models.So
 // EnqueueCommentReceived queues a comment.received event for a comment
 // collected for the first time. It runs in the writer's transaction.
 func EnqueueCommentReceived(ctx context.Context, db bun.IDB, publicationID string, item models.EngagementItem, at time.Time) error {
-	if item.WorkspaceID == "" || item.IsOurs || youtubepolicy.IsYouTube(item.Platform) {
+	if item.WorkspaceID == "" || item.IsOurs {
 		return nil
 	}
 	eventID := "comment-received:" + item.ID
@@ -101,31 +100,4 @@ func anotherTryFollows(data json.RawMessage) bool {
 		Retryable bool `json:"retryable"`
 	}
 	return json.Unmarshal(data, &failure) == nil && failure.Retryable
-}
-
-// Webhooks go to other programs, which get nothing that comes from YouTube
-// (see internal/youtubepolicy).
-
-// postURL is where the post went out, but not on YouTube.
-func postURL(rendition models.Rendition) string {
-	if youtubepolicy.IsYouTube(rendition.Platform) {
-		return ""
-	}
-	return rendition.ExternalURL
-}
-
-// failureMessage is the network's answer, but not YouTube's.
-func failureMessage(rendition models.Rendition) string {
-	if youtubepolicy.IsYouTube(rendition.Platform) {
-		return youtubepolicy.Failure(rendition.ErrorMessage)
-	}
-	return rendition.ErrorMessage
-}
-
-// channelName is the channel's own name, or only "YouTube".
-func channelName(account models.SocialAccount) string {
-	if youtubepolicy.IsYouTube(account.Platform) {
-		return youtubepolicy.Label
-	}
-	return account.AccountUsername
 }

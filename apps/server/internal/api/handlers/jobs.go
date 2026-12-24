@@ -108,10 +108,7 @@ func (h *JobHandler) getJob(ctx context.Context, input *GetJobInput) (*GetJobOut
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to load user")
 	}
-	responses, err := h.hideYouTubeErrors(ctx, jobResponses([]models.Job{job}, isBrowserSessionInstanceAdmin(ctx, isAdmin)))
-	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to fetch job")
-	}
+	responses := jobResponses([]models.Job{job}, isBrowserSessionInstanceAdmin(ctx, isAdmin))
 	out := &GetJobOutput{}
 	out.Body = responses[0]
 	return out, nil
@@ -159,11 +156,7 @@ func (h *JobHandler) listJobs(ctx context.Context, input *ListJobsInput) (*ListJ
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to fetch jobs")
 	}
-	responses, err := h.hideYouTubeErrors(ctx, jobResponses(jobs, browserAdmin))
-	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to fetch jobs")
-	}
-	output := listJobsOutput(responses, int(total), limit, input.Offset)
+	output := listJobsOutput(jobResponses(jobs, browserAdmin), int(total), limit, input.Offset)
 	if pageCursor != nil {
 		output.HasMore = cursorHasMore
 	}

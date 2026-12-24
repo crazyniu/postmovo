@@ -163,9 +163,6 @@ func (h *OAuthHandler) GetAccountSelection(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		if err := refuseYouTubeData(ctx, pending.Platform); err != nil {
-			return nil, err
-		}
 
 		options, err := parseAccountSelectionOptions(pending.OptionsJSON)
 		if err != nil {
@@ -204,9 +201,6 @@ func (h *OAuthHandler) completeAccountSelection(ctx context.Context, input *Comp
 	userID := middleware.GetUserID(ctx)
 	pending, err := h.loadPendingAccountSelection(ctx, input.ConnectionID, userID)
 	if err != nil {
-		return nil, err
-	}
-	if err := requirePersonToConnect(ctx, pending.Platform); err != nil {
 		return nil, err
 	}
 	if err := h.reservePendingAccountSelection(ctx, pending.ID); err != nil {

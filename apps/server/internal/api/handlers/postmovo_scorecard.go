@@ -16,7 +16,6 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
-	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 const (
@@ -123,7 +122,6 @@ func (h *ScorecardHandler) getScorecard(ctx context.Context, input *GetScorecard
 		ColumnExpr("COALESCE(e.remote_created_at, e.created_at) AS received_at, e.replied_at, e.read_at").
 		Where("e.workspace_id = ?", input.WorkspaceID).
 		Where("e.kind = ?", "comment").
-		Where("(NOT ? OR e.platform <> ?)", youtubepolicy.Outside(ctx), youtubepolicy.Platform).
 		Where("NOT e.is_ours").
 		Where("e.deleted_at IS NULL").
 		Where("COALESCE(e.remote_created_at, e.created_at) >= ?", now.Add(-2*commentScoreWindow)).
@@ -139,7 +137,6 @@ func (h *ScorecardHandler) getScorecard(ctx context.Context, input *GetScorecard
 		ColumnExpr("e.replied_at").
 		Where("e.workspace_id = ?", input.WorkspaceID).
 		Where("e.kind = ?", "comment").
-		Where("(NOT ? OR e.platform <> ?)", youtubepolicy.Outside(ctx), youtubepolicy.Platform).
 		Where("NOT e.is_ours").
 		Where("e.replied_at >= ?", dayStart(now, loc).AddDate(0, 0, 1-commentScoreDays)).
 		Scan(ctx, &replies)

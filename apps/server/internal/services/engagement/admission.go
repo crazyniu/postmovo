@@ -16,7 +16,6 @@ import (
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
-	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -31,9 +30,6 @@ func (s *Service) QueueEngagementActionReceipt(ctx context.Context, actor Actor,
 	}
 	if err := s.authorize(ctx, item.WorkspaceID, actor, workspaceaccess.LevelEdit); err != nil {
 		return "", err
-	}
-	if youtubepolicy.Hides(ctx, item.Platform) {
-		return "", youtubepolicy.ErrDataUnavailable
 	}
 	if !s.isEngagementEnabled(ctx, item.SocialAccountID) {
 		return "", fmt.Errorf("engagement is disabled for this account")

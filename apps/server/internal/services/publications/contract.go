@@ -194,6 +194,9 @@ type RenditionResponse struct {
 	Segments         []RenditionSegmentResponse `json:"segments"`
 	Media            []MediaSummary             `json:"media"`
 
+	// PostMovo: a YouTube video that a program planned goes out once a person approved it.
+	AwaitingApproval bool `json:"awaiting_approval,omitempty" doc:"True for a YouTube video that an AI app, the API or an automation planned and no person has approved in PostMovo yet. It stays scheduled and goes out once approved: at its time, or right away if that has passed."`
+
 	// PostMovo fork: deleting the published post from its network.
 	NetworkDeletion *NetworkDeletionResponse `json:"network_deletion,omitempty" doc:"Published destinations only: whether PostMovo can delete the post from its network, and any deletion"`
 }
@@ -227,12 +230,13 @@ type ProviderDeliveryResponse struct {
 }
 
 type RenditionActionOutcome struct {
-	ID              string                    `json:"id"`
-	SocialAccountID string                    `json:"social_account_id"`
-	TargetKey       string                    `json:"target_key"`
-	Platform        string                    `json:"platform"`
-	Status          string                    `json:"status"`
-	Delivery        *ProviderDeliveryResponse `json:"delivery,omitempty"`
+	ID               string                    `json:"id"`
+	SocialAccountID  string                    `json:"social_account_id"`
+	TargetKey        string                    `json:"target_key"`
+	Platform         string                    `json:"platform"`
+	Status           string                    `json:"status"`
+	AwaitingApproval bool                      `json:"awaiting_approval,omitempty" doc:"True for a YouTube video that goes out only once a person approved it in PostMovo"`
+	Delivery         *ProviderDeliveryResponse `json:"delivery,omitempty"`
 }
 
 type RenditionSegmentResponse struct {

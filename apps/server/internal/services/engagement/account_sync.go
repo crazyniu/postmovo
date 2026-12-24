@@ -15,7 +15,6 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/providerwrite"
-	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -74,7 +73,7 @@ func (s *Service) refreshAccountActivity(ctx context.Context, workspaceID string
 	queued := 0
 	for _, account := range accounts {
 		adapter := s.activityAdapter(account)
-		if adapter == nil || youtubepolicy.Hides(ctx, account.Platform) {
+		if adapter == nil {
 			continue
 		}
 		for _, support := range adapter.AccountActivitySupport() {

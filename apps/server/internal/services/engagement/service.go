@@ -28,7 +28,6 @@ import (
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/textsearch"
-	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -254,9 +253,6 @@ func (s *Service) refreshWorkspace(ctx context.Context, workspaceID string, forc
 		return 0, err
 	}
 	for _, rendition := range renditions {
-		if youtubepolicy.Hides(ctx, rendition.Platform) {
-			continue
-		}
 		account, err := s.resolveRenditionAccount(ctx, rendition.SocialAccountID)
 		if err != nil {
 			return queued, err
@@ -1425,8 +1421,6 @@ type Query struct {
 	Limit        int
 	Offset       int
 	Cursor       *Cursor
-	// withoutYouTube keeps YouTube comments from programs outside PostMovo.
-	withoutYouTube bool
 }
 
 type Page struct {
@@ -1441,7 +1435,6 @@ func (s *Service) ListEngagement(ctx context.Context, actor Actor, input Query) 
 	if err := s.authorize(ctx, input.WorkspaceID, actor, workspaceaccess.LevelRead); err != nil {
 		return Page{}, err
 	}
-	input.withoutYouTube = youtubepolicy.Outside(ctx)
 	return s.listEngagement(ctx, input)
 }
 
@@ -1668,9 +1661,6 @@ func engagementFilters(query *bun.SelectQuery, input Query) *bun.SelectQuery {
 	} else {
 		query = query.Where("archived_at IS NULL")
 	}
-	if input.withoutYouTube {
-		query = query.Where("platform <> ?", youtubepolicy.Platform)
-	}
 	return query
 }
 
@@ -1688,9 +1678,6 @@ func (s *Service) ListEngagementSyncStates(ctx context.Context, actor Actor, wor
 	connected := make(map[string]bool, len(accounts))
 	readable := make(map[string]bool, len(accounts))
 	for _, account := range accounts {
-		if youtubepolicy.Hides(ctx, account.Platform) {
-			continue
-		}
 		connected[account.ID] = true
 		adapter := s.adapter(account)
 		readable[account.ID] = adapter != nil && adapter.EngagementSupport().Enabled
@@ -1730,15 +1717,6 @@ type StateChange struct {
 	FollowUp *bool
 }
 
-// exceptYouTubeForPrograms leaves YouTube comments as they are when a program
-// outside PostMovo asks.
-func exceptYouTubeForPrograms(ctx context.Context, query *bun.UpdateQuery) *bun.UpdateQuery {
-	if !youtubepolicy.Outside(ctx) {
-		return query
-	}
-	return query.Where("platform <> ?", youtubepolicy.Platform)
-}
-
 func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspaceID string, ids []string, change StateChange) error {
 	if err := s.authorize(ctx, workspaceID, actor, workspaceaccess.LevelEdit); err != nil {
 		return err
@@ -1759,7 +1737,6 @@ func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspace
 		}
 		query := tx.NewUpdate().Model((*models.EngagementItem)(nil)).
 			Where("workspace_id = ? AND id IN (?)", workspaceID, bun.List(ids))
-		query = exceptYouTubeForPrograms(ctx, query)
 		read, archived := change.Read, change.Archived
 		if read != nil {
 			if *read {

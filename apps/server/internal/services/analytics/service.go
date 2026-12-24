@@ -215,7 +215,6 @@ func (s *Service) enqueueWorkspace(ctx context.Context, workspaceID string, forc
 	if err != nil {
 		return queued, err
 	}
-	renditions = readableRenditions(ctx, renditions)
 	if !force {
 		later, err := s.listLaterRenditions(ctx, workspaceID, accounts, now)
 		if err != nil {
@@ -235,7 +234,7 @@ func (s *Service) listAnalyticsAccounts(ctx context.Context, workspaceID string)
 		Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("list analytics accounts: %w", err)
 	}
-	return readableAccounts(ctx, accounts), nil
+	return accounts, nil
 }
 
 func (s *Service) enqueueAccountJobs(ctx context.Context, accounts []models.SocialAccount, force bool, now time.Time) (int, error) {

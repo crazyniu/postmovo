@@ -230,6 +230,7 @@ type pushWords struct {
 	comment, mention, review, by, replyFailed, replyFailedText     string
 	turn, turnText, slots, slot, slotsText                         string
 	toReview, toReviewText, approved, approvedText                 string
+	video, videoText, videoDueText, reply, replyText               string
 	changes, changesText, invite, inviteText                       string
 }
 
@@ -242,6 +243,9 @@ var pushWordsEnglish = pushWords{
 	turn: "Your turn on %s", turnText: "Tap, and we copy the text and save your media for you.",
 	slots: "%s free slots tomorrow", slot: "A free slot tomorrow", slotsText: "Fill one with an idea you already have.",
 	toReview: "A post needs your OK", toReviewText: "Look at it and approve it, or ask for a change.",
+	video: "A YouTube video needs your OK", videoText: "Look at it and approve it. It then goes out at its time.",
+	videoDueText: "Its time has come. Approve it, and it goes out right away.",
+	reply:        "A YouTube reply needs your OK", replyText: "It waits under the comment until you send it.",
 	approved: "Your post is approved", approvedText: "You can plan it or post it now.",
 	changes: "A change was asked for", changesText: "Read the comment and send a new version.",
 	invite: "You’re invited to a workspace", inviteText: "Open PostMovo to look at it.",
@@ -256,6 +260,9 @@ var pushWordsChinese = pushWords{
 	turn: "轮到你发 %s 了", turnText: "点开就帮你复制文字、存好图片和视频。",
 	slots: "明天有 %s 个空档", slot: "明天有一个空档", slotsText: "挑一个现成的灵感填上吧。",
 	toReview: "有帖子等你确认", toReviewText: "看一看，通过或提出修改。",
+	video: "有 YouTube 视频等你确认", videoText: "看一看，确认后到时间就发出。",
+	videoDueText: "发布时间到了，确认后马上发出。",
+	reply:        "有 YouTube 回复等你确认", replyText: "回复写好了，等你点发送。",
 	approved: "帖子已通过", approvedText: "现在可以排期或直接发布。",
 	changes: "对方希望修改", changesText: "看看意见，再发一版。",
 	invite: "有人邀请你加入工作区", inviteText: "打开 PostMovo 看一看。",
@@ -307,6 +314,13 @@ func (w pushWords) of(note models.UserNotification, f facts) (title, body string
 		return w.slot, w.slotsText
 	case TypePostReview:
 		switch f.text("state") {
+		case reviewStateYouTubeVideo:
+			if due, _ := f["due"].(bool); due {
+				return w.video, w.videoDueText
+			}
+			return w.video, w.videoText
+		case reviewStateYouTubeReply:
+			return w.reply, w.replyText
 		case "approved":
 			return w.approved, w.approvedText
 		case "changes_requested":

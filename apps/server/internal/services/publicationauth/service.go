@@ -55,6 +55,9 @@ type BatchInput struct {
 	ExecutionIntent string
 	ConfirmedAt     time.Time
 	Targets         []JobTarget
+	// OnlyChanged marks a planned post that was moved or edited, not sent or
+	// planned anew: a YouTube video that waits for approval goes on waiting.
+	OnlyChanged bool
 }
 
 type ExplicitInput struct {
@@ -98,9 +101,6 @@ func CreateBatch(ctx context.Context, db bun.IDB, input BatchInput) (string, []m
 	for _, target := range resolved {
 		renditionIDs = append(renditionIDs, target.RenditionID)
 	}
-	if err := requirePersonForYouTube(ctx, db, input, renditionIDs); err != nil {
-		return "", nil, err
-	}
 	// Freeze tracked destinations before they are fingerprinted.
 	runAt := make(map[string]time.Time, len(resolved))
 	for _, target := range resolved {
@@ -122,6 +122,9 @@ func CreateBatch(ctx context.Context, db bun.IDB, input BatchInput) (string, []m
 	}
 	if _, err := db.NewInsert().Model(&receipts).Exec(ctx); err != nil {
 		return "", nil, fmt.Errorf("store publication authorization receipts: %w", err)
+	}
+	if err := approveOwnUploads(ctx, db, input, receipts); err != nil {
+		return "", nil, err
 	}
 	if err := insertAuthorizationEvent(ctx, db, receipts); err != nil {
 		return "", nil, err
@@ -161,9 +164,6 @@ func CreateExplicit(ctx context.Context, db bun.IDB, input ExplicitInput) (strin
 		return "", nil, err
 	}
 	if err := requireReviewAdmission(ctx, db, input.BatchInput); err != nil {
-		return "", nil, err
-	}
-	if err := requirePersonForYouTube(ctx, db, input.BatchInput, []string{input.RenditionID}); err != nil {
 		return "", nil, err
 	}
 	snapshot, err := explicitSnapshot(ctx, db, input.PublicationID, input.RenditionID, input.Content, input.Media, input.Settings)
@@ -260,9 +260,6 @@ func ValidateBatch(ctx context.Context, db bun.IDB, input ValidateInput) ([]mode
 		if err := validateReceipt(ctx, db, input, receipt, snapshotInputs, snapshotErr); err != nil {
 			return nil, err
 		}
-	}
-	if err := requirePersonReceipts(ctx, db, input.Action, receipts); err != nil {
-		return nil, err
 	}
 	return receipts, nil
 }

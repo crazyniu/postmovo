@@ -107,9 +107,6 @@ func (h *DestinationOptionsHandler) RegisterRoutes(api huma.API) {
 		if err := requireWorkspaceLevel(ctx, h.db, account.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelRead); err != nil {
 			return nil, err
 		}
-		if err := refuseYouTubeData(ctx, account.Platform); err != nil {
-			return nil, err
-		}
 
 		if account.Platform == "telegram" {
 			options, err := h.connectedTelegramChatOptions(ctx, account)
@@ -285,7 +282,7 @@ func (h *DestinationOptionsHandler) loadDestinationAccount(ctx context.Context, 
 	if err := requireWorkspaceLevel(ctx, h.db, account.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelRead); err != nil {
 		return models.SocialAccount{}, err
 	}
-	return account, refuseYouTubeData(ctx, account.Platform)
+	return account, nil
 }
 
 func (h *DestinationOptionsHandler) adapterForDestinationAccount(account models.SocialAccount) platform.Adapter {

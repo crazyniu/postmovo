@@ -39,32 +39,6 @@ func TestPostPartialFiresOnlyForAFinishedMixedOutcome(t *testing.T) {
 	require.Contains(t, first.body, `"failed":[{"account_id":"a-2","message":"Token expired","variant_id":"v-2"}]`)
 }
 
-func TestWebhooksNameNothingFromYouTube(t *testing.T) {
-	t.Parallel()
-	ctx := context.Background()
-	service, db, server, got := newTestService(t, http.StatusNoContent)
-	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.partial", "account.connected", "channel.disconnected"})
-	require.NoError(t, err)
-
-	channel := models.SocialAccount{ID: "a-1", WorkspaceID: "ws-1", Platform: "youtube", AccountUsername: "Wool Studio"}
-	at := time.Now().UTC()
-	require.NoError(t, EnqueueAccountConnected(ctx, db, &channel, false, at))
-	require.NoError(t, EnqueueChannelDisconnected(ctx, db, channel, DisconnectExpired, "1", at))
-	require.NoError(t, EnqueuePostPartial(ctx, db, &models.Publication{ID: "post-1", WorkspaceID: "ws-1"}, []models.Rendition{
-		{ID: "v-1", SocialAccountID: "a-1", Platform: "youtube", Status: models.RenditionStatusPublished, ExternalURL: "https://youtu.be/secret"},
-		{ID: "v-2", SocialAccountID: "a-2", Platform: "youtube", Status: models.RenditionStatusFailed, ErrorMessage: "quotaExceeded"},
-	}, "job:1", at))
-
-	require.Len(t, runJobs(t, db, service), 3)
-	require.Len(t, *got, 3)
-	for _, delivery := range *got {
-		require.Contains(t, delivery.body, `"a-1"`, "the program hears which channel it is about")
-		for _, fromYouTube := range []string{"Wool Studio", "youtu.be", "quotaExceeded"} {
-			require.NotContains(t, delivery.body, fromYouTube, delivery.event)
-		}
-	}
-}
-
 func TestAccountConnectedReportsReconnection(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -95,8 +69,8 @@ func TestCommentReceivedFiresOncePerComment(t *testing.T) {
 	require.NoError(t, err)
 
 	comment := models.EngagementItem{
-		ID: "c-1", WorkspaceID: "ws-1", RenditionID: "v-1", SocialAccountID: "a-1", Platform: "instagram",
-		RemoteID: "ig-1", AuthorName: "Ann", AuthorHandle: "@ann", Body: "Love it",
+		ID: "c-1", WorkspaceID: "ws-1", RenditionID: "v-1", SocialAccountID: "a-1", Platform: "youtube",
+		RemoteID: "yt-1", AuthorName: "Ann", AuthorHandle: "@ann", Body: "Love it",
 	}
 	at := time.Now().UTC()
 	require.NoError(t, EnqueueCommentReceived(ctx, db, "post-1", comment, at))
@@ -104,9 +78,6 @@ func TestCommentReceivedFiresOncePerComment(t *testing.T) {
 	ours := comment
 	ours.ID, ours.IsOurs = "c-2", true
 	require.NoError(t, EnqueueCommentReceived(ctx, db, "post-1", ours, at))
-	onYouTube := comment
-	onYouTube.ID, onYouTube.Platform = "c-3", "youtube"
-	require.NoError(t, EnqueueCommentReceived(ctx, db, "post-1", onYouTube, at))
 
 	require.Len(t, runJobs(t, db, service), 1)
 	require.Len(t, *got, 1)

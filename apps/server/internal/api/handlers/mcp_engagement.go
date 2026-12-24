@@ -13,7 +13,6 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	engagementservice "github.com/openpost/backend/internal/services/engagement"
-	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -210,9 +209,6 @@ func (h *MCPHandler) loadMCPCommentContext(ctx context.Context, userID, renditio
 		Scan(ctx); err != nil {
 		return nil, nil, nil, &mcpError{Code: mcpCodeInvalidParams, Kind: problemNotFound, Message: "social account not found"}
 	}
-	if err := refuseYouTubeData(ctx, account.Platform); err != nil {
-		return nil, nil, nil, mcpErrorFromProblem(err)
-	}
 	return &rendition, &publication, &account, nil
 }
 
@@ -299,12 +295,8 @@ func (h *MCPHandler) getPostMetrics(ctx context.Context, userID string, args map
 	}
 	variants := make([]mcpVariantMetrics, 0, len(renditions))
 	totals := map[string]int64{"views": 0, "reactions": 0, "engagements": 0, "impressions": 0, "reach": 0}
-	measuredAny, hidden := false, false
+	measuredAny := false
 	for _, rendition := range renditions {
-		if youtubepolicy.Hides(ctx, rendition.Platform) {
-			hidden = true
-			continue
-		}
 		metrics := mcpVariantMetrics{
 			VariantID: rendition.ID, Platform: rendition.Platform,
 			SocialAccountID: rendition.SocialAccountID, Measured: []string{},
@@ -342,9 +334,6 @@ func (h *MCPHandler) getPostMetrics(ctx context.Context, userID string, args map
 	text := fmt.Sprintf("Post metrics loaded for %d variant(s).", len(variants))
 	if !measuredAny {
 		text = fmt.Sprintf("No stored analytics for post %s yet; variants report zeros until the analytics service collects provider measurements.", post.ID)
-	}
-	if hidden {
-		text += " " + youtubepolicy.ErrDataUnavailable.Error()
 	}
 	return map[string]any{
 		"content": []mcpContent{{Type: "text", Text: text}},

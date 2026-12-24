@@ -82,11 +82,25 @@ func (h *PublicationHandler) RegisterPostByPersonRoutes(api huma.API) {
 	})
 }
 
-// answerReminder runs a change on the channel's destinations that still wait
-// for the person, with the post locked against a publishing job.
+// answerReminder runs a change on the channel's destinations that the person
+// posts themselves.
 func (h *PublicationHandler) answerReminder(
 	ctx context.Context,
 	publicationID, accountID string,
+	change func(context.Context, bun.Tx, *models.Publication, []models.Rendition) error,
+) (*postedByPersonOutput, error) {
+	return h.answerWaiting(ctx, publicationID, accountID, func(query *bun.SelectQuery) *bun.SelectQuery {
+		return query.Where("delivery_mode = ?", models.DeliveryReminder)
+	}, "This post is not waiting for you to post it.", change)
+}
+
+// answerWaiting runs a change on the channel's destinations that still wait
+// for the person, with the post locked against a publishing job.
+func (h *PublicationHandler) answerWaiting(
+	ctx context.Context,
+	publicationID, accountID string,
+	waiting func(*bun.SelectQuery) *bun.SelectQuery,
+	nothingWaits string,
 	change func(context.Context, bun.Tx, *models.Publication, []models.Rendition) error,
 ) (*postedByPersonOutput, error) {
 	userID := middleware.GetUserID(ctx)
@@ -108,14 +122,14 @@ func (h *PublicationHandler) answerReminder(
 			return err
 		}
 		var renditions []models.Rendition
-		if err := tx.NewSelect().Model(&renditions).
+		if err := waiting(tx.NewSelect().Model(&renditions).
 			Where("publication_id = ? AND social_account_id = ?", post.ID, accountID).
-			Where("delivery_mode = ? AND status = ?", models.DeliveryReminder, models.RenditionStatusScheduled).
+			Where("status = ?", models.RenditionStatusScheduled)).
 			Order("position ASC", "id ASC").Scan(ctx); err != nil {
 			return err
 		}
 		if len(renditions) == 0 {
-			return huma.Error409Conflict("This post is not waiting for you to post it.")
+			return huma.Error409Conflict(nothingWaits)
 		}
 		return change(ctx, tx, post, renditions)
 	})

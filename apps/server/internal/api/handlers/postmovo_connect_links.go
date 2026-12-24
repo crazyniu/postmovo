@@ -34,7 +34,6 @@ import (
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
-	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 const (
@@ -251,12 +250,6 @@ func (h *ConnectLinksHandler) create(ctx context.Context, input *CreateConnectLi
 	platforms, err := checkConnectPlatforms(input.Body.Platforms)
 	if err != nil {
 		return nil, err
-	}
-	if youtubepolicy.Outside(ctx) {
-		if len(input.Body.Platforms) > 0 && slices.ContainsFunc(platforms, youtubepolicy.IsYouTube) {
-			return nil, requirePersonToConnect(ctx, youtubepolicy.Platform)
-		}
-		platforms = slices.DeleteFunc(platforms, youtubepolicy.IsYouTube)
 	}
 	token, err := randomSecret()
 	if err != nil {

@@ -53,6 +53,9 @@ func materializePostReview(value semanticOutcome) (createInput, error) {
 	if ids, ok := value.payload["review_ids"].([]string); ok {
 		return materializePostReviewBatch(value, len(ids)), nil
 	}
+	if input, ok := materializeYouTubeApproval(value); ok {
+		return input, nil
+	}
 	input := baseOutcomeInput(value)
 	id, _ := value.payload["publication_id"].(string)
 	state, _ := value.payload["state"].(string)

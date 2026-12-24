@@ -119,15 +119,11 @@ func (s *Service) record(ctx context.Context, input EventInput) (*models.Publica
 		}
 		return nil, err
 	}
-	outgoing, err := s.eventForWebhooks(ctx, *event)
-	if err != nil {
-		return nil, err
-	}
-	if err := externalwebhooks.EnqueueEvent(ctx, s.db, outgoing); err != nil {
+	if err := externalwebhooks.EnqueueEvent(ctx, s.db, *event); err != nil {
 		return nil, err
 	}
 	// PostMovo: the workspace's own webhooks.
-	if err := workspacewebhooks.EnqueueEvent(ctx, s.db, outgoing); err != nil {
+	if err := workspacewebhooks.EnqueueEvent(ctx, s.db, *event); err != nil {
 		return nil, err
 	}
 	return event, nil

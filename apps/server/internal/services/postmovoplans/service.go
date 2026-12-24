@@ -17,7 +17,6 @@ import (
 
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/entitlements"
-	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 // Plan is a plan's ID.
@@ -543,8 +542,7 @@ func (s *Service) checkScheduledPerChannel(ctx context.Context, db bun.IDB, stan
 	var full []string
 	err := db.NewSelect().
 		TableExpr("renditions AS mine").
-		ColumnExpr("CASE WHEN ? AND account.platform = ? THEN ? ELSE COALESCE(NULLIF(account.account_username, ''), account.platform) END",
-			youtubepolicy.Outside(ctx), youtubepolicy.Platform, youtubepolicy.Label).
+		ColumnExpr("COALESCE(NULLIF(account.account_username, ''), account.platform)").
 		Join("JOIN social_accounts AS account ON account.id = mine.social_account_id").
 		Where("mine.publication_id = ? AND mine.status <> ?", publicationID, models.RenditionStatusPublished).
 		Where("COALESCE(mine.schedule_override, ?) > ?", at, now.Add(2*time.Minute)).

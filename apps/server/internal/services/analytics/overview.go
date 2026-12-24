@@ -194,10 +194,6 @@ func (s *Service) OverviewWithOptions(ctx context.Context, workspaceID string, d
 	if err := s.admitOverviewRead(ctx, workspaceID, days, options); err != nil {
 		return Overview{}, err
 	}
-	options, err := s.leaveOutYouTube(ctx, workspaceID, options)
-	if err != nil {
-		return Overview{}, err
-	}
 	now := s.now()
 	if options.Cursor != "" {
 		cursor, err := s.decodeSignedOverviewCursor(workspaceID, options, days)
@@ -324,7 +320,6 @@ func (s *Service) loadOverviewAccounts(
 		Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, nil, fmt.Errorf("list analytics overview accounts: %w", err)
 	}
-	accounts = readableAccounts(ctx, accounts)
 	accountByID := make(map[string]models.SocialAccount, len(accounts))
 	activeAccounts := make([]models.SocialAccount, 0, len(accounts))
 	for _, account := range accounts {

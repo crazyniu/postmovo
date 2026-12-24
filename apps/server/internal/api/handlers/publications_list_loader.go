@@ -130,8 +130,10 @@ func (h *PublicationHandler) loadPublicationResponsesWithDB(
 		}
 		body = append(body, response)
 	}
-	body, err = attachNetworkDeletions(ctx, db, body)
-	return hideYouTubeResults(ctx, body), err
+	if err := attachAwaitingApproval(ctx, db, body); err != nil {
+		return nil, err
+	}
+	return attachNetworkDeletions(ctx, db, body)
 }
 
 // loadRenditionAccounts resolves destination account identity for publication
@@ -179,7 +181,7 @@ func (h *PublicationHandler) loadRenditionAccounts(
 	}
 	out := make(map[string]models.SocialAccount, len(accounts))
 	for _, account := range accounts {
-		out[account.ID] = visibleAccount(ctx, account)
+		out[account.ID] = account
 	}
 	return out, nil
 }

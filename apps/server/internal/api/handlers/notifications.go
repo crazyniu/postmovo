@@ -90,7 +90,6 @@ func (h *NotificationHandler) RegisterRoutes(api huma.API) {
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to load notifications")
 		}
-		hideYouTubeNames(ctx, page.Items)
 		return &ListNotificationsOutput{Body: page}, nil
 	})
 

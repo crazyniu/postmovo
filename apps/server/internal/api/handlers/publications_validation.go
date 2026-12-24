@@ -17,7 +17,6 @@ import (
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationtracking"
 	"github.com/openpost/backend/internal/settingx"
-	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -131,7 +130,7 @@ func (h *PublicationHandler) refreshDestinationCapabilities(ctx context.Context,
 	h.providersMu.RLock()
 	provider, ok := h.providers[key].(platform.AccountCapabilityProvider)
 	h.providersMu.RUnlock()
-	if !ok || h.tokenSource == nil || youtubepolicy.Hides(ctx, account.Platform) {
+	if !ok || h.tokenSource == nil {
 		if account.Platform != capabilities.ProviderX {
 			return nil, nil
 		}

@@ -50,7 +50,6 @@ func (h *MCPHandler) callTool(ctx context.Context, principal *middleware.Princip
 	})
 	result, auditToolName, auditArgs, toolErr := h.executeMCPTool(ctx, principal.UserID, principal.Scope, canonicalName, params.Arguments)
 	if toolErr != nil {
-		toolErr = h.linkYouTubePost(toolErr, auditArgs)
 		// The tool ran and failed; tell the model through the result.
 		h.recordToolCall(ctx, principal, auditToolName, workspaceIDFromMCPArguments(auditArgs), time.Since(start), toolErr)
 		return mcpToolErrorResult(toolErr), nil

@@ -21,7 +21,6 @@ import (
 	"github.com/openpost/backend/internal/services/publicationtracking"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/textcards"
-	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -349,7 +348,7 @@ func publicationMutationHTTPError(err error, fallback string) error {
 	switch {
 	case errors.As(err, new(*providerreadiness.NotReadyError)):
 		return huma.Error409Conflict(err.Error())
-	case errors.Is(err, publicationauth.ErrReviewRequired), errors.Is(err, publicationtracking.ErrUnavailable), errors.Is(err, youtubepolicy.ErrPersonRequired):
+	case errors.Is(err, publicationauth.ErrReviewRequired), errors.Is(err, publicationtracking.ErrUnavailable):
 		return huma.Error409Conflict(err.Error())
 	case errors.Is(err, errPublicationNotFound):
 		return huma.Error404NotFound(errPublicationNotFound.Error())

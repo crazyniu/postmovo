@@ -376,7 +376,7 @@ func EnqueueChannelDisconnected(ctx context.Context, db bun.IDB, account models.
 	payload, err := json.Marshal(map[string]any{
 		"id": eventID, "type": "channel.disconnected", "created_at": at.UTC().Format(time.RFC3339Nano),
 		"workspace_id": account.WorkspaceID, "data": map[string]any{
-			"account_id": account.ID, "platform": account.Platform, "username": channelName(account), "reason": reason,
+			"account_id": account.ID, "platform": account.Platform, "username": account.AccountUsername, "reason": reason,
 		},
 	})
 	if err != nil {
