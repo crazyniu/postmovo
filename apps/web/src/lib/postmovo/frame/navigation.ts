@@ -2,6 +2,7 @@
 // pages, the developer pages, and the two that stay at its bottom.
 import type { Component } from 'svelte';
 import {
+	AtSign,
 	BadgeCheck,
 	ChartColumn,
 	Files,
@@ -12,6 +13,7 @@ import {
 	Link,
 	List,
 	LockKeyhole,
+	MessageCircle,
 	ScrollText,
 	SlidersHorizontal,
 	SquarePen,
@@ -96,7 +98,16 @@ export const mainEntries: readonly FrameEntry[] = [
 		]
 	},
 	{ id: 'analytics', href: '/insights', icon: ChartColumn, label: m.common_analytics },
-	{ id: 'inbox', href: '/community', icon: Inbox, label: m.common_inbox },
+	{
+		id: 'inbox',
+		href: '/community',
+		icon: Inbox,
+		label: m.common_inbox,
+		pages: [
+			{ id: 'comments', href: '/community', icon: MessageCircle, label: m.common_comments },
+			{ id: 'mentions', href: '/community/mentions', icon: AtSign, label: m.common_mentions }
+		]
+	},
 	{ id: 'create', href: '/create', icon: Lightbulb, label: m.common_create },
 	{ id: 'approvals', href: '/review', icon: BadgeCheck, label: m.postmovo_publish_approvals },
 	{ id: 'links', href: '/analytics/links', icon: Link, label: m.compose_ai_context_links },
@@ -150,8 +161,16 @@ function covers(route: string, pathname: string): boolean {
 	return pathname === route || (route !== '/' && pathname.startsWith(`${route}/`));
 }
 
-const holds = (place: { href: string; routes?: readonly string[] }, pathname: string) =>
-	[place.href, ...(place.routes ?? [])].some((route) => covers(route, pathname));
+type Place = { href: string; routes?: readonly string[] };
+/** How much of an address a place accounts for; none when it is elsewhere. */
+const reach = (place: Place, pathname: string) =>
+	Math.max(
+		0,
+		...[place.href, ...(place.routes ?? [])]
+			.filter((route) => covers(route, pathname))
+			.map((route) => route.length)
+	);
+const holds = (place: Place, pathname: string) => reach(place, pathname) > 0;
 
 /** The entry a page belongs to, or null for a page of its own such as Notifications. */
 export function frameEntryOf(pathname: string): FrameEntry | null {
@@ -170,7 +189,11 @@ export function framePages(entry: FrameEntry | null, workspace: FrameWorkspace):
 	return pages.length > 1 ? pages : [];
 }
 export function framePageOf(entry: FrameEntry | null, pathname: string): FramePage | null {
-	return entry?.pages?.find((page) => holds(page, pathname)) ?? null;
+	// One page's address can start with another's: the closest one counts.
+	const [closest] = (entry?.pages ?? [])
+		.filter((page) => holds(page, pathname))
+		.toSorted((a, b) => reach(b, pathname) - reach(a, pathname));
+	return closest ?? null;
 }
 
 /** Whether the sidebar shows the Settings menu instead of the main one. */

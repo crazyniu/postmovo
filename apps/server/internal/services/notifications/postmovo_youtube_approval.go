@@ -110,7 +110,7 @@ func materializeYouTubeApproval(value semanticOutcome) (createInput, bool) {
 	case reviewStateYouTubeReply:
 		label = "Look at the reply"
 		input.Title = "A YouTube reply needs your OK"
-		input.Body = "It waits under the comment in Community until you send it."
+		input.Body = "It waits under the comment in the Inbox until you send it."
 		input.Href, _ = value.payload["path"].(string)
 	default:
 		return createInput{}, false

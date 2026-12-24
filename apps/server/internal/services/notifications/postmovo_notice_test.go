@@ -37,15 +37,15 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 		},
 		"comment": {
 			TypeNewEngagement, facts{"provider": "threads", "author_name": "@c"},
-			notice{"New comment", "@c replied to your post on Threads.", "Open Community", "/community"},
+			notice{"New comment", "@c replied to your post on Threads.", "Open Inbox", "/community"},
 		},
 		"mention": {
 			TypeNewEngagement, facts{"provider": "threads", "author_name": "@c", "activity_kind": "mention"},
-			notice{"New mention", "@c mentioned you on Threads.", "Open Community", "/community?tab=mentions"},
+			notice{"New mention", "@c mentioned you on Threads.", "Open Inbox", "/community?tab=mentions"},
 		},
 		"reply": {
 			TypeReplyFailed, facts{},
-			notice{"Reply not sent", "Your reply could not be sent. Try again in Community.", "Open Community", "/community"},
+			notice{"Reply not sent", "Your reply could not be sent. Try again in the Inbox.", "Open Inbox", "/community"},
 		},
 		"posts to review": {
 			TypePostReview, facts{"state": "pending", "review_ids": []string{"a", "b"}},
@@ -77,7 +77,7 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 		},
 		"a YouTube reply to send": {
 			TypePostReview, facts{"state": "youtube_reply"},
-			notice{"A YouTube reply needs your OK", "It waits under its comment in Community until you send it.", "Look at the reply", ""},
+			notice{"A YouTube reply needs your OK", "It waits under its comment in the Inbox until you send it.", "Look at the reply", ""},
 		},
 		"a free slot": {
 			TypeFreeSlots, facts{"count": "1"},

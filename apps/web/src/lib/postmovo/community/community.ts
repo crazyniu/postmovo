@@ -1,9 +1,8 @@
-// PostMovo fork: Buffer's Community groups comments by the post they are on,
-// and nests replies under the comment they answer.
+// The Inbox groups comments by the post they are on, and nests replies under
+// the comment they answer.
 import type { components } from '#lib/api/types.js';
 
 export type EngagementItem = components['schemas']['EngagementItem'];
-export type CommunityView = 'post' | 'list';
 
 type Item = Pick<
 	EngagementItem,
@@ -36,10 +35,6 @@ export type PostGroup<T extends Item> = {
 };
 export type Thread<T extends Item> = { comment: T; replies: T[] };
 
-export function communityViewFromURL(url: { searchParams: Pick<URLSearchParams, 'get'> }) {
-	return url.searchParams.get('view') === 'list' ? 'list' : 'post';
-}
-
 export function itemTime(item: Pick<Item, 'remote_created_at' | 'created_at'>): string {
 	return item.remote_created_at || item.created_at;
 }
@@ -57,6 +52,26 @@ export function preparedReply(
 	return isUnanswered(item) ? (item.prepared_reply ?? '') : '';
 }
 
+const postTitle = (item: Item) =>
+	item.publication_title?.trim() || item.publication_excerpt?.trim() || '';
+
+// A mention stands by itself, also when several are under one post.
+export function mentionsAlone<T extends Item>(items: readonly T[]): PostGroup<T>[] {
+	return items
+		.filter((item) => !item.is_ours)
+		.map((item) => ({
+			key: item.id,
+			publicationId: item.publication_id ?? '',
+			accountId: item.social_account_id,
+			platform: item.platform,
+			title: postTitle(item),
+			url: item.provider_post_url ?? '',
+			latestAt: itemTime(item),
+			unanswered: isUnanswered(item) ? 1 : 0,
+			threads: [{ comment: item, replies: [] }]
+		}));
+}
+
 // Comments under each post, newest post first, oldest comment first in a post.
 // A reply sits under the comment it answers when that comment is loaded.
 export function groupByPost<T extends Item>(items: readonly T[]): PostGroup<T>[] {
@@ -71,7 +86,7 @@ export function groupByPost<T extends Item>(items: readonly T[]): PostGroup<T>[]
 					publicationId: item.publication_id ?? '',
 					accountId: item.social_account_id,
 					platform: item.platform,
-					title: item.publication_title?.trim() || item.publication_excerpt?.trim() || '',
+					title: postTitle(item),
 					url: item.provider_post_url ?? '',
 					latestAt: itemTime(item),
 					unanswered: 0,
@@ -160,7 +175,7 @@ export function channelProblems(states: readonly SyncState[]): ChannelProblem[] 
 
 export type PostSort = 'recent' | 'unanswered';
 
-// Posts in the strip: latest activity first, or most unanswered first.
+// The listed posts: latest activity first, or most unanswered first.
 export function sortGroups<T extends Item>(groups: readonly PostGroup<T>[], sort: PostSort) {
 	const recent = (left: PostGroup<T>, right: PostGroup<T>) =>
 		Date.parse(right.latestAt) - Date.parse(left.latestAt);

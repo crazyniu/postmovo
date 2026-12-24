@@ -1,6 +1,6 @@
 <script lang="ts">
-	// PostMovo fork: the picture of a post a comment is on. Posts made outside
-	// PostMovo have no publication, so the channel's avatar stands in.
+	// The picture of a post a comment is on. Posts of words alone and those made
+	// outside PostMovo have none, so the account's avatar stands in its place.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { publicationDetailQueryOptions } from '@openpost/query-catalog';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
@@ -32,7 +32,9 @@
 </script>
 
 {#snippet avatar()}
-	<SocialAccountAvatar {name} {platform} {avatarUrl} size="sm" />
+	<span class={['grid shrink-0 place-items-center bg-muted', className]}>
+		<SocialAccountAvatar {name} {platform} {avatarUrl} size="sm" />
+	</span>
 {/snippet}
 
 {#if detail.data}

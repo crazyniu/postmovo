@@ -148,7 +148,7 @@ const rewrites = new Map<string, Rewrite>([
 					? m.postmovo_notification_mention_by({ author, network: getPlatformName(provider) })
 					: m.postmovo_notification_mention_body(),
 			action: m.postmovo_notification_open_community,
-			href: () => '/community?tab=mentions'
+			href: () => '/community/mentions'
 		}
 	],
 	[

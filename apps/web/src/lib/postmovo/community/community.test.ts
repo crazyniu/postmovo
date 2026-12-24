@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
 	channelProblems,
 	commentUrl,
-	communityViewFromURL,
 	groupByPost,
+	mentionsAlone,
 	isUnanswered,
 	preparedReply,
 	sortGroups
@@ -34,9 +34,16 @@ function item(
 }
 
 describe('community', () => {
-	it('reads the view from the URL', () => {
-		expect(communityViewFromURL(new URL('https://x/community'))).toBe('post');
-		expect(communityViewFromURL(new URL('https://x/community?view=list'))).toBe('list');
+	it('lists every mention by itself and leaves out our own', () => {
+		const mentions = mentionsAlone([
+			item('1', '2026-12-18T10:00:00Z'),
+			item('2', '2026-12-18T11:00:00Z', { read_at: '2026-12-18T12:00:00Z' }),
+			item('3', '2026-12-18T12:00:00Z', { is_ours: true })
+		]);
+		expect(mentions.map(({ key, title, unanswered }) => [key, title, unanswered])).toEqual([
+			['1', 'Level pack', 1],
+			['2', 'Level pack', 0]
+		]);
 	});
 
 	it('counts only unread comments from other people as unanswered', () => {
