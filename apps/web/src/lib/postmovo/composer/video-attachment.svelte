@@ -2,12 +2,13 @@
 	// PostMovo fork: the one video of a post. The same card stands from the moment
 	// the file is chosen until the post goes out, so nothing jumps when the upload ends.
 	import { Button } from '@openpost/ui/components/button';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ComposerMedia } from '#lib/components/compose/media.svelte.ts';
 	import GridAltEditor from '#lib/components/grid-alt-editor.svelte';
 	import TruncatedText from '#lib/components/truncated-text.svelte';
 	import { formatSize, formatVideoDuration } from '#lib/media-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import PlayMark from '../play-mark.svelte';
 	import type { Attachment } from './attachment.ts';
 	import MediaStill from './media-still.svelte';
 	import UploadProgress from './upload-progress.svelte';
@@ -70,10 +71,7 @@
 				cover={cover?.current}
 				class="size-full object-cover"
 			/>
-			<span
-				class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
-				aria-hidden="true"><ProtectedIcon icon="play" class="size-6 fill-current" /></span
-			>
+			<PlayMark size={40} />
 		</button>
 		<div class="flex min-w-0 flex-1 flex-col justify-between">
 			<div class="flex items-start gap-2">

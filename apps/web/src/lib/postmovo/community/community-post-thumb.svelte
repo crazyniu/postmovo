@@ -5,7 +5,7 @@
 	import { publicationDetailQueryOptions } from '@openpost/query-catalog';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { queryAPI } from '#lib/query/api.ts';
-	import PlayMark from '#lib/postmovo/publish/play-mark.svelte';
+	import PlayMark from '#lib/postmovo/play-mark.svelte';
 	import { postCover } from '#lib/postmovo/publish/post-cover.ts';
 	import PostThumbnail from '#lib/postmovo/publish/post-thumbnail.svelte';
 	import { postVideo } from '#lib/postmovo/publish/queue.ts';

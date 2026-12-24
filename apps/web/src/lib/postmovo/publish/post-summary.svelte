@@ -9,7 +9,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import MediaStill from '../composer/media-still.svelte';
 	import MediaViewer from '../media-viewer.svelte';
-	import PlayMark from './play-mark.svelte';
+	import PlayMark from '../play-mark.svelte';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import { sharedTitle } from './post-title.ts';
 	import PostWords from './post-words.svelte';
@@ -50,7 +50,8 @@
 				alt: item.alt_text ?? '',
 				name: item.original_filename,
 				length: item.duration_ms ? formatVideoDuration(item.duration_ms) : '',
-				ratio: item.width && item.height ? item.width / item.height : 1
+				width: item.width,
+				height: item.height
 			}));
 	});
 	type Item = (typeof attached)[number];
@@ -60,8 +61,9 @@
 	let viewer = $state<MediaViewer>();
 
 	// In the video's own shape: an upright one stands higher than a wide one.
-	const height = $derived(single && single.ratio > 1.2 ? 112 : 144);
-	const width = $derived(Math.round(height * Math.min(1.78, Math.max(0.56, single?.ratio ?? 1))));
+	const ratio = $derived(single?.width && single.height ? single.width / single.height : 1);
+	const height = $derived(ratio > 1.2 ? 112 : 144);
+	const width = $derived(Math.round(height * Math.min(1.78, Math.max(0.56, ratio))));
 
 	// Six lines, as high as an upright video beside them.
 	const foldAt = 144;
@@ -80,7 +82,7 @@
 	{/if}
 {/snippet}
 
-{#snippet play(item: Item, size: string)}
+{#snippet play(item: Item, size: number)}
 	{#if item.video}<PlayMark {size} />{/if}
 	{#if item.length}
 		<span
@@ -111,7 +113,7 @@
 				<PostThumbnail {publication} class="size-full">
 					{#snippet fallback()}{@render still(single)}{/snippet}
 				</PostThumbnail>
-				{@render play(single, 'size-6')}
+				{@render play(single, 40)}
 				{@render openLabel(single)}
 			</button>
 		{/if}
@@ -160,7 +162,7 @@
 						data-testid="post-summary-media"
 					>
 						{@render still(item)}
-						{@render play(item, 'size-5')}
+						{@render play(item, 28)}
 						{@render openLabel(item)}
 					</button>
 				</li>

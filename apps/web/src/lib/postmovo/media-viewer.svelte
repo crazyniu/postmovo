@@ -12,6 +12,9 @@
 		src: string;
 		video: boolean;
 		alt?: string;
+		/** In pixels, when they are known before the file has loaded. */
+		width?: number;
+		height?: number;
 	}
 
 	let { items }: { items: readonly Item[] } = $props();
@@ -23,6 +26,14 @@
 	let broken = $state<string | null>(null);
 	const position = $derived(items.findIndex((item) => item.key === selected));
 	const shown = $derived(items[position]);
+	// As large as the screen allows, in the file's own shape from the start.
+	const fitted = $derived.by(() => {
+		if (!shown?.width || !shown.height) return undefined;
+		const ratio = shown.width / shown.height;
+		const room = `min(68.5rem, calc(70dvh * ${ratio}))`;
+		const width = shown.video ? room : `min(${shown.width}px, ${room})`;
+		return `aspect-ratio: auto ${ratio}; width: ${width}`;
+	});
 
 	function show(key: string) {
 		selected = key;
@@ -56,7 +67,12 @@
 	}}
 >
 	<Dialog.Content
-		class="gap-2 p-3 sm:max-w-[min(90vw,70rem)]"
+		class={[
+			'gap-2 p-3 sm:max-w-[min(90vw,70rem)]',
+			// One file gets a window of its own shape. Several share one, so the
+			// arrows stay under the pointer.
+			items.length === 1 && 'w-fit min-w-[min(20rem,calc(100vw-2rem))]'
+		]}
 		onkeydown={handleKey}
 		onCloseAutoFocus={(event) => {
 			if (!opener?.isConnected) return;
@@ -70,39 +86,45 @@
 				>{shown?.video ? m.preview_video_preview() : m.compose_image_preview()}</Dialog.Title
 			>
 		</Dialog.Header>
-		{#if shown && broken === shown.src}
-			<p class="py-16 text-center text-sm text-muted-foreground" role="alert">
-				{shown.video ? m.preview_video_error() : m.error_reason_not_found()}
-			</p>
-		{:else if shown?.video}
-			<!-- svelte-ignore a11y_media_has_caption -->
-			<video
-				src={shown.src}
-				class="mx-auto max-h-[70dvh] max-w-full rounded-md bg-black"
-				controls
-				autoplay
-				playsinline
-				onerror={() => (broken = shown.src)}
-			></video>
-		{:else if shown}
-			<div class="max-h-[70dvh] overflow-auto rounded-md bg-muted/30">
-				<button
-					type="button"
-					class={zoomed ? 'block w-max min-w-full cursor-zoom-out' : 'block w-full cursor-zoom-in'}
-					aria-label={zoomed ? m.common_zoom_out() : m.common_zoom_in()}
-					onclick={() => (zoomed = !zoomed)}
-				>
-					<img
-						src={shown.src}
-						alt={shown.alt ?? ''}
+		<div class={items.length > 1 && 'grid h-[70dvh] content-center'}>
+			{#if shown && broken === shown.src}
+				<p class="py-16 text-center text-sm text-muted-foreground" role="alert">
+					{shown.video ? m.preview_video_error() : m.error_reason_not_found()}
+				</p>
+			{:else if shown?.video}
+				<!-- svelte-ignore a11y_media_has_caption -->
+				<video
+					src={shown.src}
+					class="mx-auto max-h-[70dvh] max-w-full rounded-md bg-black"
+					style={fitted}
+					controls
+					autoplay
+					playsinline
+					onerror={() => (broken = shown.src)}
+				></video>
+			{:else if shown}
+				<div class="max-h-[70dvh] overflow-auto rounded-md bg-muted/30">
+					<button
+						type="button"
 						class={zoomed
-							? 'mx-auto max-w-none'
-							: 'mx-auto max-h-[70dvh] max-w-full object-contain'}
-						onerror={() => (broken = shown.src)}
-					/>
-				</button>
-			</div>
-		{/if}
+							? 'block w-max min-w-full cursor-zoom-out'
+							: 'block w-full cursor-zoom-in'}
+						aria-label={zoomed ? m.common_zoom_out() : m.common_zoom_in()}
+						onclick={() => (zoomed = !zoomed)}
+					>
+						<img
+							src={shown.src}
+							alt={shown.alt ?? ''}
+							class={zoomed
+								? 'mx-auto max-w-none'
+								: 'mx-auto max-h-[70dvh] max-w-full object-contain'}
+							style={zoomed ? undefined : fitted}
+							onerror={() => (broken = shown.src)}
+						/>
+					</button>
+				</div>
+			{/if}
+		</div>
 		{#if items.length > 1}
 			<div class="flex items-center justify-center gap-3">
 				<Button

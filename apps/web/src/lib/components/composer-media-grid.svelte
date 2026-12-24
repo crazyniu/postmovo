@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PasteMediaUploadItem } from '#lib/composer/media-queue.ts';
-	import { attachments } from '#lib/postmovo/composer/attachment.ts';
+	import { attachments, type Attachment } from '#lib/postmovo/composer/attachment.ts';
 	import VideoAttachment from '#lib/postmovo/composer/video-attachment.svelte';
 	import type { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
 	import MediaViewer from '#lib/postmovo/media-viewer.svelte';
@@ -24,6 +24,12 @@
 	const video = $derived(files.length === 1 && files[0].video ? files[0] : null);
 
 	let viewer = $state<MediaViewer>();
+	function sizeOf({ mediaId, upload }: Attachment) {
+		const facts = upload
+			? media.localVideos.get(upload.id)
+			: media.mediaPreviewMetadata.get(mediaId);
+		return { width: facts?.width, height: facts?.height };
+	}
 	function remove(index: number) {
 		const upload = files[index].upload;
 		if (upload) media.pasteMediaUploadQueue.remove(upload.id);
@@ -64,6 +70,6 @@
 
 	<MediaViewer
 		bind:this={viewer}
-		items={files.map((file) => ({ ...file, alt: altTexts.get(file.mediaId) }))}
+		items={files.map((file) => ({ ...file, ...sizeOf(file), alt: altTexts.get(file.mediaId) }))}
 	/>
 {/if}

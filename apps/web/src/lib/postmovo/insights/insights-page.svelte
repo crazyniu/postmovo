@@ -267,6 +267,8 @@
 		action: string;
 		href: string;
 		newPost?: boolean;
+		/** The post the words are from. */
+		postId?: string;
 	};
 	const best = $derived(
 		(overview?.highlights ?? []).find((item) => item.engagement > 0) ??
@@ -301,7 +303,8 @@
 						body: best.title || best.excerpt,
 						action: m.common_create_post(),
 						href: '/',
-						newPost: true
+						newPost: true,
+						postId: best.publication_id
 					}
 				]
 			: []),
@@ -649,7 +652,18 @@
 								<p class="flex items-center gap-2 font-medium">
 									<ThemeIcon role={takeaway.icon} class="size-4 text-primary" />{takeaway.title}
 								</p>
-								<p class="line-clamp-2 flex-1 text-sm text-muted-foreground">{takeaway.body}</p>
+								<div class="flex-1 text-sm text-muted-foreground">
+									{#if takeaway.postId}
+										{@const postId = takeaway.postId}
+										<button
+											type="button"
+											class="line-clamp-2 rounded-sm text-start hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+											onclick={() => postDetails?.open(postId, [postId])}>{takeaway.body}</button
+										>
+									{:else}
+										<p class="line-clamp-2">{takeaway.body}</p>
+									{/if}
+								</div>
 								<div>
 									<Button
 										variant="outline"

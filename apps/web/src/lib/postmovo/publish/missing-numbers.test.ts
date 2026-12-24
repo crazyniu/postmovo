@@ -41,7 +41,10 @@ describe('missingNumbers', () => {
 	it('knows a post its author sent by hand and one that is off its network', () => {
 		const byHand = { ...reel, delivery_mode: 'reminder' as const };
 		expect(because({ status: 'not_found' }, byHand)?.text).toBe(m.postmovo_numbers_by_you());
-		const deleted = { ...reel, network_deletion: { state: 'deleted', supported: true } as const };
+		const deleted = {
+			...reel,
+			network_deletion: { state: 'deleted' as const, supported: true, reconnect_required: false }
+		};
 		// The channel row says so already.
 		expect(because({ status: 'not_found' }, deleted)).toBeNull();
 		expect(because({ status: 'not_found' })?.text).toBe(

@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { Button } from '@openpost/ui/components/button';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { formatVideoDuration } from '#lib/media-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Attachment } from '#lib/postmovo/composer/attachment.ts';
 	import MediaStill from '#lib/postmovo/composer/media-still.svelte';
 	import UploadProgress from '#lib/postmovo/composer/upload-progress.svelte';
+	import PlayMark from '#lib/postmovo/play-mark.svelte';
 	import type { ComposerMedia } from './compose/media.svelte.ts';
 	import ComposerMediaActions from './composer-media-actions.svelte';
 
@@ -62,10 +63,7 @@
 				: 'size-full object-contain'}
 		/>
 		{#if file.video}
-			<span
-				class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
-				aria-hidden="true"><ProtectedIcon icon="play" class="size-7 fill-current" /></span
-			>
+			<PlayMark size={48} />
 			{#if durationMs}
 				<span
 					class="pointer-events-none absolute start-2 bottom-2 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white tabular-nums"

@@ -9,7 +9,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
-	import PlayMark from './play-mark.svelte';
+	import PlayMark from '../play-mark.svelte';
 	import { numberLabel, numberLabels, shortNumber } from './number-labels.ts';
 	import { postCover } from './post-cover.ts';
 	import { cardKeys, type PostNumbers } from './post-numbers.ts';

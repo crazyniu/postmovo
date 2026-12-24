@@ -9,7 +9,7 @@
 	import * as Table from '@openpost/ui/components/table';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import PlayMark from './play-mark.svelte';
+	import PlayMark from '../play-mark.svelte';
 	import { numberLabels, shortNumber } from './number-labels.ts';
 	import { numberKeys, type PostNumbers } from './post-numbers.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
@@ -113,7 +113,7 @@
 											></span>{/if}
 									{/snippet}
 								</PostThumbnail>
-								{#if video}<PlayMark size="size-3" />{/if}
+								{#if video}<PlayMark size={18} />{/if}
 							</span>
 							<span class="min-w-0 flex-1">
 								<span dir="auto" class="block truncate text-sm">{text}</span>
