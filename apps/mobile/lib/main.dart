@@ -26,6 +26,7 @@ class PostMovo extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: themeOf(Palette.light),
       darkTheme: themeOf(Palette.night),
+      themeAnimationDuration: const Duration(milliseconds: 360),
       themeMode: ref.watch(settingsProvider.select((s) => s.look)),
       locale: ref.watch(settingsProvider.select((s) => s.language)),
       supportedLocales: Strings.supportedLocales,

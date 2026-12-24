@@ -8,6 +8,7 @@ import '../../core/days.dart';
 import '../../models/people.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
@@ -167,10 +168,14 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                                 _step('minus', t.fewerChannels, -1),
                                 SizedBox(
                                   width: 132,
-                                  child: Text(
-                                    t.channelCount(_order.channels),
-                                    textAlign: TextAlign.center,
-                                    style: Ty.head.on(_white),
+                                  child: Words(
+                                    _order.channels,
+                                    align: Alignment.center,
+                                    child: Text(
+                                      t.channelCount(_order.channels),
+                                      textAlign: TextAlign.center,
+                                      style: Ty.head.on(_white),
+                                    ),
                                   ),
                                 ),
                                 _step('plus', t.moreChannels, 1),
@@ -214,8 +219,11 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                               textAlign: TextAlign.center,
                               style: Ty.sub.on(_white.withValues(alpha: .82)),
                             ),
-                            if (lost > 0)
-                              Text(t.someLocked(lost), style: Ty.subS.on(Palette.skyTrail)),
+                            Reveal(
+                              child: lost > 0
+                                  ? Text(t.someLocked(lost), style: Ty.subS.on(Palette.skyTrail))
+                                  : null,
+                            ),
                           ],
                         ),
                       ),
@@ -401,7 +409,11 @@ class _PlanChoice extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(price, style: Ty.head.on(c.ink)),
+                  Words(
+                    price,
+                    align: AlignmentDirectional.centerEnd,
+                    child: Text(price, style: Ty.head.on(c.ink)),
+                  ),
                   Text(order.yearly ? t.perYear : t.perMonth, style: Ty.cap.on(c.ink2)),
                 ],
               ),
@@ -641,23 +653,24 @@ class _PlanDonePageState extends ConsumerState<PlanDonePage> {
                       onDone: HapticFeedback.heavyImpact,
                     ),
                   ),
-                  if (plan != null) ...[
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        trial ? t.trialOn(plan.trialDays) : t.planOn(name),
-                        style: Ty.big.on(_white),
+                  if (plan != null)
+                    ...risen(from: 7, [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          trial ? t.trialOn(plan.trialDays) : t.planOn(name),
+                          style: Ty.big.on(_white),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      trial && plan.trialEnds != null
-                          ? t.trialOnText(context.dayMonth(plan.trialEnds!))
-                          : t.planOnText(t.channelCount(plan.paid)),
-                      style: Ty.body.on(_white.withValues(alpha: .8)),
-                    ),
-                  ],
+                      const SizedBox(height: 6),
+                      Text(
+                        trial && plan.trialEnds != null
+                            ? t.trialOnText(context.dayMonth(plan.trialEnds!))
+                            : t.planOnText(t.channelCount(plan.paid)),
+                        style: Ty.body.on(_white.withValues(alpha: .8)),
+                      ),
+                    ]),
                   const SizedBox(height: 28),
                   if (network != null) ...[
                     Container(

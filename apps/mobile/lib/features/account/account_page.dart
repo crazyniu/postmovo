@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../posts/posts_data.dart';
@@ -102,16 +103,19 @@ class AccountPage extends ConsumerWidget {
                 title: t.approvals,
                 end: waiting == 0
                     ? null
-                    : Container(
-                        constraints: const BoxConstraints(minWidth: 24),
-                        height: 22,
-                        padding: const EdgeInsets.symmetric(horizontal: 7),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: c.brand,
-                          borderRadius: BorderRadius.circular(11),
+                    : Rise.pop(
+                        order: 5,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 24),
+                          height: 22,
+                          padding: const EdgeInsets.symmetric(horizontal: 7),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: c.brand,
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Text('$waiting', style: Ty.capS.on(Palette.onBrand)),
                         ),
-                        child: Text('$waiting', style: Ty.capS.on(Palette.onBrand)),
                       ),
                 chevron: true,
                 onTap: () => context.push('/approvals'),
@@ -261,11 +265,16 @@ class PlanCard extends StatelessWidget {
                 children: [
                   for (var i = 0; i < all; i++)
                     Expanded(
-                      child: Container(
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: white.withValues(alpha: i < used ? 1 : .28),
-                          borderRadius: BorderRadius.circular(3),
+                      // The used places fill up one after the other.
+                      child: Once(
+                        after: Duration(milliseconds: 200 + 60 * i),
+                        duration: const Duration(milliseconds: 300),
+                        builder: (_, t) => Container(
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: white.withValues(alpha: i < used ? .28 + .72 * t : .28),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
                         ),
                       ),
                     ),

@@ -24,13 +24,16 @@ import '../../ui/tokens.dart';
 }
 
 class PostCard extends StatelessWidget {
-  const PostCard(this.post, {super.key, required this.onTap, this.head});
+  const PostCard(this.post, {super.key, required this.onTap, this.head, this.flies = false});
 
   final Post post;
   final VoidCallback onTap;
 
   /// Instead of the time, for lists over many days.
   final String? head;
+
+  /// Its picture flies to the page of the post.
+  final bool flies;
 
   @override
   Widget build(BuildContext context) {
@@ -78,12 +81,29 @@ class PostCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (cover != null) Cover(cover, size: 82, radius: 16),
+            if (cover != null)
+              flies
+                  ? CoverFlight(post.id, child: Cover(cover, size: 82, radius: 16))
+                  : Cover(cover, size: 82, radius: 16),
           ],
         ),
       ),
     );
   }
+}
+
+/// The picture of a post is one thing: it grows from its card into the page.
+class CoverFlight extends StatelessWidget {
+  const CoverFlight(this.id, {super.key, required this.child});
+
+  final String id;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => HeroMode(
+    enabled: !context.calm,
+    child: Hero(tag: 'cover $id', child: child),
+  );
 }
 
 /// A square of a picture or a film, with the play sign for films.

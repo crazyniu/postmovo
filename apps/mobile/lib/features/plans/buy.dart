@@ -8,6 +8,7 @@ import '../../core/days.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../account/account_data.dart';
@@ -121,22 +122,25 @@ class _TrialState extends ConsumerState<_Trial> {
     final c = context.c, t = context.t, end = DateTime.now().add(Duration(days: widget.days));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: risen([
         const SizedBox(height: 14),
         Row(
           spacing: 6,
           children: [
             for (var i = 0; i < widget.days; i++)
               Expanded(
-                child: Container(
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: i == 0
-                        ? c.brand
-                        : i == widget.days - 1
-                        ? c.trail
-                        : c.soft,
-                    borderRadius: BorderRadius.circular(4),
+                child: Rise.pop(
+                  order: i ~/ 2,
+                  child: Container(
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: i == 0
+                          ? c.brand
+                          : i == widget.days - 1
+                          ? c.trail
+                          : c.soft,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                 ),
               ),
@@ -170,7 +174,7 @@ class _TrialState extends ConsumerState<_Trial> {
         BigButton(t.trialStart(widget.days), busy: _busy, onTap: _start),
         const SizedBox(height: 4),
         BigButton(t.notNow, kind: Kind.ghost, onTap: () => Navigator.of(context).pop()),
-      ],
+      ]),
     );
   }
 }
@@ -184,18 +188,21 @@ class Gains extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      for (final line in lines)
+      for (final (i, line) in lines.indexed)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             spacing: 10,
             children: [
-              Container(
-                width: 24,
-                height: 24,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: context.c.soft),
-                child: PmIcon('check', size: 14, color: context.c.brandText),
+              Rise.pop(
+                order: 5 + i * 2,
+                child: Container(
+                  width: 24,
+                  height: 24,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: context.c.soft),
+                  child: PmIcon('check', size: 14, color: context.c.brandText),
+                ),
               ),
               Expanded(child: Text(line, style: Ty.body.on(context.c.ink))),
             ],
@@ -237,7 +244,7 @@ class _OneMore extends ConsumerWidget {
     final paidOnly = !plan.full;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: risen([
         const SizedBox(height: 18),
         Center(
           child: MarkTrail(
@@ -282,7 +289,7 @@ class _OneMore extends ConsumerWidget {
               onTap: () => Navigator.of(context).pop('swap'),
             ),
         ],
-      ],
+      ]),
     );
   }
 }

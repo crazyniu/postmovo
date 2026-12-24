@@ -64,11 +64,12 @@ class Rise extends StatefulWidget {
     this.dy = 16,
     this.from = 1,
     this.curve = Motion.settle,
+    this.always = false,
     required this.child,
   });
 
   /// Pops up from a smaller size with a light spring: marks, nodes, badges.
-  const Rise.pop({super.key, this.order = 0, required this.child})
+  const Rise.pop({super.key, this.order = 0, this.always = false, required this.child})
     : dy = 0,
       from = .5,
       curve = Motion.spring;
@@ -76,6 +77,9 @@ class Rise extends StatefulWidget {
   final int order;
   final double dy, from;
   final Curve curve;
+
+  /// Also when it comes later than its page: something the person just added.
+  final bool always;
   final Widget child;
 
   @override
@@ -94,7 +98,7 @@ class _RiseState extends State<Rise> with SingleTickerProviderStateMixin {
     if (_set) return;
     _set = true;
     final stage = context.getInheritedWidgetOfExactType<_StageScope>()?.stage;
-    if (context.calm || (stage?.late ?? false)) {
+    if (context.calm || !widget.always && (stage?.late ?? false)) {
       _clock.value = 1;
     } else {
       _start();
@@ -249,11 +253,16 @@ class CountUp extends StatelessWidget {
 
 /// A line of text that gives way to the next: the old one leaves upwards, the new one follows.
 class Words extends StatelessWidget {
-  const Words(this.text, {super.key, required this.child, this.back = false});
+  const Words(
+    this.text, {
+    super.key,
+    required this.child,
+    this.align = AlignmentDirectional.centerStart,
+  });
 
   /// Tells one line from the next.
   final Object text;
-  final bool back;
+  final AlignmentGeometry align;
   final Widget child;
 
   @override
@@ -262,10 +271,9 @@ class Words extends StatelessWidget {
     return AnimatedSwitcher(
       duration: calm ? Duration.zero : const Duration(milliseconds: 280),
       reverseDuration: calm ? Duration.zero : const Duration(milliseconds: 120),
-      layoutBuilder: (now, before) =>
-          Stack(alignment: AlignmentDirectional.centerStart, children: [...before, ?now]),
+      layoutBuilder: (now, before) => Stack(alignment: align, children: [...before, ?now]),
       transitionBuilder: (child, show) {
-        final comes = child.key == ValueKey(text), way = comes == back ? -.28 : .28;
+        final comes = child.key == ValueKey(text), way = comes ? .28 : -.28;
         return FadeTransition(
           opacity: show,
           child: SlideTransition(

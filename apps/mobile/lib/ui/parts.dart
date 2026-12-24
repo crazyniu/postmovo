@@ -63,7 +63,7 @@ class RowCard extends StatelessWidget {
               padding: EdgeInsetsDirectional.only(start: inset),
               child: Divider(height: 1, thickness: 1, color: context.c.line),
             ),
-          row,
+          Rise(order: i, dy: 8, child: row),
         ],
       ],
     ),
@@ -132,11 +132,15 @@ class PmRow extends StatelessWidget {
             const SizedBox(width: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 130),
-              child: Text(
+              child: Words(
                 value!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Ty.sub.on(c.ink3),
+                align: AlignmentDirectional.centerEnd,
+                child: Text(
+                  value!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Ty.sub.on(c.ink3),
+                ),
               ),
             ),
           ],
@@ -226,11 +230,15 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(
+                      child: Words(
                         title!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Ty.head.on(context.c.ink),
+                        align: Alignment.center,
+                        child: Text(
+                          title!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Ty.head.on(context.c.ink),
+                        ),
                       ),
                     ),
                     if (sub != null) Text(sub!, style: Ty.cap.on(context.c.ink3)),
@@ -254,6 +262,7 @@ class PmPage extends StatelessWidget {
     this.onRefresh,
     this.controller,
     this.padding = const EdgeInsets.fromLTRB(20, 8, 20, 24),
+    this.show,
   });
 
   final PreferredSizeWidget? bar;
@@ -263,6 +272,9 @@ class PmPage extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final ScrollController? controller;
   final EdgeInsets padding;
+
+  /// What the page is about at the moment. When it changes, the content enters anew.
+  final Object? show;
 
   @override
   Widget build(BuildContext context) {
@@ -274,11 +286,11 @@ class PmPage extends StatelessWidget {
         bottom: padding.bottom + (foot == null ? MediaQuery.paddingOf(context).bottom : 0),
       ),
       itemCount: children.length,
-      itemBuilder: (_, i) => Rise(order: i, child: children[i]),
+      itemBuilder: (_, i) => Rise(key: ValueKey((show, i)), order: i, child: children[i]),
       separatorBuilder: (_, _) => SizedBox(height: gap),
     );
     if (onRefresh != null) body = PullToRefresh(onRefresh: onRefresh!, child: body);
-    body = Stage(child: body);
+    body = Stage(show: show, child: body);
     return Scaffold(
       appBar: bar,
       body: SafeArea(top: bar == null, bottom: false, child: body),
@@ -339,7 +351,7 @@ Future<T?> showSheet<T>(BuildContext context, WidgetBuilder builder, {bool scrol
             20,
             16 + (media.viewInsets.bottom > 0 ? media.viewInsets.bottom : media.padding.bottom),
           ),
-          child: builder(context),
+          child: _entering(builder(context)),
         );
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -350,6 +362,18 @@ Future<T?> showSheet<T>(BuildContext context, WidgetBuilder builder, {bool scrol
         );
       },
     );
+
+/// The parts of a sheet follow each other while it comes up.
+Widget _entering(Widget content) => content is! Column
+    ? content
+    : Column(
+        key: content.key,
+        mainAxisAlignment: content.mainAxisAlignment,
+        mainAxisSize: content.mainAxisSize,
+        crossAxisAlignment: content.crossAxisAlignment,
+        spacing: content.spacing,
+        children: risen(content.children),
+      );
 
 class Grabber extends StatelessWidget {
   const Grabber({super.key});

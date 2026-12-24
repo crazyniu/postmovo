@@ -324,7 +324,8 @@ class DayTrail extends StatelessWidget {
 
     // The node, the card, and where the node stands.
     final stops = <(DateTime, Widget, Widget, double?)>[
-      for (final p in own) (p.at!, TrailNode(p.state), PostCard(p, onTap: () => onOpen(p)), 16),
+      for (final p in own)
+        (p.at!, TrailNode(p.state), PostCard(p, flies: true, onTap: () => onOpen(p)), 16),
       for (final s in free)
         (s.at, const TrailNode(null), FreeSlot(s.at, onTap: () => write!(s.at)), null),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
@@ -371,7 +372,7 @@ class DayTrail extends StatelessWidget {
               _stop(
                 stops.length + 1 + i,
                 TrailNode(p.state),
-                PostCard(p, onTap: () => onOpen(p)),
+                PostCard(p, flies: true, onTap: () => onOpen(p)),
                 top: 16,
               ),
           ],

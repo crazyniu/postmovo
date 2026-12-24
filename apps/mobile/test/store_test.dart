@@ -136,17 +136,18 @@ void main() {
   test('the words of the stores', () {
     PurchaseDetails details(PurchaseStatus status, {String proof = 'p', String? error}) =>
         PurchaseDetails(
-          productID: '',
-          verificationData: PurchaseVerificationData(
-            localVerificationData: '',
-            serverVerificationData: proof,
-            source: 'google_play',
-          ),
-          transactionDate: null,
-          status: status,
-        )..error = error == null
-            ? null
-            : IAPError(source: 'google_play', code: 'purchase_error', message: error);
+            productID: '',
+            verificationData: PurchaseVerificationData(
+              localVerificationData: '',
+              serverVerificationData: proof,
+              source: 'google_play',
+            ),
+            transactionDate: null,
+            status: status,
+          )
+          ..error = error == null
+              ? null
+              : IAPError(source: 'google_play', code: 'purchase_error', message: error);
     expect(reportOf(details(PurchaseStatus.purchased)).purchase!.proof, 'p');
     expect(reportOf(details(PurchaseStatus.restored)).sale, Sale.bought);
     expect(reportOf(details(PurchaseStatus.pending)).sale, Sale.pending);

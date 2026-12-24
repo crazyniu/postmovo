@@ -7,6 +7,7 @@ import '../../core/days.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tab_header.dart';
 import '../../ui/tokens.dart';
@@ -147,42 +148,45 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
           ],
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
-        child: Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            // The next one looks out below, and comes up while the first leaves.
-            if (next != null)
-              Transform.translate(
-                offset: Offset(0, 16 * (1 - _away)),
-                child: Transform.scale(
-                  scale: .94 + .06 * _away,
-                  alignment: Alignment.bottomCenter,
-                  child: _Card(next, key: ValueKey(next.id), dim: 1 - _away),
+      body: Rise(
+        dy: 40,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+          child: Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              // The next one looks out below, and comes up while the first leaves.
+              if (next != null)
+                Transform.translate(
+                  offset: Offset(0, 16 * (1 - _away)),
+                  child: Transform.scale(
+                    scale: .94 + .06 * _away,
+                    alignment: Alignment.bottomCenter,
+                    child: _Card(next, key: ValueKey(next.id), dim: 1 - _away),
+                  ),
+                ),
+              GestureDetector(
+                onHorizontalDragUpdate: _busy ? null : (d) => setState(() => _dx += d.delta.dx),
+                onHorizontalDragEnd: _busy
+                    ? null
+                    : (d) {
+                        final reach = _dx + (d.primaryVelocity ?? 0) * .12;
+                        if (reach.abs() < _throw) {
+                          _go(0);
+                        } else {
+                          _decide(now, workspace!.id, approve: reach > 0);
+                        }
+                      },
+                child: Transform.translate(
+                  offset: Offset(_dx, 0),
+                  child: Transform.rotate(
+                    angle: _dx / 2600,
+                    child: _Card(now, key: ValueKey(now.id), lean: _dx / _throw),
+                  ),
                 ),
               ),
-            GestureDetector(
-              onHorizontalDragUpdate: _busy ? null : (d) => setState(() => _dx += d.delta.dx),
-              onHorizontalDragEnd: _busy
-                  ? null
-                  : (d) {
-                      final reach = _dx + (d.primaryVelocity ?? 0) * .12;
-                      if (reach.abs() < _throw) {
-                        _go(0);
-                      } else {
-                        _decide(now, workspace!.id, approve: reach > 0);
-                      }
-                    },
-              child: Transform.translate(
-                offset: Offset(_dx, 0),
-                child: Transform.rotate(
-                  angle: _dx / 2600,
-                  child: _Card(now, key: ValueKey(now.id), lean: _dx / _throw),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

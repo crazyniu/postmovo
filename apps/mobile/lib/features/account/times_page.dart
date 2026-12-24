@@ -8,6 +8,7 @@ import '../../core/session.dart';
 import '../../models/people.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../../ui/wheel.dart';
@@ -346,10 +347,13 @@ class _DaysCard extends StatelessWidget {
                           shape: BoxShape.circle,
                           color: on ? c.brand : c.fill,
                         ),
-                        child: Text(
-                          context.weekdayLetter(dayOf(day)),
-                          textScaler: TextScaler.noScaling,
-                          style: Ty.subS.on(on ? Palette.onBrand : c.ink2),
+                        child: Pop(
+                          value: on,
+                          child: Text(
+                            context.weekdayLetter(dayOf(day)),
+                            textScaler: TextScaler.noScaling,
+                            style: Ty.subS.on(on ? Palette.onBrand : c.ink2),
+                          ),
                         ),
                       ),
                     ),
@@ -365,26 +369,34 @@ class _DaysCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final at in times)
-                Container(
-                  height: 44,
-                  padding: EdgeInsetsDirectional.only(start: 16, end: onRemove == null ? 16 : 2),
-                  decoration: BoxDecoration(color: c.fill, borderRadius: BorderRadius.circular(22)),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(clock(at), style: Ty.bodyS.on(c.ink)),
-                      if (onRemove != null)
-                        Press(
-                          label: t.removeTime(clock(at)),
-                          onTap: () => onRemove!(at),
-                          child: SizedBox(
-                            width: 36,
-                            height: 44,
-                            child: Center(child: PmIcon('x', size: 14, color: c.ink3)),
+              for (final (i, at) in times.indexed)
+                Rise.pop(
+                  key: ValueKey(at),
+                  always: true,
+                  order: i,
+                  child: Container(
+                    height: 44,
+                    padding: EdgeInsetsDirectional.only(start: 16, end: onRemove == null ? 16 : 2),
+                    decoration: BoxDecoration(
+                      color: c.fill,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(clock(at), style: Ty.bodyS.on(c.ink)),
+                        if (onRemove != null)
+                          Press(
+                            label: t.removeTime(clock(at)),
+                            onTap: () => onRemove!(at),
+                            child: SizedBox(
+                              width: 36,
+                              height: 44,
+                              child: Center(child: PmIcon('x', size: 14, color: c.ink3)),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               if (onAdd != null)
