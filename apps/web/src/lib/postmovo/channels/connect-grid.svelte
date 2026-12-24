@@ -24,7 +24,10 @@
 </script>
 
 <ul
-	class={['grid grid-cols-2 gap-3', wide ? '@md:grid-cols-3 @3xl:grid-cols-4' : 'sm:grid-cols-3']}
+	class={[
+		'grid auto-rows-fr grid-cols-2 gap-3',
+		wide ? '@md:grid-cols-3 @3xl:grid-cols-4' : 'sm:grid-cols-3'
+	]}
 	data-testid="provider-list"
 >
 	{#each providers as provider (provider.platform)}
