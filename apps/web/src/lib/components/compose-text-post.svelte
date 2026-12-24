@@ -1016,6 +1016,22 @@
 			label: accountContextLabel(account)
 		}))
 	);
+	/** A channel's problems without those of a picture that is being made smaller for it. */
+	function openIssues(account: SocialAccount): ValidationIssue[] {
+		return (capabilityResolver.resolvedCapabilities[account.id]?.issues ?? []).filter(
+			(issue) => !composerMedia.fitsItself(account, issue.media_id)
+		);
+	}
+	const openValidationIssues = $derived(
+		validationIssues.filter(
+			(issue) =>
+				!selectedAccounts.some(
+					(account) =>
+						issueMatchesProvider(issue, getPlatformKey(account.platform)) &&
+						composerMedia.fitsItself(account, issue.media_id)
+				)
+		)
+	);
 	const targetedRuntimeIssues = $derived.by(() =>
 		selectedAccounts.flatMap<TargetedComposerIssue>((account) => {
 			const provider = getPlatformKey(account.platform);
@@ -1038,7 +1054,7 @@
 				targetLabel,
 				provider
 			}));
-			const capabilityErrors = (capabilityResolver.resolvedCapabilities[account.id]?.issues ?? [])
+			const capabilityErrors = openIssues(account)
 				.filter((issue) => issue.severity === 'error')
 				.map<TargetedComposerIssue>((issue, index) => ({
 					id: `capability-${account.id}-${index}-${issue.code}-${issue.message}`,
@@ -1057,7 +1073,12 @@
 		})
 	);
 	const globalIssues = $derived(
-		composerIssues(localBlockers, validationIssues, validationDestinations, targetedRuntimeIssues)
+		composerIssues(
+			localBlockers,
+			openValidationIssues,
+			validationDestinations,
+			targetedRuntimeIssues
+		)
 	);
 	const firstGlobalError = $derived(
 		globalIssues.find((issue) => issue.severity === 'error') ?? null
@@ -2020,13 +2041,13 @@
 	): string[] {
 		const provider = getPlatformKey(account.platform);
 		return uniqueIssueMessages([
-			...(capabilityResolver.resolvedCapabilities[account.id]?.issues ?? [])
+			...openIssues(account)
 				.filter(
 					(issue) => issue.severity === 'error' && (includeShared || isAccountSpecificIssue(issue))
 				)
 				.map((issue) => issue.message),
 			...(includeServerValidation
-				? validationIssues
+				? openValidationIssues
 						.filter(
 							(issue) =>
 								issue.severity === 'error' &&
@@ -2133,10 +2154,10 @@
 		return uniqueIssueMessages([
 			...accountBlockers(account, false),
 			...accountReadinessMessages(account),
-			...(resolved?.issues ?? [])
+			...openIssues(account)
 				.filter((issue) => isAccountSpecificIssue(issue) && isActionableAccountIssue(issue))
 				.map((issue) => issue.message),
-			...validationIssues
+			...openValidationIssues
 				.filter(
 					(issue) =>
 						isActionableAccountIssue(issue) &&
@@ -6214,11 +6235,7 @@
 													/>
 												{/if}
 												<MediaProblems
-													problems={mediaProblems(
-														selectedAccounts,
-														capabilityResolver.resolvedCapabilities,
-														post.key
-													)}
+													problems={mediaProblems(selectedAccounts, openIssues, post.key)}
 												/>
 											{:else if !post.poll && !addMediaBlockedReason && (activePostIndex === i || receivesFiles)}
 												<MediaDropRow

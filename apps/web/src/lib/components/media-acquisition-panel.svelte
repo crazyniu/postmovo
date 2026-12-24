@@ -5,6 +5,7 @@
 	import { Input } from '@openpost/ui/components/input';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import CameraCapture from '#lib/components/camera-capture.svelte';
+	import MediaThumbnail from '#lib/components/media-thumbnail.svelte';
 	import StockMediaBrowser from '#lib/components/stock-media-browser.svelte';
 	import { uploadMediaFile, type MediaUploadResult } from '#lib/media-upload-client.ts';
 	import {
@@ -523,6 +524,9 @@
 									></video>
 								{:else if item.previewURL}
 									<img src={item.previewURL} alt="" class="size-full object-cover" />
+								{:else if item.result?.mime_type.startsWith('image/')}
+									<!-- The browser cannot show the file itself, only what was made of it. -->
+									<MediaThumbnail item={item.result} class="size-full object-cover" />
 								{:else if item.file.type.startsWith('video/')}
 									<ProtectedIcon icon="media-video" class="size-5 text-muted-foreground" />
 								{:else if item.file.type.startsWith('audio/')}

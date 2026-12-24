@@ -123,6 +123,24 @@ it('does not retry a failed fit until the media or limits change', async () => {
 	expect(media.nextAutoFit()).toEqual({ account, mediaId: 'big' });
 });
 
+it('reports an oversized image only when no smaller copy can be made', async () => {
+	let answer!: (value: never) => void;
+	post.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+	const { host, media } = setup();
+	expect(media.fitsItself(account as never, 'big')).toBe(true);
+
+	const fitting = media.autoFitNext();
+	expect(media.fitsItself(account as never, 'big')).toBe(true);
+	answer({ data: { media: { id: 'small', size: 1000 } }, response: new Response() } as never);
+	await fitting;
+	// The list of problems still names the original until the server checks the copy.
+	expect(media.fitsItself(account as never, 'big')).toBe(true);
+	expect(media.fitsItself(account as never, undefined)).toBe(false);
+
+	host.variants.clear();
+	expect(media.fitsItself(account as never, 'big')).toBe(false);
+});
+
 it('does not auto-fit while submitting or after the composer is destroyed', () => {
 	expect(setup({ isSubmitting: true }).media.nextAutoFit()).toBeNull();
 	expect(setup({ composerDestroyed: true }).media.nextAutoFit()).toBeNull();

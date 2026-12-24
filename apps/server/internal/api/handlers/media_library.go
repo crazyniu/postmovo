@@ -114,7 +114,8 @@ func applyListMediaLifecycleFilter(query *bun.SelectQuery, input *ListMediaInput
 	}
 	if assetKind != "all" {
 		if assetKind == "library" {
-			query = query.Where("(asset_kind = ? OR asset_kind = '' OR asset_kind IS NULL)", assetKind)
+			// Caption files belong to the video they were chosen for.
+			query = query.Where("(asset_kind = ? OR asset_kind = '' OR asset_kind IS NULL) AND COALESCE(mime_type, '') NOT LIKE 'text/%'", assetKind)
 		} else {
 			query = query.Where("asset_kind = ?", assetKind)
 		}

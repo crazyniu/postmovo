@@ -16,12 +16,12 @@ export interface MediaProblem {
  */
 export function mediaProblems(
 	accounts: readonly SocialAccount[],
-	capabilities: Readonly<Record<string, { issues?: Issue[] | null }>>,
+	issuesFor: (account: SocialAccount) => readonly Issue[],
 	postKey: string
 ): MediaProblem[] {
 	const problems = new Map<string, MediaProblem>();
 	for (const account of accounts) {
-		for (const issue of capabilities[account.id]?.issues ?? []) {
+		for (const issue of issuesFor(account)) {
 			// A missing file is asked for with the other required details.
 			if (!issue.code.startsWith('media_') || issue.code === 'media_required') continue;
 			if (issue.segment_id && issue.segment_id !== postKey) continue;
