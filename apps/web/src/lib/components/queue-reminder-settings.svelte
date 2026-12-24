@@ -7,13 +7,13 @@
 	import { onDestroy, untrack } from 'svelte';
 	import { client } from '#lib/api/client.ts';
 	import type { components } from '#lib/api/types.js';
-	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import SectionHeader from '#lib/components/section-header.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getSettingsAutosave } from '#lib/settings-autosave.svelte.ts';
 	import { Button } from '@openpost/ui/components/button';
-	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import { Input } from '@openpost/ui/components/input';
+	import { Switch } from '@openpost/ui/components/switch';
+	import SettingRow from '#lib/postmovo/kit/setting-row.svelte';
+	import SettingSection from '#lib/postmovo/kit/setting-section.svelte';
 	import {
 		captureQueryMutationSession,
 		queryMutationSessionIsCurrent,
@@ -181,69 +181,35 @@
 	}
 </script>
 
-<section class="space-y-4" aria-label={m.notifications_queue_heading()}>
-	<SectionHeader
-		title={m.notifications_queue_heading()}
-		description={m.notifications_queue_scope({ workspace: workspaceName })}
-	/>
-
+<SettingSection
+	title={m.notifications_queue_heading()}
+	description={emailAvailable === false
+		? m.notifications_email_unavailable()
+		: settingsQuery.data && !settingsQuery.data.activated
+			? m.notifications_queue_inactive()
+			: m.notifications_queue_scope({ workspace: workspaceName })}
+	testId="queue-reminders"
+>
 	{#if error}
-		<InlineNotice tone="error" message={error}>
-			{#snippet actions()}
-				<Button variant="outline" size="sm" onclick={() => void settingsQuery.refetch()}>
-					{m.common_retry()}
-				</Button>
-			{/snippet}
-		</InlineNotice>
+		<SettingRow label={error}>
+			<Button variant="outline" onclick={() => void settingsQuery.refetch()}
+				>{m.common_retry()}</Button
+			>
+		</SettingRow>
 	{:else if settingsQuery.data}
-		{#if emailAvailable === false}
-			<p class="text-sm text-muted-foreground">{m.notifications_email_unavailable()}</p>
-		{:else if !settingsQuery.data.activated}
-			<p class="text-sm text-muted-foreground">{m.notifications_queue_inactive()}</p>
-		{/if}
-
-		<div class="divide-y rounded-lg border">
-			<label
-				class="flex min-h-14 items-center gap-3 px-4 py-2"
-				class:cursor-pointer={emailAvailable === true}
-			>
-				<span class="flex min-h-11 items-center">
-					<Checkbox
-						bind:checked={lowRunwayEnabled}
-						disabled={emailAvailable !== true}
-						onCheckedChange={scheduleSave}
-						aria-label={m.notifications_queue_low_runway()}
-					/>
-				</span>
-				<span class="min-w-0">
-					<span class="block text-sm font-medium">{m.notifications_queue_low_runway()}</span>
-				</span>
-			</label>
-			<label
-				class="flex min-h-14 items-center gap-3 px-4 py-2"
-				class:cursor-pointer={emailAvailable === true}
-			>
-				<span class="flex min-h-11 items-center">
-					<Checkbox
-						bind:checked={queueEmptiedEnabled}
-						disabled={emailAvailable !== true}
-						onCheckedChange={scheduleSave}
-						aria-label={m.notifications_queue_emptied()}
-					/>
-				</span>
-				<span class="min-w-0">
-					<span class="block text-sm font-medium">{m.notifications_queue_emptied()}</span>
-				</span>
-			</label>
-		</div>
-
+		<SettingRow label={m.notifications_queue_low_runway()} for="queue-low-runway">
+			<Switch
+				id="queue-low-runway"
+				bind:checked={lowRunwayEnabled}
+				disabled={emailAvailable !== true}
+				onCheckedChange={scheduleSave}
+			/>
+		</SettingRow>
 		{#if lowRunwayEnabled && emailAvailable === true}
-			<div class="grid gap-2 sm:max-w-xs">
-				<label class="text-sm font-medium" for="queue-runway-days">
-					{m.notifications_queue_runway_days()}
-				</label>
+			<SettingRow label={m.notifications_queue_runway_days()} for="queue-runway-days">
 				<Input
 					id="queue-runway-days"
+					class="w-20"
 					type="number"
 					min="1"
 					max="30"
@@ -252,12 +218,22 @@
 					bind:value={runwayDays}
 					oninput={scheduleSave}
 				/>
-				{#if !runwayValid}
-					<p id="queue-runway-days-help" class="text-xs leading-5 text-destructive">
-						{m.notifications_queue_runway_range()}
-					</p>
-				{/if}
-			</div>
+				{#snippet below()}
+					{#if !runwayValid}
+						<p id="queue-runway-days-help" class="text-end text-destructive">
+							{m.notifications_queue_runway_range()}
+						</p>
+					{/if}
+				{/snippet}
+			</SettingRow>
 		{/if}
+		<SettingRow label={m.notifications_queue_emptied()} for="queue-emptied">
+			<Switch
+				id="queue-emptied"
+				bind:checked={queueEmptiedEnabled}
+				disabled={emailAvailable !== true}
+				onCheckedChange={scheduleSave}
+			/>
+		</SettingRow>
 	{/if}
-</section>
+</SettingSection>

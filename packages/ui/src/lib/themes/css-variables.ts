@@ -244,6 +244,7 @@ export function themeSchemeToCssVariables(manifest: ThemeSchemeManifest): ThemeC
     "--theme-drawer-width": parts.drawerWidth,
     "--theme-drawer-wide-width": parts.drawerWideWidth,
     "--theme-drawer-full-width": parts.drawerFullWidth,
+    "--theme-settings-width": parts.settingsWidth,
     "--editor-canvas": protectedEditor.editorCanvas,
     "--editor-panel": protectedEditor.editorPanel,
     "--editor-control": protectedEditor.editorControl,

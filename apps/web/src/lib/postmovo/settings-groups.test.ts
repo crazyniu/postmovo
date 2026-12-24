@@ -16,10 +16,7 @@ describe('the Settings menu', () => {
 			})
 		);
 		expect(groups.map(({ id, entries }) => [id, entries.map((entry) => entry.id)])).toEqual([
-			[
-				'account',
-				['profile', 'security', 'notifications', 'integrations', 'preferences', 'apps', 'refer']
-			],
+			['account', ['profile', 'security', 'notifications', 'integrations', 'preferences', 'refer']],
 			['workspace', ['general', 'plans', 'channel-groups', 'tags', 'saved-replies', 'snippets']]
 		]);
 	});

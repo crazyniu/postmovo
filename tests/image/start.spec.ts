@@ -15,6 +15,10 @@ async function signIn(page: Page, token: string, url: string | undefined) {
     .addCookies([{ name: "openpost_session", value: token, url, httpOnly: true, sameSite: "Lax" }]);
 }
 
+// A section with several pages, such as Posts, puts them in the main menu's place.
+const menuOf = (page: Page) =>
+  page.getByTestId("sidebar-workspace-navigation").or(page.getByTestId("sidebar-section"));
+
 test("a signed-out visitor gets the sign-in page", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/");
@@ -47,13 +51,11 @@ test("a new account starts on Home and opens the main pages", async ({
   page.on("response", (response) => {
     if (response.url().includes("/_app/immutable/")) files += 1;
   });
-  const sidebar = page.getByTestId("sidebar-workspace-navigation");
-  // Settings puts its own sections in the sidebar.
-  const settings = page.getByRole("navigation", { name: "Settings sections" });
+  const menu = menuOf(page).or(page.getByRole("navigation", { name: "Settings sections" }));
   for (const path of ["/", "/calendar", "/media", "/settings"]) {
     files = 0;
     await page.goto(path);
-    await expect(sidebar.or(settings), path).toBeVisible({ timeout: 30_000 });
+    await expect(menu, path).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("heading").first(), path).toBeVisible({ timeout: 30_000 });
     console.log(`${path}: ${files} files`);
   }
@@ -92,9 +94,7 @@ test("the main pages open in another language and load no third one", async ({
   for (const path of ["/", "/calendar", "/community", "/insights", "/media"]) {
     await page.goto(path);
     await expect(page.locator("html"), path).toHaveAttribute("lang", "zh-CN");
-    await expect(page.getByTestId("sidebar-workspace-navigation"), path).toBeVisible({
-      timeout: 30_000,
-    });
+    await expect(menuOf(page), path).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("heading").first(), path).toBeVisible({ timeout: 30_000 });
   }
   expect(errors).toEqual([]);

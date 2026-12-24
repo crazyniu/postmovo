@@ -26,7 +26,9 @@
 		notificationTopicLabel,
 		type NotificationTopicDefinition
 	} from '#lib/notification-topics.ts';
-	import SettingsHeading from '#lib/postmovo/settings/settings-heading.svelte';
+	import PageNote from '#lib/postmovo/kit/page-note.svelte';
+	import SettingRow from '#lib/postmovo/kit/setting-row.svelte';
+	import SettingSection from '#lib/postmovo/kit/setting-section.svelte';
 	import { notificationTopicDescription } from '#lib/postmovo/notifications/topic-descriptions.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageLoading from '#lib/components/page-loading.svelte';
@@ -58,6 +60,9 @@
 		workspaceName?: string;
 		notify?: typeof showToast;
 	} = $props();
+
+	const inAppWidth = 'w-14 text-center';
+	const emailWidth = 'w-36';
 
 	const autosave = getSettingsAutosave();
 	let saving = $state(false);
@@ -312,136 +317,101 @@
 		{/snippet}
 	</InlineNotice>
 {:else}
-	<div class="space-y-6">
-		{#if staleError}
-			<InlineNotice tone="error" message={staleError}>
-				{#snippet actions()}
-					<Button variant="outline" size="sm" onclick={() => void preferencesQuery.refetch()}
-						>{m.common_retry()}</Button
-					>
-				{/snippet}
-			</InlineNotice>
-		{/if}
-		<!-- PostMovo fork: each group is a card whose rows name the event, say what it is
-			about, and hold its controls. Email appears once the server can send it. -->
-		{#if emailAvailable}
-			<SettingsHeading intro={m.notifications_email_recipient({ email: emailAddress })} />
-		{/if}
-
-		{#each eventGroups as group (group.id)}
-			<section
-				id={`notification-group-${group.id}`}
-				class="scroll-mt-24 overflow-hidden rounded-xl border"
-				aria-labelledby={`notification-group-${group.id}-title`}
-				data-testid="notification-group"
-			>
-				<header
-					class={[
-						'grid grid-cols-[1fr_3.5rem] items-center gap-3 border-b bg-muted/40 px-4 py-3 text-sm font-medium',
-						emailAvailable && 'sm:grid-cols-[1fr_3.5rem_9.5rem]'
-					]}
+	{#if staleError}
+		<InlineNotice tone="error" message={staleError}>
+			{#snippet actions()}
+				<Button variant="outline" size="sm" onclick={() => void preferencesQuery.refetch()}
+					>{m.common_retry()}</Button
 				>
-					<h2 id={`notification-group-${group.id}-title`}>
-						<span class="sr-only">{m.notifications_event()}:</span>
-						{group.label}
-					</h2>
-					<span class="text-center">{m.notifications_in_app()}</span>
+			{/snippet}
+		</InlineNotice>
+	{/if}
+	<!-- Email appears once the server can send it. -->
+	{#if emailAvailable}
+		<PageNote>{m.notifications_email_recipient({ email: emailAddress })}</PageNote>
+	{/if}
+
+	{#each eventGroups as group (group.id)}
+		<SettingSection
+			id={`notification-group-${group.id}`}
+			title={group.label}
+			testId="notification-group"
+		>
+			{#snippet tools()}
+				<div data-slot="setting-columns" aria-hidden="true">
+					<span class={inAppWidth}>{m.notifications_in_app()}</span>
+					{#if emailAvailable}<span class={emailWidth}>{m.common_email()}</span>{/if}
+				</div>
+			{/snippet}
+			{#each group.topics as definition (definition.id)}
+				{@const eventType = definition.id}
+				{@const preference = preferenceFor(definition)}
+				<SettingRow
+					label={notificationTopicLabel(eventType)}
+					description={notificationTopicDescription(eventType)}
+				>
+					<span class={[inAppWidth, 'flex justify-center']}>
+						{#if definition.in_app_mutable}
+							<Switch
+								checked={preference.in_app}
+								aria-label={`${notificationTopicLabel(eventType)} · ${m.notifications_in_app()}`}
+								onCheckedChange={(checked) => updateInApp(eventType, checked)}
+							/>
+						{:else}
+							<Tip label={m.notifications_in_app_required()}>
+								{#snippet trigger(tipProps)}
+									<span
+										{...tipProps}
+										tabindex="-1"
+										class="inline-flex items-center text-muted-foreground"
+									>
+										<ThemeIcon role="lock" class="size-4" aria-hidden="true" />
+										<span class="sr-only">{m.notifications_in_app_required()}</span>
+									</span>
+								{/snippet}
+							</Tip>
+						{/if}
+					</span>
 					{#if emailAvailable}
-						<span class="hidden text-center sm:block">{m.common_email()}</span>
+						{@render emailFrequencyControl(definition, preference, emailWidth)}
 					{/if}
-				</header>
-				<div class="divide-y">
-					{#each group.topics as definition (definition.id)}
-						{@const eventType = definition.id}
-						{@const preference = preferenceFor(definition)}
-						{@const description = notificationTopicDescription(eventType)}
-						<div
-							class={[
-								'grid grid-cols-[1fr_3.5rem] items-center gap-x-3 gap-y-2 px-4 py-3',
-								emailAvailable && 'sm:grid-cols-[1fr_3.5rem_9.5rem]'
-							]}
-						>
-							<div class="min-w-0">
-								<p class="text-sm font-medium">{notificationTopicLabel(eventType)}</p>
-								{#if description}
-									<p class="mt-0.5 text-xs text-muted-foreground">{description}</p>
-								{/if}
-							</div>
-							<span class="flex min-h-11 items-center justify-center">
-								{#if definition.in_app_mutable}
-									<Switch
-										checked={preference.in_app}
-										aria-label={`${notificationTopicLabel(eventType)} · ${m.notifications_in_app()}`}
-										onCheckedChange={(checked) => updateInApp(eventType, checked)}
-									/>
-								{:else}
-									<Tip label={m.notifications_in_app_required()}>
-										{#snippet trigger(tipProps)}
-											<span
-												{...tipProps}
-												tabindex="-1"
-												class="inline-flex items-center text-muted-foreground"
-											>
-												<ThemeIcon role="lock" class="size-4" aria-hidden="true" />
-												<span class="sr-only">{m.notifications_in_app_required()}</span>
-											</span>
-										{/snippet}
-									</Tip>
-								{/if}
-							</span>
-							{#if emailAvailable}
-								<div class="col-span-2 sm:col-span-1">
-									{@render emailFrequencyControl(
-										definition,
-										preference,
-										'w-full [@media(pointer:coarse)]:min-h-11'
-									)}
-								</div>
-							{/if}
-						</div>
-					{/each}
-				</div>
-			</section>
-		{/each}
+				</SettingRow>
+			{/each}
+		</SettingSection>
+	{/each}
 
-		{#if emailAvailable}
-			<section class="rounded-xl border p-4" aria-labelledby="notification-digest">
-				<h2 id="notification-digest" class="text-sm font-medium">{m.postmovo_notify_digest()}</h2>
-				<p class="mt-0.5 text-xs text-muted-foreground">{m.postmovo_notify_digest_body()}</p>
-				<div class="mt-3 grid gap-4 sm:grid-cols-2">
-					<div class="space-y-2">
-						<label class="text-sm font-medium" for="notification-digest-time">
-							{m.notifications_digest_time()}
-						</label>
-						<Input
-							id="notification-digest-time"
-							bind:value={digestTime}
-							type="time"
-							onchange={scheduleSave}
-						/>
-					</div>
-					<div class="space-y-2">
-						<label class="text-sm font-medium" for="notification-digest-timezone">
-							{m.common_timezone()}
-						</label>
-						<TimezoneSelect
-							id="notification-digest-timezone"
-							bind:value={digestTimezone}
-							onchange={scheduleSave}
-						/>
-					</div>
-				</div>
-			</section>
-		{/if}
+	{#if emailAvailable}
+		<SettingSection
+			title={m.postmovo_notify_digest()}
+			description={m.postmovo_notify_digest_body()}
+		>
+			<SettingRow label={m.batch_time()} for="notification-digest-time">
+				<Input
+					id="notification-digest-time"
+					class="w-56"
+					bind:value={digestTime}
+					type="time"
+					onchange={scheduleSave}
+				/>
+			</SettingRow>
+			<SettingRow label={m.common_timezone()} for="notification-digest-timezone">
+				<TimezoneSelect
+					id="notification-digest-timezone"
+					triggerClass="w-56 max-w-full"
+					bind:value={digestTimezone}
+					onchange={scheduleSave}
+				/>
+			</SettingRow>
+		</SettingSection>
+	{/if}
 
-		<NotificationMutes {workspaceID} {workspaceName} {notify} queryStatus="parent" />
-	</div>
+	<NotificationMutes {workspaceID} {workspaceName} {notify} mutes={preferencesQuery.data?.mutes} />
 {/if}
 
 <!-- Queue reminders load on their own, so a preferences failure never hides them or holds the
 	settings page skeleton open. They are sent by email only. -->
 {#if workspaceID && workspaceCtx.currentWorkspace?.can_edit && preferencesQuery.data?.email_available !== false}
-	<div class="mt-6" hidden={loading}>
+	<div class="contents" hidden={loading}>
 		<QueueReminderSettings
 			{workspaceID}
 			{workspaceName}

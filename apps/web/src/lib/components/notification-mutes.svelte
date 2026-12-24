@@ -1,10 +1,6 @@
 <script lang="ts">
-	import {
-		notificationPreferencesQueryOptions,
-		notificationQueryKeys
-	} from '@openpost/query-catalog';
-	import { createQuery } from '@tanstack/svelte-query';
-	import { onMount, untrack } from 'svelte';
+	import { notificationQueryKeys } from '@openpost/query-catalog';
+	import { untrack } from 'svelte';
 	import { client } from '#lib/api/client.ts';
 	import type { components } from '#lib/api/types.js';
 	import { queryClient } from '#lib/query/client.ts';
@@ -15,14 +11,12 @@
 		type QueryMutationSession
 	} from '#lib/query/authorization-boundary.ts';
 	import { reconcileQueryMutation } from '#lib/query/mutation-reconciliation.ts';
-	import { notificationQueryAPI } from '#lib/query/notifications.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { showToast } from '#lib/toast.ts';
-	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Select from '@openpost/ui/components/select';
-	import SectionHeader from '#lib/components/section-header.svelte';
-	import { toUserMessage } from '#lib/errors.ts';
+	import SettingRow from '#lib/postmovo/kit/setting-row.svelte';
+	import SettingSection from '#lib/postmovo/kit/setting-section.svelte';
 
 	type NotificationMute = components['schemas']['Mute'];
 	interface MuteMutationView {
@@ -36,14 +30,16 @@
 		workspaceID = '',
 		workspaceName = '',
 		notify = showToast,
-		queryStatus = 'local'
+		mutes
 	}: {
 		workspaceID?: string;
 		workspaceName?: string;
 		notify?: typeof showToast;
-		queryStatus?: 'local' | 'parent';
+		/** The mutes the server knows, from the notification preferences. */
+		mutes: readonly NotificationMute[] | null | undefined;
 	} = $props();
-	let mutes = $state.raw<NotificationMute[]>([]);
+	let now = $state(Date.now());
+	const active = $derived((mutes ?? []).filter((mute) => new Date(mute.ends_at).getTime() > now));
 	let muteScope = $state<'account' | 'workspace'>('account');
 	const muteDurations = [
 		{ hours: 1, label: () => m.common_1_hour() },
@@ -57,39 +53,21 @@
 	let mutationRevision = 0;
 	let mutationRequestSequence = 0;
 	let mutationWorkspaceID = '';
-	let expiryTimer: ReturnType<typeof setTimeout> | undefined;
 	const muting = $derived(createRequests > 0);
-	const preferencesQuery = createQuery(
-		() => ({
-			...notificationPreferencesQueryOptions(notificationQueryAPI),
-			enabled: queryStatus === 'local'
-		}),
-		() => queryClient
-	);
-	const loading = $derived(preferencesQuery.isPending && !preferencesQuery.data);
-	const initialError = $derived(
-		preferencesQuery.isError && !preferencesQuery.data
-			? queryErrorMessage(preferencesQuery.error)
-			: ''
-	);
-	const staleError = $derived(
-		preferencesQuery.isError && preferencesQuery.data
-			? queryErrorMessage(preferencesQuery.error)
-			: ''
-	);
-	let appliedPreferences: components['schemas']['PreferenceSettings'] | undefined;
 
-	onMount(() => {
-		return () => clearExpiryTimer();
-	});
-
+	// A mute that runs out leaves the list by itself.
 	$effect(() => {
-		const data = preferencesQuery.data;
-		if (!data || data === appliedPreferences) return;
-		untrack(() => {
-			appliedPreferences = data;
-			applyMutes(data.mutes);
-		});
+		const next = Math.min(...active.map((mute) => new Date(mute.ends_at).getTime()));
+		if (!Number.isFinite(next)) return;
+		const delay = Math.min(Math.max(next - Date.now() + 25, 0), 2_147_000_000);
+		const timer = setTimeout(() => {
+			now = Date.now();
+			void queryClient.invalidateQueries({
+				queryKey: notificationQueryKeys.preferences(),
+				exact: true
+			});
+		}, delay);
+		return () => clearTimeout(timer);
 	});
 
 	$effect(() => {
@@ -102,31 +80,6 @@
 			endingMuteIDs = new Set();
 		});
 	});
-
-	function clearExpiryTimer() {
-		if (expiryTimer !== undefined) clearTimeout(expiryTimer);
-		expiryTimer = undefined;
-	}
-
-	function scheduleExpiryRefresh() {
-		clearExpiryTimer();
-		const nextExpiry = mutes.reduce((nearest, mute) => {
-			const expiry = new Date(mute.ends_at).getTime();
-			return expiry > Date.now() && expiry < nearest ? expiry : nearest;
-		}, Number.POSITIVE_INFINITY);
-		if (!Number.isFinite(nextExpiry)) return;
-		const delay = Math.min(Math.max(nextExpiry - Date.now() + 25, 0), 2_147_000_000);
-		expiryTimer = setTimeout(() => {
-			applyMutes(mutes);
-			void preferencesQuery.refetch();
-		}, delay);
-	}
-
-	function applyMutes(nextMutes: NotificationMute[] | null | undefined) {
-		const now = Date.now();
-		mutes = (nextMutes ?? []).filter((mute) => new Date(mute.ends_at).getTime() > now);
-		scheduleExpiryRefresh();
-	}
 
 	function muteEndLabel(endsAt: string) {
 		return new Intl.DateTimeFormat(undefined, {
@@ -235,102 +188,57 @@
 			queryMutationSessionIsCurrent(view.session)
 		);
 	}
-
-	function queryErrorMessage(cause: unknown) {
-		return toUserMessage(cause, m.notifications_preferences_load_failed());
-	}
 </script>
 
-<section class="space-y-4">
-	<SectionHeader title={m.notifications_mutes_heading()} />
-	{#if queryStatus === 'local' && initialError}
-		<InlineNotice tone="error" message={initialError}
-			>{#snippet actions()}<Button
-					variant="outline"
-					size="sm"
-					onclick={() => void preferencesQuery.refetch()}>{m.common_retry()}</Button
-				>{/snippet}</InlineNotice
-		>
-	{:else}
-		{#if queryStatus === 'local' && staleError}
-			<InlineNotice tone="error" message={staleError}>
-				{#snippet actions()}
-					<Button variant="outline" size="sm" onclick={() => void preferencesQuery.refetch()}
-						>{m.common_retry()}</Button
-					>
-				{/snippet}
-			</InlineNotice>
-		{/if}
-		<div
-			class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
-			aria-busy={loading}
-		>
-			<div class="space-y-2">
-				<label class="text-sm font-medium" for="notification-mute-scope"
-					>{m.notifications_mute_scope()}</label
-				><Select.Root type="single" bind:value={muteScope}
-					><Select.Trigger id="notification-mute-scope" class="min-h-11 w-full"
-						>{muteScope === 'workspace'
-							? m.notifications_mute_workspace({ workspace: workspaceName })
-							: m.common_all_workspaces()}</Select.Trigger
-					><Select.Content
-						><Select.Item value="account">{m.common_all_workspaces()}</Select.Item><Select.Item
-							value="workspace"
-							disabled={!workspaceID}
-							>{m.notifications_mute_workspace({ workspace: workspaceName })}</Select.Item
-						></Select.Content
-					></Select.Root
+<SettingSection title={m.notifications_mutes_heading()} testId="notification-mutes">
+	<SettingRow label={m.notifications_mute_duration()} for="notification-mute-duration">
+		<Select.Root type="single" bind:value={muteHours}>
+			<Select.Trigger id="notification-mute-duration" class="w-32"
+				>{muteDurations
+					.find((duration) => String(duration.hours) === muteHours)
+					?.label()}</Select.Trigger
+			>
+			<Select.Content>
+				{#each muteDurations as duration (duration.hours)}
+					<Select.Item value={String(duration.hours)}>{duration.label()}</Select.Item>
+				{/each}
+			</Select.Content>
+		</Select.Root>
+		<Select.Root type="single" bind:value={muteScope}>
+			<Select.Trigger class="w-44" aria-label={m.notifications_mute_scope()}
+				>{muteScope === 'workspace'
+					? m.notifications_mute_workspace({ workspace: workspaceName })
+					: m.common_all_workspaces()}</Select.Trigger
+			>
+			<Select.Content>
+				<Select.Item value="account">{m.common_all_workspaces()}</Select.Item>
+				<Select.Item value="workspace" disabled={!workspaceID}
+					>{m.notifications_mute_workspace({ workspace: workspaceName })}</Select.Item
 				>
-			</div>
-			<div class="space-y-2">
-				<label class="text-sm font-medium" for="notification-mute-duration"
-					>{m.notifications_mute_duration()}</label
-				><Select.Root type="single" bind:value={muteHours}
-					><Select.Trigger id="notification-mute-duration" class="min-h-11 w-full"
-						>{muteDurations
-							.find((duration) => String(duration.hours) === muteHours)
-							?.label()}</Select.Trigger
-					><Select.Content
-						>{#each muteDurations as duration (duration.hours)}<Select.Item
-								value={String(duration.hours)}>{duration.label()}</Select.Item
-							>{/each}</Select.Content
-					></Select.Root
-				>
-			</div>
+			</Select.Content>
+		</Select.Root>
+		<Button variant="outline" disabled={muting} onclick={() => void createMute()}
+			>{muting ? m.notifications_mute_creating() : m.notifications_mute_create()}</Button
+		>
+	</SettingRow>
+	{#each active as mute (mute.id)}
+		<SettingRow
+			label={mute.scope === 'workspace'
+				? m.notifications_mute_workspace({
+						workspace: mute.workspace_name || mute.workspace_id || workspaceName
+					})
+				: m.common_all_workspaces()}
+			description={m.notifications_muted_until({ end: muteEndLabel(mute.ends_at) })}
+			testId="notification-mute"
+		>
 			<Button
 				variant="outline"
-				class="min-h-11"
-				disabled={loading || muting}
-				onclick={() => void createMute()}
-				>{muting ? m.notifications_mute_creating() : m.notifications_mute_create()}</Button
+				disabled={endingMuteIDs.has(mute.id)}
+				onclick={() => void endMute(mute.id)}
+				>{endingMuteIDs.has(mute.id)
+					? m.notifications_mute_ending()
+					: m.notifications_mute_end_now()}</Button
 			>
-		</div>
-		{#if mutes.length > 0}<ul class="space-y-2" aria-label={m.notifications_active_mutes()}>
-				{#each mutes as mute (mute.id)}<li
-						class="flex flex-col gap-3 border-b py-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
-					>
-						<p class="text-sm">
-							<span class="font-medium"
-								>{mute.scope === 'workspace'
-									? m.notifications_mute_workspace({
-											workspace: mute.workspace_name || mute.workspace_id || workspaceName
-										})
-									: m.common_all_workspaces()}</span
-							><span class="block text-muted-foreground"
-								>{m.notifications_muted_until({ end: muteEndLabel(mute.ends_at) })}</span
-							>
-						</p>
-						<Button
-							class="min-h-11"
-							variant="outline"
-							size="sm"
-							disabled={endingMuteIDs.has(mute.id)}
-							onclick={() => void endMute(mute.id)}
-							>{endingMuteIDs.has(mute.id)
-								? m.notifications_mute_ending()
-								: m.notifications_mute_end_now()}</Button
-						>
-					</li>{/each}
-			</ul>{/if}
-	{/if}
-</section>
+		</SettingRow>
+	{/each}
+</SettingSection>

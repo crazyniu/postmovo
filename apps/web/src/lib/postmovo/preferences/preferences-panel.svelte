@@ -1,8 +1,6 @@
 <script lang="ts">
-	// PostMovo fork: Settings › Preferences, after Buffer's page: one setting per
-	// row, its name and what it does at the start and its control at the end.
-	// Every control applies at once. The time zone and the start of the week
-	// belong to the workspace; the rest stay on this device.
+	// Settings › Preferences. Every control applies at once. What this device
+	// remembers comes first, what the whole workspace shares after it.
 	import { onMount } from 'svelte';
 	import { setMode, userPrefersMode } from 'mode-watcher';
 	import {
@@ -22,6 +20,8 @@
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
+	import SettingRow from '../kit/setting-row.svelte';
+	import SettingSection from '../kit/setting-section.svelte';
 	import { personalPreferences } from './personal.svelte.ts';
 	import { parseLandingPage, parseTimeFormat } from './personal.ts';
 
@@ -50,142 +50,104 @@
 		}
 	}
 
-	const selectClass = 'min-h-9 w-60 max-w-full [@media(pointer:coarse)]:min-h-11';
+	const wide = 'w-56 max-w-full';
 </script>
 
-{#snippet text(id: string, title: string, body: string)}
-	<div class="min-w-0 flex-1 basis-64">
-		<h2 {id} class="font-medium">{title}</h2>
-		<p class="mt-1 text-sm text-muted-foreground">{body}</p>
-	</div>
-{/snippet}
-
-<div class="divide-y" data-testid="preferences-panel">
-	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6 first:pt-0">
-		{@render text('pref-appearance', m.common_appearance(), m.postmovo_prefs_appearance_body())}
-		<AppSelect
-			id="pref-appearance-select"
-			ariaLabel={m.common_appearance()}
-			class={selectClass}
-			value={userPrefersMode.current}
-			options={[
-				{ value: 'light', label: m.sidebar_appearance_light() },
-				{ value: 'dark', label: m.common_dark() },
-				{ value: 'system', label: m.sidebar_appearance_system() }
-			]}
-			onValueChange={(value) => {
-				if (value === 'light' || value === 'dark' || value === 'system') {
-					setMode(value);
+<div class="contents" data-testid="preferences-panel">
+	<SettingSection
+		title={m.postmovo_settings_this_device()}
+		description={m.postmovo_settings_device_only()}
+	>
+		<SettingRow
+			label={m.common_appearance()}
+			for="pref-appearance"
+			description={m.postmovo_prefs_appearance_body()}
+		>
+			<AppSelect
+				id="pref-appearance"
+				ariaLabel={m.common_appearance()}
+				class={wide}
+				value={userPrefersMode.current}
+				options={[
+					{ value: 'light', label: m.sidebar_appearance_light() },
+					{ value: 'dark', label: m.common_dark() },
+					{ value: 'system', label: m.sidebar_appearance_system() }
+				]}
+				onValueChange={(value) => {
+					if (value === 'light' || value === 'dark' || value === 'system') {
+						setMode(value);
+						saved();
+					}
+				}}
+			/>
+		</SettingRow>
+		<SettingRow
+			label={m.common_language()}
+			for="pref-language"
+			description={m.postmovo_prefs_language_body()}
+		>
+			<AppSelect
+				id="pref-language"
+				ariaLabel={m.common_language()}
+				class={wide}
+				value={getCurrentLocale()}
+				options={locales.map((value) => ({ value, label: localeLabels[value] }))}
+				onValueChange={(value) => {
+					// The options are the locale list, so the value is one of them.
+					switchLocale(value as Locale);
 					saved();
-				}
-			}}
-		/>
-	</section>
-
-	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6">
-		{@render text('pref-language', m.common_language(), m.postmovo_prefs_language_body())}
-		<AppSelect
-			id="pref-language-select"
-			ariaLabel={m.common_language()}
-			class={selectClass}
-			value={getCurrentLocale()}
-			options={locales.map((value) => ({ value, label: localeLabels[value] }))}
-			onValueChange={(value) => {
-				// The options are the locale list, so the value is one of them.
-				switchLocale(value as Locale);
-				saved();
-			}}
-		/>
-	</section>
-
-	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6" data-testid="pref-timezone">
-		{@render text(
-			'pref-timezone',
-			m.common_timezone(),
-			canSetWorkspace ? m.postmovo_prefs_timezone_body() : m.postmovo_prefs_timezone_locked()
-		)}
-		<TimezoneSelect
-			id="pref-timezone-select"
-			triggerClass={selectClass}
-			disabled={!canSetWorkspace || savingWorkspace}
-			bind:value={workspaceCtx.settings.timezone}
-			onchange={(timezone) => void saveWorkspace({ timezone })}
-		/>
-	</section>
-
-	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6" data-testid="pref-time-format">
-		{@render text(
-			'pref-time-format',
-			m.video_editor_timer_format(),
-			m.postmovo_prefs_time_format_body()
-		)}
-		<AppSelect
-			id="pref-time-format-select"
-			ariaLabel={m.video_editor_timer_format()}
-			class={selectClass}
-			value={personalPreferences.timeFormat}
-			options={[
-				{ value: 'auto', label: m.postmovo_prefs_time_auto() },
-				{ value: '12', label: m.postmovo_prefs_time_12() },
-				{ value: '24', label: m.postmovo_prefs_time_24() }
-			]}
-			onValueChange={(value) => {
-				personalPreferences.setTimeFormat(parseTimeFormat(value));
-				saved();
-			}}
-		/>
-	</section>
-
-	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6" data-testid="pref-week-start">
-		{@render text(
-			'pref-week-start',
-			m.postmovo_prefs_week_start(),
-			m.postmovo_prefs_week_start_body()
-		)}
-		<AppSelect
-			id="pref-week-start-select"
-			ariaLabel={m.postmovo_prefs_week_start()}
-			class={selectClass}
-			disabled={!canSetWorkspace || savingWorkspace}
-			value={String(workspaceCtx.settings.week_start)}
-			options={[
-				{ value: '0', label: m.settings_sunday() },
-				{ value: '1', label: m.settings_monday() }
-			]}
-			onValueChange={(value) => {
-				const week_start = value === '0' ? 0 : 1;
-				workspaceCtx.settings.week_start = week_start;
-				void saveWorkspace({ week_start });
-			}}
-		/>
-	</section>
-
-	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6" data-testid="pref-landing">
-		{@render text('pref-landing', m.postmovo_prefs_landing(), m.postmovo_prefs_landing_body())}
-		<AppSelect
-			id="pref-landing-select"
-			ariaLabel={m.postmovo_prefs_landing()}
-			class={selectClass}
-			value={personalPreferences.landing}
-			options={[
-				{ value: 'home', label: m.preview_home() },
-				{ value: 'publish', label: m.common_posts() },
-				{ value: 'compose', label: m.common_new_post() }
-			]}
-			onValueChange={(value) => {
-				personalPreferences.setLanding(parseLandingPage(value));
-				saved();
-			}}
-		/>
-	</section>
-
-	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6">
-		{@render text(
-			'pref-compact-tabs',
-			m.postmovo_prefs_compact_tabs(),
-			m.postmovo_prefs_compact_tabs_body()
-		)}
-		<span class="flex min-h-9 items-center [@media(pointer:coarse)]:min-h-11">
+				}}
+			/>
+		</SettingRow>
+		<SettingRow
+			label={m.video_editor_timer_format()}
+			for="pref-time-format-select"
+			description={m.postmovo_prefs_time_format_body()}
+			testId="pref-time-format"
+		>
+			<AppSelect
+				id="pref-time-format-select"
+				ariaLabel={m.video_editor_timer_format()}
+				class={wide}
+				value={personalPreferences.timeFormat}
+				options={[
+					{ value: 'auto', label: m.postmovo_prefs_time_auto() },
+					{ value: '12', label: m.postmovo_prefs_time_12() },
+					{ value: '24', label: m.postmovo_prefs_time_24() }
+				]}
+				onValueChange={(value) => {
+					personalPreferences.setTimeFormat(parseTimeFormat(value));
+					saved();
+				}}
+			/>
+		</SettingRow>
+		<SettingRow
+			label={m.postmovo_prefs_landing()}
+			for="pref-landing-select"
+			description={m.postmovo_prefs_landing_body()}
+			testId="pref-landing"
+		>
+			<AppSelect
+				id="pref-landing-select"
+				ariaLabel={m.postmovo_prefs_landing()}
+				class={wide}
+				value={personalPreferences.landing}
+				options={[
+					{ value: 'home', label: m.preview_home() },
+					{ value: 'publish', label: m.common_posts() },
+					{ value: 'compose', label: m.common_new_post() }
+				]}
+				onValueChange={(value) => {
+					personalPreferences.setLanding(parseLandingPage(value));
+					saved();
+				}}
+			/>
+		</SettingRow>
+		<SettingRow
+			label={m.postmovo_prefs_compact_tabs()}
+			labelId="pref-compact-tabs"
+			description={m.postmovo_prefs_compact_tabs_body()}
+		>
 			<Switch
 				aria-labelledby="pref-compact-tabs"
 				checked={composerPreferences.compactDestinationTabs}
@@ -194,12 +156,12 @@
 					saved();
 				}}
 			/>
-		</span>
-	</section>
-
-	<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6">
-		{@render text('pref-sounds', m.common_interface_sounds(), m.postmovo_prefs_sounds_body())}
-		<span class="flex min-h-9 items-center [@media(pointer:coarse)]:min-h-11">
+		</SettingRow>
+		<SettingRow
+			label={m.common_interface_sounds()}
+			labelId="pref-sounds"
+			description={m.postmovo_prefs_sounds_body()}
+		>
 			<Switch
 				aria-labelledby="pref-sounds"
 				data-cuelume-toggle={undefined}
@@ -209,29 +171,76 @@
 					saved();
 				}}
 			/>
-		</span>
-	</section>
+		</SettingRow>
+		{#if telemetry !== 'unavailable'}
+			<SettingRow
+				label={m.personal_usage_data()}
+				for="pref-usage"
+				description={m.telemetry_consent_description()}
+			>
+				<AppSelect
+					id="pref-usage"
+					ariaLabel={m.personal_usage_data()}
+					class={wide}
+					value={telemetry}
+					options={[
+						{ value: 'persistent', label: m.telemetry_consent_allow() },
+						{ value: 'cookieless', label: m.telemetry_consent_cookieless() },
+						{ value: 'off', label: m.telemetry_consent_off() }
+					]}
+					onValueChange={(value) => {
+						if (value === 'persistent' || value === 'cookieless' || value === 'off') {
+							setTelemetryPreference(value);
+							saved();
+						}
+					}}
+				/>
+			</SettingRow>
+		{/if}
+	</SettingSection>
 
-	{#if telemetry !== 'unavailable'}
-		<section class="flex flex-wrap items-start gap-x-6 gap-y-3 py-6">
-			{@render text('pref-usage', m.personal_usage_data(), m.telemetry_consent_description())}
+	<SettingSection
+		title={m.settings_workspace()}
+		description={canSetWorkspace
+			? m.postmovo_settings_for_everyone({ workspace: workspaceCtx.currentWorkspace?.name ?? '' })
+			: m.settings_workspace_admin_only()}
+	>
+		<SettingRow
+			label={m.common_timezone()}
+			for="pref-timezone-select"
+			description={m.postmovo_prefs_timezone_body()}
+			testId="pref-timezone"
+		>
+			<TimezoneSelect
+				id="pref-timezone-select"
+				triggerClass={wide}
+				disabled={!canSetWorkspace || savingWorkspace}
+				bind:value={workspaceCtx.settings.timezone}
+				onchange={(timezone) => void saveWorkspace({ timezone })}
+			/>
+		</SettingRow>
+		<SettingRow
+			label={m.postmovo_prefs_week_start()}
+			for="pref-week-start-select"
+			description={m.postmovo_prefs_week_start_body()}
+			testId="pref-week-start"
+		>
 			<AppSelect
-				id="pref-usage-select"
-				ariaLabel={m.personal_usage_data()}
-				class={selectClass}
-				value={telemetry}
+				id="pref-week-start-select"
+				ariaLabel={m.postmovo_prefs_week_start()}
+				class={wide}
+				disabled={!canSetWorkspace || savingWorkspace}
+				value={String(workspaceCtx.settings.week_start)}
 				options={[
-					{ value: 'persistent', label: m.telemetry_consent_allow() },
-					{ value: 'cookieless', label: m.telemetry_consent_cookieless() },
-					{ value: 'off', label: m.telemetry_consent_off() }
+					{ value: '0', label: m.settings_sunday() },
+					{ value: '1', label: m.settings_monday() }
 				]}
 				onValueChange={(value) => {
-					if (value === 'persistent' || value === 'cookieless' || value === 'off') {
-						setTelemetryPreference(value);
-						saved();
-					}
+					const week_start = value === '0' ? 0 : 1;
+					workspaceCtx.settings.week_start = week_start;
+					void saveWorkspace({ week_start });
 				}}
 			/>
-		</section>
-	{/if}
+		</SettingRow>
+	</SettingSection>
 </div>

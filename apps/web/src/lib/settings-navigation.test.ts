@@ -40,8 +40,7 @@ const personal = [
 	'security',
 	'developer',
 	'integrations',
-	'refer',
-	'apps'
+	'refer'
 ];
 
 describe('settings destinations by role', () => {
@@ -118,6 +117,7 @@ describe('normalizeSettingsTab', () => {
 		expect(normalizeSettingsTab('account', owner)).toBe('profile');
 		expect(normalizeSettingsTab('appearance', owner)).toBe('preferences');
 		expect(normalizeSettingsTab('workspace', owner)).toBe('general');
+		expect(normalizeSettingsTab('apps', owner)).toBe('integrations');
 	});
 
 	it('opens Profile for everything else', () => {
