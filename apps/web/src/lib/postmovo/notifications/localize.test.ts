@@ -41,11 +41,8 @@ describe('localizeNotification', () => {
 				actions: [{ label: 'Reconnect account', href: '/settings?tab=channels' }, retry]
 			})
 		);
-		expect(result.href).toBe('/settings?tab=channels');
-		expect(result.actions).toEqual([
-			{ label: 'Reconnect channel', href: '/settings?tab=channels' },
-			retry
-		]);
+		expect(result.href).toBe('/connections');
+		expect(result.actions).toEqual([{ label: 'Reconnect channel', href: '/connections' }, retry]);
 	});
 
 	it('opens a mention on the Mentions tab', () => {

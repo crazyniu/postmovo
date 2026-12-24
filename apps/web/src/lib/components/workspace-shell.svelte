@@ -14,6 +14,10 @@
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
 	import ConnectDialogHost from '#lib/postmovo/channels/connect-dialog-host.svelte';
 	import ConnectionArrival from '#lib/postmovo/channels/connection-arrival.svelte';
+	import ReconnectBanner, {
+		reconnectBannerHeight
+	} from '#lib/postmovo/frame/reconnect-banner.svelte';
+	import TopBar from '#lib/postmovo/frame/top-bar.svelte';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { trackOnScreenKeyboard } from '#lib/on-screen-keyboard.ts';
@@ -25,6 +29,8 @@
 	const standing = createChannelStanding(() =>
 		confined ? '' : (workspaceCtx.currentWorkspace?.id ?? '')
 	);
+
+	let bannerShown = $state(false);
 
 	$effect(() => trackOnScreenKeyboard());
 
@@ -46,18 +52,23 @@
 >
 	{m.common_skip_to_content()}
 </a>
+{#if workspaceCtx.currentWorkspace?.can_connect}
+	<ReconnectBanner workspaceId={workspaceCtx.currentWorkspace.id} bind:shown={bannerShown} />
+{/if}
 <!-- Phones scroll the document so pull to refresh, tap to top and collapsing browser bars work;
 	from md up the shell keeps a fixed frame and the content scrolls inside it. -->
 <Sidebar.Provider
 	data-document-scroll
-	class="max-md:h-auto max-md:min-h-svh md:pt-[env(safe-area-inset-top)]"
-	style="--mobile-bottom-nav-height: 3.5rem; --mobile-bottom-nav-clearance: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom));"
+	class="max-md:h-auto max-md:min-h-svh md:h-[calc(100svh-var(--frame-banner-height))] md:pt-[env(safe-area-inset-top)]"
+	style="--sidebar-width-icon: 3.5rem; --frame-banner-height: {bannerShown
+		? reconnectBannerHeight
+		: '0px'}; --mobile-bottom-nav-height: 3.5rem; --mobile-bottom-nav-clearance: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom));"
 >
 	<PostMovoSidebar />
 	<Sidebar.Inset
 		id="main-content"
 		tabindex={-1}
-		class="pb-[var(--mobile-bottom-nav-clearance)] md:overflow-hidden md:pb-0 md:peer-data-[variant=inset]:border md:peer-data-[variant=inset]:shadow-none"
+		class="pb-[var(--mobile-bottom-nav-clearance)] md:overflow-hidden md:pb-0"
 	>
 		<div
 			data-keyboard-collapse
@@ -66,8 +77,8 @@
 			<MobileWorkspaceSwitcher />
 			<div class="flex items-center gap-1">
 				{#if workspaceCtx.currentWorkspace?.can_edit && standing.some}
-					<!-- PostMovo fork: New lives in the phone top bar, as in Buffer, once
-						there is a channel to post to. -->
+					<!-- PostMovo fork: New lives in the phone top bar, once there is a
+						channel to post to. -->
 					<a
 						href={resolve('/')}
 						class="relative flex h-9 min-h-0! items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground after:absolute after:-inset-1 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -82,6 +93,7 @@
 				<NotificationBell />
 			</div>
 		</div>
+		<TopBar />
 		<div class="flex min-h-0 flex-1 flex-col md:overflow-auto">
 			{@render children()}
 		</div>

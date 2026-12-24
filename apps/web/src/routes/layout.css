@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import '@fontsource-variable/geist-mono';
 @import '@fontsource-variable/manrope/wght.css';
+@import '@fontsource-variable/geist';
 @import '@fontsource-variable/inter';
 @import '@fontsource/roboto/latin-400.css';
 @import '@fontsource/roboto/latin-400-italic.css';
@@ -109,10 +110,21 @@
 		max-width: none;
 	}
 
-	/* Settings read as one centred column, as Buffer's do: every section has the
-	   same width and starts under the page title. */
+	/* The top bar carries the title, so a page starts one gutter below it and
+	   its header is only as tall as what is left in it. */
+	@media (min-width: 48rem) {
+		[data-slot='page-container'][data-theme-content] {
+			padding-block: var(--theme-page-gutter);
+		}
+
+		[data-slot='page-header'][data-theme-header] {
+			min-height: 0;
+		}
+	}
+
+	/* The sections of Settings read as one centred column. */
 	[data-slot='page-container'][data-theme-content]:has([data-postmovo-reading-width]) {
-		max-width: 58rem;
+		max-width: 48rem;
 	}
 
 	/* The section picker shows on phones only; its empty row must not add a gap. */

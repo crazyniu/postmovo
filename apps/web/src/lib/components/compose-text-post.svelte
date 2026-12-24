@@ -2097,9 +2097,7 @@
 	}
 
 	function accountRecoveryHref(accountID?: string): string {
-		return accountID
-			? `/settings?tab=channels&account_id=${encodeURIComponent(accountID)}`
-			: '/settings?tab=channels';
+		return accountID ? `/connections?account_id=${encodeURIComponent(accountID)}` : '/connections';
 	}
 
 	function operationReadinessBlocker(operation: DeliveryOperation): string {

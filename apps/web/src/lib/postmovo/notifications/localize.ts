@@ -66,7 +66,7 @@ function listed(names: string[] | null | undefined): string {
 	return names?.length ? new Intl.ListFormat(getLocaleTag()).format(names) : '';
 }
 
-const channelsHref = () => '/settings?tab=channels';
+const channelsHref = () => '/connections';
 const communityHref = () => '/community';
 
 // Keyed by the server's title: one type can carry several situations.

@@ -20,9 +20,9 @@
 	import MobileMoreMenu from './mobile-more-menu.svelte';
 
 	const areas: { id: PrimaryNavigationItem['id']; icon: ThemeIconRole; label: () => string }[] = [
-		{ id: 'publications', icon: 'calendar', label: () => m.postmovo_nav_publish() },
-		{ id: 'communications', icon: 'communications', label: () => m.postmovo_nav_community() },
-		{ id: 'analytics', icon: 'analytics', label: () => m.postmovo_nav_insights() }
+		{ id: 'publications', icon: 'calendar', label: () => m.common_posts() },
+		{ id: 'communications', icon: 'communications', label: () => m.common_inbox() },
+		{ id: 'analytics', icon: 'analytics', label: () => m.common_analytics() }
 	];
 	const items = $derived(
 		areas

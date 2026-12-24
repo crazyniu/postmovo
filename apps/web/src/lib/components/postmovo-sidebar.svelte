@@ -1,696 +1,254 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's sidebar. New, the main areas and the workspace's
-	// channels with their queue counts.
+	// PostMovo fork: the app's sidebar. The main pages, the developer pages,
+	// Members and Settings at the bottom, and the account below them. On
+	// Settings its own menu takes the place of the main one.
+	import { ChevronsUpDown } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { resolveAppPath } from '#lib/app-path.ts';
-	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
-	import { ui } from '#lib/stores/ui.svelte.ts';
-	import { publicationView } from '#lib/stores/publication-view.svelte.ts';
-	import { m } from '#lib/paraglide/messages.js';
-	import {
-		isBrowserHandledClick,
-		isConfinedApprover,
-		isNavigationItemActive,
-		isNavigationItemAvailable,
-		primaryNavigation,
-		type PrimaryNavigationItem
-	} from '#lib/app-navigation.ts';
-	import { PanelLeft } from '@lucide/svelte';
-	import * as Sidebar from '@openpost/ui/components/sidebar';
-	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import * as Avatar from '@openpost/ui/components/avatar';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import type { ThemeIconRole } from '@openpost/ui/themes/index';
+	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
+	import PostmovoWordmark from '@openpost/ui/components/postmovo-wordmark.svelte';
+	import * as Sidebar from '@openpost/ui/components/sidebar';
+	import { publicationReviewInboxQueryOptions } from '@openpost/query-catalog';
 	import { createQuery } from '@tanstack/svelte-query';
+	import { isBrowserHandledClick, isConfinedApprover } from '#lib/app-navigation.ts';
+	import { resolveAppPath } from '#lib/app-path.ts';
+	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import AccountMenu from '#lib/postmovo/account/account-menu.svelte';
+	import { workspaceInitials } from '#lib/postmovo/account/workspace-initials.ts';
+	import PlanDialog from '#lib/postmovo/billing/plan-dialog.svelte';
 	import {
-		accountProvidersQueryOptions,
-		publicationReviewInboxQueryOptions,
-		workspaceAccountsQueryOptions
-	} from '@openpost/query-catalog';
-	import { publicationReviewQueryAPI } from '#lib/query/publication-reviews.ts';
-	import { accountCatalogQueryAPI } from '#lib/query/accounts.ts';
-	import { providerNeedsAdminSetup } from './account-presentation.ts';
-	import { queryAPI } from '#lib/query/api.ts';
+		bottomEntries,
+		developerEntries,
+		frameEntryOf,
+		frameEntryShown,
+		inSettingsMenu,
+		mainEntries,
+		type FrameEntry
+	} from '#lib/postmovo/frame/navigation.ts';
+	import { claimPendingReferral } from '#lib/postmovo/referral/referral.ts';
+	import SettingsSidebarNav from '#lib/postmovo/settings-sidebar-nav.svelte';
+	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import SidebarViews from '#lib/postmovo/views/sidebar-views.svelte';
 	import {
 		formatUnreadBadge,
 		inboxUnreadQueryOptions,
 		inboxUnreadTotal
 	} from '#lib/query/inbox.ts';
-	import Logo from './Logo.svelte';
-	import { workspaceInitials } from '#lib/postmovo/account/workspace-initials.ts';
-	import PostmovoWordmark from '@openpost/ui/components/postmovo-wordmark.svelte';
+	import { publicationReviewQueryAPI } from '#lib/query/publication-reviews.ts';
+	import { auth } from '#lib/stores/auth.ts';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
-	import SocialAccountAvatar from './social-account-avatar.svelte';
-	import NetworkMark from '#lib/postmovo/network-mark.svelte';
-	import { getPlatformName } from '#lib/utils.ts';
-	import ReorderList from './reorder-list.svelte';
-	import SidebarViews from '#lib/postmovo/views/sidebar-views.svelte';
-	import { saveChannelOrder } from '#lib/postmovo/channels/channel-order.ts';
-	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
-	import { connectDialog } from '#lib/postmovo/channels/connect-dialog.svelte.ts';
-	import AccountMenu from '#lib/postmovo/account/account-menu.svelte';
-	import ChannelUsageCard from '#lib/postmovo/billing/channel-usage-card.svelte';
-	import PlanDialog from '#lib/postmovo/billing/plan-dialog.svelte';
-	import { claimPendingReferral } from '#lib/postmovo/referral/referral.ts';
-	import { createPlanStanding, planName } from '#lib/postmovo/billing/plan-standing.svelte.ts';
-	import SettingsSidebarNav from '#lib/postmovo/settings-sidebar-nav.svelte';
+	import { publicationView } from '#lib/stores/publication-view.svelte.ts';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import CreateWorkspaceDialog from './create-workspace-dialog.svelte';
-	import {
-		channelNeedsReconnect,
-		channelQueueCountsQueryOptions,
-		queuePausesQueryOptions,
-		featureVisibilityQueryOptions,
-		channelAreaOf,
-		channelAreaPath,
-		type ChannelArea,
-		suggestedChannelPlatforms
-	} from '#lib/postmovo/shell.ts';
+	import Logo from './Logo.svelte';
 
 	const sidebar = Sidebar.useSidebar();
 	let createWorkspaceOpen = $state(false);
-	let footerMenuOpen = $state(false);
+	let accountMenuOpen = $state(false);
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
 	const pathname = $derived(page.url.pathname);
-	// PostMovo fork: as in Buffer, Settings swaps the app navigation for its own
-	// menu; its arrow returns to the last page outside Settings.
-	const inSettings = $derived(pathname === '/settings' || pathname.startsWith('/settings/'));
+	const confined = $derived(isConfinedApprover(workspace));
+
+	// The arrow of the Settings menu returns to the last page outside Settings.
+	const settingsMenu = $derived(inSettingsMenu(pathname));
 	let settingsBackHref = $state('/home');
 	$effect(() => {
-		if (!inSettings) settingsBackHref = `${pathname}${page.url.search}`;
+		if (!settingsMenu) settingsBackHref = `${pathname}${page.url.search}`;
 	});
 	// A person who signed up through a Refer a Friend link is counted for it
 	// the first time the app opens; a failed request waits for the next visit.
 	$effect(() => {
 		void claimPendingReferral().catch(() => {});
 	});
-	const confined = $derived(isConfinedApprover(workspace));
-
-	type NavItem = { id: PrimaryNavigationItem['id']; label: string; icon: ThemeIconRole };
-	const mainAreas: NavItem[] = [
-		{ id: 'ideate', label: m.common_create(), icon: 'idea' },
-		{ id: 'publications', label: m.postmovo_nav_publish(), icon: 'calendar' },
-		{ id: 'review', label: m.postmovo_publish_approvals(), icon: 'check' },
-		{ id: 'communications', label: m.postmovo_nav_community(), icon: 'communications' },
-		{ id: 'analytics', label: m.postmovo_nav_insights(), icon: 'analytics' }
-	];
-	const navigation = $derived(
-		mainAreas
-			.map((area) => ({ ...area, item: primaryNavigation.find((item) => item.id === area.id)! }))
-			.filter(({ id }) => id !== 'ideate' || workspace?.can_edit)
-			.filter(({ item }) => isNavigationItemAvailable(item, workspace))
-	);
-
-	// Posts waiting for this approver.
-	const approvals = createQuery(() => ({
-		...publicationReviewInboxQueryOptions(publicationReviewQueryAPI, workspaceId),
-		enabled: Boolean(workspaceId) && navigation.some(({ id }) => id === 'review')
-	}));
-	const approvalsWaiting = $derived(approvals.data?.items.length ?? 0);
-
-	const accounts = createQuery(() => ({
-		...workspaceAccountsQueryOptions(queryAPI, workspaceId),
-		enabled: Boolean(workspaceId) && !confined
-	}));
-	const channels = $derived(accounts.data ?? []);
-	const standing = createChannelStanding(() => (confined ? '' : workspaceId));
-	const channelEntries = $derived(channels.map((channel) => ({ key: channel.id, channel })));
-	const canReorder = $derived(Boolean(workspace?.can_edit) && channels.length > 1);
-	const queueCounts = createQuery(() => ({
-		...channelQueueCountsQueryOptions(workspaceId),
-		enabled: Boolean(workspaceId) && !confined
-	}));
-	const queued = $derived(
-		new Map((queueCounts.data ?? []).map((count) => [count.social_account_id, count.queued]))
-	);
-	// Buffer counts every channel's queue, 0 included, once the counts are in.
-	const countsLoaded = $derived(queueCounts.data !== undefined);
-	const pauses = createQuery(() => ({
-		...queuePausesQueryOptions(workspaceId),
-		enabled: Boolean(workspaceId) && !confined
-	}));
-	const paused = $derived(new Set((pauses.data ?? []).map((pause) => pause.social_account_id)));
-	// Channels the plan locks: over its count, or X on Free.
-	const plan = createPlanStanding(() => workspaceId);
-	// Notifications open from the account menu, and the workspace button
-	// carries a dot while any are unread.
-	const unreadNotifications = $derived(notificationInbox.snapshot(workspaceId).unreadCount);
-	// Buffer names the plan under the organization.
-	const footerLabel = $derived(
-		!plan.enabled
-			? m.settings_workspace()
-			: plan.trialActive
-				? m.postmovo_plan_trial_label()
-				: m.postmovo_plan_named({ plan: planName(plan.plan) })
-	);
-	const queuedTotal = $derived(
-		channels.reduce((total, channel) => total + (queued.get(channel.id) ?? 0), 0)
-	);
-	// Only networks the operator has set up, so a suggestion never dead-ends.
-	const providers = createQuery(() => ({
-		...accountProvidersQueryOptions(accountCatalogQueryAPI, workspaceId),
-		enabled: Boolean(workspaceId) && !confined && Boolean(workspace?.can_connect)
-	}));
-	const suggested = $derived(
-		suggestedChannelPlatforms(
-			channels.map((channel) => channel.platform),
-			(providers.data ?? [])
-				.filter((provider) => !providerNeedsAdminSetup(provider))
-				.map((provider) => provider.platform)
-		)
-	);
-	const activeArea = $derived(channelAreaOf(pathname));
-	const activeChannel = $derived(activeArea ? page.url.searchParams.get('channel') : null);
-
-	// A channel opens into its Publish, Community and Insights. The channel in
-	// view stays open unless it is closed by hand.
-	let openedChannels = $state<string[]>([]);
-	let closedChannels = $state<string[]>([]);
-	const channelOpen = (id: string) =>
-		openedChannels.includes(id) || (activeChannel === id && !closedChannels.includes(id));
-	function toggleChannel(id: string) {
-		const open = channelOpen(id);
-		openedChannels = open
-			? openedChannels.filter((other) => other !== id)
-			: [...openedChannels, id];
-		closedChannels = open
-			? [...closedChannels, id]
-			: closedChannels.filter((other) => other !== id);
-	}
-	const channelAreas: { area: ChannelArea; id: NavItem['id'] }[] = [
-		{ area: 'publish', id: 'publications' },
-		{ area: 'community', id: 'communications' },
-		{ area: 'insights', id: 'analytics' }
-	];
-	const channelLinks = $derived(
-		channelAreas.flatMap(({ area, id }) => {
-			const entry = navigation.find((nav) => nav.id === id);
-			return entry ? [{ area, label: entry.label, icon: entry.icon }] : [];
-		})
-	);
-	function channelHref(area: ChannelArea, id: string) {
-		return resolveAppPath(channelAreaPath(area, id, publicationView.href));
-	}
-	function newChannelPost(event: MouseEvent) {
-		if (isBrowserHandledClick(event)) return;
-		if (!ui.startNewPost()) event.preventDefault();
-		else sidebar.setOpenMobile(false);
-	}
-
-	const inboxSummary = createQuery(() => ({
-		...inboxUnreadQueryOptions(workspaceId),
-		enabled: Boolean(workspaceId) && !confined
-	}));
-	const communityUnread = $derived(inboxUnreadTotal(inboxSummary.data));
 
 	const visibility = createQuery(() => ({
 		...featureVisibilityQueryOptions(),
 		enabled: !confined
 	}));
-	const linksShown = $derived(!(visibility.data?.hidden ?? []).includes('links'));
+	const linksHidden = $derived((visibility.data?.hidden ?? []).includes('links'));
+	const shown = (entry: FrameEntry) => frameEntryShown(entry.id, workspace, { linksHidden });
+	const main = $derived(mainEntries.filter(shown));
+	const developers = $derived(developerEntries.filter(shown));
+	const bottom = $derived(bottomEntries.filter(shown));
+	const activeEntry = $derived(frameEntryOf(pathname)?.id);
 
+	const approvals = createQuery(() => ({
+		...publicationReviewInboxQueryOptions(publicationReviewQueryAPI, workspaceId),
+		enabled: Boolean(workspaceId) && main.some(({ id }) => id === 'approvals')
+	}));
+	const inbox = createQuery(() => ({
+		...inboxUnreadQueryOptions(workspaceId),
+		enabled: Boolean(workspaceId) && !confined
+	}));
+	// Posts waiting for this approver, and comments nobody has read.
+	const waiting = $derived<Partial<Record<FrameEntry['id'], number>>>({
+		approvals: approvals.data?.items.length ?? 0,
+		inbox: inboxUnreadTotal(inbox.data)
+	});
+
+	// Notifications open from the account menu, so its button carries a dot
+	// while any are unread.
+	const unreadNotifications = $derived(notificationInbox.snapshot(workspaceId).unreadCount);
 	const workspaceName = $derived(workspace?.name ?? m.common_select_workspace());
 	const workspaceAvatar = $derived(getAuthenticatedMediaURL(workspace?.avatar_url.trim() ?? ''));
-	const initials = $derived(workspaceInitials(workspace?.name));
-
-	function channelName(channel: (typeof channels)[number]) {
-		return channel.alias || channel.account_username || getPlatformName(channel.platform);
-	}
-
-	function navigationHref(item: PrimaryNavigationItem) {
-		return resolveAppPath(item.id === 'publications' ? publicationView.href : item.href);
-	}
 
 	function closeOnPhone(event: MouseEvent) {
 		if (isBrowserHandledClick(event)) return;
 		sidebar.setOpenMobile(false);
 	}
-
-	// Connect a channel opens Buffer's connect dialog in place; a modified click
-	// still opens Settings › Channels.
-	function openConnect(event: MouseEvent) {
-		if (isBrowserHandledClick(event)) return;
-		event.preventDefault();
-		sidebar.setOpenMobile(false);
-		connectDialog.show();
-	}
-
-	function startNewPost(event: MouseEvent) {
-		sidebar.setOpenMobile(false);
-		if (!ui.startNewPost()) event.preventDefault();
-	}
 </script>
 
-{#snippet pageLink(path: string, icon: ThemeIconRole, label: string)}
-	{@const active = pathname === path || pathname.startsWith(`${path}/`)}
+{#snippet entryLink(entry: FrameEntry)}
+	{@const active = activeEntry === entry.id}
+	{@const label = entry.label()}
+	{@const badge = waiting[entry.id] ?? 0}
 	<Sidebar.MenuItem>
 		<Sidebar.MenuButton
 			isActive={active}
-			class="h-9 text-sm [@media(pointer:coarse)]:h-11"
+			class="text-sm [@media(pointer:coarse)]:h-11"
 			tooltipContent={label}
 			onclick={closeOnPhone}
 		>
 			{#snippet child({ props })}
-				<a {...props} href={resolveAppPath(path)} aria-current={active ? 'page' : undefined}>
-					<ThemeIcon role={icon} class="size-4" />
+				<a
+					{...props}
+					href={resolveAppPath(entry.id === 'posts' ? publicationView.href : entry.href)}
+					aria-current={active ? 'page' : undefined}
+					aria-label={badge > 0 ? m.nav_unread_label({ label, count: badge }) : undefined}
+				>
+					<entry.icon aria-hidden="true" />
 					<span>{label}</span>
 				</a>
 			{/snippet}
 		</Sidebar.MenuButton>
+		{#if badge > 0}
+			<Sidebar.MenuBadge
+				class="top-1/2! -translate-y-1/2 rounded-full bg-primary text-[11px] font-semibold text-primary-foreground!"
+				aria-hidden="true">{formatUnreadBadge(badge)}</Sidebar.MenuBadge
+			>
+		{/if}
 	</Sidebar.MenuItem>
 {/snippet}
 
-<Sidebar.Root collapsible="icon" variant="inset" class="pt-[env(safe-area-inset-top)]">
-	{#if inSettings}
-		<Sidebar.Content class="gap-0 overflow-y-auto px-3 py-3">
+<Sidebar.Root
+	collapsible="icon"
+	class="pt-[env(safe-area-inset-top)] md:top-(--frame-banner-height) md:h-[calc(100svh-var(--frame-banner-height))]"
+>
+	<Sidebar.Header
+		class="h-14 shrink-0 flex-row items-center border-b px-3 py-0"
+		data-testid="app-sidebar"
+	>
+		<a
+			href={resolve('/home')}
+			class="flex h-8 min-w-0 items-center gap-2 rounded-[4px] px-1 text-lg font-bold tracking-tight focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+			aria-label={m.app_branding_home({ name: 'PostMovo' })}
+			data-testid="sidebar-home-brand"
+		>
+			<Logo width={24} height={24} decorative />
+			<PostmovoWordmark class="group-data-[collapsible=icon]:hidden" />
+		</a>
+	</Sidebar.Header>
+
+	<!-- Folded, every entry keeps a 32px square in the middle of the rail. -->
+	<Sidebar.Content class="overflow-y-auto py-3 ps-3 pe-[11px]">
+		{#if settingsMenu}
 			<SettingsSidebarNav
 				backHref={settingsBackHref}
 				onNavigate={() => sidebar.setOpenMobile(false)}
 			/>
-		</Sidebar.Content>
-	{:else}
-		<!-- Folded, every part keeps one 32px column in the middle of the rail (`pe-1.5`). -->
-		<Sidebar.Header
-			class="gap-4 px-3 pt-4 pb-3 group-data-[collapsible=icon]:pe-1.5"
-			data-testid="app-sidebar"
-		>
-			<!-- The logo alone, its mark on the column of the menu's icons. -->
-			<div class="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col">
-				<a
-					href={resolve('/home')}
-					class="flex min-h-9 min-w-0 items-center gap-2 rounded-md px-2 text-lg font-bold tracking-tight group-data-[collapsible=icon]:px-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
-					aria-label={m.app_branding_home({ name: 'PostMovo' })}
-					data-testid="sidebar-home-brand"
-				>
-					<Logo width={26} height={26} decorative />
-					<PostmovoWordmark class="group-data-[collapsible=icon]:hidden" />
-				</a>
-				{#if !sidebar.isMobile}
-					<button
-						type="button"
-						class="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
-						aria-label={m.common_toggle_sidebar()}
-						aria-expanded={sidebar.open}
-						title={m.common_toggle_sidebar()}
-						data-testid="sidebar-collapse"
-						onclick={() => sidebar.toggle()}
-					>
-						<PanelLeft class="size-4 rtl:-scale-x-100" aria-hidden="true" />
-					</button>
-				{/if}
-			</div>
-			<!-- A post needs a channel, so New comes with the first one. -->
-			{#if workspace?.can_edit && standing.some}
-				<a
-					href={resolve('/')}
-					class="flex h-10 items-center justify-center gap-1.5 rounded-md bg-primary font-semibold text-primary-foreground transition-colors group-data-[collapsible=icon]:size-8 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none [@media(pointer:coarse)]:h-11"
-					aria-label={m.common_new_post()}
-					data-testid="sidebar-new-post"
-					onclick={startNewPost}
-				>
-					<ThemeIcon role="add" class="size-4" />
-					<span class="group-data-[collapsible=icon]:hidden">{m.sidebar_new()}</span>
-				</a>
-			{/if}
-		</Sidebar.Header>
-
-		<Sidebar.Content class="gap-0 overflow-y-auto px-3 pb-3 group-data-[collapsible=icon]:pe-1.5">
+		{:else}
 			<Sidebar.Menu class="gap-0.5" data-testid="sidebar-workspace-navigation">
-				{#if !confined}
-					{@const active = pathname === '/home'}
-					<Sidebar.MenuItem>
-						<Sidebar.MenuButton
-							isActive={active}
-							class="h-9 text-sm [@media(pointer:coarse)]:h-11"
-							tooltipContent={m.preview_home()}
-							onclick={closeOnPhone}
-						>
-							{#snippet child({ props })}
-								<a {...props} href={resolve('/home')} aria-current={active ? 'page' : undefined}>
-									<ThemeIcon role="home" class="size-4" />
-									<span>{m.preview_home()}</span>
-								</a>
-							{/snippet}
-						</Sidebar.MenuButton>
-					</Sidebar.MenuItem>
-				{/if}
-				{#each navigation as { id, label, icon, item } (id)}
-					{@const active = isNavigationItemActive(item, pathname) && !activeChannel}
-					{@const badge =
-						id === 'communications' ? communityUnread : id === 'review' ? approvalsWaiting : 0}
-					<Sidebar.MenuItem>
-						<Sidebar.MenuButton
-							isActive={active}
-							class="h-9 text-sm [@media(pointer:coarse)]:h-11"
-							tooltipContent={label}
-							onclick={closeOnPhone}
-						>
-							{#snippet child({ props })}
-								<a
-									{...props}
-									href={navigationHref(item)}
-									aria-current={active ? 'page' : undefined}
-									aria-label={badge > 0 ? m.nav_unread_label({ label, count: badge }) : undefined}
-								>
-									<ThemeIcon role={icon} class="size-4" />
-									<span>{label}</span>
-								</a>
-							{/snippet}
-						</Sidebar.MenuButton>
-						{#if id === 'publications' && countsLoaded && standing.some}
-							<Sidebar.MenuBadge
-								class="end-2 top-1/2! min-w-0 -translate-y-1/2 px-0 font-normal text-muted-foreground"
-								aria-hidden="true">{queuedTotal}</Sidebar.MenuBadge
-							>
-						{:else if badge > 0}
-							<Sidebar.MenuBadge
-								class="top-1/2! -translate-y-1/2 rounded-full bg-primary text-[11px] font-semibold text-primary-foreground!"
-								aria-hidden="true">{formatUnreadBadge(badge)}</Sidebar.MenuBadge
-							>
-						{/if}
-					</Sidebar.MenuItem>
-				{/each}
-				{#if !confined}
-					{#if linksShown}
-						{@render pageLink('/analytics/links', 'link', m.compose_ai_context_links())}
-					{/if}
-					{@render pageLink('/media', 'media', m.postmovo_admin_media_library())}
-				{/if}
+				{#each main as entry (entry.id)}{@render entryLink(entry)}{/each}
 			</Sidebar.Menu>
-
 			{#if !confined}
 				<SidebarViews {workspaceId} onnavigate={() => sidebar.setOpenMobile(false)} />
-				<Sidebar.Group
-					class={[
-						'mt-3 p-0 group-data-[collapsible=icon]:hidden',
-						standing.none && !workspace?.can_connect && 'hidden'
-					]}
-				>
-					<div class="flex min-h-9 items-center justify-between px-2 pt-2 pb-1.5">
-						<Sidebar.GroupLabel class="h-auto p-0 text-xs font-normal text-muted-foreground"
-							>{m.postmovo_sidebar_channels()}</Sidebar.GroupLabel
-						>
-						<div class={['flex items-center', !standing.some && 'hidden']}>
-							<a
-								href={resolveAppPath('/settings?tab=channels')}
-								class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
-								aria-label={m.postmovo_sidebar_channel_settings()}
-								title={m.postmovo_sidebar_channel_settings()}
-								onclick={closeOnPhone}
-							>
-								<ThemeIcon role="settings" class="size-4" />
-							</a>
-							{#if workspace?.can_connect}
-								<a
-									href={resolveAppPath('/settings?tab=channels')}
-									class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
-									aria-label={m.postmovo_sidebar_connect_channel()}
-									title={m.postmovo_sidebar_connect_channel()}
-									onclick={openConnect}
-								>
-									<ThemeIcon role="add" class="size-4" />
-								</a>
-							{/if}
-						</div>
-					</div>
-					<div data-testid="sidebar-channels">
-						<ReorderList
-							items={channelEntries}
-							scope={workspaceId}
-							label={m.postmovo_sidebar_channels()}
-							onReorder={(entries) =>
-								saveChannelOrder(
-									workspaceId,
-									entries.map((entry) => entry.key)
-								)}
-						>
-							{#snippet item({ channel }, _index, handle)}
-								{@const active = activeChannel === channel.id}
-								{@const open = channelOpen(channel.id)}
-								{@const count = queued.get(channel.id) ?? 0}
-								{@const name = channelName(channel)}
-								<div
-									data-testid="sidebar-channel"
-									data-sidebar="menu-item"
-									class="group/menu-item relative mb-0.5"
-								>
-									<div class="group/channel relative">
-										{#if canReorder}
-											<button
-												{...handle}
-												type="button"
-												class="absolute -start-3 top-1/2 z-10 flex h-6 w-3 -translate-y-1/2 cursor-grab items-center justify-center rounded-sm text-muted-foreground opacity-0 group-focus-within/channel:opacity-100 group-hover/channel:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:hidden"
-												aria-label={m.image_editor_reorder_layer({ name })}
-												title={m.common_drag_to_reorder()}
-												data-testid="sidebar-channel-reorder"
-											>
-												<ThemeIcon role="drag" class="size-3.5" />
-											</button>
-										{/if}
-										<Sidebar.MenuButton
-											isActive={active && !open}
-											class={[
-												'h-10 text-sm [@media(pointer:coarse)]:h-11',
-												open
-													? 'pe-16'
-													: 'pe-9 group-focus-within/channel:pe-16 group-hover/channel:pe-16 [@media(pointer:coarse)]:pe-16'
-											]}
-											onclick={closeOnPhone}
-										>
-											{#snippet child({ props })}
-												<a
-													{...props}
-													href={channelHref('publish', channel.id)}
-													aria-current={active && activeArea === 'publish' && !open
-														? 'page'
-														: undefined}
-												>
-													<SocialAccountAvatar
-														{name}
-														platform={channel.platform}
-														avatarUrl={channel.account_avatar_url}
-														size="sm"
-													/>
-													<span class="min-w-0 flex-1 truncate">{name}</span>
-												</a>
-											{/snippet}
-										</Sidebar.MenuButton>
-										<span
-											class={[
-												'pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 text-xs',
-												'group-focus-within/channel:hidden group-hover/channel:hidden',
-												open && 'hidden',
-												'[@media(pointer:coarse)]:hidden'
-											]}
-										>
-											{#if channelNeedsReconnect(channel)}
-												<span
-													class="flex size-5 items-center justify-center rounded-full bg-destructive/10 text-destructive"
-													title={m.postmovo_sidebar_channel_problem()}
-												>
-													<ProtectedIcon icon="warning" class="size-3.5" />
-													<span class="sr-only">{m.postmovo_sidebar_channel_problem()}</span>
-												</span>
-											{:else if plan.locked.has(channel.id)}
-												<span
-													class="text-muted-foreground"
-													title={m.postmovo_plan_locked_channel()}
-													data-testid="sidebar-channel-locked"
-												>
-													<ThemeIcon role="lock" class="size-4" />
-													<span class="sr-only">{m.postmovo_plan_locked_channel()}</span>
-												</span>
-											{:else if paused.has(channel.id)}
-												<span
-													class="text-warning-foreground"
-													title={m.postmovo_queue_paused_chip()}
-												>
-													<ProtectedIcon icon="pause" class="size-4" />
-													<span class="sr-only">{m.postmovo_queue_paused_chip()}</span>
-												</span>
-											{:else if countsLoaded}
-												<span class="text-muted-foreground tabular-nums">{count}</span>
-											{/if}
-										</span>
-										<div
-											class={[
-												'absolute end-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5',
-												!open &&
-													'opacity-0 group-focus-within/channel:opacity-100 group-hover/channel:opacity-100 [@media(pointer:coarse)]:opacity-100'
-											]}
-										>
-											{#if workspace?.can_edit && channel.is_active && !plan.locked.has(channel.id)}
-												<a
-													href={resolveAppPath(`/?account_ids=${encodeURIComponent(channel.id)}`)}
-													class="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-9"
-													aria-label={m.postmovo_sidebar_new_post_for({ channel: name })}
-													title={m.postmovo_sidebar_new_post_for({ channel: name })}
-													onclick={newChannelPost}
-													data-testid="sidebar-channel-new-post"
-												>
-													<ThemeIcon role="add" class="size-4" />
-												</a>
-											{/if}
-											<button
-												type="button"
-												class="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-9"
-												aria-expanded={open}
-												aria-label={m.postmovo_sidebar_channel_pages({ channel: name })}
-												onclick={() => toggleChannel(channel.id)}
-												data-testid="sidebar-channel-toggle"
-											>
-												<ThemeIcon role={open ? 'chevron-up' : 'chevron-down'} class="size-4" />
-											</button>
-										</div>
-									</div>
-									{#if open}
-										<Sidebar.MenuSub
-											class="mx-4 mt-0.5 mb-1 gap-0.5"
-											data-testid="sidebar-channel-pages"
-										>
-											{#each channelLinks as link (link.area)}
-												{@const here = active && activeArea === link.area}
-												<Sidebar.MenuSubItem>
-													<Sidebar.MenuSubButton
-														isActive={here}
-														class="h-8 text-[13px] [@media(pointer:coarse)]:h-11"
-														href={channelHref(link.area, channel.id)}
-														aria-current={here ? 'page' : undefined}
-														onclick={closeOnPhone}
-													>
-														<ThemeIcon role={link.icon} class="size-4" />
-														<span>{link.label}</span>
-														{#if link.area === 'publish' && channelNeedsReconnect(channel)}
-															<span
-																class="ms-auto text-destructive"
-																title={m.postmovo_sidebar_channel_problem()}
-															>
-																<ProtectedIcon icon="warning" class="size-3.5" />
-															</span>
-														{:else if link.area === 'publish' && countsLoaded}
-															<span class="ms-auto text-xs text-muted-foreground tabular-nums"
-																>{count}</span
-															>
-														{/if}
-													</Sidebar.MenuSubButton>
-												</Sidebar.MenuSubItem>
-											{/each}
-										</Sidebar.MenuSub>
-									{/if}
-								</div>
-							{/snippet}
-						</ReorderList>
-					</div>
-					{#if standing.none && workspace?.can_connect}
-						<a
-							href={resolveAppPath('/settings?tab=channels')}
-							class="mx-2 flex h-9 items-center gap-2 rounded-md border border-dashed px-2 text-sm text-muted-foreground hover:border-solid hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:h-11"
-							onclick={openConnect}
-							data-testid="sidebar-connect-first"
-						>
-							<ThemeIcon role="add" class="size-4 shrink-0" />
-							<span class="truncate">{m.postmovo_sidebar_connect_channel()}</span>
-						</a>
-					{:else if standing.some && workspace?.can_connect}
-						<p class="px-2 pt-4 pb-1.5 text-xs text-muted-foreground">
-							{m.postmovo_sidebar_connect_more()}
-						</p>
-						<div class="flex flex-wrap items-center gap-1.5 px-2">
-							{#each suggested as platform (platform)}
-								<a
-									href={resolveAppPath('/settings?tab=channels')}
-									class="flex size-7 items-center justify-center rounded-md border bg-background focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
-									aria-label={`${m.common_connect()} ${getPlatformName(platform)}`}
-									onclick={openConnect}
-								>
-									<NetworkMark {platform} class="size-4" />
-								</a>
-							{/each}
-							<a
-								href={resolveAppPath('/settings?tab=channels')}
-								class="flex size-7 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
-								aria-label={m.postmovo_sidebar_more_channels()}
-								title={m.postmovo_sidebar_more_channels()}
-								onclick={openConnect}
-							>
-								<ThemeIcon role="add" class="size-4" />
-							</a>
-						</div>
-					{/if}
+			{/if}
+			{#if developers.length > 0}
+				<Sidebar.Group class="mt-3 p-0">
+					<Sidebar.GroupLabel class="font-medium text-muted-foreground"
+						>{m.postmovo_nav_developers()}</Sidebar.GroupLabel
+					>
+					<Sidebar.Menu class="gap-0.5">
+						{#each developers as entry (entry.id)}{@render entryLink(entry)}{/each}
+					</Sidebar.Menu>
 				</Sidebar.Group>
 			{/if}
-		</Sidebar.Content>
+		{/if}
+		<Sidebar.Menu class="mt-auto gap-0.5 pt-3" data-testid="sidebar-bottom-navigation">
+			{#each bottom as entry (entry.id)}{@render entryLink(entry)}{/each}
+		</Sidebar.Menu>
+	</Sidebar.Content>
 
-		<ChannelUsageCard />
-	{/if}
 	<Sidebar.Footer
-		class="flex-row items-center gap-1 p-3 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:pe-1.5"
+		class="border-t px-3 py-2 group-data-[collapsible=icon]:pe-[11px]"
 		data-testid="sidebar-workspace-footer"
 	>
-		<Sidebar.Menu class="min-w-0 flex-1">
-			<Sidebar.MenuItem>
-				<DropdownMenu.Root bind:open={footerMenuOpen}>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<Sidebar.MenuButton
-								{...props}
-								size="lg"
-								class="data-[state=open]:bg-sidebar-accent"
-								tooltipContent={workspaceName}
-								aria-label={unreadNotifications > 0
-									? `${m.sidebar_switch_workspace()}: ${workspaceName}. ${m.notifications_bell_label({ count: unreadNotifications })}`
-									: `${m.sidebar_switch_workspace()}: ${workspaceName}`}
-								data-testid="workspace-menu-trigger"
-							>
-								<span class="relative shrink-0">
-									<Avatar.Root class="size-8 rounded-lg after:rounded-lg">
-										{#if workspaceAvatar}<Avatar.Image src={workspaceAvatar} alt="" />{/if}
-										<Avatar.Fallback
-											class="rounded-lg bg-foreground text-xs font-bold text-background"
-										>
-											{initials}
-										</Avatar.Fallback>
-									</Avatar.Root>
-									{#if unreadNotifications > 0}
-										<span
-											class="absolute -end-1 -top-1 size-2.5 rounded-full bg-primary ring-2 ring-sidebar"
-											aria-hidden="true"
-											data-testid="sidebar-unread-dot"
-										></span>
-									{/if}
-								</span>
-								<div class="grid min-w-0 flex-1 text-start leading-tight">
-									<span class="truncate text-sm font-semibold">{workspaceName}</span>
-									<span
-										class="truncate text-xs text-muted-foreground"
-										data-testid="sidebar-plan-label">{footerLabel}</span
-									>
-								</div>
-								<ThemeIcon role="chevron-down" class="ms-auto size-4 text-muted-foreground" />
-							</Sidebar.MenuButton>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content class="w-72 p-1.5" side="top" align="start" sideOffset={6}>
-						<AccountMenu
-							onNavigate={() => {
-								footerMenuOpen = false;
-								sidebar.setOpenMobile(false);
-							}}
-							onCreateWorkspace={() => {
-								footerMenuOpen = false;
-								sidebar.setOpenMobile(false);
-								createWorkspaceOpen = true;
-							}}
+		<DropdownMenu.Root bind:open={accountMenuOpen}>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props })}
+					<Sidebar.MenuButton
+						{...props}
+						size="lg"
+						class="h-11 gap-3 py-0.5 ps-1 pe-2 group-data-[collapsible=icon]:justify-center data-[state=open]:bg-sidebar-accent"
+						tooltipContent={workspaceName}
+						aria-label={unreadNotifications > 0
+							? `${m.sidebar_switch_workspace()}: ${workspaceName}. ${m.notifications_bell_label({ count: unreadNotifications })}`
+							: `${m.sidebar_switch_workspace()}: ${workspaceName}`}
+						data-testid="workspace-menu-trigger"
+					>
+						<span class="relative shrink-0">
+							<Avatar.Root class="size-6 rounded-[6px] after:rounded-[6px]">
+								{#if workspaceAvatar}<Avatar.Image
+										src={workspaceAvatar}
+										alt=""
+										class="rounded-[6px]"
+									/>{/if}
+								<Avatar.Fallback
+									class="rounded-[6px] bg-foreground text-[10px] font-semibold text-background"
+								>
+									{workspaceInitials(workspace?.name)}
+								</Avatar.Fallback>
+							</Avatar.Root>
+							{#if unreadNotifications > 0}
+								<span
+									class="absolute -end-1 -top-1 size-2.5 rounded-full bg-primary ring-2 ring-sidebar"
+									aria-hidden="true"
+									data-testid="sidebar-unread-dot"
+								></span>
+							{/if}
+						</span>
+						<span
+							class="grid min-w-0 flex-1 text-start text-sm leading-5 group-data-[collapsible=icon]:hidden"
+						>
+							<span class="truncate">{workspaceName}</span>
+							<span class="truncate text-muted-foreground">{$auth.user?.email}</span>
+						</span>
+						<ChevronsUpDown
+							class="ms-auto size-4 text-muted-foreground group-data-[collapsible=icon]:hidden"
+							aria-hidden="true"
 						/>
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
-			</Sidebar.MenuItem>
-		</Sidebar.Menu>
+					</Sidebar.MenuButton>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content class="w-72 rounded-none p-1" side="top" align="start" sideOffset={6}>
+				<AccountMenu
+					onNavigate={() => {
+						accountMenuOpen = false;
+						sidebar.setOpenMobile(false);
+					}}
+					onCreateWorkspace={() => {
+						accountMenuOpen = false;
+						sidebar.setOpenMobile(false);
+						createWorkspaceOpen = true;
+					}}
+				/>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
 	</Sidebar.Footer>
-	<Sidebar.Rail />
 </Sidebar.Root>
 
 <CreateWorkspaceDialog bind:open={createWorkspaceOpen} />

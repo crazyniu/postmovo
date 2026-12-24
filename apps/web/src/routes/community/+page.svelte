@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.postmovo_nav_community()} - PostMovo</title>
+	<title>{m.common_inbox()} - PostMovo</title>
 </svelte:head>
 
 <CommunityPage />

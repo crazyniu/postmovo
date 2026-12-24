@@ -35,7 +35,7 @@
 	data-slot="badge"
 	data-tone={tone}
 	class={cn(
-		'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
+		'inline-flex items-center rounded-[4px] border px-1.5 py-0.5 text-xs font-medium',
 		badgeToneClasses[tone],
 		className
 	)}

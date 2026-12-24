@@ -314,8 +314,7 @@
 						variant="outline"
 						size="sm"
 						class="[@media(pointer:coarse)]:min-h-11"
-						href={resolveAppPath('/settings?tab=channels')}
-						>{m.postmovo_billing_manage_channels()}</Button
+						href={resolveAppPath('/connections')}>{m.postmovo_billing_manage_channels()}</Button
 					>
 				</div>
 				<div class="flex flex-wrap items-center gap-4 p-4">
@@ -330,8 +329,7 @@
 						variant="outline"
 						size="sm"
 						class="[@media(pointer:coarse)]:min-h-11"
-						href={resolveAppPath('/settings?tab=members')}
-						>{m.postmovo_billing_manage_team()}</Button
+						href={resolveAppPath('/members')}>{m.postmovo_billing_manage_team()}</Button
 					>
 				</div>
 			</div>

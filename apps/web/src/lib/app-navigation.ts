@@ -37,7 +37,15 @@ const appRouteFamilies = {
 	analytics: ['/insights'],
 	links: ['/analytics/links'],
 	media: ['/media'],
-	settings: ['/settings']
+	settings: [
+		'/settings',
+		'/connections',
+		'/channels',
+		'/members',
+		'/api-keys',
+		'/webhooks',
+		'/logs'
+	]
 } satisfies Record<AppRouteFamily, readonly string[]>;
 
 export const primaryNavigation: PrimaryNavigationItem[] = [
@@ -94,7 +102,7 @@ export const primaryNavigation: PrimaryNavigationItem[] = [
 	{
 		id: 'accounts',
 		label: 'Channels',
-		href: '/settings?tab=channels',
+		href: '/connections',
 		family: 'settings',
 		mobile: false
 	},
@@ -191,7 +199,10 @@ export function confinedApproverRedirect(
 	if (!isConfinedApprover(workspace)) return null;
 	if (pathname === '/calendar' || pathname.startsWith('/calendar/')) return '/review';
 	if (isAppRouteInFamily(pathname, 'settings')) {
-		return settingsTab && isSettingsTabAvailable(workspace, settingsTab) ? null : '/review';
+		// Settings opens on Profile; the pages beside it are not theirs.
+		return pathname === '/settings' && isSettingsTabAvailable(workspace, settingsTab ?? 'profile')
+			? null
+			: '/review';
 	}
 	const allowed = primaryNavigation.some(
 		(item) =>

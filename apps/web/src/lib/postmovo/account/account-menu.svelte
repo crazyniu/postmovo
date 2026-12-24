@@ -1,23 +1,26 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's account menu, opened from the workspace button at
-	// the bottom of the sidebar. Who you are and your plan first, then Settings,
-	// Channels, billing and help, the developer tools, workspaces and sign out.
+	// PostMovo fork: the account menu, opened from the button at the bottom of
+	// the sidebar: who you are, the workspaces, then notifications, billing,
+	// settings and the appearance, and signing out last.
 	import { goto } from '$app/navigation';
+	import { mode, setMode } from 'mode-watcher';
 	import { get } from 'svelte/store';
+	import * as Avatar from '@openpost/ui/components/avatar';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
-	import WorkspaceMenuItems from '#lib/components/workspace-menu-items.svelte';
+	import { isConfinedApprover } from '#lib/app-navigation.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import WorkspaceMenuItems from '#lib/components/workspace-menu-items.svelte';
+	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { channelCount } from '../billing/billing.ts';
 	import { canInstallApp, installApp } from '#lib/pwa/install.ts';
-	import { SUPPORT_URL } from '#lib/postmovo/support.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { createPlanStanding, planName } from '../billing/plan-standing.svelte.ts';
+	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
+	import { workspaceInitials } from './workspace-initials.ts';
 
 	interface Props {
 		onNavigate: () => void;
@@ -26,39 +29,22 @@
 
 	let { onNavigate, onCreateWorkspace }: Props = $props();
 
-	const HELP_URL = 'https://postmovo.com/docs/';
 	const CHANGES_URL = 'https://postmovo.com/news';
 
+	const user = $derived($auth.user);
+	const avatar = $derived(getAuthenticatedMediaURL(user?.avatar_url?.trim() ?? ''));
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const plan = createPlanStanding(() => workspace?.id ?? '');
 	const managesBilling = $derived(
 		(workspace?.organization_role === 'owner' || workspace?.organization_role === 'admin') &&
 			plan.enabled
 	);
-	const planLabel = $derived(
-		plan.trialActive ? m.postmovo_plan_trial_label() : planName(plan.plan)
-	);
-	const channels = $derived(plan.usedChannels ?? 0);
 	const unread = $derived(notificationInbox.snapshot(workspace?.id ?? '').unreadCount);
-	function openNotifications() {
-		onNavigate();
-		void goto(resolveAppPath('/inbox/notifications'));
-	}
+	const dark = $derived(mode.current === 'dark');
 
-	const rows = $derived<{ icon: ThemeIconRole; label: string; tab: string; shown: boolean }[]>([
-		{ icon: 'settings', label: m.common_settings(), tab: '', shown: true },
-		{ icon: 'plugin', label: m.postmovo_sidebar_channels(), tab: 'channels', shown: true },
-		{
-			icon: 'billing',
-			label: m.postmovo_settings_billing(),
-			tab: 'plans',
-			shown: managesBilling
-		}
-	]);
-
-	function open(tab: string) {
+	function open(path: string) {
 		onNavigate();
-		void goto(resolveAppPath(tab ? `/settings?tab=${tab}` : '/settings'));
+		void goto(resolveAppPath(path));
 	}
 
 	async function signOut() {
@@ -73,29 +59,52 @@
 		await goto(resolveAppPath('/login'));
 	}
 
-	const itemClass = 'min-h-9 gap-3 [@media(pointer:coarse)]:min-h-11';
+	const itemClass = 'min-h-8 gap-2 text-sm [@media(pointer:coarse)]:min-h-11';
 </script>
 
-<div class="grid gap-0.5 px-2 pt-2 pb-1" data-testid="account-menu-identity">
-	<span class="truncate text-xs text-muted-foreground">{$auth.user?.email}</span>
-	<span class="mt-2 truncate text-sm font-semibold">{workspace?.organization_name}</span>
-	<span class="truncate text-xs text-muted-foreground"
-		>{m.postmovo_plan_summary({ plan: planLabel, channels: channelCount(channels) })}</span
-	>
+{#snippet row(icon: ThemeIconRole, label: string, path: string)}
+	<DropdownMenu.Item class={itemClass} onSelect={() => open(path)}>
+		<ThemeIcon role={icon} class="size-4 text-muted-foreground" />{label}
+	</DropdownMenu.Item>
+{/snippet}
+
+<div class="flex min-w-0 items-center gap-2 px-2 py-1.5" data-testid="account-menu-identity">
+	<Avatar.Root class="size-6 rounded-[6px] after:rounded-[6px]">
+		{#if avatar}<Avatar.Image src={avatar} alt="" class="rounded-[6px]" />{/if}
+		<Avatar.Fallback class="rounded-[6px] bg-foreground text-[10px] font-semibold text-background"
+			>{workspaceInitials(user?.display_name || user?.email)}</Avatar.Fallback
+		>
+	</Avatar.Root>
+	<span class="min-w-0 truncate text-sm">{user?.email}</span>
 </div>
+<DropdownMenu.Separator />
+<WorkspaceMenuItems
+	label={m.common_workspaces()}
+	onSelect={onNavigate}
+	onInvite={isConfinedApprover(workspace) ? undefined : () => open('/members')}
+	onCreate={onCreateWorkspace}
+	showSettings={false}
+/>
+<DropdownMenu.Separator />
 {#if managesBilling && !plan.paid}
 	<DropdownMenu.Item
-		class="mx-1 my-1.5 min-h-9 justify-center gap-2 rounded-lg border font-medium [@media(pointer:coarse)]:min-h-11"
-		onSelect={() => open('plans')}
+		class={itemClass}
+		onSelect={() => open('/settings?tab=plans')}
 		data-testid="account-menu-upgrade"
 	>
-		<ThemeIcon role="launch" class="size-4" />{m.postmovo_plan_upgrade()}
+		<ThemeIcon role="launch" class="size-4 text-muted-foreground" />{m.postmovo_plan_upgrade()}
+		{#if plan.trialActive}
+			<span class="ms-auto text-xs text-muted-foreground"
+				>{plan.trialDaysLeft > 1
+					? m.postmovo_usage_trial({ days: plan.trialDaysLeft })
+					: m.postmovo_usage_trial_one()}</span
+			>
+		{/if}
 	</DropdownMenu.Item>
 {/if}
-<DropdownMenu.Separator />
 <DropdownMenu.Item
 	class={itemClass}
-	onSelect={openNotifications}
+	onSelect={() => open('/inbox/notifications')}
 	data-testid="account-menu-notifications"
 >
 	<ThemeIcon role="notification" class="size-4 text-muted-foreground" />{m.common_notifications()}
@@ -108,44 +117,21 @@
 		>
 	{/if}
 </DropdownMenu.Item>
-{#each rows.filter((row) => row.shown) as row (row.tab)}
-	<DropdownMenu.Item class={itemClass} onSelect={() => open(row.tab)}>
-		<ThemeIcon role={row.icon} class="size-4 text-muted-foreground" />{row.label}
-	</DropdownMenu.Item>
-{/each}
-<DropdownMenu.Sub>
-	<DropdownMenu.SubTrigger class={itemClass}>
-		<ThemeIcon role="help" class="size-4 text-muted-foreground" />{m.postmovo_help_support()}
-	</DropdownMenu.SubTrigger>
-	<DropdownMenu.SubContent class="w-56">
-		<DropdownMenu.Item
-			class={itemClass}
-			onSelect={() => window.open(HELP_URL, '_blank', 'noopener')}
-			>{m.postmovo_help_center()}</DropdownMenu.Item
-		>
-		<DropdownMenu.Item class={itemClass} onSelect={() => (window.location.href = SUPPORT_URL)}
-			>{m.app_error_support()}</DropdownMenu.Item
-		>
-		<DropdownMenu.Item
-			class={itemClass}
-			onSelect={() => window.open(CHANGES_URL, '_blank', 'noopener')}
-			>{m.postmovo_whats_new()}</DropdownMenu.Item
-		>
-	</DropdownMenu.SubContent>
-</DropdownMenu.Sub>
-<DropdownMenu.Separator />
-<DropdownMenu.Item class={itemClass} onSelect={() => open('developer')}>
-	<ThemeIcon role="code" class="size-4 text-muted-foreground" />{m.postmovo_settings_api()}
+{#if managesBilling}
+	{@render row('billing', m.postmovo_settings_billing(), '/settings?tab=plans')}
+{/if}
+{@render row('settings', m.common_settings(), '/settings')}
+<DropdownMenu.Item class={itemClass} onSelect={() => setMode(dark ? 'light' : 'dark')}>
+	<ThemeIcon role="appearance" class="size-4 text-muted-foreground" />{dark
+		? m.postmovo_nav_light_mode()
+		: m.postmovo_nav_dark_mode()}
 </DropdownMenu.Item>
-<DropdownMenu.Item class={itemClass} onSelect={() => open('integrations')}>
-	<ThemeIcon
-		role="sparkles"
-		class="size-4 text-muted-foreground"
-	/>{m.postmovo_settings_integrations()}
+<DropdownMenu.Item
+	class={itemClass}
+	onSelect={() => window.open(CHANGES_URL, '_blank', 'noopener')}
+>
+	<ThemeIcon role="sparkles" class="size-4 text-muted-foreground" />{m.postmovo_whats_new()}
 </DropdownMenu.Item>
-<DropdownMenu.Separator />
-<WorkspaceMenuItems onCreate={onCreateWorkspace} onSelect={onNavigate} showSettings={false} />
-<DropdownMenu.Separator />
 {#if $canInstallApp}
 	<DropdownMenu.Item
 		class={itemClass}
@@ -157,6 +143,12 @@
 		<ThemeIcon role="download" class="size-4 text-muted-foreground" />{m.pwa_install_action()}
 	</DropdownMenu.Item>
 {/if}
-<DropdownMenu.Item class={itemClass} onSelect={signOut} data-testid="account-menu-sign-out">
-	<ThemeIcon role="logout" class="size-4 text-muted-foreground" />{m.common_sign_out()}
+<DropdownMenu.Separator />
+<DropdownMenu.Item
+	variant="destructive"
+	class={itemClass}
+	onSelect={signOut}
+	data-testid="account-menu-sign-out"
+>
+	<ThemeIcon role="logout" class="size-4" />{m.common_sign_out()}
 </DropdownMenu.Item>

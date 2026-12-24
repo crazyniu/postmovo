@@ -39,7 +39,7 @@ export function offeredNetworks<P extends { platform: string }>(providers: reado
 }
 
 /** The networks most people post to, best known first. */
-export const popularNetworks: readonly string[] = [
+const popularNetworks: readonly string[] = [
 	'instagram',
 	'facebook',
 	'tiktok',

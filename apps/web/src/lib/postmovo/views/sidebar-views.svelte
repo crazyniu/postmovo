@@ -75,7 +75,7 @@
 
 {#if views.length > 0}
 	<Sidebar.Group class="mt-3 p-0 group-data-[collapsible=icon]:hidden" data-testid="sidebar-views">
-		<Sidebar.GroupLabel class="h-auto px-2 pt-2 pb-1.5 text-xs font-normal text-muted-foreground"
+		<Sidebar.GroupLabel class="font-medium text-muted-foreground"
 			>{m.postmovo_views_title()}</Sidebar.GroupLabel
 		>
 		<ReorderList
@@ -100,7 +100,7 @@
 					{/if}
 					<Sidebar.MenuButton
 						isActive={active}
-						class="h-9 pe-9 text-sm [@media(pointer:coarse)]:h-11"
+						class="pe-9 text-sm [@media(pointer:coarse)]:h-11"
 						onclick={onnavigate}
 					>
 						{#snippet child({ props })}

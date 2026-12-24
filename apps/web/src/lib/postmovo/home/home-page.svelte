@@ -431,12 +431,12 @@
 
 			<section
 				class="flex flex-col rounded-xl border bg-card p-5"
-				aria-label={m.postmovo_nav_community()}
+				aria-label={m.common_inbox()}
 				data-testid="home-comments"
 			>
 				{@render sectionHead(
 					'communications',
-					m.postmovo_nav_community(),
+					m.common_inbox(),
 					'/community',
 					toAnswer > 0 ? m.postmovo_home_unanswered({ count: toAnswer }) : ''
 				)}

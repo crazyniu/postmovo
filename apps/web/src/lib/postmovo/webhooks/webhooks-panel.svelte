@@ -31,6 +31,7 @@
 		type Webhook,
 		type WebhookDelivery
 	} from './api.ts';
+	import { deliveryLabel, deliveryTone, endpointHost } from './delivery.ts';
 	import { eventDescription } from './events.ts';
 	import SettingsHeading from '../settings/settings-heading.svelte';
 
@@ -139,29 +140,6 @@
 		}
 		return m.postmovo_webhooks_no_deliveries();
 	}
-
-	function deliveryLabel(delivery: WebhookDelivery) {
-		if (delivery.response_status) return String(delivery.response_status);
-		if (delivery.status === 'pending') return m.common_pending();
-		if (delivery.status === 'delivered') return m.settings_invitation_status_delivered();
-		if (delivery.status === 'cancelled') return m.common_cancelled();
-		return m.activity_status_failed();
-	}
-
-	function deliveryTone(delivery: WebhookDelivery) {
-		if (delivery.status === 'delivered') return 'success' as const;
-		if (delivery.status === 'pending') return 'neutral' as const;
-		return 'destructive' as const;
-	}
-
-	function host(value: string | undefined) {
-		if (!value) return '';
-		try {
-			return new URL(value).host;
-		} catch {
-			return value;
-		}
-	}
 </script>
 
 <SettingsHeading intro={m.postmovo_webhooks_intro()}>
@@ -266,7 +244,7 @@
 						<Badge tone={deliveryTone(delivery)}>{deliveryLabel(delivery)}</Badge>
 						<span class="font-mono">{delivery.event_type}</span>
 						<span class="min-w-0 flex-1 truncate text-muted-foreground"
-							>{host(endpointURL.get(delivery.webhook_id))}</span
+							>{endpointHost(endpointURL.get(delivery.webhook_id))}</span
 						>
 						<span class="text-muted-foreground">{formatRelativeTime(delivery.created_at)}</span>
 						{#if canEdit && (delivery.status === 'failed' || delivery.status === 'cancelled')}

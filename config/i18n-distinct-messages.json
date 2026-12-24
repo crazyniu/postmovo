@@ -21,7 +21,6 @@
     "text_card_off",
     "video_editor_record_countdown_off"
   ],
-  "Other": ["postmovo_settings_other", "video_editor_media_filter_other"],
   "Preview": ["compose_preview", "stock_media_preview"],
   "Published": ["activity_status_published", "activity_tab_published"],
   "Publishing": ["activity_status_publishing", "notifications_group_publishing"],
@@ -32,7 +31,6 @@
   "Share": ["chart_share", "preview_share"],
   "Source": ["media_source", "workflows_utm_source"],
   "Table": ["analytics_export_table", "workflows_table"],
-  "Team": ["postmovo_settings_team", "settings_plan_team"],
   "Unread": ["notifications_filter_unread", "notifications_status_unread"],
   "View": ["image_editor_view", "publication_menu_view"],
   "Views": ["analytics_views", "postmovo_views_title"],

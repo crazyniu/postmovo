@@ -183,7 +183,7 @@
 		return account ? destinationAccountLabel(account) : '';
 	}
 	function settingsHref(accountId: string) {
-		return resolveAppPath(`/settings?tab=channels&account_id=${encodeURIComponent(accountId)}`);
+		return resolveAppPath(`/connections?account_id=${encodeURIComponent(accountId)}`);
 	}
 
 	// Replying: one open reply box, and replies sent here shown until the next sync.
@@ -379,7 +379,7 @@
 {/snippet}
 
 <PageContainer
-	title={m.postmovo_nav_community()}
+	title={m.common_inbox()}
 	themeIconRole="communications"
 	headerActionLayout="inline"
 	loading={initialLoading}
@@ -411,7 +411,7 @@
 	{#snippet navigation()}
 		{#if !frameQuiet}
 			<div class="flex flex-col gap-3">
-				<PageTabs active={activeTab} label={m.postmovo_nav_community()} {tabs} />
+				<PageTabs active={activeTab} label={m.common_inbox()} {tabs} />
 				<div class="flex flex-wrap items-center gap-2">
 					<AppSelect
 						value={channel}

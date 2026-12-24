@@ -15,6 +15,12 @@
   --pm-accent-soft: rgb(192 132 252 / 0.12);
   --pm-link: #c4a1ff;
 
+  /* The docs keep their round corners; the app's own look is square. */
+  --radius: 0.5rem;
+  --theme-radius-md: 0.5rem;
+  --theme-radius-lg: 0.625rem;
+  --theme-radius-media: 0.625rem;
+
   --background: var(--pm-bg);
   --foreground: var(--pm-fg);
   --card: var(--pm-bg);

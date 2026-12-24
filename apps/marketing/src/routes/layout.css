@@ -146,6 +146,40 @@
 /* The shared controls the site borrows (cookie notice, search field, focus ring) keep
    their own shades here, so a change of the app's look never restyles the public site. */
 .dark {
+	--radius: 0.5rem;
+	--theme-control-height: 2.25rem;
+	--theme-font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+	--background: oklch(0.16 0.01 255);
+	--foreground: oklch(0.94 0.004 255);
+	--card: oklch(0.195 0.012 255);
+	--card-foreground: oklch(0.94 0.004 255);
+	--popover: oklch(0.225 0.012 255);
+	--popover-foreground: oklch(0.94 0.004 255);
+	--secondary: oklch(0.195 0.012 255);
+	--secondary-foreground: oklch(0.94 0.004 255);
+	--muted: oklch(0.135 0.01 255);
+	--muted-foreground: oklch(0.72 0.01 255);
+	--border: oklch(0.26 0.014 255);
+	--input: oklch(0.34 0.014 255);
+	--accent-foreground: oklch(0.94 0.004 255);
+	--selection-foreground: oklch(0.94 0.004 255);
+	--action-ordinary: oklch(0.195 0.012 255);
+	--action-ordinary-foreground: oklch(0.94 0.004 255);
+	--action-ordinary-border: oklch(0.34 0.014 255);
+	--action-ordinary-hover: oklch(0.225 0.012 255);
+	--action-ordinary-active: oklch(0.26 0.012 255);
+	--action-quiet-foreground: oklch(0.94 0.004 255);
+	--action-quiet-hover: oklch(0.135 0.01 255);
+	--action-quiet-active: color-mix(in oklch, oklch(0.135 0.01 255) 86%, oklch(0.94 0.004 255));
+	--field: oklch(0.195 0.012 255);
+	--field-foreground: oklch(0.94 0.004 255);
+	--field-border: oklch(0.34 0.014 255);
+	--field-hover: oklch(0.135 0.01 255);
+	--field-focus: oklch(0.195 0.012 255);
+	--field-disabled: oklch(0.135 0.01 255);
+	--field-disabled-foreground: oklch(0.72 0.01 255);
+	--disabled: oklch(0.135 0.01 255);
+	--disabled-foreground: oklch(0.72 0.01 255);
 	--primary: oklch(0.74 0.14 264);
 	--accent: oklch(0.3 0.063 264);
 	--ring: oklch(0.94 0.004 255);

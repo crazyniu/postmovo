@@ -5,11 +5,11 @@ import { m } from '#lib/paraglide/messages.js';
 
 /** The pages a view can point at, with the name a new view starts from. */
 const viewPages: readonly { path: string; name: () => string }[] = [
-	{ path: '/publications', name: m.postmovo_nav_publish },
-	{ path: '/calendar', name: m.postmovo_nav_publish },
+	{ path: '/publications', name: m.common_posts },
+	{ path: '/calendar', name: m.common_posts },
 	{ path: '/create', name: m.common_create },
-	{ path: '/community', name: m.postmovo_nav_community },
-	{ path: '/insights', name: m.postmovo_nav_insights }
+	{ path: '/community', name: m.common_inbox },
+	{ path: '/insights', name: m.common_analytics }
 ];
 
 // The workspace is the view's own, and one-shot parameters are not filters.

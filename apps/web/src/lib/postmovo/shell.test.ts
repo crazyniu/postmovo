@@ -1,27 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-	channelAreaOf,
-	channelAreaPath,
-	removedRoutePath,
-	suggestedChannelPlatforms
-} from './shell.ts';
+import { removedRoutePath } from './shell.ts';
 
-describe('PostMovo sidebar', () => {
-	it('suggests networks the workspace has not connected', () => {
-		const connectable = ['x', 'linkedin', 'bluesky', 'facebook', 'instagram', 'tiktok', 'threads'];
-		expect(suggestedChannelPlatforms(['x', 'linkedin'], connectable)).toEqual([
-			'instagram',
-			'facebook',
-			'tiktok',
-			'threads'
-		]);
-		expect(suggestedChannelPlatforms([], ['nostr', 'youtube', 'bluesky', 'discord'])).toEqual([
-			'youtube',
-			'bluesky',
-			'discord'
-		]);
-	});
-
+describe('old addresses', () => {
 	it('sends the addresses of removed pages to one that exists', () => {
 		expect(removedRoutePath('/video-editor/abc')).toBe('/publications');
 		expect(removedRoutePath('/studio')).toBe('/publications');
@@ -44,23 +24,9 @@ describe('PostMovo sidebar', () => {
 	});
 
 	it("keeps a network's sign-in result on the way from the old Accounts page", () => {
-		expect(removedRoutePath('/accounts')).toBe('/settings?tab=channels');
+		expect(removedRoutePath('/accounts')).toBe('/connections');
 		expect(removedRoutePath('/accounts', '?oauth_status=failed&workspace_id=ws-1')).toBe(
-			'/settings?tab=channels&oauth_status=failed&workspace_id=ws-1'
+			'/connections?oauth_status=failed&workspace_id=ws-1'
 		);
-	});
-});
-
-describe('channel pages', () => {
-	it('knows which channel page is open and links each one to the channel', () => {
-		expect(channelAreaOf('/calendar')).toBe('publish');
-		expect(channelAreaOf('/publications')).toBe('publish');
-		expect(channelAreaOf('/community')).toBe('community');
-		expect(channelAreaOf('/insights')).toBe('insights');
-		expect(channelAreaOf('/home')).toBeNull();
-		expect(channelAreaPath('publish', 'yt 1', '/publications?tab=drafts')).toBe(
-			'/publications?tab=drafts&channel=yt+1'
-		);
-		expect(channelAreaPath('insights', 'yt', '/calendar')).toBe('/insights?channel=yt');
 	});
 });

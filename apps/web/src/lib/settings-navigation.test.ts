@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+	canOpenSettings,
+	getSettingsDestination,
 	getSettingsDestinations,
 	normalizeSettingsTab,
+	settingsOwnPage,
 	type SettingsAccess
 } from './settings-navigation.ts';
 
@@ -112,17 +115,17 @@ describe('settings destinations by role', () => {
 describe('normalizeSettingsTab', () => {
 	it('resolves aliases', () => {
 		const owner = access(member('admin', 'owner'));
-		expect(normalizeSettingsTab('team', owner)).toBe('members');
-		expect(normalizeSettingsTab('accounts', owner)).toBe('channels');
+		expect(normalizeSettingsTab('account', owner)).toBe('profile');
+		expect(normalizeSettingsTab('appearance', owner)).toBe('preferences');
+		expect(normalizeSettingsTab('workspace', owner)).toBe('general');
 	});
 
-	it('falls back to a destination the person can see', () => {
-		expect(normalizeSettingsTab(null, access(member('admin', 'owner')))).toBe('general');
-		expect(normalizeSettingsTab(null, access(member('viewer', 'member')))).toBe('members');
-		expect(normalizeSettingsTab('general', access(member('viewer', 'member')))).toBe('members');
-		expect(normalizeSettingsTab('plans', access(member('editor', 'member')))).toBe('members');
-		expect(normalizeSettingsTab('schedule', access(member('admin', 'owner')))).toBe('general');
-		expect(normalizeSettingsTab('nonsense', access(member('viewer', 'member')))).toBe('members');
+	it('opens Profile for everything else', () => {
+		expect(normalizeSettingsTab(null, access(member('admin', 'owner')))).toBe('profile');
+		expect(normalizeSettingsTab('general', access(member('viewer', 'member')))).toBe('profile');
+		expect(normalizeSettingsTab('plans', access(member('editor', 'member')))).toBe('profile');
+		expect(normalizeSettingsTab('channels', access(member('admin', 'owner')))).toBe('profile');
+		expect(normalizeSettingsTab('nonsense', access(member('viewer', 'member')))).toBe('profile');
 	});
 
 	it('hides workspace and Organization destinations when there is no workspace', () => {
@@ -140,6 +143,26 @@ describe('normalizeSettingsTab', () => {
 			workspaceLoading: true
 		};
 		expect(normalizeSettingsTab('plans', loading)).toBe('plans');
-		expect(normalizeSettingsTab('nonsense', loading)).toBe('general');
+		expect(normalizeSettingsTab('nonsense', loading)).toBe('profile');
+	});
+});
+
+describe('pages that left Settings', () => {
+	it('knows the page an old address has become', () => {
+		expect(settingsOwnPage('channels')).toBe('/connections');
+		expect(settingsOwnPage('accounts')).toBe('/connections');
+		expect(settingsOwnPage('team')).toBe('/members');
+		expect(settingsOwnPage('tokens')).toBe('/api-keys');
+		expect(settingsOwnPage('webhooks')).toBe('/webhooks');
+		expect(settingsOwnPage('profile')).toBeNull();
+		expect(settingsOwnPage(null)).toBeNull();
+		expect(getSettingsDestination('members').href).toBe('/members');
+		expect(getSettingsDestination('profile').href).toBe('/settings?tab=profile');
+	});
+
+	it('opens them for the people who can use them', () => {
+		expect(canOpenSettings('webhooks', access(member('editor', 'member')))).toBe(true);
+		expect(canOpenSettings('webhooks', access(member('viewer', 'member')))).toBe(false);
+		expect(canOpenSettings('webhooks', { workspace: null, workspaceLoading: true })).toBe(true);
 	});
 });

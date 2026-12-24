@@ -560,10 +560,6 @@
 		{ id: 'sent', label: m.messages_sent_status }
 	];
 
-	const disconnected = $derived(
-		accounts.filter((account) => channelNeedsReconnect(account) && inChannels(channels, account.id))
-	);
-
 	const activeQuery = $derived(
 		tab === 'queue' ? scheduledQuery : tab === 'sent' ? publishedQuery : draftQuery
 	);
@@ -1102,9 +1098,7 @@
 			return publication.status !== 'scheduled' && publication.status !== 'draft';
 		return ['open', 'details', 'share-now', 'add-to-queue'].includes(entryId);
 	}
-	const pageTitle = $derived(
-		channelAccount ? channelName(channelAccount) : m.postmovo_nav_publish()
-	);
+	const pageTitle = $derived(channelAccount ? channelName(channelAccount) : m.common_posts());
 	function menuLabel(publication: Publication) {
 		const title = postName(publication) || m.common_untitled_post();
 		return m.publication_menu_actions_for({
@@ -1329,6 +1323,12 @@
 	{#if channelAccount && canEdit}{@render channelSettings()}{/if}
 {/snippet}
 
+{#snippet newPostAction()}
+	<Button onclick={newPost} data-testid="posts-new"
+		><ThemeIcon role="add" class="size-4" />{m.common_new_post()}</Button
+	>
+{/snippet}
+
 {#snippet channelGoal()}
 	<ChannelGoal
 		{workspaceId}
@@ -1522,6 +1522,7 @@
 	leading={channelAccount ? channelAvatar : undefined}
 	trailing={titleTools}
 	meta={channelAccount ? channelGoal : undefined}
+	actions={canEdit && standing.some ? newPostAction : undefined}
 >
 	{#snippet navigation()}
 		{#if tabsShown || !frameQuiet}
@@ -1529,7 +1530,7 @@
 				{#if tabsShown}
 					<PageTabs
 						active={tab}
-						label={m.postmovo_nav_publish()}
+						label={m.common_posts()}
 						tabs={shownTabs.map((item) => ({
 							id: item.id,
 							href: tabPath(item.id),
@@ -1631,24 +1632,6 @@
 		{/if}
 	{/snippet}
 
-	{#if disconnected.length > 0}
-		<div class="mb-4 flex flex-col gap-2" data-testid="publish-lost-access">
-			{#each disconnected as account (account.id)}
-				<InlineNotice
-					tone="error"
-					message={m.postmovo_publish_reconnect_banner({ channel: channelName(account) })}
-				>
-					{#snippet actions()}
-						{#if canConnect}
-							<Button variant="focal" size="sm" onclick={() => reconnect(account.id)}
-								><ThemeIcon role="refresh" class="size-4" />{m.postmovo_channel_refresh()}</Button
-							>
-						{/if}
-					{/snippet}
-				</InlineNotice>
-			{/each}
-		</div>
-	{/if}
 	{#if loadError}
 		<InlineNotice tone="error" message={loadError}>
 			{#snippet actions()}
