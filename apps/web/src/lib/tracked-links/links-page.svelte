@@ -21,6 +21,7 @@
 	import type { MoreAction } from '#lib/postmovo/kit/actions.ts';
 	import DataTable from '#lib/postmovo/kit/data-table.svelte';
 	import type { PickOption } from '#lib/postmovo/kit/options.ts';
+	import Pager from '#lib/postmovo/kit/pager.svelte';
 	import PickMenu from '#lib/postmovo/kit/pick-menu.svelte';
 	import type { TableColumn } from '#lib/postmovo/kit/table.ts';
 	import { getLibrary, linkLibraryQuery, type TrackedLink } from '#lib/query/tracked-links.ts';
@@ -350,30 +351,14 @@
 					rowTestId="link"
 				/>
 			</div>
-			{#if library.total > PAGE_SIZE || offset > 0}
-				<nav class="flex items-center justify-between gap-3" aria-label={m.links_pages()}>
-					<p class="text-muted-foreground tabular-nums">
-						{m.links_page_range({
-							from: formatClicks(library.links.length ? offset + 1 : 0),
-							to: formatClicks(offset + library.links.length),
-							total: formatClicks(library.total)
-						})}
-					</p>
-					<div class="flex gap-2">
-						<Button
-							variant="outline"
-							disabled={offset === 0}
-							onclick={() => show(applied, Math.max(0, offset - PAGE_SIZE))}
-							>{m.common_previous()}</Button
-						>
-						<Button
-							variant="outline"
-							disabled={offset + library.links.length >= library.total}
-							onclick={() => show(applied, offset + PAGE_SIZE)}>{m.common_next()}</Button
-						>
-					</div>
-				</nav>
-			{/if}
+			<Pager
+				label={m.links_pages()}
+				{offset}
+				size={PAGE_SIZE}
+				shown={library.links.length}
+				total={library.total}
+				onoffset={(next) => show(applied, next)}
+			/>
 		{:else if library && !hasDomain}
 			<EmptyState
 				themeIconRole="link"

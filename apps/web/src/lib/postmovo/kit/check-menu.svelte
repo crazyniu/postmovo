@@ -5,6 +5,7 @@
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import OptionMark from './option-mark.svelte';
+	import type { Snippet } from 'svelte';
 	import type { PickOption } from './options.ts';
 
 	let {
@@ -13,6 +14,7 @@
 		options,
 		chosen,
 		onchange,
+		footer,
 		testId
 	}: {
 		/** What it chooses, for screen readers and for "Platforms · 2". */
@@ -22,6 +24,8 @@
 		options: readonly PickOption[];
 		chosen: readonly string[];
 		onchange: (chosen: string[]) => void;
+		/** Menu items after the choices, such as "Manage tags". */
+		footer?: Snippet;
 		testId?: string;
 	} = $props();
 
@@ -64,7 +68,14 @@
 			>
 				<OptionMark {option} />
 				<span class="min-w-0 flex-1 truncate">{option.label}</span>
+				{#if option.count !== undefined}
+					<span class="ps-4 text-muted-foreground tabular-nums">{option.count}</span>
+				{/if}
 			</DropdownMenu.CheckboxItem>
 		{/each}
+		{#if footer}
+			{#if options.length}<DropdownMenu.Separator />{/if}
+			{@render footer()}
+		{/if}
 	</DropdownMenu.Content>
 </DropdownMenu.Root>

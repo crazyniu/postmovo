@@ -19,6 +19,7 @@
 		canEdit = false,
 		label = m.media_add_tag(),
 		variant = 'outline',
+		size = 'sm',
 		class: className = '',
 		onToggle,
 		onCreate
@@ -31,6 +32,7 @@
 		canEdit?: boolean;
 		label?: string;
 		variant?: 'outline' | 'ghost';
+		size?: 'sm' | 'default';
 		class?: string;
 		onToggle: (tagId: string, selected: boolean) => void | Promise<boolean | void>;
 		onCreate?: (name: string) => void | Promise<boolean | void>;
@@ -77,7 +79,12 @@
 <Popover.Root {open} onOpenChange={setOpen}>
 	<Popover.Trigger disabled={!canEdit}>
 		{#snippet child({ props })}
-			<Button {...props} {variant} size="sm" class={cn('rounded-full px-2.5', className)}>
+			<Button
+				{...props}
+				{variant}
+				{size}
+				class={cn(size === 'sm' && 'rounded-full px-2.5', className)}
+			>
 				<ThemeIcon role="tag" class="size-3.5" />
 				{label}
 			</Button>

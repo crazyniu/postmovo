@@ -152,6 +152,40 @@
     z-index: 1;
   }
 
+  /* Files as cards: narrower, each with its picture over the whole width. */
+  [data-slot="card-grid"][data-pictures] {
+    --theme-card-width: 13rem;
+  }
+  [data-slot="card-picture"] {
+    display: grid;
+    position: relative;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin: calc(var(--theme-page-gutter) * -1) calc(var(--theme-page-gutter) * -1) 0;
+    border-bottom: var(--theme-border-width) var(--theme-border-style) var(--border);
+    background: var(--muted);
+    overflow: hidden;
+  }
+  [data-slot="card-picture"][data-quiet] > * {
+    opacity: 0.6;
+  }
+  /* A control in a corner of the picture: there on hover, or while it says something. */
+  [data-slot="card-grid-item"] [data-slot="card-corner"] {
+    display: flex;
+    position: absolute;
+    inset-block-start: var(--theme-control-gap);
+    inset-inline-start: var(--theme-control-gap);
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  [data-slot="card-grid-item"] [data-slot="card-corner"][data-end] {
+    inset-inline: auto var(--theme-control-gap);
+  }
+  [data-slot="card-grid-item"]:is(:hover, :focus-within, [data-selected]) [data-slot="card-corner"],
+  [data-slot="card-grid-item"] [data-slot="card-corner"][data-shown] {
+    opacity: 1;
+  }
+
   /* Segmented: a few choices side by side; the chosen one is filled. */
   [data-slot="segmented"] {
     display: inline-flex;
@@ -1288,7 +1322,7 @@
   }
   [data-slot="choice-list"][data-plain] [data-slot="choice"] {
     min-height: calc(var(--theme-table-row-height) - 0.5rem);
-    padding-block: 0;
+    padding-block: 0.25rem;
     padding-inline: var(--theme-panel-padding);
   }
   [data-slot="choice"] {
@@ -1531,6 +1565,43 @@
   [data-slot="media-bar"][data-small] [data-slot="media-bar-button"] {
     width: var(--theme-control-height);
     height: var(--theme-control-height);
+  }
+  /* A file at the size it is looked at, whole and on a quiet ground. */
+  [data-slot="media-stage"] {
+    display: grid;
+    place-items: center;
+    min-height: 10rem;
+    padding: var(--theme-control-gap);
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--muted);
+  }
+  [data-slot="media-stage"] > :is(img, video) {
+    max-width: 100%;
+    max-height: 22rem;
+  }
+  [data-slot="media-stage"] > audio {
+    width: 100%;
+  }
+  /* Lies over the page while files are dragged onto it. */
+  [data-slot="drop-cover"] {
+    display: grid;
+    position: fixed;
+    inset: var(--theme-control-gap);
+    z-index: 50;
+    place-items: center;
+    border: 2px dashed var(--primary);
+    border-radius: var(--theme-radius-lg);
+    background: color-mix(in oklab, var(--background) 88%, transparent);
+    color: var(--primary);
+    font-size: 1rem;
+    font-weight: 500;
+    pointer-events: none;
+  }
+  [data-slot="drop-cover"] > p {
+    display: grid;
+    place-items: center;
+    gap: var(--theme-control-gap);
   }
   /* Attached files as small squares, with what can be done in their corners. */
   [data-slot="media-tiles"] {
