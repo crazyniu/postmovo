@@ -250,27 +250,34 @@ class _PostPageState extends ConsumerState<PostPage> {
       );
     }
     _watch(post);
-    final t = context.t;
+    final t = context.t, writes = ref.watch(canWriteProvider);
     return PmPage(
       bar: NavBar(
-        end: post.state == PostState.sending
+        end: post.state == PostState.sending || !writes
             ? null
             : RoundButton('ellipsis', label: t.more, onTap: () => _more(post)),
       ),
       onRefresh: () => ref.refresh(postProvider(widget.id).future),
-      foot: switch (post.state) {
-        PostState.planned => Row(
-          spacing: 10,
-          children: [
-            Expanded(
-              child: BigButton(t.postNow, kind: Kind.soft, busy: _busy, onTap: () => _now(post)),
-            ),
-            Expanded(child: BigButton(t.edit, onTap: () => _edit(post))),
-          ],
-        ),
-        PostState.draft => BigButton(t.goOnWriting, onTap: () => _edit(post)),
-        _ => null,
-      },
+      foot: !writes
+          ? null
+          : switch (post.state) {
+              PostState.planned => Row(
+                spacing: 10,
+                children: [
+                  Expanded(
+                    child: BigButton(
+                      t.postNow,
+                      kind: Kind.soft,
+                      busy: _busy,
+                      onTap: () => _now(post),
+                    ),
+                  ),
+                  Expanded(child: BigButton(t.edit, onTap: () => _edit(post))),
+                ],
+              ),
+              PostState.draft => BigButton(t.goOnWriting, onTap: () => _edit(post)),
+              _ => null,
+            },
       children: switch (post.state) {
         PostState.sending => _sending(post),
         PostState.live => _live(post),
@@ -301,7 +308,8 @@ class _PostPageState extends ConsumerState<PostPage> {
               ],
             ),
           ),
-          if (post.state == PostState.planned) SmallButton(t.change, onTap: () => _move(post)),
+          if (post.state == PostState.planned && ref.watch(canWriteProvider))
+            SmallButton(t.change, onTap: () => _move(post)),
         ],
       ),
       if (post.text.isNotEmpty) SelectableText(post.text, style: Ty.body.on(c.ink)),
@@ -439,43 +447,45 @@ class _PostPageState extends ConsumerState<PostPage> {
             ],
           ),
           Text(o.error ?? t.noReason(network), style: Ty.body.on(c.ink)),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              if (signIn)
+          if (ref.watch(canWriteProvider))
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                if (signIn)
+                  SmallButton(
+                    t.signIn,
+                    kind: Kind.primary,
+                    onTap: () => context.push('/channels/${o.channelId}/sign-in'),
+                  )
+                else if (o.retryable)
+                  SmallButton(
+                    t.tryAgain,
+                    kind: Kind.primary,
+                    onTap: _busy
+                        ? null
+                        : () => _do(
+                            (api) => api.post(
+                              '/publications/${post.id}/renditions/${o.channelId}/retry',
+                            ),
+                          ),
+                  )
+                else
+                  SmallButton(t.changeAndSend, kind: Kind.primary, onTap: () => _again(post)),
                 SmallButton(
-                  t.signIn,
-                  kind: Kind.primary,
-                  onTap: () => context.push('/channels/${o.channelId}/sign-in'),
-                )
-              else if (o.retryable)
-                SmallButton(
-                  t.tryAgain,
-                  kind: Kind.primary,
+                  t.skipNetwork(network),
+                  kind: Kind.plain,
                   onTap: _busy
                       ? null
-                      : () => _do(
-                          (api) =>
-                              api.post('/publications/${post.id}/renditions/${o.channelId}/retry'),
-                        ),
-                )
-              else
-                SmallButton(t.changeAndSend, kind: Kind.primary, onTap: () => _again(post)),
-              SmallButton(
-                t.skipNetwork(network),
-                kind: Kind.plain,
-                onTap: _busy
-                    ? null
-                    : () async {
-                        final done = await _do(
-                          (api) => api.post('/publications/${post.id}/failure-dismissal'),
-                        );
-                        if (done && mounted) context.pop();
-                      },
-              ),
-            ],
-          ),
+                      : () async {
+                          final done = await _do(
+                            (api) => api.post('/publications/${post.id}/failure-dismissal'),
+                          );
+                          if (done && mounted) context.pop();
+                        },
+                ),
+              ],
+            ),
         ],
       ),
     );
@@ -608,7 +618,13 @@ class _PostPageState extends ConsumerState<PostPage> {
               title: t.openOn(networkName(o.platform)),
               onTap: () => _openLink(o.link!),
             ),
-        PmRow(icon: 'repeat-2', title: t.useAgain, sub: t.useAgainText, onTap: () => _again(post)),
+        if (ref.watch(canWriteProvider))
+          PmRow(
+            icon: 'repeat-2',
+            title: t.useAgain,
+            sub: t.useAgainText,
+            onTap: () => _again(post),
+          ),
         if (links.isNotEmpty)
           PmRow(
             icon: 'share',

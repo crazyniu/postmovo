@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/days.dart';
 import '../../core/offline.dart';
+import '../../core/session.dart';
 import '../../models/people.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
@@ -85,7 +86,10 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
     final posts = ref.watch(monthPostsProvider(month)),
         slots = ref.watch(monthSlotsProvider(month)).value ?? const [];
     final failed = ref.watch(failedPostsProvider).value ?? const [];
-    final all = posts.value;
+    final all = posts.value, workspace = ref.watch(workspaceProvider).value;
+    final waiting = workspace == null || !workspace.approves
+        ? 0
+        : ref.watch(reviewsProvider(workspace.id)).value?.length ?? 0;
     return SafeArea(
       bottom: false,
       child: Column(
@@ -113,6 +117,8 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
                   if (!_month)
                     if (ref.watch(offlineProvider))
                       const OfflineStrip()
+                    else if (waiting > 0)
+                      ApprovalStrip(waiting)
                     else if (failed.isNotEmpty)
                       FailureStrip(
                         failed.first,
@@ -146,7 +152,7 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
                         slots: slots,
                         plain: _month,
                         onOpen: _open,
-                        onWrite: _write,
+                        onWrite: ref.watch(canWriteProvider) ? _write : null,
                       ),
                     ),
                 ],
@@ -292,7 +298,7 @@ class DayTrail extends StatelessWidget {
   /// Under the month only the posts, without the trail.
   final bool plain;
   final ValueChanged<Post> onOpen;
-  final ValueChanged<DateTime?> onWrite;
+  final ValueChanged<DateTime?>? onWrite;
 
   @override
   Widget build(BuildContext context) {
@@ -300,7 +306,11 @@ class DayTrail extends StatelessWidget {
     final own = posts.where((p) => p.at!.sameDay(day)).toList();
     // Times close to each other, or to a post, are one choice for the eye.
     final free = <Slot>[];
-    for (final s in slots.where((s) => s.at.sameDay(day) && s.at.isAfter(now))) {
+    final write = onWrite;
+    for (final s
+        in write == null
+            ? const <Slot>[]
+            : slots.where((s) => s.at.sameDay(day) && s.at.isAfter(now))) {
       final near = [...free.map((f) => f.at), ...own.map((p) => p.at!)];
       if (near.every((at) => s.at.difference(at).inMinutes.abs() >= 60)) free.add(s);
       if (free.length == (own.isEmpty ? 3 : 2)) break;
@@ -315,7 +325,7 @@ class DayTrail extends StatelessWidget {
       for (final p in own)
         (p.at!, row(TrailNode(p.state), PostCard(p, onTap: () => onOpen(p)), top: 16)),
       for (final s in free)
-        (s.at, row(const TrailNode(null), FreeSlot(s.at, onTap: () => onWrite(s.at)))),
+        (s.at, row(const TrailNode(null), FreeSlot(s.at, onTap: () => write!(s.at)))),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     if (plain) {
       return Column(
@@ -393,11 +403,12 @@ class _NothingYet extends StatelessWidget {
 
   final DateTime day;
   final List<Slot> free;
-  final ValueChanged<DateTime?> onWrite;
+  final ValueChanged<DateTime?>? onWrite;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.c, t = context.t, past = day.isBefore(DateTime.now().day0);
+    final c = context.c, t = context.t, write = onWrite;
+    final past = write == null || day.isBefore(DateTime.now().day0);
     return CustomPaint(
       painter: past
           ? null
@@ -431,11 +442,11 @@ class _NothingYet extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           for (final s in free)
-            DayTrail._stop(const TrailNode(null), FreeSlot(s.at, onTap: () => onWrite(s.at))),
+            DayTrail._stop(const TrailNode(null), FreeSlot(s.at, onTap: () => write!(s.at))),
           if (!past && free.isEmpty)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 40),
-              child: BigButton(t.writePost, onTap: () => onWrite(null)),
+              child: BigButton(t.writePost, onTap: () => write(null)),
             ),
           if (free.isNotEmpty)
             Padding(

@@ -8,13 +8,17 @@ import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
 import '../../ui/parts.dart';
+import '../../ui/tab_header.dart';
 import '../../ui/tokens.dart';
 import '../posts/posts_data.dart';
 import 'account_data.dart';
 
 /// One post after the other: to the right it is approved, to the left it goes back.
 class ApprovalsPage extends ConsumerStatefulWidget {
-  const ApprovalsPage({super.key});
+  const ApprovalsPage({super.key, this.home = false});
+
+  /// For people who do nothing else here this is the whole app.
+  final bool home;
 
   @override
   ConsumerState<ApprovalsPage> createState() => _ApprovalsPageState();
@@ -26,6 +30,7 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
   late final _fly = AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
   final _decided = <String>{};
   double _dx = 0, _from = 0, _to = 0;
+  bool _busy = false;
 
   @override
   void initState() {
@@ -65,29 +70,36 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
     }
     HapticFeedback.lightImpact();
     final width = MediaQuery.sizeOf(context).width;
-    final sent = ref.read(apiProvider).put('/publications/${review.postId}/reviews/${review.id}', {
-      'decision': approve ? 'approved' : 'changes_requested',
-      'expected_epoch': review.epoch,
-      'feedback': feedback,
-    });
-    try {
-      await (sent, _go(approve ? width * 1.2 : -width * 1.2)).wait;
-      _decided.add(review.id);
-      if (mounted) say(context, approve ? t.approved : t.sentBack);
-      postsChanged(ref);
-    } on ParallelWaitError<Object?, (AsyncError?, AsyncError?)> catch (e) {
-      final error = e.errors.$1?.error;
-      if (mounted) {
-        say(
-          context,
-          error is ApiError && error.trouble == Trouble.conflict
-              ? t.reviewChanged
-              : troubleText(context, error ?? e),
-          bad: true,
-        );
+    setState(() => _busy = true);
+    Object? trouble;
+    final sent = ref
+        .read(apiProvider)
+        .put('/publications/${review.postId}/reviews/${review.id}', {
+          'decision': approve ? 'approved' : 'changes_requested',
+          'expected_epoch': review.epoch,
+          'feedback': feedback,
+        })
+        .then<void>((_) {}, onError: (Object e) => trouble = e);
+    await _go(approve ? width * 1.2 : -width * 1.2);
+    await sent;
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (trouble == null) {
+        _decided.add(review.id);
+        _dx = 0;
       }
+    });
+    switch (trouble) {
+      case null:
+        say(context, approve ? t.approved : t.sentBack);
+        postsChanged(ref);
+      case final e:
+        await _go(0);
+        if (!mounted) return;
+        final moved = e is ApiError && e.trouble == Trouble.conflict;
+        say(context, moved ? t.reviewChanged : troubleText(context, e), bad: true);
     }
-    if (mounted) setState(() => _dx = 0);
     ref.invalidate(reviewsProvider(workspaceId));
   }
 
@@ -99,7 +111,7 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
     final now = all?.firstOrNull, next = all == null || all.length < 2 ? null : all[1];
     if (now == null) {
       return PmPage(
-        bar: NavBar(title: t.approvals),
+        bar: _bar(t.approvals),
         onRefresh: workspace == null
             ? null
             : () => ref.refresh(reviewsProvider(workspace.id).future),
@@ -114,7 +126,7 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
       );
     }
     return Scaffold(
-      appBar: NavBar(title: t.waitingForYou(all!.length)),
+      appBar: _bar(t.waitingForYou(all!.length)),
       bottomNavigationBar: Foot(
         child: Row(
           spacing: 10,
@@ -123,11 +135,14 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
               child: BigButton(
                 t.sendBack,
                 kind: Kind.plain,
-                onTap: () => _decide(now, workspace!.id, approve: false),
+                onTap: _busy ? null : () => _decide(now, workspace!.id, approve: false),
               ),
             ),
             Expanded(
-              child: BigButton(t.approve, onTap: () => _decide(now, workspace!.id, approve: true)),
+              child: BigButton(
+                t.approve,
+                onTap: _busy ? null : () => _decide(now, workspace!.id, approve: true),
+              ),
             ),
           ],
         ),
@@ -148,15 +163,17 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
                 ),
               ),
             GestureDetector(
-              onHorizontalDragUpdate: (d) => setState(() => _dx += d.delta.dx),
-              onHorizontalDragEnd: (d) {
-                final reach = _dx + (d.primaryVelocity ?? 0) * .12;
-                if (reach.abs() < _throw) {
-                  _go(0);
-                } else {
-                  _decide(now, workspace!.id, approve: reach > 0);
-                }
-              },
+              onHorizontalDragUpdate: _busy ? null : (d) => setState(() => _dx += d.delta.dx),
+              onHorizontalDragEnd: _busy
+                  ? null
+                  : (d) {
+                      final reach = _dx + (d.primaryVelocity ?? 0) * .12;
+                      if (reach.abs() < _throw) {
+                        _go(0);
+                      } else {
+                        _decide(now, workspace!.id, approve: reach > 0);
+                      }
+                    },
               child: Transform.translate(
                 offset: Offset(_dx, 0),
                 child: Transform.rotate(
@@ -170,6 +187,9 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
       ),
     );
   }
+
+  NavBar _bar(String title) =>
+      NavBar(title: title, home: widget.home, end: widget.home ? const AccountButton() : null);
 
   double get _away => (_dx.abs() / 300).clamp(0, 1);
 }

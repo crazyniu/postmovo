@@ -504,7 +504,7 @@
   "trialStart": "开始 {n} 天试用",
   "notNow": "以后再说",
   "paidOnlyTitle": "{network} 需要付费套餐",
-  "oneMoreTitle": "{network} 是第 {n} 个渠道",
+  "oneMoreTitle": "这是第 {n} 个渠道",
   "oneMoreText": "免费版包含 {free} 个。Essentials 每个渠道每月 {each}，{n} 个共 {all}。",
   "oneMorePrice": "Essentials 每个渠道每月 {each}，{n} 个共 {all}。",
   "planFullText": "你的套餐包含 {n} 个渠道，移除一个就能腾出位置。",

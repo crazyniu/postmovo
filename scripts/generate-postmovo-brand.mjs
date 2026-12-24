@@ -89,7 +89,23 @@ const square = tile({ radius: 0 });
 // Android cuts a maskable icon to a circle of 80%, so the plane is drawn smaller there.
 const maskable = tile({ radius: 0, scale: 0.8 });
 
+/** The phone app's launch ground, the sky its first page starts with. */
+const sky = `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="180" viewBox="0 0 90 180">
+  <linearGradient id="s" x1=".325" y1="0" x2=".675" y2="1"><stop stop-color="#7c3aed"/><stop offset=".5" stop-color="#5f27d0"/><stop offset="1" stop-color="#35108a"/></linearGradient>
+  <rect width="90" height="180" fill="url(#s)"/>
+</svg>
+`;
+const android = "apps/mobile/android/app/src/main/res";
+const ios = "apps/mobile/ios/Runner/Assets.xcassets";
+
 await Promise.all([
+  // Android 8 and later draw the icon from ic_plane.xml; these are for older phones.
+  ...Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 }).map(
+    async ([density, size]) =>
+      write(`${android}/mipmap-${density}/ic_launcher.png`, await png(rounded, size).toBuffer()),
+  ),
+  write(`${ios}/AppIcon.appiconset/icon.png`, await opaque(square, 1024).toBuffer()),
+  write(`${ios}/LaunchImage.imageset/sky.png`, await sharp(Buffer.from(sky)).png().toBuffer()),
   ...[
     "assets/brand/icon.svg",
     "assets/brand/logo.svg",

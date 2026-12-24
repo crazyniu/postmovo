@@ -221,7 +221,7 @@ class _OneMore extends ConsumerWidget {
         Semantics(
           header: true,
           child: Text(
-            paidOnly ? t.paidOnlyTitle(name) : t.oneMoreTitle(name, count),
+            paidOnly ? t.paidOnlyTitle(name) : t.oneMoreTitle(count),
             style: Ty.title.on(c.ink),
           ),
         ),

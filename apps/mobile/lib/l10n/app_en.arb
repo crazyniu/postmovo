@@ -1213,12 +1213,9 @@
       }
     }
   },
-  "oneMoreTitle": "{network} is channel number {n}",
+  "oneMoreTitle": "That makes {n} channels",
   "@oneMoreTitle": {
     "placeholders": {
-      "network": {
-        "type": "String"
-      },
       "n": {
         "type": "int"
       }

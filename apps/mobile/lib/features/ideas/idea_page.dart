@@ -214,11 +214,13 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
           onBack: _close,
           end: _idea == null ? null : RoundButton('trash-2', label: t.delete, onTap: _delete),
         ),
-        foot: BigButton(
-          _idea?.postId == null ? t.turnIntoPost : t.openThePost,
-          busy: _busy,
-          onTap: !_ready || _empty ? null : _write,
-        ),
+        foot: !ref.watch(canWriteProvider)
+            ? null
+            : BigButton(
+                _idea?.postId == null ? t.turnIntoPost : t.openThePost,
+                busy: _busy,
+                onTap: !_ready || _empty ? null : _write,
+              ),
         children: [
           if (!_ready)
             _error == null ? const Skeleton([32, 140, 112]) : TroubleBox(_error!, onRetry: _load)

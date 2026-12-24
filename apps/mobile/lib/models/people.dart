@@ -35,10 +35,17 @@ class Workspace {
     required this.canApprove,
     required this.canConnect,
     required this.isOwner,
+    required this.reviewOnly,
   });
 
   final String id, name, avatar, role;
   final bool canEdit, canApprove, canConnect, isOwner;
+
+  /// Sees nothing but the posts sent to them.
+  final bool reviewOnly;
+
+  /// Posts are only ever sent to people with this role.
+  bool get approves => role == 'approver' && canApprove;
 
   factory Workspace.of(Json j) => Workspace(
     id: j['id'] as String,
@@ -49,6 +56,7 @@ class Workspace {
     canApprove: j['can_approve'] == true,
     canConnect: j['can_connect'] == true,
     isOwner: j['organization_role'] == 'owner',
+    reviewOnly: j['review_only_access'] == true,
   );
 }
 

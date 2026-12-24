@@ -1,12 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The upload key lies outside the repository; key.properties (ignored by Git) says where.
+val upload = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
 android {
     namespace = "com.postmovo.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications asks for more than Flutter's own default.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -24,11 +32,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (upload.isNotEmpty()) {
+            create("upload") {
+                storeFile = file(upload.getProperty("storeFile"))
+                storePassword = upload.getProperty("storePassword")
+                keyAlias = upload.getProperty("keyAlias")
+                keyPassword = upload.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key a release build only works on a phone at hand, never in the store.
+            signingConfig = signingConfigs.getByName(if (upload.isEmpty()) "debug" else "upload")
         }
     }
 }

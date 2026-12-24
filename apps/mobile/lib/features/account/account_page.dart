@@ -22,7 +22,7 @@ class AccountPage extends ConsumerWidget {
         all = ref.watch(workspacesProvider).value ?? const [];
     final me = ref.watch(meProvider).value, plan = ref.watch(planProvider).value;
     final channels = ref.watch(channelsProvider).value;
-    final waiting = workspace == null || !workspace.canApprove
+    final waiting = workspace == null || !workspace.approves
         ? 0
         : ref.watch(reviewsProvider(workspace.id)).value?.length ?? 0;
     final name = workspace?.name ?? '';
@@ -81,42 +81,43 @@ class AccountPage extends ConsumerWidget {
           ],
         ),
         if (plan != null && plan.sold) PlanCard(plan),
-        RowCard([
-          PmRow(
-            icon: 'plug',
-            title: t.channels,
-            value: channels == null ? null : '${channels.length}',
-            chevron: true,
-            onTap: () => context.push('/channels'),
-          ),
-          if (channels?.isNotEmpty ?? false)
+        if (!(workspace?.reviewOnly ?? false))
+          RowCard([
             PmRow(
-              icon: 'clock',
-              title: t.postingTimes,
-              onTap: () => context.push('/posting-times'),
-            ),
-          if (workspace?.canApprove ?? false)
-            PmRow(
-              icon: 'circle-check',
-              title: t.approvals,
-              end: waiting == 0
-                  ? null
-                  : Container(
-                      constraints: const BoxConstraints(minWidth: 24),
-                      height: 22,
-                      padding: const EdgeInsets.symmetric(horizontal: 7),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: c.brand,
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Text('$waiting', style: Ty.capS.on(Palette.onBrand)),
-                    ),
+              icon: 'plug',
+              title: t.channels,
+              value: channels == null ? null : '${channels.length}',
               chevron: true,
-              onTap: () => context.push('/approvals'),
+              onTap: () => context.push('/channels'),
             ),
-          PmRow(icon: 'sparkles', title: t.assistants, onTap: () => context.push('/assistants')),
-        ]),
+            if (channels?.isNotEmpty ?? false)
+              PmRow(
+                icon: 'clock',
+                title: t.postingTimes,
+                onTap: () => context.push('/posting-times'),
+              ),
+            if (workspace?.approves ?? false)
+              PmRow(
+                icon: 'circle-check',
+                title: t.approvals,
+                end: waiting == 0
+                    ? null
+                    : Container(
+                        constraints: const BoxConstraints(minWidth: 24),
+                        height: 22,
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: c.brand,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Text('$waiting', style: Ty.capS.on(Palette.onBrand)),
+                      ),
+                chevron: true,
+                onTap: () => context.push('/approvals'),
+              ),
+            PmRow(icon: 'sparkles', title: t.assistants, onTap: () => context.push('/assistants')),
+          ]),
         RowCard([
           PmRow(
             icon: 'settings',
@@ -292,9 +293,7 @@ class _Workspaces extends ConsumerWidget {
         for (final w in all)
           Consumer(
             builder: (context, ref, _) {
-              final waiting = w.canApprove
-                  ? ref.watch(reviewsProvider(w.id)).value?.length ?? 0
-                  : 0;
+              final waiting = w.approves ? ref.watch(reviewsProvider(w.id)).value?.length ?? 0 : 0;
               return PmRow(
                 lead: Avatar(url: w.avatar, name: w.name, size: 44),
                 title: w.name,

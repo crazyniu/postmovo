@@ -102,17 +102,18 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(0, 8, 0, barSpace(context) + 16),
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: _searching
-                        ? SearchField(
-                            controller: _search,
-                            hint: t.searchIdeas,
-                            autofocus: true,
-                            onChanged: (_) => setState(() {}),
-                          )
-                        : _Quick(controller: _quick, busy: _busy, onSave: _keep),
-                  ),
+                  if (_searching || ref.watch(canWriteProvider))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: _searching
+                          ? SearchField(
+                              controller: _search,
+                              hint: t.searchIdeas,
+                              autofocus: true,
+                              onChanged: (_) => setState(() {}),
+                            )
+                          : _Quick(controller: _quick, busy: _busy, onSave: _keep),
+                    ),
                   if (board != null && board.groups.length > 1)
                     SizedBox(
                       height: 62,

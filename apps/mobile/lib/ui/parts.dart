@@ -174,12 +174,23 @@ class Pill extends StatelessWidget {
 
 /// The bar at the top of every page below a tab.
 class NavBar extends StatelessWidget implements PreferredSizeWidget {
-  const NavBar({super.key, this.title, this.close = false, this.end, this.onBack, this.sub});
+  const NavBar({
+    super.key,
+    this.title,
+    this.close = false,
+    this.home = false,
+    this.end,
+    this.onBack,
+    this.sub,
+  });
 
   final String? title, sub;
 
   /// Pages that came from below close; pages from the side go back.
   final bool close;
+
+  /// The first page: there is nothing to go back to.
+  final bool home;
   final Widget? end;
   final VoidCallback? onBack;
 
@@ -194,14 +205,16 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: NavigationToolbar(
-          leading: Center(
-            widthFactor: 1,
-            child: RoundButton(
-              close ? 'x' : 'chevron-left',
-              label: close ? context.t.close : context.t.back,
-              onTap: onBack ?? () => Navigator.of(context).maybePop(),
-            ),
-          ),
+          leading: home
+              ? null
+              : Center(
+                  widthFactor: 1,
+                  child: RoundButton(
+                    close ? 'x' : 'chevron-left',
+                    label: close ? context.t.close : context.t.back,
+                    onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                  ),
+                ),
           middle: title == null
               ? null
               : Column(

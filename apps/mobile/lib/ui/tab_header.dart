@@ -27,7 +27,7 @@ class TabHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.c, workspace = ref.watch(workspaceProvider).value;
+    final c = context.c;
     final name = FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(title, style: Ty.large.on(c.ink)),
@@ -59,13 +59,24 @@ class TabHeader extends ConsumerWidget {
             ),
           ),
           ?action,
-          Press(
-            label: context.t.account,
-            onTap: () => context.push('/account'),
-            child: Avatar(url: workspace?.avatar ?? '', name: workspace?.name ?? '', size: 44),
-          ),
+          const AccountButton(),
         ],
       ),
+    );
+  }
+}
+
+/// The workspace's picture, which leads to the account.
+class AccountButton extends ConsumerWidget {
+  const AccountButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final workspace = ref.watch(workspaceProvider).value;
+    return Press(
+      label: context.t.account,
+      onTap: () => context.push('/account'),
+      child: Avatar(url: workspace?.avatar ?? '', name: workspace?.name ?? '', size: 44),
     );
   }
 }

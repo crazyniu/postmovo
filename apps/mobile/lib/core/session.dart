@@ -90,6 +90,11 @@ class Fresh extends Notifier<bool> {
 
 final freshProvider = NotifierProvider<Fresh, bool>(Fresh.new);
 
+/// Approvers and viewers read the plan, but write nothing.
+final canWriteProvider = Provider<bool>(
+  (ref) => ref.watch(workspaceProvider).value?.canEdit ?? true,
+);
+
 /// The workspace on screen: the one used last, or the first. A new account has none yet.
 final workspaceProvider = FutureProvider<Workspace>((ref) async {
   var all = await ref.watch(workspacesProvider.future);

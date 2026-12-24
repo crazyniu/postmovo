@@ -92,6 +92,24 @@ class PaymentStrip extends StatelessWidget {
   );
 }
 
+/// Posts somebody sent for this person's OK.
+class ApprovalStrip extends StatelessWidget {
+  const ApprovalStrip(this.count, {super.key});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => _Strip(
+    color: context.c.soft,
+    onTap: () => context.push('/approvals'),
+    children: [
+      PmIcon('circle-check', size: 20, color: context.c.brandText),
+      Expanded(child: Text(context.t.waitingForYou(count), style: Ty.subM.on(context.c.brandText))),
+      PmIcon('chevron-right', size: 16, color: context.c.brandText, flip: true),
+    ],
+  );
+}
+
 class OfflineStrip extends StatelessWidget {
   const OfflineStrip({super.key});
 

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/session.dart';
 import '../features/account/account_data.dart';
+import '../features/account/approvals_page.dart';
 import '../features/compose/new_sheet.dart';
 import 'controls.dart';
 import 'marks.dart';
@@ -48,6 +49,9 @@ class _ShellState extends ConsumerState<Shell> {
       context.push('/first-channel');
     });
     ref.listen(planProvider, (_, plan) => _trialNote(plan.value));
+    if (ref.watch(workspaceProvider).value?.reviewOnly ?? false) {
+      return const ApprovalsPage(home: true);
+    }
     final now = widget.shell.currentIndex;
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -74,6 +78,7 @@ class _ShellState extends ConsumerState<Shell> {
             bottom: 0,
             child: _Bar(
               now: now,
+              writes: ref.watch(canWriteProvider),
               onTab: (i) {
                 if (i != now) HapticFeedback.lightImpact();
                 widget.shell.goBranch(i, initialLocation: i == now);
@@ -87,9 +92,10 @@ class _ShellState extends ConsumerState<Shell> {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.now, required this.onTab});
+  const _Bar({required this.now, required this.writes, required this.onTab});
 
   final int now;
+  final bool writes;
   final ValueChanged<int> onTab;
 
   @override
@@ -158,22 +164,24 @@ class _Bar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Press(
-            label: t.newPost,
-            onTap: () => showNew(context),
-            child: Container(
-              width: 66,
-              height: 66,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: c.brand,
-                boxShadow: Shadows.float,
+          if (writes) ...[
+            const SizedBox(width: 8),
+            Press(
+              label: t.newPost,
+              onTap: () => showNew(context),
+              child: Container(
+                width: 66,
+                height: 66,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c.brand,
+                  boxShadow: Shadows.float,
+                ),
+                child: const PmIcon('plus', size: 28, color: Palette.onBrand),
               ),
-              child: const PmIcon('plus', size: 28, color: Palette.onBrand),
             ),
-          ),
+          ],
         ],
       ),
     );

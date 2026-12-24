@@ -167,6 +167,9 @@ _Look _look(BuildContext context, Note n) {
   final channel = n.channelId == null ? '/channels' : '/channels/${n.channelId}/sign-in';
   final comment = n.commentId == null ? null : '/community/${n.commentId}';
   final who = f['author_name'] as String? ?? '', label = f['account_label'] as String? ?? '';
+  final held = label.isEmpty && network.isEmpty
+      ? ''
+      : t.noteSignedOutText(label.isEmpty ? network : label);
   return switch (n.title) {
     'Publication completed' => _Look(
       'check',
@@ -189,15 +192,15 @@ _Look _look(BuildContext context, Note n) {
       'triangle-alert',
       _Mood.bad,
       t.noteRisk,
-      t.noteSignedOutText(label.isEmpty ? network : label),
+      held,
       path: channel,
       key: t.signIn,
     ),
     'Connected account needs attention' => _Look(
       'triangle-alert',
       _Mood.bad,
-      t.noteSignedOut(network),
-      t.noteSignedOutText(label.isEmpty ? network : label),
+      network.isEmpty ? t.prefSignedOut : t.noteSignedOut(network),
+      held,
       path: channel,
       key: t.signIn,
     ),
