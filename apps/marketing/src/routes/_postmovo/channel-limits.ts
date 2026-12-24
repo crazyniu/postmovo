@@ -23,13 +23,13 @@ const limits = {
 	instagram: {
 		text: 2200,
 		images: { most: 20, files: 'JPEG, PNG, WebP' },
-		video: { minutes: 3, megabytes: 2048, files: 'MP4, MOV' },
+		video: { minutes: 15, megabytes: 300, files: 'MP4, MOV' },
 		deletes: true
 	},
 	threads: {
 		text: 500,
 		images: { most: 20, files: 'JPEG, PNG, WebP' },
-		video: { minutes: 3, megabytes: 2048, files: 'MP4, MOV' }
+		video: { minutes: 5, megabytes: 1024, files: 'MP4, MOV' }
 	},
 	linkedin: {
 		text: 3000,

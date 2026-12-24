@@ -42,7 +42,7 @@ Both free ways ask for a date and an hour for every single post. In PostMovo you
 
 1. Choose **+** beside **Channels** and connect [Instagram](/channels/instagram). It has to be a Business or Creator account.
 2. Open the gear beside the channel's name and set its posting times, for example Tuesday, Thursday and Saturday at 6 PM.
-3. Choose **New** and add a picture, a carousel of 2 to 20 pictures and videos, or a Reel of up to three minutes. Write the caption.
+3. Choose **New** and add a picture, a carousel of 2 to 20 pictures and videos, or a Reel of up to 15 minutes. Write the caption.
 4. Open the Instagram tab for its own settings: location, tagged people, up to three **Collaborators**, the **Cover image** of a Reel and a **First comment**.
 5. Choose **Add to Queue**. The post takes the next free posting time, and the one after it takes the next.
 
