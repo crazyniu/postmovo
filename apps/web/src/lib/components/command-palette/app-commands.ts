@@ -15,6 +15,7 @@ import type {
 } from './palette-store.svelte';
 
 import { postmovoCommands } from '#lib/postmovo/commands.ts';
+import { plansOffered } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 
 export interface AppCommandContext {
 	unsavedChanges: UnsavedChangesContext | null;
@@ -133,7 +134,8 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 			},
 			...getSettingsDestinations({
 				workspace,
-				workspaceLoading: workspaceCtx.loading
+				workspaceLoading: workspaceCtx.loading,
+				plansOffered: plansOffered(workspace?.id ?? '')
 			}).map(
 				(destination): CommandPaletteItem => ({
 					id: `nav:settings:${destination.id}`,

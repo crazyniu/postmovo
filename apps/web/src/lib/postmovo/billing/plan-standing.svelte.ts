@@ -100,6 +100,12 @@ export function planLockedChannels(workspaceId: string): ReadonlySet<string> {
 	return new Set(data?.locked_account_ids ?? []);
 }
 
+/** The same for whether this server sells plans; true until its answer is there. */
+export function plansOffered(workspaceId: string): boolean {
+	const data = queryClient.getQueryData<PlanData>(planQueryOptions(workspaceId).queryKey);
+	return data?.enabled !== false;
+}
+
 export function createPlanStanding(workspaceId: () => string) {
 	const query = createQuery(() => planQueryOptions(workspaceId()));
 	const accounts = createQuery(() => ({

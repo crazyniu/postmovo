@@ -86,7 +86,7 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `OPENPOST_S3_SECRET_ACCESS_KEY` | Required for S3-compatible storage | empty | S3 secret access key. |
 | `OPENPOST_S3_PUBLIC_BASE_URL` | For social networks that fetch media by URL | empty | Public media base URL for provider fetches and preview links. |
 | `OPENPOST_S3_FORCE_PATH_STYLE` | No | `false` | Force path-style S3 addressing for compatible providers that require it. |
-| `OPENPOST_STOCK_MEDIA_ENABLED` | No | `false` | Enables rate-limited stock search for providers that also have a configured server-side key. |
+| `OPENPOST_STOCK_MEDIA_ENABLED` | No | `true` | `false` turns stock search off. It needs the key of at least one provider below. |
 | `OPENPOST_ZERNIO_WORKSPACE_ID` | No | empty | OpenPost workspace allowed to use the server Zernio key. Required with the key. |
 | `OPENPOST_ZERNIO_API_KEY` | No | empty | Server key for [Zernio publishing](#zernio-publishing). Supports `OPENPOST_ZERNIO_API_KEY_FILE`. Save the profile and allowed networks in **Accounts → Manage Zernio** after setting or changing the key. |
 | `OPENPOST_PEXELS_API_KEY` | No | empty | Server-only Pexels API key for photo and video search. |

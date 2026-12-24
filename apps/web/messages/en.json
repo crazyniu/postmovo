@@ -2767,6 +2767,7 @@
 	"postmovo_queue_paused_bar_hint": "Its posts won’t go out until you resume.",
 	"postmovo_request_channel": "Request a channel",
 	"postmovo_request_channel_missing": "Don’t see your network?",
+	"postmovo_add_app_keys": "Add its app keys",
 	"postmovo_settings_webhooks": "Webhooks",
 	"postmovo_webhooks_intro": "Send post events to your own server as signed requests.",
 	"postmovo_webhooks_add": "Add endpoint",

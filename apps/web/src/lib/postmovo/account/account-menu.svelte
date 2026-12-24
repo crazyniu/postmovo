@@ -12,7 +12,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { channelCount } from '../billing/billing.ts';
 	import { canInstallApp, installApp } from '#lib/pwa/install.ts';
-	import { SUPPORT_URL } from '#lib/postmovo/support.ts';
+	import { openSupport } from '#lib/postmovo/support.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
@@ -80,7 +80,9 @@
 	<span class="truncate text-xs text-muted-foreground">{$auth.user?.email}</span>
 	<span class="mt-2 truncate text-sm font-semibold">{workspace?.organization_name}</span>
 	<span class="truncate text-xs text-muted-foreground"
-		>{m.postmovo_plan_summary({ plan: planLabel, channels: channelCount(channels) })}</span
+		>{plan.enabled
+			? m.postmovo_plan_summary({ plan: planLabel, channels: channelCount(channels) })
+			: channelCount(channels)}</span
 	>
 </div>
 {#if managesBilling && !plan.paid}
@@ -123,7 +125,7 @@
 			onSelect={() => window.open(HELP_URL, '_blank', 'noopener')}
 			>{m.postmovo_help_center()}</DropdownMenu.Item
 		>
-		<DropdownMenu.Item class={itemClass} onSelect={() => (window.location.href = SUPPORT_URL)}
+		<DropdownMenu.Item class={itemClass} onSelect={openSupport}
 			>{m.app_error_support()}</DropdownMenu.Item
 		>
 		<DropdownMenu.Item

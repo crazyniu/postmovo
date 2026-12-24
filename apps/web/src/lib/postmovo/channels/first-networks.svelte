@@ -7,6 +7,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import { popularFirst } from '../channel-networks.ts';
+	import { isHostedApp } from '../hosted.ts';
 	import NetworkMark from '../network-mark.svelte';
 	import ConnectGrid from './connect-grid.svelte';
 	import RequestChannel from './request-channel.svelte';
@@ -77,5 +78,6 @@
 			</ul>
 		</div>
 	{/if}
-	{#if all}<RequestChannel />{/if}
+	<!-- A server of one's own starts without the networks that need app keys, so it says so at once. -->
+	{#if all || !isHostedApp()}<RequestChannel />{/if}
 </div>

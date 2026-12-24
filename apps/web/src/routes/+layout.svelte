@@ -25,6 +25,7 @@
 	import { captureWebReauthGrant } from '#lib/auth/reauth.ts';
 	import { AppOffer, setAppOffer } from '#lib/postmovo/get-app/app-offer.svelte.ts';
 	import { phoneOf } from '#lib/postmovo/get-app/phone.ts';
+	import { isHostedApp } from '#lib/postmovo/hosted.ts';
 	import { storeLinks } from '#lib/postmovo/get-app/store-links.ts';
 	import { client } from '#lib/api/client.ts';
 	import { Toaster } from '@openpost/ui/components/sonner';
@@ -159,7 +160,10 @@
 	let isErrorRoute = $derived(page.status >= 400);
 	// PostMovo fork: a phone sees the page about the app in front of the web. The app behind it goes
 	// on as usual, so whoever stays in the browser is where they wanted to go.
-	const appOffer = setAppOffer(new AppOffer(phoneOf(navigator.userAgent), storeLinks));
+	// The phone app signs in at the hosted PostMovo only, so a server of one's own keeps the web.
+	const appOffer = setAppOffer(
+		new AppOffer(isHostedApp() ? phoneOf(navigator.userAgent) : null, storeLinks)
+	);
 	let GetAppPage = $state<
 		typeof import('#lib/postmovo/get-app/get-app-page.svelte').default | null
 	>(null);

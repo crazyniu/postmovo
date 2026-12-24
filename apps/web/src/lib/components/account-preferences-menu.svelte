@@ -8,7 +8,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import { SUPPORT_URL } from '#lib/postmovo/support.ts';
+	import { openSupport } from '#lib/postmovo/support.ts';
 	let { onNavigate }: { onNavigate?: () => void } = $props();
 
 	async function handleLogout() {
@@ -50,7 +50,7 @@
 <DropdownMenu.Separator />
 <DropdownMenu.Item
 	class="min-h-9 gap-3 [@media(pointer:coarse)]:min-h-11"
-	onclick={() => (window.location.href = SUPPORT_URL)}
+	onclick={openSupport}
 >
 	<ThemeIcon role="help" class="size-4 text-muted-foreground" />{m.app_error_support()}
 </DropdownMenu.Item>

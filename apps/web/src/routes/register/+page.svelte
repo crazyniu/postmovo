@@ -363,7 +363,8 @@
 			</Button>
 		</form>
 
-		{#if !authConfiguration?.legal_acceptance_required}
+		<!-- PostMovo's terms are for its hosted service; a server of one's own shows its own, if any. -->
+		{#if !authConfiguration?.legal_acceptance_required && (authConfiguration?.plans_enabled || authConfiguration?.terms_url)}
 			<p class="mt-3 text-center text-xs text-muted-foreground">
 				{m.auth_register_legal_notice()}
 				<a

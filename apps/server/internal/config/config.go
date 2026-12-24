@@ -233,7 +233,7 @@ func Load() *Config {
 		ImageCaptionProvider:       strings.TrimSpace(getEnvDefault("OPENPOST_IMAGE_CAPTION_PROVIDER", "")),
 		ImageCaptionRequireZDR:     getEnvBoolWithAliases(false, "OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR"),
 		TextGenerationModel:        strings.TrimSpace(getEnvDefault("OPENPOST_TEXT_GENERATION_MODEL", "openai/gpt-6-luna")),
-		StockMediaEnabled:          getEnvBoolWithAliases(false, "OPENPOST_STOCK_MEDIA_ENABLED"),
+		StockMediaEnabled:          getEnvBoolWithAliases(true, "OPENPOST_STOCK_MEDIA_ENABLED"),
 		PexelsAPIKey:               strings.TrimSpace(getEnvDefault("OPENPOST_PEXELS_API_KEY", "")),
 		UnsplashAccessKey:          strings.TrimSpace(getEnvDefault("OPENPOST_UNSPLASH_ACCESS_KEY", "")),
 		PixabayAPIKey:              strings.TrimSpace(getEnvDefault("OPENPOST_PIXABAY_API_KEY", "")),

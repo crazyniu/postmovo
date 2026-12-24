@@ -677,7 +677,7 @@
 							variant="muted"
 						/>
 						<a
-							href="https://postmovo.com/docs/self-hosting/ai"
+							href="https://postmovo.com/docs/self-hosting/settings#ai-writing"
 							target="_blank"
 							rel="noopener noreferrer"
 							class="justify-self-center text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"

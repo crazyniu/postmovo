@@ -23,6 +23,8 @@ export type SettingsDestinationAccess =
 export interface SettingsAccess {
 	/** True while the workspace list is still loading. */
 	workspaceLoading: boolean;
+	/** False on a server that sells no plans: it has no billing and no one to refer. */
+	plansOffered?: boolean;
 	/** The current workspace, or null while it loads. */
 	workspace:
 		| {
@@ -43,6 +45,8 @@ interface SettingsDestinationDefinition {
 	loadingVariant: SettingsLoadingVariant;
 	access: SettingsDestinationAccess;
 	aliases?: readonly string[];
+	/** Shown only where plans are sold. */
+	needsPlans?: true;
 }
 
 const settingsDestinationDefinitions = [
@@ -99,7 +103,8 @@ const settingsDestinationDefinitions = [
 		group: 'you',
 		label: m.postmovo_settings_refer,
 		loadingVariant: 'cards',
-		access: 'everyone'
+		access: 'everyone',
+		needsPlans: true
 	},
 	// PostMovo fork: Buffer's Apps & Extras.
 	{
@@ -181,7 +186,8 @@ const settingsDestinationDefinitions = [
 		label: m.postmovo_settings_billing,
 		loadingVariant: 'cards',
 		access: 'organization-admin',
-		aliases: ['billing', 'plan', 'organization']
+		aliases: ['billing', 'plan', 'organization'],
+		needsPlans: true
 	}
 ] as const satisfies readonly SettingsDestinationDefinition[];
 
@@ -217,6 +223,7 @@ function meetsAccess(access: SettingsDestinationAccess, context: SettingsAccess)
 function isVisible(destination: DeclaredSettingsDestination, context: SettingsAccess): boolean {
 	if (destination.group === 'workspace' && !context.workspace && !context.workspaceLoading)
 		return false;
+	if ('needsPlans' in destination && context.plansOffered === false) return false;
 	return (
 		meetsAccess(destination.access, context) &&
 		isSettingsTabAvailable(context.workspace, destination.id)
