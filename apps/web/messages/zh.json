@@ -2358,6 +2358,7 @@
 	"postmovo_ideas_body_placeholder": "写下帖子内容，或随手记几笔。",
 	"postmovo_ideas_save": "保存灵感",
 	"postmovo_ideas_saved": "灵感已保存",
+	"postmovo_ideas_unsaved": "这条灵感还没有保存。",
 	"postmovo_ideas_delete_title": "删除这条灵感？",
 	"postmovo_ideas_delete_description": "此操作无法撤销。",
 	"postmovo_ideas_add": "添加灵感（{count}）",

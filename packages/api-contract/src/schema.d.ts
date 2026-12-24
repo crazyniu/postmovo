@@ -5455,6 +5455,8 @@ export interface components {
             publication_count: number;
             /** Format: int64 */
             published: number;
+            /** @description Engagement of the posts that also report visibility; divide it by visibility for the engagement rate */
+            rated_engagement: components["schemas"]["MetricSummary"];
             status: string;
             username: string;
             visibility: components["schemas"]["MetricSummary"];
@@ -7519,6 +7521,8 @@ export interface components {
             rendition_id?: string;
             /** Format: date-time */
             replied_at?: string;
+            /** @description Text of the Workspace's own answer to this comment */
+            reply_body?: string;
             reply_job_id?: string;
             reply_operation_state?: string;
             social_account_id: string;
@@ -8412,6 +8416,8 @@ export interface components {
              * @example https://example.com/api/v1/schemas/MarkEngagementReadOutputBody.json
              */
             readonly $schema?: string;
+            /** @description Items this request marked read; send them to set-engagement-state to bring them back */
+            ids: string[] | null;
             /**
              * Format: int64
              * @description Number of matching unread items marked read across all pages. Read state is shared by the Workspace.
@@ -9166,7 +9172,7 @@ export interface components {
             readonly $schema?: string;
             /** @description Target column; empty for Unassigned */
             group_id: string;
-            /** @description The ideas the column holds, in order. Ideas listed move here; ideas no longer listed go to Unassigned. */
+            /** @description The column's ideas in order. Ideas listed move here. Ideas the column already holds stay, after the listed ones; place them in Unassigned to take them out. */
             item_ids: string[] | null;
             workspace_id: string;
         };
@@ -11910,6 +11916,8 @@ export interface components {
             impressions: components["schemas"]["MetricSummary"];
             /** Format: int64 */
             published: number;
+            /** @description Engagement of the posts that also report visibility; divide it by visibility for the engagement rate */
+            rated_engagement: components["schemas"]["MetricSummary"];
             reach: components["schemas"]["MetricSummary"];
             shares: components["schemas"]["MetricSummary"];
             views: components["schemas"]["MetricSummary"];
@@ -15388,6 +15396,8 @@ export interface operations {
                 to?: string;
                 /** @description Optional comma-separated social account IDs. Intersects with account_id and platforms when supplied. */
                 account_ids?: string;
+                /** @description Optional comma-separated tag IDs; keeps posts carrying any of them */
+                tag_ids?: string;
                 /** @description Optional social account ID to export */
                 account_id?: string;
                 /** @description Optional comma-separated platform filter, for example x,bluesky */
@@ -19658,6 +19668,8 @@ export interface operations {
                 /** @description Match comment, mention or review text and author name or handle, ignoring case */
                 search?: string;
                 unread_only?: boolean;
+                /** @description Only items someone answered or marked answered */
+                answered_only?: boolean;
                 /** @description Only items flagged for follow-up */
                 follow_up_only?: boolean;
                 archived?: boolean;
@@ -20494,6 +20506,8 @@ export interface operations {
                 workspace_id: string;
                 /** @description Only this feed's items */
                 feed_id?: string;
+                /** @description Items to skip; one page holds 100 */
+                offset?: number;
             };
             header?: never;
             path?: never;

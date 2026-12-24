@@ -9,6 +9,8 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+
+	"github.com/openpost/backend/internal/textutil"
 )
 
 // Community posting is one publishing experience shared by Lemmy, PieFed,
@@ -162,22 +164,36 @@ func ValidateCommunityPost(provider, communityRef, title string) error {
 	return nil
 }
 
-// communityTitle resolves the post title from the rendition title first,
-// then the explicit per-destination setting.
+// communityTitle is the title written for the community, else the post's own.
 func communityTitle(title string, settings map[string]interface{}) string {
-	if trimmed := strings.TrimSpace(title); trimmed != "" {
-		return trimmed
-	}
-	return settingString(settings, CommunitySettingTitle)
+	return strings.TrimSpace(textutil.FirstNonEmpty(settingString(settings, CommunitySettingTitle), title))
 }
 
-// communityBody resolves discussion text from the rendition content first,
-// then the explicit per-destination setting.
+// communityBody is the text written for the community, else the post's own.
 func communityBody(content string, settings map[string]interface{}) string {
-	if trimmed := strings.TrimSpace(content); trimmed != "" {
-		return trimmed
+	return strings.TrimSpace(textutil.FirstNonEmpty(settingString(settings, CommunitySettingBody), content))
+}
+
+// communityPost is the body and address of a post. A community post has one
+// address: a picture takes it, and a link written for the post moves into the
+// text so that neither is lost.
+func communityPost(req *PublishRequest) (body, address, altText string) {
+	body = communityBody(req.Content, req.Settings)
+	link := settingString(req.Settings, CommunitySettingURL)
+	for index, id := range req.PlatformMediaIDs {
+		picture := strings.TrimSpace(id)
+		if !strings.HasPrefix(picture, "http") {
+			continue
+		}
+		if index < len(req.MediaAltTexts) {
+			altText = strings.TrimSpace(req.MediaAltTexts[index])
+		}
+		if link != "" && !strings.Contains(body, link) {
+			body = strings.TrimSpace(body + "\n\n" + link)
+		}
+		return body, picture, altText
 	}
-	return settingString(settings, CommunitySettingBody)
+	return body, link, ""
 }
 
 func communityAuthHeaders(token string) map[string]string {
@@ -256,18 +272,6 @@ func communityResolveQuery(provider, ref string) (string, error) {
 		return "!" + name, nil
 	}
 	return ref, nil
-}
-
-func firstCommunityMediaURL(req *PublishRequest) string {
-	if req == nil {
-		return ""
-	}
-	for _, id := range req.PlatformMediaIDs {
-		if trimmed := strings.TrimSpace(id); strings.HasPrefix(trimmed, "http") {
-			return trimmed
-		}
-	}
-	return ""
 }
 
 func communityCommentRef(provider string, postID int64, commentID string) string {

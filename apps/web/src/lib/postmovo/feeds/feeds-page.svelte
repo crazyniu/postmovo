@@ -3,7 +3,7 @@
 	// feeds sit beside their newest stories; a story becomes an idea or a post.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { createQuery } from '@tanstack/svelte-query';
+	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Input } from '@openpost/ui/components/input';
@@ -44,8 +44,13 @@
 	// The chosen feed lives in the URL; a removed feed falls back to all.
 	const feedParam = $derived(page.url.searchParams.get('feed') ?? '');
 	const selected = $derived(feedByID.get(feedParam));
-	const itemsQuery = createQuery(() => feedItemsQueryOptions(workspaceId, selected?.id ?? ''));
-	const items = $derived(itemsQuery.data ?? []);
+	const itemsQuery = createInfiniteQuery(() =>
+		feedItemsQueryOptions(workspaceId, selected?.id ?? '')
+	);
+	// New items push older ones onto the next page, so one can come twice.
+	const items = $derived([
+		...new Map((itemsQuery.data?.pages ?? []).flat().map((item) => [item.id, item])).values()
+	]);
 	const total = $derived(feeds.reduce((sum, feed) => sum + feed.item_count, 0));
 
 	function feedHref(id: string) {
@@ -338,6 +343,15 @@
 							</li>
 						{/each}
 					</ul>
+					{#if itemsQuery.hasNextPage}
+						<div class="flex justify-center pt-4">
+							<Button
+								variant="outline"
+								disabled={itemsQuery.isFetchingNextPage}
+								onclick={() => void itemsQuery.fetchNextPage()}>{m.common_load_more()}</Button
+							>
+						</div>
+					{/if}
 				{/if}
 			</div>
 		</div>

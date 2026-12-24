@@ -44,8 +44,10 @@ export function numbersByRendition(
 	return byRendition;
 }
 
-// Engagements per view, or undefined while the post has no views.
+// Engagements per view, or per impression where the network counts those, as
+// Insights does. Undefined while the post has neither.
 export function engagementRate(numbers: PostNumbers): number | undefined {
-	if (!numbers.views || numbers.engagement === undefined) return undefined;
-	return numbers.engagement / numbers.views;
+	const seen = numbers.impressions || numbers.views;
+	if (!seen || numbers.engagement === undefined) return undefined;
+	return numbers.engagement / seen;
 }

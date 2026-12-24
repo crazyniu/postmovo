@@ -31,6 +31,7 @@ type ExportAnalyticsInput struct {
 	From        string `query:"from" doc:"Inclusive start date (YYYY-MM-DD) in the Workspace timezone, supplied together with to"`
 	To          string `query:"to" doc:"Inclusive end date (YYYY-MM-DD) in the Workspace timezone, supplied together with from"`
 	AccountIDs  string `query:"account_ids" doc:"Optional comma-separated social account IDs. Intersects with account_id and platforms when supplied."`
+	TagIDs      string `query:"tag_ids" doc:"Optional comma-separated tag IDs; keeps posts carrying any of them"`
 	AccountID   string `query:"account_id" doc:"Optional social account ID to export"`
 	Platforms   string `query:"platforms" doc:"Optional comma-separated platform filter, for example x,bluesky"`
 	Format      string `query:"format" default:"csv" enum:"csv,xlsx,json" doc:"File format. xlsx contains every table plus charts."`
@@ -79,6 +80,7 @@ func (h *AnalyticsHandler) registerExportRoute(api huma.API) {
 			From: input.From, To: input.To, Days: input.Days,
 			AccountID:  input.AccountID,
 			AccountIDs: splitList(input.AccountIDs),
+			TagIDs:     splitList(input.TagIDs),
 			Platforms:  splitList(input.Platforms),
 			GroupBy:    input.GroupBy,
 			Metrics:    splitList(input.Metrics),

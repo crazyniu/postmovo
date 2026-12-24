@@ -24,7 +24,8 @@ type MarkEngagementReadInput struct {
 
 type MarkEngagementReadOutput struct {
 	Body struct {
-		UpdatedCount int `json:"updated_count" doc:"Number of matching unread items marked read across all pages. Read state is shared by the Workspace."`
+		IDs          []string `json:"ids" doc:"Items this request marked read; send them to set-engagement-state to bring them back"`
+		UpdatedCount int      `json:"updated_count" doc:"Number of matching unread items marked read across all pages. Read state is shared by the Workspace."`
 	}
 }
 
@@ -41,7 +42,7 @@ func (h *EngagementHandler) markEngagementRead(ctx context.Context, input *MarkE
 	if h.engagement == nil {
 		return nil, huma.Error503ServiceUnavailable("engagement service is unavailable")
 	}
-	count, err := h.engagement.MarkAllRead(ctx, engagementActor(ctx), engagement.Query{
+	changed, err := h.engagement.MarkAllRead(ctx, engagementActor(ctx), engagement.Query{
 		WorkspaceID: input.Body.WorkspaceID, Platform: input.Body.Platform, AccountID: input.Body.AccountID,
 		PublicationID: input.Body.PublicationID, Kind: input.Body.Kind, Search: input.Body.Search, FollowUpOnly: input.Body.FollowUpOnly, Archived: input.Body.Archived,
 	})
@@ -49,6 +50,9 @@ func (h *EngagementHandler) markEngagementRead(ctx context.Context, input *MarkE
 		return nil, engagementHTTPError(err, "failed to mark matching engagement read")
 	}
 	output := &MarkEngagementReadOutput{}
-	output.Body.UpdatedCount = count
+	output.Body.IDs, output.Body.UpdatedCount = changed, len(changed)
+	if changed == nil {
+		output.Body.IDs = []string{}
+	}
 	return output, nil
 }

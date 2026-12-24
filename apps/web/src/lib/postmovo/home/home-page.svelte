@@ -18,6 +18,7 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
+	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { formatSocialAccountName } from '#lib/utils.ts';
 	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
@@ -128,6 +129,8 @@
 	const comments = $derived(
 		(commentsQuery.data?.pages ?? [])
 			.flatMap((result) => (result.items ?? []).flatMap((item) => (item ? [item] : [])))
+			// Community has no reviews, so a link there would lead nowhere.
+			.filter((item) => item.kind !== 'review')
 			.slice(0, commentsShown)
 	);
 	// One starter per kind of post, as Buffer's Home row; three fill the grid.
@@ -394,7 +397,12 @@
 						{#if queuePending}
 							{@render rowsPending('h-11')}
 						{:else}
-							{@render nothingHere('calendar', m.postmovo_home_up_next_empty())}
+							{@render nothingHere(
+								'calendar',
+								scheduledQuery.isError
+									? toUserMessage(scheduledQuery.error, m.load_failed_app_state())
+									: m.postmovo_home_up_next_empty()
+							)}
 						{/if}
 					{/each}
 				</div>
@@ -437,7 +445,12 @@
 						{#if commentsQuery.isPending}
 							{@render rowsPending('h-20')}
 						{:else}
-							{@render nothingHere('check', m.postmovo_home_comments_empty())}
+							{@render nothingHere(
+								commentsQuery.isError ? 'communications' : 'check',
+								commentsQuery.isError
+									? toUserMessage(commentsQuery.error, m.load_failed_inbox())
+									: m.postmovo_home_comments_empty()
+							)}
 						{/if}
 					{/each}
 				</div>
@@ -449,7 +462,7 @@
 
 	{#if accounts.length > 0 && canEdit}
 		<section aria-label={m.common_templates()} data-testid="home-templates">
-			{@render sectionHead('file', m.common_templates(), '/create')}
+			{@render sectionHead('file', m.common_templates(), '/create?tab=templates')}
 			<div class="mt-2 grid grid-cols-1 gap-4 lg:grid-cols-3">
 				{#each homeTemplates as template (template.id)}
 					<TemplateCard

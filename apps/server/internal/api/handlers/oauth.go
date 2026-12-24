@@ -56,8 +56,8 @@ func normalizeFediverseInstanceURL(raw string) (string, error) {
 	if err != nil || parsed.Hostname() == "" {
 		return "", fmt.Errorf("instance_url must be a valid URL")
 	}
-	if parsed.Scheme != "https" && parsed.Scheme != "http" {
-		return "", fmt.Errorf("instance_url must use http or https")
+	if parsed.Scheme != "https" {
+		return "", &platform.CredentialError{Message: "The server must use https, or your password would travel unprotected."}
 	}
 	parsed.User = nil
 	parsed.Path = ""

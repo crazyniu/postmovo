@@ -57,10 +57,11 @@
 
 	type Content = components['schemas']['ContentOverview'];
 	type MetricSummary = components['schemas']['MetricSummary'];
-	type TopSort = 'engagement' | 'views';
+	type TopSort = 'engagement' | 'visibility';
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
+	const canEdit = $derived(Boolean(workspace?.can_edit));
 	const locale = getLocaleTag();
 	const timeZone = $derived(workspaceCtx.settings.timezone || 'UTC');
 
@@ -200,8 +201,9 @@
 	function formatRate(rate: number | null) {
 		return rate === null ? '' : `${rate.toFixed(rate < 10 ? 2 : 1)}%`;
 	}
+	// Views are what the network counts: impressions on X or LinkedIn.
 	function viewsOf(item: Content) {
-		return item.metrics?.views ?? item.visibility?.value;
+		return item.visibility?.value;
 	}
 	function countOf(value: number | undefined) {
 		return value === undefined ? '' : formatNumber(value);
@@ -223,12 +225,12 @@
 						label: m.analytics_summary_engagement(),
 						value: measuredValue(summary.engagement)
 					},
-					{ key: 'views', label: m.analytics_views(), value: measuredValue(summary.views) },
+					{ key: 'views', label: m.analytics_views(), value: measuredValue(summary.visibility) },
 					{ key: 'reach', label: m.common_reach(), value: measuredValue(summary.reach) },
 					{
 						key: 'rate',
 						label: m.analytics_engagement_rate(),
-						value: formatRate(engagementRate(summary.engagement, summary.views))
+						value: formatRate(engagementRate(summary.rated_engagement, summary.visibility))
 					},
 					// Numbers only some networks report join when one did.
 					...(summary.shares.measured > 0
@@ -287,7 +289,7 @@
 					}
 				]
 			: []),
-		...(best
+		...(best && canEdit
 			? [
 					{
 						key: 'best',
@@ -388,7 +390,7 @@
 				: undefined
 		})),
 		series: [
-			{ label: m.analytics_views(), points: overview?.trends?.views ?? [] },
+			{ label: m.analytics_views(), points: overview?.trends?.visibility ?? [] },
 			{ label: m.analytics_summary_followers(), points: overview?.trends?.followers ?? [] }
 		].map((series) => ({
 			label: series.label,
@@ -418,7 +420,7 @@
 							row.followers === undefined ? '–' : formatNumber(row.followers),
 							measuredValue(row.engagement) || '–',
 							measuredValue(row.visibility) || '–',
-							formatRate(engagementRate(row.engagement, row.visibility)) || '–'
+							formatRate(engagementRate(row.rated_engagement, row.visibility)) || '–'
 						]
 					}))
 		}
@@ -482,14 +484,16 @@
 		<SaveViewButton />
 	{/snippet}
 	{#snippet actions()}
-		<Button
-			variant="outline"
-			disabled={refreshing || accounts.length === 0}
-			onclick={() => void refresh()}
-		>
-			<ThemeIcon role="refresh" class="size-4" />
-			<span class="max-sm:sr-only">{m.common_refresh()}</span>
-		</Button>
+		{#if canEdit}
+			<Button
+				variant="outline"
+				disabled={refreshing || accounts.length === 0}
+				onclick={() => void refresh()}
+			>
+				<ThemeIcon role="refresh" class="size-4" />
+				<span class="max-sm:sr-only">{m.common_refresh()}</span>
+			</Button>
+		{/if}
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger disabled={!overview || accounts.length === 0}>
 				{#snippet child({ props })}
@@ -590,7 +594,15 @@
 		</div>
 	{/snippet}
 
-	<div class="flex flex-col gap-8" data-testid="postmovo-insights">
+	<!-- Until a new channel, tag or range has loaded, the numbers on screen are the old ones. -->
+	<div
+		class={[
+			'flex flex-col gap-8 transition-opacity',
+			overviewQuery.isPlaceholderData && 'pointer-events-none opacity-50'
+		]}
+		aria-busy={overviewQuery.isPlaceholderData}
+		data-testid="postmovo-insights"
+	>
 		{#if loadError}
 			<EmptyState
 				themeIconRole="analytics"
@@ -652,7 +664,7 @@
 									? `${kpi.value} (${kpi.delta > 0 ? '+' : '−'}${formatNumber(Math.abs(kpi.delta))})`
 									: kpi.value
 						}))}
-						canEdit={Boolean(workspace?.can_edit)}
+						{canEdit}
 					/>
 				</div>
 				<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -664,7 +676,7 @@
 					<div class="min-w-0 rounded-xl border bg-card p-4">
 						<p class="mb-3 text-sm text-muted-foreground">{m.analytics_views()}</p>
 						<AnalyticsPerformanceChart
-							points={overview.trends?.views ?? []}
+							points={overview.trends?.visibility ?? []}
 							metric="views"
 							label={m.analytics_views()}
 							emptyLabel={m.analytics_no_daily_changes()}
@@ -730,6 +742,7 @@
 					{timeZone}
 					accountName={accountLabel(selectedAccount)}
 					avatarUrl={selectedAccount?.avatar_url}
+					{canEdit}
 				/>
 			{:else}
 				<section aria-labelledby="insights-top">
@@ -744,7 +757,7 @@
 							value={topSort}
 							options={[
 								{ value: 'engagement', label: m.analytics_summary_engagement() },
-								{ value: 'views', label: m.analytics_views() }
+								{ value: 'visibility', label: m.analytics_views() }
 							]}
 							label={m.common_sort_by()}
 							onchange={(value) => (topSort = value)}
@@ -758,10 +771,10 @@
 								{@const account = accountByID.get(item.account_id)}
 								<TopPostCard
 									rank={index + 1}
-									value={topSort === 'views'
+									value={topSort === 'visibility'
 										? countOf(viewsOf(item)) || '–'
 										: formatNumber(item.engagement)}
-									valueLabel={topSort === 'views'
+									valueLabel={topSort === 'visibility'
 										? m.analytics_views()
 										: m.analytics_summary_engagement()}
 									{workspaceId}
@@ -845,7 +858,7 @@
 											>{measuredValue(row.visibility) || '–'}</td
 										>
 										<td class="py-2 text-end tabular-nums"
-											>{formatRate(engagementRate(row.engagement, row.visibility)) || '–'}</td
+											>{formatRate(engagementRate(row.rated_engagement, row.visibility)) || '–'}</td
 										>
 									</tr>
 								{/each}
@@ -875,6 +888,8 @@
 	to={filters.to}
 	{rangeLabel}
 	accountIds={channel ? [channel] : []}
+	tagIds={tagFilter}
+	{timeZone}
 	accounts={exportAccounts}
 	metrics={overview?.content_metric_keys ?? []}
 />

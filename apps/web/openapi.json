@@ -906,6 +906,10 @@
 						"format": "int64",
 						"type": "integer"
 					},
+					"rated_engagement": {
+						"$ref": "#/components/schemas/MetricSummary",
+						"description": "Engagement of the posts that also report visibility; divide it by visibility for the engagement rate"
+					},
 					"status": {
 						"type": "string"
 					},
@@ -924,6 +928,7 @@
 					"publication_count",
 					"visibility",
 					"engagement",
+					"rated_engagement",
 					"status"
 				],
 				"type": "object"
@@ -5630,6 +5635,10 @@
 						"format": "date-time",
 						"type": "string"
 					},
+					"reply_body": {
+						"description": "Text of the Workspace's own answer to this comment",
+						"type": "string"
+					},
 					"reply_job_id": {
 						"type": "string"
 					},
@@ -7561,13 +7570,20 @@
 						"readOnly": true,
 						"type": "string"
 					},
+					"ids": {
+						"description": "Items this request marked read; send them to set-engagement-state to bring them back",
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					},
 					"updated_count": {
 						"description": "Number of matching unread items marked read across all pages. Read state is shared by the Workspace.",
 						"format": "int64",
 						"type": "integer"
 					}
 				},
-				"required": ["updated_count"],
+				"required": ["ids", "updated_count"],
 				"type": "object"
 			},
 			"MediaConstraint": {
@@ -9215,7 +9231,7 @@
 						"type": "string"
 					},
 					"item_ids": {
-						"description": "The ideas the column holds, in order. Ideas listed move here; ideas no longer listed go to Unassigned.",
+						"description": "The column's ideas in order. Ideas listed move here. Ideas the column already holds stay, after the listed ones; place them in Unassigned to take them out.",
 						"items": {
 							"type": "string"
 						},
@@ -15461,6 +15477,10 @@
 						"format": "int64",
 						"type": "integer"
 					},
+					"rated_engagement": {
+						"$ref": "#/components/schemas/MetricSummary",
+						"description": "Engagement of the posts that also report visibility; divide it by visibility for the engagement rate"
+					},
 					"reach": {
 						"$ref": "#/components/schemas/MetricSummary"
 					},
@@ -15483,6 +15503,7 @@
 					"followers",
 					"follower_scope",
 					"engagement",
+					"rated_engagement",
 					"views",
 					"impressions",
 					"reach",
@@ -21083,6 +21104,16 @@
 						}
 					},
 					{
+						"description": "Optional comma-separated tag IDs; keeps posts carrying any of them",
+						"explode": false,
+						"in": "query",
+						"name": "tag_ids",
+						"schema": {
+							"description": "Optional comma-separated tag IDs; keeps posts carrying any of them",
+							"type": "string"
+						}
+					},
+					{
 						"description": "Optional social account ID to export",
 						"explode": false,
 						"in": "query",
@@ -26312,6 +26343,16 @@
 						}
 					},
 					{
+						"description": "Only items someone answered or marked answered",
+						"explode": false,
+						"in": "query",
+						"name": "answered_only",
+						"schema": {
+							"description": "Only items someone answered or marked answered",
+							"type": "boolean"
+						}
+					},
+					{
 						"description": "Only items flagged for follow-up",
 						"explode": false,
 						"in": "query",
@@ -27419,6 +27460,19 @@
 						"schema": {
 							"description": "Only this feed's items",
 							"type": "string"
+						}
+					},
+					{
+						"description": "Items to skip; one page holds 100",
+						"explode": false,
+						"in": "query",
+						"name": "offset",
+						"schema": {
+							"default": 0,
+							"description": "Items to skip; one page holds 100",
+							"format": "int64",
+							"minimum": 0,
+							"type": "integer"
 						}
 					}
 				],

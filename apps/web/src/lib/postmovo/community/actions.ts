@@ -10,11 +10,16 @@ import type { EngagementItem } from './community.ts';
 export type CommentAction = 'reply' | 'hide';
 export type ActionResult = { ok: true } | { ok: false; error: unknown };
 
-function refresh(workspaceId: string) {
-	void queryClient.invalidateQueries({ queryKey: inboxQueryKeys.engagementRoot(workspaceId) });
+// Settles once the comments on screen are up to date.
+async function refresh(workspaceId: string) {
 	void queryClient.invalidateQueries({ queryKey: inboxQueryKeys.summary(workspaceId) });
 	void queryClient.invalidateQueries({ queryKey: scorecardQueryKey(workspaceId) });
+	await queryClient.invalidateQueries({ queryKey: inboxQueryKeys.engagementRoot(workspaceId) });
 }
+
+// The network answers a few seconds after a reply is queued. One it refuses
+// comes back as unanswered.
+const replySettledMs = 8_000;
 
 export async function commentAction(
 	actorId: string,
@@ -45,10 +50,9 @@ export async function commentAction(
 		return { ok: false, error };
 	}
 	operation.complete();
-	// A reply answers the comment. It is out by now, so it counts as sent even
-	// if the comment could not be marked.
-	if (action === 'reply') await markAnswered(workspaceId, [item.id], true);
-	else refresh(workspaceId);
+	// Queueing a reply marked the comment answered.
+	await refresh(workspaceId);
+	if (action === 'reply') setTimeout(() => void refresh(workspaceId), replySettledMs);
 	return { ok: true };
 }
 
@@ -67,6 +71,26 @@ export async function markAnswered(
 	} catch (error) {
 		return { ok: false, error };
 	} finally {
-		refresh(workspaceId);
+		void refresh(workspaceId);
+	}
+}
+
+// Marks every waiting comment or mention answered, also those not loaded yet.
+// Returns the ones it changed, so they can be brought back.
+export async function markAllAnswered(
+	workspaceId: string,
+	kind: 'comment' | 'mention',
+	accountId: string
+): Promise<{ ok: true; ids: string[] } | { ok: false; error: unknown }> {
+	try {
+		const { data, error, response } = await client.POST('/engagement/read', {
+			body: { workspace_id: workspaceId, kind, account_id: accountId || undefined }
+		});
+		if (error) return { ok: false, error: { ...error, status: response.status } };
+		return { ok: true, ids: data.ids ?? [] };
+	} catch (error) {
+		return { ok: false, error };
+	} finally {
+		void refresh(workspaceId);
 	}
 }

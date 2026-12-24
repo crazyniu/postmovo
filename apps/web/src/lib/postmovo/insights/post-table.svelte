@@ -28,7 +28,10 @@
 	import { previousPeriod, type RangeFilters } from './insights.ts';
 
 	type Content = components['schemas']['ContentOverview'];
-	type Sort = Extract<AnalyticsSort, 'newest' | 'views' | 'likes' | 'comments' | 'engagement_rate'>;
+	type Sort = Extract<
+		AnalyticsSort,
+		'newest' | 'visibility' | 'likes' | 'comments' | 'engagement_rate'
+	>;
 	type Period = 'current' | 'previous';
 
 	let {
@@ -39,7 +42,8 @@
 		days,
 		timeZone,
 		accountName,
-		avatarUrl
+		avatarUrl,
+		canEdit
 	}: {
 		workspaceId: string;
 		channel: string;
@@ -50,10 +54,11 @@
 		timeZone: string;
 		accountName: string;
 		avatarUrl?: string | null;
+		canEdit: boolean;
 	} = $props();
 
 	const locale = getLocaleTag();
-	let sort = $state<Sort>('views');
+	let sort = $state<Sort>('visibility');
 	let period = $state<Period>('current');
 
 	const previous = $derived(days && previousPeriod(days.start, days.end));
@@ -92,7 +97,7 @@
 	const count = new Intl.NumberFormat(locale, { notation: 'compact' });
 	const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
 	function views(item: Content) {
-		return item.metrics?.views;
+		return item.visibility?.value;
 	}
 	function numberCell(value: number | undefined) {
 		return value === undefined ? '–' : count.format(value);
@@ -112,7 +117,7 @@
 		shortLabel?: () => string;
 		value: (item: Content) => string;
 	}[] = [
-		{ sort: 'views', label: m.analytics_views, value: (item) => numberCell(views(item)) },
+		{ sort: 'visibility', label: m.analytics_views, value: (item) => numberCell(views(item)) },
 		{
 			sort: 'likes',
 			label: m.analytics_likes,
@@ -182,7 +187,8 @@
 			const params = new URLSearchParams({
 				channel,
 				show: 'all',
-				post: item.rendition_id
+				post: item.rendition_id,
+				publication: item.publication_id ?? ''
 			});
 			entries.push({
 				kind: 'item',
@@ -192,7 +198,7 @@
 				run: () => void goto(resolveAppPath(`/community?${params}`))
 			});
 		}
-		if (item.publication_id) {
+		if (canEdit && item.publication_id) {
 			entries.push({
 				kind: 'item',
 				id: 'duplicate',

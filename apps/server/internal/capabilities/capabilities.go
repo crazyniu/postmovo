@@ -509,9 +509,7 @@ func buildCatalog() []Capability {
 		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileShortVideo, Label: "Mastodon video", TextLimit: 500, Media: mastodonVideo, Settings: mastodonSettings()}),
 		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileLongVideo, Label: "Mastodon video", TextLimit: 500, Media: mastodonVideo, Settings: mastodonSettings()}),
 
-		defaultQueued(Capability{Provider: ProviderPixelfed, Profile: models.ContentProfileShortText, Label: "Pixelfed post", TextLimit: 500, Media: text, Settings: pixelfedSettings()}),
-		defaultQueued(Capability{Provider: ProviderPixelfed, Profile: models.ContentProfileThread, Label: "Pixelfed thread", TextLimit: 500, Media: MediaConstraint{MinCount: 0, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}}, Settings: optionalLinkSettings(pixelfedSettings())}),
-		defaultQueued(Capability{Provider: ProviderPixelfed, Profile: models.ContentProfileLinkShare, Label: "Pixelfed link", TextLimit: 500, Media: text, Settings: append(linkSettings(), pixelfedSettings()...)}),
+		defaultQueued(Capability{Provider: ProviderPixelfed, Profile: models.ContentProfileThread, Label: "Pixelfed thread", TextLimit: 500, Media: MediaConstraint{MinCount: 0, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}}, MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage}, Settings: optionalLinkSettings(pixelfedSettings())}),
 		defaultQueued(Capability{Provider: ProviderPixelfed, Profile: models.ContentProfileImagePost, Label: "Pixelfed photo", TextLimit: 500, Media: MediaConstraint{MinCount: 1, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp"}}, Settings: pixelfedSettings()}),
 		defaultQueued(Capability{Provider: ProviderPixelfed, Profile: models.ContentProfileCarousel, Label: "Pixelfed album", TextLimit: 500, Media: MediaConstraint{MinCount: 2, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp"}}, Settings: pixelfedSettings()}),
 
@@ -911,9 +909,9 @@ func ResolveCatalog(provider string, catalog []Capability, input ResolveInput) R
 	}
 	selected.Settings = activeSettings
 	effectiveSettings := NormalizeResolvedSettings(provider, selected.Profile, input.Settings)
-	for _, segment := range effectiveSegments {
+	for position, segment := range effectiveSegments {
 		segmentIssues := validateCapability(
-			*selected,
+			segmentCapability(*selected, position),
 			segment.Body,
 			segment.Title,
 			segment.Description,
@@ -1374,8 +1372,8 @@ func ApplyAccountConstraints(resolved *ResolvedCapability, input AccountConstrai
 			issues = append(issues, issue)
 		}
 	}
-	for _, segment := range input.Segments {
-		issues = append(issues, validateAccountConstraintSegment(*resolved, segment, input.Settings, input.Constraints)...)
+	for position, segment := range input.Segments {
+		issues = append(issues, validateAccountConstraintSegment(*resolved, position, segment, input.Settings, input.Constraints)...)
 	}
 	resolved.Issues = issues
 	resolved.Compatible = !hasErrorIssues(issues)
@@ -1423,9 +1421,18 @@ func constraintStrings(value any) []string {
 	}
 }
 
-func validateAccountConstraintSegment(resolved ResolvedCapability, segment ResolveSegment, settings, constraints map[string]any) []ValidationIssue {
+// segmentCapability is what one post of a thread may hold. Pixelfed opens a
+// thread with a picture and lets only the replies be text.
+func segmentCapability(capability Capability, position int) Capability {
+	if capability.Provider == ProviderPixelfed && position == 0 {
+		capability.Media.MinCount = max(capability.Media.MinCount, 1)
+	}
+	return capability
+}
+
+func validateAccountConstraintSegment(resolved ResolvedCapability, position int, segment ResolveSegment, settings, constraints map[string]any) []ValidationIssue {
 	segmentIssues := validateCapability(
-		resolved.Capability,
+		segmentCapability(resolved.Capability, position),
 		segment.Body,
 		segment.Title,
 		segment.Description,

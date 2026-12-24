@@ -50,9 +50,9 @@ func TestFollowUpFlagIsDurableAndIndependentOfReadAndArchive(t *testing.T) {
 	require.NoError(t, s.SetEngagementState(ctx, actor, "w", []string{"c"}, StateChange{Archived: &off}))
 
 	// Bulk read under the follow-up filter touches only flagged items.
-	count, err := s.MarkAllRead(ctx, actor, Query{WorkspaceID: "w", FollowUpOnly: true})
+	changed, err := s.MarkAllRead(ctx, actor, Query{WorkspaceID: "w", FollowUpOnly: true})
 	require.NoError(t, err)
-	require.Equal(t, 1, count)
+	require.Len(t, changed, 1)
 	unread, err := s.ListEngagement(ctx, actor, Query{WorkspaceID: "w", UnreadOnly: true, Limit: 50})
 	require.NoError(t, err)
 	require.Len(t, unread.Items, 1)

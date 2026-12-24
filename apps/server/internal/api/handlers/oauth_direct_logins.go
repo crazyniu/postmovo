@@ -269,7 +269,7 @@ func (h *OAuthHandler) fediverseLogin(ctx context.Context, provider string, body
 	tokenResp, profile, err := fediverseInstanceLogin(ctx, adapter, strings.TrimSpace(body.Body.Username), body.Body.Password)
 	if err != nil {
 		log.Printf("[FediverseLogin] Login failed: provider=%s instance=%s error=%v", provider, instanceURL, err)
-		return nil, huma.Error500InternalServerError(provider + " login failed")
+		return nil, huma.Error400BadRequest(platform.InstanceSignInAdvice(err))
 	}
 	if err := h.requireProviderConnectionCompletion(ctx, provider, instanceURL, string(intent), userID); err != nil {
 		return nil, err

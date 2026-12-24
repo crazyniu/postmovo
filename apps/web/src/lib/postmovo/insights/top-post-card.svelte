@@ -70,7 +70,9 @@
 						variant="ghost"
 						size="icon-sm"
 						class="size-11 text-muted-foreground md:size-8"
-						href={resolveAppPath(`/community?show=all&post=${encodeURIComponent(postKey)}`)}
+						href={resolveAppPath(
+							`/community?${new URLSearchParams({ show: 'all', post: postKey, publication: publicationId })}`
+						)}
 						aria-label={m.common_comments()}
 						title={m.common_comments()}
 					>

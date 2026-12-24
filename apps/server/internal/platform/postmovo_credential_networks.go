@@ -102,6 +102,17 @@ func credentialRequestError(err error, rejected string) error {
 	return &CredentialError{Message: "Could not reach the network. Check the details and try again."}
 }
 
+// InstanceSignInAdvice says what to check after a failed sign-in with a
+// username and password on a server the user named.
+func InstanceSignInAdvice(err error) string {
+	const refused = "The server refused this username or password."
+	var httpErr *HTTPError
+	if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusBadRequest {
+		return refused
+	}
+	return credentialRequestError(err, refused).Error()
+}
+
 // articleTitle is the title an article network publishes: the one written for
 // the network, else the post's title, else the first line of the text.
 func articleTitle(req *PublishRequest) string {

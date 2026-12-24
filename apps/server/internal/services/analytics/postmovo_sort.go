@@ -21,11 +21,11 @@ func postmovoContentSortValue(item ContentOverview, order string) (float64, bool
 		value, ok := count(platform.MetricComments)
 		return float64(value), ok
 	case "engagement_rate":
-		views, ok := count(platform.MetricViews)
-		if !ok || views <= 0 {
+		visibility := projectedVisibility(item)
+		if visibility == nil || visibility.Value <= 0 {
 			return 0, false
 		}
-		return float64(item.Engagement) / float64(views), true
+		return float64(item.Engagement) / float64(visibility.Value), true
 	}
 	return 0, false
 }

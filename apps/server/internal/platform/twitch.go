@@ -124,11 +124,11 @@ func (t *TwitchAdapter) Publish(ctx context.Context, token, accountID string, re
 		// Twitch answers 200 when its filters drop a message.
 		sent := response.Data[0]
 		if !sent.IsSent || sent.MessageID == "" {
-			reason := "no reason given"
+			reason := "message_dropped"
 			if sent.DropReason != nil && sent.DropReason.Code != "" {
 				reason = sent.DropReason.Code
 			}
-			return "", fmt.Errorf("twitch did not show the message in chat (%s)", reason)
+			return "", fmt.Errorf("twitch did not show the message in chat: %w", &HTTPError{StatusCode: http.StatusUnprocessableEntity, Code: "twitch:" + reason})
 		}
 		return sent.MessageID, nil
 	})

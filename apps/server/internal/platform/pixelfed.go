@@ -70,6 +70,9 @@ func (p *PixelfedAdapter) UploadMedia(ctx context.Context, accessToken, _ string
 }
 
 func (p *PixelfedAdapter) Publish(ctx context.Context, accessToken, _ string, req *PublishRequest) (PublishResult, error) {
+	if len(req.PlatformMediaIDs) == 0 && req.ReplyToID == "" {
+		return PublishResult{}, fmt.Errorf("a picture is required for a Pixelfed post")
+	}
 	prepared := PublishResult{ProviderState: "create_status", RetrySafety: PublishRetryIdempotent, IdempotencyTTL: time.Hour}
 	if err := req.BeginWrite(prepared); err != nil {
 		return PublishResult{}, err

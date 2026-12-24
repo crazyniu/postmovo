@@ -100,8 +100,12 @@ func (h *HashnodeAdapter) query(ctx context.Context, token, query string, variab
 	}
 	if len(response.Errors) > 0 {
 		switch code := response.Errors[0].Extensions.Code; code {
-		case "UNAUTHENTICATED", "FORBIDDEN":
+		case "UNAUTHENTICATED":
+			return &HTTPError{StatusCode: http.StatusUnauthorized, Code: code}
+		case "FORBIDDEN":
 			return &HTTPError{StatusCode: http.StatusForbidden, Code: code}
+		case "BAD_USER_INPUT", "GRAPHQL_VALIDATION_FAILED", "GRAPHQL_PARSE_FAILED", "NOT_FOUND":
+			return &HTTPError{StatusCode: http.StatusUnprocessableEntity, Code: code}
 		default:
 			return fmt.Errorf("hashnode refused the request (%s)", textutil.FirstNonEmpty(code, "no code"))
 		}

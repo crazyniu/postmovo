@@ -32,7 +32,7 @@
 		replies?: EngagementItem[];
 		/** The post it is on, shown in the List view. */
 		onPost?: string;
-		/** A reply sent from here, shown until the next sync brings it. */
+		/** A reply sent from here, shown until the network has taken it. */
 		sent?: string;
 		canEdit: boolean;
 		/** Another action is running: actions wait. */
@@ -49,6 +49,7 @@
 	const unanswered = $derived(isUnanswered(item));
 	const link = $derived(commentUrl(item));
 	const platform = $derived(getPlatformName(item.platform));
+	const sending = $derived(sent && sent !== item.reply_body ? sent : '');
 
 	async function copyLink() {
 		try {
@@ -144,7 +145,7 @@
 		</div>
 		<p class="col-span-2 col-start-2 text-sm break-words whitespace-pre-line">{item.body}</p>
 	</div>
-	{#if replies.length > 0 || sent}
+	{#if replies.length > 0 || item.reply_body || sending}
 		<ul class="ms-4 mt-3 flex flex-col gap-2 border-s-2 ps-4">
 			{#each replies as reply (reply.id)}
 				<li class="text-sm">
@@ -157,10 +158,19 @@
 					<p class="break-words whitespace-pre-line">{reply.body}</p>
 				</li>
 			{/each}
-			{#if sent}
+			{#if item.reply_body}
+				<li class="text-sm" data-testid="community-own-reply">
+					<span class="text-xs text-muted-foreground">
+						{m.postmovo_community_you_replied()}
+						{#if item.replied_at}· {formatActivityTime(item.replied_at)}{/if}
+					</span>
+					<p class="break-words whitespace-pre-line">{item.reply_body}</p>
+				</li>
+			{/if}
+			{#if sending}
 				<li class="text-sm">
 					<span class="text-xs text-muted-foreground">{m.postmovo_community_you_replied()}</span>
-					<p class="break-words whitespace-pre-line">{sent}</p>
+					<p class="break-words whitespace-pre-line">{sending}</p>
 				</li>
 			{/if}
 		</ul>

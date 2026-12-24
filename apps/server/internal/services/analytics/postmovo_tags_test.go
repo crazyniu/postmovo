@@ -61,6 +61,10 @@ func TestOverviewTagFilterKeepsTaggedPostsAndBindsCursor(t *testing.T) {
 	_, err = service.OverviewWithOptions(t.Context(), "workspace", 7, OverviewOptions{Limit: 1, Cursor: tagged.ContentNextCursor})
 	require.ErrorIs(t, err, ErrInvalidOverviewCursor)
 
+	export, err := service.BuildExport(t.Context(), "workspace", ExportOptions{Days: 7, TagIDs: []string{"launch"}, Location: time.UTC})
+	require.NoError(t, err)
+	require.Len(t, export.Posts.Rows, 2, "the file holds what the page shows")
+
 	none, err := service.OverviewWithOptions(t.Context(), "workspace", 7, OverviewOptions{Limit: 1, TagIDs: []string{"unused"}})
 	require.NoError(t, err)
 	require.Zero(t, none.ContentTotal)

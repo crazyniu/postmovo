@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -84,7 +85,7 @@ type PlaceIdeasInput struct {
 	Body struct {
 		WorkspaceID string   `json:"workspace_id" minLength:"1"`
 		GroupID     string   `json:"group_id" doc:"Target column; empty for Unassigned"`
-		ItemIDs     []string `json:"item_ids" maxItems:"500" doc:"The ideas the column holds, in order. Ideas listed move here; ideas no longer listed go to Unassigned."`
+		ItemIDs     []string `json:"item_ids" maxItems:"500" doc:"The column's ideas in order. Ideas listed move here. Ideas the column already holds stay, after the listed ones; place them in Unassigned to take them out."`
 	}
 }
 
@@ -241,8 +242,9 @@ func (h *IdeaBoardHandler) board(ctx context.Context, workspaceID string) (*Idea
 	return out, nil
 }
 
-// placeIdeas makes groupID hold exactly itemIDs, in order. Ideas listed leave
-// any other column; ideas it held but no longer lists go to Unassigned.
+// placeIdeas puts itemIDs in groupID, in order. Ideas listed leave any other
+// column. Ideas the column holds that are not listed stay after them: a teammate
+// added those since the caller loaded the board.
 func placeIdeas(ctx context.Context, tx bun.Tx, workspaceID, groupID string, itemIDs []string) error {
 	if groupID != "" {
 		exists, err := tx.NewSelect().Model((*models.IdeaGroup)(nil)).
@@ -264,27 +266,28 @@ func placeIdeas(ctx context.Context, tx bun.Tx, workspaceID, groupID string, ite
 			return huma.Error404NotFound("an idea was not found")
 		}
 	}
-	del := tx.NewDelete().Model((*models.IdeaPlacement)(nil)).Where("workspace_id = ?", workspaceID)
-	switch {
-	case groupID != "" && len(itemIDs) > 0:
-		del = del.WhereGroup(" AND ", func(q *bun.DeleteQuery) *bun.DeleteQuery {
-			return q.Where("group_id = ?", groupID).WhereOr("item_id IN (?)", bun.List(itemIDs))
-		})
-	case groupID != "":
-		del = del.Where("group_id = ?", groupID)
-	case len(itemIDs) > 0:
-		del = del.Where("item_id IN (?)", bun.List(itemIDs))
-	default:
+	if len(itemIDs) == 0 {
 		return nil
 	}
-	if _, err := del.Exec(ctx); err != nil {
+	if _, err := tx.NewDelete().Model((*models.IdeaPlacement)(nil)).
+		Where("workspace_id = ? AND item_id IN (?)", workspaceID, bun.List(itemIDs)).Exec(ctx); err != nil {
 		return err
 	}
-	if groupID == "" || len(itemIDs) == 0 {
+	if groupID == "" {
 		return nil
 	}
-	placements := make([]models.IdeaPlacement, len(itemIDs))
-	for position, id := range itemIDs {
+	var staying []string
+	if err := tx.NewSelect().Model((*models.IdeaPlacement)(nil)).Column("item_id").
+		Where("workspace_id = ? AND group_id = ?", workspaceID, groupID).Order("position ASC").
+		Scan(ctx, &staying); err != nil {
+		return err
+	}
+	if _, err := tx.NewDelete().Model((*models.IdeaPlacement)(nil)).
+		Where("workspace_id = ? AND group_id = ?", workspaceID, groupID).Exec(ctx); err != nil {
+		return err
+	}
+	placements := make([]models.IdeaPlacement, len(itemIDs)+len(staying))
+	for position, id := range slices.Concat(itemIDs, staying) {
 		placements[position] = models.IdeaPlacement{ItemID: id, WorkspaceID: workspaceID, GroupID: groupID, Position: position}
 	}
 	_, err := tx.NewInsert().Model(&placements).Exec(ctx)

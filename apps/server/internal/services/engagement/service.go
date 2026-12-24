@@ -695,7 +695,18 @@ func reconcileOwnEngagementComment(
 	now time.Time,
 ) error {
 	if comment.ParentID != "" {
-		if _, err := tx.NewUpdate().Model((*models.EngagementItem)(nil)).Set("replied_at = ?", now).Where("social_account_id = ? AND remote_id = ?", account.ID, comment.ParentID).Exec(ctx); err != nil {
+		repliedAt := platform.ProviderTime(comment.CreatedAt)
+		if repliedAt.IsZero() || repliedAt.After(now) {
+			repliedAt = now
+		}
+		// Every collection returns the same answer again, so only the first
+		// sighting dates it and takes the comment off the waiting list.
+		if _, err := tx.NewUpdate().Model((*models.EngagementItem)(nil)).
+			Set("replied_at = COALESCE(replied_at, ?)", repliedAt).
+			Set("read_at = CASE WHEN replied_at IS NULL THEN COALESCE(read_at, ?) ELSE read_at END", repliedAt).
+			Set("reply_body = CASE WHEN reply_body = '' THEN ? ELSE reply_body END", boundedText(comment.Text, 10000)).
+			Where("social_account_id = ? AND remote_id = ?", account.ID, comment.ParentID).
+			Where("(replied_at IS NULL OR reply_body = '')").Exec(ctx); err != nil {
 			return err
 		}
 	}
@@ -774,6 +785,7 @@ func engagementItemFromComment(
 		Kind:                 textutil.FirstNonEmpty(existing.Kind, "comment"),
 		SubjectJSON:          textutil.FirstNonEmpty(existing.SubjectJSON, "{}"),
 		RepliedAt:            existing.RepliedAt,
+		ReplyBody:            existing.ReplyBody,
 		ReviewReplyCheckAt:   existing.ReviewReplyCheckAt,
 		ReviewReplyWrittenAt: existing.ReviewReplyWrittenAt,
 		SocialAccountID:      account.ID,
@@ -1028,6 +1040,12 @@ func (s *Service) performEngagementAction(ctx context.Context, input engagementA
 	if item.Kind == "review" {
 		return s.performReviewAction(ctx, item, input)
 	}
+	// The write is attempted once, so whatever stops it is final.
+	defer func() {
+		if resultErr != nil {
+			resultErr = errors.Join(resultErr, s.recordFailedAction(ctx, item, input))
+		}
+	}()
 	decodeEngagementSubject(&item)
 	if !s.isEngagementEnabled(ctx, item.SocialAccountID) {
 		return fmt.Errorf("engagement is disabled for this account")
@@ -1053,20 +1071,29 @@ func (s *Service) performEngagementAction(ctx context.Context, input engagementA
 	if err != nil {
 		return err
 	}
-	err = s.executeEngagementAction(ctx, commenter, token, account, &item, input, authority)
-	if err != nil {
-		_ = s.notifyReplyFailed(ctx, input.UserID, item, account, input)
-	}
-	return err
+	return s.executeEngagementAction(ctx, commenter, token, account, &item, input, authority)
 }
 
-func (s *Service) notifyReplyFailed(ctx context.Context, userID string, item models.EngagementItem, account models.SocialAccount, input engagementActionJob) error {
-	if s.notifications == nil || strings.TrimSpace(userID) == "" {
+// recordFailedAction tells the person who acted, and puts a comment whose reply
+// never went out back among those waiting for an answer.
+func (s *Service) recordFailedAction(ctx context.Context, item models.EngagementItem, input engagementActionJob) error {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	defer cancel()
+	var reopenErr error
+	if input.Action == "reply" {
+		_, reopenErr = s.db.NewUpdate().Model((*models.EngagementItem)(nil)).
+			Set("read_at = NULL").Where("id = ? AND replied_at IS NULL", item.ID).Exec(ctx)
+	}
+	return errors.Join(reopenErr, s.notifyReplyFailed(ctx, item, input))
+}
+
+func (s *Service) notifyReplyFailed(ctx context.Context, item models.EngagementItem, input engagementActionJob) error {
+	if s.notifications == nil || strings.TrimSpace(input.UserID) == "" {
 		return nil
 	}
 	outcome, err := notifications.NewReplyFailedOutcome(notifications.ReplyFailedFacts{
-		RecipientUserID: userID, WorkspaceID: item.WorkspaceID, EngagementID: item.ID,
-		AttemptID: textutil.FirstNonEmpty(input.JobID, item.ID+":"+input.Action), Provider: account.Platform,
+		RecipientUserID: input.UserID, WorkspaceID: item.WorkspaceID, EngagementID: item.ID,
+		AttemptID: textutil.FirstNonEmpty(input.ClientOperationID, item.ID+":"+input.Action), Provider: item.Platform,
 		Action: input.Action,
 	})
 	if err != nil {
@@ -1124,7 +1151,7 @@ func (s *Service) executeEngagementAction(
 	if err != nil {
 		return err
 	}
-	return s.commitEngagementActionReceipt(ctx, item, input.Action)
+	return s.commitEngagementActionReceipt(ctx, item, input.Action, input.Message)
 }
 
 func sendEngagementAction(
@@ -1387,6 +1414,8 @@ type Query struct {
 	// Search matches the item text, author name or handle, ignoring case.
 	Search     string
 	UnreadOnly bool
+	// AnsweredOnly keeps items someone answered or marked answered.
+	AnsweredOnly bool
 	// FollowUpOnly keeps items flagged for follow-up; Archived still applies.
 	FollowUpOnly bool
 	Archived     bool
@@ -1624,6 +1653,9 @@ func engagementFilters(query *bun.SelectQuery, input Query) *bun.SelectQuery {
 	}
 	if input.UnreadOnly {
 		query = query.Where("read_at IS NULL")
+	}
+	if input.AnsweredOnly {
+		query = query.Where("read_at IS NOT NULL")
 	}
 	if input.FollowUpOnly {
 		query = query.Where("follow_up_at IS NOT NULL")

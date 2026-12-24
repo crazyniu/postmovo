@@ -51,7 +51,7 @@ func TestPixelfedPublishUsesCompatTransport(t *testing.T) {
 
 	adapter := NewPixelfedAdapter("client-id", "client-secret", "https://app.example/callback", "https://pixelfed.example")
 	result, err := adapter.Publish(context.Background(), "access-token", "acct-1", &PublishRequest{
-		Content: "Golden hour", IdempotencyKey: "pixelfed-op-1",
+		Content: "Golden hour", IdempotencyKey: "pixelfed-op-1", PlatformMediaIDs: []string{"photo-1"},
 		Settings: map[string]interface{}{"visibility": "public", "sensitive": true, "language": "en"},
 	})
 	if err != nil {
@@ -62,6 +62,11 @@ func TestPixelfedPublishUsesCompatTransport(t *testing.T) {
 	assertFormValue(t, postedValues, "status", "Golden hour")
 	assertFormValue(t, postedValues, "visibility", "public")
 	assertFormValue(t, postedValues, "sensitive", "true")
+
+	_, err = adapter.Publish(context.Background(), "access-token", "acct-1", &PublishRequest{Content: "No picture"})
+	require.ErrorContains(t, err, "picture is required")
+	_, err = adapter.Publish(context.Background(), "access-token", "acct-1", &PublishRequest{Content: "Thank you", ReplyToID: "55"})
+	require.NoError(t, err, "a reply may be text only")
 }
 
 func TestPixelfedProfileNormalizesUsername(t *testing.T) {

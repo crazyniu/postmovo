@@ -63,15 +63,34 @@ func peertubeAuthHeaders(accessToken string) map[string]string {
 	return map[string]string{headerAuthorization: bearerPrefix + accessToken}
 }
 
+// peertubeUploadError blocks the file for good only when the server refused
+// the file itself: too large, an unsupported type or an unreadable video.
+// After any other answer the same file may go out on a later attempt.
 func peertubeUploadError(status int, body []byte, label string) error {
-	classification := MediaRetryTerminal
-	if status == http.StatusTooManyRequests || status >= 500 {
-		classification = MediaRetrySafeResume
+	classification := MediaRetrySafeResume
+	switch status {
+	case http.StatusRequestEntityTooLarge, http.StatusUnsupportedMediaType, http.StatusUnprocessableEntity:
+		classification = MediaRetryTerminal
 	}
 	return &MediaUploadError{
 		RetryClassification: classification,
 		Err:                 fmt.Errorf("%s: %w", label, NewHTTPError(status, nil, body)),
 	}
+}
+
+// peertubeUploadPreparation resolves everything an upload needs before its
+// first byte. A failure here says nothing about the file, so it never blocks
+// the next attempt.
+func (p *PeerTubeAdapter) peertubeUploadPreparation(ctx context.Context, accessToken, channel string, req UploadMediaRequest) (map[string]any, error) {
+	channelID, err := p.resolveChannelID(ctx, accessToken, channel)
+	if err != nil {
+		return nil, &MediaUploadError{RetryClassification: MediaRetryNone, Err: err}
+	}
+	metadata, err := peertubeUploadMetadata(req, channelID)
+	if err != nil {
+		return nil, &MediaUploadError{RetryClassification: MediaRetryNone, Err: err}
+	}
+	return metadata, nil
 }
 
 // UploadMediaWithMetadata streams the video through PeerTube's resumable
@@ -104,11 +123,7 @@ func (p *PeerTubeAdapter) UploadMediaWithMetadata(ctx context.Context, accessTok
 	if channel == "" {
 		return "", fmt.Errorf("peertube upload requires a channel: set one for this post")
 	}
-	channelID, err := p.resolveChannelID(ctx, accessToken, channel)
-	if err != nil {
-		return "", err
-	}
-	metadata, err := peertubeUploadMetadata(req, channelID)
+	metadata, err := p.peertubeUploadPreparation(ctx, accessToken, channel, req)
 	if err != nil {
 		return "", err
 	}
@@ -156,12 +171,12 @@ func spoolPeerTubeMedia(req *UploadMediaRequest) (func(), error) {
 }
 
 func peertubeUploadMetadata(req UploadMediaRequest, channelID int64) (map[string]any, error) {
-	title := strings.TrimSpace(textutil.FirstNonEmpty(req.Title, settingString(req.Settings, "title")))
+	title := strings.TrimSpace(textutil.FirstNonEmpty(settingString(req.Settings, "title"), req.Title))
 	if title == "" {
 		return nil, fmt.Errorf("peertube upload requires an explicit title")
 	}
 	if len([]rune(title)) < 3 {
-		return nil, fmt.Errorf("peertube titles must be at least 3 characters")
+		return nil, fmt.Errorf("peertube title: at least 3 characters are required")
 	}
 	privacy, err := peertubePrivacy(req.Settings)
 	if err != nil {
@@ -173,7 +188,7 @@ func peertubeUploadMetadata(req UploadMediaRequest, channelID int64) (map[string
 		"channelId": channelID,
 		"privacy":   privacy,
 	}
-	if description := strings.TrimSpace(textutil.FirstNonEmpty(req.Description, settingString(req.Settings, "description"))); description != "" {
+	if description := strings.TrimSpace(textutil.FirstNonEmpty(settingString(req.Settings, "description"), req.Description)); description != "" {
 		metadata["description"] = description
 	}
 	if language := settingString(req.Settings, "language"); language != "" {
@@ -264,17 +279,6 @@ func (p *PeerTubeAdapter) UploadMediaResumable(
 	if channel == "" {
 		return "", fmt.Errorf("peertube resumable upload requires a channel in settings")
 	}
-	channelID, err := p.resolveChannelID(ctx, accessToken, channel)
-	if err != nil {
-		return "", err
-	}
-	metadata, err := peertubeUploadMetadata(req, channelID)
-	if err != nil {
-		return "", err
-	}
-	if state.ProviderMediaID != "" {
-		return state.ProviderMediaID, nil
-	}
 	session, err := decodePeerTubeUploadSession(state.OpaqueState)
 	if err != nil {
 		return "", err
@@ -282,6 +286,14 @@ func (p *PeerTubeAdapter) UploadMediaResumable(
 	state.TotalBytes = total
 	if checkpoint == nil {
 		checkpoint = func(ResumableMediaUploadState) error { return nil }
+	}
+	if state.ProviderMediaID != "" {
+		// The video is there; only its cover or captions may be missing.
+		return state.ProviderMediaID, p.finalizePeerTubeUpload(ctx, accessToken, state.ProviderMediaID, req, &session, &state, checkpoint)
+	}
+	metadata, err := p.peertubeUploadPreparation(ctx, accessToken, channel, req)
+	if err != nil {
+		return "", err
 	}
 	return p.runPeerTubeUploadWithCheckpoint(ctx, accessToken, req, metadata, total, state, session, checkpoint)
 }
@@ -333,7 +345,8 @@ func (p *PeerTubeAdapter) runPeerTubeUploadWithCheckpoint(
 	checkpoint MediaUploadCheckpoint,
 ) (string, error) {
 	mimeType := textutil.FirstNonEmpty(req.MimeType, videoTypeMP4)
-	if session.UploadURL == "" {
+	resumed := session.UploadURL != ""
+	if !resumed {
 		if err := checkUploadWrite(ctx, req); err != nil {
 			return "", err
 		}
@@ -359,7 +372,7 @@ func (p *PeerTubeAdapter) runPeerTubeUploadWithCheckpoint(
 			}
 		}
 	}
-	uuid, err := p.sendPeerTubeChunks(ctx, accessToken, session.UploadURL, total, req, &state, checkpoint)
+	uuid, err := p.sendPeerTubeChunks(ctx, accessToken, session.UploadURL, resumed, total, req, &state, checkpoint)
 	if err != nil {
 		return "", err
 	}
@@ -425,12 +438,14 @@ func resolvePeerTubeUploadURL(instanceURL, location string) string {
 func (p *PeerTubeAdapter) sendPeerTubeChunks(
 	ctx context.Context,
 	accessToken, uploadURL string,
+	resumed bool,
 	total int64,
 	req UploadMediaRequest,
 	state *ResumableMediaUploadState,
 	checkpoint MediaUploadCheckpoint,
 ) (string, error) {
 	offset := state.UploadedBytes
+	resumedOffset := offset
 	buffer := make([]byte, peertubeUploadChunkSize)
 	for offset < total {
 		end := offset + peertubeUploadChunkSize
@@ -472,15 +487,38 @@ func (p *PeerTubeAdapter) sendPeerTubeChunks(
 			if err := checkpoint(*state); err != nil {
 				return "", err
 			}
-		case http.StatusNotFound, http.StatusGone:
-			return "", &MediaUploadError{RetryClassification: MediaRetrySafeResume, Err: fmt.Errorf("peertube upload session expired")}
-		case http.StatusConflict:
-			return "", &MediaUploadError{RetryClassification: MediaRetrySafeResume, Err: fmt.Errorf("peertube upload offset mismatch")}
 		default:
-			return "", peertubeUploadError(resp.status, resp.body, "peertube upload chunk")
+			// An earlier run may have sent the last part and lost the answer.
+			// Then the video may exist, and a new session would add it twice.
+			lastPartRepeated := resumed && offset == resumedOffset && end == total
+			return "", peertubeChunkError(resp, state, checkpoint, !lastPartRepeated)
 		}
 	}
 	return "", &MediaUploadError{RetryClassification: MediaRetryTerminal, Err: fmt.Errorf("peertube upload ended without a video id")}
+}
+
+// peertubeChunkError explains a refused part. A session the server no longer
+// knows is dropped when startOver allows it, so the next attempt opens one.
+func peertubeChunkError(resp peertubeRawResponse, state *ResumableMediaUploadState, checkpoint MediaUploadCheckpoint, startOver bool) error {
+	switch resp.status {
+	case http.StatusNotFound, http.StatusGone:
+		if startOver {
+			state.OpaqueState = ""
+			state.UploadedBytes = 0
+			state.LastCheckedAt = time.Now().UTC()
+			if err := checkpoint(*state); err != nil {
+				return err
+			}
+		}
+		return &MediaUploadError{RetryClassification: MediaRetrySafeResume, Err: fmt.Errorf("peertube upload session expired")}
+	case http.StatusForbidden:
+		// The server's own upload filter refused the finished file.
+		return &MediaUploadError{RetryClassification: MediaRetryTerminal, Err: fmt.Errorf("peertube upload chunk: %w", NewHTTPError(resp.status, nil, resp.body))}
+	case http.StatusConflict:
+		return &MediaUploadError{RetryClassification: MediaRetrySafeResume, Err: fmt.Errorf("peertube upload offset mismatch")}
+	default:
+		return peertubeUploadError(resp.status, resp.body, "peertube upload chunk")
+	}
 }
 
 func readPeerTubeChunk(req UploadMediaRequest, offset int64, buffer []byte) error {

@@ -2,6 +2,7 @@ package tokenmanager
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"testing"
 
@@ -71,5 +72,26 @@ func TestForceRefreshAccessTokenMarksGrantFailedAfterPermanentProviderFailure(t 
 	require.NoError(t, db.NewSelect().Model(&accounts).Where("oauth_grant_id = ?", grant.ID).Scan(t.Context()))
 	for _, account := range accounts {
 		require.Contains(t, account.ErrorMessage, "Reconnect")
+	}
+}
+
+// No answer from the network says nothing about the credential, so the
+// account stays connected and the next use tries again.
+func TestForceRefreshAccessTokenKeepsTheGrantWithoutAnAnswer(t *testing.T) {
+	db := newGrantTestDB(t)
+	encryptor := crypto.NewTokenEncryptor("grant-concurrency-secret")
+	seedSharedGrant(t, db, encryptor)
+	manager := NewTokenManager(db, encryptor)
+	for _, kind := range []platform.TransportFailureKind{platform.TransportFailureTimeout, platform.TransportFailureConnection, platform.TransportFailureCanceled} {
+		manager.SetProvider("linkedin", &stubAdapter{
+			capability: platform.RefreshCapability{Supported: true, CredentialSource: platform.RefreshCredentialRefreshToken},
+			refreshErr: fmt.Errorf("refreshing: %w", &platform.TransportError{Kind: kind}),
+		})
+		_, err := manager.ForceRefreshAccessToken(t.Context(), "destination-person")
+		require.Error(t, err)
+		var grant models.OAuthGrant
+		require.NoError(t, db.NewSelect().Model(&grant).Where("id = ?", "grant-shared").Scan(t.Context()))
+		require.NotEqual(t, "refresh_failed", grant.ValidationStatus, kind)
+		require.Empty(t, grant.RefreshLeaseOwner, kind)
 	}
 }
