@@ -28,10 +28,13 @@ func planRequired(err error) error {
 }
 
 // replyRefusal answers a reply that can't go out: a person sends it on YouTube,
-// or the organization has no plan. It is nil for every other error.
+// or the organization has no plan or no room in it for X. It is nil for every
+// other error.
 func replyRefusal(err error) error {
-	if refusal := planRequired(err); refusal != nil {
-		return refusal
+	for _, refusal := range []error{planRequired(err), xPostsRefusal(err)} {
+		if refusal != nil {
+			return refusal
+		}
 	}
 	return youTubeRefusal(err)
 }
@@ -56,13 +59,17 @@ func (h *PublicationHandler) requirePublishingPlan(ctx context.Context, db bun.I
 	return requirePublishingPlan(ctx, planCounts(h.entitlement), db, workspaceID)
 }
 
-// checkPlanScheduling applies the plan to a publication about to be scheduled:
-// whether it goes out at all, and the scheduled-post limits. A zero time means
-// its stored one.
+// checkPlanScheduling applies the plan to a publication about to be scheduled,
+// before the transaction that does it.
 func (h *PublicationHandler) checkPlanScheduling(ctx context.Context, workspaceID, publicationID string, at time.Time) error {
-	return h.checkPlanSchedulingWithDB(ctx, h.db, workspaceID, publicationID, at)
+	if err := h.checkPlanSchedulingWithDB(ctx, h.db, workspaceID, publicationID, at); err != nil {
+		return err
+	}
+	return h.checkXPosts(ctx, h.db, workspaceID, publicationID, at)
 }
 
+// checkPlanSchedulingWithDB answers whether the publication goes out at all, and
+// applies the scheduled-post limits. A zero time means its stored one.
 func (h *PublicationHandler) checkPlanSchedulingWithDB(ctx context.Context, db bun.IDB, workspaceID, publicationID string, at time.Time) error {
 	plans := planCounts(h.entitlement)
 	if plans == nil {

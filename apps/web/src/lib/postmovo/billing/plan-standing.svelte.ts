@@ -54,7 +54,13 @@ function planQueryOptions(workspaceId: string) {
 /** Shows the plan an action answered with, everywhere at once. */
 export function storePlan(workspaceId: string, plan: PlanData): void {
 	queryClient.setQueryData(planQueryOptions(workspaceId).queryKey, plan);
-	if (plan.plan !== 'none') planDialog.started();
+	if (plan.plan !== 'none') planDialog.bought('plans');
+}
+
+/** The X posts with a link the organization has, as last loaded. */
+export function xLinksLeft(workspaceId: string): number {
+	const plan = queryClient.getQueryData<PlanData>(planQueryOptions(workspaceId).queryKey);
+	return plan?.x_posts?.links_left ?? 0;
 }
 
 /** Starts the organization's trial without a card and refreshes everything the plan gates. */
@@ -213,6 +219,10 @@ export function createPlanStanding(workspaceId: () => string) {
 		/** Whether the plan connects X. */
 		get xAllowed(): boolean {
 			return data?.limits.x ?? true;
+		},
+		/** Posts on X: how many were made, are left with a link, and can be added. */
+		get xPosts(): PlanData['x_posts'] {
+			return data?.x_posts;
 		},
 		get canManage(): boolean {
 			return data?.can_manage ?? false;

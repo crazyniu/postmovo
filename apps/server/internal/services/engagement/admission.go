@@ -80,7 +80,7 @@ func (s *Service) queueEngagementActionWithDB(ctx context.Context, tx bun.Tx, ac
 		}
 		return "", s.persistEngagementActionReceipt(ctx, tx, actor, item, operationID, bodyHash, "")
 	}
-	if err := requirePlanToReply(ctx, s.featureGate, tx, item.WorkspaceID, action); err != nil {
+	if err := requirePlanToReply(ctx, s.featureGate, tx, item.SocialAccountID, action, message); err != nil {
 		return "", err
 	}
 	job, err := s.enqueueEngagementActionJob(ctx, tx, actor, item, action, message, operationID)

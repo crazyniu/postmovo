@@ -49,7 +49,7 @@ func TestPlanCheckoutNeedsASignedInAdminAndPaddle(t *testing.T) {
 	}
 	const order = `{"plan":"team","billing_cycle":"monthly"}`
 	require.Equal(t, http.StatusUnauthorized, call(http.MethodPost, "/workspaces/ws-1/plan/checkout", "", order).Code)
-	for _, path := range []string{"checkout", "change", "change/preview"} {
+	for _, path := range []string{"checkout", "change", "change/preview", "x-links", "x-links/preview"} {
 		require.Equal(t, http.StatusForbidden, call(http.MethodPost, "/workspaces/ws-1/plan/"+path, "api-key", order).Code, path)
 		require.Equal(t, http.StatusForbidden, call(http.MethodPost, "/workspaces/ws-1/plan/"+path, "viewer-session", order).Code, path)
 		require.Equal(t, http.StatusNotImplemented, call(http.MethodPost, "/workspaces/ws-1/plan/"+path, "admin-session", order).Code, path)

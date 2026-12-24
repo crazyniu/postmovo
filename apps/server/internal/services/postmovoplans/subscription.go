@@ -99,6 +99,9 @@ func (s Subscription) PastDue() bool { return s.Status == "past_due" }
 // OrganizationOfSubscription returns the organization the Paddle subscription pays
 // for, or nothing when it is not known yet.
 func (s *Service) OrganizationOfSubscription(ctx context.Context, subscriptionID string) (string, error) {
+	if subscriptionID == "" {
+		return "", nil
+	}
 	var organizationID string
 	err := s.db.NewSelect().Model((*models.OrganizationPlan)(nil)).Column("organization_id").
 		Where("paddle_subscription_id = ?", subscriptionID).Scan(ctx, &organizationID)

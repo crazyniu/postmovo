@@ -23,7 +23,16 @@ function serverWithoutPlan(code = 'plan_required') {
 		},
 		startPlan() {
 			running = true;
-			planDialog.started();
+			planDialog.bought('plans');
+		},
+		/** The plan has started, and the post still lacks X posts with a link. */
+		lackLinks() {
+			code = 'x_links_required';
+			planDialog.bought('plans');
+		},
+		addLinks() {
+			running = true;
+			planDialog.bought('x-links');
 		}
 	};
 }
@@ -97,6 +106,31 @@ describe('sending something without a plan', () => {
 		planDialog.open = false;
 		planDialog.confirming = false;
 		expect(await published).toBe(402);
+	});
+
+	it('goes on to X posts with a link when the plan is not all that is lacking', async () => {
+		const server = serverWithoutPlan();
+		const published = server.publish();
+		await opened();
+
+		server.lackLinks();
+		await vi.waitFor(() => expect(planDialog.step.kind).toBe('x-links'));
+		expect(planDialog.waiting).toBe(true);
+		server.addLinks();
+		expect(await published).toBe(200);
+		expect(server.sent).toHaveLength(3);
+	});
+
+	it('keeps a post with a link waiting when only the plan changes', async () => {
+		const server = serverWithoutPlan('x_links_required');
+		const published = server.publish();
+		await opened();
+		expect(planDialog.step.kind).toBe('x-links');
+
+		planDialog.bought('plans');
+		expect(planDialog.waiting).toBe(true);
+		server.addLinks();
+		expect(await published).toBe(200);
 	});
 
 	it('leaves the other limits of a plan alone', async () => {

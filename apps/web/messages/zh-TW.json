@@ -3211,5 +3211,22 @@
 	"postmovo_subscribe_trial_done": "包含 {channels}。{date}之前不會扣款。",
 	"postmovo_billing_first_bill_on": "{date}扣款 {amount}（另加稅費）。在那之前取消，不會收取任何費用。",
 	"postmovo_billing_ends_on": "於 {date} 結束",
-	"postmovo_billing_cancel_body_none": "你可以使用 {plan} 到 {date}。之後不會再發布任何內容，直到你再次選擇方案。頻道和貼文都會保留。"
+	"postmovo_billing_cancel_body_none": "你可以使用 {plan} 到 {date}。之後不會再發布任何內容，直到你再次選擇方案。頻道和貼文都會保留。",
+	"postmovo_x_posts": "X 貼文",
+	"postmovo_x_posts_month": "已用 {used}/{limit}，{date}重新計數",
+	"postmovo_x_posts_trial": "免費試用期間已用 {used}/{limit}",
+	"postmovo_x_links_left": "含連結的：還剩 {count} 篇",
+	"postmovo_x_links_add": "加購 {count} 篇含連結的",
+	"postmovo_x_links_title": "X 上含連結的貼文",
+	"postmovo_x_links_body": "X 對含連結的貼文收費較高。加購一次可發 {count} 篇，不會過期。",
+	"postmovo_x_links_pack": "{count} 篇含連結的貼文",
+	"postmovo_x_links_once": "一次付清，已含稅費，使用方案的付款方式。",
+	"postmovo_x_links_pay": "支付 {amount}",
+	"postmovo_x_links_waiting": "貼文已準備好，加購後會自動發出。",
+	"postmovo_x_links_admin": "請工作區管理員加購。",
+	"postmovo_x_links_added": "已加購 {count} 篇含連結的貼文",
+	"postmovo_x_links_late": "付款成功。一分鐘內會顯示在「方案與帳單」裡。",
+	"postmovo_x_links_failed": "沒有加購成功。",
+	"postmovo_x_links_uncertain": "沒有收到回應，款項可能已經扣除。再試之前，請先查看發票。",
+	"postmovo_x_links_extra": "X 上含連結的貼文另外收費：{count} 篇 {price}。"
 }

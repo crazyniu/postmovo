@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
 
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
@@ -16,7 +17,11 @@ var errNoPlan = errors.New("no plan")
 // noPlanGate is a workspace whose organization has not picked a plan.
 type noPlanGate struct{ admissionGate }
 
-func (noPlanGate) RequirePublishing(context.Context, bun.IDB, string) error { return errNoPlan }
+type noPlan struct{ replyPlans }
+
+func (noPlanGate) Plans() any { return noPlan{} }
+
+func (noPlan) RequirePublishing(context.Context, bun.IDB, string) error { return errNoPlan }
 
 func TestAReplyNeedsAPlanAndModerationDoesNot(t *testing.T) {
 	t.Parallel()
@@ -54,4 +59,46 @@ func TestAReplyLeftForAPersonNeedsAPlanOnceItIsSent(t *testing.T) {
 	_, err = s.QueueEngagementActionReceipt(t.Context(), Actor{UserID: "u"}, "c", "reply", "Thanks!", "")
 	require.ErrorIs(t, err, errNoPlan)
 	require.Equal(t, "Thanks!", storedComment(t, s).PreparedReply, "the prepared text stays")
+}
+
+// xPlan has a plan with no room left on X.
+type xPlan struct {
+	replyPlans
+	asked []postmovoplans.XPost
+}
+
+func (*xPlan) RequirePublishing(context.Context, bun.IDB, string) error { return nil }
+
+func (plan *xPlan) CheckXPosts(_ context.Context, _ bun.IDB, _, _ string, posts []postmovoplans.XPost) error {
+	plan.asked = append(plan.asked, posts...)
+	return &postmovoplans.XPostsError{Links: true}
+}
+
+type xPlanGate struct {
+	admissionGate
+	plan *xPlan
+}
+
+func (gate xPlanGate) Plans() any { return gate.plan }
+
+func TestAReplyOnXNeedsRoomInThePlan(t *testing.T) {
+	t.Parallel()
+	s := admissionTestService(t)
+	plan := &xPlan{}
+	s.SetFeatureGate(xPlanGate{plan: plan})
+	reply := func(network string) error {
+		t.Helper()
+		for _, table := range []string{"social_accounts", "engagement_items"} {
+			_, err := s.db.NewUpdate().Table(table).Set("platform = ?", network).Where("TRUE").Exec(t.Context())
+			require.NoError(t, err)
+		}
+		_, err := s.QueueEngagementActionReceipt(t.Context(), Actor{UserID: "u"}, "c", "reply", "See example.com", network)
+		return err
+	}
+	var refusal *postmovoplans.XPostsError
+	require.ErrorAs(t, reply("x"), &refusal)
+	requireNoJob(t, s)
+	require.Equal(t, []postmovoplans.XPost{{Link: "example.com"}}, plan.asked)
+	require.NoError(t, reply("bluesky"))
+	require.Len(t, plan.asked, 1, "other networks are not counted")
 }

@@ -8,7 +8,7 @@ import { getLocaleTag } from '#lib/i18n.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { queryClient } from '#lib/query/client.ts';
-import { storePlan } from './plan-standing.svelte.ts';
+import { storePlan, xLinksLeft } from './plan-standing.svelte.ts';
 import { paidPlans, type BillingCycle, type PaidPlanID } from './plans.ts';
 
 export interface PlanOrder {
@@ -77,6 +77,31 @@ export async function changePlan(workspaceId: string, wanted: PlanOrder): Promis
 	});
 	storePlan(workspaceId, answer(result));
 	await refreshInvoices(workspaceId);
+}
+
+/** What a pack of X posts with a link costs, tax included. */
+export function xLinksCostQueryOptions(workspaceId: string) {
+	return {
+		queryKey: ['postmovo', 'x-links-cost', workspaceId] as const,
+		queryFn: async ({ signal }: { signal: AbortSignal }) =>
+			answer(
+				await client.POST('/workspaces/{id}/plan/x-links/preview', {
+					...inWorkspace(workspaceId),
+					signal
+				})
+			)
+	};
+}
+
+/** Pays for a pack of X posts with a link. True once they are there, false while they still come. */
+export async function buyXLinks(workspaceId: string): Promise<boolean> {
+	const before = xLinksLeft(workspaceId);
+	storePlan(
+		workspaceId,
+		answer(await client.POST('/workspaces/{id}/plan/x-links', inWorkspace(workspaceId)))
+	);
+	await refreshInvoices(workspaceId);
+	return xLinksLeft(workspaceId) > before;
 }
 
 export async function cancelPlan(workspaceId: string): Promise<void> {

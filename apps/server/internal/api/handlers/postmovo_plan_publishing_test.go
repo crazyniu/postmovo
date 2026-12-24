@@ -16,11 +16,10 @@ import (
 	"github.com/openpost/backend/internal/services/postmovoplans"
 )
 
-// A post of an organization that has not picked a plan is prepared like any
-// other. Whatever sends it, a person or a program, now or later, asks for the
-// plan and changes nothing.
-func TestNothingGoesOutWithoutAPlan(t *testing.T) {
-	t.Parallel()
+// newPostWherePlansAreSold has a draft for X and YouTube whose organization has
+// no plan yet.
+func newPostWherePlansAreSold(t *testing.T) (*youTubeApproval, *postmovoplans.Service) {
+	t.Helper()
 	test := newYouTubeApproval(t)
 	plans := postmovoplans.NewService(test.srv.db)
 	plans.Sell(time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC))
@@ -29,6 +28,22 @@ func TestNothingGoesOutWithoutAPlan(t *testing.T) {
 	handler.auth = personAndProgram()
 	test.api = echo.New()
 	handler.RegisterRoutes(humaecho.NewV4WithGroup(test.api, test.api.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0")))
+	return test, plans
+}
+
+func startTrial(t *testing.T, plans *postmovoplans.Service) {
+	t.Helper()
+	require.NoError(t, plans.ApplySubscription(t.Context(), "organization-1", postmovoplans.Subscription{
+		Store: postmovoplans.StorePaddle, ID: "sub", Status: postmovoplans.StatusTrialing, UpdatedAt: time.Now(), RenewsAt: time.Now().AddDate(0, 0, 14),
+	}, postmovoplans.Essentials, "monthly"))
+}
+
+// A post of an organization that has not picked a plan is prepared like any
+// other. Whatever sends it, a person or a program, now or later, asks for the
+// plan and changes nothing.
+func TestNothingGoesOutWithoutAPlan(t *testing.T) {
+	t.Parallel()
+	test, plans := newPostWherePlansAreSold(t)
 
 	test.do(personToken, http.MethodPut, "", map[string]any{"title": "A better title"})
 	refused := func(token, action string) {
@@ -72,9 +87,7 @@ func TestNothingGoesOutWithoutAPlan(t *testing.T) {
 	fail(models.PublicationStatusDraft)
 
 	// The trial begins with the plan and the card, and the post goes on.
-	require.NoError(t, plans.ApplySubscription(t.Context(), "organization-1", postmovoplans.Subscription{
-		Store: postmovoplans.StorePaddle, ID: "sub", Status: postmovoplans.StatusTrialing, UpdatedAt: time.Now(), RenewsAt: time.Now().AddDate(0, 0, 14),
-	}, postmovoplans.Essentials, "monthly"))
+	startTrial(t, plans)
 	test.do(programToken, http.MethodPost, "/schedule", nil)
 	require.Len(t, pendingRunAts(t, test.srv, test.postID), 1)
 }
@@ -94,4 +107,5 @@ func TestTheAnswerToAReplyWithoutAPlanAsksForOne(t *testing.T) {
 		require.Equal(t, problemPlanRequired, problem.Code)
 	}
 	require.Equal(t, problemPlanRequired, mcpCommentActionError(&postmovoplans.PlanRequiredError{}).Kind)
+	require.Equal(t, problemXLinksRequired, mcpCommentActionError(&postmovoplans.XPostsError{Links: true}).Kind)
 }

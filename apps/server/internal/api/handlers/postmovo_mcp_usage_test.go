@@ -36,7 +36,7 @@ func TestGetUsageReportsUsedLimitAndRemaining(t *testing.T) {
 	usage := result["structuredContent"].(map[string]any)
 	require.Equal(t, "essentials", usage["plan_id"])
 	metrics := usage["metrics"].([]any)
-	require.Len(t, metrics, 5)
+	require.Len(t, metrics, 6)
 	storage := metrics[0].(map[string]any)
 	require.Equal(t, "media_bytes_stored", storage["metric"])
 	require.EqualValues(t, 20<<30, storage["limit"])
@@ -45,6 +45,7 @@ func TestGetUsageReportsUsedLimitAndRemaining(t *testing.T) {
 	require.Equal(t, map[string]any{"metric": "social_accounts", "used": float64(2), "limit": float64(5), "remaining": float64(3)}, metrics[2])
 	require.Equal(t, "team_members", metrics[3].(map[string]any)["metric"])
 	require.Equal(t, map[string]any{"metric": "tracked_links_monthly", "used": float64(2)}, metrics[4])
+	require.Equal(t, map[string]any{"metric": "x_posts", "used": float64(0), "limit": float64(100), "remaining": float64(100)}, metrics[5])
 }
 
 func TestGetUsageFollowsThePlan(t *testing.T) {

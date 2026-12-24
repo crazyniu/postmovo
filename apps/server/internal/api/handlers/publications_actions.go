@@ -443,6 +443,9 @@ func (h *PublicationHandler) queueRenditionReplyCommand(
 		if err := h.requirePublishingPlan(txCtx, tx, publication.WorkspaceID); err != nil {
 			return err
 		}
+		if err := h.checkXReply(txCtx, tx, publication.WorkspaceID, rendition.Platform, body, settings, runAt); err != nil {
+			return err
+		}
 		if _, _, err := jobregistry.Enqueue(txCtx, tx, jobregistry.Spec{Type: jobTypePublishPublication, Payload: payloadJSON, RunAt: runAt, ID: jobID}); err != nil {
 			return err
 		}

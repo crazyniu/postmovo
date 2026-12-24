@@ -77,7 +77,7 @@ async function request(url: string, init: RequestInit): Promise<Response> {
 
 ## Limits that are not request limits
 
-Plans also limit channels, users and keys. Those answer `402` with the code `payment_required` and the limit in the message. Publishing or scheduling without a plan answers `402` with the code `plan_required`: choose a plan in PostMovo, then send the request again. See [pricing](https://postmovo.com/pricing) for each plan.
+Plans also limit channels, users and keys. Those answer `402` with the code `payment_required` and the limit in the message. Publishing or scheduling without a plan answers `402` with the code `plan_required`: choose a plan in PostMovo, then send the request again. A post on X with a link answers `402` with the code `x_links_required` when none of [those posts](/guides/billing#posts-on-x) are left: take the link out, or add a pack in PostMovo. See [pricing](https://postmovo.com/pricing) for each plan.
 
 <WhatsNext>
   <Card

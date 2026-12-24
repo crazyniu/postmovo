@@ -36,6 +36,28 @@ type OrganizationPlan struct {
 	EndsAt time.Time `bun:"ends_at,nullzero"`
 }
 
+// XPostUse is a post on X that counts in the organization's plan. The operation
+// is the provider write that makes the post, so a repeated one counts once.
+type XPostUse struct {
+	bun.BaseModel `bun:"table:x_post_uses"`
+
+	OperationID    string    `bun:"operation_id,pk"`
+	OrganizationID string    `bun:"organization_id,notnull"`
+	WithLink       bool      `bun:"with_link,notnull"`
+	CreatedAt      time.Time `bun:"created_at,notnull"`
+}
+
+// XLinkPack is a number of X posts with a link the organization paid for.
+type XLinkPack struct {
+	bun.BaseModel `bun:"table:x_link_packs"`
+
+	// TransactionID is the payment at Paddle.
+	TransactionID  string    `bun:"transaction_id,pk"`
+	OrganizationID string    `bun:"organization_id,notnull"`
+	Posts          int64     `bun:"posts,notnull"`
+	CreatedAt      time.Time `bun:"created_at,notnull"`
+}
+
 // APIUsageBucket counts the API requests a person's keys and AI connections
 // made in one five-minute span.
 type APIUsageBucket struct {

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import sold from '../../../../../server/internal/services/postmovoplans/packages.json';
 import {
 	TRIAL_DAYS,
+	TRIAL_X_POSTS,
+	X_LINK_PACK,
 	YEARLY_MONTHS,
 	fittingPlan,
 	paidPlans,
@@ -15,8 +17,15 @@ describe('the plans on sale', () => {
 	it('are the ones the server sells', () => {
 		expect(TRIAL_DAYS).toBe(sold.trial_days);
 		expect(YEARLY_MONTHS).toBe(sold.yearly_months);
+		expect(TRIAL_X_POSTS).toBe(sold.trial_x_posts);
+		expect(X_LINK_PACK).toEqual(sold.x_link_pack);
 		expect(
-			Object.fromEntries(paidPlans.map(({ id, monthly, channels }) => [id, { monthly, channels }]))
+			Object.fromEntries(
+				paidPlans.map(({ id, monthly, channels, xPosts }) => [
+					id,
+					{ monthly, channels, x_posts: xPosts }
+				])
+			)
 		).toEqual(sold.packages);
 	});
 

@@ -166,6 +166,9 @@ func (h *PublicationHandler) queuePublicationWithRunAtTx(
 	} else {
 		err = h.requirePublishingPlan(ctx, tx, publication.WorkspaceID)
 	}
+	if err == nil {
+		err = h.checkXPosts(ctx, tx, publication.WorkspaceID, publicationID, runAt)
+	}
 	if err != nil {
 		return publicationEnqueueResult{}, err
 	}

@@ -1017,7 +1017,7 @@ func QueueProviderCommentAction(ctx context.Context, db *bun.DB, gate FeatureGat
 			jobID = ""
 			return err
 		}
-		if err := requirePlanToReply(txCtx, gate, tx, input.WorkspaceID, input.Action); err != nil {
+		if err := requirePlanToReply(txCtx, gate, tx, input.SocialAccountID, input.Action, input.Message); err != nil {
 			return err
 		}
 		return enqueueProviderCommentJob(txCtx, tx, jobID, string(payload))
@@ -1134,8 +1134,9 @@ func (s *Service) executeEngagementAction(
 	if operationOwner == "" {
 		operationOwner = item.ID + ":" + input.Action
 	}
+	operationID := "engagement:" + operationOwner
 	_, err = providerwrite.New(s.db).Execute(ctx, providerwrite.Input{
-		OperationID: "engagement:" + operationOwner,
+		OperationID: operationID,
 		JobID:       execution.ID, WorkspaceID: item.WorkspaceID,
 		SocialAccountID: account.ID, TargetKey: engagementProviderKey(account),
 		Provider: account.Platform, Operation: "engagement_" + input.Action,
@@ -1153,11 +1154,15 @@ func (s *Service) executeEngagementAction(
 				return platform.PublishResult{}, errActivityChanged
 			}
 		}
+		if err := s.takeXReply(sendCtx, account, input, operationID); err != nil {
+			return platform.PublishResult{}, err
+		}
 		if err := control.Begin(platform.PublishResult{ProviderState: "engagement_" + input.Action, RetrySafety: platform.PublishRetryNever}); err != nil {
 			return platform.PublishResult{}, err
 		}
 		return sendEngagementAction(sendCtx, commenter, token, account, item, input)
 	}, nil)
+	s.settleXReply(ctx, account, input, operationID)
 	if err != nil {
 		return err
 	}
@@ -1342,12 +1347,17 @@ func (s *Service) executeProviderCommentWrite(
 	if err != nil {
 		return platform.PublishResult{}, err
 	}
+	operationID := "provider-comment:" + input.JobID
+	defer s.settleXReply(ctx, account, input, operationID)
 	return providerwrite.New(s.db).Execute(ctx, providerwrite.Input{
-		OperationID: "provider-comment:" + input.JobID, JobID: input.JobID,
+		OperationID: operationID, JobID: input.JobID,
 		WorkspaceID: input.WorkspaceID, SocialAccountID: account.ID,
 		TargetKey: engagementProviderKey(account), Provider: account.Platform,
 		Operation: "comment_" + input.Action, PayloadFingerprint: fingerprint,
 	}, func(sendCtx context.Context, control *providerwrite.Control) (platform.PublishResult, error) {
+		if err := s.takeXReply(sendCtx, account, input, operationID); err != nil {
+			return platform.PublishResult{}, err
+		}
 		if beginErr := control.Begin(platform.PublishResult{
 			ProviderState: "comment_" + input.Action, RetrySafety: platform.PublishRetryNever,
 		}); beginErr != nil {

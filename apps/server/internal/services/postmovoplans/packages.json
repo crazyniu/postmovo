@@ -1,9 +1,11 @@
 {
   "yearly_months": 10,
   "trial_days": 14,
+  "trial_x_posts": 10,
+  "x_link_pack": { "price": 10, "posts": 40 },
   "packages": {
-    "essentials": { "monthly": 19, "channels": 5 },
-    "team": { "monthly": 39, "channels": 15 },
-    "agency": { "monthly": 99, "channels": 100 }
+    "essentials": { "monthly": 19, "channels": 5, "x_posts": 100 },
+    "team": { "monthly": 39, "channels": 15, "x_posts": 300 },
+    "agency": { "monthly": 99, "channels": 100, "x_posts": 1000 }
   }
 }

@@ -24,12 +24,14 @@
 		setBillingEmail
 	} from './plan-standing.svelte.ts';
 	import { FREE_CHANNEL_LIMIT, planPrice } from './plans.ts';
+	import NetworkMark from '../network-mark.svelte';
 	import {
 		billingEmailChanged,
 		channelCount,
 		longDate,
 		money,
-		planBillingLine
+		planBillingLine,
+		wholeNumber
 	} from './billing.ts';
 	import CancelSubscriptionDialog from './cancel-subscription-dialog.svelte';
 	import { keepPlan, openLink, paymentMethodURL } from './checkout.ts';
@@ -89,6 +91,17 @@
 			? m.postmovo_billing_users_unlimited({ used: plan.members })
 			: m.postmovo_billing_users_count({ used: plan.members, limit: plan.memberLimit })
 	);
+	const xPostsLine = $derived.by(() => {
+		if (!plan.xPosts) return '';
+		const count = {
+			used: wholeNumber(plan.xPosts.used),
+			limit: wholeNumber(plan.xPosts.limit)
+		};
+		return plan.xPosts.renews_at
+			? m.postmovo_x_posts_month({ ...count, date: longDate(plan.xPosts.renews_at) })
+			: m.postmovo_x_posts_trial(count);
+	});
+	const xLinkPack = $derived(plan.canManage ? plan.xPosts?.link_pack : undefined);
 
 	let claiming = $state(false);
 	let failure = $state('');
@@ -153,10 +166,11 @@
 	}
 </script>
 
-{#snippet mark(Icon: typeof Layers)}
+{#snippet mark(Icon?: typeof Layers)}
 	<span
 		class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
-		aria-hidden="true"><Icon class="size-5" /></span
+		aria-hidden="true"
+		>{#if Icon}<Icon class="size-5" />{:else}<NetworkMark platform="x" class="size-5" />{/if}</span
 	>
 {/snippet}
 
@@ -340,6 +354,30 @@
 						href={resolveAppPath('/connections')}>{m.postmovo_billing_manage_channels()}</Button
 					>
 				</div>
+				{#if plan.xPosts}
+					<div class="flex flex-wrap items-center gap-4 p-3" data-testid="billing-x-posts">
+						{@render mark()}
+						<div class="min-w-0 flex-1 basis-40">
+							<h3 class="font-medium">{m.postmovo_x_posts()}</h3>
+							<p class="mt-0.5 text-sm text-muted-foreground">{xPostsLine}</p>
+							{#if plan.xPosts.links_left !== undefined}
+								<p class="text-sm text-muted-foreground" data-testid="billing-x-links">
+									{m.postmovo_x_links_left({ count: wholeNumber(plan.xPosts.links_left) })}
+								</p>
+							{/if}
+						</div>
+						{#if xLinkPack}
+							<Button
+								variant="outline"
+								size="sm"
+								class="[@media(pointer:coarse)]:min-h-11"
+								onclick={() => planDialog.show('x-links')}
+								data-testid="billing-x-links-add"
+								>{m.postmovo_x_links_add({ count: wholeNumber(xLinkPack.posts) })}</Button
+							>
+						{/if}
+					</div>
+				{/if}
 				<div class="flex flex-wrap items-center gap-4 p-3">
 					{@render mark(Users)}
 					<div class="min-w-0 flex-1 basis-40">
