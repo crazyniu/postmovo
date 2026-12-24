@@ -117,6 +117,7 @@ void main() {
 
   Future<void> press(WidgetTester tester, String label) async {
     await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(label));
     await tester.pumpAndSettle();
   }
@@ -191,8 +192,6 @@ void main() {
     await open(tester, (context, _) => context.push('/plans'));
     expect(find.text('Move to Agency'), findsOneWidget);
     await press(tester, 'Change plan');
-    expect(find.text('2 channels will be locked'), findsNothing);
-    await press(tester, 'Essentials');
     expect(find.text('2 channels will be locked'), findsOneWidget);
     expect(find.text('For one person: the others lose access'), findsOneWidget);
     await press(tester, 'Compare plans');

@@ -128,7 +128,6 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
     // The dearest plans by the year are above the store's highest price in some countries.
     final missing = !closed && prices != null && !prices.containsKey(_order.id);
     final free = closed ? 0 : freeDays(plan, prices?[_order.id]);
-    final lost = plan.used - _order.channels, alone = plan.people > 1 && !_order.forTeams;
     // A smaller plan that waits can be taken back by choosing the present one.
     final same = widget.start != null && plan.next == null && plan.order == _order;
     return AnnotatedRegion(
@@ -221,19 +220,6 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                               textAlign: TextAlign.center,
                               style: Ty.sub.on(_white.withValues(alpha: .82)),
                             ),
-                            for (final warning in [
-                              lost > 0 ? t.someLocked(lost) : null,
-                              alone ? t.onePerson : null,
-                            ])
-                              Reveal(
-                                child: warning == null
-                                    ? null
-                                    : Text(
-                                        warning,
-                                        textAlign: TextAlign.center,
-                                        style: Ty.subS.on(Palette.skyTrail),
-                                      ),
-                              ),
                           ],
                         ),
                       ),
@@ -276,8 +262,12 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                           for (final o in packages.keys.map((p) => _order.copyWith(plan: p))) ...[
                             _PlanChoice(
                               o,
-                              holdsOf(context, o),
+                              holds: holdsOf(context, o),
                               price: _foreign(prices, o) ?? usd(o.price),
+                              lost: [
+                                if (plan.used > o.channels) t.someLocked(plan.used - o.channels),
+                                if (plan.people > 1 && !o.forTeams) t.onePerson,
+                              ],
                               on: o == _order,
                               onTap: () => _set(o),
                             ),
@@ -383,15 +373,19 @@ String? _foreign(Map<String, Price>? prices, Order order) {
 
 class _PlanChoice extends StatelessWidget {
   const _PlanChoice(
-    this.order,
-    this.holds, {
+    this.order, {
+    required this.holds,
     required this.price,
+    required this.lost,
     required this.on,
     required this.onTap,
   });
 
   final Order order;
   final String holds, price;
+
+  /// What here does not fit into the plan.
+  final List<String> lost;
   final bool on;
   final VoidCallback onTap;
 
@@ -421,6 +415,7 @@ class _PlanChoice extends StatelessWidget {
                   children: [
                     Text(order.name, style: Ty.head.on(c.ink)),
                     Text(holds, style: Ty.sub.on(c.ink2)),
+                    for (final line in lost) Text(line, style: Ty.cap.on(c.warn)),
                   ],
                 ),
               ),
