@@ -8,6 +8,7 @@ import type { components } from '#lib/api/types.js';
 import { apiProblem, toUserMessage } from '#lib/errors.ts';
 import { getPlatformName } from '#lib/utils.ts';
 import { m } from '#lib/paraglide/messages.js';
+import { serverWords } from '../server-words.ts';
 import type { Rendition } from './queue.ts';
 
 type NetworkDeletion = NonNullable<Rendition['network_deletion']>;
@@ -162,7 +163,8 @@ function outcomeOf(deletion: NetworkDeletion | undefined): NetworkDeletionOutcom
 			if (deletion?.error_code === 'reconnect_required') return { kind: 'reconnect' };
 			return {
 				kind: 'failed',
-				message: deletion?.error_message || m.postmovo_delete_from_network_failed()
+				message:
+					serverWords(deletion?.error_message ?? '') || m.postmovo_delete_from_network_failed()
 			};
 	}
 }

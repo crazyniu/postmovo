@@ -106,7 +106,7 @@
 			case 'platform':
 				return m.analytics_export_group_platform();
 			default:
-				return m.common_account();
+				return m.common_channel();
 		}
 	}
 
@@ -119,7 +119,7 @@
 			case 'daily':
 				return m.analytics_export_table_daily();
 			default:
-				return m.common_accounts();
+				return m.postmovo_sidebar_channels();
 		}
 	}
 
@@ -258,14 +258,14 @@
 
 			{#if accounts.length > 0}
 				<fieldset class="min-w-0 space-y-2">
-					<legend class="text-sm font-medium">{m.common_accounts()}</legend>
+					<legend class="text-sm font-medium">{m.postmovo_sidebar_channels()}</legend>
 					<label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
 						<Checkbox
 							checked={selectedAccounts.length === 0}
 							indeterminate={selectedAccounts.length > 0}
 							onCheckedChange={() => (selectedAccounts = [])}
 						/>
-						<span>{m.common_all_accounts()}</span>
+						<span>{m.postmovo_publish_all_channels()}</span>
 					</label>
 					<AccountPickerList
 						{accounts}

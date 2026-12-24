@@ -341,11 +341,10 @@ func MetaFailureMessage(code string) string {
 // item that failed, when the code concerns one item.
 func MetaFailureMessageForItem(code string, item int) string {
 	if code == MetaMediaDownloadFailedCode {
-		subject := "the media"
 		if item > 0 {
-			subject = fmt.Sprintf("carousel item %d", item)
+			return fmt.Sprintf("Threads could not download carousel item %d. Publish the post again.", item)
 		}
-		return "Threads could not download " + subject + ". Check that the media URL is public, then retry."
+		return "Threads could not download the media. Publish the post again."
 	}
 	if message, ok := metaFailureMessages[code]; ok {
 		return message
@@ -354,39 +353,39 @@ func MetaFailureMessageForItem(code string, item int) string {
 		if message, ok := metaMediaRejectedMessages[strings.TrimPrefix(code, "meta:media_rejected:")]; ok {
 			return message
 		}
-		return "Instagram could not process this media. Replace the media before publishing again."
+		return "Instagram could not process this media. Replace it, then publish again."
 	}
 	return ""
 }
 
 var metaFailureMessages = map[string]string{
-	"meta:trial_reel_limit:2207078":          "Instagram has temporarily limited Trial Reels for this account. Wait for the limit to reset or turn off Trial Reel before publishing again.",
-	"meta:rate_limit:368:1390008":            "Facebook temporarily limited posting for this account. PostMovo will retry later.",
-	"meta:checkpoint:190:459":                "Facebook asked for a security check. Log in at facebook.com, complete it, then reconnect this account and try again.",
-	"meta:checkpoint:instagram":              "Instagram asked for a login check. Log in at instagram.com, follow its instructions, then reconnect this account.",
-	"meta:missing_page_role:190:492":         "Your Facebook user no longer has a role on this Page. Ask a Page admin to grant you a role, then reconnect this account.",
-	metaUnavailableTargetCode:                "Meta cannot access this object or perform this action. Check the account permissions and the object in Instagram or Facebook. If the post is already live, do not publish it again.",
-	"meta:media_silent_audio:2207082":        "Instagram could not process this video. If you attached audio to a video that has no sound track, set the original video volume to 0 and try again.",
-	"meta:media_format:2207085":              "Instagram could not process the video. Check the video format, duration, and resolution, then try again.",
-	"meta:media_not_ready:9004:2207052":      "Instagram did not finish preparing the media container. PostMovo retried the safe creation step. You can try again later.",
-	"meta:invalid_collaborator:110:2207018":  "Instagram rejected a collaborator. Check that each collaborator is eligible and accepts collaboration invites, then edit the post.",
-	"meta:first_comment_rejected:20:1772107": "Instagram published the post but rejected its first comment. Review the comment and add it manually.",
+	"meta:trial_reel_limit:2207078":          "Instagram limits trial reels for this account right now. Wait, or turn off Trial Reel and publish again.",
+	"meta:rate_limit:368:1390008":            "Facebook limits posting for this account right now. PostMovo will try again later.",
+	"meta:checkpoint:190:459":                "Facebook asks for a security check. Sign in at facebook.com and complete it, then reconnect this channel.",
+	"meta:checkpoint:instagram":              "Instagram asks for a sign-in check. Sign in at instagram.com and complete it, then reconnect this channel.",
+	"meta:missing_page_role:190:492":         "You no longer have a role on this Facebook Page. Ask an admin of the Page for one, then reconnect this channel.",
+	metaUnavailableTargetCode:                "Meta could not find this post or may not change it. Look in Instagram or Facebook first: if the post is there, do not publish it again.",
+	"meta:media_silent_audio:2207082":        "Instagram could not process this video. If you added music to a video without sound, set the volume of the original video to 0 and publish again.",
+	"meta:media_format:2207085":              "Instagram could not process this video. Check its format, length and resolution, then publish again.",
+	"meta:media_not_ready:9004:2207052":      "Instagram did not get this media ready in time. Publish it again later.",
+	"meta:invalid_collaborator:110:2207018":  "Instagram rejected a collaborator. Check that everyone you added accepts collaboration invites, then change the post.",
+	"meta:first_comment_rejected:20:1772107": "Instagram published the post but rejected its first comment. Add the comment on Instagram yourself.",
 	"meta:invalid_link_attachment:4279047":   "Threads rejected the link in this post as an invalid link attachment. Check the link and try again.",
 	"meta:media_url_blocked_by_robots":       "Meta's media crawler was blocked by robots.txt when fetching your media URL. Allow meta-externalfetcher on your public media host (for example, disable Cloudflare managed AI crawler blocking on the media path), then try again.",
 }
 
 var metaMediaRejectedMessages = map[string]string{
-	"2207001": "Instagram flagged this post as spam. Try again with different content.",
-	"2207005": "Unsupported image format.",
-	"2207009": "Aspect ratio not supported, must be between 4:5 and 1.91:1.",
-	"2207023": "Unknown media type.",
-	"2207027": "Instagram could not process the media. Try again later or contact support.",
-	"2207042": "You have reached the maximum of 25 posts per day for this account.",
-	"2207051": "Instagram blocked this request.",
-	"2207053": "Instagram rejected this video because it exceeded one or more video limits. Check the file size, resolution, bitrate, and format, then try again.",
-	"2207077": "Instagram video download failed.",
-	"36001":   "Invalid Instagram image resolution, max 1920x1080px.",
-	"36003":   "Aspect ratio not supported, must be between 4:5 and 1.91:1.",
+	"2207001": "Instagram takes this post for spam. Change it, then publish again.",
+	"2207005": "Instagram does not take this image format. Use a JPEG image.",
+	"2207009": "Instagram does not take this aspect ratio. Use one between 4:5 and 1.91:1.",
+	"2207023": "Instagram does not take this kind of file.",
+	"2207027": "Instagram could not process this media. Publish it again later.",
+	"2207042": "This Instagram account has reached its limit of posts for today. Publish again tomorrow.",
+	"2207051": "Instagram blocked this post. Look at your account in Instagram, then publish again.",
+	"2207053": "Instagram rejected this video. Check its file size, resolution and format, then publish again.",
+	"2207077": "Instagram could not load the video. Publish it again.",
+	"36001":   "This image is too large for Instagram. Use one of at most 1920 × 1080 pixels.",
+	"36003":   "Instagram does not take this aspect ratio. Use one between 4:5 and 1.91:1.",
 }
 
 func parseRetryAfter(value string, now time.Time) time.Duration {

@@ -92,7 +92,7 @@ it('offers tracking after a paste, creates nothing until asked, and keeps the or
 	show(state);
 	await paste(`See ${URL_A}.`);
 	await expect.element(page.getByText('Track clicks with go.studio.example?')).toBeVisible();
-	await expect.element(page.getByText('studio.example · 2 links, one per account')).toBeVisible();
+	await expect.element(page.getByText('studio.example · 2 links, one per channel')).toBeVisible();
 	expect(state.requests).toHaveLength(0);
 
 	await page.getByRole('button', { name: 'Track', exact: true }).click();
@@ -152,7 +152,7 @@ it('reviews several links, shares one link, and reuses the request after a failu
 	await page.getByRole('button', { name: 'Review' }).click();
 	const dialog = page.getByTestId('composer-links-dialog');
 	await dialog.getByRole('checkbox', { name: URL_A }).click();
-	await dialog.getByLabelText(/Use one link for all accounts/).click();
+	await dialog.getByLabelText(/Use one link for all channels/).click();
 	await dialog.getByRole('button', { name: 'Track', exact: true }).click();
 	await expect.element(dialog.getByRole('alert')).toBeVisible();
 	expect(posts[0].trackedLinks).toBeUndefined();

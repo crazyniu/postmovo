@@ -4,6 +4,8 @@ import { installCryptoRandomUUID } from '#lib/crypto-random-uuid.ts';
 import { applyDocumentLocale } from '#lib/i18n.ts';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { m } from '#lib/paraglide/messages.js';
+import { recognizeTraditionalChinese } from '#lib/postmovo/chinese-script.ts';
+import { loadServerWords } from '#lib/postmovo/server-words.ts';
 import { loadTranslations } from '#lib/postmovo/translations.ts';
 import { createChunkRecovery } from '@openpost/telemetry';
 
@@ -117,12 +119,15 @@ export function markHealthyNavigation() {
  * update cannot interrupt an edit or export.
  */
 async function init() {
+	recognizeTraditionalChinese();
 	const locale = getLocale();
 	applyDocumentLocale(locale);
 	installCryptoRandomUUID();
 	initializeClientErrors();
-	// SvelteKit renders after this. Without the language file the app is in English.
-	await loadTranslations(locale).catch((error) => chunkRecovery.recover(error));
+	// SvelteKit renders after this. Without the language files the app is in English.
+	await Promise.all([loadTranslations(locale), loadServerWords(locale)]).catch((error) =>
+		chunkRecovery.recover(error)
+	);
 }
 
 export { init };

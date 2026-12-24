@@ -88,7 +88,7 @@
 	);
 	const tagsError = $derived(
 		library.tagsQuery.isError
-			? toUserMessage(library.tagsQuery.error, m.media_hub_load_failed())
+			? toUserMessage(library.tagsQuery.error, m.postmovo_tags_load_failed())
 			: ''
 	);
 	const lifecycleNote = $derived(

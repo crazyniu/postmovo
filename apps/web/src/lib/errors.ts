@@ -16,6 +16,8 @@
  */
 /* oxlint-disable anti-slop/no-unknown-parameters, anti-slop/no-runtime-typeof -- Caught exceptions are untyped; this module is the boundary that narrows them for the UI. */
 import { m } from '#lib/paraglide/messages.js';
+import { getLocale } from '#lib/paraglide/runtime.js';
+import { serverWords } from '#lib/postmovo/server-words.ts';
 
 /** True for any cancellation: a DOMException or Error named AbortError (fetch, AbortSignal, Web Locks). */
 export function isAbortError(error: unknown): boolean {
@@ -212,7 +214,9 @@ function ownProblemDetail(error: unknown): string | undefined {
 	const detail: unknown = 'detail' in error ? error.detail : undefined;
 	if (typeof status !== 'number' || !USER_DETAIL_STATUSES.has(status)) return undefined;
 	if (typeof detail !== 'string' || detail.trim() === '') return undefined;
-	const sentence = detail.trim();
+	// Without its list of fields this says nothing a reader can use.
+	if (detail === 'validation failed') return undefined;
+	const sentence = serverWords(detail.trim());
 	// Server details start lowercase ("username can use…"); show them as sentences.
 	return sentence.charAt(0).toLocaleUpperCase() + sentence.slice(1);
 }
@@ -239,6 +243,16 @@ function asSentence(text: string): string {
 	return `${trimmed}${CJK.test(trimmed) ? '。' : '.'}`;
 }
 
+/**
+ * What failed, without the advice many contexts end in ("Couldn’t save the tag. Try again."): the
+ * reason that follows says what to do, and the reader should not be told twice.
+ */
+function failureSentence(context: string): string {
+	const sentences = new Intl.Segmenter(getLocale(), { granularity: 'sentence' });
+	const [first] = sentences.segment(context.trim());
+	return asSentence(first?.segment ?? context);
+}
+
 const logged = new WeakSet<object>();
 
 function logOnce(error: unknown, context: string): void {
@@ -253,7 +267,7 @@ function logOnce(error: unknown, context: string): void {
  * The translated message to show for `error`.
  *
  * `context` is the translated sentence for what failed, for example
- * `m.video_editor_export_failed()`. A known reason is appended to it
+ * `m.video_editor_export_failed()`. A known reason is appended to its first sentence
  * ("The export could not finish. Browser storage is full..."); an unknown
  * error shows the context alone. A `UserFacingError` (also in the cause
  * chain) shows its own message. An API problem response with status 400,
@@ -268,12 +282,12 @@ export function toUserMessage(error: unknown, context: string): string {
 		current = current.cause;
 	}
 	const detail = problemDetail(error);
-	if (detail) return m.error_with_reason({ context: asSentence(context), reason: detail });
+	if (detail) return m.error_with_reason({ context: failureSentence(context), reason: detail });
 	const reason = errorReason(error);
 	if (!reason) return context;
 	const wait = reason === 'rate-limited' ? retryAfterSeconds(error) : undefined;
 	const explanation = wait
 		? m.error_reason_rate_limited_wait({ minutes: Math.max(1, Math.ceil(wait / 60)) })
 		: reasonMessage(reason);
-	return m.error_with_reason({ context: asSentence(context), reason: explanation });
+	return m.error_with_reason({ context: failureSentence(context), reason: explanation });
 }

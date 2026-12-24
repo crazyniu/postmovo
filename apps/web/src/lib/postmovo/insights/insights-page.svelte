@@ -406,7 +406,7 @@
 		})),
 		table: {
 			head: [
-				m.accounts_fediverse_channel(),
+				m.common_channel(),
 				m.common_posts(),
 				m.analytics_summary_followers(),
 				m.analytics_summary_engagement(),
@@ -826,7 +826,7 @@
 						<table class="w-full min-w-[36rem] text-sm">
 							<thead>
 								<tr class="border-b text-start text-xs text-muted-foreground">
-									<th class="py-2 text-start font-medium">{m.accounts_fediverse_channel()}</th>
+									<th class="py-2 text-start font-medium">{m.common_channel()}</th>
 									<th class="py-2 text-end font-medium">{m.common_posts()}</th>
 									<th class="py-2 text-end font-medium">{m.analytics_summary_followers()}</th>
 									<th class="py-2 text-end font-medium">{m.analytics_summary_engagement()}</th>

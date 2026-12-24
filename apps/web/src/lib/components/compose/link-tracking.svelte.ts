@@ -364,7 +364,7 @@ export class ComposerLinkTracking {
 			showToast(m.compose_links_offer_unassigned(), 'neutral', {
 				...options,
 				description: linkSite(first.url),
-				actionLabel: m.social_set_select(),
+				actionLabel: m.postmovo_composer_channels_choose(),
 				onAction: review
 			});
 			return;

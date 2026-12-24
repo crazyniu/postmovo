@@ -45,19 +45,16 @@ export type ComposerClientErrorCategory =
 	| 'invalid_state'
 	| 'unavailable';
 
-const composerErrorCodes = [
-	'publication_request_failed',
-	'publication_workspace_mismatch',
-	'session_content_missing',
-	'revision_conflict_unresolved',
-	'revision_conflict_missing',
-	'session_reset_pending_save',
-	'session_inactive',
-	'publication_revision_missing',
-	'session_request_failed'
-] as const;
-
-export type ComposerErrorCode = (typeof composerErrorCodes)[number];
+type ComposerErrorCode =
+	| 'publication_request_failed'
+	| 'publication_workspace_mismatch'
+	| 'session_content_missing'
+	| 'revision_conflict_unresolved'
+	| 'revision_conflict_missing'
+	| 'session_reset_pending_save'
+	| 'session_inactive'
+	| 'publication_revision_missing'
+	| 'session_request_failed';
 
 export class ComposerSessionError extends Error {
 	constructor(readonly code: ComposerErrorCode) {

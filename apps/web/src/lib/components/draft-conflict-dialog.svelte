@@ -3,23 +3,16 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
-	import type { DraftConflictProblem } from '#lib/draft-conflict.ts';
 
 	interface Props {
 		open?: boolean;
-		conflict: DraftConflictProblem | null;
 		onReload: () => void | Promise<void>;
 		onSaveCopy: () => void | Promise<void>;
 		onOverwrite: () => void | Promise<void>;
 	}
 
-	let { open = $bindable(false), conflict, onReload, onSaveCopy, onOverwrite }: Props = $props();
+	let { open = $bindable(false), onReload, onSaveCopy, onOverwrite }: Props = $props();
 	let pendingAction = $state<'reload' | 'copy' | 'overwrite' | ''>('');
-	const changedDomains = $derived(
-		conflict?.conflict.changed_domains.length
-			? conflict.conflict.changed_domains.join(', ')
-			: 'draft'
-	);
 
 	async function run(
 		action: 'reload' | 'copy' | 'overwrite',
@@ -42,16 +35,6 @@
 			<Dialog.Title>{m.draft_conflict_title()}</Dialog.Title>
 			<Dialog.Description>{m.draft_conflict_body()}</Dialog.Description>
 		</Dialog.Header>
-		<p class="rounded-md border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-			{m.draft_conflict_changed({ domains: changedDomains })}
-			{#if conflict?.conflict.changed_by_name}
-				<span class="mt-1 block">
-					{m.draft_conflict_changed_by({
-						name: conflict.conflict.changed_by_name
-					})}
-				</span>
-			{/if}
-		</p>
 		<Dialog.Footer class="sm:grid sm:grid-cols-2">
 			<Button
 				variant="outline"

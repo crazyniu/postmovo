@@ -54,11 +54,12 @@ const english: UiMessages = {
   editor_add_mention: () => "Add mention",
   editor_search_characters: () => "Type at least two characters to search.",
   editor_mention_limit: () => "A post can include at most 50 selected mentions.",
-  editor_mention_account_required: () => "Choose mentions for this account, or paste plain text.",
+  editor_mention_account_required: () => "Choose mentions for this channel, or paste plain text.",
 
   editor_permission_required: () =>
-    "The provider has not granted mention search access. Check the account and app permissions.",
-  editor_rate_limited: () => "Mention search is rate limited. Try again later.",
+    "This channel can’t search for people to mention. Reconnect it and allow access.",
+  editor_rate_limited: () =>
+    "Too many searches. Wait a moment before you look for more people to mention.",
 
   editor_mentions: () => "Mentions",
   editor_searching: () => "Searching\u2026",

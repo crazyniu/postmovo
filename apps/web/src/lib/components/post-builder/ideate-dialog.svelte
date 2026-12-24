@@ -686,7 +686,7 @@
 					</div>
 				{:else}
 					{#if accounts.error}
-						<InlineNotice tone="error" message={m.accounts_load_failed()}>
+						<InlineNotice tone="error" message={m.postmovo_channels_load_failed()}>
 							{#snippet actions()}
 								<Button variant="outline" size="sm" onclick={() => void accounts.refetch()}>
 									{m.common_retry()}
@@ -847,7 +847,7 @@
 								</ul>
 							{/if}
 							<div class="grid min-w-0 gap-2">
-								<p class="text-sm font-medium">{m.common_accounts()}</p>
+								<p class="text-sm font-medium">{m.postmovo_sidebar_channels()}</p>
 								<ChannelPicker
 									{workspaceId}
 									accounts={accounts.data ?? []}
@@ -959,7 +959,7 @@
 										variant="ghost"
 										size="sm"
 										href={resolveAppPath('/settings?tab=channels')}
-										onclick={() => (ideate.open = false)}>{m.common_accounts()}</Button
+										onclick={() => (ideate.open = false)}>{m.postmovo_sidebar_channels()}</Button
 									>{:else if build?.state === 'failed'}<Button
 										variant="ghost"
 										size="sm"

@@ -152,10 +152,11 @@ export function invoicesQueryOptions(workspaceId: string) {
 	};
 }
 
-/** Paddle's name for the language: it tells Chinese scripts and Brazil apart. */
+/** Paddle's name for the language: it tells Chinese scripts and Brazil apart and has no Slovak. */
 function paddleLocale(tag: string): string {
-	if (tag === 'pt-BR') return tag;
+	if (tag === 'pt-BR' || tag === 'zh-TW') return tag;
 	const [language = 'en'] = tag.split('-');
+	if (language === 'sk') return 'en';
 	return language === 'zh' ? 'zh-Hans' : language;
 }
 

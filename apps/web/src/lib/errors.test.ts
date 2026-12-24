@@ -49,6 +49,16 @@ describe('toUserMessage', () => {
 		);
 	});
 
+	it('drops the advice of the context when a reason brings its own', () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const context = 'Couldn’t save the tag. Try again.';
+
+		expect(toUserMessage(new TypeError('Failed to fetch'), context)).toBe(
+			'Couldn’t save the tag. Check your connection and try again.'
+		);
+		expect(toUserMessage(new Error('boom'), context)).toBe(context);
+	});
+
 	it('shows a translated user-facing message as written', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		const error = new Error('wrapper', {
@@ -80,6 +90,12 @@ describe('toUserMessage with API problem responses', () => {
 		expect(toUserMessage(wrapped, CONTEXT)).toContain(
 			'Username can use lowercase letters and digits'
 		);
+	});
+
+	it('leaves out a refusal that only says something is invalid', () => {
+		expect(
+			toUserMessage({ status: 422, detail: 'validation failed' }, 'Could not save the tag.')
+		).toBe('Could not save the tag.');
 	});
 
 	it('maps other statuses to a generic reason without leaking the detail', () => {

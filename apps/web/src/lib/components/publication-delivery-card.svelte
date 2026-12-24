@@ -4,6 +4,7 @@
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
 	import { m } from '#lib/paraglide/messages.js';
+	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { deliveryRecoveryAction, deliveryStateLabel } from '#lib/delivery-presentation.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -60,9 +61,7 @@
 	// The human reason leads; engine codes stay in the diagnostic report.
 	const reason = $derived(
 		failed
-			? errorMessage ||
-					rendition.error_message ||
-					delivery?.terminal_reason ||
+			? serverWords(errorMessage || rendition.error_message || delivery?.terminal_reason || '') ||
 					m.activity_unknown_failure()
 			: ''
 	);

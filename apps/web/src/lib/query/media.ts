@@ -77,7 +77,7 @@ export function createMediaQueryAPI(
 		async getMediaStorage(workspaceId, signal) {
 			const { data } = await queryGET({
 				signal,
-				fallback: m.media_hub_load_failed(),
+				fallback: m.media_load_failed(),
 				request: (requestSignal) =>
 					transport.GET('/media/storage', {
 						params: { query: { workspace_id: workspaceId } },
@@ -89,7 +89,7 @@ export function createMediaQueryAPI(
 		async listMediaTags(workspaceId, signal) {
 			const { data } = await queryGET({
 				signal,
-				fallback: m.media_hub_load_failed(),
+				fallback: m.postmovo_tags_load_failed(),
 				request: (requestSignal) =>
 					transport.GET('/media/tags', {
 						params: { query: { workspace_id: workspaceId } },

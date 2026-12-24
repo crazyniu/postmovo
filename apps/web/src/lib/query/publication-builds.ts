@@ -14,7 +14,7 @@ export const publicationBuildQueryAPI: PublicationBuildQueryAPI = {
 			request: (signal) =>
 				client.GET('/publication-builds/{id}', { params: { path: { id } }, signal })
 		});
-		if (data.workspace_id !== workspaceID) throw new Error(m.workflows_operation_failed());
+		if (data.workspace_id !== workspaceID) throw new Error(m.compose_ai_check_build_failed());
 		return data;
 	}
 };

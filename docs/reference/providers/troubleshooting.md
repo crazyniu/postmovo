@@ -37,13 +37,13 @@ The report checks server health, setup, tokens, and the current workspace. It al
 
 Activity shows each account on its own. A post can work on one account and fail on another.
 
-| Failure                                                  | What OpenPost does                                                            | Next action                                                               |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Invalid content, unsupported media, or duplicate content | Stops automatic retries for that account                                      | Edit the draft, then publish again                                        |
-| Expired or revoked authentication                        | Stops automatic retries                                                       | Reconnect the account                                                     |
-| Provider permission or billing restriction               | Stops automatic retries                                                       | Open the provider or billing settings                                     |
-| Rate limit, network failure, or social network outage    | Waits longer between retries and uses the network's retry time when available | Wait, use **Retry account**, or retry all failed accounts from the notice |
-| Unknown rejection                                        | Keeps a safe generic message and does not guess that retrying is safe         | Review the draft and provider status                                      |
+| Failure                                                  | What OpenPost does                                                            | Next action                                                           |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Invalid content, unsupported media, or duplicate content | Stops automatic retries for that account                                      | Edit the draft, then publish again                                    |
+| Expired or revoked authentication                        | Stops automatic retries                                                       | Reconnect the account                                                 |
+| Provider permission or billing restriction               | Stops automatic retries                                                       | Open the provider or billing settings                                 |
+| Rate limit, network failure, or social network outage    | Waits longer between retries and uses the network's retry time when available | Wait, retry the channel, or retry all failed channels from the notice |
+| Unknown rejection                                        | Keeps a safe generic message and does not guess that retrying is safe         | Review the draft and provider status                                  |
 
 OpenPost saves the error type, status, safe error code, next retry time, and the action you can take. It does not show full social network responses or account keys. A manual retry uses the same post job. It can retry one failed account or all failed accounts without posting again to accounts that already worked.
 

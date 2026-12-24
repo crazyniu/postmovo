@@ -65,6 +65,7 @@
 	import TimeZoneMenu from './time-zone-menu.svelte';
 	import { viewTimeZone, viewZoneKey } from './time-zone.ts';
 	import PaidFeatureNotice from '../billing/paid-feature-notice.svelte';
+	import { serverWords } from '../server-words.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import ChannelGoal from './channel-goal.svelte';
@@ -471,7 +472,7 @@
 					: off || publicationStatusLabel(state),
 			tone: waiting || handed ? 'warning' : off ? 'neutral' : postTone(state),
 			at: list ? tabDate(publication, list, inChannel) : postDate(publication),
-			error: failedOne?.error_message ?? '',
+			error: serverWords(failedOne?.error_message ?? ''),
 			warning: !queuedHere
 				? ''
 				: renditions.some((rendition) => needsReconnectByID(rendition.social_account_id))
@@ -808,7 +809,7 @@
 			);
 			refreshPublishViews(publication.workspace_id);
 			drawerOpen = false;
-			showToast(m.activity_retry_queued(), 'success');
+			showToast(m.publication_delivery_retry_queued(), 'success');
 		} catch (cause) {
 			showToast(toUserMessage(cause, m.activity_delivery_failed()), 'error');
 		} finally {

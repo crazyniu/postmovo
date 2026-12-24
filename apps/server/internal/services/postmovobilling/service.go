@@ -212,7 +212,7 @@ func (s *Service) StartCheckout(ctx context.Context, organizationID string, orde
 		return "", err
 	}
 	if standing.Subscription.Live() {
-		return "", refuse(http.StatusConflict, "You already have a subscription. Change it under Settings › Billing.")
+		return "", refuse(http.StatusConflict, "You already have a subscription. Change it under Settings › Plans and billing.")
 	}
 	lines, err := s.lines(ctx, order)
 	if err != nil {

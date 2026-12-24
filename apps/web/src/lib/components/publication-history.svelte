@@ -13,6 +13,7 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -131,11 +132,52 @@
 		return 'text-muted-foreground bg-muted';
 	}
 
+	/** What happened, by the server's name for it. Its own English stays for a new kind of event. */
+	const EVENT_TITLES = new Map<string, () => string>([
+		['created', m.publication_history_created],
+		['edited', m.publication_history_edited],
+		['schedule_changed', m.publication_history_rescheduled],
+		['upload_started', m.publication_history_sending_media],
+		['upload_resumed', m.publication_history_sending_media],
+		['provider_processing', m.publication_history_publishing],
+		['published', m.activity_status_published],
+		['failed', m.publication_history_failed],
+		['retried', m.publication_history_retried],
+		['comment_action_succeeded', m.publication_history_comment_done],
+		['moderation_action_failed', m.publication_history_comment_failed],
+		['archived', m.publication_history_archived],
+		['deleted', m.postmovo_posts_deleted_one]
+	]);
+
+	function eventTitle(event: PublicationHistoryEvent): string {
+		if (event.type === 'authorization_confirmed') {
+			return event.scheduled_at
+				? m.publication_history_scheduled()
+				: m.publication_history_confirmed();
+		}
+		return EVENT_TITLES.get(event.type)?.() ?? event.summary;
+	}
+
+	/** What the server calls a changed part, in the words of the editor. */
+	const CHANGED_PARTS = new Map<string, () => string>([
+		['content', m.workflows_response_text],
+		['segments', m.workflows_response_text],
+		['destinations', m.postmovo_sidebar_channels],
+		['destination overrides', m.postmovo_sidebar_channels],
+		['media', m.common_media],
+		['settings', m.common_settings],
+		['schedule', m.compose_schedule]
+	]);
+
+	function changedParts(domains: string[]): string {
+		const parts = new Set(domains.flatMap((domain) => CHANGED_PARTS.get(domain)?.() ?? []));
+		return new Intl.ListFormat(getLocaleTag()).format(parts);
+	}
+
 	function eventDetails(event: PublicationHistoryEvent) {
 		const details: string[] = [];
-		if (event.changed_domains?.length) {
-			details.push(m.draft_conflict_changed({ domains: event.changed_domains.join(', ') }));
-		}
+		const parts = changedParts(event.changed_domains ?? []);
+		if (parts) details.push(m.publication_history_changed({ parts }));
 		if (event.revision) details.push(m.common_revision({ revision: event.revision }));
 		if (event.destination_count) {
 			details.push(m.day_posts_destination_count({ count: event.destination_count }));
@@ -146,13 +188,13 @@
 	function errorActionLabel(action?: string) {
 		switch (action) {
 			case 'retry':
-				return m.activity_retry_destination();
+				return m.common_retry();
 			case 'reconnect':
-				return m.common_reconnect_account();
+				return m.postmovo_publish_reconnect_channel();
 			case 'billing':
 				return m.common_open_billing();
 			case 'open_provider':
-				return m.activity_review_account();
+				return m.publication_delivery_review_destination();
 			default:
 				return '';
 		}
@@ -241,7 +283,7 @@
 							{/if}
 						</span>
 						<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-							<p class="text-sm font-medium">{event.summary}</p>
+							<p class="text-sm font-medium">{eventTitle(event)}</p>
 							{#if event.destination}
 								<span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
 									<SocialAccountAvatar
@@ -279,10 +321,7 @@
 						{/if}
 						{#if event.error}
 							<p class="mt-2 text-sm text-destructive">
-								{event.error.message ||
-									event.error.code ||
-									event.error.kind ||
-									m.activity_unknown_failure()}
+								{serverWords(event.error.message ?? '') || m.activity_unknown_failure()}
 							</p>
 							{#if event.error.media_failure}
 								<details class="mt-1 text-xs text-muted-foreground">
