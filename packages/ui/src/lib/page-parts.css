@@ -618,6 +618,200 @@
     background: var(--card);
   }
 
+  /* Home: one sentence over two columns of boxes, each with a small picture on top. */
+  [data-slot="home"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--theme-page-gutter) * 2);
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding-block-start: calc(var(--theme-page-gutter) * 2);
+  }
+  [data-slot="home-headline"] {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.75rem;
+    text-align: center;
+  }
+  [data-slot="home-headline"] > span {
+    display: block;
+    color: var(--muted-foreground);
+  }
+  [data-slot="home-columns"] {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--theme-page-gutter);
+  }
+  [data-slot="home-column"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--theme-page-gutter);
+  }
+  [data-slot="home-card"] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  [data-slot="home-card-body"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--theme-page-gutter);
+    padding: var(--theme-page-gutter);
+  }
+  [data-slot="home-card-head"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--theme-control-gap);
+    min-height: calc(var(--theme-control-height) * 0.875);
+  }
+  /* The name of a box, as a small label with its icon. */
+  [data-slot="name-tag"] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--theme-control-gap) * 0.75);
+    padding: 0.0625rem calc(var(--theme-control-gap) * 0.75);
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: 0.25rem;
+    background: var(--card);
+    color: var(--muted-foreground);
+  }
+
+  [data-slot="agent-tile"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.875rem;
+    aspect-ratio: 1;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: 0.375rem;
+    background: var(--card);
+  }
+
+  /* Steps: numbered things to do, one below the other. */
+  [data-slot="step"] {
+    display: grid;
+    grid-template-columns: 1.125rem minmax(0, 1fr);
+    gap: var(--theme-control-gap) var(--theme-page-gutter);
+    align-items: start;
+  }
+  [data-slot="step"] + [data-slot="step"] {
+    margin-block-start: var(--theme-page-gutter);
+  }
+  [data-slot="step-number"] {
+    display: grid;
+    place-items: center;
+    height: 1.375rem;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: 0.25rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="step"] > [data-slot="step-body"] {
+    display: grid;
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--theme-control-gap);
+  }
+
+  /* Code box: a few lines to copy, under the choice of what they are for. */
+  [data-slot="code-box"] {
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+  }
+  [data-slot="code-box-head"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--theme-control-gap);
+    padding: var(--theme-panel-padding);
+    border-block-end: var(--theme-border-width) var(--theme-border-style) var(--border);
+    background: var(--background);
+  }
+  [data-slot="code-box"] pre {
+    padding: var(--theme-page-gutter);
+    font-size: var(--theme-type-code-size);
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  /* Numbers in one line of boxes, each with what it means. */
+  [data-slot="score-row"] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+  [data-slot="score"] {
+    display: flex;
+    align-items: center;
+    gap: var(--theme-page-gutter);
+    min-width: 0;
+    padding: var(--theme-page-gutter);
+  }
+  [data-slot="score"] + [data-slot="score"] {
+    border-inline-start: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+
+  /* Picture: paper cuttings on a dotted ground; it says nothing the text does not. */
+  [data-slot="picture"] {
+    position: relative;
+    height: 10rem;
+    overflow: hidden;
+    border-block-end: var(--theme-border-width) var(--theme-border-style) var(--border);
+    background:
+      radial-gradient(var(--border) 1px, transparent 1px) 0 0 / 0.75rem 0.75rem,
+      var(--background);
+    pointer-events: none;
+    user-select: none;
+  }
+  [data-slot="picture-piece"] {
+    position: absolute;
+    left: calc(50% + var(--x, 0rem));
+    top: var(--y, 0rem);
+    transform: rotate(var(--turn, 0deg));
+  }
+  [data-slot="picture-tile"] {
+    display: block;
+    padding: 0.3125rem;
+    border: 1px solid var(--border);
+    border-radius: 27%;
+    background: var(--card);
+    box-shadow: 0 4px 12px -6px rgb(0 0 0 / 0.25);
+  }
+  [data-slot="picture-tile"] > span {
+    border-radius: 22%;
+  }
+  [data-slot="picture-sheet"] {
+    display: block;
+    border: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: 0 8px 20px -14px rgb(0 0 0 / 0.4);
+    color: var(--muted-foreground);
+    font-family: var(--theme-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    white-space: pre;
+  }
+  [data-slot="picture-sheet"][data-tone="dark"] {
+    border-color: #2a2a2a;
+    background: #161616;
+    color: #f5f5f4;
+  }
+  [data-slot="picture-sheet"] > span {
+    display: block;
+    padding: 0.5rem 0.75rem;
+  }
+  [data-slot="picture-sheet"] > span + span {
+    border-block-start: 1px solid color-mix(in oklab, currentcolor 16%, transparent);
+  }
+
   /* Copy line: a value people paste elsewhere, beside its copy button. */
   [data-slot="copy-line"] {
     display: flex;

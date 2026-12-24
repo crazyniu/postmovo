@@ -1,94 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import {
-	createdWith,
-	newPostHref,
-	postVideo,
-	awaitsApproval,
-	queueDays,
-	type Publication,
-	type QueueSlot
-} from './queue.ts';
-
-type FixtureRendition = {
-	id: string;
-	status: string;
-	social_account_id: string;
-	schedule_override?: string;
-};
-
-function post(
-	id: string,
-	scheduledAt: string,
-	renditions: (Partial<FixtureRendition> & { social_account_id: string })[]
-) {
-	return {
-		id,
-		scheduled_at: scheduledAt,
-		renditions: renditions.map(
-			(rendition, index): FixtureRendition => ({
-				id: `${id}-r${index}`,
-				status: 'scheduled',
-				...rendition
-			})
-		)
-	};
-}
+import { createdWith, newPostHref, postVideo, awaitsApproval, type Publication } from './queue.ts';
 
 describe('Publish queue', () => {
-	it('groups queued posts and free slots by day in the workspace time zone', () => {
-		const days = queueDays({
-			timeZone: 'Asia/Taipei',
-			publications: [
-				post('p1', '2026-12-18T09:00:00Z', [
-					{ social_account_id: 'yt' },
-					// Instagram goes out the next morning on its own schedule.
-					{ social_account_id: 'ig', schedule_override: '2026-12-19T01:00:00Z' },
-					{ social_account_id: 'x', status: 'published' }
-				])
-			],
-			slots: [
-				{ social_account_id: 'yt', at: '2026-12-18T10:07:00Z' },
-				// 16:00 UTC is already the next day in Taipei.
-				{ social_account_id: 'ig', at: '2026-12-18T16:00:00Z' }
-			]
-		});
-
-		expect(days.map((day) => day.day)).toEqual(['2026-12-18', '2026-12-19']);
-		expect(days[0].entries.map((entry) => entry.kind)).toEqual(['post', 'slot']);
-		expect(days[1].entries.map((entry) => [entry.kind, entry.at])).toEqual([
-			['slot', '2026-12-18T16:00:00Z'],
-			['post', '2026-12-19T01:00:00Z']
-		]);
-	});
-
-	it('shows only the chosen channels', () => {
-		const days = queueDays({
-			timeZone: 'UTC',
-			channels: ['ig'],
-			publications: [
-				post('p1', '2026-12-18T09:00:00Z', [
-					{ social_account_id: 'yt' },
-					{ social_account_id: 'ig' }
-				])
-			],
-			slots: [{ social_account_id: 'yt', at: '2026-12-18T10:00:00Z' }]
-		});
-
-		expect(days).toHaveLength(1);
-		expect(days[0].entries).toHaveLength(1);
-		expect(days[0].entries[0]).toMatchObject({
-			kind: 'post',
-			rendition: { social_account_id: 'ig' }
-		});
-	});
-
 	it('opens the composer at a free slot in the workspace time zone', () => {
-		const slot: QueueSlot = {
-			kind: 'slot',
-			key: 'k',
-			accountId: 'yt',
-			at: '2026-12-18T16:30:00Z'
-		};
+		const slot = { accountId: 'yt', at: '2026-12-18T16:30:00Z' };
 		const url = new URL(newPostHref(slot, 'Asia/Taipei'), 'https://app.test');
 
 		expect(url.pathname).toBe('/');

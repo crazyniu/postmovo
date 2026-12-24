@@ -60,12 +60,12 @@ test("a new account starts on Home and opens the main pages", async ({
     console.log(`${path}: ${files} files`);
   }
   // Without a channel there is one thing to do, and it has to be there.
-  for (const path of ["/", "/calendar"]) {
-    await page.goto(path);
-    await expect(page.getByTestId("first-networks").getByRole("button").first(), path).toBeVisible({
-      timeout: 30_000,
-    });
-  }
+  await page.goto("/");
+  await expect(page.getByTestId("home-connect")).toBeVisible({ timeout: 30_000 });
+  await page.goto("/calendar");
+  await expect(page.getByTestId("first-networks").getByRole("button").first()).toBeVisible({
+    timeout: 30_000,
+  });
   expect(errors).toEqual([]);
 });
 
