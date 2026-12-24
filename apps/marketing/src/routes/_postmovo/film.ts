@@ -1,5 +1,9 @@
 // The product film on the home page. It is drawn in code: see `film/README.md`.
 // Give the files new names when the film changes, or visitors keep the old one for a day.
+
+/** Whether the home page shows it. Off: the page and what search engines read leave it out. */
+export const filmShown: boolean = false;
+
 export const film = {
 	seconds: 46,
 	uploaded: '2026-12-23T12:00:00+00:00',

@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "留言操作已完成",
 	"publication_history_comment_failed": "留言操作失敗",
 	"publication_history_archived": "已封存貼文",
-	"postmovo_caption_file_added": "已新增字幕檔"
+	"postmovo_caption_file_added": "已新增字幕檔",
+	"postmovo_youtube_waits": "這部影片是由應用程式排程的，YouTube 要求先由你核准。核准後會準時發佈。",
+	"postmovo_youtube_waits_due": "這部影片是由應用程式排程的，YouTube 要求先由你核准。排定的時間已過，核准後會立刻發佈。",
+	"postmovo_youtube_approve": "核准影片",
+	"postmovo_youtube_approve_now": "核准並立即發佈",
+	"postmovo_youtube_approved": "已核准，影片會準時發佈。",
+	"postmovo_youtube_approved_now": "已核准，影片正在發佈。",
+	"postmovo_youtube_approve_failed": "無法核准這部影片，請重試。",
+	"postmovo_prepared_reply": "這則回覆是由應用程式寫的，你按下傳送後才會發出。",
+	"postmovo_prepared_reply_by": "這則回覆是由 {app} 寫的，你按下傳送後才會發出。",
+	"postmovo_notice_video": "有 YouTube 影片等你核准",
+	"postmovo_notice_video_body": "看一看並核准，之後會準時發佈。",
+	"postmovo_notice_video_due": "發佈時間到了，核准後會立刻發佈。",
+	"postmovo_notice_video_open": "查看影片",
+	"postmovo_notice_prepared": "有 YouTube 回覆等你確認",
+	"postmovo_notice_prepared_body": "它在社群互動裡那則留言的下方，等你按下傳送。",
+	"postmovo_notice_prepared_open": "查看回覆"
 }

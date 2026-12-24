@@ -1,4 +1,4 @@
-Claude can title, describe and schedule a week of YouTube Shorts for you, once it is connected to a scheduler that holds your channel. Upload the finished clips to PostMovo, tell Claude in one line what each clip shows, and it saves five drafts. You read them and say which ones go into the queue.
+Claude can title, describe and schedule a week of YouTube Shorts for you, once it is connected to a scheduler that holds your channel. Upload the finished clips to PostMovo, tell Claude in one line what each clip shows, and it saves five drafts. You read them, say which ones go into the queue, and approve each video with one click.
 
 ## What you do and what Claude does
 
@@ -9,6 +9,7 @@ Claude can title, describe and schedule a week of YouTube Shorts for you, once i
 | Write titles and descriptions, attach the right clip | Claude                       |
 | Watch each draft once and correct it                 | You                          |
 | Check the limits and fill the queue                  | Claude, when you say so      |
+| Approve each video in PostMovo                       | You, one click each          |
 | Upload to YouTube at the set time                    | PostMovo, with Claude closed |
 
 Claude does not watch your clips. It works from the file name and from what you tell it, which is why one line per clip decides how good the titles are.
@@ -86,6 +87,8 @@ time of each, and what is wrong with any that did not pass.
 
 Each Short takes the channel's next free posting time. With one time per weekday, five drafts fill Monday to Friday.
 
+One click per Short is left for you, because YouTube wants a person to approve every upload. PostMovo notifies you. Open **Publish › Approvals**, look at the video and choose **Approve video**. Claude cannot do this step for you. If it changes the video, the title or a setting later, PostMovo asks you again. A Short you add to the queue yourself is approved by that.
+
 {{status:tiktok,instagram}}
 
 [Queue your next five Shorts for free](https://app.postmovo.com/register)
@@ -109,7 +112,7 @@ Do not create anything yet.
 
 Use the answer for the next batch, and change only one thing at a time: the topic, the title style or the hour. [More views on Shorts](/blog/how-to-get-more-views-on-youtube-shorts) explains which numbers matter.
 
-The weekly routine is then short: export, upload, paste the five lines, read five drafts, say yes. If you would rather do it without an assistant, [Studio and the composer](/blog/how-to-schedule-youtube-videos-and-shorts) work as well.
+The weekly routine is then short: export, upload, paste the five lines, read five drafts, approve five Shorts. If you would rather do it without an assistant, [Studio and the composer](/blog/how-to-schedule-youtube-videos-and-shorts) work as well.
 
 ## What stops an upload
 
@@ -126,7 +129,7 @@ The weekly routine is then short: export, upload, paste the five lines, read fiv
 
 ### Can Claude upload videos to YouTube?
 
-Not directly. Connected to PostMovo, it attaches a video from your media library to a post, and PostMovo uploads it to YouTube at the scheduled time.
+Not directly. Connected to PostMovo, it attaches a video from your media library to a post, and PostMovo uploads it to YouTube at the scheduled time, once you have approved it.
 
 ### Can Claude watch my Short and write the title?
 
@@ -138,4 +141,4 @@ PostMovo's Free plan includes the connection, three channels and 10 scheduled po
 
 ### Will the Shorts go out if my computer is off?
 
-Yes. Once a Short is in the queue, PostMovo publishes it. Neither Claude nor your computer has to be on.
+Yes. Once a Short is in the queue and you have approved it, PostMovo publishes it. Neither Claude nor your computer has to be on.

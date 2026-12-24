@@ -54,6 +54,9 @@ func (h *PublicationHandler) RegisterNetworkDeletionRoutes(api huma.API) {
 		if err := requireWorkspaceLevel(ctx, h.db, publication.WorkspaceID, userID, workspaceaccess.LevelEdit); err != nil {
 			return nil, err
 		}
+		if err := h.requirePersonToDeleteFromYouTube(ctx, publication.ID, input.AccountID); err != nil {
+			return nil, err
+		}
 		deletion, err := postmovopostdelete.New(h.db, nil).Request(ctx, publication.WorkspaceID, publication.ID, input.AccountID, userID)
 		var unsupported *postmovopostdelete.UnsupportedError
 		var reconnect *postmovopostdelete.ReconnectError
@@ -79,6 +82,15 @@ func (h *PublicationHandler) RegisterNetworkDeletionRoutes(api huma.API) {
 		}
 		return out, nil
 	})
+}
+
+// attachPostMovoState adds what the web app shows beside a destination's
+// result: a YouTube video that waits for a person, and deletion on the network.
+func attachPostMovoState(ctx context.Context, db bun.IDB, responses []PublicationResponse) ([]PublicationResponse, error) {
+	if err := attachAwaitingApproval(ctx, db, responses); err != nil {
+		return nil, err
+	}
+	return attachNetworkDeletions(ctx, db, responses)
 }
 
 // attachNetworkDeletions adds the deletion view to published destinations.

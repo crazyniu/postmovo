@@ -90,7 +90,7 @@ postmovo post create \
   --media ./walkthrough.mp4
 ```
 
-`--privacy` is `private`, `unlisted` or `public`. Use `--content-profile short_video` for a Short.
+`--privacy` is `private`, `unlisted` or `public`. Use `--content-profile short_video` for a Short. Once you schedule or publish the video, it waits until you [approve it in PostMovo](/automate/data-model#youtube-needs-your-approval).
 
 Before you use a new format, run `postmovo provider readiness --json`. Run `postmovo provider capabilities --provider youtube --json` to see the formats and settings a network accepts.
 

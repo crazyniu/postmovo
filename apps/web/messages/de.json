@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "Kommentaraktion ausgeführt",
 	"publication_history_comment_failed": "Kommentaraktion fehlgeschlagen",
 	"publication_history_archived": "Beitrag archiviert",
-	"postmovo_caption_file_added": "Untertiteldatei hinzugefügt"
+	"postmovo_caption_file_added": "Untertiteldatei hinzugefügt",
+	"postmovo_youtube_waits": "Eine App hat dieses Video geplant, und YouTube verlangt zuerst deine Freigabe. Danach wird es zur geplanten Zeit veröffentlicht.",
+	"postmovo_youtube_waits_due": "Eine App hat dieses Video geplant, und YouTube verlangt zuerst deine Freigabe. Die geplante Zeit ist vorbei, danach wird es also sofort veröffentlicht.",
+	"postmovo_youtube_approve": "Video freigeben",
+	"postmovo_youtube_approve_now": "Freigeben und jetzt veröffentlichen",
+	"postmovo_youtube_approved": "Freigegeben. Das Video wird zur geplanten Zeit veröffentlicht.",
+	"postmovo_youtube_approved_now": "Freigegeben. Das Video wird jetzt veröffentlicht.",
+	"postmovo_youtube_approve_failed": "Das Video konnte nicht freigegeben werden. Versuch es noch einmal.",
+	"postmovo_prepared_reply": "Eine App hat diese Antwort geschrieben. Sie geht raus, sobald du sie sendest.",
+	"postmovo_prepared_reply_by": "{app} hat diese Antwort geschrieben. Sie geht raus, sobald du sie sendest.",
+	"postmovo_notice_video": "Ein YouTube-Video braucht deine Freigabe",
+	"postmovo_notice_video_body": "Sieh es dir an und gib es frei. Danach wird es zur geplanten Zeit veröffentlicht.",
+	"postmovo_notice_video_due": "Die geplante Zeit ist da. Gib es frei, dann wird es sofort veröffentlicht.",
+	"postmovo_notice_video_open": "Video ansehen",
+	"postmovo_notice_prepared": "Eine YouTube-Antwort braucht deine Freigabe",
+	"postmovo_notice_prepared_body": "Sie wartet in der Community unter ihrem Kommentar, bis du sie sendest.",
+	"postmovo_notice_prepared_open": "Antwort ansehen"
 }

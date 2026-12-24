@@ -76,8 +76,27 @@ const home = {
 		chatPrompt:
 			'Schedule this week’s three Shorts to YouTube, TikTok and Instagram, one per day at 6pm.',
 		chatReply:
-			'Done. I found your three videos, wrote a caption for each network and queued them for Mon, Wed and Fri at 6:00 PM.',
+			'Done. I found your three videos, wrote a caption for each network and queued them for Mon, Wed and Fri at 6:00 PM. Please approve the ones for YouTube in PostMovo.',
 		chatDone: 'Scheduled in PostMovo'
+	},
+	// YouTube's rules ask for this; the privacy policy says the same. Change them together.
+	youtube: {
+		title: 'You approve every YouTube upload and reply',
+		text: 'PostMovo uses YouTube API Services to publish your videos and to show their comments and numbers. Nothing goes to YouTube until you say so.',
+		approve: {
+			title: 'You check each video',
+			text: 'Signed in to PostMovo, you check the video, its title and its settings, then schedule or publish it yourself. You send every reply to a comment yourself, too.'
+		},
+		assistants: {
+			title: 'AI assistants and apps ask first',
+			text: 'What ChatGPT, Claude, the API, the CLI or n8n plan for YouTube waits until you approve it in PostMovo. If the video, text or settings change, you are asked again.'
+		},
+		data: {
+			title: 'You choose who sees your data',
+			text: 'An assistant or app sees your YouTube channel, comments and numbers only if you connect it, and only in the workspaces you pick. You can remove it at any time.'
+		},
+		privacy: 'Read the privacy policy',
+		docs: 'How approval works'
 	},
 	resources: {
 		eyebrow: 'Resources',
@@ -125,13 +144,15 @@ const home = {
 			{
 				question: 'Can AI assistants like ChatGPT or Claude post through PostMovo?',
 				answer: [
-					'Yes. Add one MCP URL ({mcpUrl}) to your assistant, sign in to PostMovo, and allow one workspace or all of them. The assistant can then list your channels, draft posts, schedule them and report on results.'
+					'Yes. Add one MCP URL ({mcpUrl}) to your assistant, sign in to PostMovo, and allow one workspace or all of them. The assistant can then list your channels, draft posts, schedule them and report on results.',
+					'On YouTube, every video and every reply to a comment waits until you approve it in PostMovo.'
 				]
 			},
 			{
 				question: 'Does PostMovo have an API and webhooks?',
 				answer: [
-					'Yes. Every account includes the REST API for posts, media and channels, webhooks for post and channel events, a TypeScript SDK, a CLI and an n8n node.'
+					'Yes. Every account includes the REST API for posts, media and channels, webhooks for post and channel events, a TypeScript SDK, a CLI and an n8n node.',
+					'A YouTube video or reply sent through the API waits until you approve it in PostMovo.'
 				]
 			},
 			{

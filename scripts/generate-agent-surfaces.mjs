@@ -1165,6 +1165,7 @@ export const productionProjections = {
         "PostMovo is not a social network, a public feed, a social-listening service or a search index of social posts.",
         "It does not bypass a social network's approval, permissions, formats, limits or outages, or an account that needs to sign in again.",
         "It does not replace the account owner's review of facts, rights, account choice, media and timing before a post goes out.",
+        "It does not send a video or a reply to YouTube for an assistant or an app until the account owner approves it in PostMovo.",
       ],
       links: [
         ...postmovoListedRoutes

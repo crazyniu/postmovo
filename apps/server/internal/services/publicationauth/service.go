@@ -55,6 +55,9 @@ type BatchInput struct {
 	ExecutionIntent string
 	ConfirmedAt     time.Time
 	Targets         []JobTarget
+	// OnlyChanged marks a planned post that was moved or edited, not sent or
+	// planned anew: a YouTube video that waits for approval goes on waiting.
+	OnlyChanged bool
 }
 
 type ExplicitInput struct {
@@ -119,6 +122,9 @@ func CreateBatch(ctx context.Context, db bun.IDB, input BatchInput) (string, []m
 	}
 	if _, err := db.NewInsert().Model(&receipts).Exec(ctx); err != nil {
 		return "", nil, fmt.Errorf("store publication authorization receipts: %w", err)
+	}
+	if err := approveOwnUploads(ctx, db, input, receipts); err != nil {
+		return "", nil, err
 	}
 	if err := insertAuthorizationEvent(ctx, db, receipts); err != nil {
 		return "", nil, err

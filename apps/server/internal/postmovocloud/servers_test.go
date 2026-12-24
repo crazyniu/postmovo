@@ -151,7 +151,7 @@ func (limited) ResolveAccountPublishingCapabilities(_ context.Context, token str
 	}
 	return platform.AccountCapabilityResult{
 		PostingAs:         "Maker",
-		Options:           map[string][]platform.DestinationOption{"tiktok_privacy_levels": {{Value: "PUBLIC_TO_EVERYONE", Label: "Everyone"}}, "googlebusiness_locations": {{Value: "blog-1", Label: "Shop"}}, "youtube_categories": {{Value: "22", Label: "People"}}},
+		Options:           map[string][]platform.DestinationOption{"tiktok_privacy_levels": {{Value: "PUBLIC_TO_EVERYONE", Label: "Everyone"}}, "googlebusiness_locations": {{Value: "blog-1", Label: "Shop"}}},
 		Constraints:       map[string]any{"max_video_duration_seconds": 600},
 		AvailableFeatures: map[string]bool{"duet": true, "stitch": true, "comment": true},
 	}, nil
@@ -388,12 +388,11 @@ func newPair(t *testing.T, name string) *pair {
 		"threads":        "threads_basic,threads_content_publish",
 		"tumblr":         "basic write offline_access",
 		"tiktok":         "user.info.basic,user.info.profile,user.info.stats,video.list,video.publish,video.upload",
-		"youtube":        "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl",
 		"twitch":         "user:write:chat moderator:manage:announcements moderator:manage:chat_messages",
 		"x":              "tweet.read tweet.write users.read media.write like.write offline.access",
 	}[name]}}
 	var adapter platform.Adapter = p.net
-	if name == "tiktok" || name == "youtube" || name == "googlebusiness" {
+	if name == "tiktok" || name == "googlebusiness" {
 		adapter = limited{p.net}
 	}
 	p.cloud = startServer(t, map[string]platform.Adapter{name: adapter}, []platform.AppConfig{{Provider: name, ClientID: "postmovo", ClientSecret: "secret"}})

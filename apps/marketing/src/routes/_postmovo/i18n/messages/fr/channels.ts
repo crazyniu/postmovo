@@ -132,6 +132,7 @@ const channels: typeof en = {
 			firstPost: 'Le printemps est là, et notre nouvelle carte aussi 🌸',
 			secondPost: 'En coulisses : notre première séance photo au lever du soleil'
 		},
+		youtubeApproval: 'Vous validez chaque vidéo dans PostMovo avant sa publication.',
 		limits: {
 			title: '{name} : limites de caractères et de médias',
 			text: 'Ce que peut contenir une publication {name}. PostMovo vérifie chaque publication selon ces limites avant sa programmation.',

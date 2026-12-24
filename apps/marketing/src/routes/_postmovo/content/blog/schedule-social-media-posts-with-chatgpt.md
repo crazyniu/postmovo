@@ -129,7 +129,7 @@ ChatGPT can open a file picker in the chat. The file goes straight to your PostM
 
 ## What ChatGPT cannot do here
 
-It cannot connect or reconnect a channel, and it never sees the password of a social account. It posts only to the channels you connected. On [the Free plan](/pricing) each channel holds 10 scheduled posts, so a large batch stops there. Everything it does counts toward the request limit of your plan, which is 150 requests in 15 minutes on Free.
+It cannot connect or reconnect a channel, and it never sees the password of a social account. It posts only to the channels you connected, and on YouTube you approve every video and every reply in PostMovo first. On [the Free plan](/pricing) each channel holds 10 scheduled posts, so a large batch stops there. Everything it does counts toward the request limit of your plan, which is 150 requests in 15 minutes on Free.
 
 ## Frequently asked questions
 

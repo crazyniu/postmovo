@@ -77,8 +77,26 @@ const home: typeof en = {
 		docs: '阅读文档',
 		chatPrompt: '把这周的三条 Shorts 排到 YouTube、TikTok 和 Instagram，每天一条，下午 6 点发布。',
 		chatReply:
-			'搞定。我找到了你的三个视频，为每个平台各写了一段文案，并排在周一、周三和周五下午 6:00 发布。',
+			'搞定。我找到了你的三个视频，为每个平台各写了一段文案，并排在周一、周三和周五下午 6:00 发布。YouTube 的请在 PostMovo 里批准一下。',
 		chatDone: '已在 PostMovo 中排期'
+	},
+	youtube: {
+		title: '每个 YouTube 视频和每条回复都由你批准',
+		text: 'PostMovo 使用 YouTube API Services 发布你的视频，并显示视频的评论和数据。你批准之前，什么都不会发到 YouTube。',
+		approve: {
+			title: '每个视频你都先看过',
+			text: '你登录 PostMovo，检查视频、标题和设置，再自己安排时间或发布。评论的每条回复也由你自己发送。'
+		},
+		assistants: {
+			title: 'AI 助手和应用要先问你',
+			text: 'ChatGPT、Claude、API、CLI 或 n8n 为 YouTube 安排的内容，都要等你在 PostMovo 里批准才会发出。视频、文字或设置有改动时，会再请你批准一次。'
+		},
+		data: {
+			title: '谁能看你的数据由你决定',
+			text: '只有你允许连接的助手或应用，才能在你选定的工作区里看到你的 YouTube 频道、评论和数据。你随时可以取消它的权限。'
+		},
+		privacy: '阅读隐私政策',
+		docs: '了解批准流程'
 	},
 	resources: {
 		eyebrow: '资源',
@@ -125,13 +143,15 @@ const home: typeof en = {
 			{
 				question: 'ChatGPT、Claude 这类 AI 助手可以通过 PostMovo 发帖吗？',
 				answer: [
-					'可以。在助手里添加一个 MCP URL（{mcpUrl}），登录 PostMovo，然后允许它使用一个工作区或全部工作区。之后助手就能列出你的渠道、起草帖子、安排发布并汇报效果。'
+					'可以。在助手里添加一个 MCP URL（{mcpUrl}），登录 PostMovo，然后允许它使用一个工作区或全部工作区。之后助手就能列出你的渠道、起草帖子、安排发布并汇报效果。',
+					'YouTube 的每个视频和每条评论回复，都要等你在 PostMovo 里批准才会发出。'
 				]
 			},
 			{
 				question: 'PostMovo 提供 API 和 Webhook 吗？',
 				answer: [
-					'提供。每个账号都包含用于帖子、媒体和渠道的 REST API，用于帖子和渠道事件的 Webhook，以及 TypeScript SDK、CLI 和 n8n 节点。'
+					'提供。每个账号都包含用于帖子、媒体和渠道的 REST API，用于帖子和渠道事件的 Webhook，以及 TypeScript SDK、CLI 和 n8n 节点。',
+					'通过 API 发往 YouTube 的视频和回复，也要等你在 PostMovo 里批准才会发出。'
 				]
 			},
 			{

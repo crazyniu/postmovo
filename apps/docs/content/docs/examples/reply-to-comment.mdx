@@ -67,7 +67,7 @@ Response (trimmed):
   "items": [
     {
       "id": "eng_...",
-      "platform": "youtube",
+      "platform": "mastodon",
       "author_name": "Sam",
       "body": "Does this work with CSV files?",
       "can_reply": true,
@@ -81,7 +81,7 @@ Response (trimmed):
 
 ### 2. Queue a reply
 
-Reply only to items with `can_reply: true`. `client_operation_id` names this exact reply: reuse it when you retry, and the reply is sent once.
+Reply only to items with `can_reply: true`. `client_operation_id` names this exact reply: reuse it when you retry, and the reply is sent once. A YouTube reply waits under its comment until you [send it in PostMovo](/automate/data-model#youtube-needs-your-approval).
 
 <Tabs group="language">
   <Tab title="curl">
@@ -145,7 +145,7 @@ queued = response.json()
   <Tab title="CLI">
 
 ```sh
-postmovo inbox act eng_... --action reply \\
+postmovo inbox act eng_... --action reply \
   --message "Yes, CSV and Excel files both work." --operation-id reply-eng-1
 ```
 

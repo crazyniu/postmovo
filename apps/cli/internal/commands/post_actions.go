@@ -422,9 +422,17 @@ func printPublicationSummary(cfg *config.Runtime, publication *api.Publication) 
 		{"variant_count", strconv.Itoa(len(publication.Renditions))},
 	})
 	for _, rendition := range publication.Renditions {
-		p.Printf("variant %s\t%s\t%s\t%s", rendition.ID, rendition.Platform, rendition.Status, emptyDash(rendition.ErrorMessage))
+		p.Printf("variant %s\t%s\t%s\t%s", rendition.ID, rendition.Platform, rendition.Status, renditionNote(rendition))
 	}
 	return nil
+}
+
+// renditionNote says what keeps a channel's version from going out.
+func renditionNote(rendition api.Rendition) string {
+	if rendition.AwaitingApproval {
+		return "waits for your approval in PostMovo"
+	}
+	return emptyDash(rendition.ErrorMessage)
 }
 
 func publicationSourceText(profile, content string, flags postFormatFlags) string {

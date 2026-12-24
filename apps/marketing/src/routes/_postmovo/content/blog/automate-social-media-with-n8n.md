@@ -81,6 +81,8 @@ POST https://api.postmovo.com/v1/publications/{id}/queue
 
 For feeds the queue is the better choice. Four articles on one morning then take four different times.
 
+One network keeps you in the loop. YouTube wants a person to approve every upload, so a video your workflow schedules there waits until you approve it in PostMovo. The post's other channels go out on time.
+
 ## Give each channel its own text
 
 Add **Post › Set Variants** after Create, with one variant per channel. It replaces the saved ones, so include every channel you want to keep. A Discord post can be longer and more relaxed than one on Bluesky, which stops at 300 characters.

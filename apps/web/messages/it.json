@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "Azione sul commento eseguita",
 	"publication_history_comment_failed": "Azione sul commento non riuscita",
 	"publication_history_archived": "Post archiviato",
-	"postmovo_caption_file_added": "File dei sottotitoli aggiunto"
+	"postmovo_caption_file_added": "File dei sottotitoli aggiunto",
+	"postmovo_youtube_waits": "Un’app ha programmato questo video e YouTube chiede prima la tua approvazione. Poi viene pubblicato all’ora prevista.",
+	"postmovo_youtube_waits_due": "Un’app ha programmato questo video e YouTube chiede prima la tua approvazione. L’ora prevista è passata, quindi poi viene pubblicato subito.",
+	"postmovo_youtube_approve": "Approva il video",
+	"postmovo_youtube_approve_now": "Approva e pubblica ora",
+	"postmovo_youtube_approved": "Approvato. Il video viene pubblicato all’ora prevista.",
+	"postmovo_youtube_approved_now": "Approvato. Il video viene pubblicato ora.",
+	"postmovo_youtube_approve_failed": "Non è stato possibile approvare il video. Riprova.",
+	"postmovo_prepared_reply": "Un’app ha scritto questa risposta. Parte quando la invii tu.",
+	"postmovo_prepared_reply_by": "{app} ha scritto questa risposta. Parte quando la invii tu.",
+	"postmovo_notice_video": "Un video di YouTube aspetta il tuo ok",
+	"postmovo_notice_video_body": "Guardalo e approvalo. Poi viene pubblicato all’ora prevista.",
+	"postmovo_notice_video_due": "È arrivata la sua ora. Approvalo e viene pubblicato subito.",
+	"postmovo_notice_video_open": "Guarda il video",
+	"postmovo_notice_prepared": "Una risposta su YouTube aspetta il tuo ok",
+	"postmovo_notice_prepared_body": "Aspetta sotto il suo commento in Community finché non la invii.",
+	"postmovo_notice_prepared_open": "Guarda la risposta"
 }

@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "Comment action done",
 	"publication_history_comment_failed": "Comment action failed",
 	"publication_history_archived": "Post archived",
-	"postmovo_caption_file_added": "Caption file added"
+	"postmovo_caption_file_added": "Caption file added",
+	"postmovo_youtube_waits": "An app planned this video, and YouTube asks for your approval first. It then goes out at its time.",
+	"postmovo_youtube_waits_due": "An app planned this video, and YouTube asks for your approval first. Its time has passed, so it then goes out right away.",
+	"postmovo_youtube_approve": "Approve video",
+	"postmovo_youtube_approve_now": "Approve and post now",
+	"postmovo_youtube_approved": "Approved. The video goes out at its time.",
+	"postmovo_youtube_approved_now": "Approved. The video goes out now.",
+	"postmovo_youtube_approve_failed": "The video couldn’t be approved. Try again.",
+	"postmovo_prepared_reply": "An app wrote this reply. It goes out once you send it.",
+	"postmovo_prepared_reply_by": "{app} wrote this reply. It goes out once you send it.",
+	"postmovo_notice_video": "A YouTube video needs your OK",
+	"postmovo_notice_video_body": "Look at it and approve it. It then goes out at its time.",
+	"postmovo_notice_video_due": "Its time has come. Approve it, and it goes out right away.",
+	"postmovo_notice_video_open": "Look at the video",
+	"postmovo_notice_prepared": "A YouTube reply needs your OK",
+	"postmovo_notice_prepared_body": "It waits under its comment in Community until you send it.",
+	"postmovo_notice_prepared_open": "Look at the reply"
 }

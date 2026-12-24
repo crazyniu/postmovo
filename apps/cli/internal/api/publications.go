@@ -282,6 +282,7 @@ type Rendition struct {
 	PublishedAt      string                    `json:"published_at,omitempty"`
 	DeliveryMode     string                    `json:"delivery_mode,omitempty"`
 	RemindAt         string                    `json:"remind_at,omitempty"`
+	AwaitingApproval bool                      `json:"awaiting_approval,omitempty"`
 	Delivery         *ProviderDelivery         `json:"delivery,omitempty"`
 	Segments         []RenditionSegment        `json:"segments"`
 	Media            []MediaSummary            `json:"media"`

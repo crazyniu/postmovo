@@ -131,6 +131,7 @@ const channels: typeof en = {
 			firstPost: '봄이 왔어요, 새 메뉴도 함께요 🌸',
 			secondPost: '비하인드: 첫 일출 촬영 현장'
 		},
+		youtubeApproval: '동영상은 게시되기 전에 매번 PostMovo에서 직접 승인합니다.',
 		limits: {
 			title: '{name} 글자 수와 미디어 제한',
 			text: '{name} 게시물 하나에 담을 수 있는 양입니다. 예약하기 전에 PostMovo가 모든 게시물을 이 제한과 비교해 확인합니다.',

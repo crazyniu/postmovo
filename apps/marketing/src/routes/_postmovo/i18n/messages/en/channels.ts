@@ -140,6 +140,9 @@ const channels = {
 			firstPost: 'Spring is here and so is our new menu 🌸',
 			secondPost: 'Behind the scenes: our first sunrise shoot'
 		},
+		// Only on YouTube's page, after the AI row's text and the answers about assistants and the
+		// API. Its rules ask for this; see `home.youtube` and the privacy policy.
+		youtubeApproval: 'You approve every video in PostMovo before it goes out.',
 		// What one post may carry; the numbers come from `channel-limits.ts`.
 		limits: {
 			title: '{name} character and media limits',

@@ -3423,6 +3423,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/publications/{id}/channels/{account_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a planned YouTube video
+         * @description Lets a video that an AI app, the API or an automation planned go out on YouTube at its time, or right away if that has passed. Only a signed-in person can approve; an API key or an app gets 403.
+         */
+        post: operations["approve-youtube-video"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/publications/{id}/events": {
         parameters: {
             query?: never;
@@ -5716,6 +5736,19 @@ export interface components {
             /** @description Workspace the resulting token is limited to */
             workspace_id?: string;
         };
+        ApproveYouTubeVideoInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ApproveYouTubeVideoInputBody.json
+             */
+            readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description Revision of the post the person looked at
+             */
+            expected_revision: number;
+        };
         Asset: {
             attribution_text: string;
             creator_name: string;
@@ -6218,6 +6251,8 @@ export interface components {
              * @example https://example.com/api/v1/schemas/CommentActionOutputBody.json
              */
             readonly $schema?: string;
+            /** @description True for a YouTube reply that goes out only once a person sends it in PostMovo */
+            awaiting_approval?: boolean;
             id?: string;
             message: string;
         };
@@ -7357,6 +7392,8 @@ export interface components {
              * @example https://example.com/api/v1/schemas/EngagementActionOutputBody.json
              */
             readonly $schema?: string;
+            /** @description True for a YouTube reply that goes out only once a person sends it in PostMovo. There is no job then. */
+            awaiting_approval?: boolean;
             job_id: string;
         };
         EngagementAttachment: {
@@ -7411,6 +7448,10 @@ export interface components {
             liked: boolean;
             parent_remote_id: string;
             platform: string;
+            /** @description Answer that an AI app, the API or an automation wrote for this YouTube comment. It goes out when a person sends it in PostMovo. */
+            prepared_reply?: string;
+            /** @description Name of the app that wrote prepared_reply, if it has one */
+            prepared_reply_by?: string;
             provider_post_url?: string;
             publication_excerpt?: string;
             publication_id?: string;
@@ -10444,6 +10485,8 @@ export interface components {
             username?: string;
         };
         RenditionActionOutcome: {
+            /** @description True for a YouTube video that goes out only once a person approved it in PostMovo */
+            awaiting_approval?: boolean;
             delivery?: components["schemas"]["ProviderDeliveryResponse"];
             id: string;
             platform: string;
@@ -10492,6 +10535,8 @@ export interface components {
         RenditionResponse: {
             /** @description Bounded destination account identity resolved from stored account state; no provider I/O */
             account?: components["schemas"]["RenditionAccountIdentity"];
+            /** @description True for a YouTube video that an AI app, the API or an automation planned and no person has approved in PostMovo yet. It stays scheduled and goes out once approved: at its time, or right away if that has passed. */
+            awaiting_approval?: boolean;
             body: string;
             delivery?: components["schemas"]["ProviderDeliveryResponse"];
             /**
@@ -11369,6 +11414,8 @@ export interface components {
              */
             readonly $schema?: string;
             archived?: boolean;
+            /** @description Throw away prepared_reply of these comments */
+            discard_reply?: boolean;
             /** @description Flag or clear follow-up for the Workspace, independently of read and archive state */
             follow_up?: boolean;
             ids: string[] | null;
@@ -25996,6 +26043,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "approve-youtube-video": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Post ID */
+                id: string;
+                /** @description YouTube channel the video goes to */
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveYouTubeVideoInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationResponse"];
                 };
             };
             /** @description Bad Request */

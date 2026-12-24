@@ -270,16 +270,6 @@ func (t tiktok) ResolvePublicID(ctx context.Context, token, externalID string) (
 	return through(ctx, t.channels.cloud, token, relay.PublicID, relay.Post{ExternalID: externalID})
 }
 
-type youtube struct {
-	channels
-	engagement
-	analytics
-	measurements
-	limits
-	choices
-	deletion
-}
-
 type googleBusiness struct {
 	channels
 	analytics
@@ -329,14 +319,15 @@ type erasable struct {
 
 // Adapters makes the adapter of every network the cloud can connect. X has
 // publishing only: it bills every read, so its numbers and comments stay in
-// the cloud's own app, which budgets them.
+// the cloud's own app, which budgets them. YouTube is not here: its rules do
+// not let the cloud pass it on (internal/youtubepolicy), so a server connects
+// it with a Google app of its own.
 func (c *Cloud) Adapters() map[string]platform.Adapter {
 	var (
 		fb       = platform.NewFacebookAdapter("", "", "")
 		ig       = platform.NewInstagramAdapter("", "", "")
 		th       = platform.NewThreadsAdapter("", "", "")
 		tt       = platform.NewTikTokAdapterWithCapabilities("", "", "", platform.TikTokDefaultScopeCapabilities())
-		yt       = platform.NewYouTubeAdapter("", "", "")
 		business = platform.NewGoogleBusinessAdapter("", "", "")
 		pins     = platform.NewPinterestAdapter("", "", "")
 		li       = platform.NewLinkedInAdapter("", "", "", true, true)
@@ -353,10 +344,6 @@ func (c *Cloud) Adapters() map[string]platform.Adapter {
 			channels: on(capabilities.ProviderThreads), engagement: engagement{c, th}, analytics: analytics{c, th}, links: links{c}, search: search{c}, activity: activity{c, th},
 		},
 		capabilities.ProviderTikTok: tiktok{channels: on(capabilities.ProviderTikTok), analytics: analytics{c, tt}, limits: limits{c, tt}, words: tt},
-		capabilities.ProviderYouTube: youtube{
-			channels: on(capabilities.ProviderYouTube), engagement: engagement{c, yt}, analytics: analytics{c, yt}, measurements: measurements{c},
-			limits: limits{c, yt}, choices: choices{c}, deletion: deletion{c},
-		},
 		capabilities.ProviderGoogleBusiness: googleBusiness{
 			channels: on(capabilities.ProviderGoogleBusiness), analytics: analytics{c, business}, measurements: measurements{c}, limits: limits{c, business},
 			choices: choices{c}, search: search{c}, links: links{c}, activity: activity{c, business}, reviews: reviews{c},

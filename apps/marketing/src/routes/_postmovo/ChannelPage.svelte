@@ -114,6 +114,7 @@
 		];
 	});
 	const network = $derived(named(texts.networks, channel.slug));
+	const approval = $derived(channel.slug === 'youtube' ? texts.youtubeApproval : undefined);
 	const lastRow = $derived(channel.insights ? texts.rows.analytics : texts.rows.inbox);
 
 	const faqs: FaqItem[] = $derived(
@@ -138,7 +139,11 @@
 			texts.faq.api
 		].map((item) => ({
 			question: say(item.question),
-			answer: [say(item.answer), ...(item === texts.faq.setup && network ? [network.connect] : [])]
+			answer: [
+				say(item.answer),
+				...(item === texts.faq.setup && network ? [network.connect] : []),
+				...((item === texts.faq.assistant || item === texts.faq.api) && approval ? [approval] : [])
+			]
 		}))
 	);
 </script>
@@ -253,6 +258,7 @@
 					{/snippet}
 					<h3>{say(texts.rows.ai.title)}</h3>
 					<p>{say(texts.rows.ai.text)}</p>
+					{#if approval}<p>{approval}</p>{/if}
 				</ShowRow>
 				<ShowRow tone="blue">
 					{#snippet stage()}

@@ -21,6 +21,8 @@ import (
 
 var ErrOperationConflict = errors.New("client operation ID was already used for another comment action")
 
+// QueueEngagementActionReceipt queues an action on a stored comment and returns
+// its job. There is none when a program's reply waits for a person (PostMovo).
 func (s *Service) QueueEngagementActionReceipt(ctx context.Context, actor Actor, itemID, action, message, operationID string) (string, error) {
 	var item models.EngagementItem
 	if err := s.db.NewSelect().Model(&item).Where("id=?", itemID).Scan(ctx); errors.Is(err, sql.ErrNoRows) {
@@ -71,6 +73,13 @@ func (s *Service) queueEngagementActionWithDB(ctx context.Context, tx bun.Tx, ac
 	if err := s.prepareManualAction(ctx, tx, item, action, message); err != nil {
 		return "", err
 	}
+	// PostMovo: no job, because a person sends it.
+	if leftToPerson(ctx, item.Platform) {
+		if err := prepareReply(ctx, tx, s.notifications, actor.UserID, item, action, message); err != nil {
+			return "", err
+		}
+		return "", s.persistEngagementActionReceipt(ctx, tx, actor, item, operationID, bodyHash, "")
+	}
 	job, err := s.enqueueEngagementActionJob(ctx, tx, actor, item, action, message, operationID)
 	if err != nil {
 		return "", err
@@ -80,7 +89,7 @@ func (s *Service) queueEngagementActionWithDB(ctx context.Context, tx bun.Tx, ac
 		return job.ID, err
 	}
 	// A reply answers the comment. If it can't be sent, the job reopens it.
-	if _, err := tx.NewUpdate().Model((*models.EngagementItem)(nil)).
+	if _, err := withoutPreparedReply(tx.NewUpdate().Model((*models.EngagementItem)(nil))).
 		Set("read_at = COALESCE(read_at, ?)", s.now()).Where("id = ?", item.ID).Exec(ctx); err != nil {
 		return "", err
 	}

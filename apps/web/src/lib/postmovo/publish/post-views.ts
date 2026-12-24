@@ -99,6 +99,25 @@ export function postedByPerson(rendition: { status?: string; delivery_mode?: str
 	return rendition.delivery_mode === 'reminder' && rendition.status === 'scheduled';
 }
 
+// A YouTube video that an app planned: a person approves it before it goes out.
+export function awaitsVideoApproval(rendition: { awaiting_approval?: boolean }): boolean {
+	return rendition.awaiting_approval === true;
+}
+
+// Whether a waiting destination should be out by now. Sharing a post now keeps
+// its planned time and sets the moment it was to go out.
+export function timeHasCome(
+	publication: { scheduled_at?: string; actual_run_at?: string },
+	rendition: { schedule_override?: string },
+	now: number
+): boolean {
+	const own = rendition.schedule_override;
+	const times = (own ? [own] : [publication.scheduled_at, publication.actual_run_at]).flatMap(
+		(at) => (at ? [Date.parse(at)] : [])
+	);
+	return times.length === 0 || Math.min(...times) <= now;
+}
+
 // The moment a post is listed under: when it went out, when its first
 // destination goes out, or when a draft was last changed.
 export function postDate(publication: DatedPost): string {

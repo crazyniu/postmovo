@@ -130,7 +130,7 @@ func (h *PublicationHandler) loadPublicationResponsesWithDB(
 		}
 		body = append(body, response)
 	}
-	return attachNetworkDeletions(ctx, db, body)
+	return attachPostMovoState(ctx, db, body)
 }
 
 // loadRenditionAccounts resolves destination account identity for publication

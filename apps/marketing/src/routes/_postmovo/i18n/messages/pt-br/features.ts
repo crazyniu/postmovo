@@ -155,7 +155,8 @@ const features: typeof en = {
 			{
 				question: 'Um agente de IA pode agendar posts por mim?',
 				answer: [
-					'Sim. Conecte o Claude, o ChatGPT, o Cursor ou outro cliente MCP ao servidor MCP do PostMovo. O que ele agendar aparece no seu calendário, onde você pode revisar.'
+					'Sim. Conecte o Claude, o ChatGPT, o Cursor ou outro cliente MCP ao servidor MCP do PostMovo. O que ele agendar aparece no seu calendário, onde você pode revisar.',
+					'No YouTube, cada vídeo espera até você aprovar no PostMovo.'
 				]
 			}
 		]

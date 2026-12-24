@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "コメントの操作が完了しました",
 	"publication_history_comment_failed": "コメントの操作に失敗しました",
 	"publication_history_archived": "投稿をアーカイブしました",
-	"postmovo_caption_file_added": "字幕ファイルを追加しました"
+	"postmovo_caption_file_added": "字幕ファイルを追加しました",
+	"postmovo_youtube_waits": "この動画はアプリが予約しました。YouTubeでは、公開前にあなたの承認が必要です。承認すると、予定の時刻に公開されます。",
+	"postmovo_youtube_waits_due": "この動画はアプリが予約しました。YouTubeでは、公開前にあなたの承認が必要です。予定の時刻を過ぎているため、承認するとすぐに公開されます。",
+	"postmovo_youtube_approve": "動画を承認",
+	"postmovo_youtube_approve_now": "承認して今すぐ公開",
+	"postmovo_youtube_approved": "承認しました。動画は予定の時刻に公開されます。",
+	"postmovo_youtube_approved_now": "承認しました。動画を公開しています。",
+	"postmovo_youtube_approve_failed": "動画を承認できませんでした。もう一度お試しください。",
+	"postmovo_prepared_reply": "この返信はアプリが書きました。あなたが送信すると公開されます。",
+	"postmovo_prepared_reply_by": "この返信は {app} が書きました。あなたが送信すると公開されます。",
+	"postmovo_notice_video": "承認が必要なYouTube動画があります",
+	"postmovo_notice_video_body": "内容を確認して承認してください。予定の時刻に公開されます。",
+	"postmovo_notice_video_due": "予定の時刻になりました。承認するとすぐに公開されます。",
+	"postmovo_notice_video_open": "動画を見る",
+	"postmovo_notice_prepared": "確認が必要なYouTubeの返信があります",
+	"postmovo_notice_prepared_body": "あなたが送信するまで、コミュニティのコメントの下で待っています。",
+	"postmovo_notice_prepared_open": "返信を見る"
 }

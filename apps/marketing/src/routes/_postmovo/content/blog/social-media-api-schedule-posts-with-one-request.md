@@ -163,4 +163,4 @@ One request creates the post for every account in `social_account_ids`. A second
 
 ### Can I upload YouTube videos with it?
 
-Yes. Upload the file, attach the media ID, and set title, description and privacy for the YouTube channel. Use `short_video` for a Short.
+Yes. Upload the file, attach the media ID, and set title, description and privacy for the YouTube channel. Use `short_video` for a Short. YouTube wants a person to approve every upload, so the video goes out once you have approved it in PostMovo.

@@ -152,7 +152,8 @@
 		{
 			question: 'Can an AI agent publish without my approval?',
 			answer: [
-				'Only if you allowed it to publish, and only to channels you connected. The sign-in page shows what the agent will be able to do. Ask for drafts first; they wait on your calendar until you schedule them. Please keep a human in the loop.'
+				'Only if you allowed it to publish, and only to channels you connected. The sign-in page shows what the agent will be able to do. Ask for drafts first; they wait on your calendar until you schedule them. Please keep a human in the loop.',
+				'Never on YouTube: there, every video and every reply to a comment waits until you approve it in PostMovo.'
 			]
 		},
 		{

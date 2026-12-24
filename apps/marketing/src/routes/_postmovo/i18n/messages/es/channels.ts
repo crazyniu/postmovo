@@ -139,6 +139,7 @@ const channels: typeof en = {
 			firstPost: 'Llegó la primavera y, con ella, nuestro nuevo menú 🌸',
 			secondPost: 'Detrás de cámaras: nuestra primera sesión de fotos al amanecer'
 		},
+		youtubeApproval: 'Tú apruebas cada vídeo en PostMovo antes de que se publique.',
 		limits: {
 			title: 'Límites de caracteres y archivos en {name}',
 			text: 'Lo que cabe en una publicación de {name}. PostMovo revisa cada publicación con estos límites antes de programarla.',

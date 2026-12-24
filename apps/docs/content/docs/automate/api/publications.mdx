@@ -119,6 +119,8 @@ curl https://api.postmovo.com/v1/publications/pub_.../publish-now \
 
 Each answer carries a `job_id` and the new `revision`. `POST /publications/{id}/cancel` stops a scheduled post before it goes out.
 
+A YouTube video goes out once a person has approved it in PostMovo. Until then its rendition has `awaiting_approval: true`. See [YouTube needs your approval](/automate/data-model#youtube-needs-your-approval).
+
 <Callout type="warning" title="Publishing twice posts twice">
   Send the same `Idempotency-Key` when you retry a publish. A new key for the same post can publish
   it again.
@@ -191,7 +193,8 @@ curl https://api.postmovo.com/v1/publications \
 
   </Step>
   <Step title="Validate, then schedule or publish.">
-    Use the requests above. A large video takes time to process on YouTube after PostMovo sends it.
+    Use the requests above. The video waits until you [approve it in PostMovo](/automate/data-model#youtube-needs-your-approval).
+    A large video takes time to process on YouTube after PostMovo sends it.
   </Step>
 </Steps>
 

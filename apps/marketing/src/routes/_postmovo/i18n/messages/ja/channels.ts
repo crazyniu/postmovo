@@ -129,6 +129,7 @@ const channels: typeof en = {
 			firstPost: '春が来ました。新メニューも登場です🌸',
 			secondPost: '舞台裏：初めての日の出撮影'
 		},
+		youtubeApproval: '動画は、公開前に毎回あなたがPostMovoで承認します。',
 		limits: {
 			title: '{name}の文字数とメディアの上限',
 			text: '{name}の1投稿に入れられる量です。予約の前に、PostMovoがすべての投稿をこの上限と照らし合わせます。',

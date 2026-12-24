@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "Wykonano działanie na komentarzu",
 	"publication_history_comment_failed": "Działanie na komentarzu nie powiodło się",
 	"publication_history_archived": "Zarchiwizowano post",
-	"postmovo_caption_file_added": "Dodano plik z napisami"
+	"postmovo_caption_file_added": "Dodano plik z napisami",
+	"postmovo_youtube_waits": "Aplikacja zaplanowała to wideo, a YouTube najpierw wymaga Twojej akceptacji. Potem zostanie opublikowane o zaplanowanej porze.",
+	"postmovo_youtube_waits_due": "Aplikacja zaplanowała to wideo, a YouTube najpierw wymaga Twojej akceptacji. Zaplanowana pora już minęła, więc potem zostanie opublikowane od razu.",
+	"postmovo_youtube_approve": "Zaakceptuj wideo",
+	"postmovo_youtube_approve_now": "Zaakceptuj i opublikuj teraz",
+	"postmovo_youtube_approved": "Zaakceptowano. Wideo zostanie opublikowane o zaplanowanej porze.",
+	"postmovo_youtube_approved_now": "Zaakceptowano. Wideo jest teraz publikowane.",
+	"postmovo_youtube_approve_failed": "Nie udało się zaakceptować wideo. Spróbuj ponownie.",
+	"postmovo_prepared_reply": "Tę odpowiedź napisała aplikacja. Zostanie opublikowana, gdy ją wyślesz.",
+	"postmovo_prepared_reply_by": "Tę odpowiedź przygotowała aplikacja {app}. Zostanie opublikowana, gdy ją wyślesz.",
+	"postmovo_notice_video": "Wideo na YouTube czeka na Twoją zgodę",
+	"postmovo_notice_video_body": "Obejrzyj je i zaakceptuj. Potem zostanie opublikowane o zaplanowanej porze.",
+	"postmovo_notice_video_due": "Nadeszła zaplanowana pora. Zaakceptuj wideo, a zostanie opublikowane od razu.",
+	"postmovo_notice_video_open": "Zobacz wideo",
+	"postmovo_notice_prepared": "Odpowiedź na YouTube czeka na Twoją zgodę",
+	"postmovo_notice_prepared_body": "Czeka pod komentarzem w Społeczności, aż ją wyślesz.",
+	"postmovo_notice_prepared_open": "Zobacz odpowiedź"
 }

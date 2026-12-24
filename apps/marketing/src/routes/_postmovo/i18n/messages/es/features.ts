@@ -155,7 +155,8 @@ const features: typeof en = {
 			{
 				question: '¿Puede un agente de IA programar publicaciones por mí?',
 				answer: [
-					'Sí. Conecta Claude, ChatGPT, Cursor u otro cliente MCP al servidor MCP de PostMovo. Lo que programe aparece en tu calendario, donde puedes revisarlo.'
+					'Sí. Conecta Claude, ChatGPT, Cursor u otro cliente MCP al servidor MCP de PostMovo. Lo que programe aparece en tu calendario, donde puedes revisarlo.',
+					'En YouTube, cada vídeo espera a que lo apruebes en PostMovo.'
 				]
 			}
 		]

@@ -13,7 +13,14 @@
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import CommentWords from './comment-words.svelte';
-	import { commentUrl, isUnanswered, itemTime, type EngagementItem } from './community.ts';
+	import PreparedReply from './prepared-reply.svelte';
+	import {
+		commentUrl,
+		isUnanswered,
+		itemTime,
+		preparedReply,
+		type EngagementItem
+	} from './community.ts';
 
 	let {
 		item,
@@ -27,6 +34,8 @@
 		onreply,
 		onhide,
 		ontoggleanswered,
+		onsendprepared,
+		ondiscardprepared,
 		replyBox
 	}: {
 		item: EngagementItem;
@@ -44,6 +53,9 @@
 		onreply: () => void;
 		onhide: () => void;
 		ontoggleanswered: () => void;
+		/** Send, or throw away, the answer an app wrote. */
+		onsendprepared: () => void;
+		ondiscardprepared: () => void;
 		replyBox: Snippet;
 	} = $props();
 
@@ -180,5 +192,13 @@
 	{/if}
 	{#if canEdit && item.can_reply && replyOpen}
 		{@render replyBox()}
+	{:else if canEdit && preparedReply(item)}
+		<PreparedReply
+			{item}
+			{busy}
+			onsend={onsendprepared}
+			onedit={onreply}
+			ondiscard={ondiscardprepared}
+		/>
 	{/if}
 </article>

@@ -1395,6 +1395,7 @@ export const postmovoPostPlan = [
     slug: "schedule-social-media-posts-with-claude",
     title: "How to schedule social media posts with Claude",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-35",
     topics: ["ai-agents", "claude", "mcp", "scheduling"],
     summary:
@@ -1526,7 +1527,7 @@ export const postmovoPostPlan = [
     slug: "what-is-mcp-for-social-media",
     title: "What is an MCP server? MCP for social media, explained",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-15",
     topics: ["ai-agents", "mcp"],
     summary:
@@ -1548,7 +1549,7 @@ export const postmovoPostPlan = [
     slug: "schedule-social-media-posts-with-chatgpt",
     title: "How to schedule social media posts with ChatGPT",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-16",
     topics: ["ai-agents", "mcp", "social-media-marketing"],
     summary:
@@ -1592,7 +1593,7 @@ export const postmovoPostPlan = [
     slug: "social-media-api-schedule-posts-with-one-request",
     title: "Social media API: schedule posts from your own code",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-17",
     topics: ["developers", "automation"],
     summary:
@@ -1625,7 +1626,7 @@ export const postmovoPostPlan = [
     slug: "automate-social-media-with-n8n",
     title: "n8n social media automation: schedule posts from a workflow",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-18",
     topics: ["developers", "automation"],
     summary:
@@ -1691,7 +1692,7 @@ export const postmovoPostPlan = [
     slug: "schedule-youtube-shorts-with-claude",
     title: "How to schedule YouTube Shorts with Claude",
     date: "2026-12-20",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-1",
     topics: ["ai-agents", "youtube", "video", "claude"],
     summary:

@@ -42,6 +42,19 @@ Every post and idea has a `revision` number that goes up with each change. Reque
 
 Publishing, retries and comment replies run as jobs. The request returns a `job_id` at once; the result appears on the post, or through a [webhook](/automate/webhooks).
 
+## YouTube needs your approval
+
+YouTube's rules ask a person to approve every video and every reply to a comment. Your code does everything up to that click:
+
+| Your request                                                   | What happens                                                                                                              |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Schedule, queue, publish or retry a video                      | It gets its time as on every network. Its rendition has `awaiting_approval: true` until a person approves it in PostMovo. |
+| Change an approved video, its text or its settings             | It waits for approval again. A new time alone does not.                                                                   |
+| Reply to a comment                                             | The reply waits under the comment in **Community**. The answer has `awaiting_approval: true` and no job.                  |
+| Approve a video, delete a published one, or moderate a comment | `403`. A person does this in PostMovo.                                                                                    |
+
+A video approved after its time goes out at once. The post's other channels do not wait. [YouTube needs your approval](/guides/approvals#youtube-needs-your-approval) shows what the person sees.
+
 ## IDs
 
 IDs are opaque strings. Store them as you receive them and never build one yourself. The `slug` of a channel, such as `youtube-acme`, is a readable name the command-line tool accepts, but the API wants the `id`.

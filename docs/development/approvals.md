@@ -24,6 +24,19 @@ Notifications address members without a request, so `notifications.createWithDB`
 
 `TestReviewOnlyReachableEndpointsAreListed` fails when another file uses the scoped read. `internal/api/review_only_sweep_test.go` calls every operation as a confined approver and expects 403, 404 or an entry in one of its two lists; it does not cover the Echo routes or MCP tools. Signed media links and notifications sent before the setting was turned on stay valid.
 
+## YouTube
+
+YouTube's API policies ask for the person's consent to every upload and comment. `internal/youtubepolicy` marks requests made with a key or token (REST, MCP, CLI, SDK, n8n, connected apps) as coming from outside. What they send to YouTube waits; all other networks, and everything a person does in the app, are unaffected.
+
+- **Videos.** `youtube_upload_approvals` holds one row per approved version: post, channel, and the content, media and settings hashes of the authorization receipt. The time is not part of it. `publicationauth/youtube.go` writes a row when a person sends, plans or approves a video. Cancelling a post deletes its rows.
+- **The hold.** The worker checks the row right before it uploads (`publisher/postmovo_youtube_approval.go`). Without one the rendition stays `scheduled` and answers `awaiting_approval`. Approving it after its time enqueues it at once. Reminder destinations never wait.
+- **Editing.** When a person edits a video that waits, it keeps waiting; when they edit one that was approved, the new version is approved with it. A program's edit always waits.
+- **Replies.** `engagement/postmovo_prepared_reply.go` stores a program's reply on the comment (`prepared_reply`) until a person sends it from Community. A comment that PostMovo does not hold is refused with `409`.
+- **Refused with `403`** from outside: approving a video, deleting a published one, and hiding, deleting or liking a comment.
+- **Notices.** The author hears of a waiting video when it is planned and again when its time has come, under the review topic.
+
+The home page and the privacy policy describe this. Change them together with the code.
+
 ## Scheduling several drafts
 
 Preview and confirmation are separate requests for up to 20 posts; a preview creates nothing.

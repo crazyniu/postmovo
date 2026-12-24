@@ -49,6 +49,14 @@ export function isUnanswered(item: Pick<Item, 'is_ours' | 'read_at'>): boolean {
 	return !item.is_ours && !item.read_at;
 }
 
+// The answer an app wrote for a comment that still waits for one. A person
+// sends it, changes it or throws it away.
+export function preparedReply(
+	item: Pick<EngagementItem, 'is_ours' | 'read_at' | 'prepared_reply'>
+): string {
+	return isUnanswered(item) ? (item.prepared_reply ?? '') : '';
+}
+
 // Comments under each post, newest post first, oldest comment first in a post.
 // A reply sits under the comment it answers when that comment is loaded.
 export function groupByPost<T extends Item>(items: readonly T[]): PostGroup<T>[] {

@@ -1715,6 +1715,26 @@
 				},
 				"type": "object"
 			},
+			"ApproveYouTubeVideoInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/ApproveYouTubeVideoInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"expected_revision": {
+						"description": "Revision of the post the person looked at",
+						"format": "int64",
+						"minimum": 1,
+						"type": "integer"
+					}
+				},
+				"required": ["expected_revision"],
+				"type": "object"
+			},
 			"Asset": {
 				"additionalProperties": false,
 				"properties": {
@@ -2938,6 +2958,10 @@
 						"format": "uri",
 						"readOnly": true,
 						"type": "string"
+					},
+					"awaiting_approval": {
+						"description": "True for a YouTube reply that goes out only once a person sends it in PostMovo",
+						"type": "boolean"
 					},
 					"id": {
 						"type": "string"
@@ -5431,6 +5455,10 @@
 						"readOnly": true,
 						"type": "string"
 					},
+					"awaiting_approval": {
+						"description": "True for a YouTube reply that goes out only once a person sends it in PostMovo. There is no job then.",
+						"type": "boolean"
+					},
 					"job_id": {
 						"type": "string"
 					}
@@ -5577,6 +5605,14 @@
 						"type": "string"
 					},
 					"platform": {
+						"type": "string"
+					},
+					"prepared_reply": {
+						"description": "Answer that an AI app, the API or an automation wrote for this YouTube comment. It goes out when a person sends it in PostMovo.",
+						"type": "string"
+					},
+					"prepared_reply_by": {
+						"description": "Name of the app that wrote prepared_reply, if it has one",
 						"type": "string"
 					},
 					"provider_post_url": {
@@ -12220,6 +12256,10 @@
 			"RenditionActionOutcome": {
 				"additionalProperties": false,
 				"properties": {
+					"awaiting_approval": {
+						"description": "True for a YouTube video that goes out only once a person approved it in PostMovo",
+						"type": "boolean"
+					},
 					"delivery": {
 						"$ref": "#/components/schemas/ProviderDeliveryResponse"
 					},
@@ -12320,6 +12360,10 @@
 					"account": {
 						"$ref": "#/components/schemas/RenditionAccountIdentity",
 						"description": "Bounded destination account identity resolved from stored account state; no provider I/O"
+					},
+					"awaiting_approval": {
+						"description": "True for a YouTube video that an AI app, the API or an automation planned and no person has approved in PostMovo yet. It stays scheduled and goes out once approved: at its time, or right away if that has passed.",
+						"type": "boolean"
 					},
 					"body": {
 						"type": "string"
@@ -14352,6 +14396,10 @@
 						"type": "string"
 					},
 					"archived": {
+						"type": "boolean"
+					},
+					"discard_reply": {
+						"description": "Throw away prepared_reply of these comments",
 						"type": "boolean"
 					},
 					"follow_up": {
@@ -35109,6 +35157,118 @@
 						}
 					]
 				}
+			}
+		},
+		"/publications/{id}/channels/{account_id}/approve": {
+			"post": {
+				"description": "Lets a video that an AI app, the API or an automation planned go out on YouTube at its time, or right away if that has passed. Only a signed-in person can approve; an API key or an app gets 403.",
+				"operationId": "approve-youtube-video",
+				"parameters": [
+					{
+						"description": "Post ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Post ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "YouTube channel the video goes to",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "YouTube channel the video goes to",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ApproveYouTubeVideoInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PublicationResponse"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Approve a planned YouTube video",
+				"tags": ["Publications"]
 			}
 		},
 		"/publications/{id}/events": {

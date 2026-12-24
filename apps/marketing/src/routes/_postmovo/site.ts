@@ -35,6 +35,7 @@ export const docsLinks = {
 	mcp: `${docsUrl}/mcp`,
 	skills: `${docsUrl}/mcp/skills`,
 	reference: `${docsUrl}/api-reference`,
+	youtube: `${docsUrl}/guides/approvals#youtube-needs-your-approval`,
 	mediaLimits: `${docsUrl}/guides/media-limits`
 } as const;
 export const agentDocsUrl = (docs: string) => `${docsUrl}/mcp/${docs}`;

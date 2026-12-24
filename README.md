@@ -19,7 +19,7 @@
 - **Write once, adjust per channel.** Give each account its own text, media and required platform settings, and preview the result.
 - **Queue, schedule or publish now.** Add posts to each channel's queue, pick a time, or publish right away. See them on a calendar.
 - **See every result.** Drafts, scheduled, published and failed posts stay visible. Retry a failed channel without posting the others twice.
-- **Post from your AI assistant.** Connect Claude, ChatGPT or another MCP client, and ask it to draft, schedule and check posts. Developers can use the REST API.
+- **Post from your AI assistant.** Connect Claude, ChatGPT or another MCP client, and ask it to draft, schedule and check posts. On YouTube you approve every video in PostMovo before it goes out. Developers can use the REST API.
 - **Work as a team.** Invite teammates, give them roles, and approve posts before they go out.
 - **Track results.** See how your channels and posts perform.
 

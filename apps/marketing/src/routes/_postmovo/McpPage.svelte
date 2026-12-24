@@ -153,6 +153,13 @@
 			]
 		},
 		{
+			question: 'Can my assistant post to YouTube?',
+			answer: [
+				'Yes. It writes the title and the description, adds the video and schedules it as on every other network. PostMovo then asks you to approve the video, because YouTube’s rules want your approval of each upload, and publishes it at its time.',
+				'The same goes for a reply to a comment: it waits until you send it in PostMovo.'
+			]
+		},
+		{
 			question: 'My client asks for an OAuth client ID. What do I enter?',
 			answer: [
 				'Any name works: enter ChatGPT in ChatGPT, for example, and leave the secret empty. Claude, Cursor, VS Code and Gemini CLI register by themselves.'

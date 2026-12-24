@@ -81,7 +81,7 @@ Validate post post_123. If it passes, add it to the queue. Tell me when each cha
 Validate post post_123. If it passes, schedule it for Friday at 10:00 in my time zone. Report the saved time and the job state.
 ```
 
-The assistant validates with `validate_post`, saves the time with `update_post` (`scheduled_at`), then calls `schedule_post` with the current `expected_revision`. `suggest_next_slot` finds a free time when you do not give one.
+The assistant validates with `validate_post`, saves the time with `update_post` (`scheduled_at`), then calls `schedule_post` with the current `expected_revision`. `suggest_next_slot` finds a free time when you do not give one. A YouTube video goes out at that time once you have [approved it in PostMovo](/guides/approvals#youtube-needs-your-approval).
 
 If a write answers with `post.committed: true` and `post.details_unavailable: true`, PostMovo saved the change. The assistant should keep `post.id` and any `job_id`, and read the post with `get_post` before it tries another write.
 
@@ -109,7 +109,7 @@ List unread comments in the Acme workspace. Summarize each one. Do not reply.
 
 Reading works with read access. `list_inbox` takes `workspace_id` and a `kind`, and pages with `next_cursor`. `get_inbox_item` reads one comment with its context.
 
-With full access, `act_on_inbox_item` queues a reply, a hide or a delete, and needs a stable `client_operation_id` for that exact action. Sending the same action again with a new ID can reply twice.
+With full access, `act_on_inbox_item` queues a reply, a hide or a delete, and needs a stable `client_operation_id` for that exact action. Sending the same action again with a new ID can reply twice. A YouTube reply waits under its comment in **Community** until you send it.
 
 ## Fix a problem by symptom
 

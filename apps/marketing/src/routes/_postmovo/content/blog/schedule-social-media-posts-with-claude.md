@@ -126,6 +126,7 @@ Two of your own posts in the same project teach more than any list of adjectives
 
 - **A draft cannot go out by itself.** Creating a post never schedules or publishes it, even when your request mentions a time.
 - **Publishing at once needs a second confirmation** from the assistant. Scheduling does not, so say "draft" whenever you mean draft.
+- **YouTube waits for your click.** A video or a reply to a comment goes out there only after you have approved it in PostMovo.
 - **Claude can ask you before it uses a tool.** Leave that on for everything that writes.
 - **You see what it did.** Its posts carry its name in **Publish**, and **Settings › API** lists recent activity.
 - **One button ends it.** **Settings › Integrations › Disconnect** takes the access away at once. The posts stay.

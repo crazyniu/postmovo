@@ -29,6 +29,7 @@ func TestAdaptersCanDoWhatTheNetworksOwnCan(t *testing.T) {
 	cloud, err := postmovocloud.New("https://api.example.com/v1", "key")
 	require.NoError(t, err)
 	adapters := cloud.Adapters()
+	require.NotContains(t, adapters, "youtube", "a server connects YouTube with a Google app of its own")
 	apps := make([]platform.AppConfig, 0, len(adapters))
 	for network, adapter := range adapters {
 		require.Same(t, cloud, postmovocloud.Of(adapter), network)

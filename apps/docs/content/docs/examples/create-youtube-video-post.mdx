@@ -155,18 +155,18 @@ post = response.json()
   <Tab title="CLI">
 
 ```sh
-postmovo post create --accounts youtube-acme --content-profile long_video \\
-  --content "A complete walkthrough of the new import flow." \\
-  --media ./walkthrough.mp4 \\
-  --video-title "Import walkthrough" \\
-  --video-description "A complete walkthrough of the new import flow." \\
+postmovo post create --accounts youtube-acme --content-profile long_video \
+  --content "A complete walkthrough of the new import flow." \
+  --media ./walkthrough.mp4 \
+  --video-title "Import walkthrough" \
+  --video-description "A complete walkthrough of the new import flow." \
   --privacy private --schedule draft
 ```
 
   </Tab>
 </Tabs>
 
-Then validate, and schedule or publish it as in [Create a scheduled post](/examples/create-scheduled-post). YouTube keeps processing a large video for a while after PostMovo sends it.
+Then validate, and schedule or publish it as in [Create a scheduled post](/examples/create-scheduled-post). The video goes out once you [approve it in PostMovo](/automate/data-model#youtube-needs-your-approval). YouTube keeps processing a large video for a while after PostMovo sends it.
 
 See [Create a publication](/api-reference/posts/create-publication) in the API reference.
 

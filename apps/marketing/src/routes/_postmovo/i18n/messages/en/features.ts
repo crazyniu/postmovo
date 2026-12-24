@@ -159,7 +159,8 @@ const features = {
 			{
 				question: 'Can an AI agent schedule posts for me?',
 				answer: [
-					'Yes. Connect Claude, ChatGPT, Cursor or another MCP client to the PostMovo MCP server. What it schedules appears on your calendar, where you can review it.'
+					'Yes. Connect Claude, ChatGPT, Cursor or another MCP client to the PostMovo MCP server. What it schedules appears on your calendar, where you can review it.',
+					'On YouTube, every video waits until you approve it in PostMovo.'
 				]
 			}
 		]

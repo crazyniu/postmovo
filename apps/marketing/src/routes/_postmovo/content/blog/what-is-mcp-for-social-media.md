@@ -62,7 +62,7 @@ Here are my notes from this week: [paste]. Create one draft with a
 version for each connected channel. Stop after creating the draft.
 ```
 
-You find it in **Publish › Drafts**. It does nothing until you or a later request schedules it.
+You find it in **Publish › Drafts**. It does nothing until you or a later request schedules it. A video for YouTube also waits until you approve it in PostMovo.
 
 {{status:instagram,linkedin}}
 

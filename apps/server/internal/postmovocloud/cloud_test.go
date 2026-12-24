@@ -133,7 +133,6 @@ func TestNetworksWithRulesOfTheirOwnTakeAPost(t *testing.T) {
 		"googlebusiness": {"location_id": "blog-1"},
 		"pinterest":      {"board_id": "blog-1"},
 		"tiktok":         {"content_posting_method": "UPLOAD"},
-		"youtube":        {"category_id": "22", "privacy": "public"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -141,7 +140,7 @@ func TestNetworksWithRulesOfTheirOwnTakeAPost(t *testing.T) {
 			mine, _ := p.connect(name)
 			p.onTheInternet()
 			profile, file := "image_post", p.mine.upload("one.png", "image/png", picture(t, 1))
-			if name == "tiktok" || name == "youtube" {
+			if name == "tiktok" {
 				profile, file = "short_video", p.mine.upload("one.mp4", "video/mp4", film(t))
 			}
 			done := p.mine.settled(p.mine.publish(withFile(mine, profile, file, settings, nil)))

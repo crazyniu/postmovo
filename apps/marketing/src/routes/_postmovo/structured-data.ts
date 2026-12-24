@@ -14,7 +14,7 @@ import {
 	topicPath,
 	topics
 } from './site';
-import { film } from './film';
+import { film, filmShown } from './film';
 import { listPage } from './pages';
 import { freeChannels, planMonthly } from './pricing';
 import { fill, named } from './i18n/fill';
@@ -357,7 +357,7 @@ export function structuredDataForPage(
 		// JSON leaves out what is undefined.
 		dateModified: entry.lastModified ? dateTime(entry.lastModified) : undefined,
 		mainEntity: list ? { '@id': list['@id'] } : undefined,
-		video: entry.path === '/' ? { '@id': `${siteUrl}/#film` } : undefined,
+		video: filmShown && entry.path === '/' ? { '@id': `${siteUrl}/#film` } : undefined,
 		breadcrumb: crumbs ? { '@id': crumbs['@id'] } : undefined
 	};
 	const article = articleNode(entry);
@@ -392,7 +392,7 @@ export function structuredDataForPage(
 				}
 			},
 			webpage,
-			...(entry.path === '/' ? [filmNode(page.texts)] : []),
+			...(filmShown && entry.path === '/' ? [filmNode(page.texts)] : []),
 			...(article ? [article] : []),
 			...(crumbs ? [crumbs] : []),
 			...(list ? [list] : [])

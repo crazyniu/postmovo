@@ -78,8 +78,26 @@ const home: typeof en = {
 		chatPrompt:
 			'이번 주 Shorts 3개를 YouTube, TikTok, Instagram에 하루에 하나씩 오후 6시로 예약해 줘.',
 		chatReply:
-			'완료했습니다. 동영상 3개를 찾아 SNS별로 캡션을 쓰고, 월·수·금 오후 6:00에 예약해 두었습니다.',
+			'완료했습니다. 동영상 3개를 찾아 SNS별로 캡션을 쓰고, 월·수·금 오후 6:00에 예약해 두었습니다. YouTube에 올릴 동영상은 PostMovo에서 승인해 주세요.',
 		chatDone: 'PostMovo에 예약됨'
+	},
+	youtube: {
+		title: 'YouTube 업로드와 답글은 매번 직접 승인합니다',
+		text: 'PostMovo는 YouTube API Services로 동영상을 게시하고 댓글과 수치를 보여 줍니다. 직접 승인하기 전에는 YouTube로 아무것도 전송되지 않습니다.',
+		approve: {
+			title: '동영상마다 직접 확인',
+			text: 'PostMovo에 로그인해 동영상, 제목, 설정을 확인하고 직접 예약하거나 게시합니다. 댓글에 다는 답글도 매번 직접 보냅니다.'
+		},
+		assistants: {
+			title: 'AI 어시스턴트와 앱은 승인을 기다립니다',
+			text: 'ChatGPT, Claude, API, CLI, n8n이 YouTube에 예약한 내용은 PostMovo에서 승인할 때까지 게시되지 않습니다. 동영상, 텍스트, 설정이 바뀌면 다시 승인해야 합니다.'
+		},
+		data: {
+			title: '데이터를 볼 수 있는 대상은 직접 정합니다',
+			text: '어시스턴트나 앱은 연결을 허용했을 때만, 선택한 워크스페이스에서만 YouTube 채널, 댓글, 수치를 볼 수 있습니다. 액세스 권한은 언제든지 해제할 수 있습니다.'
+		},
+		privacy: '개인정보 처리방침 보기',
+		docs: '승인 방식 알아보기'
 	},
 	resources: {
 		eyebrow: '리소스',
@@ -126,13 +144,15 @@ const home: typeof en = {
 			{
 				question: 'ChatGPT나 Claude 같은 AI 어시스턴트가 PostMovo로 게시할 수 있나요?',
 				answer: [
-					'네. 어시스턴트에 MCP URL({mcpUrl}) 하나를 추가하고 PostMovo에 로그인한 뒤 워크스페이스 하나 또는 전체에 대한 액세스를 허용하세요. 그러면 어시스턴트가 채널 목록을 확인하고, 게시물 초안을 쓰고, 예약하고, 성과를 알려 줍니다.'
+					'네. 어시스턴트에 MCP URL({mcpUrl}) 하나를 추가하고 PostMovo에 로그인한 뒤 워크스페이스 하나 또는 전체에 대한 액세스를 허용하세요. 그러면 어시스턴트가 채널 목록을 확인하고, 게시물 초안을 쓰고, 예약하고, 성과를 알려 줍니다.',
+					'YouTube의 경우 동영상과 댓글 답글은 PostMovo에서 직접 승인할 때까지 게시되지 않습니다.'
 				]
 			},
 			{
 				question: 'PostMovo에 API와 웹훅이 있나요?',
 				answer: [
-					'네. 모든 계정에 게시물·미디어·채널용 REST API, 게시물·채널 이벤트용 웹훅, TypeScript SDK, CLI, n8n 노드가 포함됩니다.'
+					'네. 모든 계정에 게시물·미디어·채널용 REST API, 게시물·채널 이벤트용 웹훅, TypeScript SDK, CLI, n8n 노드가 포함됩니다.',
+					'API로 보낸 YouTube 동영상과 답글도 PostMovo에서 직접 승인할 때까지 게시되지 않습니다.'
 				]
 			},
 			{

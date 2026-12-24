@@ -134,6 +134,7 @@ const channels: typeof en = {
 			firstPost: '春天來了，我們的新菜單也來了 🌸',
 			secondPost: '幕後花絮：我們的第一次日出拍攝'
 		},
+		youtubeApproval: '每支影片都由你在 PostMovo 裡核准後才會發出。',
 		limits: {
 			title: '{name} 字數與媒體限制',
 			text: '一則 {name} 貼文能放多少內容。排程之前，PostMovo 會用這些限制檢查每則貼文。',

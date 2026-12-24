@@ -306,11 +306,15 @@ func (h *PublicationHandler) loadRenditionActionOutcomes(
 		}
 		outcomes = append(outcomes, outcome)
 	}
-	return outcomes, nil
+	return outcomes, markAwaitingApproval(ctx, db, publicationID, renditions, outcomes)
 }
 
+// replacePublicationJobTx keeps the jobs of a planned post in step with a
+// change to it.
 func (h *PublicationHandler) replacePublicationJobTx(ctx context.Context, tx bun.Tx, publicationID string, runAt time.Time) (string, error) {
-	return h.replacePublicationJobWithIntentTx(ctx, tx, publicationID, runAt, providerreadiness.ExecutionIntentProduction)
+	return h.replacePublicationJobsTx(ctx, tx, publicationID, runAt, true, publicationauth.BatchInput{
+		PolicyMode: publicationauth.PolicyScheduled, ExecutionIntent: string(providerreadiness.ExecutionIntentProduction), OnlyChanged: true,
+	})
 }
 
 func (h *PublicationHandler) replacePublicationJobWithIntentTx(
@@ -320,7 +324,7 @@ func (h *PublicationHandler) replacePublicationJobWithIntentTx(
 	runAt time.Time,
 	intent providerreadiness.ExecutionIntent,
 ) (string, error) {
-	return h.replacePublicationJobsTx(ctx, tx, publicationID, runAt, true, publicationauth.PolicyScheduled, intent)
+	return h.replacePublicationJobsTx(ctx, tx, publicationID, runAt, true, publicationauth.BatchInput{PolicyMode: publicationauth.PolicyScheduled, ExecutionIntent: string(intent)})
 }
 
 func (h *PublicationHandler) replaceImmediatePublicationJobWithIntentTx(
@@ -330,7 +334,7 @@ func (h *PublicationHandler) replaceImmediatePublicationJobWithIntentTx(
 	runAt time.Time,
 	intent providerreadiness.ExecutionIntent,
 ) (string, error) {
-	return h.replacePublicationJobsTx(ctx, tx, publicationID, runAt, false, publicationauth.PolicyImmediate, intent)
+	return h.replacePublicationJobsTx(ctx, tx, publicationID, runAt, false, publicationauth.BatchInput{PolicyMode: publicationauth.PolicyImmediate, ExecutionIntent: string(intent)})
 }
 
 //nolint:gocyclo // Queue replacement, overrides, jobs, receipts, and publication state must commit atomically.
@@ -340,9 +344,9 @@ func (h *PublicationHandler) replacePublicationJobsTx(
 	publicationID string,
 	runAt time.Time,
 	useScheduleOverrides bool,
-	policyMode string,
-	intent providerreadiness.ExecutionIntent,
+	batch publicationauth.BatchInput,
 ) (string, error) {
+	intent := providerreadiness.ExecutionIntent(batch.ExecutionIntent)
 	if err := lockOrganizationForPublicationMutationTx(ctx, tx, publicationID); err != nil {
 		return "", err
 	}
@@ -365,9 +369,9 @@ func (h *PublicationHandler) replacePublicationJobsTx(
 	if err := tx.NewSelect().Model(&publication).Where("id = ?", publicationID).Scan(ctx); err != nil {
 		return "", err
 	}
-	actor := publicationAuthorizationActor(ctx, publication.CreatedByID)
 	batchID := uuid.NewString()
-	targets := make([]publicationauth.JobTarget, 0, 1)
+	batch.BatchID, batch.PublicationID, batch.Action = batchID, publicationID, publicationauth.ActionPublish
+	batch.Actor, batch.ConfirmedAt = publicationAuthorizationActor(ctx, publication.CreatedByID), time.Now().UTC()
 	if useScheduleOverrides {
 		var renditions []models.Rendition
 		if err := tx.NewSelect().Model(&renditions).
@@ -400,34 +404,28 @@ func (h *PublicationHandler) replacePublicationJobsTx(
 				if err != nil {
 					return "", err
 				}
-				targets = append(targets, publicationauth.JobTarget{JobID: jobID, RenditionID: rendition.ID, RunAt: renditionRunAt})
+				batch.Targets = append(batch.Targets, publicationauth.JobTarget{JobID: jobID, RenditionID: rendition.ID, RunAt: renditionRunAt})
 				if firstJobID == "" {
 					firstJobID = jobID
 				}
 			}
-			if _, _, err := publicationauth.CreateBatch(ctx, tx, publicationauth.BatchInput{
-				BatchID: batchID, PublicationID: publicationID, Actor: actor,
-				Action: publicationauth.ActionPublish, PolicyMode: policyMode,
-				ExecutionIntent: string(intent), ConfirmedAt: time.Now().UTC(), Targets: targets,
-			}); err != nil {
+			_, receipts, err := publicationauth.CreateBatch(ctx, tx, batch)
+			if err != nil {
 				return "", err
 			}
-			return firstJobID, nil
+			return firstJobID, h.askToApproveVideos(ctx, tx, &publication, batch, receipts)
 		}
 	}
 	jobID, err := insertPublicationJobTx(ctx, tx, publicationID, "", batchID, runAt, intent)
 	if err != nil {
 		return "", err
 	}
-	if _, _, err := publicationauth.CreateBatch(ctx, tx, publicationauth.BatchInput{
-		BatchID: batchID, PublicationID: publicationID, Actor: actor,
-		Action: publicationauth.ActionPublish, PolicyMode: policyMode,
-		ExecutionIntent: string(intent), ConfirmedAt: time.Now().UTC(),
-		Targets: []publicationauth.JobTarget{{JobID: jobID, RunAt: runAt}},
-	}); err != nil {
+	batch.Targets = []publicationauth.JobTarget{{JobID: jobID, RunAt: runAt}}
+	_, receipts, err := publicationauth.CreateBatch(ctx, tx, batch)
+	if err != nil {
 		return "", err
 	}
-	return jobID, nil
+	return jobID, h.askToApproveVideos(ctx, tx, &publication, batch, receipts)
 }
 
 // lockOrganizationForPublicationMutationTx is the first lock of every
@@ -744,6 +742,9 @@ func (h *PublicationHandler) clearPublicationScheduleTx(ctx context.Context, tx 
 		return err
 	}
 	if err := h.deletePendingPrimaryPublicationJobsTx(ctx, tx, publicationID); err != nil {
+		return err
+	}
+	if err := publicationauth.WithdrawApprovals(ctx, tx, publicationID); err != nil {
 		return err
 	}
 	if _, err := tx.NewUpdate().

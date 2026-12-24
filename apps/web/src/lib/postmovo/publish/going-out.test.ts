@@ -56,8 +56,10 @@ describe('goingOut', () => {
 		expect(goingOut({ ...held, updated_at: minutesAgo(0) }, now)).toHaveLength(1);
 	});
 
-	it('leaves out a channel a person posts by hand', () => {
-		const channel = { status: 'scheduled', delivery_mode: 'reminder' };
-		expect(leaves(channel, { scheduled_at: minutesAgo(1) })).toBe(false);
+	it('leaves out a channel a person posts by hand or still has to approve', () => {
+		for (const waits of [{ delivery_mode: 'reminder' }, { awaiting_approval: true }]) {
+			const channel = { status: 'scheduled', ...waits };
+			expect(leaves(channel, { scheduled_at: minutesAgo(1) })).toBe(false);
+		}
 	});
 });

@@ -76,6 +76,7 @@
 	import { matchesTags, tagIndex, tagsFor } from '../tags/tags.ts';
 	import ChannelGoal from './channel-goal.svelte';
 	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
+	import VideoApproval from './video-approval.svelte';
 	import PostDrawer from './post-drawer.svelte';
 	import PostFilterMenu from './post-filter-menu.svelte';
 	import PostGridCard from './post-grid-card.svelte';
@@ -88,6 +89,7 @@
 		postDateRange,
 		postLayout,
 		postSort,
+		awaitsVideoApproval,
 		handedOver,
 		postedByPerson,
 		postTone,
@@ -349,7 +351,16 @@
 	const plan = createPlanStanding(() => openWorkspaceId);
 	const approvalsLocked = $derived(plan.enabled && plan.plan !== 'team');
 	const waitingApproval = $derived(drafts.filter(awaitsApproval));
-	const listedDrafts = $derived(tab === 'approvals' ? waitingApproval : drafts);
+	// The tab also holds, on every plan, the YouTube videos an app planned: they
+	// go out once a person approved them.
+	const waitingVideos = $derived(
+		queued.filter((publication) =>
+			publication.renditions?.some(
+				(rendition) => inChannel(rendition) && awaitsVideoApproval(rendition)
+			)
+		)
+	);
+	const approvalsForSale = $derived(approvalsLocked && waitingVideos.length === 0);
 	// The calendar's "No date" list: drafts that have no day yet.
 	const undatedDrafts = $derived(
 		items(draftQuery).filter(
@@ -485,6 +496,7 @@
 		const off = state === 'published' ? offNetworkStatus(renditions) : '';
 		const handed = failedOne ? undefined : renditions.find(handedOver);
 		const byPerson = queuedHere && renditions.every(postedByPerson);
+		const video = !failedOne && renditions.some(awaitsVideoApproval);
 		return {
 			publication,
 			channels: rowChannels,
@@ -496,10 +508,12 @@
 						: m.review_needs_review()
 				: handed
 					? m.postmovo_publish_finish_in({ platform: getPlatformName(handed.platform) })
-					: byPerson
-						? m.postmovo_publish_by_you()
-						: off || publicationStatusLabel(state),
-			tone: waiting || handed ? 'warning' : off ? 'neutral' : postTone(state),
+					: video
+						? m.review_pending()
+						: byPerson
+							? m.postmovo_publish_by_you()
+							: off || publicationStatusLabel(state),
+			tone: waiting || handed || video ? 'warning' : off ? 'neutral' : postTone(state),
 			at: list ? tabDate(publication, list, inChannel) : postDate(publication),
 			error: retrying ? '' : serverWords(failedOne?.error_message ?? ''),
 			warning: retrying
@@ -520,7 +534,9 @@
 				? [failed, sent].flatMap((posts) =>
 						sortPosts(posts, sort, (publication) => tabDate(publication, 'sent', inChannel))
 					)
-				: sortPosts(listedDrafts, sort)
+				: tab === 'approvals'
+					? [...sortPosts(waitingVideos, 'oldest'), ...sortPosts(waitingApproval, sort)]
+					: sortPosts(drafts, sort)
 	);
 	const rows = $derived(tabPosts.map((publication) => toRow(publication, tab)));
 
@@ -528,7 +544,7 @@
 	const tabCounts = $derived<Record<PublishTab, number | null | undefined>>({
 		queue: known(scheduledQuery, filtering ? queued.length : total(scheduledQuery)),
 		drafts: known(draftQuery, filtering ? drafts.length : total(draftQuery)),
-		approvals: known(draftQuery, waitingApproval.length),
+		approvals: known(draftQuery, waitingVideos.length + waitingApproval.length),
 		sent: known(
 			publishedQuery,
 			!filtering ? total(publishedQuery) : publishedQuery.hasNextPage ? undefined : sent.length
@@ -555,6 +571,7 @@
 		Boolean(workspaceId) &&
 			((!confined && accountsQuery.isPending) ||
 				(view === 'list' && activeQuery.isPending) ||
+				(tab === 'approvals' && scheduledQuery.isPending) ||
 				(standing.none && buckets.some((query) => query.isPending)))
 	);
 	// Nothing can be planned without a channel, so until something was the page is
@@ -592,6 +609,25 @@
 	$effect(() => {
 		const id = page.url.searchParams.get('publication');
 		if (id) void goto(resolveAppPath(`/publications/${encodeURIComponent(id)}`), { replace: true });
+	});
+	// A notice about a video that waits opens its details over the list. One that
+	// is no longer planned has its own page.
+	$effect(() => {
+		const id = page.url.searchParams.get('open');
+		if (!id || !workspaceId) return;
+		const home = page.url.searchParams.get('workspace_id') || workspaceId;
+		if (home === workspaceId) {
+			const publication = items(scheduledQuery).find((item) => item.id === id);
+			if (publication) {
+				openPost(publication);
+				setFilterParams({ open: '' });
+				return;
+			}
+			if (scheduledQuery.isPending) return;
+			if (scheduledQuery.hasNextPage && !scheduledQuery.isFetchNextPageError) return;
+		}
+		const own = `/publications/${encodeURIComponent(id)}?workspace_id=${encodeURIComponent(home)}`;
+		void goto(resolveAppPath(own), { replace: true });
 	});
 	// Tabs always lead to the list, keeping the workspace and channel.
 	function tabPath(target: PublishTab) {
@@ -1198,6 +1234,10 @@
 				{/if}
 			</div>
 		{/if}
+	{:else if awaitsVideoApproval(rendition)}
+		{#if canEdit}
+			<div class="mt-2"><VideoApproval {publication} {rendition} /></div>
+		{/if}
 	{:else if presence !== 'live'}
 		<p class="mt-2 text-xs text-muted-foreground">{@render networkNote(rendition, presence)}</p>
 	{/if}
@@ -1496,7 +1536,7 @@
 							label: item.label(),
 							testId: `publish-tab-${item.id}`,
 							locked:
-								item.id === 'approvals' && approvalsLocked ? m.postmovo_plan_x_paid() : undefined,
+								item.id === 'approvals' && approvalsForSale ? m.postmovo_plan_x_paid() : undefined,
 							total: tabCounts[item.id]
 						}))}
 					/>
@@ -1646,7 +1686,7 @@
 			onPlanDraft={planDraft}
 			undatedFooter={moreUndated}
 		/>
-	{:else if tab === 'approvals' && approvalsLocked}
+	{:else if tab === 'approvals' && approvalsForSale}
 		<PaidFeatureNotice
 			title={m.postmovo_paid_approvals_title()}
 			body={m.postmovo_paid_approvals_body()}

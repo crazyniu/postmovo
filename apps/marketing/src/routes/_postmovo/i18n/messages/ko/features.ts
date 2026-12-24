@@ -143,7 +143,8 @@ const features: typeof en = {
 			{
 				question: 'AI 에이전트가 게시물을 대신 예약해 줄 수 있나요?',
 				answer: [
-					'네. Claude, ChatGPT, Cursor 같은 MCP 클라이언트를 PostMovo MCP 서버에 연결하세요. 에이전트가 예약한 게시물은 캘린더에 표시되어 직접 검토할 수 있습니다.'
+					'네. Claude, ChatGPT, Cursor 같은 MCP 클라이언트를 PostMovo MCP 서버에 연결하세요. 에이전트가 예약한 게시물은 캘린더에 표시되어 직접 검토할 수 있습니다.',
+					'YouTube 동영상은 PostMovo에서 직접 승인할 때까지 게시되지 않습니다.'
 				]
 			}
 		]

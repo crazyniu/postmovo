@@ -37,7 +37,7 @@
 	import FirstChannel from '#lib/postmovo/channels/first-channel.svelte';
 	import CommentScoreRing from '#lib/postmovo/scorecard/comment-score-ring.svelte';
 	import { savedRepliesQueryOptions } from '../replies/api.ts';
-	import { commentAction, markAllAnswered, markAnswered } from './actions.ts';
+	import { commentAction, discardPreparedReply, markAllAnswered, markAnswered } from './actions.ts';
 	import CommentCard from './comment-card.svelte';
 	import CommunityPostThumb from './community-post-thumb.svelte';
 	import PostStrip from './post-strip.svelte';
@@ -46,6 +46,7 @@
 		communityViewFromURL,
 		groupByPost,
 		isUnanswered,
+		preparedReply,
 		type CommunityView,
 		type EngagementItem
 	} from './community.ts';
@@ -203,13 +204,14 @@
 	let busy = $state('');
 	const sentReplies = new SvelteMap<string, string>();
 	const firstUnanswered = $derived(
-		selectedFull?.threads.find((thread) => isUnanswered(thread.comment) && thread.comment.can_reply)
-			?.comment.id ?? ''
+		selectedFull?.threads.find(
+			({ comment }) => isUnanswered(comment) && comment.can_reply && !preparedReply(comment)
+		)?.comment.id ?? ''
 	);
 	const openReply = $derived(replyTo || (view === 'post' ? firstUnanswered : ''));
 	async function startReply(item: EngagementItem) {
-		// A reply the network refused is still here to be sent again.
-		if (replyTo !== item.id) draft = failedReply(item);
+		// A reply the network refused, or one an app wrote, is here to start from.
+		if (replyTo !== item.id) draft = failedReply(item) || preparedReply(item);
 		replyTo = item.id;
 		await tick();
 		replyField?.focus();
@@ -219,8 +221,7 @@
 		return isUnanswered(item) && !item.replied_at ? (sentReplies.get(item.id) ?? '') : '';
 	}
 
-	async function sendReply(item: EngagementItem) {
-		const text = draft.trim();
+	async function sendReply(item: EngagementItem, text = draft.trim()) {
 		if (!text || busy) return;
 		busy = `${item.id}:reply`;
 		const result = await commentAction(actorId, workspaceId, item, 'reply', text);
@@ -230,8 +231,17 @@
 			return;
 		}
 		sentReplies.set(item.id, text);
+		// What is being written under another comment stays.
+		if (replyTo && replyTo !== item.id) return;
 		draft = '';
 		replyTo = '';
+	}
+	async function discardPrepared(item: EngagementItem) {
+		if (busy) return;
+		busy = `${item.id}:discard`;
+		const result = await discardPreparedReply(workspaceId, item.id);
+		busy = '';
+		if (!result.ok) showToast(toUserMessage(result.error, m.engagement_action_failed()), 'error');
 	}
 	async function toggleAnswered(item: EngagementItem) {
 		if (busy) return;
@@ -359,6 +369,8 @@
 		onreply={() => void startReply(item)}
 		onhide={() => askHide(item)}
 		ontoggleanswered={() => void toggleAnswered(item)}
+		onsendprepared={() => void sendReply(item, preparedReply(item))}
+		ondiscardprepared={() => void discardPrepared(item)}
 	>
 		{#snippet replyBox()}
 			{@render replyForm(item)}

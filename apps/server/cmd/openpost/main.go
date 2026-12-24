@@ -852,6 +852,7 @@ func main() {
 		mcpHandler.SetTokenEncryptor(tokenEncryptor)
 		mcpHandler.SetTokenSource(tokenManager)
 		mcpHandler.SetEngagementService(engagementService)
+		mcpHandler.SetNotificationService(notificationService)
 		mcpHandler.SetFeatureGate(features)
 		mcpHandler.RegisterRoutes(e)
 		mcpOAuthHandler := handlers.NewMCPOAuthHandler(mcpOAuthService, authenticator, cfg.PublicURL)

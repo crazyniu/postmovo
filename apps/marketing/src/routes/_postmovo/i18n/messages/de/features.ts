@@ -154,7 +154,8 @@ const features: typeof en = {
 			{
 				question: 'Kann ein KI-Agent Beiträge für mich planen?',
 				answer: [
-					'Ja. Verbinde Claude, ChatGPT, Cursor oder einen anderen MCP-Client mit dem MCP-Server von PostMovo. Was er plant, erscheint in deinem Kalender, wo du es prüfen kannst.'
+					'Ja. Verbinde Claude, ChatGPT, Cursor oder einen anderen MCP-Client mit dem MCP-Server von PostMovo. Was er plant, erscheint in deinem Kalender, wo du es prüfen kannst.',
+					'Bei YouTube wartet jedes Video, bis du es in PostMovo freigibst.'
 				]
 			}
 		]

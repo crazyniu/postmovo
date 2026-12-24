@@ -150,7 +150,8 @@ const features: typeof en = {
 			{
 				question: 'AIエージェントに投稿の予約を任せられますか？',
 				answer: [
-					'はい。Claude、ChatGPT、CursorなどのMCPクライアントを、PostMovoのMCPサーバーに接続してください。エージェントが予約した投稿はカレンダーに表示され、そこで確認できます。'
+					'はい。Claude、ChatGPT、CursorなどのMCPクライアントを、PostMovoのMCPサーバーに接続してください。エージェントが予約した投稿はカレンダーに表示され、そこで確認できます。',
+					'YouTubeの動画は、あなたがPostMovoで承認するまで公開されません。'
 				]
 			}
 		]

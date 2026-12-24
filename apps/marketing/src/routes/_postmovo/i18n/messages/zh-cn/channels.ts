@@ -133,6 +133,7 @@ const channels: typeof en = {
 			firstPost: '春天来了，我们的新菜单也来了 🌸',
 			secondPost: '幕后花絮：我们的第一次日出拍摄'
 		},
+		youtubeApproval: '每个视频都由你在 PostMovo 里批准后才会发出。',
 		limits: {
 			title: '{name} 字数与媒体限制',
 			text: '一条 {name} 帖子能放多少内容。定时之前，PostMovo 会按这些限制检查每条帖子。',

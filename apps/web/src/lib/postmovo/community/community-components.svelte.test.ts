@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-svelte';
 import { QueryClientProvider } from '@tanstack/svelte-query';
 import { createRawSnippet } from 'svelte';
 import { page } from 'vitest/browser';
+import { m } from '#lib/paraglide/messages.js';
 import { queryClient } from '#lib/query/client.ts';
 import CommentCard from './comment-card.svelte';
 import PostStrip from './post-strip.svelte';
@@ -94,6 +95,8 @@ it('marks a comment answered from its round button and links it on its network',
 		onreply: vi.fn(),
 		onhide: vi.fn(),
 		ontoggleanswered,
+		onsendprepared: vi.fn(),
+		ondiscardprepared: vi.fn(),
 		replyBox: createRawSnippet(() => ({ render: () => '<div></div>' }))
 	};
 	const screen = await render(CommentCard, props, wrapper);
@@ -123,4 +126,41 @@ it('marks a comment answered from its round button and links it on its network',
 				.map((element) => element.localName)
 		)
 		.toEqual(['strong', 'strong']);
+});
+
+it('shows the answer an app wrote, to send, to change or to throw away', async () => {
+	const onsendprepared = vi.fn();
+	const ondiscardprepared = vi.fn();
+	const onreply = vi.fn();
+	const props = {
+		item: comment('1', '2026-12-19T10:00:00Z', {
+			prepared_reply: 'Thanks for watching!',
+			prepared_reply_by: 'Claude'
+		}),
+		canEdit: true,
+		busy: false,
+		answering: false,
+		replyOpen: false,
+		onreply,
+		onhide: vi.fn(),
+		ontoggleanswered: vi.fn(),
+		onsendprepared,
+		ondiscardprepared,
+		replyBox: createRawSnippet(() => ({ render: () => '<div data-testid="reply-box"></div>' }))
+	};
+	const screen = await render(CommentCard, props, wrapper);
+	const prepared = page.getByTestId('prepared-reply');
+	await expect.element(prepared).toHaveTextContent('Thanks for watching!');
+	await expect.element(prepared).toHaveTextContent('Claude');
+	await prepared.getByRole('button', { name: m.engagement_send_reply() }).click();
+	expect(onsendprepared).toHaveBeenCalledOnce();
+	await prepared.getByRole('button', { name: m.common_edit() }).click();
+	expect(onreply).toHaveBeenCalledOnce();
+	await prepared.getByRole('button', { name: m.settings_backup_discard() }).click();
+	expect(ondiscardprepared).toHaveBeenCalledOnce();
+
+	// While it is being changed the reply box takes its place.
+	await screen.rerender({ replyOpen: true });
+	await expect.element(page.getByTestId('reply-box')).toBeInTheDocument();
+	await expect.element(prepared).not.toBeInTheDocument();
 });

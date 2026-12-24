@@ -347,7 +347,7 @@ func mcpSchedulePublicationTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolSchedulePub,
 		"title":       "Schedule post",
-		"description": "Validate and enqueue a post after its future scheduled_at value is set. Returns the scheduled post state and durable publishing job ID.",
+		"description": "Validate and enqueue a post after its future scheduled_at value is set. Returns the scheduled post state and durable publishing job ID." + mcpYouTubeVideoRule,
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -399,7 +399,7 @@ func mcpPublishPublicationNowTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolPublishPubNow,
 		"title":       "Publish post now",
-		"description": "Validate and queue a post when it should publish as soon as a worker is available. Returns the queued post state and durable publishing job ID. This action is irreversible once a worker picks it up; repeat the call with confirm=true to proceed.",
+		"description": "Validate and queue a post when it should publish as soon as a worker is available. Returns the queued post state and durable publishing job ID. This action is irreversible once a worker picks it up; repeat the call with confirm=true to proceed." + mcpYouTubeVideoRule,
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -541,7 +541,7 @@ func mcpListRenditionCommentsTool() mcpOperationDefinition {
 }
 
 func mcpReplyToCommentTool() mcpOperationDefinition {
-	return mcpCommentActionTool(mcpToolReplyComment, "Reply to comment", "Queue a durable one-attempt provider reply after selecting an opaque ID from list_variant_comments. Returns a confirmation message and job ID.", true, false)
+	return mcpCommentActionTool(mcpToolReplyComment, "Reply to comment", "Queue a durable one-attempt provider reply after selecting an opaque ID from list_variant_comments. Returns a confirmation message and job ID."+mcpYouTubeReplyRule, true, false)
 }
 
 func mcpHideCommentTool() mcpOperationDefinition {
@@ -1030,7 +1030,9 @@ func mcpToolOutputSchema(toolName string) map[string]any {
 			"ids": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}, "updated_count": map[string]any{"type": "integer"},
 		}, "ids", "updated_count")
 	case mcpToolInboxAction:
-		return mcpStructuredOutputSchema(map[string]any{"job_id": map[string]any{"type": "string"}}, "job_id")
+		return mcpStructuredOutputSchema(map[string]any{
+			"job_id": map[string]any{"type": "string"}, "awaiting_approval": map[string]any{"type": "boolean"},
+		}, "job_id")
 	case mcpToolLinkList:
 		return mcpAuthoringSchema[trackedlinks.TrackedLinkLibrary]()
 	case mcpToolLinkCreate:
@@ -1055,6 +1057,7 @@ func mcpToolOutputSchema(toolName string) map[string]any {
 	case mcpToolReplyComment, mcpToolHideComment, mcpToolDeleteComment:
 		return mcpStructuredOutputSchema(map[string]any{
 			"message": map[string]any{"type": "string"}, "job_id": map[string]any{"type": "string"},
+			"awaiting_approval": map[string]any{"type": "boolean"},
 		}, "message", "job_id")
 	case mcpToolValidatePub:
 		return mcpStructuredOutputSchema(map[string]any{

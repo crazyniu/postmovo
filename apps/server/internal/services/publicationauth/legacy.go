@@ -205,6 +205,7 @@ func createLegacyJobReceipt(
 			Action:        ActionPublish,
 			PolicyMode:    PolicyLegacyScheduled,
 			ConfirmedAt:   input.ConfirmedAt,
+			OnlyChanged:   true,
 			Targets: []JobTarget{{
 				JobID:       job.ID,
 				RenditionID: stringPayloadValue(payload, "rendition_id"),

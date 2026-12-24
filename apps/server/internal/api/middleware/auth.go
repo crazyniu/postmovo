@@ -19,6 +19,7 @@ import (
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/auth"
 	"github.com/openpost/backend/internal/services/sessions"
+	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 type contextKey string
@@ -434,7 +435,16 @@ func withHumaPrincipal(ctx huma.Context, principal *Principal) huma.Context {
 			ctx = huma.WithValue(ctx, value.key, value.value)
 		}
 	}
+	if principal.outside() {
+		ctx = huma.WithContext(ctx, youtubepolicy.WithOutside(ctx.Context(), principal.ClientName))
+	}
 	return ctx
+}
+
+// outside reports whether a program holds this credential: an API key or an
+// app's token, not the sign-in of the person.
+func (p *Principal) outside() bool {
+	return p.Scope != "" || p.TokenID != "" || p.InstallationID != ""
 }
 
 func contextOperationID(ctx huma.Context) string {
@@ -651,6 +661,9 @@ func AttachPrincipal(c echo.Context, principal *Principal) {
 	if principal.DelegatedScopes != "" {
 		c.Set(string(DelegatedScopesKey), principal.DelegatedScopes)
 		requestCtx = context.WithValue(requestCtx, DelegatedScopesKey, principal.DelegatedScopes)
+	}
+	if principal.outside() {
+		requestCtx = youtubepolicy.WithOutside(requestCtx, principal.ClientName)
 	}
 	c.SetRequest(c.Request().WithContext(requestCtx))
 }

@@ -92,6 +92,8 @@ Create a draft for my review. Do not schedule or publish it.
 
 Before anything goes out, check the workspace, channels, text, media and time. A scheduled or queued post is not published yet. If a post fails on a channel, ask the assistant to read the post and its events.
 
+On YouTube, every video and every reply waits until you [approve it in PostMovo](/guides/approvals#youtube-needs-your-approval). The assistant's answer then has `awaiting_approval` and the link to it.
+
 ### Connect without OAuth
 
 If a client can only send a fixed header, create an API key in **Settings → API** with **CLI and automation** access and send it as `Authorization: Bearer <key>`. That key can do everything you can, so store it in the client's secret settings or an environment variable, never in a chat or a committed file. See [API keys](/automate/authentication).

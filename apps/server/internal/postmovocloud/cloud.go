@@ -15,6 +15,7 @@ import (
 
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/platform/relay"
+	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 const (
@@ -112,7 +113,8 @@ func (c *Cloud) readOffer(ctx context.Context) (offer, error) {
 		return offer{}, err
 	}
 	for _, network := range networks {
-		if network.Status == "available" {
+		// The account connects YouTube in the cloud's own app only.
+		if network.Status == "available" && !youtubepolicy.IsYouTube(network.Platform) {
 			current.networks[network.Platform] = true
 		}
 	}

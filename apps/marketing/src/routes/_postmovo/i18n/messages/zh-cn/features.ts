@@ -138,7 +138,8 @@ const features: typeof en = {
 			{
 				question: 'AI 智能体可以替我排期帖子吗？',
 				answer: [
-					'可以。把 Claude、ChatGPT、Cursor 或其他 MCP 客户端连接到 PostMovo MCP 服务器。它排期的内容会出现在你的日历上，你可以在那里审核。'
+					'可以。把 Claude、ChatGPT、Cursor 或其他 MCP 客户端连接到 PostMovo MCP 服务器。它排期的内容会出现在你的日历上，你可以在那里审核。',
+					'YouTube 的每个视频都要等你在 PostMovo 里批准才会发出。'
 				]
 			}
 		]

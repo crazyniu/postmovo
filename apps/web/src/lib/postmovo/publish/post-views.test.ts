@@ -12,7 +12,8 @@ import {
 	shortId,
 	sortPosts,
 	tabDate,
-	tabDestinations
+	tabDestinations,
+	timeHasCome
 } from './post-views.ts';
 
 const url = (query: string) => new URL(`https://app.test/publications${query}`);
@@ -55,6 +56,20 @@ describe('post views', () => {
 		expect(postDate({ status: 'draft', updated_at: '2026-12-19T07:00:00Z' })).toBe(
 			'2026-12-19T07:00:00Z'
 		);
+	});
+
+	it('knows whether a waiting channel should be out by now', () => {
+		const now = Date.parse('2026-12-24T08:00:00Z');
+		const earlier = '2026-12-24T07:00:00Z';
+		const later = '2026-12-24T09:00:00Z';
+		expect(timeHasCome({ scheduled_at: later }, {}, now)).toBe(false);
+		expect(timeHasCome({ scheduled_at: earlier }, {}, now)).toBe(true);
+		// Shared now although it was planned for later.
+		expect(timeHasCome({ scheduled_at: later, actual_run_at: earlier }, {}, now)).toBe(true);
+		// A channel with its own time goes by that one.
+		expect(timeHasCome({ scheduled_at: earlier }, { schedule_override: later }, now)).toBe(false);
+		// Published without ever having had a time.
+		expect(timeHasCome({}, {}, now)).toBe(true);
 	});
 
 	it('lists each channel of a post under the tab it belongs to', () => {

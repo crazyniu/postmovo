@@ -151,6 +151,8 @@ postmovo post create --content-profile long_video --accounts youtube --video-tit
 postmovo post schedule post_123 --at "tomorrow 9am"
 ```
 
+YouTube asks for your approval of every upload: a video you schedule or publish from here goes out once you approve it in PostMovo.
+
 Continue the same post lifecycle without dropping to raw HTTP:
 
 ```sh

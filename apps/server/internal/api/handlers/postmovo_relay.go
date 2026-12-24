@@ -27,6 +27,7 @@ import (
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/settingx"
+	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 const (
@@ -108,6 +109,9 @@ func (h *RelayHandler) describe(ctx context.Context, input *RelayChannelInput) (
 	if err != nil {
 		return nil, err
 	}
+	if youtubepolicy.IsYouTube(account.Platform) {
+		return nil, huma.Error403Forbidden("YouTube works only with a Google app of your own. Set one up on your server.")
+	}
 	picture := account.AccountAvatarURL
 	if accountavatar.IsCached(picture) {
 		picture = h.oauth.frontendURL + picture
@@ -138,9 +142,9 @@ func (h *RelayHandler) call(ctx context.Context, input *RelayCallInput) (*RelayC
 		return nil, err
 	}
 	// X bills every read and write, so its numbers and comments stay in the
-	// cloud app, which budgets them.
+	// cloud app, which budgets them. YouTube does not allow passing it on.
 	adapter := h.channels.adapterForDestinationAccount(account)
-	if adapter == nil || h.channels.tokenSource == nil || account.Platform == capabilities.ProviderX {
+	if adapter == nil || h.channels.tokenSource == nil || account.Platform == capabilities.ProviderX || youtubepolicy.IsYouTube(account.Platform) {
 		return relayFailed(relay.FailureFrom(relay.ErrUnsupported)), nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, relayCallTimeout)

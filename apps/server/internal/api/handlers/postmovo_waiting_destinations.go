@@ -101,7 +101,7 @@ func (h *PublicationHandler) scheduleWaitingDestinationsTx(ctx context.Context, 
 	if _, _, err := publicationauth.CreateBatch(ctx, tx, publicationauth.BatchInput{
 		BatchID: batchID, PublicationID: post.ID, Actor: publicationAuthorizationActor(ctx, post.CreatedByID),
 		Action: publicationauth.ActionPublish, PolicyMode: publicationauth.PolicyScheduled,
-		ExecutionIntent: string(providerreadiness.ExecutionIntentProduction), ConfirmedAt: now, Targets: targets,
+		ExecutionIntent: string(providerreadiness.ExecutionIntentProduction), ConfirmedAt: now, Targets: targets, OnlyChanged: true,
 	}); err != nil {
 		return err
 	}

@@ -78,8 +78,26 @@ const home: typeof en = {
 		chatPrompt:
 			'Programa los tres Shorts de esta semana en YouTube, TikTok e Instagram, uno al día a las 6 de la tarde.',
 		chatReply:
-			'Listo. Encontré tus tres videos, escribí un texto para cada red y los puse en cola para el lunes, el miércoles y el viernes a las 18:00.',
+			'Listo. Encontré tus tres videos, escribí un texto para cada red y los puse en cola para el lunes, el miércoles y el viernes a las 18:00. Solo falta que apruebes los de YouTube en PostMovo.',
 		chatDone: 'Programado en PostMovo'
+	},
+	youtube: {
+		title: 'Tú apruebas cada vídeo y cada respuesta en YouTube',
+		text: 'PostMovo usa YouTube API Services para publicar tus vídeos y mostrar sus comentarios y cifras. Nada llega a YouTube sin tu aprobación.',
+		approve: {
+			title: 'Tú revisas cada vídeo',
+			text: 'Inicias sesión en PostMovo, revisas el vídeo, el título y los ajustes, y lo programas o lo publicas tú. También envías tú cada respuesta a un comentario.'
+		},
+		assistants: {
+			title: 'Los asistentes de IA y las aplicaciones preguntan antes',
+			text: 'Lo que ChatGPT, Claude, la API, la CLI o n8n programan para YouTube espera hasta que lo apruebas en PostMovo. Si cambian el vídeo, el texto o los ajustes, te lo preguntamos de nuevo.'
+		},
+		data: {
+			title: 'Tú decides quién ve tus datos',
+			text: 'Un asistente o una aplicación ve tu canal de YouTube, tus comentarios y tus cifras solo si lo conectas, y solo en los espacios de trabajo que eliges. Puedes quitarle el acceso en cualquier momento.'
+		},
+		privacy: 'Leer la política de privacidad',
+		docs: 'Cómo funciona la aprobación'
 	},
 	resources: {
 		eyebrow: 'Recursos',
@@ -127,13 +145,15 @@ const home: typeof en = {
 				question:
 					'¿Pueden los asistentes de IA como ChatGPT o Claude publicar a través de PostMovo?',
 				answer: [
-					'Sí. Añade una URL de MCP ({mcpUrl}) a tu asistente, inicia sesión en PostMovo y permite el acceso a un espacio de trabajo o a todos. A partir de ahí, el asistente puede ver tus canales, redactar publicaciones, programarlas e informarte de los resultados.'
+					'Sí. Añade una URL de MCP ({mcpUrl}) a tu asistente, inicia sesión en PostMovo y permite el acceso a un espacio de trabajo o a todos. A partir de ahí, el asistente puede ver tus canales, redactar publicaciones, programarlas e informarte de los resultados.',
+					'En YouTube, cada vídeo y cada respuesta a un comentario esperan a que los apruebes en PostMovo.'
 				]
 			},
 			{
 				question: '¿PostMovo tiene API y webhooks?',
 				answer: [
-					'Sí. Todas las cuentas incluyen la API REST para publicaciones, archivos multimedia y canales, webhooks para eventos de publicaciones y canales, un SDK de TypeScript, una CLI y un nodo de n8n.'
+					'Sí. Todas las cuentas incluyen la API REST para publicaciones, archivos multimedia y canales, webhooks para eventos de publicaciones y canales, un SDK de TypeScript, una CLI y un nodo de n8n.',
+					'Los vídeos y las respuestas para YouTube que llegan por la API esperan a que los apruebes en PostMovo.'
 				]
 			},
 			{

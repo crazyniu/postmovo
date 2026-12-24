@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "تم تنفيذ الإجراء على التعليق",
 	"publication_history_comment_failed": "تعذّر تنفيذ الإجراء على التعليق",
 	"publication_history_archived": "تمت أرشفة المنشور",
-	"postmovo_caption_file_added": "تمت إضافة ملف الترجمة"
+	"postmovo_caption_file_added": "تمت إضافة ملف الترجمة",
+	"postmovo_youtube_waits": "خطّط أحد التطبيقات لهذا الفيديو، ويطلب YouTube موافقتك أولًا. بعدها يُنشر في موعده.",
+	"postmovo_youtube_waits_due": "خطّط أحد التطبيقات لهذا الفيديو، ويطلب YouTube موافقتك أولًا. لقد مرّ موعده، لذا يُنشر بعد موافقتك مباشرة.",
+	"postmovo_youtube_approve": "الموافقة على الفيديو",
+	"postmovo_youtube_approve_now": "الموافقة والنشر الآن",
+	"postmovo_youtube_approved": "تمت الموافقة. سيُنشر الفيديو في موعده.",
+	"postmovo_youtube_approved_now": "تمت الموافقة. يجري نشر الفيديو الآن.",
+	"postmovo_youtube_approve_failed": "تعذّرت الموافقة على الفيديو. حاول مجددًا.",
+	"postmovo_prepared_reply": "كتب أحد التطبيقات هذا الرد. لن يُنشر إلا عندما ترسله.",
+	"postmovo_prepared_reply_by": "كتب {app} هذا الرد. لن يُنشر إلا عندما ترسله.",
+	"postmovo_notice_video": "فيديو على YouTube ينتظر موافقتك",
+	"postmovo_notice_video_body": "شاهده ووافق عليه. بعدها يُنشر في موعده.",
+	"postmovo_notice_video_due": "حان موعده. وافق عليه ليُنشر فورًا.",
+	"postmovo_notice_video_open": "عرض الفيديو",
+	"postmovo_notice_prepared": "رد على YouTube ينتظر موافقتك",
+	"postmovo_notice_prepared_body": "ينتظر أسفل التعليق في المجتمع حتى ترسله.",
+	"postmovo_notice_prepared_open": "عرض الرد"
 }

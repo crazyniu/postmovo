@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ChannelTile from './ChannelTile.svelte';
 	import { reveal } from './motion';
-	import { channelList, channelName, openChannels } from './site';
+	import { channelList, channelName, docsLinks, openChannels } from './site';
 
 	// Every network a customer can connect, as a grid of links to its channel page.
 </script>
@@ -22,6 +22,10 @@
 <p class="pm-plist-note" use:reveal={{ delay: 100 }}>
 	<i class="pm-plist-live" aria-hidden="true"></i>{openChannels.length} of them are open today; the others
 	open as each network approves our app.
+</p>
+<p class="pm-plist-note" use:reveal={{ delay: 160 }}>
+	On YouTube, every video and every reply to a comment waits until you approve it in PostMovo.
+	<a href={docsLinks.youtube}>How approval works</a>
 </p>
 
 <style>
@@ -79,6 +83,10 @@
 		margin-top: 16px;
 		font-size: 13.5px;
 		color: var(--pm-muted);
+	}
+	.pm-plist-note a {
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 	.pm-plist-note .pm-plist-live {
 		margin-inline-end: 8px;
