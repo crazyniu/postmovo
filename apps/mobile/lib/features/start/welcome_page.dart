@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +11,7 @@ import '../../core/browser_sign_in.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
@@ -49,7 +48,7 @@ class WelcomePage extends StatelessWidget {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+                    children: risen(from: 5, [
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
@@ -61,7 +60,7 @@ class WelcomePage extends StatelessWidget {
                       const _Ways(),
                       const SizedBox(height: 12),
                       const LegalLine(),
-                    ],
+                    ]),
                   ),
                 ),
               ],
@@ -325,9 +324,13 @@ class _Scene extends StatelessWidget {
     Widget net(String name, double x, double y, double size, int order) => Positioned(
       left: x,
       top: y,
-      child: _Bob(
-        order: order,
-        child: NetworkMark(name, size: size),
+      // Each mark comes when the trail has reached it.
+      child: Rise.pop(
+        order: 3 + order,
+        child: Bob(
+          order: order,
+          child: NetworkMark(name, size: size),
+        ),
       ),
     );
     return FittedBox(
@@ -339,43 +342,54 @@ class _Scene extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: CustomPaint(painter: TrailPainter(_trails, color: c.trail)),
+              child: Once(
+                duration: const Duration(milliseconds: 900),
+                after: const Duration(milliseconds: 180),
+                curve: Curves.easeInOut,
+                builder: (_, t) => CustomPaint(
+                  painter: TrailPainter(_trails, color: c.trail, progress: t),
+                ),
+              ),
             ),
             Positioned(
               left: 103,
               top: 50,
-              child: Container(
-                width: 196,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: c.card,
-                  borderRadius: BorderRadius.circular(26),
-                  boxShadow: Shadows.float,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Image.asset(
-                        'assets/photos/welcome.webp',
-                        width: 172,
-                        height: 172,
-                        fit: BoxFit.cover,
-                        excludeFromSemantics: true,
+              child: Rise(
+                dy: 60,
+                from: .9,
+                child: Container(
+                  width: 196,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: c.card,
+                    borderRadius: BorderRadius.circular(26),
+                    boxShadow: Shadows.float,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: Image.asset(
+                          'assets/photos/welcome.webp',
+                          width: 172,
+                          height: 172,
+                          fit: BoxFit.cover,
+                          excludeFromSemantics: true,
+                        ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(context.t.sceneTitle, maxLines: 2, style: Ty.subS.on(c.ink)),
-                          Text(context.t.sceneText, maxLines: 1, style: Ty.sub.on(c.ink3)),
-                        ],
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(context.t.sceneTitle, maxLines: 2, style: Ty.subS.on(c.ink)),
+                            Text(context.t.sceneText, maxLines: 1, style: Ty.sub.on(c.ink3)),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -390,48 +404,4 @@ class _Scene extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The marks float a few pixels up and down, each in its own time.
-class _Bob extends StatefulWidget {
-  const _Bob({required this.order, required this.child});
-
-  final int order;
-  final Widget child;
-
-  @override
-  State<_Bob> createState() => _BobState();
-}
-
-class _BobState extends State<_Bob> with SingleTickerProviderStateMixin {
-  late final _clock = AnimationController(
-    vsync: this,
-    duration: Duration(milliseconds: 3400 + widget.order * 260),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (context.calm) {
-      _clock.stop();
-    } else if (!_clock.isAnimating) {
-      _clock.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _clock.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _clock,
-    builder: (_, child) => Transform.translate(
-      offset: Offset(0, 5 * math.sin((_clock.value + widget.order / 6) * 2 * math.pi)),
-      child: child,
-    ),
-    child: widget.child,
-  );
 }

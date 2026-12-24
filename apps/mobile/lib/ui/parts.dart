@@ -6,7 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import 'controls.dart';
 import 'marks.dart';
+import 'motion.dart';
+import 'refresh.dart';
 import 'tokens.dart';
+
+export 'refresh.dart';
 
 class PmCard extends StatelessWidget {
   const PmCard({
@@ -270,10 +274,11 @@ class PmPage extends StatelessWidget {
         bottom: padding.bottom + (foot == null ? MediaQuery.paddingOf(context).bottom : 0),
       ),
       itemCount: children.length,
-      itemBuilder: (_, i) => children[i],
+      itemBuilder: (_, i) => Rise(order: i, child: children[i]),
       separatorBuilder: (_, _) => SizedBox(height: gap),
     );
     if (onRefresh != null) body = PullToRefresh(onRefresh: onRefresh!, child: body);
+    body = Stage(child: body);
     return Scaffold(
       appBar: bar,
       body: SafeArea(top: bar == null, bottom: false, child: body),
@@ -301,22 +306,6 @@ class Foot extends StatelessWidget {
       child: child,
     );
   }
-}
-
-class PullToRefresh extends StatelessWidget {
-  const PullToRefresh({super.key, required this.onRefresh, required this.child});
-
-  final Future<void> Function() onRefresh;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: onRefresh,
-    color: context.c.brandText,
-    backgroundColor: context.c.raised,
-    elevation: 2,
-    child: child,
-  );
 }
 
 /// A panel from below with the grabber on top.
@@ -532,14 +521,21 @@ class EmptyBox extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 56, horizontal: 16),
     child: Column(
       children: [
-        IconTile(icon, size: 60),
+        Rise.pop(child: Bob(by: 3, child: IconTile(icon, size: 60))),
         const SizedBox(height: 18),
-        Text(title, textAlign: TextAlign.center, style: Ty.title.on(context.c.ink)),
-        if (text.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(text, textAlign: TextAlign.center, style: Ty.sub.on(context.c.ink2)),
-        ],
-        if (action != null) ...[const SizedBox(height: 18), SmallButton(action!, onTap: onAction)],
+        ...risen(from: 1, [
+          Text(title, textAlign: TextAlign.center, style: Ty.title.on(context.c.ink)),
+          if (text.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(text, textAlign: TextAlign.center, style: Ty.sub.on(context.c.ink2)),
+            ),
+          if (action != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 18),
+              child: SmallButton(action!, onTap: onAction),
+            ),
+        ]),
       ],
     ),
   );

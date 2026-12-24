@@ -89,10 +89,9 @@ const square = tile({ radius: 0 });
 // Android cuts a maskable icon to a circle of 80%, so the plane is drawn smaller there.
 const maskable = tile({ radius: 0, scale: 0.8 });
 
-/** The phone app's launch ground, the sky its first page starts with. */
-const sky = `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="180" viewBox="0 0 90 180">
-  <linearGradient id="s" x1=".325" y1="0" x2=".675" y2="1"><stop stop-color="#7c3aed"/><stop offset=".5" stop-color="#5f27d0"/><stop offset="1" stop-color="#35108a"/></linearGradient>
-  <rect width="90" height="180" fill="url(#s)"/>
+/** The plane of the phone app's launch screen: 120 wide in the middle of 288. */
+const launchPlane = `<svg xmlns="http://www.w3.org/2000/svg" width="288" height="288" viewBox="0 0 288 288">
+  <g transform="translate(29.92 42.16) scale(.39474)"><path fill="#fff" d="M149 156 453 226 217 260Z"/><path fill="#d6c6ff" d="M217 260 453 226 168 375Z"/></g>
 </svg>
 `;
 const android = "apps/mobile/android/app/src/main/res";
@@ -105,7 +104,12 @@ await Promise.all([
       write(`${android}/mipmap-${density}/ic_launcher.png`, await png(rounded, size).toBuffer()),
   ),
   write(`${ios}/AppIcon.appiconset/icon.png`, await opaque(square, 1024).toBuffer()),
-  write(`${ios}/LaunchImage.imageset/sky.png`, await sharp(Buffer.from(sky)).png().toBuffer()),
+  ...[1, 2, 3].map(async (scale) =>
+    write(
+      `${ios}/LaunchImage.imageset/plane@${scale}x.png`,
+      await png(launchPlane, 288 * scale).toBuffer(),
+    ),
+  ),
   ...[
     "assets/brand/icon.svg",
     "assets/brand/logo.svg",

@@ -10,6 +10,7 @@ import '../../core/api.dart';
 import '../../core/days.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import 'community_data.dart';
@@ -198,17 +199,25 @@ class _CommentPageState extends ConsumerState<CommentPage> {
                         )
                       : const Skeleton([64, 90])
                 else ...[
-                  PmCard(padding: const EdgeInsets.all(10), child: PostStrip(comment!)),
+                  Rise(
+                    child: PmCard(padding: const EdgeInsets.all(10), child: PostStrip(comment!)),
+                  ),
                   const SizedBox(height: 24),
-                  for (final item in talk) _Bubble.of(item),
+                  for (final (i, item) in talk.indexed) Rise(order: 1 + i, child: _Bubble.of(item)),
                   if (_sent ?? comment.reply case final String answer)
-                    _Bubble(
-                      text: answer,
-                      own: true,
-                      foot: _sent == null || _arrived
-                          ? t.sentTo(networkName(comment.platform))
-                          : t.sendingTo(networkName(comment.platform)),
-                      done: _sent == null || _arrived,
+                    // What was just written flies up from the field.
+                    Rise(
+                      order: _sent == null ? 1 + talk.length : 0,
+                      dy: _sent == null ? 16 : 70,
+                      from: _sent == null ? 1 : .9,
+                      child: _Bubble(
+                        text: answer,
+                        own: true,
+                        foot: _sent == null || _arrived
+                            ? t.sentTo(networkName(comment.platform))
+                            : t.sendingTo(networkName(comment.platform)),
+                        done: _sent == null || _arrived,
+                      ),
                     ),
                 ],
               ],
@@ -281,12 +290,17 @@ class _CommentPageState extends ConsumerState<CommentPage> {
                       child: AnimatedOpacity(
                         duration: Motion.tab,
                         opacity: value.text.trim().isEmpty ? .45 : 1,
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: c.brand),
-                          child: const PmIcon('arrow-up', size: 22, color: Palette.onBrand),
+                        child: AnimatedScale(
+                          scale: value.text.trim().isEmpty && !context.calm ? .88 : 1,
+                          duration: const Duration(milliseconds: 280),
+                          curve: Motion.spring,
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: c.brand),
+                            child: const PmIcon('arrow-up', size: 22, color: Palette.onBrand),
+                          ),
                         ),
                       ),
                     ),
@@ -342,7 +356,15 @@ class _Bubble extends StatelessWidget {
           spacing: 5,
           children: [
             if (foot.isNotEmpty)
-              PmIcon(done ? 'check' : 'clock', size: 12, color: done ? c.ok : c.ink3),
+              Swap(
+                from: .4,
+                child: PmIcon(
+                  done ? 'check' : 'clock',
+                  key: ValueKey(done),
+                  size: 12,
+                  color: done ? c.ok : c.ink3,
+                ),
+              ),
             Text(by == null ? foot : context.since(by.at), style: Ty.cap.on(c.ink3)),
           ],
         ),

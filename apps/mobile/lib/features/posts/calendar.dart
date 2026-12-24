@@ -5,6 +5,7 @@ import '../../core/days.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/tokens.dart';
 import 'post_card.dart';
 
@@ -49,14 +50,27 @@ class CalendarBox extends StatelessWidget {
             curve: Motion.glide,
             alignment: Alignment.topCenter,
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
+              duration: context.calm ? Duration.zero : const Duration(milliseconds: 300),
+              reverseDuration: context.calm ? Duration.zero : const Duration(milliseconds: 140),
+              layoutBuilder: (now, before) => Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (final old in before) Positioned(left: 0, right: 0, top: 0, child: old),
+                  ?now,
+                ],
+              ),
               child: month
-                  ? _Month(key: ValueKey(day.month1), day: day, posts: posts, onDay: onDay)
-                  : _Week(
-                      key: ValueKey(context.weekStart(day)),
-                      day: day,
-                      posts: posts,
-                      onDay: onDay,
+                  ? Turn(
+                      key: const ValueKey(true),
+                      page: day.year * 12 + day.month,
+                      by: 44,
+                      child: _Month(day: day, posts: posts, onDay: onDay),
+                    )
+                  : Turn(
+                      key: const ValueKey(false),
+                      page: context.weekStart(day).difference(DateTime(2020)).inDays,
+                      by: 44,
+                      child: _Week(day: day, posts: posts, onDay: onDay),
                     ),
             ),
           ),
@@ -93,7 +107,7 @@ class CalendarBox extends StatelessWidget {
 }
 
 class _Week extends StatelessWidget {
-  const _Week({super.key, required this.day, required this.posts, required this.onDay});
+  const _Week({required this.day, required this.posts, required this.onDay});
 
   final DateTime day;
   final List<Post> posts;
@@ -102,89 +116,116 @@ class _Week extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c, start = context.weekStart(day), today = DateTime.now().day0;
-    return Row(
+    final chosen = [
+      for (var i = 0; i < 7; i++)
+        if (start.plusDays(i).sameDay(day)) i,
+    ].first;
+    return Stack(
       children: [
-        for (var i = 0; i < 7; i++)
-          Expanded(
-            child: () {
-              final d = start.plusDays(i), on = d.sameDay(day), past = d.isBefore(today);
-              final n = posts.where((p) => p.at!.sameDay(d)).length;
-              return Semantics(
-                selected: on,
-                button: true,
-                label: '${context.fullDay(d)}, ${context.t.postCount(n)}',
-                excludeSemantics: true,
-                child: Press(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    onDay(d);
-                  },
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: Motion.tab,
-                      width: 46,
-                      height: 70,
-                      decoration: BoxDecoration(
-                        color: on ? c.solid : c.solid.withValues(alpha: 0),
-                        borderRadius: BorderRadius.circular(23),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 3,
-                        children: [
-                          Text(
-                            context.weekdayLetter(d),
-                            style: Ty.cap.on(on ? c.onSolid.withValues(alpha: .7) : c.ink3),
-                          ),
-                          Text(
-                            '${d.day}',
-                            style: Ty.head.on(
-                              on
-                                  ? c.onSolid
-                                  : d.sameDay(today)
-                                  ? c.brandText
-                                  : past
-                                  ? c.ink3
-                                  : c.ink,
-                            ),
-                          ),
-                          SizedBox(
-                            height: 5,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 3,
-                              children: [
-                                for (var k = 0; k < n.clamp(0, 3); k++)
-                                  Container(
-                                    width: 5,
-                                    height: 5,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: on
-                                          ? c.trail
-                                          : past
-                                          ? c.ink3
-                                          : c.brandText,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+        // One dark plate that glides from day to day.
+        Positioned.fill(
+          child: AnimatedAlign(
+            duration: context.calm ? Duration.zero : const Duration(milliseconds: 360),
+            curve: Motion.glide,
+            alignment: AlignmentDirectional(-1 + chosen / 3, 0),
+            child: FractionallySizedBox(
+              widthFactor: 1 / 7,
+              child: Center(
+                child: Container(
+                  width: 46,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    color: c.solid,
+                    borderRadius: BorderRadius.circular(23),
                   ),
                 ),
-              );
-            }(),
+              ),
+            ),
           ),
+        ),
+        Row(
+          children: [
+            for (var i = 0; i < 7; i++)
+              Expanded(
+                child: () {
+                  final d = start.plusDays(i), on = d.sameDay(day), past = d.isBefore(today);
+                  final n = posts.where((p) => p.at!.sameDay(d)).length;
+                  return Semantics(
+                    selected: on,
+                    button: true,
+                    label: '${context.fullDay(d)}, ${context.t.postCount(n)}',
+                    excludeSemantics: true,
+                    child: Press(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        onDay(d);
+                      },
+                      child: Center(
+                        child: SizedBox(
+                          width: 46,
+                          height: 70,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            spacing: 3,
+                            children: [
+                              AnimatedDefaultTextStyle(
+                                duration: Motion.tab,
+                                style: Ty.cap.on(on ? c.onSolid.withValues(alpha: .7) : c.ink3),
+                                child: Text(context.weekdayLetter(d)),
+                              ),
+                              AnimatedDefaultTextStyle(
+                                duration: Motion.tab,
+                                style: Ty.head.on(
+                                  on
+                                      ? c.onSolid
+                                      : d.sameDay(today)
+                                      ? c.brandText
+                                      : past
+                                      ? c.ink3
+                                      : c.ink,
+                                ),
+                                child: Text('${d.day}'),
+                              ),
+                              SizedBox(
+                                height: 5,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  spacing: 3,
+                                  children: [
+                                    for (var k = 0; k < n.clamp(0, 3); k++)
+                                      AnimatedContainer(
+                                        duration: Motion.tab,
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: on
+                                              ? c.trail
+                                              : past
+                                              ? c.ink3
+                                              : c.brandText,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }(),
+              ),
+          ],
+        ),
       ],
     );
   }
 }
 
 class _Month extends StatelessWidget {
-  const _Month({super.key, required this.day, required this.posts, required this.onDay});
+  const _Month({required this.day, required this.posts, required this.onDay});
 
   final DateTime day;
   final List<Post> posts;
@@ -209,13 +250,21 @@ class _Month extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         for (var w = 0; w < weeks; w++)
-          Row(
-            children: [
-              for (var i = 0; i < 7; i++)
-                Expanded(
-                  child: _cell(context, start.plusDays(w * 7 + i), _filled(start.plusDays(w * 7))),
-                ),
-            ],
+          Rise(
+            order: w,
+            dy: 10,
+            child: Row(
+              children: [
+                for (var i = 0; i < 7; i++)
+                  Expanded(
+                    child: _cell(
+                      context,
+                      start.plusDays(w * 7 + i),
+                      _filled(start.plusDays(w * 7)),
+                    ),
+                  ),
+              ],
+            ),
           ),
       ],
     );
@@ -251,13 +300,14 @@ class _Month extends StatelessWidget {
             height: height,
             child: Column(
               children: [
-                Container(
+                AnimatedContainer(
+                  duration: Motion.tab,
                   height: 20,
                   constraints: const BoxConstraints(minWidth: 24),
                   alignment: Alignment.center,
                   margin: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
-                    color: on ? c.solid : null,
+                    color: on ? c.solid : c.solid.withValues(alpha: 0),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(

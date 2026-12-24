@@ -5,6 +5,22 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
+final _wing = Path()
+  ..moveTo(149, 156)
+  ..lineTo(453, 226)
+  ..lineTo(217, 260)
+  ..close();
+final _fold = Path()
+  ..moveTo(217, 260)
+  ..lineTo(453, 226)
+  ..lineTo(168, 375)
+  ..close();
+
+/// Draws the plane in the measures of the brand picture: 304 wide, its middle at (289, 258).
+void drawPlane(Canvas canvas) => canvas
+  ..drawPath(_wing, Paint()..color = const Color(0xFFFFFFFF))
+  ..drawPath(_fold, Paint()..color = const Color(0xFFD6C6FF));
+
 /// The paper plane of the brand, pointing to the right and slightly up.
 class Plane extends StatelessWidget {
   const Plane({super.key, this.size = 48});
@@ -26,20 +42,8 @@ class _PlanePainter extends CustomPainter {
       ..save()
       ..scale(k)
       ..translate(shift, shift);
-    final wing = Path()
-      ..moveTo(149, 156)
-      ..lineTo(453, 226)
-      ..lineTo(217, 260)
-      ..close();
-    final fold = Path()
-      ..moveTo(217, 260)
-      ..lineTo(453, 226)
-      ..lineTo(168, 375)
-      ..close();
-    canvas
-      ..drawPath(wing, Paint()..color = const Color(0xFFFFFFFF))
-      ..drawPath(fold, Paint()..color = const Color(0xFFD6C6FF))
-      ..restore();
+    drawPlane(canvas);
+    canvas.restore();
   }
 
   @override

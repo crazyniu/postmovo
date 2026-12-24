@@ -7,6 +7,7 @@ import '../../core/api.dart';
 import '../../core/days.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/shell.dart';
 import '../../ui/tab_header.dart';
@@ -81,10 +82,10 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
     final word = _search.text.trim().toLowerCase();
     final items = [
       for (final c in state.value?.items ?? const <Comment>[])
-        if ((_view != _View.waiting || !_done.contains(c.id)) &&
-            (word.isEmpty || '${c.author} ${c.body} ${c.postText}'.toLowerCase().contains(word)))
-          c,
+        if (word.isEmpty || '${c.author} ${c.body} ${c.postText}'.toLowerCase().contains(word)) c,
     ];
+    // A card that was ticked off stays in the list while it folds away.
+    bool gone(Comment c) => _view == _View.waiting && _done.contains(c.id);
     final channels = ref.watch(channelsProvider).value ?? const [];
     final troubled = channels
         .where((ch) => state.value?.troubled.contains(ch.id) ?? false)
@@ -108,89 +109,99 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
           Expanded(
             child: PullToRefresh(
               onRefresh: _refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(20, 8, 20, barSpace(context) + 16),
-                children: [
-                  if (_searching)
-                    SearchField(
-                      controller: _search,
-                      hint: t.search,
-                      autofocus: true,
-                      onChanged: (_) => setState(() {}),
-                    )
-                  else
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final (view, name) in [
-                          (
-                            _View.waiting,
-                            open == null || open == 0 ? t.waiting : '${t.waiting} $open',
-                          ),
-                          (_View.all, t.all),
-                          (_View.byPost, t.byPost),
-                        ])
-                          PmChip(
-                            name,
-                            on: _view == view,
-                            onTap: () => setState(() => _view = view),
-                          ),
-                      ],
-                    ),
-                  const SizedBox(height: 16),
-                  for (final ch in troubled)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: PmCard(
-                        color: context.c.warnSoft,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        child: Row(
-                          spacing: 10,
-                          children: [
-                            NetworkMark(ch.platform, size: 22),
-                            Expanded(
-                              child: Text(
-                                t.commentsClosed(networkName(ch.platform)),
-                                style: Ty.sub.on(context.c.warn),
+              child: Stage(
+                show: (_view, state.value == null),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(20, 8, 20, barSpace(context) + 16),
+                  children: [
+                    Reveal(
+                      child: _searching
+                          ? SearchField(
+                              controller: _search,
+                              hint: t.search,
+                              autofocus: true,
+                              onChanged: (_) => setState(() {}),
+                            )
+                          : SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                spacing: 8,
+                                children: [
+                                  for (final (view, name) in [
+                                    (
+                                      _View.waiting,
+                                      open == null || open == 0 ? t.waiting : '${t.waiting} $open',
+                                    ),
+                                    (_View.all, t.all),
+                                    (_View.byPost, t.byPost),
+                                  ])
+                                    PmChip(
+                                      name,
+                                      on: _view == view,
+                                      onTap: () => setState(() => _view = view),
+                                    ),
+                                ],
                               ),
                             ),
-                            SmallButton(
-                              t.signIn,
-                              onTap: () => context.push('/channels/${ch.id}/sign-in'),
-                            ),
-                          ],
-                        ),
-                      ),
                     ),
-                  if (state.value == null)
-                    state.hasError
-                        ? TroubleBox(state.error!, onRetry: _refresh)
-                        : const Skeleton([150, 150, 150])
-                  else if (items.isEmpty)
-                    EmptyBox(
-                      icon: _view == _View.waiting ? 'circle-check' : 'message-circle',
-                      title: word.isNotEmpty
-                          ? t.nothingFound
-                          : (_view == _View.waiting ? t.allAnswered : t.noComments),
-                      text: word.isNotEmpty
-                          ? ''
-                          : (_view == _View.waiting ? t.allAnsweredText : t.noCommentsText),
-                    )
-                  else if (_view == _View.byPost)
-                    _ByPost(items)
-                  else
-                    for (final comment in items)
-                      _Leaving(
-                        key: ValueKey(comment.id),
-                        gone: _done.contains(comment.id),
-                        child: CommentCard(
-                          comment,
-                          onDone: comment.open ? () => _finish(comment) : null,
+                    const SizedBox(height: 16),
+                    for (final ch in troubled)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: PmCard(
+                          color: context.c.warnSoft,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          child: Row(
+                            spacing: 10,
+                            children: [
+                              NetworkMark(ch.platform, size: 22),
+                              Expanded(
+                                child: Text(
+                                  t.commentsClosed(networkName(ch.platform)),
+                                  style: Ty.sub.on(context.c.warn),
+                                ),
+                              ),
+                              SmallButton(
+                                t.signIn,
+                                onTap: () => context.push('/channels/${ch.id}/sign-in'),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                ],
+                    if (state.value == null)
+                      state.hasError
+                          ? TroubleBox(state.error!, onRetry: _refresh)
+                          : const Skeleton([150, 150, 150])
+                    else if (items.every(gone))
+                      EmptyBox(
+                        icon: _view == _View.waiting ? 'circle-check' : 'message-circle',
+                        title: word.isNotEmpty
+                            ? t.nothingFound
+                            : (_view == _View.waiting ? t.allAnswered : t.noComments),
+                        text: word.isNotEmpty
+                            ? ''
+                            : (_view == _View.waiting ? t.allAnsweredText : t.noCommentsText),
+                      )
+                    else if (_view == _View.byPost)
+                      _ByPost(items)
+                    else
+                      for (final (i, comment) in items.indexed)
+                        Rise(
+                          key: ValueKey(comment.id),
+                          order: i,
+                          child: _Leaving(
+                            gone: gone(comment),
+                            child: CommentCard(
+                              comment,
+                              onDone: comment.open ? () => _finish(comment) : null,
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -202,15 +213,15 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
 
 /// Folds away a card that is dealt with.
 class _Leaving extends StatelessWidget {
-  const _Leaving({super.key, required this.gone, required this.child});
+  const _Leaving({required this.gone, required this.child});
 
   final bool gone;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: AnimatedOpacity(opacity: gone ? 0 : 1, duration: Motion.tab, child: child),
+  Widget build(BuildContext context) => Reveal(
+    aside: true,
+    child: gone ? null : Padding(padding: const EdgeInsets.only(bottom: 10), child: child),
   );
 }
 
@@ -257,7 +268,11 @@ class _CommentCardState extends ConsumerState<CommentCard> {
           height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(shape: BoxShape.circle, color: c.fill),
-          child: PmIcon(icon, size: 18, color: color),
+          child: Pop(
+            value: color,
+            size: icon == 'heart' && _liked ? 1.4 : 1,
+            child: PmIcon(icon, size: 18, color: color),
+          ),
         ),
       ),
     );
@@ -376,22 +391,25 @@ class _ByPost extends StatelessWidget {
     return Column(
       spacing: 12,
       children: [
-        for (final comments in posts)
-          PmCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
-              children: [
-                PostStrip(comments.first),
-                Divider(height: 1, color: context.c.line),
-                for (final comment in comments.reversed.take(6)) CommentCard(comment, bare: true),
-                if (comments.length > 6)
-                  Text(
-                    context.t.moreComments(comments.length - 6),
-                    style: Ty.sub.on(context.c.ink3),
-                  ),
-              ],
+        for (final (i, comments) in posts.indexed)
+          Rise(
+            order: i,
+            child: PmCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  PostStrip(comments.first),
+                  Divider(height: 1, color: context.c.line),
+                  for (final comment in comments.reversed.take(6)) CommentCard(comment, bare: true),
+                  if (comments.length > 6)
+                    Text(
+                      context.t.moreComments(comments.length - 6),
+                      style: Ty.sub.on(context.c.ink3),
+                    ),
+                ],
+              ),
             ),
           ),
       ],

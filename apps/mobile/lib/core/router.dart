@@ -24,7 +24,6 @@ import '../features/posts/post_page.dart';
 import '../features/posts/posts_page.dart';
 import '../features/start/email_page.dart';
 import '../features/start/first_channel_page.dart';
-import '../features/start/launch_page.dart';
 import '../features/start/welcome_page.dart';
 import '../models/post.dart';
 import '../ui/shell.dart';
@@ -116,20 +115,10 @@ GoRoute rising(
 
 final rootKey = GlobalKey<NavigatorState>();
 
-/// The plane has flown in; until then the launch page stays.
-class LaunchNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
-  void done() => state = true;
-}
-
-final launchedProvider = NotifierProvider<LaunchNotifier, bool>(LaunchNotifier.new);
-
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
   ref
     ..listen(sessionProvider.select((s) => s.state), (_, _) => changed.value++)
-    ..listen(launchedProvider, (_, _) => changed.value++)
     ..onDispose(changed.dispose);
   final router = GoRouter(
     navigatorKey: rootKey,
@@ -137,7 +126,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: changed,
     redirect: (context, state) {
       final session = ref.read(sessionProvider).state, at = state.matchedLocation;
-      if (!ref.read(launchedProvider) || session == SessionState.starting) {
+      if (session == SessionState.starting) {
         return at == '/launch' ? null : '/launch';
       }
       final outside = at.startsWith('/welcome') || at == '/launch';
@@ -147,7 +136,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/launch',
-        pageBuilder: (_, state) => FadePage(key: state.pageKey, child: const LaunchPage()),
+        // Only the ground: the launch curtain lies over it.
+        pageBuilder: (_, state) => FadePage(
+          key: state.pageKey,
+          child: const ColoredBox(color: Palette.launch),
+        ),
       ),
       GoRoute(
         path: '/welcome',

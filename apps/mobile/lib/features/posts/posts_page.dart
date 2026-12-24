@@ -11,6 +11,7 @@ import '../../models/people.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/shell.dart';
@@ -87,6 +88,7 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
         slots = ref.watch(monthSlotsProvider(month)).value ?? const [];
     final failed = ref.watch(failedPostsProvider).value ?? const [];
     final all = posts.value, workspace = ref.watch(workspaceProvider).value;
+    final plan = ref.watch(planProvider).value;
     final waiting = workspace == null || !workspace.approves
         ? 0
         : ref.watch(reviewsProvider(workspace.id)).value?.length ?? 0;
@@ -114,23 +116,26 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
                     onDay: (day) => setState(() => _day = day),
                     onMonth: (open) => setState(() => _month = open),
                   ),
-                  if (!_month)
-                    if (ref.watch(offlineProvider))
-                      const OfflineStrip()
-                    else if (waiting > 0)
-                      ApprovalStrip(waiting)
-                    else if (failed.isNotEmpty)
-                      FailureStrip(
-                        failed.first,
-                        more: failed.length - 1,
-                        onTap: () => _open(failed.first),
-                      )
-                    else if (ref.watch(planProvider).value case final plan?
-                        when plan.pastDue && plan.canManage)
-                      const PaymentStrip()
-                    else if (ref.watch(assistantHintProvider) &&
-                        (all?.where((p) => p.state == PostState.live).length ?? 0) >= 3)
-                      const AssistantStrip(),
+                  Reveal(
+                    child: _month
+                        ? null
+                        : ref.watch(offlineProvider)
+                        ? const OfflineStrip()
+                        : waiting > 0
+                        ? ApprovalStrip(waiting)
+                        : failed.isNotEmpty
+                        ? FailureStrip(
+                            failed.first,
+                            more: failed.length - 1,
+                            onTap: () => _open(failed.first),
+                          )
+                        : (plan?.pastDue ?? false) && plan!.canManage
+                        ? const PaymentStrip()
+                        : ref.watch(assistantHintProvider) &&
+                              (all?.where((p) => p.state == PostState.live).length ?? 0) >= 3
+                        ? const AssistantStrip()
+                        : null,
+                  ),
                   const SizedBox(height: 16),
                   if (_month)
                     Padding(
@@ -142,11 +147,9 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
                         ? TroubleBox(posts.error!, onRetry: () => postsChanged(ref))
                         : const Skeleton([126, 126, 52])
                   else
-                    AnimatedSwitcher(
-                      duration: Motion.tab,
-                      layoutBuilder: (now, before) => Stack(children: [...before, ?now]),
+                    Turn(
+                      page: _day.difference(DateTime(2020)).inDays * 2 + (_month ? 1 : 0),
                       child: DayTrail(
-                        key: ValueKey((_day, _month)),
                         day: _day,
                         posts: all,
                         slots: slots,
@@ -319,65 +322,94 @@ class DayTrail extends StatelessWidget {
       return _NothingYet(day: day, free: free, onWrite: onWrite);
     }
 
-    Widget row(Widget node, Widget card, {double? top}) =>
-        plain ? card : _stop(node, card, top: top);
-    final stops = <(DateTime, Widget)>[
-      for (final p in own)
-        (p.at!, row(TrailNode(p.state), PostCard(p, onTap: () => onOpen(p)), top: 16)),
+    // The node, the card, and where the node stands.
+    final stops = <(DateTime, Widget, Widget, double?)>[
+      for (final p in own) (p.at!, TrailNode(p.state), PostCard(p, onTap: () => onOpen(p)), 16),
       for (final s in free)
-        (s.at, row(const TrailNode(null), FreeSlot(s.at, onTap: () => write!(s.at)))),
+        (s.at, const TrailNode(null), FreeSlot(s.at, onTap: () => write!(s.at)), null),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     if (plain) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          for (final (_, stop) in stops) stop,
-          if (stops.isEmpty) Text(context.t.nothingThisDay, style: Ty.sub.on(context.c.ink3)),
+          for (final (i, (_, _, card, _)) in stops.indexed) Rise(order: i, child: card),
+          if (stops.isEmpty)
+            Rise(child: Text(context.t.nothingThisDay, style: Ty.sub.on(context.c.ink3))),
         ],
       );
     }
 
     if (today) {
       final at = stops.indexWhere((s) => s.$1.isAfter(now));
-      stops.insert(at < 0 ? stops.length : at, (now, _NowLine(now)));
+      stops.insert(at < 0 ? stops.length : at, (
+        now,
+        const Bob(by: 2, child: PlaneDisc(size: 26)),
+        _NowLine(now),
+        null,
+      ));
     }
     final after = day.plusDays(1), next = posts.where((p) => p.at!.sameDay(after)).toList();
-    return CustomPaint(
-      painter: TrailPainter(
-        (s) => Path()
-          ..moveTo(13, 24)
-          ..lineTo(13, s.height),
-        color: context.c.trail,
-      ),
+    return _Drawn(
+      path: (s) => Path()
+        ..moveTo(13, 24)
+        ..lineTo(13, s.height),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          for (final (_, stop) in stops) stop,
+          for (final (i, (_, node, card, top)) in stops.indexed) _stop(i, node, card, top: top),
           if (next.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 40, top: 8),
-              child: Text(context.fullDay(after), style: Ty.subS.on(context.c.ink2)),
+            Rise(
+              order: stops.length,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 40, top: 8),
+                child: Text(context.fullDay(after), style: Ty.subS.on(context.c.ink2)),
+              ),
             ),
-            for (final p in next)
-              _stop(TrailNode(p.state), PostCard(p, onTap: () => onOpen(p)), top: 16),
+            for (final (i, p) in next.indexed)
+              _stop(
+                stops.length + 1 + i,
+                TrailNode(p.state),
+                PostCard(p, onTap: () => onOpen(p)),
+                top: 16,
+              ),
           ],
         ],
       ),
     );
   }
 
-  static Widget _stop(Widget node, Widget card, {double? top}) => Row(
+  static Widget _stop(int order, Widget node, Widget card, {double? top}) => Row(
     crossAxisAlignment: top == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
     spacing: 14,
     children: [
       Padding(
         padding: EdgeInsets.only(top: top ?? 0),
-        child: node,
+        child: Rise.pop(order: order, child: node),
       ),
-      Expanded(child: card),
+      Expanded(
+        child: Rise(order: order, child: card),
+      ),
     ],
+  );
+}
+
+/// The dashed trail behind its stops, drawn from the top when the day shows.
+class _Drawn extends StatelessWidget {
+  const _Drawn({required this.path, required this.child});
+
+  final Path Function(Size size) path;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Once(
+    duration: const Duration(milliseconds: 1000),
+    curve: Curves.easeInOutCubic,
+    builder: (context, t) => CustomPaint(
+      painter: TrailPainter(path, color: context.c.trail, progress: t),
+      child: child,
+    ),
   );
 }
 
@@ -390,9 +422,17 @@ class _NowLine extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 14,
     children: [
-      const PlaneDisc(size: 26),
       Text(context.t.nowAt(context.clock(now)), style: Ty.capS.on(context.c.brandText)),
-      Expanded(child: Container(height: 1.5, color: context.c.brandText.withValues(alpha: .25))),
+      Expanded(
+        child: Once(
+          after: const Duration(milliseconds: 200),
+          builder: (context, t) => FractionallySizedBox(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: t,
+            child: Container(height: 1.5, color: context.c.brandText.withValues(alpha: .25)),
+          ),
+        ),
+      ),
     ],
   );
 }
@@ -409,23 +449,19 @@ class _NothingYet extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c, t = context.t, write = onWrite;
     final past = write == null || day.isBefore(DateTime.now().day0);
-    return CustomPaint(
-      painter: past
-          ? null
-          : TrailPainter(
-              (s) => Path()
-                ..moveTo(s.width / 2 - 30, 74)
-                ..cubicTo(s.width / 2 - 80, 116, 13, 84, 13, 168)
-                ..lineTo(13, s.height),
-              color: c.trail,
-            ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          Center(child: PlaneDisc(size: past ? 72 : 96)),
-          const SizedBox(height: 14),
-          Padding(
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        Center(
+          child: Rise.pop(
+            child: Bob(by: 4, child: PlaneDisc(size: past ? 72 : 96)),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Rise(
+          order: 2,
+          child: Padding(
             padding: EdgeInsetsDirectional.only(start: past ? 0 : 40),
             child: Column(
               crossAxisAlignment: past ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -440,27 +476,40 @@ class _NothingYet extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 10),
-          for (final s in free)
-            DayTrail._stop(const TrailNode(null), FreeSlot(s.at, onTap: () => write!(s.at))),
-          if (!past && free.isEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 40),
-              child: BigButton(t.writePost, onTap: () => write(null)),
+        ),
+        const SizedBox(height: 10),
+        for (final (i, s) in free.indexed)
+          DayTrail._stop(
+            4 + i * 2,
+            const TrailNode(null),
+            FreeSlot(s.at, onTap: () => write!(s.at)),
+          ),
+        if (!past && free.isEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 40),
+            child: BigButton(t.writePost, onTap: () => write(null)),
+          ),
+        if (free.isNotEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 40, top: 8),
+            child: Row(
+              spacing: 8,
+              children: [
+                PmIcon('clock', size: 16, color: c.ink3),
+                Expanded(child: Text(t.fromPostingTimes, style: Ty.sub.on(c.ink3))),
+              ],
             ),
-          if (free.isNotEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 40, top: 8),
-              child: Row(
-                spacing: 8,
-                children: [
-                  PmIcon('clock', size: 16, color: c.ink3),
-                  Expanded(child: Text(t.fromPostingTimes, style: Ty.sub.on(c.ink3))),
-                ],
-              ),
-            ),
-        ],
-      ),
+          ),
+      ],
     );
+    return past
+        ? body
+        : _Drawn(
+            path: (s) => Path()
+              ..moveTo(s.width / 2 - 30, 74)
+              ..cubicTo(s.width / 2 - 80, 116, 13, 84, 13, 168)
+              ..lineTo(13, s.height),
+            child: body,
+          );
   }
 }

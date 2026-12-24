@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/router.dart';
 import 'core/settings.dart';
+import 'features/start/launch_curtain.dart';
 import 'l10n/strings.dart';
 import 'ui/tokens.dart';
 
@@ -34,7 +35,10 @@ class PostMovo extends ConsumerWidget {
         systemNavigationBarContrastEnforced: false,
       ),
       // Beyond 1.4 the calendar's cells no longer hold their numbers.
-      child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.4, child: child!),
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.4,
+        child: LaunchCurtain(child: child!),
+      ),
     ),
   );
 }

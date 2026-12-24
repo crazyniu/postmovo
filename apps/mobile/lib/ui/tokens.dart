@@ -45,6 +45,9 @@ class Palette extends ThemeExtension<Palette> {
   );
   static const skyTrail = Color(0xFFF0ABFC);
 
+  /// The ground of the system's launch screen and of the curtain that follows it.
+  static const launch = Color(0xFF612BD3);
+
   static const light = Palette(
     bg: Color(0xFFF6F5FA),
     card: Color(0xFFFFFFFF),
