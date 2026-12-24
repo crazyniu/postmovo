@@ -1,20 +1,21 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/api.dart';
 import '../../core/days.dart';
 import '../../core/session.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/shell.dart';
 import '../../ui/tab_header.dart';
 import '../../ui/tokens.dart';
 import '../posts/post_card.dart';
+import '../compose/kept.dart';
 import 'ideas_data.dart';
+import 'kept_idea.dart';
 
 /// Notes as loose cards in two columns. A line at the top takes a thought in one go.
 class IdeasPage extends ConsumerStatefulWidget {
@@ -39,42 +40,51 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
   }
 
   Future<void> _keep() async {
-    final lines = _quick.text.trim().split('\n');
-    if (_busy || lines.first.isEmpty) return;
+    final (title, body) = splitIdea(_quick.text);
+    if (_busy || title.isEmpty) return;
     setState(() => _busy = true);
+    final app = ProviderScope.containerOf(context);
     try {
-      final workspace = await ref.read(workspaceProvider.future), api = ref.read(apiProvider);
-      final saved = await api.post(
-        '/scratchpad',
-        Idea.input(
-          workspace.id,
-          title: lines.first.trim(),
-          body: lines.skip(1).join('\n').trim(),
-          mediaIds: const [],
+      final workspace = await ref.read(workspaceProvider.future);
+      final trouble = await keepIdea(
+        app,
+        KeptIdea(
+          key: Outbox.newKey(),
+          workspaceId: workspace.id,
+          title: title,
+          body: body,
+          group: (_group ?? '').isEmpty ? null : _group,
         ),
       );
-      if (_group case final String group when group.isNotEmpty) {
-        await placeIdea(ref, saved['id'] as String, group);
-      }
-      await HapticFeedback.lightImpact();
       _quick.clear();
-      if (mounted) FocusScope.of(context).unfocus();
-      ref.invalidate(ideasProvider);
-    } on ApiError catch (e) {
-      if (mounted) say(context, troubleText(context, e), bad: true);
+      if (!mounted) return;
+      FocusScope.of(context).unfocus();
+      tellIdea(context, trouble);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  Future<void> _speak() => speakIdea(
+    context,
+    ProviderScope.containerOf(context),
+    group: (_group ?? '').isEmpty ? null : _group,
+  );
+
   @override
   Widget build(BuildContext context) {
     final t = context.t, state = ref.watch(ideasProvider), board = state.value;
     final group = board?.groups.where((g) => g.id == _group).firstOrNull;
+    final kept = ref.watch(keptHereProvider).where((k) => k.isIdea).toList(),
+        here = {for (final k in kept) ?k.id};
     final word = _search.text.trim().toLowerCase();
     final shown = [
+      for (final k in kept)
+        if (group == null || group.id == (k.raw['group'] ?? ''))
+          if (word.isEmpty || k.text.toLowerCase().contains(word)) Idea.ofKept(k),
       for (final idea in group?.ideas ?? board?.all ?? const <Idea>[])
-        if (word.isEmpty || idea.text.toLowerCase().contains(word)) idea,
+        if (!here.contains(idea.id))
+          if (word.isEmpty || idea.text.toLowerCase().contains(word)) idea,
     ];
     return SafeArea(
       bottom: false,
@@ -82,7 +92,9 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
         children: [
           TabHeader(
             title: t.tabIdeas,
-            sub: board == null ? null : t.savedCount(board.all.length),
+            sub: board == null
+                ? null
+                : t.savedCount(board.all.length + kept.where((k) => k.id == null).length),
             action: (board?.all.length ?? 0) < 4
                 ? null
                 : RoundButton(
@@ -97,70 +109,80 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
           Expanded(
             child: PullToRefresh(
               onRefresh: () => ref.refresh(ideasProvider.future),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(0, 8, 0, barSpace(context) + 16),
-                children: [
-                  if (_searching || ref.watch(canWriteProvider))
+              child: Stage(
+                show: (_group, board == null),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(0, 8, 0, barSpace(context) + 16),
+                  children: [
+                    if (_searching || ref.watch(canWriteProvider))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Reveal(
+                          child: _searching
+                              ? SearchField(
+                                  controller: _search,
+                                  hint: t.searchIdeas,
+                                  autofocus: true,
+                                  onChanged: (_) => setState(() {}),
+                                )
+                              : _Quick(
+                                  controller: _quick,
+                                  busy: _busy,
+                                  onSave: _keep,
+                                  onSpeak: _speak,
+                                ),
+                        ),
+                      ),
+                    if (board != null && board.groups.length > 1)
+                      SizedBox(
+                        height: 62,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          children: [
+                            PmChip(
+                              t.all,
+                              on: _group == null,
+                              onTap: () => setState(() => _group = null),
+                            ),
+                            for (final g in board.groups)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(start: 8),
+                                child: PmChip(
+                                  [
+                                    g.id.isEmpty ? t.unsorted : g.name,
+                                    if (g.ideas.isNotEmpty) '${g.ideas.length}',
+                                  ].join(' '),
+                                  on: _group == g.id,
+                                  onTap: () => setState(() => _group = g.id),
+                                ),
+                              ),
+                          ],
+                        ),
+                      )
+                    else
+                      const SizedBox(height: 16),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: _searching
-                          ? SearchField(
-                              controller: _search,
-                              hint: t.searchIdeas,
-                              autofocus: true,
-                              onChanged: (_) => setState(() {}),
+                      child: board == null && kept.isEmpty
+                          ? state.hasError
+                                ? TroubleBox(
+                                    state.error!,
+                                    onRetry: () => ref.invalidate(ideasProvider),
+                                  )
+                                : const Skeleton([150, 120, 180])
+                          : shown.isEmpty
+                          ? EmptyBox(
+                              icon: 'lightbulb',
+                              title: word.isEmpty ? t.noIdeas : t.nothingFound,
+                              text: word.isEmpty ? t.noIdeasText : '',
                             )
-                          : _Quick(controller: _quick, busy: _busy, onSave: _keep),
+                          : _Columns(board: board ?? const IdeaBoard([], [], {}), ideas: shown),
                     ),
-                  if (board != null && board.groups.length > 1)
-                    SizedBox(
-                      height: 62,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        children: [
-                          PmChip(
-                            t.all,
-                            on: _group == null,
-                            onTap: () => setState(() => _group = null),
-                          ),
-                          for (final g in board.groups)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(start: 8),
-                              child: PmChip(
-                                [
-                                  g.id.isEmpty ? t.unsorted : g.name,
-                                  if (g.ideas.isNotEmpty) '${g.ideas.length}',
-                                ].join(' '),
-                                on: _group == g.id,
-                                onTap: () => setState(() => _group = g.id),
-                              ),
-                            ),
-                        ],
-                      ),
-                    )
-                  else
-                    const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: board == null
-                        ? state.hasError
-                              ? TroubleBox(
-                                  state.error!,
-                                  onRetry: () => ref.invalidate(ideasProvider),
-                                )
-                              : const Skeleton([150, 120, 180])
-                        : shown.isEmpty
-                        ? EmptyBox(
-                            icon: 'lightbulb',
-                            title: word.isEmpty ? t.noIdeas : t.nothingFound,
-                            text: word.isEmpty ? t.noIdeasText : '',
-                          )
-                        : _Columns(board: board, ideas: shown),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -171,11 +193,16 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
 }
 
 class _Quick extends StatelessWidget {
-  const _Quick({required this.controller, required this.busy, required this.onSave});
+  const _Quick({
+    required this.controller,
+    required this.busy,
+    required this.onSave,
+    required this.onSpeak,
+  });
 
   final TextEditingController controller;
   final bool busy;
-  final VoidCallback onSave;
+  final VoidCallback onSave, onSpeak;
 
   @override
   Widget build(BuildContext context) {
@@ -206,8 +233,8 @@ class _Quick extends StatelessWidget {
             builder: (_, value, _) {
               final ready = value.text.trim().isNotEmpty;
               return Press(
-                label: context.t.saveIdea,
-                onTap: ready && !busy ? onSave : null,
+                label: ready ? context.t.saveIdea : context.t.speakIt,
+                onTap: busy ? null : (ready ? onSave : onSpeak),
                 child: AnimatedContainer(
                   duration: Motion.tab,
                   width: 44,
@@ -217,19 +244,24 @@ class _Quick extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: ready ? c.brand : c.soft,
                   ),
-                  child: busy
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Palette.onBrand,
+                  child: Swap(
+                    from: .5,
+                    child: busy
+                        ? const SizedBox.square(
+                            key: ValueKey(0),
+                            dimension: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Palette.onBrand,
+                            ),
+                          )
+                        : PmIcon(
+                            ready ? 'arrow-up' : 'mic',
+                            key: ValueKey(ready),
+                            size: 20,
+                            color: ready ? Palette.onBrand : c.brandText,
                           ),
-                        )
-                      : PmIcon(
-                          ready ? 'arrow-up' : 'plus',
-                          size: 20,
-                          color: ready ? Palette.onBrand : c.brandText,
-                        ),
+                  ),
                 ),
               );
             },
@@ -249,12 +281,18 @@ class _Columns extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final columns = [<Widget>[], <Widget>[]], heights = [0.0, 0.0];
-    for (final idea in ideas) {
+    final columns = [<Widget>[], <Widget>[]], heights = [0.0, 0.0], now = DateTime.now();
+    for (final (order, idea) in ideas.indexed) {
       final cover = board.cover(idea), i = heights[0] <= heights[1] ? 0 : 1;
       final length = idea.title.length + idea.body.length;
       heights[i] += (cover == null ? 60 : 210) + 22.0 * (length / 20).ceil().clamp(1, 6) + 12;
-      columns[i].add(_Card(idea, cover: cover, tinted: cover == null && columns[i].length.isOdd));
+      final card = _Card(idea, cover: cover, tinted: cover == null && columns[i].length.isOdd);
+      // One that was kept this moment springs in, the others came with the page.
+      columns[i].add(
+        now.difference(idea.createdAt).inSeconds < 6
+            ? Rise.pop(key: ValueKey(idea.id), always: true, child: card)
+            : Rise(key: ValueKey(idea.id), order: order, child: card),
+      );
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,6 +358,27 @@ class _Card extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Ty.cap.on(tinted ? c.brandText : c.ink3),
                   ),
+                  if (idea.kept case final Kept kept) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      spacing: 5,
+                      children: [
+                        PmIcon(
+                          kept.asks ? 'triangle-alert' : 'smartphone',
+                          size: 14,
+                          color: kept.asks ? c.warn : c.brandText,
+                        ),
+                        Flexible(
+                          child: Text(
+                            (kept.refused ?? '').isNotEmpty ? kept.refused! : t.onThisPhone,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: Ty.cap.on(kept.asks ? c.warn : c.brandText),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

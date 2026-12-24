@@ -4,6 +4,7 @@ import '../../core/api.dart';
 import '../../core/session.dart';
 import '../../models/people.dart';
 import '../../models/post.dart';
+import '../plans/plans_data.dart';
 
 /// What the workspace has bought and how much of it is in use.
 class Plan {
@@ -41,6 +42,28 @@ class Plan {
   DateTime? get ends => DateTime.tryParse(_subscription?['ends_at'] as String? ?? '')?.toLocal();
   int get paid => raw['paid_channels'] as int? ?? 0;
   bool get yearly => raw['billing_cycle'] == 'yearly';
+
+  Json get _stores => raw['phone_stores'] as Json? ?? const {};
+
+  /// The phone stores that sell plans here.
+  List<String> get openStores => (_stores['open'] as List? ?? const []).cast<String>();
+
+  /// Whom a purchase pays for. Only people who can manage the plan get it.
+  String? get account => _stores['account'] as String?;
+
+  /// The smaller plan that follows when the paid period ends.
+  ({Order order, DateTime at})? get next {
+    final next = _stores['next'] as Json?;
+    if (next == null) return null;
+    return (
+      order: Order(
+        next['plan'] as String,
+        next['channels'] as int,
+        yearly: next['billing_cycle'] == 'yearly',
+      ),
+      at: DateTime.parse(next['at'] as String).toLocal(),
+    );
+  }
 
   /// Channels that post: the connected ones without those the plan locks.
   int get on => used - locked.length;

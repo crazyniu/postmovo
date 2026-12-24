@@ -29,6 +29,7 @@ import (
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postmovofeeds"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
+	"github.com/openpost/backend/internal/services/postmovostores"
 	"github.com/openpost/backend/internal/services/providerinbox"
 	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
@@ -126,6 +127,7 @@ type Services struct {
 	WorkspaceWebhooks  *workspacewebhooks.Service
 	PostDeletes        *postmovopostdelete.Service
 	AccountDeletions   *accountdeletion.Service
+	PhoneStores        *postmovostores.Service
 }
 
 type jobTypeHandler interface {
@@ -188,6 +190,10 @@ func (w *BackgroundWorker) registerExecutors() {
 	add(jobregistry.ExecutePostmovoPostDelete, s.PostDeletes != nil, byPayload(s.PostDeletes))
 	add(jobregistry.ExecutePostmovoAccounts, s.AccountDeletions != nil, func(ctx context.Context, _ *models.Job) error {
 		return s.AccountDeletions.RunRequested(ctx)
+	})
+	// Without plans or stores there is nothing to check, and the job says so.
+	add(jobregistry.ExecutePostmovoStoreCheck, true, func(ctx context.Context, _ *models.Job) error {
+		return s.PhoneStores.Check(ctx)
 	})
 	// Builds and suggestions always have an executor: without their runtime
 	// they fail with a retryable unavailable error instead of stalling the lane.

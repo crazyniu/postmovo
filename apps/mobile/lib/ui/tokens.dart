@@ -45,6 +45,9 @@ class Palette extends ThemeExtension<Palette> {
   );
   static const skyTrail = Color(0xFFF0ABFC);
 
+  /// The ground of the system's launch screen and of the curtain that follows it.
+  static const launch = Color(0xFF612BD3);
+
   static const light = Palette(
     bg: Color(0xFFF6F5FA),
     card: Color(0xFFFFFFFF),
@@ -99,7 +102,34 @@ class Palette extends ThemeExtension<Palette> {
   Palette copyWith() => this;
 
   @override
-  Palette lerp(Palette? other, double t) => other == null || t < .5 ? this : other;
+  Palette lerp(Palette? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    return Palette(
+      bg: mix(bg, other.bg),
+      card: mix(card, other.card),
+      raised: mix(raised, other.raised),
+      fill: mix(fill, other.fill),
+      line: mix(line, other.line),
+      ink: mix(ink, other.ink),
+      ink2: mix(ink2, other.ink2),
+      ink3: mix(ink3, other.ink3),
+      brand: mix(brand, other.brand),
+      brandText: mix(brandText, other.brandText),
+      soft: mix(soft, other.soft),
+      trail: mix(trail, other.trail),
+      ok: mix(ok, other.ok),
+      okSoft: mix(okSoft, other.okSoft),
+      warn: mix(warn, other.warn),
+      warnSoft: mix(warnSoft, other.warnSoft),
+      bad: mix(bad, other.bad),
+      badSoft: mix(badSoft, other.badSoft),
+      scrim: mix(scrim, other.scrim),
+      solid: mix(solid, other.solid),
+      onSolid: mix(onSolid, other.onSolid),
+      dark: t < .5 ? dark : other.dark,
+    );
+  }
 }
 
 extension LookUp on BuildContext {

@@ -11,6 +11,7 @@ import '../../ui/controls.dart';
 import '../../ui/marks.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
+import 'compose_page.dart';
 import 'composer.dart';
 
 /// Format and settings of one channel, as the server describes them. The app knows no network by
@@ -23,14 +24,12 @@ class ChannelSettings extends ConsumerWidget {
 
   static const _simple = {'boolean', 'select', 'text', 'textarea', 'url', 'tags', 'number'};
 
-  /// These need the big screen: polls, chains of replies, film covers, people in a picture.
+  /// These need the big screen: polls, chains of replies, people in a picture.
   static const _big = {
     'poll',
     'follow_up',
     'media_picker',
     'user_picker',
-    'cover_frame',
-    'cover_index',
     'captions_file', //
     'structured_editor', 'media_tags', 'text_card', 'gif_picker', 'focal_point', 'alt_text',
   };
@@ -66,9 +65,45 @@ class ChannelSettings extends ConsumerWidget {
     final version = post.version(channel.id), values = version.settings, formats = fit.formats;
     final now = formats.indexWhere((f) => f['output_profile'] == fit.format);
     final rows = <Widget>[], waiting = <String>[];
+    final all = [for (final p in post.parts) ...p.media],
+        film = all.where((m) => m.isVideo).firstOrNull;
+    var covered = false;
     for (final s in fit.settings) {
-      if (!_applies(s, fit, values)) continue;
-      final name = names(s['label'] as String? ?? '');
+      if (!applies(s, fit, values)) continue;
+      final name = names(s['label'] as String? ?? ''), key = s['key'] as String;
+      if (s['control'] == 'cover_frame' || (coverPictures.contains(key) && film != null)) {
+        if (film == null || covered) continue;
+        covered = true;
+        final needed = s['required'] == true && values[key] == null;
+        rows.add(
+          PmRow(
+            title: t.cover,
+            value: needed
+                ? t.choose
+                : film.photo != null || film.coverAt != null || values[key] != null
+                ? t.coverChosen
+                : t.coverByItself,
+            titleColor: needed ? context.c.warn : null,
+            onTap: () => openFilm(context, post, film, [channel]),
+          ),
+        );
+        continue;
+      }
+      if (s['control'] == 'cover_index') {
+        if (film != null || all.length < 2) continue;
+        final now = (values[key] as num? ?? 0).toInt().clamp(0, all.length - 1);
+        rows.add(
+          PmRow(
+            title: name,
+            end: AttachmentCover(all[now], size: 40, radius: 10),
+            onTap: () => _chooseCover(context, name, all, now, (i) {
+              values[key] = i;
+              post.touch();
+            }),
+          ),
+        );
+        continue;
+      }
       if (!_simple.contains(s['type']) || _big.contains(s['control'])) {
         if (s['required'] == true) waiting.add(name);
         continue;
@@ -97,6 +132,49 @@ class ChannelSettings extends ConsumerWidget {
     );
   }
 
+  void _chooseCover(
+    BuildContext context,
+    String title,
+    List<Attachment> all,
+    int now,
+    ValueChanged<int> onPick,
+  ) => showSheet<void>(
+    context,
+    (sheet) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetTitle(title),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final (i, m) in all.indexed)
+              Semantics(
+                selected: i == now,
+                child: Press(
+                  onTap: () {
+                    onPick(i);
+                    Navigator.of(sheet).pop();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: i == now ? context.c.brand : context.c.raised,
+                        width: 3,
+                      ),
+                    ),
+                    child: AttachmentCover(m, size: 88, radius: 13),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
   /// "Instagram Reel" beside its two brothers is just "Reel".
   String _short(String label) {
     final own = networkName(channel.platform),
@@ -104,7 +182,7 @@ class ChannelSettings extends ConsumerWidget {
     return rest.isEmpty ? label : rest[0].toUpperCase() + rest.substring(1);
   }
 
-  static bool _applies(Json s, Fit fit, Json values) {
+  static bool applies(Json s, Fit fit, Json values) {
     if (s['scope'] != 'destination') return false;
     // The look of a text card is a job for the big screen; the phone keeps light or dark.
     final key = s['key'] as String;

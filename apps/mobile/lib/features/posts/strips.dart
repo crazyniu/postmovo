@@ -9,6 +9,7 @@ import '../../ui/controls.dart';
 import '../../ui/marks.dart';
 import '../../ui/tokens.dart';
 import '../account/account_data.dart';
+import '../compose/kept.dart';
 
 /// A word above the day: opens from above so that it is not missed.
 class _Strip extends StatelessWidget {
@@ -108,6 +109,33 @@ class ApprovalStrip extends StatelessWidget {
       PmIcon('chevron-right', size: 16, color: context.c.brandText, flip: true),
     ],
   );
+}
+
+/// Posts this phone still has to bring to the server.
+class KeptStrip extends StatelessWidget {
+  const KeptStrip(this.kept, {super.key});
+
+  final List<Kept> kept;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, t = context.t, asks = kept.where((k) => k.asks).length;
+    final color = asks > 0 ? c.warn : c.brandText;
+    return _Strip(
+      color: asks > 0 ? c.warnSoft : c.soft,
+      onTap: () => context.push('/drafts'),
+      children: [
+        PmIcon(asks > 0 ? 'triangle-alert' : 'smartphone', size: 20, color: color),
+        Expanded(
+          child: Text(
+            asks > 0 ? t.keptAsks(asks) : t.keptWaiting(kept.length),
+            style: Ty.subM.on(color),
+          ),
+        ),
+        PmIcon('chevron-right', size: 16, color: color, flip: true),
+      ],
+    );
+  }
 }
 
 class OfflineStrip extends StatelessWidget {

@@ -41,6 +41,9 @@ const (
 	TypePostmovoPostDelete = "postmovo_post_delete"
 	// PostMovo fork: deleting the accounts an operator asked for.
 	TypePostmovoAccountDeletion = "postmovo_account_deletion"
+	// PostMovo fork: asking the phone stores about subscriptions that should
+	// have changed, in case a notification was lost.
+	TypePostmovoStoreCheck = "postmovo_store_check"
 )
 
 // ExecutionKind selects the injected implementation for a registered Job.
@@ -70,6 +73,7 @@ const (
 	ExecutePostmovoWebhooks      ExecutionKind = "postmovo_webhooks"
 	ExecutePostmovoPostDelete    ExecutionKind = "postmovo_post_delete"
 	ExecutePostmovoAccounts      ExecutionKind = "postmovo_account_deletion"
+	ExecutePostmovoStoreCheck    ExecutionKind = "postmovo_store_check"
 )
 
 // FailurePolicy describes how the runtime interprets an execution error.
@@ -211,6 +215,10 @@ var definitions = withRuntimePolicy(map[string]Definition{
 	TypePostmovoAccountDeletion: {
 		Type: TypePostmovoAccountDeletion, DefaultMaxAttempts: 3, Recurrence: time.Minute,
 		Execution: ExecutePostmovoAccounts, Failure: FailureDefault, Recovery: RecoveryRequeue,
+	},
+	TypePostmovoStoreCheck: {
+		Type: TypePostmovoStoreCheck, DefaultMaxAttempts: 3, Recurrence: 5 * time.Minute,
+		Execution: ExecutePostmovoStoreCheck, Failure: FailureDefault, Recovery: RecoveryRequeue,
 	},
 	TypePostmovoPostDelete: providerWriteDefinition(TypePostmovoPostDelete, ExecutePostmovoPostDelete,
 		"Deleting the post from its network failed. PostMovo did not retry because the network may already have deleted it."),

@@ -22,7 +22,6 @@
   "tabCommunity": "Community",
   "tabInsights": "Insights",
   "newPost": "New",
-  "launchLine": "Plan it. Post it. Answer it.",
   "welcomeTitle": "One post, every channel",
   "welcomeText": "Plan, publish and answer comments from your phone.",
   "continueApple": "Continue with Apple",
@@ -1571,5 +1570,234 @@
   "stayFree": "Stay on Free",
   "paymentStrip": "A payment didn’t go through",
   "isOn": "On",
-  "gotIt": "Got it"
+  "gotIt": "Got it",
+  "storeSoon": "Plans aren’t on sale in {store} yet. Nothing is charged.",
+  "@storeSoon": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "inDollars": "{price} in US dollars",
+  "@inDollars": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "nextPlan": "{plan}, {channels} from {day}",
+  "@nextPlan": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "channels": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "buyConfirming": "{store} has your purchase. Your plan starts as soon as it is confirmed.",
+  "@buyConfirming": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "buyPending": "{store} is waiting for this payment. Your plan starts when it goes through.",
+  "@buyPending": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "buyCanceled": "Nothing was bought",
+  "buyElsewhere": "This {store} account already pays for another PostMovo account.",
+  "@buyElsewhere": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "buyOtherStore": "This plan is already paid in another place. Change it where you bought it.",
+  "buyOtherAccount": "This plan was bought with another {store} account. Use that one to change it.",
+  "@buyOtherAccount": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "buyTwiceApple": "Your plan is already paid in another place. Cancel this purchase in the App Store and ask Apple for a refund.",
+  "buyTwiceGoogle": "Your plan is already paid in another place. Google Play returns this payment.",
+  "buyTest": "Test purchases don’t start a plan here.",
+  "buyFailed": "{store} couldn’t finish the purchase. Try again in a moment.",
+  "@buyFailed": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "twoVersions": "Two versions",
+  "twoVersionsText": "You changed this draft here, and it was changed somewhere else too. Which one do you want?",
+  "onThisPhone": "On this phone",
+  "otherVersion": "The other version",
+  "usePhoneVersion": "Use the phone version",
+  "useOtherVersion": "Use the other version",
+  "keepBoth": "Keep both as drafts",
+  "keptBoth": "Both are in your drafts.",
+  "keptHere": "Kept on this phone. We’ll save it to your account when we can.",
+  "goesOutSoon": "Goes out when you’re back online and open PostMovo.",
+  "plansSoon": "Gets planned for {time} once you’re back online.",
+  "@plansSoon": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "changedTwice": "Changed here and somewhere else.",
+  "pickOne": "Pick",
+  "draftsTorn": "{n, plural, =1{One draft was changed here and on your computer.} other{{n} drafts were changed here and on your computer.}}",
+  "@draftsTorn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "planPassed": "{time} passed while you were offline. Pick a new time.",
+  "@planPassed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedElsewhere": "The original was deleted. Your text is still here as a new draft.",
+  "wentOutElsewhere": "The original went out before your changes arrived. Your text is here as a new draft.",
+  "deleteKeptText": "These changes are only on this phone. They can’t be brought back.",
+  "waits": "Waiting",
+  "photoCount": "{n, plural, =0{No photos} =1{1 photo or video} other{{n} photos or videos}}",
+  "@photoCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "keptWaiting": "{n, plural, =1{1 post waits for a connection} other{{n} posts wait for a connection}}",
+  "@keptWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "keptAsks": "{n, plural, =1{1 draft needs a decision from you} other{{n} drafts need a decision from you}}",
+  "@keptAsks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "helpTitle": "Help me say it",
+  "helpShorter": "Shorter",
+  "helpWarmer": "Warmer",
+  "helpHook": "Stronger start",
+  "helpSpelling": "Fix spelling",
+  "helpFit": "Fit each channel",
+  "helpFitOne": "Fit {network}",
+  "@helpFitOne": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "helpTranslate": "Translate",
+  "helpUse": "Use this",
+  "helpNote": "Your text stays as it is until you use one.",
+  "helpSame": "Nothing to change here.",
+  "helpLength": "{n} characters, was {old}",
+  "@helpLength": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "old": {
+        "type": "int"
+      }
+    }
+  },
+  "helpFull": "That’s enough suggestions for now. Try again a little later.",
+  "helpAway": "No suggestion this time. Try again in a moment.",
+  "helpDone": "Your text is changed.",
+  "helpDoneEach": "Each channel has its own text now.",
+  "film": "Video",
+  "cover": "Cover",
+  "useAPhoto": "Use a photo",
+  "useTheFilm": "Use the video",
+  "coverIsPhoto": "Your photo is the cover.",
+  "coverByItself": "Automatic",
+  "coverChosen": "Chosen",
+  "otherFilm": "Other video",
+  "onlyOn": "{network} only",
+  "@onlyOn": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "onlyWhereFits": "Only where it fits",
+  "filmBroken": "This video can’t be played here. It can still be posted.",
+  "filmTooLong": "Too long for this channel",
+  "secondsTooLong": "{n, plural, =1{1 second too long, the limit is {limit}} other{{n} seconds too long, the limit is {limit}}}",
+  "@secondsTooLong": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "upTo": "Up to {limit}",
+  "@upTo": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "anyLength": "Length is fine",
+  "needsCoverPhoto": "Needs a photo as the cover",
+  "picksItsCover": "Picks its own cover",
+  "frameOnly": "Takes the cover from the video",
+  "photoOnly": "Takes a photo as the cover, not a moment",
+  "play": "Play",
+  "pause": "Pause",
+  "speakIt": "Speak it",
+  "speakItSub": "We write it down as an idea",
+  "speakNote": "Your voice stays on this phone. Nothing is sent until you save.",
+  "saySomething": "Say what’s on your mind",
+  "typeInstead": "Type it",
+  "micClosed": "PostMovo can’t use the microphone. Allow it in your phone’s settings, or just type.",
+  "noRecogniser": "This phone can’t write down speech in your language by itself. Type it, or use the microphone on your keyboard.",
+  "goOnSpeaking": "Go on speaking",
+  "stop": "Stop",
+  "discard": "Discard",
+  "discardTitle": "Discard this?",
+  "discardText": "What you said isn’t saved yet.",
+  "ideaSaved": "Idea saved.",
+  "addText": "Add",
+  "notReady": "Not ready to go out yet. Open it to see what’s missing."
 }

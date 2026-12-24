@@ -31,6 +31,15 @@ Mail goes out through Cloudflare Email Sending for `postmovo.com`: `OPENPOST_EMA
 
 A changed variable or secret starts a new Worker version. The Worker compares its settings with those the running server started with once a minute and restarts the server when they differ, so a new value works within about two minutes.
 
+## Phone stores
+
+The plans of the phone app need the `POSTMOVO_APP_STORE_*` and `POSTMOVO_GOOGLE_PLAY_*` secrets. The stores send their notifications here:
+
+- App Store Server Notifications, version 2, production and sandbox: `https://app.postmovo.com/api/v1/plans/app-store/notifications`
+- Google Play, through a Pub/Sub push subscription with authentication on: `https://app.postmovo.com/api/v1/plans/google-play/notifications`. The audience of its token is the same address.
+
+App Review buys in the sandbox: the organization of its account must be in `POSTMOVO_STORE_TEST_ORGANIZATIONS`.
+
 ## Sign in with Apple
 
 The website and the phone app must use the same Apple developer team: Apple then gives the app the same person ID, so an account made on the phone opens on the web with the same button. The button shows only while `OPENPOST_AUTH_SUPABASE_APPLE=true`.

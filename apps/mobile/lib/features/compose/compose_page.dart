@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,13 +8,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
 import '../../core/days.dart';
+import '../../core/offline.dart';
 import '../../core/session.dart';
-import '../../core/words.dart';
+import '../../core/words.dart' hide Words;
 import '../../l10n/strings.dart';
 import '../../models/people.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
@@ -21,9 +25,13 @@ import '../posts/post_card.dart';
 import '../posts/posts_data.dart';
 import 'channel_settings.dart';
 import 'composer.dart';
+import 'help_sheet.dart';
+import 'kept.dart';
 import 'planned_page.dart';
 import 'preview_page.dart';
 import 'time_sheet.dart';
+import 'versions_page.dart';
+import 'video_page.dart';
 
 /// Where a new post starts: at a free time, from a picture, from another post, from an idea.
 class ComposeStart {
@@ -33,7 +41,7 @@ class ComposeStart {
     this.media = const [],
     this.text = '',
     this.copyOf,
-    this.onCreated,
+    this.idea,
   });
 
   final DateTime? at;
@@ -43,7 +51,9 @@ class ComposeStart {
 
   /// Pictures that are on the server already.
   final List<Json> media;
-  final Future<void> Function(String postId)? onCreated;
+
+  /// The idea it is made of, for the link back.
+  final Json? idea;
 }
 
 class ComposePage extends ConsumerStatefulWidget {
@@ -67,19 +77,34 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   final _focus = FocusNode();
   bool _busy = false;
 
+  /// The part that was written last.
+  int _partAt = 0;
+
   @override
   void initState() {
     super.initState();
     _load();
   }
 
+  late final Outbox _box = ref.read(outboxProvider.notifier);
+  DateTime? _keptAt;
+  bool _offline() => mounted && ref.read(offlineProvider);
+
   Future<void> _load() async {
     setState(() => _error = null);
     try {
       final workspace = await ref.read(workspaceProvider.future), start = widget.start;
-      final post = Composer(ref.read(apiProvider), workspace.id);
-      if (widget.id != null) {
-        await post.open(widget.id!);
+      final box = _box, api = ref.read(apiProvider), name = widget.id;
+      final kept = name == null ? null : await box.lend(name);
+      final post = kept != null
+          ? Composer.kept(api, kept, box, offline: _offline)
+          : Composer(api, workspace.id, box: box, offline: _offline);
+      box.open(post.key);
+      if (kept != null) {
+        _keptAt = kept.changedAt;
+        post.check();
+      } else if (name != null) {
+        await post.open(box.sent[name] ?? name);
       } else if (start.copyOf != null) {
         post.copy(await post.api.get('/publications/${start.copyOf}'));
       } else {
@@ -95,15 +120,21 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         post
           ..first.text = start.text
           ..first.media.addAll(start.media.map(Attachment.saved))
-          ..onCreated = start.onCreated
+          ..fromIdea = start.idea
           ..at = start.at;
         post.empty ? post.check() : post.touch();
       }
-      if (!mounted) return post.dispose();
+      if (!mounted) {
+        post.dispose();
+        await box.close(post.key);
+        return;
+      }
       for (final part in post.parts) {
         _texts.add(TaggedText(text: part.text));
       }
       setState(() => _post = post);
+      if (post.theirs != null) unawaited(_versions());
+      if (post.waiting || (kept != null && post.at == null)) post.retry();
       if (start.files.isNotEmpty) await post.attach(start.files);
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -121,7 +152,10 @@ class _ComposePageState extends ConsumerState<ComposePage> {
 
   @override
   void dispose() {
-    _post?.dispose();
+    if (_post case final Composer post) {
+      post.dispose();
+      unawaited(_box.close(post.key));
+    }
     for (final text in _texts) {
       text.dispose();
     }
@@ -150,29 +184,57 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   Future<void> _close() async {
     final post = _post, t = context.t;
     FocusScope.of(context).unfocus();
-    if (post != null && post.changed && !post.empty) {
-      if (post.planned) {
+    if (post != null && !post.empty && (post.changed || post.uploading)) {
+      if (post.planned && post.wish == null && post.theirs == null) {
         final leave = await confirm(context, title: t.leaveTitle, text: t.leaveText, yes: t.leave);
         if (!leave || !mounted) return;
-      } else {
+        await _box.drop(post.key);
+        post.settle();
+      } else if (post.theirs == null && post.wish == null && !post.uploading) {
         try {
           await post.store();
         } on ApiError catch (e) {
-          if (!mounted) return;
-          final leave = await confirm(
-            context,
-            title: t.notSavedTitle,
-            text: troubleText(context, e),
-            yes: t.leave,
-          );
-          if (!leave || !mounted) return;
+          // It stays on the phone, whatever the reason.
+          if (!e.passing) post.refused ??= e.forPeople;
         }
       }
+      await post.keep();
+      if (!mounted) return;
+      if (_box.find(post.key) != null) say(context, t.keptHere);
     }
     if (!mounted) return;
     ref.invalidate(draftsProvider);
     postsChanged(ref);
     context.pop();
+  }
+
+  Future<void> _versions() async {
+    final post = _post!;
+    FocusScope.of(context).unfocus();
+    final pick = await Navigator.of(context).push<Pick>(
+      MaterialPageRoute(builder: (_) => VersionsPage(post, changedAt: _keptAt ?? DateTime.now())),
+    );
+    if (pick == null || !mounted) return;
+    switch (pick) {
+      case Pick.phone:
+        post.rebase();
+      case Pick.computer:
+        post.adopt();
+        for (final text in _texts) {
+          text.dispose();
+        }
+        setState(() {
+          _tab = null;
+          _texts
+            ..clear()
+            ..addAll([for (final part in post.parts) TaggedText(text: part.text)]);
+        });
+      case Pick.both:
+        post
+          ..detach()
+          ..touch();
+        say(context, context.t.keptBoth);
+    }
   }
 
   Future<void> _time() async {
@@ -226,7 +288,15 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         );
       }
     } on ApiError catch (e) {
-      if (mounted) _refused(e);
+      if (!mounted) return;
+      if (e.trouble != Trouble.offline) return _refused(e);
+      await post.remember(at);
+      if (!mounted) return;
+      say(
+        context,
+        at == null ? context.t.goesOutSoon : context.t.plansSoon(context.dayAndTime(at)),
+      );
+      context.pop();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -234,17 +304,18 @@ class _ComposePageState extends ConsumerState<ComposePage> {
 
   void _refused(ApiError e) {
     HapticFeedback.mediumImpact();
-    if (e.trouble == Trouble.conflict && _post!.id != null) {
-      say(
+    if (_post!.theirs != null) return unawaited(_versions());
+    if (_post!.refused == Composer.goneMark || _post!.refused == Composer.outMark) return;
+    if (e.status == 402) {
+      return say(
         context,
-        context.t.changedElsewhere,
+        troubleText(context, e),
         bad: true,
-        action: context.t.reload,
-        onAction: () => context.pushReplacement('/compose/${_post!.id}'),
+        action: context.t.seePlans,
+        onAction: () => context.push('/plans'),
       );
-      return;
     }
-    say(context, troubleText(context, e), bad: true);
+    say(context, e.status == 422 ? context.t.notReady : troubleText(context, e), bad: true);
     _post!.check();
   }
 
@@ -313,10 +384,12 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                 }
               },
             ),
-            if (chosen.length > 1 || (chosen.length == 1 && _tab != null))
-              _Tabs(post: post, chosen: chosen, tab: _tab, onTab: _show)
-            else if (chosen.length == 1)
-              const SizedBox(height: 4),
+            _Notice(post, onVersions: _versions, onTime: _time),
+            Reveal(
+              child: chosen.length > 1 || (chosen.length == 1 && _tab != null)
+                  ? _Tabs(post: post, chosen: chosen, tab: _tab, onTab: _show)
+                  : null,
+            ),
             Expanded(
               child: AnimatedSwitcher(
                 duration: Motion.tab,
@@ -351,12 +424,18 @@ class _ComposePageState extends ConsumerState<ComposePage> {
           autofocus: i == 0 && part.text.isEmpty && widget.start.files.isEmpty,
           hint: i == 0 ? t.writeHint : t.writeMore,
           onChanged: (text) {
+            _partAt = i;
             part.text = text;
             post.touch();
           },
         ),
         const SizedBox(height: 16),
-        _MediaRow(post: post, part: part, onAdd: i == 0 ? _pick : null),
+        _MediaRow(
+          post: post,
+          part: part,
+          onAdd: i == 0 ? _pick : null,
+          onFilm: (film) => openFilm(context, post, film, chosen),
+        ),
       ],
       _Issues(post: post, chosen: chosen, onOpen: chosen.length > 1 ? _show : null),
       if (single != null) ...[
@@ -444,11 +523,14 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                       children: [
                         PmIcon('calendar-clock', size: 18, color: c.brandText),
                         Expanded(
-                          child: Text(
-                            at == null ? t.pickTime : context.dayAndTime(at),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Ty.subS.on(c.ink),
+                          child: Words(
+                            at ?? 0,
+                            child: Text(
+                              at == null ? t.pickTime : context.dayAndTime(at),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Ty.subS.on(c.ink),
+                            ),
                           ),
                         ),
                         PmIcon('chevron-down', size: 16, color: c.ink3),
@@ -471,18 +553,21 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                       color: c.brand,
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: _busy
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Palette.onBrand,
+                    child: Swap(
+                      child: _busy
+                          ? const SizedBox.square(
+                              key: ValueKey(true),
+                              dimension: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Palette.onBrand,
+                              ),
+                            )
+                          : Text(
+                              post.planned ? t.save : t.schedule,
+                              style: Ty.bodyS.on(Palette.onBrand),
                             ),
-                          )
-                        : Text(
-                            post.planned ? t.save : t.schedule,
-                            style: Ty.bodyS.on(Palette.onBrand),
-                          ),
+                    ),
                   ),
                 ),
               ),
@@ -493,6 +578,8 @@ class _ComposePageState extends ConsumerState<ComposePage> {
               for (final (icon, label, act) in <(String, String, VoidCallback)>[
                 ('image', t.addPhotos, _pick),
                 ('camera', t.takePhoto, () => _pick(camera: true)),
+                if (ref.watch(writingHelpProvider).value ?? false)
+                  ('sparkles', t.helpTitle, () => _help(chosen)),
                 ('hash', t.addHashtag, () => _insert('#')),
               ])
                 Press(
@@ -516,6 +603,57 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         ],
       ),
     );
+  }
+
+  Future<void> _help(List<Channel> chosen) async {
+    final post = _post!, tab = chosen.where((ch) => ch.id == _tab).firstOrNull, t = context.t;
+    if (tab != null && (post.parts.length > 1 || post.version(tab.id).arranged)) {
+      return say(context, t.arrangedOnComputer);
+    }
+    final i = _partAt.clamp(0, post.parts.length - 1);
+    final field = tab == null ? _texts[i] : _own, before = field.text;
+    if (before.trim().isEmpty) return say(context, t.needText, bad: true);
+    FocusScope.of(context).unfocus();
+    final taken = await showHelp(
+      context,
+      post: post,
+      text: before,
+      channels: tab == null
+          ? [
+              for (final ch in chosen)
+                if (post.versions[ch.id]?.text == null) ch,
+            ]
+          : [tab],
+      fit: post.parts.length == 1,
+    );
+    if (taken == null || !mounted) return;
+    final one = taken['text'] ?? (chosen.length == 1 || tab != null ? taken.values.first : null);
+    if (one != null) {
+      void write(String text) {
+        field.text = text;
+        tab == null ? post.parts[i].text = text : post.version(tab.id).text = text;
+        post.touch();
+      }
+
+      write(one);
+      say(context, t.helpDone, action: t.undo, onAction: () => mounted ? write(before) : null);
+    } else {
+      taken.forEach((id, text) => post.version(id).text = text);
+      post.touch();
+      say(
+        context,
+        t.helpDoneEach,
+        action: t.undo,
+        onAction: () {
+          if (!mounted) return;
+          for (final id in taken.keys) {
+            post.version(id).text = null;
+          }
+          if (taken.containsKey(_tab)) _own.text = post.textOf(_tab!);
+          post.touch();
+        },
+      );
+    }
   }
 
   void _insert(String sign) {
@@ -599,22 +737,75 @@ class _Saved extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t, bad = post.state == SaveState.failed;
+    final t = context.t, bad = post.state == SaveState.failed && post.theirs == null;
     final words = switch (post.state) {
       SaveState.fresh => '',
+      _ when post.theirs != null || post.state == SaveState.kept => t.onThisPhone,
       SaveState.failed => t.notSaved,
       SaveState.saved => t.saved,
       _ when post.planned => t.notSavedYet,
       _ when post.empty => '',
       _ => t.saving,
     };
-    return AnimatedSwitcher(
-      duration: Motion.tab,
-      child: Align(
-        key: ValueKey(words),
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(words, style: Ty.cap.on(bad ? context.c.bad : context.c.ink3)),
+    return Words(words, child: Text(words, style: Ty.cap.on(bad ? context.c.bad : context.c.ink3)));
+  }
+}
+
+/// What happened to the post while nobody looked, and the way on.
+class _Notice extends StatelessWidget {
+  const _Notice(this.post, {required this.onVersions, required this.onTime});
+
+  final Composer post;
+  final VoidCallback onVersions, onTime;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t, c = context.c;
+    final (String text, String? act, VoidCallback? onTap) = switch (post) {
+      Composer(theirs: final Json _) => (t.changedTwice, t.pickOne, onVersions),
+      Composer(late: final DateTime at) => (
+        t.planPassed(context.dayAndTime(at)),
+        t.pickTime,
+        onTime,
       ),
+      Composer(refused: Composer.goneMark) => (t.deletedElsewhere, null, null),
+      Composer(refused: Composer.outMark) => (t.wentOutElsewhere, null, null),
+      Composer(refused: final String why) when why.isNotEmpty => (
+        why,
+        t.seePlans,
+        () => context.push('/plans'),
+      ),
+      Composer(wish: final Wish wish) => (
+        wish.at == null ? t.goesOutSoon : t.plansSoon(context.dayAndTime(wish.at!)),
+        null,
+        null,
+      ),
+      _ => ('', null, null),
+    };
+    return Reveal(
+      child: text.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+              child: Press(
+                onTap: onTap,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: c.warnSoft,
+                    borderRadius: BorderRadius.circular(Radii.m),
+                  ),
+                  child: Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(child: Text(text, style: Ty.subM.on(c.warn))),
+                      if (act != null) Text(act, style: Ty.subS.on(c.warn)),
+                      if (act != null) PmIcon('chevron-right', size: 16, color: c.warn, flip: true),
+                    ],
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -672,49 +863,57 @@ class _ChannelRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
         children: [
-          for (final ch in all)
+          for (final (i, ch) in all.indexed)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 10),
-              child: Semantics(
-                selected: post.channels.contains(ch.id),
-                child: Press(
-                  label: '${ch.name}, ${networkName(ch.platform)}',
-                  onTap: () => onTap(ch),
-                  child: () {
-                    final on = post.channels.contains(ch.id);
-                    final trouble =
-                        on && (post.fits[ch.id]?.errors.isNotEmpty ?? false) && !post.empty;
-                    return AnimatedContainer(
-                      duration: Motion.tab,
-                      width: 56,
-                      height: 56,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: trouble ? c.bad : (on ? c.brand : c.brand.withValues(alpha: 0)),
-                          width: 2.5,
-                        ),
-                      ),
-                      child: Stack(
+              child: Rise.pop(
+                order: i,
+                child: Semantics(
+                  selected: post.channels.contains(ch.id),
+                  child: Press(
+                    label: '${ch.name}, ${networkName(ch.platform)}',
+                    onTap: () => onTap(ch),
+                    child: () {
+                      final on = post.channels.contains(ch.id);
+                      final trouble =
+                          on && (post.fits[ch.id]?.errors.isNotEmpty ?? false) && !post.empty;
+                      return AnimatedContainer(
+                        duration: Motion.tab,
+                        width: 56,
+                        height: 56,
                         alignment: Alignment.center,
-                        children: [
-                          AnimatedOpacity(
-                            duration: Motion.tab,
-                            opacity: on ? 1 : .42,
-                            child: Avatar(
-                              url: ch.avatar,
-                              name: ch.name,
-                              platform: ch.platform,
-                              size: 44,
-                              ring: c.bg,
-                            ),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: trouble ? c.bad : (on ? c.brand : c.brand.withValues(alpha: 0)),
+                            width: 2.5,
                           ),
-                          if (locked.contains(ch.id)) PmIcon('lock', size: 18, color: c.ink),
-                        ],
-                      ),
-                    );
-                  }(),
+                        ),
+                        child: AnimatedScale(
+                          scale: on || context.calm ? 1 : .88,
+                          duration: const Duration(milliseconds: 320),
+                          curve: Motion.spring,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              AnimatedOpacity(
+                                duration: Motion.tab,
+                                opacity: on ? 1 : .42,
+                                child: Avatar(
+                                  url: ch.avatar,
+                                  name: ch.name,
+                                  platform: ch.platform,
+                                  size: 44,
+                                  ring: c.bg,
+                                ),
+                              ),
+                              if (locked.contains(ch.id)) PmIcon('lock', size: 18, color: c.ink),
+                            ],
+                          ),
+                        ),
+                      );
+                    }(),
+                  ),
                 ),
               ),
             ),
@@ -834,11 +1033,17 @@ class _InViewState extends State<_InView> {
 }
 
 class _MediaRow extends StatelessWidget {
-  const _MediaRow({required this.post, required this.part, required this.onAdd});
+  const _MediaRow({
+    required this.post,
+    required this.part,
+    required this.onAdd,
+    required this.onFilm,
+  });
 
   final Composer post;
   final Part part;
   final VoidCallback? onAdd;
+  final ValueChanged<Attachment> onFilm;
 
   @override
   Widget build(BuildContext context) {
@@ -867,22 +1072,83 @@ class _MediaRow extends StatelessWidget {
           child: Material(color: const Color(0x00000000), child: child),
         ),
         onReorderStart: (_) => HapticFeedback.mediumImpact(),
-        onReorderItem: post.reorder,
+        onReorderItem: (from, to) => post.reorder(part, from, to),
         footer: add,
         children: [
           for (final m in part.media)
             Padding(
               key: ObjectKey(m),
               padding: const EdgeInsetsDirectional.only(end: 10),
-              child: MediaTile(
-                m,
-                onChanged: post.touch,
-                onRetry: () => post.upload(m),
-                onRemove: () => post.remove(m),
+              child: Rise.pop(
+                always: true,
+                child: MediaTile(
+                  m,
+                  onChanged: post.touch,
+                  onOpen: m.isVideo ? () => onFilm(m) : null,
+                  onRetry: () => post.upload(m),
+                  onRemove: () => post.remove(m),
+                ),
               ),
             ),
         ],
       ),
+    );
+  }
+}
+
+void openFilm(BuildContext context, Composer post, Attachment film, List<Channel> channels) {
+  FocusScope.of(context).unfocus();
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => VideoPage(post, film, channels: channels)));
+}
+
+/// Words for people who do not see the picture.
+void describe(BuildContext context, Attachment item, VoidCallback onChanged) {
+  final field = TextEditingController(text: item.alt);
+  showSheet<void>(context, (sheet) {
+    final t = context.t;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetTitle(t.altTitle, sub: t.altText),
+        Field(label: t.altLabel, controller: field, autofocus: true),
+        const SizedBox(height: 14),
+        BigButton(
+          t.done,
+          onTap: () {
+            item.alt = field.text.trim();
+            onChanged();
+            Navigator.of(sheet).pop();
+          },
+        ),
+      ],
+    );
+  });
+}
+
+/// A picture or a film's cover, from the phone or from the server.
+class AttachmentCover extends StatelessWidget {
+  const AttachmentCover(this.item, {super.key, required this.size, required this.radius});
+
+  final Attachment item;
+  final double size, radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = item.photo, saved = item.media;
+    if (photo != null) return AttachmentCover(photo, size: size, radius: radius);
+    if (saved != null) return Cover(saved, size: size, radius: radius);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: item.isVideo
+          ? Container(
+              width: size,
+              height: size,
+              color: context.c.fill,
+              alignment: Alignment.center,
+              child: PmIcon('play', size: size * .27, color: context.c.ink2),
+            )
+          : LocalPicture(item.file!, size: size),
     );
   }
 }
@@ -894,6 +1160,7 @@ class MediaTile extends StatelessWidget {
     required this.onRetry,
     required this.onRemove,
     this.onChanged,
+    this.onOpen,
     this.size = 112,
   });
 
@@ -902,34 +1169,14 @@ class MediaTile extends StatelessWidget {
 
   /// After the description changed. Null where pictures have none.
   final VoidCallback? onChanged;
-  final double size;
 
-  void _describe(BuildContext context) {
-    final field = TextEditingController(text: item.alt);
-    showSheet<void>(context, (sheet) {
-      final t = context.t;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SheetTitle(t.altTitle, sub: t.altText),
-          Field(label: t.altLabel, controller: field, autofocus: true),
-          const SizedBox(height: 14),
-          BigButton(
-            t.done,
-            onTap: () {
-              item.alt = field.text.trim();
-              onChanged?.call();
-              Navigator.of(sheet).pop();
-            },
-          ),
-        ],
-      );
-    });
-  }
+  /// Instead of the description: a film has a page of its own.
+  final VoidCallback? onOpen;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t, saved = item.media;
+    final t = context.t;
     return SizedBox.square(
       dimension: size,
       child: Stack(
@@ -937,48 +1184,55 @@ class MediaTile extends StatelessWidget {
         children: [
           Press(
             label: item.alt.isEmpty ? t.altTitle : item.alt,
-            onTap: item.failed ? onRetry : (onChanged == null ? null : () => _describe(context)),
-            child: saved != null
-                ? Cover(saved, size: size, radius: 20)
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: item.isVideo
-                        ? Container(
-                            color: context.c.fill,
-                            alignment: Alignment.center,
-                            child: PmIcon('play', size: 30, color: context.c.ink2),
-                          )
-                        : LocalPicture(item.file!, size: size),
+            onTap: item.failed || item.waiting
+                ? onRetry
+                : (onChanged == null ? null : onOpen ?? () => describe(context, item, onChanged!)),
+            child: AttachmentCover(item, size: size, radius: 20),
+          ),
+          // It clears up when the picture has arrived.
+          AnimatedSwitcher(
+            duration: Motion.push,
+            layoutBuilder: (now, before) =>
+                Stack(fit: StackFit.expand, children: [...before, ?now]),
+            child: item.id != null
+                ? const SizedBox()
+                : IgnorePointer(
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0x73120A26),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: item.failed || item.waiting
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: 4,
+                              children: [
+                                PmIcon(
+                                  item.failed ? 'refresh-cw' : 'smartphone',
+                                  size: 20,
+                                  color: const Color(0xFFFFFFFF),
+                                ),
+                                Text(
+                                  item.failed ? t.tryAgain : t.waits,
+                                  style: Ty.capS.on(const Color(0xFFFFFFFF)),
+                                ),
+                              ],
+                            )
+                          : SizedBox.square(
+                              dimension: 34,
+                              child: CircularProgressIndicator(
+                                value: item.progress > .02 && item.progress < 1
+                                    ? item.progress
+                                    : null,
+                                strokeWidth: 3,
+                                color: const Color(0xFFFFFFFF),
+                                backgroundColor: const Color(0x40FFFFFF),
+                              ),
+                            ),
+                    ),
                   ),
           ),
-          if (item.id == null)
-            IgnorePointer(
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0x73120A26),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: item.failed
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 4,
-                        children: [
-                          const PmIcon('refresh-cw', size: 20, color: Color(0xFFFFFFFF)),
-                          Text(t.tryAgain, style: Ty.capS.on(const Color(0xFFFFFFFF))),
-                        ],
-                      )
-                    : SizedBox.square(
-                        dimension: 34,
-                        child: CircularProgressIndicator(
-                          value: item.progress > .02 && item.progress < 1 ? item.progress : null,
-                          strokeWidth: 3,
-                          color: const Color(0xFFFFFFFF),
-                          backgroundColor: const Color(0x40FFFFFF),
-                        ),
-                      ),
-              ),
-            ),
           if (item.alt.isNotEmpty)
             PositionedDirectional(
               start: 7,
@@ -1036,18 +1290,16 @@ class _Issues extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (post.empty) return const SizedBox();
     final c = context.c;
     final words = ref.watch(wordsProvider(Localizations.localeOf(context).languageCode)).value;
     final rows = <(Channel, Json)>[
-      for (final ch in chosen)
-        for (final issue in post.fits[ch.id]?.errors ?? const <Json>[]) (ch, issue),
+      if (!post.empty)
+        for (final ch in chosen)
+          for (final issue in post.fits[ch.id]?.errors ?? const <Json>[]) (ch, issue),
     ];
-    return AnimatedSize(
-      duration: Motion.tab,
-      alignment: Alignment.topCenter,
+    return Reveal(
       child: rows.isEmpty
-          ? const SizedBox(width: double.infinity)
+          ? null
           : Container(
               margin: const EdgeInsets.only(top: 16),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),

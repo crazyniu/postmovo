@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'marks.dart';
+import 'motion.dart';
 import 'tokens.dart';
 
 /// Everything that can be pressed gives a little: 97 % while the finger is down.
@@ -104,31 +107,35 @@ class BigButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(27),
             border: outlined ? Border.all(color: context.c.line) : null,
           ),
-          child: busy
-              ? SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: outlined ? context.c.ink : ink,
-                  ),
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 10,
-                  children: [
-                    ?leading,
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          style: Ty.bodyS.on(color ?? (outlined ? context.c.ink : ink)),
+          child: Swap(
+            child: busy
+                ? SizedBox.square(
+                    key: const ValueKey(true),
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: outlined ? context.c.ink : ink,
+                    ),
+                  )
+                : Row(
+                    key: ValueKey(label),
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 10,
+                    children: [
+                      ?leading,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            style: Ty.bodyS.on(color ?? (outlined ? context.c.ink : ink)),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+          ),
         ),
       ),
     );
@@ -237,17 +244,26 @@ class RoundButton extends StatelessWidget {
               color: glass ? const Color(0x29FFFFFF) : c.card,
               boxShadow: glass || c.dark ? null : Shadows.card,
             ),
-            child: PmIcon(
-              icon,
-              size: 20,
-              color: glass ? const Color(0xFFFFFFFF) : c.ink,
-              flip: icon == 'chevron-left',
+            child: _Ring(
+              on: dot,
+              child: Swap(
+                child: PmIcon(
+                  icon,
+                  key: ValueKey(icon),
+                  size: 20,
+                  color: glass ? const Color(0xFFFFFFFF) : c.ink,
+                  flip: icon == 'chevron-left',
+                ),
+              ),
             ),
           ),
-          if (dot)
-            PositionedDirectional(
-              end: 1,
-              top: 1,
+          PositionedDirectional(
+            end: 1,
+            top: 1,
+            child: AnimatedScale(
+              scale: dot ? 1 : 0,
+              duration: context.calm ? Duration.zero : const Duration(milliseconds: 340),
+              curve: dot ? Motion.spring : Curves.easeIn,
               child: Container(
                 width: 11,
                 height: 11,
@@ -258,6 +274,7 @@ class RoundButton extends StatelessWidget {
                 ),
               ),
             ),
+          ),
         ],
       ),
     );
@@ -295,18 +312,23 @@ class PmSwitch extends StatelessWidget {
               width: 52,
               height: 32,
               padding: const EdgeInsets.all(3),
-              alignment: on ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
               decoration: BoxDecoration(
                 color: on ? c.brand : c.fill,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFFFFFFFF),
-                  border: on ? null : Border.all(color: c.line),
+              child: AnimatedAlign(
+                duration: context.calm ? Duration.zero : const Duration(milliseconds: 320),
+                curve: Motion.spring,
+                alignment: on ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFFFFFFF),
+                    border: on ? null : Border.all(color: c.line),
+                    boxShadow: Shadows.card,
+                  ),
                 ),
               ),
             ),
@@ -315,6 +337,47 @@ class PmSwitch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Swings a few times when something new came, as a bell does.
+class _Ring extends StatefulWidget {
+  const _Ring({required this.on, required this.child});
+
+  final bool on;
+  final Widget child;
+
+  @override
+  State<_Ring> createState() => _RingState();
+}
+
+class _RingState extends State<_Ring> with SingleTickerProviderStateMixin {
+  late final _clock = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+
+  @override
+  void didUpdateWidget(_Ring old) {
+    super.didUpdateWidget(old);
+    if (widget.on && !old.on && !context.calm) _clock.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _clock,
+    builder: (_, child) {
+      final t = _clock.value, still = t == 0 || t == 1;
+      return Transform.rotate(
+        alignment: const Alignment(0, -.8),
+        angle: still ? 0 : math.sin(t * math.pi * 7) * .34 * (1 - t) * (1 - t),
+        child: child,
+      );
+    },
+    child: widget.child,
+  );
 }
 
 /// Two to four views side by side; the light plate glides to the chosen one.
@@ -372,7 +435,11 @@ class Segments extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(item, style: Ty.subS.on(i == index ? c.ink : c.ink2)),
+                            child: AnimatedDefaultTextStyle(
+                              duration: Motion.tab,
+                              style: Ty.subS.on(i == index ? c.ink : c.ink2),
+                              child: Text(item),
+                            ),
                           ),
                         ),
                       ),
@@ -396,11 +463,15 @@ class PmChip extends StatelessWidget {
     this.mark,
     this.icon,
     this.iconOnly = false,
+    this.ground,
   });
 
   final String label;
   final bool on, iconOnly;
   final VoidCallback? onTap;
+
+  /// Where the page itself has the colour of a card, as a sheet does.
+  final Color? ground;
 
   /// A network, or an icon, before the words.
   final String? mark, icon;
@@ -421,17 +492,29 @@ class PmChip extends StatelessWidget {
         height: 38,
         padding: EdgeInsets.symmetric(horizontal: iconOnly ? 9 : 14),
         decoration: BoxDecoration(
-          color: on ? c.solid : c.card,
+          color: on ? c.solid : (ground ?? c.card),
           borderRadius: BorderRadius.circular(19),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 7,
-          children: [
-            if (mark != null) NetworkMark(mark!, size: 20),
-            if (icon != null) PmIcon(icon!, size: 16, color: on ? c.onSolid : c.ink2),
-            if (!iconOnly) Text(label, style: Ty.subS.on(on ? c.onSolid : c.ink2)),
-          ],
+        child: AnimatedSize(
+          duration: context.calm
+              ? const Duration(milliseconds: 1)
+              : const Duration(milliseconds: 240),
+          curve: Motion.glide,
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 7,
+            children: [
+              if (mark != null) NetworkMark(mark!, size: 20),
+              if (icon != null) PmIcon(icon!, size: 16, color: on ? c.onSolid : c.ink2),
+              if (!iconOnly)
+                AnimatedDefaultTextStyle(
+                  duration: Motion.tab,
+                  style: Ty.subS.on(on ? c.onSolid : c.ink2),
+                  child: Text(label),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -457,7 +540,12 @@ class Tick extends StatelessWidget {
         color: on ? c.brand : null,
         border: on ? null : Border.all(color: c.line, width: 1.5),
       ),
-      child: on ? const PmIcon('check', size: 15, color: Palette.onBrand) : null,
+      child: AnimatedScale(
+        scale: on ? 1 : 0,
+        duration: context.calm ? Duration.zero : Duration(milliseconds: on ? 340 : 120),
+        curve: on ? Motion.spring : Curves.easeIn,
+        child: const PmIcon('check', size: 15, color: Palette.onBrand),
+      ),
     );
   }
 }
@@ -510,7 +598,8 @@ class _FieldState extends State<Field> {
     final c = context.c, on = _focus.hasFocus;
     return GestureDetector(
       onTap: _focus.requestFocus,
-      child: Container(
+      child: AnimatedContainer(
+        duration: Motion.tab,
         constraints: const BoxConstraints(minHeight: 62),
         padding: const EdgeInsetsDirectional.only(start: 16, end: 6),
         decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(Radii.m)),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../account/account_data.dart';
@@ -61,11 +62,14 @@ class _FirstChannelPageState extends ConsumerState<FirstChannelPage> {
                   for (var i = row; i < row + 3; i++)
                     Expanded(
                       child: i < first.length
-                          ? _Tile(
-                              first[i],
-                              closed: first[i].platform == 'x' && plan != null && !plan.hasX,
-                              busy: _busy == first[i].platform,
-                              onTap: _busy == null ? () => _connect(first[i]) : null,
+                          ? Rise.pop(
+                              order: i,
+                              child: _Tile(
+                                first[i],
+                                closed: first[i].platform == 'x' && plan != null && !plan.hasX,
+                                busy: _busy == first[i].platform,
+                                onTap: _busy == null ? () => _connect(first[i]) : null,
+                              ),
                             )
                           : const SizedBox.shrink(),
                     ),
@@ -126,12 +130,18 @@ class _Tile extends StatelessWidget {
         children: [
           SizedBox.square(
             dimension: 44,
-            child: busy
-                ? Padding(
-                    padding: const EdgeInsets.all(11),
-                    child: CircularProgressIndicator(strokeWidth: 2.5, color: c.brand),
-                  )
-                : Opacity(opacity: closed ? .6 : 1, child: NetworkMark(network.platform, size: 44)),
+            child: Swap(
+              child: busy
+                  ? Padding(
+                      key: const ValueKey(true),
+                      padding: const EdgeInsets.all(11),
+                      child: CircularProgressIndicator(strokeWidth: 2.5, color: c.brand),
+                    )
+                  : Opacity(
+                      opacity: closed ? .6 : 1,
+                      child: NetworkMark(network.platform, size: 44),
+                    ),
+            ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

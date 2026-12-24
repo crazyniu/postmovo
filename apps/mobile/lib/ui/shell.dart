@@ -10,6 +10,7 @@ import '../features/account/approvals_page.dart';
 import '../features/compose/new_sheet.dart';
 import 'controls.dart';
 import 'marks.dart';
+import 'motion.dart';
 import 'tokens.dart';
 
 /// How much the floating bar covers at the foot of a tab.
@@ -53,6 +54,7 @@ class _ShellState extends ConsumerState<Shell> {
       return const ApprovalsPage(home: true);
     }
     final now = widget.shell.currentIndex;
+    final side = Directionality.of(context) == TextDirection.rtl ? -.06 : .06;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: Stack(
@@ -63,11 +65,21 @@ class _ShellState extends ConsumerState<Shell> {
                 ignoring: i != now,
                 child: ExcludeSemantics(
                   excluding: i != now,
-                  child: AnimatedOpacity(
-                    opacity: i == now ? 1 : 0,
-                    duration: Motion.tab,
-                    curve: Curves.easeOut,
-                    child: TickerMode(enabled: i == now, child: page),
+                  // The old place is gone at once, the new one glides in from its own side.
+                  child: AnimatedSlide(
+                    offset: i == now || context.calm
+                        ? Offset.zero
+                        : Offset(i < now ? -side : side, 0),
+                    duration: Duration(milliseconds: i == now ? 380 : 120),
+                    curve: Motion.settle,
+                    child: AnimatedOpacity(
+                      opacity: i == now ? 1 : 0,
+                      duration: Duration(milliseconds: i == now ? 260 : 90),
+                      curve: i == now
+                          ? const Interval(.25, 1, curve: Curves.easeOut)
+                          : Curves.easeOut,
+                      child: TickerMode(enabled: i == now, child: page),
+                    ),
                   ),
                 ),
               ),
@@ -121,45 +133,67 @@ class _Bar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(33),
                 boxShadow: Shadows.float,
               ),
-              child: Row(
+              child: Stack(
                 children: [
-                  for (final (i, (icon, label)) in tabs.indexed)
-                    Expanded(
-                      child: Semantics(
-                        selected: i == now,
-                        button: true,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => onTab(i),
-                          child: AnimatedContainer(
-                            duration: Motion.tab,
-                            decoration: BoxDecoration(
-                              color: i == now ? c.soft : c.soft.withValues(alpha: 0),
-                              borderRadius: BorderRadius.circular(29),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              spacing: 3,
-                              children: [
-                                PmIcon(icon, size: 22, color: i == now ? c.brandText : c.ink3),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 1),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      label,
-                                      maxLines: 1,
-                                      textScaler: TextScaler.noScaling,
-                                      style: Ty.tiny.on(i == now ? c.brandText : c.ink3),
+                  AnimatedAlign(
+                    duration: context.calm ? Duration.zero : const Duration(milliseconds: 360),
+                    curve: Motion.glide,
+                    alignment: AlignmentDirectional(-1 + 2 * now / (tabs.length - 1), 0),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / tabs.length,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: c.soft,
+                          borderRadius: BorderRadius.circular(29),
+                        ),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (final (i, (icon, label)) in tabs.indexed)
+                        Expanded(
+                          child: Semantics(
+                            selected: i == now,
+                            button: true,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => onTab(i),
+                              child: SizedBox.expand(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 3,
+                                  children: [
+                                    Pop(
+                                      value: i == now,
+                                      size: i == now ? 1.2 : 1,
+                                      child: PmIcon(
+                                        icon,
+                                        size: 22,
+                                        color: i == now ? c.brandText : c.ink3,
+                                      ),
                                     ),
-                                  ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 1),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          label,
+                                          maxLines: 1,
+                                          textScaler: TextScaler.noScaling,
+                                          style: Ty.tiny.on(i == now ? c.brandText : c.ink3),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
+                    ],
+                  ),
                 ],
               ),
             ),

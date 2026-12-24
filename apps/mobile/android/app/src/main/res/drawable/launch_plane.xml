@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The plane 120 wide in the middle of 288, the size Android 12 gives the launch picture. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+    <group android:scaleX=".39474" android:scaleY=".39474" android:translateX="29.92" android:translateY="42.16">
+        <path android:fillColor="#FFFFFF" android:pathData="M149,156L453,226L217,260Z"/>
+        <path android:fillColor="#D6C6FF" android:pathData="M217,260L453,226L168,375Z"/>
+    </group>
+</vector>

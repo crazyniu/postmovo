@@ -38,13 +38,18 @@ type EditorCall struct {
 type EditorIdentity struct {
 	WorkspaceID, UserID, ProjectID, RunID string
 	Step                                  int
+	// Operation names what the call was for; empty means the assistant.
+	Operation string
 }
 type Service struct{ db *bun.DB }
 
 func NewService(db *bun.DB) *Service { return &Service{db: db} }
 
 func (s *Service) Generate(ctx context.Context, identity EditorIdentity, generator ai.Generator, request ai.GenerateRequest) (ai.GenerateResult, error) {
-	call := EditorCall{ID: uuid.NewString(), WorkspaceID: identity.WorkspaceID, UserID: identity.UserID, ProjectID: identity.ProjectID, RunID: identity.RunID, Step: identity.Step, RequestedModel: request.Model, State: "dispatched", CreatedAt: time.Now().UTC()}
+	call := EditorCall{ID: uuid.NewString(), WorkspaceID: identity.WorkspaceID, UserID: identity.UserID, ProjectID: identity.ProjectID, RunID: identity.RunID, Step: identity.Step, RequestedModel: request.Model, State: "dispatched", Operation: identity.Operation, CreatedAt: time.Now().UTC()}
+	if call.Operation == "" {
+		call.Operation = "assistant"
+	}
 	if err := s.db.NewSelect().Table("workspaces").Column("organization_id").Where("id = ?", identity.WorkspaceID).Scan(ctx, &call.OrganizationID); err != nil {
 		return ai.GenerateResult{}, err
 	}
@@ -80,6 +85,15 @@ func (s *Service) Invalid(ctx context.Context, runID string, step int) error {
 	defer cancel()
 	_, err := s.db.NewUpdate().Model((*EditorCall)(nil)).Set("state = 'invalid_output'").Where("run_id = ? AND step = ?", runID, step).Exec(writeCtx)
 	return err
+}
+
+// CountForOrganization says how often the organization of this workspace asked
+// for something since a time, whatever came of it.
+func (s *Service) CountForOrganization(ctx context.Context, workspaceID, projectID string, since time.Time) (int64, error) {
+	return s.db.NewSelect().Model((*EditorCall)(nil)).
+		Where("workspace_id IN (SELECT sibling.id FROM workspaces AS sibling JOIN workspaces AS own ON own.organization_id = sibling.organization_id WHERE own.id = ?)", workspaceID).
+		Where("project_id = ? AND created_at >= ?", projectID, since.UTC()).
+		Count(ctx)
 }
 
 func (s *Service) List(ctx context.Context, workspaceID, userID string) ([]EditorCall, error) {

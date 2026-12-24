@@ -9,6 +9,7 @@ import '../../core/days.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../posts/posts_data.dart';
@@ -113,10 +114,13 @@ class _NoteRow extends StatelessWidget {
                       Expanded(child: Text(look.title, style: Ty.subS.on(c.ink))),
                       Text(context.clock(note.at), style: Ty.cap.on(c.ink3)),
                       if (note.unread)
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: c.brand),
+                        Rise.pop(
+                          order: 5,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: c.brand),
+                          ),
                         ),
                     ],
                   ),
