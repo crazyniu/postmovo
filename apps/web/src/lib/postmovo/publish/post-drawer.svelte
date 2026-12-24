@@ -143,6 +143,7 @@
 		workspaceId,
 		publicationId: publication?.id ?? '',
 		renditionIds: sent.map((rendition) => rendition.id),
+		sentAt: row?.at ?? '',
 		held: numbers,
 		enabled: open
 	}));

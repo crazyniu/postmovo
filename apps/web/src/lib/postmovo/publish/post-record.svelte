@@ -57,6 +57,7 @@
 		workspaceId: publication.workspace_id,
 		publicationId: publication.id,
 		renditionIds: sent.map((rendition) => rendition.id),
+		sentAt: publication.actual_run_at ?? '',
 		enabled: showNumbers
 	}));
 	const missingOn = (rendition: Rendition) =>

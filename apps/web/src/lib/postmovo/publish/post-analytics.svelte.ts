@@ -17,6 +17,8 @@ interface Source {
 	publicationId: string;
 	/** The post's channels that went out. */
 	renditionIds: readonly string[];
+	/** When it went out. */
+	sentAt: string;
 	/** Numbers the page already has, shown until the post's own are read. */
 	held?: ReadonlyMap<string, PostNumbers>;
 	enabled: boolean;
@@ -26,6 +28,7 @@ interface Source {
 // its numbers are there the next time the post is opened.
 const pollIntervalMs = 2_000;
 const pollTimeoutMs = 60_000;
+const twoDaysMs = 2 * 86_400_000;
 
 export type PostAnalytics = ReturnType<typeof createPostAnalytics>;
 
@@ -102,6 +105,10 @@ export function createPostAnalytics(source: () => Source) {
 		/** Views or impressions so far, at the end of each day they were read. */
 		get growth() {
 			return query.data?.growth ?? [];
+		},
+		/** The curve of a post older than two days, still being read: its place is kept. */
+		get growthLoading() {
+			return query.isPending && !query.isError && Date.now() - Date.parse(post.sentAt) > twoDaysMs;
 		},
 		get updatedAt() {
 			return updatedAt;

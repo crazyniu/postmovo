@@ -37,12 +37,15 @@
 	} = $props();
 
 	const uid = $props.id();
+	const chartHeight = 132;
 	const totals = $derived(analytics.totals);
 	const growth = $derived(analytics.growth);
 	const others = $derived(reportedKeys(totals, detailKeys));
 	const rate = $derived(engagementRate(totals));
 	// Two days make a line, not a curve.
-	const charted = $derived(totals.seen !== undefined && growth.length > 2);
+	const charted = $derived(
+		totals.seen !== undefined && (growth.length > 2 || analytics.growthLoading)
+	);
 	const tiles = $derived<NumberKey[]>([
 		...(totals.seen === undefined || charted ? [] : ['seen' as const]),
 		...others
@@ -128,17 +131,21 @@
 					<p class="mt-0.5 mb-3 text-2xl font-semibold tabular-nums">
 						<NumberValue numbers={totals} name="seen" />
 					</p>
-					<AreaChart
-						data={growth}
-						x={(point) => shortDay(point.date)}
-						at={(point) => Date.parse(point.date)}
-						series={[
-							{ label: numberLabel(totals, 'seen'), value: 'value', color: 'var(--primary)' }
-						]}
-						height={132}
-						locale={getLocaleTag()}
-						ariaLabel={numberLabel(totals, 'seen')}
-					/>
+					{#if growth.length > 2}
+						<AreaChart
+							data={growth}
+							x={(point) => shortDay(point.date)}
+							at={(point) => Date.parse(point.date)}
+							series={[
+								{ label: numberLabel(totals, 'seen'), value: 'value', color: 'var(--primary)' }
+							]}
+							height={chartHeight}
+							locale={getLocaleTag()}
+							ariaLabel={numberLabel(totals, 'seen')}
+						/>
+					{:else}
+						<Skeleton style="height: {chartHeight}px" />
+					{/if}
 				</div>
 			{/if}
 			{#if tiles.length > 0}
@@ -160,7 +167,7 @@
 			{/snippet}
 		</InlineNotice>
 	{:else if analytics.loading}
-		<Skeleton class="h-[4.5rem] rounded-xl" />
+		<Skeleton class={['rounded-xl', analytics.growthLoading ? 'h-90' : 'h-[4.5rem]']} />
 	{:else}
 		<p class="text-muted-foreground">
 			{#if missing}<NumbersNote {missing} {accountId} />{:else}{m.postmovo_post_no_numbers()}{/if}

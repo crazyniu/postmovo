@@ -11,6 +11,8 @@ import type { Publication, Rendition } from './queue.ts';
 import '../../../routes/layout.css';
 
 const wrapper = { wrapper: QueryClientProvider, wrapperProps: { client: queryClient } };
+// Too new for a curve, whose place would be kept while it loads.
+const sentAt = new Date(Date.now() - 3_600_000).toISOString();
 
 function sentPost(platforms: string[], statuses: string[] = []): PostRow<Publication> {
 	// SAFETY: the fixtures set every field the drawer reads; the others stay unset.
@@ -19,7 +21,7 @@ function sentPost(platforms: string[], statuses: string[] = []): PostRow<Publica
 		workspace_id: 'w',
 		status: 'published',
 		source_text: 'The timer that starts itself',
-		actual_run_at: '2026-12-20T09:00:00Z',
+		actual_run_at: sentAt,
 		renditions: platforms.map(
 			(platform, index) =>
 				({
@@ -27,7 +29,7 @@ function sentPost(platforms: string[], statuses: string[] = []): PostRow<Publica
 					platform,
 					social_account_id: `a-${platform}`,
 					status: statuses[index] ?? 'published',
-					published_at: '2026-12-20T09:00:00Z',
+					published_at: sentAt,
 					settings: {}
 				}) as Rendition
 		)
@@ -37,7 +39,7 @@ function sentPost(platforms: string[], statuses: string[] = []): PostRow<Publica
 		channels: [],
 		status: 'Published',
 		tone: 'success',
-		at: '2026-12-20T09:00:00Z',
+		at: sentAt,
 		error: '',
 		warning: ''
 	};
