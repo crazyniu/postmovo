@@ -163,6 +163,15 @@ func TestApproveAllTellsWhichPostIsNotScheduled(t *testing.T) {
 	}, f.authorNotices(t))
 }
 
+func TestApproveAllOfOnePostReadsLikeOneApproval(t *testing.T) {
+	f := newReviewInboxFixture(t)
+	review := f.sendReview(t, f.createPost(t, "Alone in the list").ID, "client-1")
+
+	f.approveAll(t, f.client, review)
+
+	require.Equal(t, map[string]string{"Post approved": "It's scheduled and goes out by itself."}, f.authorNotices(t))
+}
+
 func TestAServerFaultUndoesTheApproval(t *testing.T) {
 	f := newReviewInboxFixture(t)
 	post := f.createPost(t, "Nothing half done")

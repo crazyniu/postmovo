@@ -132,7 +132,7 @@ func (h *PublicationHandler) approvePublicationReviews(ctx context.Context, inpu
 	}
 	results := make([]PublicationReviewApprovalResult, len(input.Body.Items))
 	err = h.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
-		approvedByAuthor := map[string][]string{}
+		approvedByAuthor := map[string][]models.PublicationReview{}
 		for _, index := range order {
 			item := input.Body.Items[index]
 			result, review, err := h.approveOnePublicationReviewTx(ctx, tx, userID, workspaceID, item)
@@ -144,7 +144,7 @@ func (h *PublicationHandler) approvePublicationReviews(ctx context.Context, inpu
 				continue
 			}
 			if result.Review.Problem == "" {
-				approvedByAuthor[review.RequestedBy] = append(approvedByAuthor[review.RequestedBy], review.ID)
+				approvedByAuthor[review.RequestedBy] = append(approvedByAuthor[review.RequestedBy], review)
 			} else if err := h.notifyPublicationReview(ctx, tx, review, review.RequestedBy, review.Decision, false); err != nil {
 				return err
 			}
@@ -215,7 +215,7 @@ func reviewApprovalOutcome(err error) (string, bool) {
 	return "", false
 }
 
-func (h *PublicationHandler) notifyBatchApprovalsTx(ctx context.Context, tx bun.Tx, clientID, workspaceID string, approvedByAuthor map[string][]string) error {
+func (h *PublicationHandler) notifyBatchApprovalsTx(ctx context.Context, tx bun.Tx, clientID, workspaceID string, approvedByAuthor map[string][]models.PublicationReview) error {
 	if h.notifications == nil || len(approvedByAuthor) == 0 {
 		return nil
 	}
@@ -230,7 +230,18 @@ func (h *PublicationHandler) notifyBatchApprovalsTx(ctx context.Context, tx bun.
 	}
 	slices.Sort(authors)
 	for _, author := range authors {
-		outcome, err := notifications.NewPostReviewBatchOutcome(notifications.PostReviewBatchFacts{RecipientUserID: author, WorkspaceID: workspaceID, State: "approved", ReviewIDs: approvedByAuthor[author], ActorName: name})
+		approved := approvedByAuthor[author]
+		if len(approved) == 1 {
+			if err := h.notifyPublicationReview(ctx, tx, approved[0], author, "approved", true); err != nil {
+				return err
+			}
+			continue
+		}
+		ids := make([]string, len(approved))
+		for index, review := range approved {
+			ids[index] = review.ID
+		}
+		outcome, err := notifications.NewPostReviewBatchOutcome(notifications.PostReviewBatchFacts{RecipientUserID: author, WorkspaceID: workspaceID, State: "approved", ReviewIDs: ids, ActorName: name})
 		if err != nil {
 			return err
 		}
