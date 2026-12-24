@@ -307,7 +307,7 @@
 				<section
 					aria-label={column.name}
 					class={[
-						'flex max-h-full max-w-80 min-w-66 flex-1 flex-col rounded-xl bg-muted/55 p-2 transition-shadow',
+						'flex max-h-full max-w-80 min-w-60 flex-1 flex-col rounded-xl bg-muted/55 p-2 transition-shadow',
 						drop?.column === column.id && 'ring-2 ring-ring'
 					]}
 				>
@@ -425,11 +425,12 @@
 					</Button>
 				</section>
 			{/each}
-			<div class="w-64 shrink-0">
+			<div class="shrink-0">
 				{#if naming && naming.id === newGroup}
 					<Input
 						bind:ref={nameField}
 						bind:value={naming.name}
+						class="w-60"
 						maxlength={100}
 						aria-label={m.postmovo_ideas_group_name()}
 						placeholder={m.postmovo_ideas_group_name()}
@@ -438,11 +439,14 @@
 					/>
 				{:else}
 					<Button
-						variant="ghost"
-						class="text-muted-foreground"
+						variant="outline"
+						size="icon-sm"
+						class="mt-2 text-muted-foreground"
+						title={m.postmovo_ideas_new_group()}
+						aria-label={m.postmovo_ideas_new_group()}
 						onclick={() => startNaming(newGroup, '')}
 					>
-						<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new_group()}
+						<ThemeIcon role="add" class="size-4" />
 					</Button>
 				{/if}
 			</div>

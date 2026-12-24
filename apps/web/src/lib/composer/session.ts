@@ -43,7 +43,6 @@ export type ComposerClientErrorCategory =
 	| 'not_found'
 	| 'conflict'
 	| 'invalid_state'
-	| 'not_ready'
 	| 'unavailable';
 
 const composerErrorCodes = [
@@ -410,11 +409,12 @@ export class ComposerSession {
 		}
 	}
 
+	// The server checks the post before it queues it; asking it twice only costs
+	// the author time. A refusal is explained with `validate`.
 	async schedule(): Promise<PublicationAction> {
 		this.#requireActive();
 		const generation = this.#generation;
 		const publication = await this.#ensureSaved();
-		await this.#validateForDelivery();
 		this.#requireGeneration(generation);
 		this.#patch({ phase: 'scheduling', error: null });
 		try {
@@ -433,7 +433,6 @@ export class ComposerSession {
 		this.#requireActive();
 		const generation = this.#generation;
 		const publication = await this.#ensureSaved();
-		await this.#validateForDelivery();
 		this.#requireGeneration(generation);
 		this.#patch({ phase: 'publishing', error: null });
 		try {
@@ -610,19 +609,6 @@ export class ComposerSession {
 			revision: this.#requiredRevision(),
 			status: this.#snapshot.status ?? 'draft'
 		};
-	}
-
-	async #validateForDelivery(): Promise<void> {
-		const issues = await this.validate();
-		this.#requireActive();
-		const blocker = issues.find((issue) => issue.severity === 'error');
-		if (!blocker) return;
-		const failure = new ComposerClientError(
-			'not_ready',
-			blocker.message || blocker.fallback_message
-		);
-		this.#patch({ error: failure.message });
-		throw failure;
 	}
 
 	#requiredRevision(): number {
