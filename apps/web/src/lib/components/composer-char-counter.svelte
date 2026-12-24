@@ -3,6 +3,7 @@
 	import * as Tooltip from '@openpost/ui/components/tooltip';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
+	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
 		mostConstrainedCharacterUsage,
@@ -24,71 +25,30 @@
 			.filter((limit) => platformTextLength(limit.key, content) > limit.limit)
 			.sort((a, b) => a.limit - b.limit)[0]
 	);
-
-	function editorCharacterUsage(value: string): { count: number; limit: number } {
-		const usage = mostConstrainedCharacterUsage(value, limits);
-		if (usage.limit === null) {
-			throw new Error('Editor character usage requires at least one destination limit');
-		}
-		return usage;
-	}
-
-	function getCharCounterColor(count: number, max: number): string {
-		const pct = count / max;
-		if (pct >= 1) return 'text-red-500';
-		if (pct >= 0.8) return 'text-amber-500';
-		return 'text-muted-foreground';
-	}
-
-	function getCharCounterStrokeColor(count: number, max: number): string {
-		const pct = count / max;
-		if (pct >= 1) return '#ef4444';
-		if (pct >= 0.8) return '#f59e0b';
-		return 'currentColor';
-	}
+	const usage = $derived(mostConstrainedCharacterUsage(content, limits));
+	const number = $derived(new Intl.NumberFormat(getLocaleTag()));
+	const label = $derived(
+		usage.count === 1
+			? m.postmovo_composer_chars_one()
+			: m.postmovo_composer_chars_many({ count: number.format(usage.count) })
+	);
 </script>
 
-{#if limits.length > 0}
+{#if limits.length === 0}
+	{#if usage.count > 0}<span data-slot="char-count">{label}</span>{/if}
+{:else}
 	<Tooltip.Root>
 		<Tooltip.Trigger>
 			{#snippet child({ props })}
-				{@const editorUsage = editorCharacterUsage(content)}
 				<button
 					{...props}
 					type="button"
-					class="flex cursor-default items-center gap-1.5 rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
-					aria-label={`${m.compose_character_limits()}: ${editorUsage.count}/${editorUsage.limit}`}
+					data-slot="char-count"
+					data-limits
+					data-over={exceededLimit ? '' : undefined}
+					aria-label={`${m.compose_character_limits()}: ${label}`}
 				>
-					<svg
-						class="h-4 w-4 {getCharCounterColor(editorUsage.count, editorUsage.limit)}"
-						viewBox="0 0 20 20"
-						aria-hidden="true"
-					>
-						<circle
-							cx="10"
-							cy="10"
-							r="8"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.5"
-							opacity="0.15"
-						/>
-						<circle
-							cx="10"
-							cy="10"
-							r="8"
-							fill="none"
-							stroke={getCharCounterStrokeColor(editorUsage.count, editorUsage.limit)}
-							stroke-width="2.5"
-							stroke-linecap="round"
-							stroke-dasharray={50.27}
-							stroke-dashoffset={50.27 * Math.max(0, 1 - editorUsage.count / editorUsage.limit)}
-							transform="rotate(-90 10 10)"
-						/>
-					</svg>
-					<span class="text-xs text-muted-foreground tabular-nums"
-						>{editorUsage.count}/{editorUsage.limit}</span
-					>
+					{label}
 				</button>
 			{/snippet}
 		</Tooltip.Trigger>
@@ -99,14 +59,15 @@
 				</p>
 				{#each limits as pl (pl.key)}
 					{@const platformCount = platformTextLength(pl.key, content)}
-					<div class="flex items-center justify-between gap-2 text-xs">
+					<div class="flex items-center justify-between gap-4 text-xs">
 						<div class="flex items-center gap-1.5">
 							<PlatformIcon platform={pl.key} class="h-3 w-3" /><span>{pl.platform}</span>
 						</div>
 						<span
 							class="tabular-nums {platformCount > pl.limit
-								? 'text-red-500'
-								: 'text-background/70'}">{platformCount}/{pl.limit}</span
+								? 'text-destructive'
+								: 'text-background/70'}"
+							>{number.format(platformCount)}/{number.format(pl.limit)}</span
 						>
 					</div>
 				{/each}

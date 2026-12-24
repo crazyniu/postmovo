@@ -1,8 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { SocialAccount } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
-import DestinationSettingsDialog from './destination-settings-dialog.svelte';
+import DestinationSettings from './destination-settings.svelte';
 
 type SettingDefinition = components['schemas']['SettingDefinition'];
 
@@ -68,12 +68,11 @@ async function userEventEscape(): Promise<void> {
 	await vi.waitFor(() => expect(document.querySelector('[role="listbox"]')).toBeNull());
 }
 
-describe('DestinationSettingsDialog', () => {
+describe('DestinationSettings', () => {
 	it('names TikTok audiences in words and sends the chosen value unchanged', async () => {
 		const onChange = vi.fn();
-		const screen = await render(DestinationSettingsDialog, {
+		const screen = await render(DestinationSettings, {
 			props: {
-				open: true,
 				account: { ...xAccount, platform: 'tiktok' },
 				settings: [
 					setting('privacy_level', 'Who can view this post', {
@@ -94,9 +93,8 @@ describe('DestinationSettingsDialog', () => {
 
 	it('authors explicit disclosure answers and can restore the channel default', async () => {
 		const onChange = vi.fn();
-		const screen = await render(DestinationSettingsDialog, {
+		const screen = await render(DestinationSettings, {
 			props: {
-				open: true,
 				account: youtubeAccount,
 				settings: [
 					setting('self_declared_made_for_kids', 'Made for kids', {
@@ -124,55 +122,9 @@ describe('DestinationSettingsDialog', () => {
 		expect(onChange).toHaveBeenLastCalledWith('self_declared_made_for_kids', null);
 	});
 
-	afterEach(async () => {
-		const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
-		const doneButton = Array.from(dialog?.querySelectorAll('button') ?? []).find(
-			(button) => button.textContent?.trim() === 'Done'
-		);
-		doneButton?.click();
-		if (document.querySelector('[role="dialog"]')) {
-			document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-		}
-		await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
-	});
-
-	it('keeps a required Discord channel editable when Done is pressed without a selection', async () => {
-		const screen = await render(DestinationSettingsDialog, {
-			props: {
-				open: true,
-				account: discordAccount,
-				settings: [
-					setting('channel_id', 'Channel', {
-						control: 'remote_picker',
-						type: 'select',
-						options_source: 'discord_channels',
-						required: true
-					})
-				],
-				values: {},
-				optionGroups: {
-					discord_channels: [{ value: 'channel-1', label: 'Launches' }]
-				},
-				onChange: vi.fn()
-			}
-		});
-
-		await screen.getByRole('button', { name: 'Done' }).click();
-		await expect.element(screen.getByRole('dialog')).toBeVisible();
-		await expect.element(screen.getByRole('alert')).toBeVisible();
-		expect(screen.getByRole('alert').element().textContent).toContain('Channel');
-		await vi.waitFor(() =>
-			expect(document.activeElement).toBe(
-				screen.getByRole('combobox', { name: 'Channel' }).element()
-			)
-		);
-	});
-
 	it('counts a limited title by character, not by UTF-16 unit', async () => {
-		const screen = await render(DestinationSettingsDialog, {
+		const screen = await render(DestinationSettings, {
 			props: {
-				open: true,
-				inline: true,
 				account: youtubeAccount,
 				settings: [
 					setting('title', 'Title', {
@@ -195,9 +147,8 @@ describe('DestinationSettingsDialog', () => {
 		['unknown nested fields', '{"footer":{"text":"Thanks","extra":"preserve"}}']
 	])('keeps an embed with %s editable as raw JSON', async (_case, embed) => {
 		const onChange = vi.fn();
-		const screen = await render(DestinationSettingsDialog, {
+		const screen = await render(DestinationSettings, {
 			props: {
-				open: true,
 				account: discordAccount,
 				settings: [
 					setting('embed', 'Embed', {
@@ -220,9 +171,8 @@ describe('DestinationSettingsDialog', () => {
 
 	it('chooses a TikTok photo cover from attached media rather than an arbitrary index', async () => {
 		const onChange = vi.fn();
-		const screen = await render(DestinationSettingsDialog, {
+		const screen = await render(DestinationSettings, {
 			props: {
-				open: true,
 				account: { ...xAccount, platform: 'tiktok' },
 				settings: [
 					setting('cover_index', 'Cover image', {
@@ -242,9 +192,7 @@ describe('DestinationSettingsDialog', () => {
 		await screen.getByLabelText('Cover image').click();
 		await screen.getByRole('option', { name: 'Second photo' }).click();
 		expect(onChange).toHaveBeenCalledWith('cover_index', 1);
-		expect(
-			document.querySelector('input[type="number"][id="destination-setting-cover_index"]')
-		).toBeNull();
+		expect(document.querySelector('input[type="number"]')).toBeNull();
 	});
 
 	it('keeps unavailable X capabilities out of the main settings while retaining their reasons', async () => {
@@ -252,9 +200,8 @@ describe('DestinationSettingsDialog', () => {
 		const communityReason =
 			'X has not granted this account access to Community publishing options.';
 		const locationReason = 'X has not granted this account access to location publishing options.';
-		const screen = await render(DestinationSettingsDialog, {
+		const screen = await render(DestinationSettings, {
 			props: {
-				open: true,
 				account: xAccount,
 				settings: [
 					setting('quote_url', 'Quote post', {
@@ -281,26 +228,20 @@ describe('DestinationSettingsDialog', () => {
 			}
 		});
 
-		await expect.element(screen.getByRole('heading', { name: 'X settings' })).toBeVisible();
 		await expect.element(screen.getByText('Unavailable (3)')).toBeVisible();
 		await expect.element(screen.getByText(quoteReason)).not.toBeVisible();
 		await screen.getByText('Unavailable (3)').click();
 		await expect.element(screen.getByText(quoteReason)).toBeVisible();
 		await expect.element(screen.getByText(communityReason)).toBeVisible();
 		await expect.element(screen.getByText(locationReason)).toBeVisible();
-		await expect.element(screen.getByRole('button', { name: 'Done' })).toBeVisible();
-
-		expect(document.querySelector('input#destination-setting-quote_url')).toBeNull();
-		expect(document.getElementById('destination-setting-community_id')).toBeNull();
-		expect(document.getElementById('destination-setting-location_id')).toBeNull();
+		expect(document.querySelector('[data-setting]')).toBeNull();
 		expect(document.querySelectorAll('input[placeholder="Search options"]')).toHaveLength(0);
 	});
 
 	it('keeps an authored unsupported value and its reason inspectable', async () => {
 		const quoteReason = 'Quote publishing requires X Enterprise API access.';
-		const screen = await render(DestinationSettingsDialog, {
+		const screen = await render(DestinationSettings, {
 			props: {
-				open: true,
 				account: xAccount,
 				settings: [
 					setting('quote_url', 'Quote post', {
@@ -322,9 +263,7 @@ describe('DestinationSettingsDialog', () => {
 		await expect.element(screen.getByText(quoteReason)).toBeVisible();
 		await expect.element(screen.getByText('https://x.com/example/status/1')).toBeVisible();
 		await expect.element(screen.getByText('Unavailable (1)')).toBeVisible();
-		expect(document.getElementById('destination-setting-quote_url')?.textContent).toBe(
-			'Quote post'
-		);
+		await expect.element(screen.getByText('Quote post')).toBeVisible();
 	});
 
 	describe('setting rules', () => {
@@ -349,23 +288,22 @@ describe('DestinationSettingsDialog', () => {
 
 		it('reveals nested options under an enabled parent and clears them when it turns off', async () => {
 			const onChange = vi.fn();
-			const screen = await render(DestinationSettingsDialog, {
+			const screen = await render(DestinationSettings, {
 				props: {
-					open: true,
 					account: xAccount,
 					settings: family,
 					values: { sponsored: false },
 					onChange
 				}
 			});
-			await expect.element(screen.getByRole('checkbox', { name: 'Sponsored' })).toBeVisible();
-			expect(screen.getByRole('checkbox', { name: 'Own brand' }).query()).toBeNull();
+			await expect.element(screen.getByRole('switch', { name: 'Sponsored' })).toBeVisible();
+			expect(screen.getByRole('switch', { name: 'Own brand' }).query()).toBeNull();
 
 			await screen.rerender({ values: { sponsored: true, own_brand: true } });
-			await expect.element(screen.getByRole('checkbox', { name: 'Own brand' })).toBeVisible();
-			await expect.element(screen.getByRole('checkbox', { name: 'Partner brand' })).toBeVisible();
+			await expect.element(screen.getByRole('switch', { name: 'Own brand' })).toBeVisible();
+			await expect.element(screen.getByRole('switch', { name: 'Partner brand' })).toBeVisible();
 
-			await screen.getByRole('checkbox', { name: 'Sponsored' }).click();
+			await screen.getByRole('switch', { name: 'Sponsored' }).click();
 			expect(onChange).toHaveBeenCalledWith('sponsored', false);
 			expect(onChange).toHaveBeenCalledWith('own_brand', false);
 			expect(onChange).toHaveBeenCalledWith('partner_brand', false);
@@ -374,77 +312,65 @@ describe('DestinationSettingsDialog', () => {
 		it('treats a parent as on while a nested option is on', async () => {
 			// Posts saved before the parent existed, or stored with the parent's
 			// unset default of false, keep their nested choice.
-			const screen = await render(DestinationSettingsDialog, {
+			const screen = await render(DestinationSettings, {
 				props: {
-					open: true,
 					account: xAccount,
 					settings: family,
 					values: { sponsored: false, own_brand: true },
 					onChange: vi.fn()
 				}
 			});
-			await expect.element(screen.getByRole('checkbox', { name: 'Own brand' })).toBeChecked();
+			await expect.element(screen.getByRole('switch', { name: 'Own brand' })).toBeChecked();
+			await expect.element(screen.getByRole('switch', { name: 'Partner brand' })).not.toBeChecked();
 			await expect
-				.element(screen.getByRole('checkbox', { name: 'Partner brand' }))
-				.not.toBeChecked();
-			await expect
-				.element(screen.getByRole('checkbox', { name: 'Sponsored', exact: true }))
+				.element(screen.getByRole('switch', { name: 'Sponsored', exact: true }))
 				.toBeChecked();
 		});
 
-		it('blocks Done until a required nested option is chosen', async () => {
-			const screen = await render(DestinationSettingsDialog, {
+		it('asks for a nested option until one is chosen', async () => {
+			const screen = await render(DestinationSettings, {
 				props: {
-					open: true,
 					account: xAccount,
 					settings: family,
 					values: { sponsored: true },
 					onChange: vi.fn()
 				}
 			});
-			const message = screen
-				.getByRole('dialog')
-				.getByText('Pick who the sponsorship promotes.', { exact: true });
+			const message = screen.getByText('Pick who the sponsorship promotes.', { exact: true });
 			await expect.element(message).toBeVisible();
-			await screen.getByRole('button', { name: 'Done' }).click();
-			await expect.element(screen.getByRole('dialog')).toBeVisible();
 
 			await screen.rerender({
 				values: { sponsored: true, partner_brand: true }
 			});
 			expect(message.query()).toBeNull();
-			await screen.getByRole('button', { name: 'Done' }).click();
-			await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
 		});
 
 		it('disables an option with its reason while a conflicting value is set', async () => {
-			const screen = await render(DestinationSettingsDialog, {
+			const screen = await render(DestinationSettings, {
 				props: {
-					open: true,
 					account: xAccount,
 					settings: family,
 					values: { sponsored: true, audience: 'private' },
 					onChange: vi.fn()
 				}
 			});
-			await expect.element(screen.getByRole('checkbox', { name: 'Partner brand' })).toBeDisabled();
+			await expect.element(screen.getByRole('switch', { name: 'Partner brand' })).toBeDisabled();
 			await expect
 				.element(screen.getByText('Partner posts must be visible to others.'))
 				.toBeVisible();
-			await expect.element(screen.getByRole('checkbox', { name: 'Own brand' })).toBeEnabled();
+			await expect.element(screen.getByRole('switch', { name: 'Own brand' })).toBeEnabled();
 
 			await screen.rerender({
 				values: { sponsored: true, audience: 'public' }
 			});
-			await expect.element(screen.getByRole('checkbox', { name: 'Partner brand' })).toBeEnabled();
+			await expect.element(screen.getByRole('switch', { name: 'Partner brand' })).toBeEnabled();
 			expect(screen.getByText('Partner posts must be visible to others.').query()).toBeNull();
 		});
 
 		it('greys out a TikTok interaction the creator turned off and says why', async () => {
 			const reason = "Turned off in this account's TikTok settings.";
-			const screen = await render(DestinationSettingsDialog, {
+			const screen = await render(DestinationSettings, {
 				props: {
-					open: true,
 					account: { ...xAccount, platform: 'tiktok' },
 					settings: [
 						{
@@ -473,10 +399,10 @@ describe('DestinationSettingsDialog', () => {
 					onChange: vi.fn()
 				}
 			});
-			const duet = screen.getByRole('checkbox', { name: 'Allow Duet' });
+			const duet = screen.getByRole('switch', { name: 'Allow Duet' });
 			await expect.element(duet).toBeDisabled();
 			await expect.element(screen.getByText(reason)).toBeVisible();
-			await expect.element(screen.getByRole('checkbox', { name: 'Allow comments' })).toBeEnabled();
+			await expect.element(screen.getByRole('switch', { name: 'Allow comments' })).toBeEnabled();
 
 			await screen.rerender({ values: { duet: true } });
 			await expect.element(duet).toBeEnabled();
@@ -484,9 +410,8 @@ describe('DestinationSettingsDialog', () => {
 
 		it('disables a choice whose rule matches and says why', async () => {
 			const onChange = vi.fn();
-			const screen = await render(DestinationSettingsDialog, {
+			const screen = await render(DestinationSettings, {
 				props: {
-					open: true,
 					account: xAccount,
 					settings: [
 						setting('audience', 'Audience', {
@@ -526,9 +451,8 @@ describe('DestinationSettingsDialog', () => {
 				dependencies: [{ key: 'own_brand', operator: 'equals' as const, value: true }],
 				links: [{ label: 'the policy', url: 'https://example.com/policy' }]
 			};
-			const screen = await render(DestinationSettingsDialog, {
+			const screen = await render(DestinationSettings, {
 				props: {
-					open: true,
 					account: xAccount,
 					settings: [...family, setting('headline', 'Headline')],
 					notices: [
@@ -552,8 +476,8 @@ describe('DestinationSettingsDialog', () => {
 			await expect
 				.element(screen.getByRole('link', { name: 'the policy' }))
 				.toHaveAttribute('href', 'https://example.com/policy');
-			const ownBrand = document.getElementById('destination-setting-own_brand')!;
-			const partner = document.getElementById('destination-setting-partner_brand')!;
+			const ownBrand = document.querySelector('[data-setting="own_brand"]')!;
+			const partner = document.querySelector('[data-setting="partner_brand"]')!;
 			const noticeElement = shown.element();
 			expect(
 				ownBrand.compareDocumentPosition(noticeElement) & Node.DOCUMENT_POSITION_FOLLOWING
@@ -562,20 +486,6 @@ describe('DestinationSettingsDialog', () => {
 				noticeElement.compareDocumentPosition(partner) & Node.DOCUMENT_POSITION_FOLLOWING
 			).toBeTruthy();
 			expect(screen.getByText('At publish time.').query()).toBeNull();
-		});
-
-		it('names the provider account the destination posts to', async () => {
-			const screen = await render(DestinationSettingsDialog, {
-				props: {
-					open: true,
-					account: xAccount,
-					settings: [],
-					postingAs: 'Creator Name',
-					values: {},
-					onChange: vi.fn()
-				}
-			});
-			await expect.element(screen.getByText('Posting to Creator Name')).toBeVisible();
 		});
 	});
 
@@ -609,9 +519,8 @@ describe('DestinationSettingsDialog', () => {
 
 		it('shows the default policy without a duplicate None option', async () => {
 			const onChange = vi.fn();
-			const screen = await render(DestinationSettingsDialog, {
+			const screen = await render(DestinationSettings, {
 				props: {
-					open: true,
 					account: discordAccount,
 					settings: discordMentionSettings,
 					values: { channel_id: 'channel-1' },
@@ -645,7 +554,6 @@ describe('DestinationSettingsDialog', () => {
 				item.key === 'channel_id' ? item : { ...item, legacy: true }
 			);
 			const props = {
-				open: true,
 				account: discordAccount,
 				settings: legacySettings,
 				optionGroups: {
@@ -654,16 +562,15 @@ describe('DestinationSettingsDialog', () => {
 				},
 				onChange: vi.fn()
 			};
-			const fresh = await render(DestinationSettingsDialog, {
+			const fresh = await render(DestinationSettings, {
 				props: { ...props, values: { channel_id: 'channel-1' } }
 			});
-			await expect.element(fresh.getByRole('dialog')).toBeVisible();
+			await expect.element(fresh.getByRole('combobox', { name: 'Channel' })).toBeVisible();
 			expect(fresh.getByRole('button', { name: 'Mentions', exact: true }).query()).toBeNull();
 			expect(fresh.getByText(/Unavailable/).query()).toBeNull();
-			await fresh.getByRole('button', { name: 'Done', exact: true }).click();
 			await fresh.unmount();
 
-			const saved = await render(DestinationSettingsDialog, {
+			const saved = await render(DestinationSettings, {
 				props: {
 					...props,
 					values: {
@@ -685,9 +592,8 @@ describe('DestinationSettingsDialog', () => {
 			const narrowedSettings = discordMentionSettings.map((item) =>
 				item.key === 'mention_policy' ? { ...item, options: ['none', 'selected'] } : item
 			);
-			const screen = await render(DestinationSettingsDialog, {
+			const screen = await render(DestinationSettings, {
 				props: {
-					open: true,
 					account: discordAccount,
 					settings: narrowedSettings,
 					values: {
@@ -719,9 +625,8 @@ it.each([
 ])(
 	'shows YouTube description byte usage and validity ($bytes bytes)',
 	async ({ text, bytes, invalid }) => {
-		const screen = await render(DestinationSettingsDialog, {
+		const screen = await render(DestinationSettings, {
 			props: {
-				open: true,
 				account: youtubeAccount,
 				settings: [setting('description', 'Description', { type: 'textarea' })],
 				values: { description: text },
@@ -732,16 +637,13 @@ it.each([
 		await expect
 			.element(screen.getByRole('textbox', { name: 'Description', exact: true }))
 			.toHaveAttribute('aria-invalid', String(invalid));
-		await screen.getByRole('button', { name: 'Done', exact: true }).click();
 	}
 );
 
 it('says that a caption file is there and removes it together with its language', async () => {
 	const onChange = vi.fn();
-	const screen = await render(DestinationSettingsDialog, {
+	const screen = await render(DestinationSettings, {
 		props: {
-			open: true,
-			inline: true,
 			account: youtubeAccount,
 			settings: [
 				setting('caption_media_id', 'Caption file', { type: 'media', control: 'captions_file' }),

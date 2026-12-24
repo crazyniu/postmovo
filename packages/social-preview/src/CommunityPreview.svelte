@@ -83,7 +83,7 @@
     </div>
   {/if}
 
-  {#if editing()?.text}<div class="post-body">{@render editing()!.text(primary)}</div>{:else if body}<div class="post-body"><MarkdownText text={body} {platform} mentions={primary.mentions} /></div>{/if}
+  {#if editing()?.text}<div class="post-body">{@render editing()!.text!(primary)}</div>{:else if body}<div class="post-body"><MarkdownText text={body} {platform} mentions={primary.mentions} /></div>{/if}
   {#if model.card}
     <PreviewAttachment segment={primary} card={model.card} {platform} />
   {/if}

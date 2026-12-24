@@ -69,8 +69,6 @@ export interface ComposerHost {
 	readonly attachmentRequirements: Record<string, AttachmentRequirement>;
 	readonly hasPendingPasteMediaUploads: boolean;
 	readonly pasteMediaUploadBlocker: () => string;
-	settingsAccountId: string;
-	settingsDialogOpen: boolean;
 	readonly resolvedCapabilities: Record<string, ResolvedAccountCapabilityWithReadiness>;
 	readonly getVariantContent: (accountId: string, postKey: string) => string | null;
 	readonly getVariantPost: (accountId: string, postKey: string) => VariantPost | null;

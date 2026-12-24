@@ -48,7 +48,7 @@
           : ""}</span
       >
     {/if}
-    {#if editing()?.text && primary}{@render editing()!.text(primary)}{:else if primary?.text}<p dir="auto">{primary.text}</p>{/if}
+    {#if editing()?.text && primary}{@render editing()!.text!(primary)}{:else if primary?.text}<p dir="auto">{primary.text}</p>{/if}
     {#if model.business?.topic === "offer"}
       {#if model.business.couponCode}<span class="coupon"
           >{t().code} <strong>{model.business.couponCode}</strong></span

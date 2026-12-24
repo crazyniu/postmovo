@@ -5,7 +5,6 @@
 	import * as Drawer from '@openpost/ui/components/drawer';
 	import ConnectNetworks from '#lib/postmovo/channels/connect-networks.svelte';
 	import RequestChannel from '#lib/postmovo/channels/request-channel.svelte';
-	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let {
@@ -20,11 +19,6 @@
 		platform?: string;
 		draftId?: string;
 	} = $props();
-
-	// PostMovo fork: the plans take this drawer's place; they would open behind it.
-	$effect(() => {
-		if (planDialog.open) open = false;
-	});
 
 	// The network's sign-in opens once this drawer has taken focus; opened any
 	// earlier, the drawer's own focus would close it again.

@@ -37,7 +37,7 @@
           <span class="app-badge">APP</span>
           <span>{model.createdAtLabel ?? t().now}</span>
         </header>
-        {#if editing()?.text}{@render editing()!.text(segment)}{:else if segment.text}<p dir="auto"><RichText text={segment.text} platform="discord" mentions={segment.mentions} /></p>{/if}
+        {#if editing()?.text}{@render editing()!.text!(segment)}{:else if segment.text}<p dir="auto"><RichText text={segment.text} platform="discord" mentions={segment.mentions} /></p>{/if}
         {#if segment.card ?? (index === 0 ? model.card : undefined)}<PreviewAttachment {segment}
             card={(segment.card ?? model.card)!}
             platform="discord"

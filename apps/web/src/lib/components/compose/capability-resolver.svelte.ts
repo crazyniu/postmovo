@@ -42,8 +42,6 @@ type CapabilityResolverHost = Pick<
 	| 'attachmentRequirements'
 	| 'mediaAltTexts'
 	| 'mediaAltTextForAccount'
-	| 'settingsAccountId'
-	| 'settingsDialogOpen'
 	| 'settingsForAccount'
 	| 'visibleSettings'
 	| 'destinationSettingsForAccount'
@@ -391,13 +389,12 @@ export class ComposerCapabilityResolver {
 		await Promise.allSettled(workers);
 	};
 
-	openDestinationSettings = (account: SocialAccount) => {
+	/** Reads what an account's fields offer, such as boards and playlists. */
+	loadSettings = (account: SocialAccount) => {
 		this.host.settingsByAccount = {
 			...this.host.settingsByAccount,
 			[account.id]: this.host.settingsForAccount(account)
 		};
-		this.host.settingsAccountId = account.id;
-		this.host.settingsDialogOpen = true;
 		void this.loadDestinationOptions(account);
 	};
 

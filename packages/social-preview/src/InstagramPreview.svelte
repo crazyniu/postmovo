@@ -87,7 +87,7 @@
       {#snippet captionRow()}
         <div class="caption">
           <div class="caption-text">
-            {#if editing()?.text}{@render editing()!.text(primary)}{:else}
+            {#if editing()?.text}{@render editing()!.text!(primary)}{:else}
             <PreviewText
               text={primary.text}
               author={platform === "pixelfed" ? undefined : handle}

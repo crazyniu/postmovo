@@ -209,6 +209,7 @@ export function makeVariantRecord(sourcePosts: PostItem[]): Record<string, Varia
 		])
 	);
 }
+/** One entry per part of the post; a part without its own entry follows the post. */
 export function normalizeVariantRecord(
 	record: Record<string, VariantPost> | undefined,
 	sourcePosts: PostItem[]
@@ -220,10 +221,10 @@ export function normalizeVariantRecord(
 				post.key,
 				{
 					content: value?.content ?? post.content,
-					mentions: value?.contentInherited ? post.mentions : value?.mentions,
+					mentions: !value || value.contentInherited ? post.mentions : value.mentions,
 					mediaIds: value?.mediaIds ? [...value.mediaIds] : [...post.mediaIds],
-					contentInherited: value?.contentInherited ?? false,
-					mediaInherited: value?.mediaInherited ?? false
+					contentInherited: value ? (value.contentInherited ?? false) : true,
+					mediaInherited: value ? (value.mediaInherited ?? false) : true
 				}
 			];
 		})

@@ -4,6 +4,8 @@ import {
 	encodeThreadDraft,
 	decodeThreadDraft,
 	getDraftPresentation,
+	makeEmptyPost,
+	normalizeVariantRecord,
 	THREAD_DRAFT_PREFIX,
 	type VariantPost
 } from './draft-utils';
@@ -594,5 +596,22 @@ describe('TikTok fallback output profile', () => {
 		});
 
 		expect(payload.renditions[0].output_profile).toBe('tiktok.photo');
+	});
+});
+
+it('lets an account without its own version of a part follow the post', () => {
+	const post = { ...makeEmptyPost(), content: 'Shared', mediaIds: ['photo'] };
+	const added = makeEmptyPost();
+	const record = normalizeVariantRecord(
+		{ [post.key]: { content: 'Own', mediaIds: [], contentInherited: false, mediaInherited: true } },
+		[post, added]
+	);
+	expect(record[post.key]).toMatchObject({ content: 'Own', contentInherited: false });
+	expect(record[added.key]).toMatchObject({ contentInherited: true, mediaInherited: true });
+	expect(normalizeVariantRecord(undefined, [post])[post.key]).toMatchObject({
+		content: 'Shared',
+		mediaIds: ['photo'],
+		contentInherited: true,
+		mediaInherited: true
 	});
 });

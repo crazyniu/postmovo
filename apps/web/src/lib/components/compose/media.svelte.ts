@@ -24,7 +24,7 @@ import {
 	resolveImageCaptionRetryContext,
 	boundImageCaptionPostContext
 } from '#lib/image-caption.ts';
-import { mediaExists, queryMediaMetadata } from '#lib/query/media.ts';
+import { queryMediaMetadata } from '#lib/query/media.ts';
 import { getLocaleTag } from '#lib/i18n.ts';
 import {
 	type PostItem,
@@ -135,9 +135,6 @@ export class ComposerMedia {
 	/** Automatic fits already tried per account, image and limits, so a failure never loops. */
 	private readonly autoFitAttempts = new Set<string>();
 
-	/** Called when the user changes the media shown on All. */
-	onSharedMediaEdit: () => void = () => {};
-
 	/**
 	 * Per-account media the system derived from All by fitting an image, keyed by account and post.
 	 * These are not user customizations and follow All when its media changes.
@@ -150,6 +147,11 @@ export class ComposerMedia {
 		const entry = this.fitDerived.get(this.fitDerivedKey(accountId, postKey));
 		const ids = this.host.getVariantMediaIds(accountId, postKey);
 		return !!entry && !!ids && arraysEqual(ids, entry.fitted);
+	};
+
+	/** A fitted copy the author keeps for one account no longer follows the post. */
+	keepFit = (accountId: string, postKey: string) => {
+		this.fitDerived.delete(this.fitDerivedKey(accountId, postKey));
 	};
 
 	/** Hands fitted media back to All once the user edited it or All's media moved on. */
@@ -223,8 +225,6 @@ export class ComposerMedia {
 	readonly captionPostContexts = new SvelteMap<string, string>();
 
 	editingAltMediaId = $state<string | null>(null);
-
-	previewMediaOpen = $state(false);
 
 	readonly imagePreparationContext = $derived.by(() =>
 		JSON.stringify({
@@ -409,14 +409,14 @@ export class ComposerMedia {
 		);
 	};
 
-	visiblePasteMediaUploads = (post: PostItem): PasteMediaUploadItem[] => {
-		const target = this.pasteMediaTargetForPost(post);
-		return target ? this.pasteMediaUploadsForTarget(target) : [];
-	};
-
-	visiblePasteMediaFeedback = (post: PostItem): string[] => {
-		const target = this.pasteMediaTargetForPost(post);
-		if (!target || this.pasteMediaFeedback?.targetKey !== pasteMediaTargetKey(target)) return [];
+	/** Why files were refused, in the post itself or in one account's own files. */
+	refusedFiles = (post: PostItem, variantAccountId: string | null): string[] => {
+		const target = {
+			workspaceId: this.host.selectedWorkspaceId,
+			postKey: post.key,
+			variantAccountId
+		};
+		if (this.pasteMediaFeedback?.targetKey !== pasteMediaTargetKey(target)) return [];
 		return this.pasteMediaFeedback.messages;
 	};
 
@@ -613,7 +613,10 @@ export class ComposerMedia {
 
 	imageFitCandidates = (account: SocialAccount): string[] => {
 		const resolved = this.host.resolvedCapabilities[account.id];
-		if (!resolved) return [];
+		// Shrinking a picture does not help a network that takes none.
+		const mimes = resolved?.media.allowed_mimes ?? [];
+		if (!resolved || (mimes.length > 0 && !mimes.some((mime) => mime.startsWith('image/'))))
+			return [];
 		const ids = [
 			...new Set(
 				this.host.posts.flatMap(
@@ -885,11 +888,9 @@ export class ComposerMedia {
 		to: string,
 		accountId: string,
 		width?: number,
-		height?: number,
-		restore = false
+		height?: number
 	) => {
-		const sourceSize = this.mediaPreviewMetadata.get(restore ? to : from) ?? {};
-		const fittedSize = restore ? (this.mediaPreviewMetadata.get(from) ?? {}) : { width, height };
+		const sourceSize = this.mediaPreviewMetadata.get(from) ?? {};
 		this.host.mediaSettingsByAccount = {
 			...this.host.mediaSettingsByAccount,
 			[to]: {
@@ -898,117 +899,12 @@ export class ComposerMedia {
 					...fittedImageSettings(
 						this.host.mediaSettingsByAccount[from]?.[accountId] ?? {},
 						sourceSize,
-						fittedSize,
-						restore
+						{ width, height }
 					),
 					alt_text: this.mediaAltTextForAccount(from, accountId)
 				}
 			}
 		};
-	};
-
-	readonly restorableImages = $derived.by(() => {
-		const ids = [
-			...new Set(this.host.posts.flatMap((post) => this.host.getEditorMediaIdsForPost(post)))
-		];
-		return ids
-			.filter((id) => this.imagePreparationSources.has(id))
-			.map((id) => ({ id, number: ids.indexOf(id) + 1 }));
-	});
-
-	restoreOriginalImage = async (mediaId: string) => {
-		const original = this.imagePreparationSources.get(mediaId);
-		if (!original || this.fittingImageId) return;
-		const accountId = this.host.activeVariantAccountId;
-		// A prepared media id without a per-account variant override belongs to the shared
-		// segments; restoring it replaces that attachment for every account, like the
-		// shared view does, while preserving per-account settings and captions.
-		const overrideAccount = (() => {
-			if (!accountId) return null;
-			const overridden = this.host.posts.some((post) => {
-				const variantIds = this.host.getVariantMediaIds(accountId, post.key);
-				// Settings-only media decisions keep the shared id list; restoring those
-				// attachments still replaces the shared segments for every account.
-				return (
-					variantIds !== null &&
-					(variantIds.length !== post.mediaIds.length ||
-						variantIds.some((id, index) => id !== post.mediaIds[index])) &&
-					variantIds.includes(mediaId)
-				);
-			});
-			return overridden ? accountId : null;
-		})();
-		const context = this.imagePreparationContext,
-			workspaceId = this.host.selectedWorkspaceId,
-			generation = this.host.saveGeneration;
-		const session = captureQueryMutationSession();
-		// Without an answer the original counts as there: saving tells otherwise.
-		const exists = await mediaExists(workspaceId, original).catch(() => true);
-		if (exists) await this.hydrateMediaMetadata(workspaceId, [original]);
-		if (
-			!this.host.saveMutationViewIsCurrent(session, generation, workspaceId) ||
-			(overrideAccount && overrideAccount !== this.host.activeVariantAccountId) ||
-			context !== this.imagePreparationContext
-		)
-			return;
-		if (!exists) {
-			// Deleted from the media library. The post keeps the copy it has.
-			this.imagePreparationSources.delete(mediaId);
-			this.host.error = m.error_reason_not_found();
-			return;
-		}
-		const alt = overrideAccount
-			? this.mediaAltTextForAccount(mediaId, overrideAccount)
-			: (this.mediaAltTexts.get(mediaId) ?? '');
-		if (overrideAccount) {
-			this.transferPreparedImageSettings(
-				mediaId,
-				original,
-				overrideAccount,
-				undefined,
-				undefined,
-				true
-			);
-		} else {
-			for (const id of this.host.selectedAccountIds) {
-				if (
-					!this.host.posts.some(
-						(post) =>
-							post.mediaIds.includes(mediaId) && this.host.getVariantMediaIds(id, post.key) === null
-					)
-				)
-					continue;
-				this.transferPreparedImageSettings(mediaId, original, id, undefined, undefined, true);
-				this.followPreparedImageCaption(mediaId, original, id);
-			}
-			this.mediaAltTexts = new SvelteMap(this.mediaAltTexts).set(original, alt);
-		}
-		this.followPreparedImageCaption(mediaId, original, overrideAccount);
-		let swappedSharedMedia = false;
-		for (let index = 0; index < this.host.posts.length; index++) {
-			if (overrideAccount) {
-				const ids = this.host.getEditorMediaIdsForPost(this.host.posts[index]);
-				if (ids.includes(mediaId))
-					this.host.setEditorMediaIds(
-						index,
-						ids.map((id) => (id === mediaId ? original : id))
-					);
-			} else if (this.host.posts[index].mediaIds.includes(mediaId)) {
-				// Shared restores keep detached per-account media decisions intact; write
-				// through the post owner instead of the active destination variant.
-				this.host.posts = this.host.posts.map((item, postIndex) =>
-					postIndex === index
-						? {
-								...item,
-								mediaIds: item.mediaIds.map((id) => (id === mediaId ? original : id))
-							}
-						: item
-				);
-				swappedSharedMedia = true;
-			}
-		}
-		if (swappedSharedMedia) this.host.scheduleAutoSave();
-		this.imagePreparationNotice = '';
 	};
 
 	/** Uploads files in place, in the post that is being written. False when none could be added. */
@@ -1091,7 +987,6 @@ export class ComposerMedia {
 			this.host.posts = this.host.posts.map((p, i) =>
 				i === postIndex ? { ...p, mediaIds: p.mediaIds.filter((_, mi) => mi !== mediaIndex) } : p
 			);
-			this.onSharedMediaEdit();
 		}
 		const stillAttached =
 			mediaId &&
@@ -1123,22 +1018,6 @@ export class ComposerMedia {
 		this.host.validationIssues = [];
 		this.host.scheduleAutoSave();
 		this.host.scheduleCapabilityResolve();
-	};
-
-	private addMediaToPost = (postIndex: number, mediaId: string) => {
-		const post = this.host.posts[postIndex];
-		if (!post) return;
-		if (this.host.activeVariantAccountId) {
-			this.setVariantMediaIds(this.host.activeVariantAccountId, postIndex, [
-				...this.host.getEditorMediaIdsForPost(post),
-				mediaId
-			]);
-			return;
-		}
-		this.host.posts = this.host.posts.map((p, i) =>
-			i === postIndex ? { ...p, mediaIds: [...p.mediaIds, mediaId] } : p
-		);
-		this.onSharedMediaEdit();
 	};
 
 	snapshotAccountMediaAltTexts = (accountId: string, mediaIds: string[]) => {

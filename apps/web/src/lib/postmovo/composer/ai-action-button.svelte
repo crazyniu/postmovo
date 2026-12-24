@@ -22,9 +22,8 @@
 {#if config.data?.available}
 	<Button
 		type="button"
-		variant="secondary"
-		size="sm"
-		class="ms-auto min-h-11 md:min-h-8"
+		variant="outline"
+		size="xs"
 		disabled={disabled || building}
 		onclick={() => void onclick()}
 		aria-label={label}

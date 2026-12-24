@@ -52,11 +52,11 @@
 </script>
 
 <section class="space-y-3" aria-labelledby="text-card-heading">
-	<h3 id="text-card-heading" class="text-sm font-semibold">{m.text_card_title()}</h3>
+	<h3 id="text-card-heading" class="text-muted-foreground">{m.text_card_title()}</h3>
 	<AppSelect
 		value={mode}
 		ariaLabel={m.text_card_title()}
-		class="h-11"
+		class="w-full"
 		options={[
 			{ value: 'text_only', label: m.text_card_only_text() },
 			{ value: 'always', label: m.text_card_with_media() },

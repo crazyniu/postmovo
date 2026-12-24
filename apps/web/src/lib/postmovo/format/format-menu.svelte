@@ -38,7 +38,8 @@
 			<button
 				{...props}
 				type="button"
-				class="flex size-11 items-center justify-center rounded-md font-serif text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 md:size-7"
+				data-slot="content-tool"
+				class="font-serif font-semibold"
 				aria-label={m.postmovo_format_text()}
 				title={m.postmovo_format_text()}
 				data-testid="composer-format">Aa</button
