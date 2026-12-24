@@ -25,13 +25,13 @@ function setup(progress: { state: 'waiting' | 'connected' | 'failed'; reason?: s
 		response: new Response()
 	}));
 	const onClose = vi.fn();
-	const onRefresh = vi.fn(async () => {});
-	render(TelegramConnectionDialog, { workspaceID: 'studio', onClose, onRefresh });
-	return { post, onClose, onRefresh };
+	const onConnected = vi.fn();
+	render(TelegramConnectionDialog, { workspaceID: 'studio', onClose, onConnected });
+	return { post, onClose, onConnected };
 }
 
-it('asks for no chat ID and closes by itself once the channel is connected', async () => {
-	const { post, onClose, onRefresh } = setup([{ state: 'waiting' }, { state: 'connected' }]);
+it('asks for no chat ID and hands over by itself once the channel is connected', async () => {
+	const { post, onConnected } = setup([{ state: 'waiting' }, { state: 'connected' }]);
 	await expect
 		.element(page.getByRole('textbox', { name: 'Connection command' }))
 		.toHaveValue(command.code);
@@ -41,8 +41,7 @@ it('asks for no chat ID and closes by itself once the channel is connected', asy
 	expect(post).toHaveBeenCalledExactlyOnceWith('/accounts/telegram/connection-code', {
 		body: { workspace_id: 'studio' }
 	});
-	await expect.poll(() => onClose, { timeout: 8000 }).toHaveBeenCalledOnce();
-	expect(onRefresh).toHaveBeenCalledOnce();
+	await expect.poll(() => onConnected, { timeout: 8000 }).toHaveBeenCalledOnce();
 });
 
 it('says why a channel was refused and offers a new command', async () => {

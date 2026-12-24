@@ -5,7 +5,6 @@
 	import { client } from '#lib/api/client.ts';
 	import type { components } from '#lib/api/types.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { showToast } from '#lib/toast.ts';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
@@ -16,11 +15,12 @@
 	let {
 		workspaceID,
 		onClose,
-		onRefresh
+		onConnected
 	}: {
 		workspaceID: string;
 		onClose: () => void;
-		onRefresh: () => Promise<void>;
+		/** The channel is connected; the owner loads it, names it and closes this. */
+		onConnected: () => void;
 	} = $props();
 
 	const pollEvery = 2000;
@@ -75,13 +75,7 @@
 			.GET('/accounts/telegram/connection-code/{id}', { params: { path: { id: issued.id } } })
 			.catch(() => ({ data: undefined }));
 		if (disposed || command?.id !== issued.id) return;
-		if (data?.state === 'connected') {
-			await onRefresh();
-			if (disposed) return;
-			showToast(m.accounts_telegram_connected(), 'success');
-			onClose();
-			return;
-		}
+		if (data?.state === 'connected') return onConnected();
 		if (data?.state === 'failed') {
 			error = failureMessage(data.reason);
 			return;

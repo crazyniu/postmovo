@@ -24,7 +24,6 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { createQuery } from '@tanstack/svelte-query';
-	import type { Component } from 'svelte';
 	import {
 		accountProvidersQueryOptions,
 		publicationReviewInboxQueryOptions,
@@ -49,6 +48,8 @@
 	import ReorderList from './reorder-list.svelte';
 	import SidebarViews from '#lib/postmovo/views/sidebar-views.svelte';
 	import { saveChannelOrder } from '#lib/postmovo/channels/channel-order.ts';
+	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
+	import { connectDialog } from '#lib/postmovo/channels/connect-dialog.svelte.ts';
 	import AccountMenu from '#lib/postmovo/account/account-menu.svelte';
 	import ChannelUsageCard from '#lib/postmovo/billing/channel-usage-card.svelte';
 	import PlanDialog from '#lib/postmovo/billing/plan-dialog.svelte';
@@ -115,6 +116,7 @@
 		enabled: Boolean(workspaceId) && !confined
 	}));
 	const channels = $derived(accounts.data ?? []);
+	const standing = createChannelStanding(() => (confined ? '' : workspaceId));
 	const channelEntries = $derived(channels.map((channel) => ({ key: channel.id, channel })));
 	const canReorder = $derived(Boolean(workspace?.can_edit) && channels.length > 1);
 	const queueCounts = createQuery(() => ({
@@ -227,23 +229,18 @@
 		sidebar.setOpenMobile(false);
 	}
 
-	type ConnectDialogProps = { open?: boolean; onConnected: (accountIDs: string[]) => void };
-
 	// Connect a channel opens Buffer's connect dialog in place; a modified click
-	// still opens Settings › Channels. The dialog loads on first use.
-	let ConnectDialog = $state.raw<Component<ConnectDialogProps, object, 'open'>>();
-	let connectOpen = $state(false);
-	async function openConnect(event: MouseEvent) {
+	// still opens Settings › Channels.
+	function openConnect(event: MouseEvent) {
 		if (isBrowserHandledClick(event)) return;
 		event.preventDefault();
 		sidebar.setOpenMobile(false);
-		ConnectDialog ??= (await import('./compose/composer-connect-dialog.svelte')).default;
-		connectOpen = true;
+		connectDialog.show();
 	}
 
 	function startNewPost(event: MouseEvent) {
 		sidebar.setOpenMobile(false);
-		if (!ui.startNewPost() || pathname === '/') event.preventDefault();
+		if (!ui.startNewPost()) event.preventDefault();
 	}
 </script>
 
@@ -305,7 +302,8 @@
 					</button>
 				{/if}
 			</div>
-			{#if workspace?.can_edit}
+			<!-- A post needs a channel, so New comes with the first one. -->
+			{#if workspace?.can_edit && standing.some}
 				<a
 					href={resolve('/')}
 					class="flex h-10 items-center justify-center gap-1.5 rounded-md bg-primary font-semibold text-primary-foreground transition-colors group-data-[collapsible=icon]:size-8 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none [@media(pointer:coarse)]:h-11"
@@ -362,7 +360,7 @@
 								</a>
 							{/snippet}
 						</Sidebar.MenuButton>
-						{#if id === 'publications' && countsLoaded}
+						{#if id === 'publications' && countsLoaded && standing.some}
 							<Sidebar.MenuBadge
 								class="end-2 top-1/2! min-w-0 -translate-y-1/2 px-0 font-normal text-muted-foreground"
 								aria-hidden="true">{queuedTotal}</Sidebar.MenuBadge
@@ -385,12 +383,17 @@
 
 			{#if !confined}
 				<SidebarViews {workspaceId} onnavigate={() => sidebar.setOpenMobile(false)} />
-				<Sidebar.Group class="mt-3 p-0 group-data-[collapsible=icon]:hidden">
-					<div class="flex items-center justify-between px-2 pt-2 pb-1.5">
+				<Sidebar.Group
+					class={[
+						'mt-3 p-0 group-data-[collapsible=icon]:hidden',
+						standing.none && !workspace?.can_connect && 'hidden'
+					]}
+				>
+					<div class="flex min-h-9 items-center justify-between px-2 pt-2 pb-1.5">
 						<Sidebar.GroupLabel class="h-auto p-0 text-xs font-normal text-muted-foreground"
 							>{m.postmovo_sidebar_channels()}</Sidebar.GroupLabel
 						>
-						<div class="flex items-center">
+						<div class={['flex items-center', !standing.some && 'hidden']}>
 							<a
 								href={resolveAppPath('/settings?tab=channels')}
 								class="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11"
@@ -581,7 +584,17 @@
 							{/snippet}
 						</ReorderList>
 					</div>
-					{#if workspace?.can_connect}
+					{#if standing.none && workspace?.can_connect}
+						<a
+							href={resolveAppPath('/settings?tab=channels')}
+							class="mx-2 flex h-9 items-center gap-2 rounded-md border border-dashed px-2 text-sm text-muted-foreground hover:border-solid hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:h-11"
+							onclick={openConnect}
+							data-testid="sidebar-connect-first"
+						>
+							<ThemeIcon role="add" class="size-4 shrink-0" />
+							<span class="truncate">{m.postmovo_sidebar_connect_channel()}</span>
+						</a>
+					{:else if standing.some && workspace?.can_connect}
 						<p class="px-2 pt-4 pb-1.5 text-xs text-muted-foreground">
 							{m.postmovo_sidebar_connect_more()}
 						</p>
@@ -683,6 +696,3 @@
 <CreateWorkspaceDialog bind:open={createWorkspaceOpen} />
 <!-- Settings pages open the plans too, so the dialog lives outside the navigation. -->
 <PlanDialog />
-{#if ConnectDialog}
-	<ConnectDialog bind:open={connectOpen} onConnected={() => ui.refreshWorkspaceSetup()} />
-{/if}

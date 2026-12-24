@@ -600,14 +600,10 @@ func (h *OAuthHandler) saveAccountAndRedirect(
 	if err != nil {
 		return h.redirectWithOAuthFailure(platformName, "account_save_failed", err, workspaceID)
 	}
-	firstConnection := account.ClaimedFirst
 	recordConnectedAccount(ctx, account.ID) // PostMovo: hosted connect links
 
 	log.Printf("[Callback] Account saved successfully: ID=%s", account.ID)
-	if firstConnection {
-		return redirectResponse(h.composerConnectionURL(workspaceID, []string{account.ID})), nil
-	}
-	return redirectResponse(h.accountManagementRedirectURL()), nil
+	return redirectResponse(h.newChannelURL(workspaceID, account.ID, account.ClaimedFirst)), nil
 }
 
 func redirectResponse(location string) *huma.StreamResponse {
@@ -619,15 +615,19 @@ func redirectResponse(location string) *huma.StreamResponse {
 	}
 }
 
-func (h *OAuthHandler) composerConnectionURL(workspaceID string, accountIDs []string) string {
+// newChannelURL is where a network's sign-in returns to in PostMovo: Home, with
+// what to do next, for a workspace's first channel and the channel list for
+// later ones. The app reads the new channel from the address and names it
+// (`connection-arrival.ts`).
+func (h *OAuthHandler) newChannelURL(workspaceID, accountID string, first bool) string {
 	query := url.Values{}
 	query.Set("workspace_id", workspaceID)
-	query.Set("account_ids", strings.Join(accountIDs, ","))
-	return h.frontendURL + "/?" + query.Encode()
-}
-
-func (h *OAuthHandler) accountManagementRedirectURL() string {
-	return h.frontendURL + "/settings?tab=channels"
+	query.Set("new_channels", accountID)
+	if first {
+		return h.frontendURL + "/home?" + query.Encode()
+	}
+	query.Set("tab", "channels")
+	return h.frontendURL + "/settings?" + query.Encode()
 }
 
 func (h *OAuthHandler) normalizedAccountConnectionResponse(workspaceID string, accounts []*models.SocialAccount, openFreshComposer bool) AccountConnectionResponse {

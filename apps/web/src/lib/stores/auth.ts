@@ -19,6 +19,7 @@ import {
 import { queryClient } from '#lib/query/client.ts';
 import { getPasskeyAssertion } from '#lib/auth/webauthn.ts';
 import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
+import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 import { ApiProblem, apiProblem, toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
@@ -239,6 +240,8 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 		activeUser = null;
 		userProjectionRevision += 1;
 		notificationInbox.clear();
+		// PostMovo fork: the next account in this tab does not start in an open composer.
+		sidebarPreferences.leaveComposer();
 		syncBootstrapUser(null);
 		set({
 			user: null,

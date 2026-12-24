@@ -135,7 +135,7 @@ func TestBlueskyLoginUsesSessionIdentityWhenActorProfileIsUnavailable(t *testing
 	require.JSONEq(t, `{"exchange":"create_session","pds_url":"`+pdsURL+`","protocol":"atproto","source":"account_connection"}`, grant.AuthorizationEvidence)
 }
 
-func TestNormComposerRedirectContainsOnlyContinuationData(t *testing.T) {
+func TestFirstChannelRedirectOpensHomeWithOnlyItsOwnData(t *testing.T) {
 	t.Parallel()
 	providers := map[string]platform.Adapter{
 		"threads": &normAdapter{},
@@ -148,11 +148,10 @@ func TestNormComposerRedirectContainsOnlyContinuationData(t *testing.T) {
 	require.NotContains(t, loc, "access_token")
 	u, err := url.Parse(loc)
 	require.NoError(t, err)
-	require.Equal(t, "/", u.Path)
+	require.Equal(t, "/home", u.Path)
 	require.Equal(t, "ws-1", u.Query().Get("workspace_id"))
-	require.NotEmpty(t, u.Query().Get("account_ids"))
-	require.Empty(t, u.Query().Get("new_account_ids"))
-	require.Empty(t, u.Query().Get("open_fresh_composer"))
+	require.NotEmpty(t, u.Query().Get("new_channels"))
+	require.Len(t, u.Query(), 2)
 	require.NotContains(t, loc, "code")
 }
 

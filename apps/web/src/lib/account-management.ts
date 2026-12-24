@@ -29,9 +29,13 @@ export interface AccountManagementProps {
 	workspace: Workspace | null;
 	links: AccountManagementLinks;
 	onContinue: (continuation: AccountManagementContinuation) => void;
-	onAccountsChanged: () => void;
-	/** Called with the new account IDs when a connection finishes in place. */
+	/**
+	 * Called with the new account IDs when a connection finishes in place; also
+	 * when the new channel already replaced the page part that connected it.
+	 */
 	onConnected: (accountIDs: string[]) => void;
+	/** PostMovo fork: the workspace has no channel yet, so the networks are fewer and calmer. */
+	firstChannel?: boolean;
 	/** PostMovo fork: starts connecting this platform at once, as a channel's Refresh connection. */
 	startPlatform?: string;
 }

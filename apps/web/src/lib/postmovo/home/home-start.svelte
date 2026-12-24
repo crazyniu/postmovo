@@ -1,8 +1,8 @@
 <script lang="ts">
-	// PostMovo fork: Get started on Home. Three steps in order (channels, a
-	// first post, an AI agent), each with one action; the first open step holds
-	// the main button. Once all three are done the section is gone.
-	import type { Component } from 'svelte';
+	// PostMovo fork: Get started on Home, one card with three steps in order: a
+	// channel, a first post, an AI agent. Only the next step is open; done ones
+	// keep a short summary and later ones only their name. Once all three are
+	// done the card is gone.
 	import { Check } from '@lucide/svelte';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
@@ -14,6 +14,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
+	import ConnectFirst from '../channels/connect-first.svelte';
+	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
 	import { createMcpAddress } from '../service-addresses.svelte.ts';
 	import { agentsGuideURL } from './guide.ts';
 	import { startProgress, startSteps, type StartStep } from './home.ts';
@@ -57,16 +59,19 @@
 	);
 	const progress = $derived(startProgress(steps));
 
-	// The steps show once they are known, so nobody with channels is told to connect one.
-	const open = $derived(ready && !progress.complete);
+	// The steps show once they are known, so nobody with channels is told to connect
+	// one. Whoever may not write posts has nothing left to do after the channel.
+	const open = $derived(ready && !progress.complete && (canEdit || channels.length === 0));
 
 	function stepTitle(step: StartStep) {
-		if (step.id === 'channels') return m.postmovo_home_channels_title();
+		if (step.id === 'channels')
+			return step.done ? m.postmovo_home_channels_title() : m.postmovo_first_channel_title();
 		if (step.id === 'post') return m.postmovo_home_step_post_title();
 		return m.postmovo_home_step_agent_title();
 	}
 	function stepBody(step: StartStep) {
-		if (step.id === 'channels') return m.postmovo_home_channels_body();
+		if (step.id === 'channels')
+			return canConnect ? m.postmovo_first_channel_body() : m.postmovo_first_channel_ask();
 		if (step.id === 'post') return m.postmovo_home_step_post_body();
 		return m.postmovo_home_step_agent_body();
 	}
@@ -87,25 +92,51 @@
 			showToast(m.postmovo_integrations_copy_failed(), 'error');
 		}
 	}
-
-	// The connect dialog loads on first use, as in the sidebar.
-	type ConnectDialogProps = { open?: boolean; onConnected: (accountIDs: string[]) => void };
-	let ConnectDialog = $state.raw<Component<ConnectDialogProps, object, 'open'>>();
-	let connectOpen = $state(false);
-	async function openConnect() {
-		ConnectDialog ??= (await import('#lib/components/compose/composer-connect-dialog.svelte'))
-			.default;
-		connectOpen = true;
-	}
 </script>
 
+{#snippet channelSummary()}
+	<ul class="flex flex-wrap items-center gap-1.5">
+		{#each channels.slice(0, shownChannels) as channel (channel.id)}
+			<li>
+				<a
+					href={resolveAppPath(`/publications?channel=${encodeURIComponent(channel.id)}`)}
+					class="flex items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+					title={destinationAccountLabel(channel)}
+				>
+					<SocialAccountAvatar
+						name={destinationAccountLabel(channel)}
+						platform={channel.platform}
+						avatarUrl={channel.account_avatar_url}
+						size="sm"
+					/>
+				</a>
+			</li>
+		{/each}
+		{#if channels.length > shownChannels}
+			<li class="text-sm text-muted-foreground">+{channels.length - shownChannels}</li>
+		{/if}
+	</ul>
+	{#if canConnect}
+		<Button
+			variant="ghost"
+			size="sm"
+			class="min-h-11 text-muted-foreground md:min-h-8"
+			data-testid="home-start-connect-more"
+			onclick={() => connectDialog.show()}
+		>
+			{m.postmovo_sidebar_connect_more()}
+		</Button>
+	{/if}
+{/snippet}
+
 {#if open}
-	<section aria-labelledby="home-start-title" data-testid="home-start">
-		<div class="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1">
-			<h2 id="home-start-title" class="font-semibold">{m.postmovo_home_start_title()}</h2>
-			<span class="text-sm text-muted-foreground tabular-nums" data-testid="home-start-progress">
-				{m.postmovo_home_start_progress({ done: progress.done, total: progress.total })}
-			</span>
+	<section
+		class="rounded-xl border bg-card"
+		aria-labelledby="home-start-title"
+		data-testid="home-start"
+	>
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-4">
+			<h2 id="home-start-title" class="me-auto font-semibold">{m.postmovo_home_start_title()}</h2>
 			<span
 				class="h-1.5 w-24 overflow-hidden rounded-full bg-muted"
 				role="progressbar"
@@ -119,16 +150,20 @@
 					style:width={`${progress.percent}%`}
 				></span>
 			</span>
+			<span class="text-sm text-muted-foreground tabular-nums" data-testid="home-start-progress">
+				{m.postmovo_home_start_progress({ done: progress.done, total: progress.total })}
+			</span>
 		</div>
 
-		<ol class="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
+		<ol>
 			{#each steps as step, index (step.id)}
 				<li
-					class="flex flex-col rounded-xl border bg-card p-5"
+					class="border-t px-5 py-3.5"
 					data-testid={`home-start-${step.id}`}
 					data-done={step.done}
+					aria-current={step.next ? 'step' : undefined}
 				>
-					<div class="flex items-center gap-3">
+					<div class="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1">
 						{#if step.done}
 							<span
 								class="grid size-7 shrink-0 place-items-center rounded-full border border-success-foreground/20 bg-success text-success-foreground"
@@ -147,91 +182,63 @@
 								aria-hidden="true">{index + 1}</span
 							>
 						{/if}
-						<h3 class="min-w-0 flex-1 font-medium">{stepTitle(step)}</h3>
-					</div>
-					<p class="mt-3 text-sm text-muted-foreground">{stepBody(step)}</p>
-
-					{#if step.id === 'channels' && channels.length > 0}
-						<ul class="mt-4 flex flex-wrap items-center gap-2">
-							{#each channels.slice(0, shownChannels) as channel (channel.id)}
-								<li>
-									<a
-										href={resolveAppPath(`/publications?channel=${encodeURIComponent(channel.id)}`)}
-										class="flex items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-										title={destinationAccountLabel(channel)}
-									>
-										<SocialAccountAvatar
-											name={destinationAccountLabel(channel)}
-											platform={channel.platform}
-											avatarUrl={channel.account_avatar_url}
-											size="sm"
-										/>
-									</a>
-								</li>
-							{/each}
-							{#if channels.length > shownChannels}
-								<li class="text-sm text-muted-foreground">+{channels.length - shownChannels}</li>
-							{/if}
-						</ul>
-					{/if}
-
-					<div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5">
-						{#if step.id === 'channels'}
-							{#if canConnect}
-								<Button
-									variant={step.next ? 'focal' : 'outline'}
-									class="min-h-11 md:min-h-9"
-									data-testid="home-guide-connect"
-									onclick={() => void openConnect()}
-								>
-									{step.done ? m.postmovo_sidebar_connect_more() : m.common_connect()}
-								</Button>
-							{/if}
-						{:else if step.id === 'post'}
-							{#if canEdit}
-								<Button
-									variant={step.next ? 'focal' : 'outline'}
-									class="min-h-11 md:min-h-9"
-									href={resolveAppPath('/')}
-									data-testid="home-start-new-post"
-									onclick={startPost}
-								>
-									{m.common_new_post()}
-								</Button>
-							{/if}
-						{:else}
-							<Button
-								variant={step.next ? 'focal' : 'outline'}
-								class="min-h-11 md:min-h-9"
-								data-testid="home-start-copy-prompt"
-								onclick={() => void copyPrompt()}
-							>
-								{m.postmovo_home_copy_prompt()}
-							</Button>
-							<a
-								href="#home-agents"
-								class="flex min-h-11 items-center rounded-sm text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-9"
-								data-testid="home-start-how"
-							>
-								{m.postmovo_refer_how()}
-							</a>
-						{/if}
-						{#if step.id === 'channels' && channels.length > 0}
-							<Badge tone="success" class="ms-auto shrink-0" data-testid="home-guide-channel-count">
-								{m.postmovo_home_channels_count({ count: channels.length })}
-							</Badge>
+						<h3
+							class={[
+								'min-w-0 flex-1',
+								step.next ? 'font-semibold' : 'text-sm text-muted-foreground'
+							]}
+						>
+							{stepTitle(step)}
+						</h3>
+						{#if step.id === 'channels' && step.done}
+							{@render channelSummary()}
 						{:else if step.id === 'post' && scheduled > 0}
-							<Badge tone="success" class="ms-auto shrink-0">
+							<Badge tone="success" class="shrink-0">
 								{m.sidebar_scheduled_count({ count: scheduled })}
 							</Badge>
 						{/if}
 					</div>
+
+					{#if step.next}
+						<div class="pb-2 md:ps-10">
+							<p class="text-sm text-muted-foreground">{stepBody(step)}</p>
+							{#if step.id === 'channels'}
+								{#if canConnect}<div class="mt-4"><ConnectFirst /></div>{/if}
+							{:else}
+								<div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+									{#if step.id === 'post'}
+										<Button
+											variant="outline"
+											class="min-h-11 md:min-h-9"
+											href={resolveAppPath('/')}
+											data-testid="home-start-new-post"
+											onclick={startPost}
+										>
+											{m.common_new_post()}
+										</Button>
+									{:else}
+										<Button
+											variant="outline"
+											class="min-h-11 md:min-h-9"
+											data-testid="home-start-copy-prompt"
+											onclick={() => void copyPrompt()}
+										>
+											{m.postmovo_home_copy_prompt()}
+										</Button>
+										<a
+											href="#home-agents"
+											class="flex min-h-11 items-center rounded-sm text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:min-h-9"
+											data-testid="home-start-how"
+										>
+											{m.postmovo_refer_how()}
+										</a>
+									{/if}
+								</div>
+							{/if}
+						</div>
+					{/if}
 				</li>
 			{/each}
 		</ol>
 	</section>
-{/if}
-
-{#if ConnectDialog}
-	<ConnectDialog bind:open={connectOpen} onConnected={() => ui.refreshWorkspaceSetup()} />
 {/if}

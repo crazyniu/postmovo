@@ -143,7 +143,7 @@
 		<SaveViewButton />
 	{/snippet}
 	{#snippet actions()}
-		<Button variant="focal" onclick={() => openEditor()}>
+		<Button variant="outline" onclick={() => openEditor()}>
 			<ThemeIcon role="add" class="size-4" />{m.postmovo_tpl_new()}
 		</Button>
 	{/snippet}
@@ -255,7 +255,6 @@
 				description={m.postmovo_tpl_mine_hint()}
 				actionLabel={m.postmovo_tpl_new()}
 				onAction={() => openEditor()}
-				primary
 			/>
 		</div>
 	{:else if own.length}

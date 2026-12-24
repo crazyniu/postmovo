@@ -51,7 +51,7 @@
 			{#if leading}
 				{@render leading()}
 			{:else if themeIconRole}
-				<ThemeIcon role={themeIconRole} class="size-5 shrink-0 text-primary" />
+				<ThemeIcon role={themeIconRole} class="size-5 shrink-0 text-muted-foreground" />
 			{/if}
 			<span class="min-w-0 break-words">{title}</span>
 			{@render trailing?.()}

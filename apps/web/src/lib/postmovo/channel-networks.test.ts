@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { offeredNetworks } from './channel-networks.ts';
+import { offeredNetworks, popularFirst } from './channel-networks.ts';
 
 const providers = [
 	{ platform: 'youtube' },
@@ -21,4 +21,15 @@ test('offers every network but Slack and dev/null', () => {
 		'mastodon',
 		'nostr'
 	]);
+});
+
+test('leads with the best known networks and keeps the order of the others', () => {
+	expect(
+		popularFirst([
+			{ platform: 'nostr' },
+			{ platform: 'youtube' },
+			{ platform: 'lemmy' },
+			{ platform: 'instagram' }
+		]).map((provider) => provider.platform)
+	).toEqual(['instagram', 'youtube', 'nostr', 'lemmy']);
 });

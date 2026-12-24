@@ -5,13 +5,15 @@
 	import MobileBottomNav from './mobile-bottom-nav.svelte';
 	import PostMovoMobileNav from './postmovo-mobile-nav.svelte';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import NotificationBell from './notification-bell.svelte';
 	import MobileWorkspaceSwitcher from './mobile-workspace-switcher.svelte';
 	import IdeateHost from './post-builder/ideate-host.svelte';
 	import ComposerModal from '#lib/postmovo/composer/composer-modal.svelte';
+	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
+	import ConnectDialogHost from '#lib/postmovo/channels/connect-dialog-host.svelte';
+	import ConnectionArrival from '#lib/postmovo/channels/connection-arrival.svelte';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { trackOnScreenKeyboard } from '#lib/on-screen-keyboard.ts';
@@ -20,11 +22,14 @@
 
 	let { children }: { children: Snippet } = $props();
 	const confined = $derived(isConfinedApprover(workspaceCtx.currentWorkspace));
+	const standing = createChannelStanding(() =>
+		confined ? '' : (workspaceCtx.currentWorkspace?.id ?? '')
+	);
 
 	$effect(() => trackOnScreenKeyboard());
 
 	function startNewPost(event: MouseEvent) {
-		if (!ui.startNewPost() || page.url.pathname === '/') event.preventDefault();
+		if (!ui.startNewPost()) event.preventDefault();
 	}
 
 	$effect(() => {
@@ -60,8 +65,9 @@
 		>
 			<MobileWorkspaceSwitcher />
 			<div class="flex items-center gap-1">
-				{#if workspaceCtx.currentWorkspace?.can_edit}
-					<!-- PostMovo fork: New lives in the phone top bar, as in Buffer. -->
+				{#if workspaceCtx.currentWorkspace?.can_edit && standing.some}
+					<!-- PostMovo fork: New lives in the phone top bar, as in Buffer, once
+						there is a channel to post to. -->
 					<a
 						href={resolve('/')}
 						class="relative flex h-9 min-h-0! items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground after:absolute after:-inset-1 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -82,5 +88,7 @@
 		{#if confined}<MobileBottomNav />{:else}<PostMovoMobileNav />{/if}
 		{#if !confined}<IdeateHost />{/if}
 		{#if workspaceCtx.currentWorkspace?.can_edit}<ComposerModal />{/if}
+		{#if workspaceCtx.currentWorkspace?.can_connect}<ConnectDialogHost />{/if}
+		{#if !confined}<ConnectionArrival />{/if}
 	</Sidebar.Inset>
 </Sidebar.Provider>

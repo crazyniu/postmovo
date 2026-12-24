@@ -4,7 +4,7 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { auth, type AuthIdentityToken } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { client, type ProviderInfo } from '#lib/api/client.ts';
+	import { client, type ProviderInfo, type SocialAccount } from '#lib/api/client.ts';
 	import type { AccountManagementProps } from '#lib/account-management.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import PageLoading from '#lib/components/page-loading.svelte';
@@ -27,6 +27,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { offeredNetworks } from '#lib/postmovo/channel-networks.ts';
 	import ConnectGrid from '#lib/postmovo/channels/connect-grid.svelte';
+	import FirstNetworks from '#lib/postmovo/channels/first-networks.svelte';
+	import NetworkTilesPending from '#lib/postmovo/channels/network-tiles-pending.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
 	import { createPlanStanding } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import type { components } from '#lib/api/types.js';
@@ -42,14 +44,15 @@
 	} from '#lib/query/accounts.ts';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { queryClient } from '#lib/query/client.ts';
+	import { showToast as showAppToast } from '#lib/toast.ts';
 
 	type ProviderEntry = ProviderInfo;
 	let {
 		workspace,
 		links,
 		onContinue,
-		onAccountsChanged,
 		onConnected,
+		firstChannel = false,
 		startPlatform = ''
 	}: AccountManagementProps = $props();
 
@@ -271,7 +274,9 @@
 		untrack(() => connectProvider(provider));
 	});
 
+	let destroyed = false;
 	onDestroy(() => {
+		destroyed = true;
 		connectionMutationSequence += 1;
 	});
 
@@ -410,11 +415,37 @@
 		data: components['schemas']['AccountConnectionResponse'] | undefined,
 		close: () => void
 	) {
+		if (!isCurrentConnectionRequest(request)) return;
+		const connected = onConnected;
 		await refreshAccountsAfterMutation(request.workspaceID, request.identity);
+		if (destroyed) {
+			// A workspace's first channel takes the place of the networks it was chosen from.
+			if (actorIsCurrent(request.identity)) connected(data?.account_ids ?? []);
+			return;
+		}
 		if (!isCurrentConnectionRequest(request)) return;
 		close();
-		onAccountsChanged();
-		onConnected(data?.account_ids ?? []);
+		connected(data?.account_ids ?? []);
+	}
+
+	function accountIDsOf(workspaceID: string) {
+		const key = openPostQueryKeys.accounts(workspaceID);
+		return (queryClient.getQueryData<SocialAccount[]>(key) ?? []).map(({ id }) => id);
+	}
+
+	// Telegram reports only that its command arrived: the new channel is the one
+	// the list did not have before, and there is none after signing in again.
+	async function finishTelegram() {
+		const request = beginConnectionRequest();
+		if (!request) return;
+		const connected = onConnected;
+		const before = new Set(accountIDsOf(request.workspaceID));
+		await refreshAccountsAfterMutation(request.workspaceID, request.identity);
+		if (!actorIsCurrent(request.identity)) return;
+		if (!destroyed) telegramModalOpen = false;
+		const added = accountIDsOf(request.workspaceID).filter((id) => !before.has(id));
+		if (!added.length) showAppToast(m.accounts_telegram_connected(), 'success');
+		connected(added);
 	}
 
 	async function submitFediverseLogin() {
@@ -690,6 +721,13 @@
 	function planNote(provider: ProviderEntry): string {
 		if (provider.platform === 'x' && !connectPlan.xAllowed) return m.postmovo_plan_x_paid();
 		return '';
+	}
+	/** Why a network can't be connected right now; empty when it can. */
+	function networkNote(provider: ProviderEntry): string {
+		if (planNote(provider)) return planNote(provider);
+		if (provider.status === 'planned') return m.accounts_provider_planned();
+		if (provider.zernio_available || providerReadiness(provider).quiet) return '';
+		return providerReadinessMessage(provider);
 	}
 
 	function handleProviderAction(provider: ProviderEntry) {
@@ -982,7 +1020,11 @@
 			</div>
 		{/if}
 		{#if providersLoading && !providersReady}
-			<PageLoading layout="grid" label={m.common_loading()} items={4} />
+			{#if firstChannel}
+				<NetworkTilesPending />
+			{:else}
+				<PageLoading layout="grid" label={m.common_loading()} items={4} />
+			{/if}
 		{:else if providersReady && providerEntries.length > 0}
 			{#if directProviders.length > 0}
 				<!-- PostMovo fork: the connect dialog offers networks as a grid. -->
@@ -994,19 +1036,24 @@
 						/>
 					</div>
 				{/if}
-				<ConnectGrid
-					providers={[...directProviders, ...comingSoonProviders]}
-					title={providerTitle}
-					enabled={providerActionEnabled}
-					note={(provider) =>
-						planNote(provider) ||
-						(provider.status === 'planned'
-							? m.accounts_provider_planned()
-							: !provider.zernio_available && !providerReadiness(provider).quiet
-								? providerReadinessMessage(provider)
-								: '')}
-					onselect={handleProviderAction}
-				/>
+				{#if firstChannel}
+					<FirstNetworks
+						ready={directProviders}
+						comingSoon={comingSoonProviders}
+						title={providerTitle}
+						enabled={providerActionEnabled}
+						note={networkNote}
+						onselect={handleProviderAction}
+					/>
+				{:else}
+					<ConnectGrid
+						providers={[...directProviders, ...comingSoonProviders]}
+						title={providerTitle}
+						enabled={providerActionEnabled}
+						note={networkNote}
+						onselect={handleProviderAction}
+					/>
+				{/if}
 			{/if}
 		{/if}
 	</div>
@@ -1182,10 +1229,7 @@
 		<TelegramConnectionDialog
 			workspaceID={selectedWorkspaceId}
 			onClose={() => (telegramModalOpen = false)}
-			onRefresh={async () => {
-				const identity = auth.captureIdentity();
-				if (identity) await refreshAccountsAfterMutation(selectedWorkspaceId, identity);
-			}}
+			onConnected={finishTelegram}
 		/>
 	{/key}
 {/if}

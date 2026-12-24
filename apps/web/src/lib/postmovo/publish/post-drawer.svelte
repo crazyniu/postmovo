@@ -344,51 +344,57 @@
 								{/if}
 								{#if destination}{@render destination(publication, rendition)}{/if}
 							</li>
+						{:else}
+							<li class="p-3 text-muted-foreground">{m.postmovo_posts_no_channel()}</li>
 						{/each}
 					</ul>
 				</section>
 
-				<section aria-labelledby="post-drawer-settings" data-testid="post-drawer-settings">
-					<h3 id="post-drawer-settings" class={heading}>{m.common_settings()}</h3>
-					<div class="divide-y rounded-xl border bg-card">
-						{#each renditions as rendition (rendition.id)}
-							{@const account = accountByID.get(rendition.social_account_id)}
-							{@const name = channelName(account, rendition.platform)}
-							{@const rows = settingRows(rendition)}
-							{@const own = postText(publication, rendition)}
-							<details class="group">
-								<summary
-									class="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3 select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset [&::-webkit-details-marker]:hidden"
-								>
-									<ThemeIcon
-										role="chevron-right"
-										class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
-									/>
-									<PlatformTile
-										platform={rendition.platform}
-										glyph={14}
-										class="size-6 shrink-0 rounded-md"
-									/>
-									<span class="font-medium">{getPlatformName(rendition.platform)}</span>
-									<span class="text-xs text-muted-foreground tabular-nums"
-										>{m.postmovo_posts_characters({ count: own.length })}</span
+				{#if renditions.length}
+					<section aria-labelledby="post-drawer-settings" data-testid="post-drawer-settings">
+						<h3 id="post-drawer-settings" class={heading}>{m.common_settings()}</h3>
+						<div class="divide-y rounded-xl border bg-card">
+							{#each renditions as rendition (rendition.id)}
+								{@const account = accountByID.get(rendition.social_account_id)}
+								{@const name = channelName(account, rendition.platform)}
+								{@const rows = settingRows(rendition)}
+								{@const own = postText(publication, rendition)}
+								<details class="group">
+									<summary
+										class="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3 select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset [&::-webkit-details-marker]:hidden"
 									>
-									<span class="ms-auto min-w-0 truncate text-xs text-muted-foreground">{name}</span>
-								</summary>
-								<dl class="space-y-2 border-t bg-muted/20 px-3 py-3 text-xs">
-									{#each rows as item, index (index)}
-										<div class="grid grid-cols-[9rem_minmax(0,1fr)] gap-2">
-											<dt class="text-muted-foreground">{item.label}</dt>
-											<dd class="[overflow-wrap:anywhere] whitespace-pre-wrap">{item.value}</dd>
-										</div>
-									{:else}
-										<p class="text-muted-foreground">{m.postmovo_posts_no_settings()}</p>
-									{/each}
-								</dl>
-							</details>
-						{/each}
-					</div>
-				</section>
+										<ThemeIcon
+											role="chevron-right"
+											class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
+										/>
+										<PlatformTile
+											platform={rendition.platform}
+											glyph={14}
+											class="size-6 shrink-0 rounded-md"
+										/>
+										<span class="font-medium">{getPlatformName(rendition.platform)}</span>
+										<span class="text-xs text-muted-foreground tabular-nums"
+											>{m.postmovo_posts_characters({ count: own.length })}</span
+										>
+										<span class="ms-auto min-w-0 truncate text-xs text-muted-foreground"
+											>{name}</span
+										>
+									</summary>
+									<dl class="space-y-2 border-t bg-muted/20 px-3 py-3 text-xs">
+										{#each rows as item, index (index)}
+											<div class="grid grid-cols-[9rem_minmax(0,1fr)] gap-2">
+												<dt class="text-muted-foreground">{item.label}</dt>
+												<dd class="[overflow-wrap:anywhere] whitespace-pre-wrap">{item.value}</dd>
+											</div>
+										{:else}
+											<p class="text-muted-foreground">{m.postmovo_posts_no_settings()}</p>
+										{/each}
+									</dl>
+								</details>
+							{/each}
+						</div>
+					</section>
+				{/if}
 
 				{#if sentDays.length > 0}
 					<section aria-labelledby="post-drawer-analytics" data-testid="post-drawer-analytics">

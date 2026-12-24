@@ -8,9 +8,7 @@
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { client, type SocialAccount } from '#lib/api/client.ts';
-	import ConnectDialog from '#lib/components/compose/composer-connect-dialog.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
-	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { apiProblem, toUserMessage } from '#lib/errors.ts';
@@ -18,7 +16,6 @@
 	import { queryAPI } from '#lib/query/api.ts';
 	import { invalidateAccountMutationDependencies } from '#lib/query/accounts.ts';
 	import { queryClient } from '#lib/query/client.ts';
-	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
@@ -26,8 +23,10 @@
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { queuePausesQueryOptions } from '../shell.ts';
 	import ChannelRow from './channel-row.svelte';
+	import { connectDialog } from './connect-dialog.svelte.ts';
 	import { connectedAccountKind } from './connect-grid.ts';
 	import ConnectionReturn from './connection-return.svelte';
+	import FirstChannel from './first-channel.svelte';
 	import QueuePauseConfirm from './queue-pause-confirm.svelte';
 	import { resumeQueue } from './queue-pause.ts';
 	import SettingsHeading from '../settings/settings-heading.svelte';
@@ -56,13 +55,6 @@
 	let pausing = $state.raw<SocialAccount>();
 	let pauseOpen = $state(false);
 
-	let connectOpen = $state(false);
-	// Reconnect goes straight to the channel's network sign-in.
-	let connectPlatform = $state('');
-	function openConnect(platform = '') {
-		connectPlatform = platform;
-		connectOpen = true;
-	}
 	let removing = $state.raw<SocialAccount>();
 	let removeOpen = $state(false);
 
@@ -90,11 +82,6 @@
 		});
 	}
 
-	function refresh() {
-		void invalidateAccountMutationDependencies(queryClient, workspaceId);
-		ui.refreshWorkspaceSetup();
-	}
-
 	async function confirmRemove(): Promise<DestructiveActionOutcome> {
 		const channel = removing;
 		if (!channel) return { ok: false };
@@ -109,7 +96,7 @@
 				message: toUserMessage(apiProblem(result), m.accounts_disconnect_failed())
 			};
 		}
-		refresh();
+		void invalidateAccountMutationDependencies(queryClient, workspaceId);
 		showToast(m.postmovo_integrations_disconnected(), 'success');
 		return { ok: true };
 	}
@@ -117,7 +104,7 @@
 
 <ConnectionReturn />
 
-{#if planShown}
+{#if planShown && channels.length}
 	<section class="mb-6 rounded-xl bg-muted/60 p-4" data-testid="channels-plan-card">
 		<h2 class="flex items-center gap-2 text-sm font-semibold">
 			<ThemeIcon role="launch" class="size-4" />{m.postmovo_plan_know_title()}
@@ -141,7 +128,7 @@
 
 <SettingsHeading>
 	{#snippet meta()}
-		{#if accounts.isSuccess}
+		{#if channels.length}
 			{#if channelLimit !== undefined}
 				<p data-testid="channels-usage">
 					{m.postmovo_usage_title({ used: usedChannels, limit: channelLimit })}
@@ -169,7 +156,7 @@
 	{/snippet}
 	{#snippet actions()}
 		{#if canConnect && channels.length}
-			<Button variant="focal" onclick={() => openConnect()}>
+			<Button variant="focal" onclick={() => connectDialog.show()}>
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_sidebar_connect_channel()}
 			</Button>
 		{/if}
@@ -186,13 +173,7 @@
 		message={toUserMessage(accounts.error, m.postmovo_channels_load_failed())}
 	/>
 {:else if !channels.length}
-	<EmptyState
-		themeIconRole="users"
-		title={m.postmovo_channels_empty()}
-		actionLabel={canConnect ? m.postmovo_sidebar_connect_channel() : undefined}
-		onAction={() => openConnect()}
-		primary
-	/>
+	<FirstChannel text={m.postmovo_first_channel_body()} />
 {:else}
 	<ul class="divide-y rounded-xl border" data-testid="settings-channels">
 		{#each channels as channel (channel.id)}
@@ -203,7 +184,7 @@
 				paused={pausedChannels.has(channel.id)}
 				{canConnect}
 				canDisconnect={canDisconnect(channel)}
-				onrefresh={() => openConnect(channel.platform)}
+				onrefresh={() => connectDialog.show(channel.platform)}
 				onpause={() => {
 					pausing = channel;
 					pauseOpen = true;
@@ -225,10 +206,6 @@
 		channelId={pausing.id}
 		channelName={channelName(pausing)}
 	/>
-{/if}
-
-{#if canConnect}
-	<ConnectDialog bind:open={connectOpen} platform={connectPlatform} onConnected={refresh} />
 {/if}
 
 <DestructiveConfirmDialog

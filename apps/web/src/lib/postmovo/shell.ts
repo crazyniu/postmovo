@@ -2,6 +2,7 @@
 import { client, type SocialAccount } from '#lib/api/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { m } from '#lib/paraglide/messages.js';
+import { popularNetworks } from './channel-networks.ts';
 
 // A channel must be reconnected when it was disconnected, or when it is still
 // connected but its sign-in stopped working (expired or revoked).
@@ -71,21 +72,6 @@ export function featureVisibilityQueryOptions() {
 	};
 }
 
-const suggestedPlatforms = [
-	'instagram',
-	'facebook',
-	'tiktok',
-	'youtube',
-	'x',
-	'linkedin',
-	'threads',
-	'pinterest',
-	'bluesky',
-	'mastodon',
-	'discord',
-	'tumblr'
-];
-
 // A few networks the workspace has not connected yet and can connect now,
 // as Buffer suggests them.
 export function suggestedChannelPlatforms(
@@ -95,7 +81,7 @@ export function suggestedChannelPlatforms(
 ): string[] {
 	const have = new Set(connected);
 	const open = new Set(connectable);
-	return suggestedPlatforms
+	return popularNetworks
 		.filter((platform) => open.has(platform) && !have.has(platform))
 		.slice(0, limit);
 }

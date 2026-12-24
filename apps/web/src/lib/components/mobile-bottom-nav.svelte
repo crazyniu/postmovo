@@ -87,7 +87,7 @@
 
 	// Destinations are links; New is an action that starts a fresh post first.
 	function startNewPost() {
-		if (!ui.startNewPost() || pathname === '/') return;
+		if (!ui.startNewPost()) return;
 		void goto(resolveAppPath('/'));
 	}
 </script>

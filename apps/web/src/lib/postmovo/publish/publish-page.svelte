@@ -5,7 +5,7 @@
 	// one toolbar of filters. A click on a post opens its details in a drawer.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onDestroy, type Component } from 'svelte';
+	import { onDestroy } from 'svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import {
 		activityPublicationsInfiniteQueryOptions,
@@ -50,6 +50,9 @@
 	import { showToast } from '#lib/toast.ts';
 	import { formatSocialAccountName } from '#lib/utils.ts';
 	import { channelNeedsReconnect, queuePausesQueryOptions } from '#lib/postmovo/shell.ts';
+	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
+	import { connectDialog } from '#lib/postmovo/channels/connect-dialog.svelte.ts';
+	import FirstChannel from '#lib/postmovo/channels/first-channel.svelte';
 	import { resumeQueue } from '#lib/postmovo/channels/queue-pause.ts';
 	import {
 		addToQueue,
@@ -184,6 +187,7 @@
 		enabled: openWorkspaceId !== ''
 	}));
 	const accounts = $derived<SocialAccount[]>(accountsQuery.data ?? []);
+	const standing = createChannelStanding(() => openWorkspaceId);
 	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
 	// The channels the filter menu keeps; null keeps every channel. A platform
 	// choice narrows them to that platform's channels.
@@ -210,6 +214,7 @@
 		...channelFreeSlotsQueryOptions(workspaceId, slotsFrom, slotsTo),
 		enabled: Boolean(workspaceId) && canEdit && view === 'list' && tab === 'queue'
 	}));
+	const buckets = [scheduledQuery, draftQuery, publishedQuery, failedQuery];
 	type BucketQuery = typeof scheduledQuery;
 	// The server lists posts by when they were made; the queue reads by when they
 	// go out, so it needs them all before the soonest is sure to be first.
@@ -510,7 +515,21 @@
 	);
 	const initialLoading = $derived(
 		Boolean(workspaceId) &&
-			((!confined && accountsQuery.isPending) || (view === 'list' && activeQuery.isPending))
+			((!confined && accountsQuery.isPending) ||
+				(view === 'list' && activeQuery.isPending) ||
+				(standing.none && buckets.some((query) => query.isPending)))
+	);
+	// Nothing can be planned without a channel, so until something was the page is
+	// about connecting the first one; drafts keep their tab. Posts of channels
+	// that are gone keep the whole page.
+	const newcomer = $derived(
+		standing.none && total(scheduledQuery) + total(publishedQuery) + total(failedQuery) === 0
+	);
+	// Filters and views wait until they are known to be of use.
+	const frameQuiet = $derived(newcomer || standing.unknown);
+	const tabsShown = $derived(newcomer ? total(draftQuery) > 0 : !frameQuiet && view === 'list');
+	const shownTabs = $derived(
+		newcomer ? tabs.filter(({ id }) => id === 'queue' || tabCounts[id]) : tabs
 	);
 	const loadError = $derived(
 		view === 'list' && (activeQuery.isError || (tab === 'sent' && failedQuery.isError))
@@ -669,22 +688,11 @@
 		const made = publication.creation_source;
 		return made && made !== 'web' && made !== 'unknown' ? sourceLabel(made) : '';
 	}
-	// Refresh connection opens the connect dialog straight on the channel's
-	// network sign-in; the dialog loads on first use.
-	type ConnectDialogProps = {
-		open?: boolean;
-		onConnected: (accountIDs: string[]) => void;
-		platform?: string;
-	};
-	let ConnectDialog = $state.raw<Component<ConnectDialogProps, object, 'open'>>();
-	let reconnectOpen = $state(false);
-	let reconnectPlatform = $state('');
 	const canConnect = $derived(Boolean(workspaceCtx.currentWorkspace?.can_connect));
-	async function reconnect(accountId: string) {
-		reconnectPlatform = accountByID.get(accountId)?.platform ?? '';
-		ConnectDialog ??= (await import('#lib/components/compose/composer-connect-dialog.svelte'))
-			.default;
-		reconnectOpen = true;
+	// Refresh connection opens the connect dialog straight on the channel's
+	// network sign-in.
+	function reconnect(accountId: string) {
+		connectDialog.show(accountByID.get(accountId)?.platform);
 	}
 
 	function newPost() {
@@ -705,9 +713,7 @@
 	const drawerRow = $derived.by(() => {
 		if (!drawerPost) return null;
 		const id = drawerPost.id;
-		const fresh = [scheduledQuery, draftQuery, publishedQuery, failedQuery]
-			.flatMap(items)
-			.find((publication) => publication.id === id);
+		const fresh = buckets.flatMap(items).find((publication) => publication.id === id);
 		return toRow(fresh ?? drawerPost);
 	});
 	function openPost(publication: Publication) {
@@ -1146,10 +1152,7 @@
 					>
 				{/if}
 				{#if canConnect && (recovery === 'manual_resolution' || needsReconnectByID(rendition.social_account_id))}
-					<Button
-						variant="outline"
-						size="sm"
-						onclick={() => void reconnect(rendition.social_account_id)}
+					<Button variant="outline" size="sm" onclick={() => reconnect(rendition.social_account_id)}
 						>{m.postmovo_publish_reconnect_channel()}</Button
 					>
 				{/if}
@@ -1184,7 +1187,7 @@
 	{:else if canEdit && publication.status === 'draft'}
 		{#if settingsLoaded}
 			<Button variant="outline" size="sm" onclick={() => planDraft(publication)}
-				>{m.compose_schedule()}</Button
+				>{m.calendar_plan_draft_action()}</Button
 			>
 		{/if}
 		{#if destinations > 0}
@@ -1240,7 +1243,7 @@
 {/snippet}
 
 {#snippet titleTools()}
-	{#if !confined}
+	{#if !confined && !frameQuiet}
 		<SaveViewButton channelName={channelAccount ? channelName(channelAccount) : ''} />
 	{/if}
 	{#if channelAccount && canEdit}{@render channelSettings()}{/if}
@@ -1287,6 +1290,8 @@
 			actionLabel={m.common_clear_filters()}
 			onAction={clearFilters}
 		/>
+	{:else if tab === 'queue' && standing.none}
+		<FirstChannel text={m.postmovo_first_channel_publish()} />
 	{:else if tab === 'queue'}
 		<EmptyState
 			themeIconRole="calendar"
@@ -1437,114 +1442,112 @@
 	trailing={titleTools}
 	meta={channelAccount ? channelGoal : undefined}
 >
-	{#snippet actions()}
-		{#if canEdit}
-			<Button variant="focal" class="max-md:hidden" onclick={newPost}>
-				<ThemeIcon role="add" class="size-4" />{m.common_new_post()}
-			</Button>
-		{/if}
-	{/snippet}
 	{#snippet navigation()}
-		<div class="flex flex-col gap-3">
-			<div hidden={view === 'calendar'}>
-				<PageTabs
-					active={tab}
-					label={m.postmovo_nav_publish()}
-					tabs={tabs.map((item) => ({
-						id: item.id,
-						href: tabPath(item.id),
-						label: item.label(),
-						testId: `publish-tab-${item.id}`,
-						locked:
-							item.id === 'approvals' && approvalsLocked ? m.postmovo_plan_x_paid() : undefined,
-						total: tabCounts[item.id]
-					}))}
-				/>
-			</div>
-			<div class="flex flex-wrap items-center gap-2" data-testid="publish-toolbar">
-				<PostFilterMenu
-					accounts={channelAccount ? [] : accounts}
-					channels={pickedChannels}
-					channelName={(account) => channelName(account)}
-					onchannels={selectChannels}
-					tags={tagList}
-					tagIds={tagFilter}
-					ontags={selectTags}
-					{source}
-					{sources}
-					onsource={(value) => setFilterParams({ source: value })}
-					range={view === 'list' ? range : ''}
-					onrange={(value) => setFilterParams({ when: value })}
-					dated={view === 'list'}
-					onclear={clearFilters}
-				/>
-				{#if platforms.length > 1 && !channelAccount}
-					<Select.Root
-						type="single"
-						value={platform || 'all'}
-						onValueChange={(value) => setFilterParams({ platform: value === 'all' ? '' : value })}
-					>
-						<Select.Trigger
-							class="w-auto"
-							aria-label={m.calendar_platform_filter()}
-							data-testid="publish-platform"
-						>
-							{platform ? getPlatformName(platform) : m.postmovo_posts_all_platforms()}
-						</Select.Trigger>
-						<Select.Content align="start">
-							<Select.Item value="all">{m.postmovo_posts_all_platforms()}</Select.Item>
-							{#each platforms as id (id)}
-								<Select.Item value={id}>{getPlatformName(id)}</Select.Item>
-							{/each}
-						</Select.Content>
-					</Select.Root>
+		{#if tabsShown || !frameQuiet}
+			<div class="flex flex-col gap-3">
+				{#if tabsShown}
+					<PageTabs
+						active={tab}
+						label={m.postmovo_nav_publish()}
+						tabs={shownTabs.map((item) => ({
+							id: item.id,
+							href: tabPath(item.id),
+							label: item.label(),
+							testId: `publish-tab-${item.id}`,
+							locked:
+								item.id === 'approvals' && approvalsLocked ? m.postmovo_plan_x_paid() : undefined,
+							total: tabCounts[item.id]
+						}))}
+					/>
 				{/if}
-				<PublishViewSwitch
-					view={view === 'calendar' ? 'calendar' : layout}
-					{layoutKey}
-					calendar={!confined}
-				/>
-				<!-- The calendar is always in time order. -->
-				{#if view === 'list'}
-					<Select.Root
-						type="single"
-						value={sort}
-						onValueChange={(value) =>
-							setFilterParams({
-								sort: value === (tab === 'queue' ? 'oldest' : 'newest') ? '' : value
-							})}
-					>
-						<Select.Trigger
-							class="w-auto max-sm:order-1"
-							aria-label={m.common_sort_by()}
-							data-testid="publish-sort"
-						>
-							<ThemeIcon role="sort" class="size-4 sm:hidden" />
-							<span class="max-sm:sr-only">
-								{m.postmovo_posts_sort({
-									order: sortOptions.find((option) => option.id === sort)?.label() ?? ''
-								})}
-							</span>
-						</Select.Trigger>
-						<Select.Content align="start">
-							{#each sortOptions as option (option.id)}
-								<Select.Item value={option.id}>{option.label()}</Select.Item>
-							{/each}
-						</Select.Content>
-					</Select.Root>
-				{/if}
-				<ListSearch
-					label={m.common_search_posts()}
-					bind:value={search}
-					class="flex-1 basis-32 max-sm:order-1 sm:ms-auto sm:w-56 sm:flex-none sm:basis-auto"
-				/>
-				{#if settingsLoaded}
-					<div class="max-sm:order-1">
-						<TimeZoneMenu value={timeZone} {workspaceZone} onchange={chooseZone} />
+				{#if !frameQuiet}
+					<div class="flex flex-wrap items-center gap-2" data-testid="publish-toolbar">
+						<PostFilterMenu
+							accounts={channelAccount ? [] : accounts}
+							channels={pickedChannels}
+							channelName={(account) => channelName(account)}
+							onchannels={selectChannels}
+							tags={tagList}
+							tagIds={tagFilter}
+							ontags={selectTags}
+							{source}
+							{sources}
+							onsource={(value) => setFilterParams({ source: value })}
+							range={view === 'list' ? range : ''}
+							onrange={(value) => setFilterParams({ when: value })}
+							dated={view === 'list'}
+							onclear={clearFilters}
+						/>
+						{#if platforms.length > 1 && !channelAccount}
+							<Select.Root
+								type="single"
+								value={platform || 'all'}
+								onValueChange={(value) =>
+									setFilterParams({ platform: value === 'all' ? '' : value })}
+							>
+								<Select.Trigger
+									class="w-auto"
+									aria-label={m.calendar_platform_filter()}
+									data-testid="publish-platform"
+								>
+									{platform ? getPlatformName(platform) : m.postmovo_posts_all_platforms()}
+								</Select.Trigger>
+								<Select.Content align="start">
+									<Select.Item value="all">{m.postmovo_posts_all_platforms()}</Select.Item>
+									{#each platforms as id (id)}
+										<Select.Item value={id}>{getPlatformName(id)}</Select.Item>
+									{/each}
+								</Select.Content>
+							</Select.Root>
+						{/if}
+						<PublishViewSwitch
+							view={view === 'calendar' ? 'calendar' : layout}
+							{layoutKey}
+							calendar={!confined}
+						/>
+						<!-- The calendar is always in time order. -->
+						{#if view === 'list'}
+							<Select.Root
+								type="single"
+								value={sort}
+								onValueChange={(value) =>
+									setFilterParams({
+										sort: value === (tab === 'queue' ? 'oldest' : 'newest') ? '' : value
+									})}
+							>
+								<Select.Trigger
+									class="w-auto max-sm:order-1"
+									aria-label={m.common_sort_by()}
+									data-testid="publish-sort"
+								>
+									<ThemeIcon role="sort" class="size-4 sm:hidden" />
+									<span class="max-sm:sr-only">
+										{m.postmovo_posts_sort({
+											order: sortOptions.find((option) => option.id === sort)?.label() ?? ''
+										})}
+									</span>
+								</Select.Trigger>
+								<Select.Content align="start">
+									{#each sortOptions as option (option.id)}
+										<Select.Item value={option.id}>{option.label()}</Select.Item>
+									{/each}
+								</Select.Content>
+							</Select.Root>
+						{/if}
+						<ListSearch
+							label={m.common_search_posts()}
+							bind:value={search}
+							class="flex-1 basis-32 max-sm:order-1 sm:ms-auto sm:w-56 sm:flex-none sm:basis-auto"
+						/>
+						{#if settingsLoaded}
+							<div class="max-sm:order-1">
+								<TimeZoneMenu value={timeZone} {workspaceZone} onchange={chooseZone} />
+							</div>
+						{/if}
 					</div>
 				{/if}
 			</div>
-		</div>
+		{/if}
 	{/snippet}
 
 	{#if disconnected.length > 0}
@@ -1556,7 +1559,7 @@
 				>
 					{#snippet actions()}
 						{#if canConnect}
-							<Button variant="focal" size="sm" onclick={() => void reconnect(account.id)}
+							<Button variant="focal" size="sm" onclick={() => reconnect(account.id)}
 								><ThemeIcon role="refresh" class="size-4" />{m.postmovo_channel_refresh()}</Button
 							>
 						{/if}
@@ -1579,7 +1582,9 @@
 			{/snippet}
 		</InlineNotice>
 	{/if}
-	{#if view === 'calendar'}
+	{#if newcomer && (view === 'calendar' || tab === 'queue' || tab === 'sent')}
+		<FirstChannel text={m.postmovo_first_channel_publish()} />
+	{:else if view === 'calendar'}
 		<PublishCalendar
 			{workspaceId}
 			{timeZone}
@@ -1635,14 +1640,6 @@
 	onConfirm={deleteSelected}
 />
 
-{#if ConnectDialog}
-	<ConnectDialog
-		bind:open={reconnectOpen}
-		platform={reconnectPlatform}
-		onConnected={() => ui.refreshWorkspaceSetup()}
-	/>
-{/if}
-
 <PostTagsDialog
 	bind:open={tagsOpen}
 	{workspaceId}
@@ -1663,7 +1660,7 @@
 		: ''}
 	onDeleted={() => networkTarget && refreshPublishViews(networkTarget.publication.workspace_id)}
 	onReconnect={canConnect && networkTarget
-		? () => networkTarget && void reconnect(networkTarget.rendition.social_account_id)
+		? () => networkTarget && reconnect(networkTarget.rendition.social_account_id)
 		: undefined}
 />
 

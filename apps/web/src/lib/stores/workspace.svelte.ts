@@ -11,7 +11,6 @@ import {
 	openPostBootstrapQueryKeys,
 	openPostWorkspaceKey,
 	seedAppBootstrap,
-	workspaceSettingsQueryKeys,
 	workspaceSettingsQueryOptions,
 	type AppBootstrap,
 	type AppBootstrapWorkspaceSettings
@@ -597,24 +596,14 @@ export class WorkspaceContext {
 							: safeWorkspaceTimezone(updates.timezone)
 				});
 			}
-			const invalidations = [
+			await Promise.all([
 				queryClient.invalidateQueries({
 					queryKey: settingsKey,
 					exact: true,
 					refetchType: 'none'
 				}),
 				this.invalidateBootstrapCache()
-			];
-			if (updates.name !== undefined) {
-				invalidations.push(
-					queryClient.invalidateQueries({
-						queryKey: workspaceSettingsQueryKeys.setup(workspaceID),
-						exact: true,
-						refetchType: 'none'
-					})
-				);
-			}
-			await Promise.all(invalidations);
+			]);
 			if (!canProjectSave()) return;
 			this.workspaces = this.workspaces.map((workspace) => {
 				if (workspace.id !== workspaceID) return workspace;

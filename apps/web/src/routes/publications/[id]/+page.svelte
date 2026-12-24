@@ -86,6 +86,9 @@
 		initialWorkspaceId || workspaceCtx.currentWorkspace?.id || ''
 	);
 	const initialMediaIds = $derived(place.url.searchParams.getAll('media_id'));
+	const initialAccountIds = $derived(
+		(place.url.searchParams.get('account_ids') ?? '').split(',').filter(Boolean)
+	);
 	const readOnlyPublication = $derived(
 		!workspaceCtx.currentWorkspace?.can_edit ||
 			publication?.status === 'published' ||
@@ -281,7 +284,7 @@
 	async function handleSuccess(createAnother = false) {
 		ui.triggerRefresh();
 		if (createAnother && modal) modal.startOver();
-		else if (createAnother) await goto(resolve('/'));
+		else if (createAnother && ui.startNewPost()) await goto(resolve('/'));
 		else if (modal) modal.close();
 		else await goto(resolve('publications'));
 	}
@@ -605,6 +608,7 @@
 			<ComposeTextPost
 				initialPublication={publication}
 				{initialWorkspaceId}
+				{initialAccountIds}
 				{initialMediaIds}
 				onSuccess={(createAnother) =>
 					void handleSuccess(

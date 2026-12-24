@@ -33,6 +33,8 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
+	import FirstChannel from '#lib/postmovo/channels/first-channel.svelte';
 	import CommentScoreRing from '#lib/postmovo/scorecard/comment-score-ring.svelte';
 	import { savedRepliesQueryOptions } from '../replies/api.ts';
 	import { commentAction, markAllAnswered, markAnswered } from './actions.ts';
@@ -260,6 +262,11 @@
 	const initialLoading = $derived(
 		Boolean(workspaceId) && (accountsQuery.isPending || listQuery.isPending)
 	);
+	// Comments come from a channel, so without one the page is about connecting
+	// it. Filters and views wait until they are known to be of use.
+	const standing = createChannelStanding(() => workspaceId);
+	const newcomer = $derived(standing.none && waiting.comments + waiting.mentions === 0);
+	const frameQuiet = $derived(newcomer || standing.unknown);
 	const loadError = $derived(
 		listQuery.isError && !listQuery.data
 			? toUserMessage(listQuery.error, m.engagement_load_failed())
@@ -367,59 +374,73 @@
 	loadingLayout="list"
 >
 	{#snippet trailing()}
-		<SaveViewButton />
-		{#if kind === 'comment'}
-			<CommentScoreRing unanswered={waiting.comments} />
+		{#if !frameQuiet}
+			<SaveViewButton />
+			{#if kind === 'comment'}
+				<CommentScoreRing unanswered={waiting.comments} />
+			{/if}
 		{/if}
 	{/snippet}
 	{#snippet actions()}
-		<Segmented
-			value={view}
-			options={viewOptions.map((option) => ({
-				value: option.id,
-				label: option.label(),
-				icon: option.icon,
-				href: hrefWith('view', option.id === 'list' ? 'list' : '')
-			}))}
-			label={m.postmovo_community_view()}
-			optionLabels="wide"
-		/>
+		{#if !frameQuiet}
+			<Segmented
+				value={view}
+				options={viewOptions.map((option) => ({
+					value: option.id,
+					label: option.label(),
+					icon: option.icon,
+					href: hrefWith('view', option.id === 'list' ? 'list' : '')
+				}))}
+				label={m.postmovo_community_view()}
+				optionLabels="wide"
+			/>
+		{/if}
 	{/snippet}
 	{#snippet navigation()}
-		<div class="flex flex-col gap-3">
-			<PageTabs active={activeTab} label={m.postmovo_nav_community()} {tabs} />
-			<div class="flex flex-wrap items-center gap-2">
-				<AppSelect
-					value={channel}
-					options={channelOptions}
-					ariaLabel={m.postmovo_sidebar_channels()}
-					class="min-w-0 flex-1 basis-36 sm:w-56 sm:flex-none sm:basis-auto"
-					onValueChange={(value) => setParam('channel', value)}
-				/>
-				<AppSelect
-					value={show}
-					options={showOptions}
-					ariaLabel={m.postmovo_community_show()}
-					class="min-w-0 flex-1 basis-36 sm:w-44 sm:flex-none sm:basis-auto"
-					onValueChange={(value) => setParam('show', value)}
-				/>
-				{#if canAnswerAll}
-					<Button
-						variant="ghost"
-						size="sm"
-						class="ms-auto [@media(pointer:coarse)]:min-h-11"
-						disabled={Boolean(busy)}
-						onclick={() => void answerAll()}
-						data-testid="community-answer-all"
-					>
-						<ThemeIcon role="check" class="size-4" />
-						{m.postmovo_community_answer_all()}
-					</Button>
-				{/if}
+		{#if !frameQuiet}
+			<div class="flex flex-col gap-3">
+				<PageTabs active={activeTab} label={m.postmovo_nav_community()} {tabs} />
+				<div class="flex flex-wrap items-center gap-2">
+					<AppSelect
+						value={channel}
+						options={channelOptions}
+						ariaLabel={m.postmovo_sidebar_channels()}
+						class="min-w-0 flex-1 basis-36 sm:w-56 sm:flex-none sm:basis-auto"
+						onValueChange={(value) => setParam('channel', value)}
+					/>
+					<AppSelect
+						value={show}
+						options={showOptions}
+						ariaLabel={m.postmovo_community_show()}
+						class="min-w-0 flex-1 basis-36 sm:w-44 sm:flex-none sm:basis-auto"
+						onValueChange={(value) => setParam('show', value)}
+					/>
+					{#if canAnswerAll}
+						<Button
+							variant="ghost"
+							size="sm"
+							class="ms-auto [@media(pointer:coarse)]:min-h-11"
+							disabled={Boolean(busy)}
+							onclick={() => void answerAll()}
+							data-testid="community-answer-all"
+						>
+							<ThemeIcon role="check" class="size-4" />
+							{m.postmovo_community_answer_all()}
+						</Button>
+					{/if}
+				</div>
 			</div>
-		</div>
+		{/if}
 	{/snippet}
 
+	{#if newcomer}
+		<FirstChannel text={m.postmovo_first_channel_community()} />
+	{:else}
+		{@render conversations()}
+	{/if}
+</PageContainer>
+
+{#snippet conversations()}
 	<div class="flex flex-col gap-4" data-testid="postmovo-community">
 		{#each problems as problem (problem.accountId)}
 			{@const name = accountName(problem.accountId) || getPlatformName(problem.platform)}
@@ -575,7 +596,7 @@
 			</div>
 		{/if}
 	</div>
-</PageContainer>
+{/snippet}
 
 <DestructiveConfirmDialog
 	bind:open={hideOpen}

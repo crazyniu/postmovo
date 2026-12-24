@@ -35,6 +35,8 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { formatSocialAccountName, getPlatformName } from '#lib/utils.ts';
+	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
+	import FirstChannel from '#lib/postmovo/channels/first-channel.svelte';
 	import { tagsQueryOptions } from '#lib/postmovo/tags/api.ts';
 	import TagFilter from '#lib/postmovo/tags/tag-filter.svelte';
 	import { dayInZone } from '../publish/queue.ts';
@@ -433,7 +435,15 @@
 		);
 	}
 
-	const initialLoading = $derived(Boolean(workspaceId) && overviewQuery.isPending);
+	// Numbers come from a channel, so without one the page is about connecting it.
+	const standing = createChannelStanding(() => workspaceId);
+	const frameQuiet = $derived(standing.none || standing.unknown);
+	// A first channel counts as loading until the numbers include it.
+	const initialLoading = $derived(
+		Boolean(workspaceId) &&
+			!standing.none &&
+			(overviewQuery.isPending || (overviewQuery.isFetching && accounts.length === 0))
+	);
 	const loadError = $derived(
 		overviewQuery.isError && !overviewQuery.data
 			? toUserMessage(overviewQuery.error, m.analytics_failed_load())
@@ -481,119 +491,132 @@
 	loadingLayout="list"
 >
 	{#snippet trailing()}
-		<SaveViewButton />
+		{#if !frameQuiet}<SaveViewButton />{/if}
 	{/snippet}
 	{#snippet actions()}
-		{#if canEdit}
-			<Button
-				variant="outline"
-				disabled={refreshing || accounts.length === 0}
-				onclick={() => void refresh()}
-			>
-				<ThemeIcon role="refresh" class="size-4" />
-				<span class="max-sm:sr-only">{m.common_refresh()}</span>
-			</Button>
+		{#if !frameQuiet}
+			{#if canEdit}
+				<Button
+					variant="outline"
+					disabled={refreshing || accounts.length === 0}
+					onclick={() => void refresh()}
+				>
+					<ThemeIcon role="refresh" class="size-4" />
+					<span class="max-sm:sr-only">{m.common_refresh()}</span>
+				</Button>
+			{/if}
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger disabled={!overview || accounts.length === 0}>
+					{#snippet child({ props })}
+						<Button {...props} variant="outline" data-testid="insights-export">
+							<ThemeIcon role="download" class="size-4" />
+							<span class="max-sm:sr-only">{m.common_export()}</span>
+							<ThemeIcon role="chevron-down" class="size-3.5 max-sm:hidden" />
+						</Button>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end" class="w-72">
+					<DropdownMenu.Item onSelect={() => (reportOpen = true)}>
+						<ThemeIcon role="file" class="size-4" />
+						<span class="grid min-w-0 flex-1">
+							<span>{m.postmovo_report_pdf()}</span>
+							<span class="text-xs text-muted-foreground">{m.postmovo_report_pdf_hint()}</span>
+						</span>
+					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={() => (exportOpen = true)}>
+						<ThemeIcon role="analytics" class="size-4" />
+						<span class="grid min-w-0 flex-1">
+							<span>{m.postmovo_report_spreadsheet()}</span>
+							<span class="text-xs text-muted-foreground"
+								>{m.postmovo_report_spreadsheet_hint()}</span
+							>
+						</span>
+					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={downloadMarkdown}>
+						<ThemeIcon role="code" class="size-4" />
+						<span class="grid min-w-0 flex-1">
+							<span>{m.postmovo_report_markdown()}</span>
+							<span class="text-xs text-muted-foreground">{m.postmovo_report_markdown_hint()}</span>
+						</span>
+					</DropdownMenu.Item>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
 		{/if}
-		<DropdownMenu.Root>
-			<DropdownMenu.Trigger disabled={!overview || accounts.length === 0}>
-				{#snippet child({ props })}
-					<Button {...props} variant="outline" data-testid="insights-export">
-						<ThemeIcon role="download" class="size-4" />
-						<span class="max-sm:sr-only">{m.common_export()}</span>
-						<ThemeIcon role="chevron-down" class="size-3.5 max-sm:hidden" />
-					</Button>
-				{/snippet}
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end" class="w-72">
-				<DropdownMenu.Item onSelect={() => (reportOpen = true)}>
-					<ThemeIcon role="file" class="size-4" />
-					<span class="grid min-w-0 flex-1">
-						<span>{m.postmovo_report_pdf()}</span>
-						<span class="text-xs text-muted-foreground">{m.postmovo_report_pdf_hint()}</span>
-					</span>
-				</DropdownMenu.Item>
-				<DropdownMenu.Item onSelect={() => (exportOpen = true)}>
-					<ThemeIcon role="analytics" class="size-4" />
-					<span class="grid min-w-0 flex-1">
-						<span>{m.postmovo_report_spreadsheet()}</span>
-						<span class="text-xs text-muted-foreground">{m.postmovo_report_spreadsheet_hint()}</span
-						>
-					</span>
-				</DropdownMenu.Item>
-				<DropdownMenu.Item onSelect={downloadMarkdown}>
-					<ThemeIcon role="code" class="size-4" />
-					<span class="grid min-w-0 flex-1">
-						<span>{m.postmovo_report_markdown()}</span>
-						<span class="text-xs text-muted-foreground">{m.postmovo_report_markdown_hint()}</span>
-					</span>
-				</DropdownMenu.Item>
-			</DropdownMenu.Content>
-		</DropdownMenu.Root>
 	{/snippet}
 	{#snippet navigation()}
-		<div class="flex flex-wrap items-center gap-2">
-			<div class="flex max-w-full flex-wrap items-center gap-2">
-				<Segmented
-					value={selection.range}
-					options={ranges.map((range) => ({
-						value: range.id,
-						label: range.label(),
-						href: rangeHref(range.id)
-					}))}
-					label={m.analytics_range_label()}
-				/>
-				<Popover.Root open={customOpen} onOpenChange={openCustom}>
-					<Popover.Trigger>
-						{#snippet child({ props })}
-							<Button
-								{...props}
-								variant={selection.range === 'custom' ? 'secondary' : 'ghost'}
-								class="whitespace-nowrap"
+		{#if !frameQuiet}
+			<div class="flex flex-wrap items-center gap-2">
+				<div class="flex max-w-full flex-wrap items-center gap-2">
+					<Segmented
+						value={selection.range}
+						options={ranges.map((range) => ({
+							value: range.id,
+							label: range.label(),
+							href: rangeHref(range.id)
+						}))}
+						label={m.analytics_range_label()}
+					/>
+					<Popover.Root open={customOpen} onOpenChange={openCustom}>
+						<Popover.Trigger>
+							{#snippet child({ props })}
+								<Button
+									{...props}
+									variant={selection.range === 'custom' ? 'secondary' : 'ghost'}
+									class="whitespace-nowrap"
+								>
+									<ThemeIcon role="calendar" class="size-4" />
+									{selection.range === 'custom' ? rangeLabel : m.analytics_range_custom()}
+								</Button>
+							{/snippet}
+						</Popover.Trigger>
+						<Popover.Content align="start" collisionPadding={8} class="w-72 space-y-3">
+							<form
+								class="space-y-3"
+								onsubmit={(event) => {
+									event.preventDefault();
+									applyCustom();
+								}}
 							>
-								<ThemeIcon role="calendar" class="size-4" />
-								{selection.range === 'custom' ? rangeLabel : m.analytics_range_custom()}
-							</Button>
-						{/snippet}
-					</Popover.Trigger>
-					<Popover.Content align="start" collisionPadding={8} class="w-72 space-y-3">
-						<form
-							class="space-y-3"
-							onsubmit={(event) => {
-								event.preventDefault();
-								applyCustom();
-							}}
-						>
-							<label class="block text-sm">
-								{m.common_from()}
-								<Input type="date" bind:value={customFrom} max={today()} class="mt-1" />
-							</label>
-							<label class="block text-sm">
-								{m.media_to()}
-								<Input type="date" bind:value={customTo} max={today()} class="mt-1" />
-							</label>
-							{#if customFrom && customTo && !customValid}
-								<p class="text-xs text-destructive">{m.analytics_range_invalid()}</p>
-							{/if}
-							<Button type="submit" variant="focal" size="sm" disabled={!customValid}
-								>{m.media_apply()}</Button
-							>
-						</form>
-					</Popover.Content>
-				</Popover.Root>
+								<label class="block text-sm">
+									{m.common_from()}
+									<Input type="date" bind:value={customFrom} max={today()} class="mt-1" />
+								</label>
+								<label class="block text-sm">
+									{m.media_to()}
+									<Input type="date" bind:value={customTo} max={today()} class="mt-1" />
+								</label>
+								{#if customFrom && customTo && !customValid}
+									<p class="text-xs text-destructive">{m.analytics_range_invalid()}</p>
+								{/if}
+								<Button type="submit" variant="focal" size="sm" disabled={!customValid}
+									>{m.media_apply()}</Button
+								>
+							</form>
+						</Popover.Content>
+					</Popover.Root>
+				</div>
+				<div class="flex w-full items-center gap-2 sm:ms-auto sm:w-auto">
+					<TagFilter tags={tagsQuery.data ?? []} selected={tagFilter} onchange={selectTags} />
+					<AppSelect
+						value={channel}
+						options={channelOptions}
+						ariaLabel={m.postmovo_sidebar_channels()}
+						class="min-w-0 flex-1 sm:w-56 sm:flex-none"
+						onValueChange={selectChannel}
+					/>
+				</div>
 			</div>
-			<div class="flex w-full items-center gap-2 sm:ms-auto sm:w-auto">
-				<TagFilter tags={tagsQuery.data ?? []} selected={tagFilter} onchange={selectTags} />
-				<AppSelect
-					value={channel}
-					options={channelOptions}
-					ariaLabel={m.postmovo_sidebar_channels()}
-					class="min-w-0 flex-1 sm:w-56 sm:flex-none"
-					onValueChange={selectChannel}
-				/>
-			</div>
-		</div>
+		{/if}
 	{/snippet}
 
+	{#if standing.none}
+		<FirstChannel text={m.postmovo_first_channel_insights()} />
+	{:else}
+		{@render report()}
+	{/if}
+</PageContainer>
+
+{#snippet report()}
 	<!-- Until a new channel, tag or range has loaded, the numbers on screen are the old ones. -->
 	<div
 		class={[
@@ -609,14 +632,6 @@
 				title={loadError}
 				actionLabel={m.common_refresh()}
 				onAction={() => void overviewQuery.refetch()}
-			/>
-		{:else if overview && accounts.length === 0}
-			<EmptyState
-				themeIconRole="plugin"
-				title={m.postmovo_sidebar_connect_channel()}
-				description={m.postmovo_home_step_channel_body()}
-				actionLabel={workspace?.can_connect ? m.postmovo_sidebar_connect_channel() : undefined}
-				actionHref={workspace?.can_connect ? resolveAppPath('/settings?tab=channels') : undefined}
 			/>
 		{:else if overview}
 			{#if takeaways.length > 0}
@@ -869,7 +884,7 @@
 			{/if}
 		{/if}
 	</div>
-</PageContainer>
+{/snippet}
 
 <ReportExportDialog
 	bind:open={reportOpen}

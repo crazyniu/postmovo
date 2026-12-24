@@ -84,7 +84,7 @@
 								>
 									<ThemeIcon role={settingsDestinationIcons[entry.id]} class="size-4 shrink-0" />
 									<span class="truncate">{entry.label}</span>
-									{#if entry.id === 'channels' && plan.usedChannels !== undefined}
+									{#if entry.id === 'channels' && plan.usedChannels}
 										<span class="ms-auto text-xs text-muted-foreground tabular-nums"
 											>{plan.usedChannels}</span
 										>
