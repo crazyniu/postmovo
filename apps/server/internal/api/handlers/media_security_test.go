@@ -43,7 +43,7 @@ func TestMediaUploadRejectsActiveContent(t *testing.T) {
 		for _, transport := range []string{"session", "session-dedup", "multipart", "batch", "stream"} {
 			t.Run(payload.name+"/"+transport, func(t *testing.T) {
 				if transport == "stream" {
-					assertMCPUploadRejected(t, mcp, payload.content, "HTML and XML")
+					assertMCPUploadRejected(t, mcp, payload.content, "Web pages and XML files")
 					return
 				}
 				resetMediaFixtureAfter(ctx, t, srv)
