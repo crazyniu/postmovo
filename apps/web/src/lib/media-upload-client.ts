@@ -2,6 +2,7 @@ import { UserFacingError } from '#lib/errors.ts';
 import type { components } from '#lib/api/types.js';
 import type { VideoPreparationProgress } from '#lib/video/types.ts';
 import type { StockMediaProvenance } from '#lib/stock-media.ts';
+import { heicToJpeg, isHeicFile } from '#lib/media/heic.ts';
 import { isSVGFile, rasterizeSVGToPNG } from '#lib/media/svg-rasterize.ts';
 import { m } from '#lib/paraglide/messages.js';
 
@@ -103,6 +104,15 @@ export async function uploadMediaFile({
 			uploadFile = await rasterizeSVGToPNG(file);
 		} catch {
 			throw new UserFacingError(m.media_svg_conversion_failed());
+		}
+	}
+	if (isHeicFile(file)) {
+		onProgress?.({ stage: 'uploading', fraction: 0, message: '', indeterminate: true });
+		try {
+			uploadFile = await heicToJpeg(file, signal);
+		} catch {
+			signal?.throwIfAborted();
+			throw new UserFacingError(m.media_heic_conversion_failed());
 		}
 	}
 	if (prepareVideo && (file.type.startsWith('video/') || looksLikeVideo(file.name))) {

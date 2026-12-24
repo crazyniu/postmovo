@@ -10,3 +10,5 @@ The text card renderer bundles the fonts in `apps/server/internal/textcards/font
 - Noto Sans Bold is Copyright 2012 Google Inc., under the Apache License 2.0.
 
 Interface icons come from Lucide under the ISC License, with portions derived from Feather under the MIT License. The chart frame is adapted from dithercn under the MIT License; see `packages/ui/NOTICE.md`.
+
+The web app loads libheif, with libde265, to open HEIC photos. Both are under the LGPL-3.0; `libheif-js` ships them unchanged as a file of its own, with its license in the package.
