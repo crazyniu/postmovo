@@ -38,10 +38,12 @@ class _LaunchCurtainState extends ConsumerState<LaunchCurtain> with TickerProvid
       _intro.value = 1;
       Future.delayed(const Duration(milliseconds: 600), _introDone);
     } else {
-      // The first frames of a cold start are slow: the loop begins when the picture stands.
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => mounted ? _play(_intro, 1250, _introDone) : null,
-      );
+      // The system fades its launch picture out over the first frames, with the plane in the same
+      // place. The loop begins when that is over, or two planes would show for a moment.
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await Future.delayed(const Duration(milliseconds: 220));
+        if (mounted) _play(_intro, 1250, _introDone);
+      });
     }
   }
 
