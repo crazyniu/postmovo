@@ -55,17 +55,23 @@ class RowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PmCard(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-    child: Column(
-      children: [
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0)
-            Padding(
-              padding: EdgeInsetsDirectional.only(start: inset),
-              child: Divider(height: 1, thickness: 1, color: context.c.line),
-            ),
-          Rise(order: i, dy: 8, child: row),
+    // It grows and shrinks with its rows.
+    child: AnimatedSize(
+      duration: context.calm ? const Duration(milliseconds: 1) : const Duration(milliseconds: 320),
+      curve: Motion.glide,
+      alignment: Alignment.topCenter,
+      child: Column(
+        children: [
+          for (final (i, row) in rows.indexed) ...[
+            if (i > 0)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: inset),
+                child: Divider(height: 1, thickness: 1, color: context.c.line),
+              ),
+            Rise(order: i, dy: 8, child: row),
+          ],
         ],
-      ],
+      ),
     ),
   );
 }

@@ -125,16 +125,7 @@ class ChannelSettings extends ConsumerWidget {
               post.touch();
             },
           ),
-        // A format has its own settings: the card grows and shrinks with them.
-        if (rows.isNotEmpty)
-          AnimatedSize(
-            duration: context.calm
-                ? const Duration(milliseconds: 1)
-                : const Duration(milliseconds: 320),
-            curve: Motion.glide,
-            alignment: Alignment.topCenter,
-            child: RowCard(rows, inset: 0),
-          ),
+        if (rows.isNotEmpty) RowCard(rows, inset: 0),
         if (waiting.isNotEmpty)
           Text(t.finishOnComputer(waiting.join(', ')), style: Ty.sub.on(context.c.warn)),
       ],

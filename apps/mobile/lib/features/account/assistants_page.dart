@@ -8,6 +8,7 @@ import '../../core/days.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import 'account_data.dart';
@@ -186,7 +187,12 @@ class AssistantIntro extends ConsumerWidget {
       children: [
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: IconTile('sparkles', size: 60, color: Palette.onBrand, ground: c.brand),
+          child: Rise.pop(
+            child: Bob(
+              by: 3,
+              child: IconTile('sparkles', size: 60, color: Palette.onBrand, ground: c.brand),
+            ),
+          ),
         ),
         const SizedBox(height: 2),
         Text(t.assistantsTitle, style: Ty.large.on(c.ink)),
