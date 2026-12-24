@@ -23,7 +23,6 @@
 	import MediaTagEditor from './compose/media-tag-editor.svelte';
 	import TagInput from './tag-input.svelte';
 	import type { ComposerSettingValue } from '#lib/components/compose/modes.ts';
-	import { requiredFieldIsMissing } from './compose/required-destination-fields';
 	import { coverSettingKeys } from '#lib/postmovo/composer/cover.ts';
 	import LanguagePicker from '#lib/postmovo/composer/language-picker.svelte';
 	import { choiceLabel } from '#lib/postmovo/composer/option-labels.ts';
@@ -378,8 +377,6 @@
 					(optionGroups[setting.options_source]?.length ?? 0) === 0
 				)
 					return false;
-				if (account?.publishing_backend === 'zernio')
-					return requiredFieldIsMissing(setting, values);
 				const value = values[setting.key];
 				return value === undefined || value === null || String(value).trim() === '';
 			});
@@ -670,19 +667,6 @@
 							<p class="mt-1 text-xs text-muted-foreground">
 								{setting.unavailable_reason}
 							</p>
-							{#if setting.key === 'privacy_level' && account?.publishing_backend === 'zernio' && onRetry}
-								<Button
-									type="button"
-									class="mt-2"
-									variant="outline"
-									size="sm"
-									onclick={onRetry}
-									disabled={optionsLoading}
-								>
-									<ThemeIcon role="refresh" class="size-3.5" />
-									{m.common_retry()}
-								</Button>
-							{/if}
 							{#if hasVisibleValue(setting, values)}
 								<code class="mt-2 block rounded-md bg-muted px-2 py-1 text-xs break-all">
 									{valueAsString(setting.key)}

@@ -15,7 +15,6 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/dataretention"
 	"github.com/openpost/backend/internal/services/organizationguard"
-	"github.com/openpost/backend/internal/services/publishingconnections"
 	"github.com/openpost/backend/internal/services/tokenmanager"
 	"github.com/openpost/backend/internal/services/youtubeprofile"
 	"github.com/uptrace/bun"
@@ -43,7 +42,7 @@ func (h *OAuthHandler) DisconnectAccount(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		if account.OAuthGrantID == "" && account.PublishingConnectionID == "" {
+		if account.OAuthGrantID == "" {
 			return nil, huma.Error409Conflict(lastGrantDestinationMessage)
 		}
 
@@ -74,9 +73,6 @@ func (h *OAuthHandler) DisconnectAccount(api huma.API) {
 			}
 			return nil
 		})
-		if errors.Is(err, publishingconnections.ErrDisconnect) {
-			return nil, huma.Error403Forbidden(err.Error())
-		}
 		if errors.Is(err, errLastGrantDestination) {
 			return nil, huma.Error409Conflict(lastGrantDestinationMessage)
 		}
@@ -92,13 +88,10 @@ func (h *OAuthHandler) DisconnectAccount(api huma.API) {
 }
 
 func prepareDisconnect(ctx context.Context, tx bun.Tx, account models.SocialAccount) error {
-	if account.PublishingConnectionID != "" || account.Platform == "youtube" {
+	if account.Platform == "youtube" {
 		if err := organizationguard.LockWorkspace(ctx, tx, account.WorkspaceID); err != nil {
 			return err
 		}
-	}
-	if account.PublishingConnectionID != "" {
-		return publishingconnections.PrepareDisconnect(ctx, tx, workspaceActor(ctx, middleware.GetUserID(ctx)), account)
 	}
 	if err := lockActiveAccountGrant(ctx, tx, account); err != nil {
 		return err
@@ -141,9 +134,6 @@ func (h *OAuthHandler) RevokeAccountGrant(api huma.API) {
 		account, err := h.getEditableAccount(ctx, input.AccountID, userID)
 		if err != nil {
 			return nil, err
-		}
-		if account.PublishingConnectionID != "" {
-			return nil, huma.Error409Conflict("Disconnect this account or remove its publishing connection.")
 		}
 		if err := h.revokeProviderAuthorization(ctx, account); err != nil {
 			log.Printf("failed to revoke provider authorization account=%s provider=%s: %v", account.ID, account.Platform, err)

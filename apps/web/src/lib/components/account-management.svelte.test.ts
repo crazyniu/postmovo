@@ -116,22 +116,9 @@ it('starts Google Business OAuth in the selected workspace', async () => {
 		.toEqual([[{ kind: 'external-oauth', url, workspaceID: workspace.id }]]);
 });
 
-async function openNetwork({
-	platform = 'instagram',
-	authMode = 'oauth',
-	native = false,
-	available = true,
-	readiness = native ? 'healthy' : 'needs_configuration'
-}: {
-	platform?: string;
-	authMode?: string;
-	native?: boolean;
-	available?: boolean;
-	readiness?: string;
-} = {}) {
+async function openNetwork(platform: string, authMode = 'oauth') {
 	const workspace = { ...setupWorkspace(), can_edit: false };
 	const onContinue = vi.fn();
-	const onConnected = vi.fn();
 	vi.spyOn(client, 'GET').mockImplementation(async (path) => {
 		const response = new Response();
 		if (path === '/accounts') return { data: [], response };
@@ -145,127 +132,36 @@ async function openNetwork({
 				{
 					platform,
 					auth_mode: authMode,
-					status: native ? 'available' : readiness,
-					configured: native,
-					configured_connection_modes: native ? ['instagram_login', 'oauth'] : [],
-					readiness: { state: readiness, connectable: native },
-					zernio_available: available
+					status: 'available',
+					configured: true,
+					configured_connection_modes: ['instagram_login', 'oauth'],
+					readiness: { state: 'healthy', connectable: true }
 				}
 			]
 		};
 	});
 	render(
 		AccountManagement,
-		{
-			workspace,
-			links,
-			onContinue,
-			onConnected
-		},
+		{ workspace, links, onContinue, onConnected: vi.fn() },
 		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
 	);
 	await page.getByTestId(`provider-card-${platform}`).click();
-	return { workspace, onContinue, onConnected };
+	return { workspace, onContinue };
 }
 
-const viaZernio = () =>
-	page.getByRole('dialog').getByRole('button', { name: /Continue with Zernio/ });
-
-it('keeps native Instagram sign-in options when Zernio is unavailable', async () => {
-	await openNetwork({ native: true, available: false });
-	await expect.element(page.getByRole('button', { name: /Continue with Instagram/ })).toBeEnabled();
-	await expect.element(page.getByRole('button', { name: /Continue with Facebook/ })).toBeEnabled();
+it('offers both Instagram sign-ins, the direct one first', async () => {
+	await openNetwork('instagram');
+	const dialog = page.getByRole('dialog', { name: 'Connect Instagram' });
 	await expect
-		.element(page.getByRole('button', { name: /Continue with Zernio/ }))
-		.not.toBeInTheDocument();
-});
-
-it('keeps native Instagram sign-in first and all connection choices in view on a small phone', async () => {
-	await page.viewport(320, 568);
-	try {
-		await openNetwork({ native: true });
-		const dialog = page.getByRole('dialog', { name: 'Connect Instagram' });
-		await expect.element(viaZernio()).toBeVisible();
-		await expect
-			.element(dialog.getByRole('button', { name: /Continue with Instagram/ }))
-			.toHaveFocus();
-		await expect
-			.element(dialog.getByRole('button', { name: /Continue with Facebook/ }))
-			.toBeEnabled();
-		const panel = dialog.element();
-		expect(panel.scrollHeight).toBeLessThanOrEqual(panel.clientHeight);
-		expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth);
-	} finally {
-		await page.viewport(1280, 800);
-	}
-});
-
-it.each([
-	{ platform: 'instagram', authMode: 'oauth', readiness: 'needs_configuration' },
-	{ platform: 'linkedin', authMode: 'oauth', readiness: 'disabled' }
-])('lets a member sign in to $platform through Zernio without key access', async (network) => {
-	const url = 'https://login.example/authorize';
-	const post = vi.spyOn(client, 'POST').mockResolvedValue({
-		data: { auth_url: url },
-		response: new Response()
-	});
-	const { workspace, onContinue, onConnected } = await openNetwork({
-		...network,
-		native: network.readiness === 'healthy'
-	});
+		.element(dialog.getByRole('button', { name: /Continue with Instagram/ }))
+		.toHaveFocus();
 	await expect
-		.element(page.getByRole('button', { name: /Set up Zernio|Manage Zernio|Continue to / }))
-		.not.toBeInTheDocument();
-	await viaZernio().click();
-	expect(post).toHaveBeenCalledWith(
-		'/accounts/zernio/connect',
-		expect.objectContaining({
-			body: { workspace_id: workspace.id, platform: network.platform }
-		})
-	);
-	await expect
-		.poll(() => onContinue.mock.calls)
-		.toEqual([
-			[
-				{
-					kind: 'external-oauth',
-					url,
-					workspaceID: workspace.id
-				}
-			]
-		]);
-	expect(onConnected).not.toHaveBeenCalled();
+		.element(dialog.getByRole('button', { name: /Continue with Facebook/ }))
+		.toBeEnabled();
 });
 
-it('offers Facebook Login for an Instagram account originally linked that way through Zernio', async () => {
-	const { workspace } = await openNetwork();
-	const post = vi
-		.spyOn(client, 'POST')
-		.mockResolvedValue({ data: { auth_url: 'https://login.example/' }, response: new Response() });
-	await page
-		.getByRole('button', { name: 'Use Facebook Login through Zernio' })
-		.click({ timeout: 1000 });
-	expect(post).toHaveBeenCalledWith(
-		'/accounts/zernio/connect',
-		expect.objectContaining({
-			body: { workspace_id: workspace.id, platform: 'instagram', login_method: 'facebook_login' }
-		})
-	);
-});
-
-it.each([
-	['linkedin', 'LinkedIn'],
-	['tiktok', 'TikTok']
-])('offers direct %s sign-in alongside Zernio', async (platform, name) => {
-	const { onContinue } = await openNetwork({ platform, native: true });
-	await expect.element(viaZernio()).toBeEnabled();
-	await page.getByRole('button', { name: 'Continue to ' + name }).click();
-	await expect.poll(() => onContinue.mock.calls[0]?.[0].url).toBe('https://native.example/login');
-});
-
-it('keeps native Instagram OAuth independent of the Zernio choice', async () => {
-	const post = vi.spyOn(client, 'POST').mockRejectedValue(new Error('Unexpected request'));
-	const { workspace, onContinue } = await openNetwork({ native: true });
+it('signs in with the Instagram method that was chosen', async () => {
+	const { workspace, onContinue } = await openNetwork('instagram');
 	await page.getByRole('button', { name: /Continue with Instagram/ }).click();
 	await expect
 		.poll(() => onContinue.mock.calls)
@@ -287,31 +183,10 @@ it('keeps native Instagram OAuth independent of the Zernio choice', async () => 
 			}
 		})
 	);
-	expect(post).not.toHaveBeenCalled();
 });
 
-it('keeps Bluesky on its native app password flow', async () => {
-	await openNetwork({
-		platform: 'bluesky',
-		authMode: 'app_password',
-		native: true,
-		available: false
-	});
-	await expect.element(viaZernio()).not.toBeInTheDocument();
+it('asks for an app password to connect Bluesky', async () => {
+	await openNetwork('bluesky', 'app_password');
 	await expect.element(page.getByRole('dialog', { name: 'Connect Bluesky' })).toBeVisible();
 	await expect.element(page.getByLabelText(/App password/i)).toBeVisible();
-});
-
-it('rejects unsafe authorization URLs without reflecting provider data', async () => {
-	const { onContinue } = await openNetwork();
-	vi.spyOn(client, 'POST').mockResolvedValue({
-		data: { auth_url: 'javascript:alert("secret")' },
-		response: new Response()
-	});
-	await viaZernio().click();
-	await expect
-		.element(page.getByTestId('provider-connection-error'))
-		.toHaveTextContent(/Couldn’t connect through Zernio/);
-	expect(document.body.textContent).not.toContain('secret');
-	expect(onContinue).not.toHaveBeenCalled();
 });

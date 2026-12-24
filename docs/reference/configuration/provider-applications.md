@@ -15,8 +15,6 @@ Provider console access, app review, callback registration, and the client crede
 | OpenPost Hosted service | The service operator owns the production provider projects, approvals, callbacks, and deployment secrets. Workspace users and workspace administrators do not provide the shared provider application. | Deployment secret storage exposed through legacy provider variables or `OPENPOST_PROVIDER_APPS_FILE`. |
 | Self-hosted instance    | The self-hosted operator owns each provider project and keeps its keys in the deployment.                                                                                                              | Deployment secret storage: `OPENPOST_PROVIDER_APPS` or `OPENPOST_PROVIDER_APPS_FILE`.                 |
 
-For [Zernio publishing](environment-variables.md#zernio-publishing), an instance admin with workspace admin access sets one workspace key in **Accounts** or the server environment, chooses a profile and enables networks. Members with permission to connect accounts can sign in to enabled networks through Zernio without a separate provider app in OpenPost. OpenPost builds the return URL from `OPENPOST_APP_URL`. Members cannot supply a redirect URL.
-
 ## Where to configure an app
 
 Set provider apps in the deployment: the legacy variables, `OPENPOST_PROVIDER_APPS`, or the file named by `OPENPOST_PROVIDER_APPS_FILE`. The app has no screen for them. Every listed provider takes one app, except Mastodon, which takes one per server through `instance_url`.

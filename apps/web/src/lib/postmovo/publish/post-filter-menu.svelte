@@ -1,5 +1,5 @@
 <script lang="ts">
-	// PostMovo fork: the Posts page's filter menu, as Zernio's: one button
+	// PostMovo fork: the Posts page's filter menu: one button
 	// that opens a menu of filters, each a submenu. Channels and tags are
 	// Buffer's filters; where a post was made and when it falls are ours.
 	// Each submenu is portalled: inside the parent menu it is positioned against

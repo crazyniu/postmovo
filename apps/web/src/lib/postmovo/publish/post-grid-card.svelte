@@ -1,5 +1,5 @@
 <script lang="ts">
-	// PostMovo fork: one post in the Posts grid, as Zernio's card: the channels
+	// PostMovo fork: one post in the Posts grid: the channels
 	// it goes to, a thumbnail beside three lines of text, when it goes out and
 	// its state. A click anywhere opens the post's details.
 	import type { Snippet } from 'svelte';

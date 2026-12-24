@@ -6,13 +6,6 @@ The README stack badges use the Svelte, TypeScript, Go, PostgreSQL, Expo, and Bu
 marks from [Simple Icons 16.40.0](https://github.com/simple-icons/simple-icons/tree/16.40.0/icons).
 The generators apply the badge colors to the original paths.
 
-Zernio's [brand kit](https://zernio.com/press) provides the
-[standalone mark](https://zernio.com/brand/mark-primary.svg) (`zernio.svg`),
-[primary wordmark](https://zernio.com/brand/logo-primary.svg) (`zernio-logo.svg`) and
-[white wordmark](https://zernio.com/brand/logo-white.svg) (`zernio-logo-white.svg`).
-Keep these SVGs unchanged and separate from text and other logos. Leave at least
-the height of the wordmark's "Z" clear on all sides.
-
 `youtube.svg` preserves the paths, colors and clear space of the official full-color
 icon downloaded from [YouTube's brand site](https://brand.youtube/youtube-icon/) on
 2 November 2026. The supplied Illustrator artwork was converted to SVG without
@@ -32,7 +25,6 @@ The app keeps `youtube.svg`.
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `slack.svg`         | [Slack mark from SVG Logos](https://github.com/gilbarbara/logos/blob/main/logos/slack-icon.svg)                                                                          |
 | `whatsapp.svg`      | [WhatsApp mark from SVG Logos](https://github.com/gilbarbara/logos/blob/main/logos/whatsapp-icon.svg)                                                                    |
-| `snapchat.svg`      | [Snapchat from Simple Icons](https://simpleicons.org/?q=snapchat), using currentColor. The README uses the same mark on a yellow tile in `snapchat-badge.svg`            |
 | `docker.svg`        | [Simple Icons: Docker](https://simpleicons.org/?q=docker)                                                                                                                |
 | `youtube-glyph.svg` | [Simple Icons: YouTube](https://simpleicons.org/?q=youtube) (fill normalized to `currentColor`)                                                                          |
 | `pixelfed.svg`      | [Simple Icons: Pixelfed](https://simpleicons.org/?q=pixelfed) (fill normalized to `currentColor`)                                                                        |

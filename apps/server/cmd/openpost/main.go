@@ -84,7 +84,6 @@ import (
 	"github.com/openpost/backend/internal/services/publicationpreflight"
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/openpost/backend/internal/services/publisher"
-	"github.com/openpost/backend/internal/services/publishingconnections"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/sessions"
 	"github.com/openpost/backend/internal/services/sourcecontext"
@@ -375,7 +374,6 @@ func main() {
 	usageService := usage.NewService(db)
 	publishSvc := publisher.NewService(db, tokenManager)
 	publishSvc.SetMediaStateEncryptor(tokenEncryptor)
-	publishSvc.SetConnectionPublisher(publishingconnections.NewPublisherResolver(db, tokenEncryptor, cfg.Zernio))
 	publishSvc.SetUsage(usageService)
 	publishSvc.SetEntitlement(entitlementService)
 	publishSvc.SetDisableLinkedInThreadReplies(cfg.DisableLinkedInThreadReplies)
@@ -431,7 +429,6 @@ func main() {
 	providerReadinessService := providerreadiness.NewService(
 		providerreadiness.NewRepository(db),
 		providerreadiness.ServiceOptions{
-			ZernioKeyFingerprint:         cfg.Zernio.Fingerprint(),
 			Configurations:               providerConfigurationCatalog,
 			CurrentRevision:              runningBuildRevision(),
 			DisabledProviders:            cfg.DisabledProviders,
@@ -697,10 +694,6 @@ func main() {
 	if telegramConnectionService != nil {
 		features.SetAnalyticsSource(capabilities.ProviderTelegram, telegramConnectionService)
 	}
-	connectionFeatures := publishingconnections.NewFeatureResolver(db, tokenEncryptor, cfg.Zernio)
-	features.ConnectionFeatures = connectionFeatures
-	analyticsService.ConnectionFeatures = connectionFeatures
-	engagementService.ConnectionFeatures = connectionFeatures
 	analyticsService.SetFeatureGate(features)
 	engagementService.SetFeatureGate(features)
 
@@ -922,7 +915,6 @@ func main() {
 			AppVersion:                   version,
 			AppRevision:                  runningBuildRevision(),
 			Edition:                      config.Edition,
-			Zernio:                       cfg.Zernio,
 			NetworkReview:                cfg.PostmovoNetworkReview,
 			GoogleAnalyticsID:            cfg.GoogleAnalyticsID,
 			MediaHandler:                 mediaHandler,

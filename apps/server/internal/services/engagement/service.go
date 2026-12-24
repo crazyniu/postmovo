@@ -60,16 +60,15 @@ type FeatureGate interface {
 }
 
 type Service struct {
-	ConnectionFeatures platform.FeatureResolver
-	db                 *bun.DB
-	tokenSource        TokenSource
-	notifications      *notifications.Service
-	providersMu        sync.RWMutex
-	providers          map[string]platform.EngagementAdapter
-	activityProviders  map[string]platform.AccountActivityAdapter
-	now                func() time.Time
-	featureGate        FeatureGate
-	xDailyReadBudget   int
+	db                *bun.DB
+	tokenSource       TokenSource
+	notifications     *notifications.Service
+	providersMu       sync.RWMutex
+	providers         map[string]platform.EngagementAdapter
+	activityProviders map[string]platform.AccountActivityAdapter
+	now               func() time.Time
+	featureGate       FeatureGate
+	xDailyReadBudget  int
 }
 
 func NewService(db *bun.DB, tokenSource TokenSource, notificationService *notifications.Service) *Service {
@@ -278,7 +277,7 @@ func (s *Service) refreshWorkspace(ctx context.Context, workspaceID string, forc
 		if !force && state != nil && state.NextSyncAt.After(now) {
 			continue
 		}
-		if account.Platform == "x" && account.PublishingConnectionID == "" {
+		if account.Platform == "x" {
 			if force && xProviderBackoffActive(state, now) {
 				continue
 			}
@@ -293,7 +292,7 @@ func (s *Service) refreshWorkspace(ctx context.Context, workspaceID string, forc
 		}
 		payload, _ := json.Marshal(subjectJob{ID: rendition.ID})
 		runAt := now
-		if account.Platform == "x" && account.PublishingConnectionID == "" {
+		if account.Platform == "x" {
 			runAt = runAt.Add(time.Duration(queued) * time.Millisecond)
 		}
 		inserted, enqueueErr := s.enqueue(ctx, workspaceID, JobTypeEngagementSync, string(payload), runAt)
@@ -340,7 +339,7 @@ func (s *Service) syncEngagement(ctx context.Context, renditionID string) error 
 		return s.recordState(ctx, rendition.ID, account, "permission_required", "authentication", "Reconnect this account to resume engagement collection.", true, 24*time.Hour, 0)
 	}
 	s.resolveAndStoreContentURL(ctx, commenter, token, account, &rendition)
-	if account.Platform == "x" && account.PublishingConnectionID == "" {
+	if account.Platform == "x" {
 		if incremental, ok := commenter.(platform.IncrementalCommentAdapter); ok {
 			return s.syncXEngagement(ctx, incremental, token, rendition, account)
 		}
@@ -367,7 +366,7 @@ func (s *Service) syncEngagement(ctx context.Context, renditionID string) error 
 		publishedAt = firstNonZeroTime(publication.UpdatedAt, publication.CreatedAt)
 	}
 	cadence := engagementCadence(publishedAt, now, len(comments) == 0)
-	if account.Platform == "x" && account.PublishingConnectionID == "" {
+	if account.Platform == "x" {
 		cadence = xEngagementCadence(publishedAt, now, len(comments) == 0)
 	}
 	return s.recordState(ctx, rendition.ID, account, "ok", "", "", true, cadence, boolToInt(len(comments) == 0))
@@ -1608,15 +1607,12 @@ func (s *Service) resolveRenditionAccount(ctx context.Context, accountID string)
 	if original.IsActive {
 		return original, nil
 	}
-	if original.PublishingConnectionID != "" {
-		return models.SocialAccount{}, nil
-	}
 
 	query := s.db.NewSelect().
 		Model((*models.SocialAccount)(nil)).
 		Where("workspace_id = ?", original.WorkspaceID).
 		Where("platform = ?", original.Platform).
-		Where("account_id = ?", original.AccountID).Where("publishing_connection_id IS NULL").
+		Where("account_id = ?", original.AccountID).
 		Where("is_active = ?", true).
 		Order("created_at DESC").
 		Limit(1)
@@ -1755,9 +1751,6 @@ func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspace
 }
 
 func (s *Service) engagementToken(ctx context.Context, account models.SocialAccount) (string, error) {
-	if account.PublishingConnectionID != "" {
-		return "", nil
-	}
 	if s.tokenSource == nil {
 		return "", errors.New("account token source unavailable")
 	}
@@ -1765,9 +1758,6 @@ func (s *Service) engagementToken(ctx context.Context, account models.SocialAcco
 }
 
 func (s *Service) adapter(account models.SocialAccount) platform.EngagementAdapter {
-	if account.PublishingConnectionID != "" {
-		return s.ConnectionFeatures.For(account)
-	}
 	key := engagementProviderKey(account)
 	s.providersMu.RLock()
 	defer s.providersMu.RUnlock()
@@ -1775,9 +1765,6 @@ func (s *Service) adapter(account models.SocialAccount) platform.EngagementAdapt
 }
 
 func engagementProviderKey(account models.SocialAccount) string {
-	if account.PublishingConnectionID != "" {
-		return account.PublishingBackend + ":" + account.Platform
-	}
 	return platform.AccountProviderKey(account.Platform, account.InstanceURL, account.CapabilityState)
 }
 
@@ -1956,7 +1943,7 @@ type readFailureOptions struct {
 // policy. Log the persisted failure separately from successful job handling.
 func (s *Service) recordReadFailure(ctx context.Context, renditionID string, account models.SocialAccount, readErr error, options readFailureOptions) error {
 	status, code, message, cadence := classifyEngagementReadError(readErr)
-	if account.Platform == "x" && account.PublishingConnectionID == "" {
+	if account.Platform == "x" {
 		if err := s.blockXReadsForError(ctx, account, readErr, cadence); err != nil {
 			return err
 		}

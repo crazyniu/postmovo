@@ -67,7 +67,6 @@
 	"Telegram no longer lets PostMovo delete this post. Delete it in the Telegram app.": "Telegram 已不允许 PostMovo 删除这篇帖子。请在 Telegram 应用中删除。",
 	"TikTok doesn't let apps delete posts. Delete it in the TikTok app.": "TikTok 不允许其他应用删除帖子。请在 TikTok 应用中删除。",
 	"Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app.": "只有通过 Facebook 连接的 Instagram 账号才能从这里删除帖子。请在 Instagram 应用中删除。",
-	"PostMovo can't delete posts on this connection. Delete it in the %s app.": "PostMovo 无法删除这个渠道的帖子。请在 $1 应用中删除。",
 	"PostMovo can't delete %s posts yet. Delete it in the %s app.": "PostMovo 还不能删除 $1 上的帖子。请在 $2 应用中删除。",
 	"%s doesn't let this connection delete posts. Delete it in the %s app.": "$1 不允许从这里删除帖子。请在 $2 应用中删除。",
 	"%s needs one more permission. Reconnect the account to allow PostMovo to delete posts, then try again.": "$1 还需要一项权限。请重新连接该渠道并允许 PostMovo 删除帖子，然后重试。",

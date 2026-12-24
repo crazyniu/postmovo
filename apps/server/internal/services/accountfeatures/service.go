@@ -40,12 +40,11 @@ type engagementSupporter interface {
 }
 
 type Service struct {
-	ConnectionFeatures platform.FeatureResolver
-	db                 bun.IDB
-	providersMu        sync.RWMutex
-	providers          map[string]platform.Adapter
-	analyticsSources   map[string]platform.AnalyticsAdapter
-	planPolicy         PlanPolicy
+	db               bun.IDB
+	providersMu      sync.RWMutex
+	providers        map[string]platform.Adapter
+	analyticsSources map[string]platform.AnalyticsAdapter
+	planPolicy       PlanPolicy
 }
 
 func NewService(db bun.IDB, providers map[string]platform.Adapter, policy PlanPolicy) *Service {
@@ -108,8 +107,6 @@ func (s *Service) IsEffectiveEnabled(ctx context.Context, accountID, feature str
 func (s *Service) available(account models.SocialAccount, feature string) bool {
 	var adapter any
 	switch {
-	case account.PublishingConnectionID != "":
-		adapter = s.ConnectionFeatures.For(account)
 	case feature == FeatureAnalytics && s.analyticsSources[strings.ToLower(strings.TrimSpace(account.Platform))] != nil:
 		adapter = s.analyticsSources[strings.ToLower(strings.TrimSpace(account.Platform))]
 	default:
@@ -195,7 +192,6 @@ func (s *Service) IsEffectiveEnabledWithDB(ctx context.Context, db bun.IDB, acco
 	}
 	scoped := NewService(db, s.providers, policy)
 	s.providersMu.RUnlock()
-	scoped.ConnectionFeatures = s.ConnectionFeatures
 	for name, source := range s.analyticsSources {
 		scoped.analyticsSources[name] = source
 	}

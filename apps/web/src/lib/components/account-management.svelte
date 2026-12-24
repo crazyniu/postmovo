@@ -16,7 +16,6 @@
 	import TelegramConnectionDialog from '#lib/components/telegram-connection-dialog.svelte';
 	import AppToast from '#lib/components/app-toast.svelte';
 	import {
-		providerHasNativeConnection,
 		providerCanConnect,
 		providerNeedsAdminSetup,
 		providerReadiness,
@@ -725,7 +724,7 @@
 	function networkNote(provider: ProviderEntry): string {
 		if (planNote(provider)) return planNote(provider);
 		if (provider.status === 'planned') return m.accounts_provider_planned();
-		if (provider.zernio_available || providerReadiness(provider).quiet) return '';
+		if (providerReadiness(provider).quiet) return '';
 		return providerReadinessMessage(provider);
 	}
 
@@ -861,7 +860,7 @@
 		clearConnectionFailure();
 		// Only a real choice gets a step of its own; every other network goes
 		// straight to its sign-in, as on Buffer.
-		if (provider.platform === 'instagram' || provider.zernio_available) {
+		if (provider.platform === 'instagram') {
 			oauthConfirmProvider = provider;
 			oauthConfirmOpen = true;
 			return;
@@ -871,44 +870,9 @@
 
 	function confirmOAuthConnection(connectionMode?: 'oauth' | 'instagram_login') {
 		const provider = oauthConfirmProvider;
-		if (!provider || !providerHasNativeConnection(provider)) return;
+		if (!provider || !providerCanConnect(provider)) return;
 		oauthConfirmOpen = false;
 		beginProviderConnection(provider, connectionMode);
-	}
-
-	async function connectZernio(method?: 'facebook_login') {
-		const provider = oauthConfirmProvider;
-		if (!canConnectWorkspace || !provider?.zernio_available || $auth.sessionExpired) return;
-		const request = beginConnectionRequest();
-		if (!request) return;
-		oauthConfirmOpen = false;
-		try {
-			const { data, error } = await client.POST('/accounts/zernio/connect', {
-				body: {
-					workspace_id: request.workspaceID,
-					platform: provider.platform,
-					...(method && { login_method: method })
-				},
-				cache: 'no-store'
-			});
-			if (!isCurrentConnectionRequest(request) || $auth.sessionExpired || !canConnectWorkspace)
-				return;
-			if (error || !data?.auth_url || new URL(data.auth_url).protocol !== 'https:') {
-				throw new Error();
-			}
-			onContinue({
-				kind: 'external-oauth',
-				url: data.auth_url,
-				workspaceID: request.workspaceID
-			});
-		} catch {
-			if (!isCurrentConnectionRequest(request)) return;
-			showConnectError(
-				new UserFacingError(m.accounts_zernio_connect_failed()),
-				undefined,
-				provider
-			);
-		}
 	}
 
 	function beginProviderConnection(
@@ -1062,11 +1026,6 @@
 		? providerTitle(oauthConfirmProvider)
 		: m.accounts_callback_social_account()}
 	onConfirm={confirmOAuthConnection}
-	onZernio={connectZernio}
-	onRetry={() => {
-		oauthConfirmOpen = false;
-		void loadProviders();
-	}}
 />
 
 {#if credentialRequest && canConnectWorkspace && $auth.user?.id === credentialRequest.request.identity.userID}

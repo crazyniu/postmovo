@@ -27,7 +27,6 @@ const (
 	ProviderBluesky        = "bluesky"
 	ProviderDevNull        = "devnull"
 	ProviderSlack          = "slack"
-	ProviderSnapchat       = "snapchat"
 	ProviderWhatsApp       = "whatsapp"
 	ProviderDiscord        = "discord"
 	ProviderFacebook       = "facebook"
@@ -595,8 +594,6 @@ func buildCatalog() []Capability {
 
 		defaultQueued(Capability{Provider: ProviderSlack, Profile: models.ContentProfileShortText, Label: "Slack channel message", TextLimit: providerlimits.SlackTextLimit, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}}),
 		defaultQueued(Capability{Provider: ProviderSlack, Profile: models.ContentProfileImagePost, Label: "Slack message with pictures", TextLimit: providerlimits.SlackTextLimit, Media: MediaConstraint{MinCount: 1, MaxCount: providerlimits.SlackMaxImages, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/gif"}, MaxSizeBytes: providerlimits.SlackImageMaxBytes}}),
-		defaultQueued(Capability{Provider: ProviderSnapchat, Profile: models.ContentProfileImagePost, Label: "Snapchat Saved Story", TextLimit: 45, Media: MediaConstraint{MinCount: 1, MaxCount: 1, AllowedMIMEs: []string{"image/jpeg", "image/png"}, MaxSizeBytes: providerlimits.ZernioImageMaxBytes, AspectRatios: []string{"9:16"}}}),
-		defaultQueued(Capability{Provider: ProviderSnapchat, Profile: models.ContentProfileShortVideo, Label: "Snapchat Spotlight", TextLimit: 160, Media: MediaConstraint{MinCount: 1, MaxCount: 1, AllowedMIMEs: []string{"video/mp4"}, MaxSizeBytes: providerlimits.ZernioVideoMaxBytes, MinWidth: 540, MinHeight: 960, MaxDurationSeconds: 60, AspectRatios: []string{"9:16"}}}),
 		defaultQueued(Capability{Provider: ProviderDiscord, Profile: models.ContentProfileShortText, Label: "Discord message", TextLimit: providerlimits.DiscordMessageMaxRunes, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: discordSettings()}),
 		defaultQueued(Capability{Provider: ProviderDiscord, Profile: models.ContentProfileImagePost, Label: "Discord attachment", TextLimit: providerlimits.DiscordMessageMaxRunes, Media: MediaConstraint{MinCount: 1, MaxCount: providerlimits.DiscordAttachmentMaxCount, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}, MaxSizeBytes: providerlimits.DiscordAttachmentMaxBytes}, Settings: discordSettings()}),
 		defaultQueued(Capability{Provider: ProviderDiscord, Profile: models.ContentProfileShortVideo, Label: "Discord video", TextLimit: providerlimits.DiscordMessageMaxRunes, Media: discordVideo, Settings: discordSettings()}),
@@ -606,12 +603,6 @@ func buildCatalog() []Capability {
 
 //nolint:gocyclo
 func outputProfileFor(provider, profile string, media MediaConstraint) string {
-	if provider == ProviderSnapchat {
-		if profile == models.ContentProfileShortVideo {
-			return "snapchat.spotlight"
-		}
-		return "snapchat.saved_story"
-	}
 	suffix := "post"
 	switch profile {
 	case models.ContentProfileThread:
@@ -855,8 +846,7 @@ func Resolve(provider string, input ResolveInput) ResolvedCapability {
 }
 
 // ResolveCatalog applies the canonical destination selection and validation
-// rules to a caller-supplied capability catalog. Zernio connections use it so
-// their formats follow the same composer rules as the built-in catalog.
+// rules to a caller-supplied capability catalog.
 func ResolveCatalog(provider string, catalog []Capability, input ResolveInput) ResolvedCapability {
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	preset := normalizeIntent(textutil.FirstNonEmpty(input.CreationPreset, input.Intent))
@@ -1065,7 +1055,7 @@ var providerDisplayNames = map[string]string{
 	ProviderBluesky:        "Bluesky",
 	ProviderDevNull:        "dev/null",
 	ProviderThreads:        "Threads",
-	ProviderSlack:          "Slack", ProviderSnapchat: "Snapchat", ProviderWhatsApp: "WhatsApp",
+	ProviderSlack:          "Slack", ProviderWhatsApp: "WhatsApp",
 	ProviderDiscord: "Discord",
 }
 

@@ -996,10 +996,6 @@
 	});
 	const settingsDialogEmptyHint = $derived.by(() => {
 		if (!settingsAccount || settingsDialogFields.length || settingsDialogMedia.length) return '';
-		if (settingsAccount.publishing_backend === 'zernio') {
-			const requirement = mediaRequirement(settingsAccount);
-			return requirement ? mediaRequirementMessages[requirement]() : '';
-		}
 		return capabilityResolver.capabilityReadinessCurrent &&
 			getPlatformKey(settingsAccount.platform) === 'youtube' &&
 			capabilityResolver.resolvedCapabilities[settingsAccount.id]?.issues?.some(
@@ -1418,13 +1414,6 @@
 		});
 	}
 	function settingsForAccount(account: SocialAccount): ComposerSettings {
-		if (account.publishing_backend === 'zernio') {
-			// Keep authored choices through the initial resolve, excluding the legacy
-			// text-card default added when hydrating an Instagram post.
-			const settings = { ...settingsByAccount[account.id] };
-			delete settings.text_card;
-			return normalizeSettings(account, settings, 'destination');
-		}
 		const defaults: ComposerSettings = supportsTextCards(getPlatformKey(account.platform))
 			? { text_card: 'text_only' }
 			: {};
@@ -1482,9 +1471,7 @@
 
 		return composerDestinationSettings(
 			getPlatformKey(account.platform),
-			resolved?.output_profile || account.publishing_backend === 'zernio'
-				? (resolved?.settings ?? [])
-				: undefined,
+			resolved?.output_profile ? (resolved.settings ?? []) : undefined,
 			capabilities,
 			requestedOutputProfiles[account.id] || resolved?.output_profile || ''
 		).filter((field) => {
@@ -2055,9 +2042,6 @@
 		account: SocialAccount,
 		presentation: ProviderReadinessPresentation
 	): string {
-		if (account.publishing_backend === 'zernio' && presentation.state === 'reconnect_required') {
-			return m.accounts_zernio_check_connection();
-		}
 		return readinessStateMessage(presentation.state, destinationPlatformName(account));
 	}
 
@@ -2081,11 +2065,9 @@
 		);
 	}
 
-	// Only offer reconnecting when readiness says reconnecting is the fix. Zernio accounts
-	// recover through their own connection check, which their message already names.
+	// Only offer reconnecting when readiness says reconnecting is the fix.
 	function accountNeedsReconnect(account: SocialAccount): boolean {
 		if (!capabilityResolver.capabilityReadinessKnown) return false;
-		if (account.publishing_backend === 'zernio') return false;
 		return (['publish_immediate', 'publish_scheduled'] as const).some(
 			(operation) => accountReadiness(account, operation).action === 'reconnect'
 		);
@@ -2117,7 +2099,7 @@
 		// Once server capabilities resolve for an account, they are authoritative; only fall
 		// back to client-side media warnings before resolution (and never for generated cards).
 		const mediaWarnings =
-			account.publishing_backend === 'zernio' || cardRequestForAccount(account) || resolved
+			cardRequestForAccount(account) || resolved
 				? []
 				: sourcePosts.flatMap((post) => {
 						const mediaIds = getVariantMediaIds(account.id, post.key) ?? post.mediaIds;
@@ -3100,15 +3082,9 @@
 	}
 
 	function mediaRequirement(account: SocialAccount) {
-		return destinationMediaRequirement(
-			getPlatformKey(account.platform),
-			capabilities,
-			account.publishing_backend
-		);
+		return destinationMediaRequirement(getPlatformKey(account.platform), capabilities);
 	}
 	const mediaRequirementMessages = {
-		image: m.accounts_zernio_image,
-		mp4: m.accounts_zernio_video,
 		video: m.compose_needs_video,
 		media: m.compose_needs_media
 	};
@@ -3239,10 +3215,7 @@
 	}
 
 	function accountUsesManualFormat(account: SocialAccount): boolean {
-		return (
-			['instagram', 'facebook', 'tiktok'].includes(getPlatformKey(account.platform)) ||
-			(account.publishing_backend === 'zernio' && Boolean(requestedOutputProfiles[account.id]))
-		);
+		return ['instagram', 'facebook', 'tiktok'].includes(getPlatformKey(account.platform));
 	}
 
 	function selectDestinationFormat(account: SocialAccount, outputProfile: string) {
@@ -4501,16 +4474,7 @@
 	}
 
 	function nativeDescriptionKey(account: SocialAccount): string | undefined {
-		const key = nativeDescriptionKeyForProvider(
-			account.platform,
-			previewForAccount(account).format
-		);
-		if (
-			account.publishing_backend === 'zernio' &&
-			!visibleSettings(account).some((field) => field.key === key)
-		)
-			return;
-		return key;
+		return nativeDescriptionKeyForProvider(account.platform, previewForAccount(account).format);
 	}
 	function joinedDescriptionKey(account: SocialAccount): string | undefined {
 		return posts.length > 1 &&
@@ -4884,7 +4848,6 @@
 		const workspaceId = selectedWorkspaceId;
 		if (!account) return (query, signal) => searchSavedMentions(workspaceId, query, signal);
 		if (
-			account.publishing_backend === 'zernio' ||
 			!supportsAccountMentionLookup(account.platform, account.account_kind) ||
 			(native && nativeDescriptionKey(account))
 		)
@@ -5956,10 +5919,7 @@
 									text: nativePostText,
 									media: composerMedia.previewMediaOpen ? undefined : nativePostMedia,
 									title: nativePostTitle,
-									card:
-										activeVariantAccount.publishing_backend === 'zernio'
-											? undefined
-											: nativeLinkCard,
+									card: nativeLinkCard,
 									poll: nativePoll
 								}}
 							/>
@@ -6787,12 +6747,7 @@
 				}
 			}}
 			onRetry={() => {
-				if (
-					settingsAccount?.publishing_backend === 'zernio' &&
-					settingsAccount.platform === 'tiktok'
-				) {
-					void capabilityResolver.resolveCapabilities();
-				} else if (settingsAccount) {
+				if (settingsAccount) {
 					void capabilityResolver.loadDestinationOptions(settingsAccount, true);
 				}
 			}}

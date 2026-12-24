@@ -87,8 +87,6 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `OPENPOST_S3_PUBLIC_BASE_URL` | For social networks that fetch media by URL | empty | Public media base URL for provider fetches and preview links. |
 | `OPENPOST_S3_FORCE_PATH_STYLE` | No | `false` | Force path-style S3 addressing for compatible providers that require it. |
 | `OPENPOST_STOCK_MEDIA_ENABLED` | No | `false` | Enables rate-limited stock search for providers that also have a configured server-side key. |
-| `OPENPOST_ZERNIO_WORKSPACE_ID` | No | empty | OpenPost workspace allowed to use the server Zernio key. Required with the key. |
-| `OPENPOST_ZERNIO_API_KEY` | No | empty | Server key for [Zernio publishing](#zernio-publishing). Supports `OPENPOST_ZERNIO_API_KEY_FILE`. Save the profile and allowed networks in **Accounts → Manage Zernio** after setting or changing the key. |
 | `OPENPOST_PEXELS_API_KEY` | No | empty | Server-only Pexels API key for photo and video search. |
 | `OPENPOST_UNSPLASH_ACCESS_KEY` | No | empty | Server-only Unsplash access key for photo search and required selection tracking. |
 | `OPENPOST_PIXABAY_API_KEY` | No | empty | Server-only Pixabay API key for image and video search. |
@@ -235,16 +233,6 @@ Example:
 ```
 
 If `redirect_uri` is omitted, OpenPost derives `https://your-domain.com/api/v1/accounts/instagram/callback` from `OPENPOST_APP_URL`. Direct Meta publishing requires `OPENPOST_MEDIA_URL` or `OPENPOST_S3_PUBLIC_BASE_URL` to point at public HTTPS media URLs.
-
-## Zernio publishing
-
-Create the key in your [Zernio account](https://zernio.com).
-
-On Hosted or self-hosted instances, set `OPENPOST_ZERNIO_WORKSPACE_ID` to one OpenPost workspace ID. Supply `OPENPOST_ZERNIO_API_KEY` or mount a secret and set `OPENPOST_ZERNIO_API_KEY_FILE` on both web and worker processes. Recreate the containers after changes.
-
-Sign in through a browser as an instance admin who also administers that workspace. Set the profile and the allowed networks with `PUT /api/v1/accounts/zernio`; without a profile, OpenPost creates one with an unscoped key. Removing a key keeps the profile reserved. Only workspaces with earlier imports from several profiles can switch sign-in between those profiles. OpenPost stores the verified server key's fingerprint in place of any encrypted key for that workspace. After rotating the server key, save the settings again to verify access before delivery resumes.
-
-Alternatively, leave these variables unset and send the key with the same request. OpenPost encrypts it. Members with permission to connect accounts sign in to each enabled network from OpenPost.
 
 ## TikTok
 

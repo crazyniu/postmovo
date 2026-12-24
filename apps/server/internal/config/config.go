@@ -25,8 +25,7 @@ type MastodonServerConfig struct {
 }
 
 type Config struct {
-	Zernio ZernioKey `json:"-"`
-	Port   string
+	Port string
 	// DatabaseURL is the PostgreSQL database, from OPENPOST_DATABASE_URL or
 	// DATABASE_URL. Without it, self-hosted processes run the bundled
 	// PostgreSQL when its programs are installed (BundledPostgres).
@@ -317,10 +316,6 @@ func Load() *Config {
 		PaddleEnvironment:   strings.ToLower(strings.TrimSpace(getEnvDefault("OPENPOST_PADDLE_ENVIRONMENT", ""))),
 		PaddleClientToken:   getEnvDefault("OPENPOST_PADDLE_CLIENT_TOKEN", ""),
 		PaddleWebhookSecret: getEnvDefault("OPENPOST_PADDLE_WEBHOOK_SECRET", ""),
-	}
-	cfg.Zernio = ZernioKey{
-		WorkspaceID: strings.TrimSpace(getEnvDefault("OPENPOST_ZERNIO_WORKSPACE_ID", "")),
-		APIKey:      strings.TrimSpace(getEnvDefault("OPENPOST_ZERNIO_API_KEY", "")),
 	}
 	cfg.registrationsClosedByDefault = !envValueSet("OPENPOST_DISABLE_REGISTRATIONS")
 	finalizeLoadedConfig(cfg, encryptionKeyIDErr)
@@ -625,9 +620,6 @@ func getEncryptionKeyringEnvDefault(key, fallback string) (string, error) {
 }
 
 func (c *Config) ValidateRuntime() error {
-	if err := c.Zernio.validate(); err != nil {
-		return err
-	}
 	if err := c.ValidateEncryptionKeyring(); err != nil {
 		return err
 	}

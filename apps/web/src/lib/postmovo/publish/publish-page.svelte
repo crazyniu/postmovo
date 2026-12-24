@@ -1,6 +1,6 @@
 <script lang="ts">
 	// PostMovo fork: the Posts page. Buffer's Queue, Drafts, Approvals and Sent
-	// tabs over upstream's publication lists, shown as Zernio's posts page: a
+	// tabs over upstream's publication lists, shown as a
 	// grid of cards, a table with each post's numbers, or the calendar, under
 	// one toolbar of filters. A click on a post opens its details in a drawer.
 	import { goto } from '$app/navigation';

@@ -40,7 +40,6 @@ import (
 	"github.com/openpost/backend/internal/services/publicationdiscovery"
 	"github.com/openpost/backend/internal/services/publicationpreflight"
 	"github.com/openpost/backend/internal/services/publicurl"
-	"github.com/openpost/backend/internal/services/publishingconnections"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/sessions"
 	telegramservice "github.com/openpost/backend/internal/services/telegram"
@@ -110,7 +109,6 @@ type RouteDeps struct {
 	AppVersion                   string
 	AppRevision                  string
 	Edition                      string
-	Zernio                       config.ZernioKey
 	// GoogleAnalyticsID is empty when nothing is measured in the browser.
 	GoogleAnalyticsID string
 
@@ -355,7 +353,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	}
 	oauthHandler.SetTokenSource(deps.TokenSource)
 	oauthHandler.SetAccountAvatarStorage(deps.MediaStorage)
-	oauthHandler.RegisterPublishingConnections(api, deps.Zernio)
 	oauthHandler.ListProviders(api)
 	oauthHandler.SetChannelOrder(api)
 	oauthHandler.GetAuthURL(api)
@@ -533,9 +530,6 @@ func newPublicationHandlers(deps RouteDeps) *publicationHandlers {
 	capabilityResolverHandler.SetPublicMediaVerifier(deps.PublicMediaVerifier)
 	capabilityResolverHandler.SetProviderReadiness(deps.ProviderReadinessService)
 	publicationHandler := handlers.NewPublicationHandler(deps.DB, deps.Authenticator, deps.Entitlement)
-	limits := publishingconnections.NewCapabilityResolver(deps.DB, deps.TokenEncryptor, deps.Zernio)
-	capabilityResolverHandler.ConnectionCapabilities = limits
-	publicationHandler.ConnectionCapabilities = limits
 	publicationHandler.SetTextCardStorage(deps.MediaStorage)
 	publicationHandler.SetCapabilityDependencies(deps.Providers, deps.TokenSource)
 	publicationHandler.SetPublicMediaVerifier(deps.PublicMediaVerifier)

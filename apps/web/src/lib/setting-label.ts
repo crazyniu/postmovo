@@ -24,12 +24,12 @@ export function staticAudienceLabel(
 	if (setting.key !== 'privacy_level' || setting.options_source) return;
 	switch (option) {
 		case 'PUBLIC_TO_EVERYONE':
-			return m.accounts_zernio_audience_everyone();
+			return m.compose_audience_everyone();
 		case 'MUTUAL_FOLLOW_FRIENDS':
-			return m.accounts_zernio_audience_friends();
+			return m.compose_audience_friends();
 		case 'FOLLOWER_OF_CREATOR':
 			return m.analytics_summary_followers();
 		case 'SELF_ONLY':
-			return m.accounts_zernio_audience_self();
+			return m.compose_audience_self();
 	}
 }

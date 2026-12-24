@@ -2,25 +2,18 @@
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import type { ProviderInfo } from '#lib/api/client.ts';
-	import { providerHasNativeConnection, providerReadiness } from './account-presentation';
-	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import PlatformIcon from './platform-icon.svelte';
-	import ZernioMark from './zernio-mark.svelte';
 
+	// Instagram is the one network with two sign-ins to choose from.
 	interface Props {
 		open?: boolean;
 		provider: ProviderInfo | null;
 		title: string;
 		onConfirm: (connectionMode?: 'oauth' | 'instagram_login') => void;
-		onZernio: (method?: 'facebook_login') => void;
-		onRetry: () => void;
 	}
 
-	let { open = $bindable(false), provider, title, onConfirm, onZernio, onRetry }: Props = $props();
-	let instagram = $derived(provider?.platform === 'instagram');
-	const zernio = $derived(provider?.zernio_available);
-	const native = $derived(provider && providerHasNativeConnection(provider));
+	let { open = $bindable(false), provider, title, onConfirm }: Props = $props();
 	// Only the ways this server can use: a method that cannot work is no choice.
 	const instagramModes = $derived(
 		(['instagram_login', 'oauth'] as const).filter((mode) =>
@@ -38,81 +31,31 @@
 				})}
 			</Dialog.Title>
 			<Dialog.Description>
-				{#if instagram && native}
-					{m.accounts_instagram_professional_required()}
-				{:else if instagram}
-					{m.accounts_instagram_choose_method()}
-				{:else if zernio && native}
-					{m.accounts_choose_connection_method()}
-				{:else}
-					{m.accounts_zernio_connect_description({ platform: title })}
-				{/if}
+				{m.accounts_instagram_professional_required()}
 			</Dialog.Description>
 		</Dialog.Header>
 		<div class="grid min-w-0 gap-2">
-			{#if native && instagram}
-				{#each instagramModes as mode, index (mode)}
-					{@const direct = mode === 'instagram_login'}
-					<Button
-						multiline
-						variant={index === 0 ? 'default' : 'outline'}
-						class="min-h-11 w-full items-start gap-3 px-3 py-2.5 text-start"
-						onclick={() => onConfirm(mode)}
-					>
-						<PlatformIcon platform={direct ? 'instagram' : 'facebook'} class="mt-0.5 size-4" />
-						<span class="min-w-0 flex-1 space-y-0.5">
-							<span class="block font-medium">
-								{direct ? m.accounts_instagram_direct() : m.accounts_instagram_facebook()}
-							</span>
-							<span class="block text-xs font-normal">
-								{direct
-									? m.accounts_instagram_direct_description()
-									: m.accounts_instagram_facebook_description()}
-							</span>
-						</span>
-					</Button>
-				{/each}
-			{:else if native && provider}
-				<Button multiline class="min-h-11 w-full gap-3 px-3" onclick={() => onConfirm()}>
-					<PlatformIcon platform={provider.platform} class="size-4" />
-					{m.accounts_oauth_continue({ platform: title })}
-				</Button>
-			{/if}
-			{#if zernio}
+			{#each instagramModes as mode, index (mode)}
+				{@const direct = mode === 'instagram_login'}
 				<Button
 					multiline
-					variant={native ? 'outline' : 'default'}
-					class={instagram
-						? 'min-h-11 w-full items-start gap-3 px-3 py-2.5 text-start'
-						: 'min-h-11 w-full gap-3 px-3'}
-					onclick={() => onZernio()}
+					variant={index === 0 ? 'default' : 'outline'}
+					class="min-h-11 w-full items-start gap-3 px-3 py-2.5 text-start"
+					onclick={() => onConfirm(mode)}
 				>
-					<span class={instagram ? 'mt-0.5' : ''}><ZernioMark /></span>
-					<span class="min-w-0 space-y-0.5" class:flex-1={instagram}>
-						<span class="block font-medium">{m.accounts_zernio_connect_continue()}</span>
-						{#if instagram}
-							<span class="block text-xs font-normal">
-								{m.accounts_zernio_connect_description({ platform: title })}
-							</span>
-						{/if}
+					<PlatformIcon platform={direct ? 'instagram' : 'facebook'} class="mt-0.5 size-4" />
+					<span class="min-w-0 flex-1 space-y-0.5">
+						<span class="block font-medium">
+							{direct ? m.accounts_instagram_direct() : m.accounts_instagram_facebook()}
+						</span>
+						<span class="block text-xs font-normal">
+							{direct
+								? m.accounts_instagram_direct_description()
+								: m.accounts_instagram_facebook_description()}
+						</span>
 					</span>
 				</Button>
-				{#if instagram}
-					<Button
-						variant="ghost"
-						size="sm"
-						multiline
-						class="min-h-10 w-full gap-2"
-						onclick={() => onZernio('facebook_login')}
-					>
-						<PlatformIcon platform="facebook" class="size-4" />
-						{m.accounts_zernio_connect_facebook()}
-					</Button>
-				{/if}
-			{/if}
-			{#if !native && zernio && provider && provider.auth_mode !== 'zernio' && providerReadiness(provider).action === 'retry'}
-				<Button variant="outline" onclick={onRetry}>{m.accounts_provider_retry_readiness()}</Button>
-			{/if}
+			{/each}
 		</div>
 		<Dialog.Footer>
 			<Dialog.Close>

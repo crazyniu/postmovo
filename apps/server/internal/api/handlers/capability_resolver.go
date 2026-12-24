@@ -25,11 +25,7 @@ import (
 	"github.com/uptrace/bun"
 )
 
-type ConnectionCapabilityResolver func(context.Context, models.SocialAccount, platform.AccountCapabilityInput) (platform.AccountCapabilityResult, error)
-
 type CapabilityResolverHandler struct {
-	ConnectionCapabilities ConnectionCapabilityResolver
-
 	db          *bun.DB
 	auth        middleware.Authenticator
 	providers   map[string]platform.Adapter
@@ -391,56 +387,9 @@ func (h *CapabilityResolverHandler) resolveAccountCapability(
 	locale, region string,
 	input capabilities.ResolveInput,
 ) capabilities.ResolvedCapability {
-	if account.PublishingConnectionID != "" {
-		resolved := capabilities.ResolveZernio(account.Platform, input)
-		if account.Platform == capabilities.ProviderTikTok && resolved.OutputProfile != "" {
-			h.mergeZernioTikTok(ctx, account, input, &resolved)
-		}
-		return resolved
-	}
 	resolved := capabilities.Resolve(account.Platform, input)
 	h.mergeAccountCapability(ctx, account, locale, region, input.Settings, input.Segments, &resolved)
 	return resolved
-}
-
-// External connections use their own verified binding. Never persist creator
-// limits over capability_state_json, which holds Zernio feature permissions.
-func (resolve ConnectionCapabilityResolver) tikTok(ctx context.Context, account models.SocialAccount, output string) platform.AccountCapabilityResult {
-	if resolve != nil {
-		result, err := resolve(ctx, account, platform.AccountCapabilityInput{OutputProfile: output})
-		if err == nil {
-			return result
-		}
-	}
-	return platform.AccountCapabilityResult{UnavailableReason: "Couldn’t load TikTok audiences.", SettingOptions: map[string][]string{"privacy_level": nil}}
-}
-
-func (h *CapabilityResolverHandler) mergeZernioTikTok(ctx context.Context, account models.SocialAccount, input capabilities.ResolveInput, resolved *capabilities.ResolvedCapability) {
-	key := strings.Join([]string{account.ID, accountCapabilityTenantKey(account), account.PublishingConnectionID, account.BackendAccountID, resolved.OutputProfile}, "|")
-	result, expires, ok := h.cachedAccountCapability(key)
-	if !ok {
-		result = h.ConnectionCapabilities.tikTok(ctx, account, resolved.OutputProfile)
-		if result.UnavailableReason == "" {
-			expires = time.Now().UTC().Add(accountCapabilityTTL(account.Platform))
-			h.storeAccountCapability(key, result, expires)
-		}
-	}
-	if result.UnavailableReason != "" {
-		result.AvailableFeatures = map[string]bool{"privacy_level": false}
-		result.FeatureUnavailableReasons = map[string]string{"privacy_level": result.UnavailableReason}
-	}
-	h.applyAccountCapability(input.Settings, input.Segments, resolved, result, expires)
-	if result.UnavailableReason != "" {
-		return
-	}
-	rendition := models.Rendition{Platform: account.Platform, Profile: resolved.Profile, OutputProfile: resolved.OutputProfile}
-	for _, segment := range input.Segments {
-		issues := dynamicSettingIssues(rendition, segment.ID, mergePublicationSettings(input.Settings, segment.Settings), result)
-		if len(issues) > 0 {
-			resolved.Compatible = false
-			resolved.Issues = append(resolved.Issues, issues...)
-		}
-	}
 }
 
 func (h *CapabilityResolverHandler) publicationReadiness(
@@ -978,9 +927,6 @@ func capabilitySettingDependenciesMet(setting capabilities.SettingDefinition, se
 }
 
 func (h *CapabilityResolverHandler) adapterForResolveAccount(account models.SocialAccount) platform.Adapter {
-	if account.PublishingConnectionID != "" {
-		return nil
-	}
 	key := platform.AccountProviderKey(account.Platform, account.InstanceURL, account.CapabilityState)
 	h.providersMu.RLock()
 	defer h.providersMu.RUnlock()
