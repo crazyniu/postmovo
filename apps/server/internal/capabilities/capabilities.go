@@ -517,10 +517,12 @@ func buildCatalog() []Capability {
 		defaultQueued(Capability{Provider: ProviderDevNull, Profile: models.ContentProfileLinkShare, Label: "dev/null link", TextLimit: providerlimits.DevNullMaxBodyCharacters, Media: text, Settings: devnullSettings()}),
 		defaultQueued(Capability{Provider: ProviderDevNull, Profile: models.ContentProfileImagePost, Label: "dev/null images", TextLimit: providerlimits.DevNullMaxBodyCharacters, Media: devnullImages, Settings: devnullSettings()}),
 
+		// Mastodon refuses a video beside other files (validate_media! in its
+		// app/services/post_status_service.rb, checked 2026-12-25).
 		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileShortText, Label: "Mastodon post", TextLimit: 500, Media: text, Settings: mastodonSettings()}),
-		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileThread, Label: "Mastodon thread", TextLimit: 500, Media: MediaConstraint{MinCount: 0, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4"}}, Settings: optionalLinkSettings(mastodonSettings())}),
+		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileThread, Label: "Mastodon thread", TextLimit: 500, Media: MediaConstraint{VideoExclusive: true, MinCount: 0, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4"}}, Settings: optionalLinkSettings(mastodonSettings())}),
 		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileLinkShare, Label: "Mastodon link", TextLimit: 500, Media: text, Settings: append(linkSettings(), mastodonSettings()...)}),
-		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileImagePost, Label: "Mastodon media", TextLimit: 500, Media: MediaConstraint{MinCount: 1, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4"}}, Settings: mastodonSettings()}),
+		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileImagePost, Label: "Mastodon media", TextLimit: 500, Media: MediaConstraint{VideoExclusive: true, MinCount: 1, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4"}}, Settings: mastodonSettings()}),
 		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileShortVideo, Label: "Mastodon video", TextLimit: 500, Media: mastodonVideo, Settings: mastodonSettings()}),
 		defaultQueued(Capability{Provider: ProviderMastodon, Profile: models.ContentProfileLongVideo, Label: "Mastodon video", TextLimit: 500, Media: mastodonVideo, Settings: mastodonSettings()}),
 
@@ -1957,11 +1959,14 @@ func ValidateTextContent(capability Capability, body, title, description string,
 	provider := capability.Provider
 	profile := capability.Profile
 	authoredDescription := description
-	title = textutil.FirstNonEmpty(settingsValue(settings, "title"), title)
+	ownTitle := settingsValue(settings, "title")
+	title = textutil.FirstNonEmpty(ownTitle, title)
 	description = textutil.FirstNonEmpty(description, settingsValue(settings, "description"))
 	issues := []ValidationIssue{}
 	if provider == ProviderYouTube {
-		title = textutil.FirstNonEmpty(title, providerlimits.YouTubeTitleFromText(body))
+		if ownTitle == "" {
+			title = providerlimits.YouTubeTitleFromText(textutil.FirstNonEmpty(title, body))
+		}
 		if err := providerlimits.ValidateYouTubeTitleCharacters(title); err != nil {
 			issues = append(issues, ValidationIssue{Severity: "error", Code: "title_invalid", Message: err.Error(), Provider: provider, Profile: profile, Field: "title"})
 		}
@@ -3080,7 +3085,7 @@ func pixelfedSettings() []SettingDefinition {
 
 func peertubeSettings() []SettingDefinition {
 	return []SettingDefinition{
-		{Key: "title", Label: "Title", Type: "text", MediaShapes: []string{MediaShapeVideo}, Required: true},
+		{Key: "title", Label: "Title", Type: "text", MediaShapes: []string{MediaShapeVideo}, Required: true, Constraints: SettingConstraint{MaxLength: providerlimits.PeerTubeTitleMaxCharacters}},
 		{Key: "description", Label: "Description", Type: "textarea", MediaShapes: []string{MediaShapeVideo}},
 		{Key: "privacy", Label: "Privacy", Type: "select", Default: "public", Options: []string{"public", "unlisted", "private", "internal"}},
 		{Key: "language", Label: "Language", Type: "tags", Control: "language"},
@@ -3097,10 +3102,10 @@ func peertubeSettings() []SettingDefinition {
 	}
 }
 
-func communitySettings(provider string) []SettingDefinition {
+func communitySettings(provider string, titleLimit int) []SettingDefinition {
 	return []SettingDefinition{
 		{Key: "community", Label: "Community", Type: "select", Control: "remote_picker", OptionsSource: provider + "_communities", Required: true, Help: "Search, or paste a community address such as !name@host."},
-		{Key: "title", Label: "Title", Type: "text", Required: true},
+		{Key: "title", Label: "Title", Type: "text", Required: true, Constraints: SettingConstraint{MaxLength: titleLimit}},
 		{Key: "url", Label: "Link", Type: "url", Help: "Optional link for link and image posts."},
 		{Key: "language_id", Label: "Language", Type: "select", Control: "remote_picker", OptionsSource: provider + "_languages"},
 		{Key: "nsfw", Label: "NSFW", Type: "boolean"},
@@ -3108,11 +3113,11 @@ func communitySettings(provider string) []SettingDefinition {
 }
 
 func lemmySettings() []SettingDefinition {
-	return communitySettings(ProviderLemmy)
+	return communitySettings(ProviderLemmy, providerlimits.LemmyTitleMaxCharacters)
 }
 
 func piefedSettings() []SettingDefinition {
-	return communitySettings(ProviderPieFed)
+	return communitySettings(ProviderPieFed, providerlimits.PieFedTitleMaxCharacters)
 }
 
 // devnullSettings returns the composer settings for dev/null. The CLI commit
@@ -3206,7 +3211,7 @@ func pinterestSettings() []SettingDefinition {
 	return []SettingDefinition{
 		{Key: "board_id", Label: "Board", Type: "select", Control: "remote_picker", Required: true, OptionsSource: "pinterest_boards"},
 		{Key: "section_id", Label: "Board section", Type: "select", Control: "remote_picker", OptionsSource: "pinterest_sections", Dependencies: []SettingCondition{{Key: "board_id", Operator: "present"}}},
-		{Key: "pin_title", Label: "Pin title", Type: "text", Constraints: SettingConstraint{MaxLength: 100}},
+		{Key: "pin_title", Label: "Pin title", Type: "text", Constraints: SettingConstraint{MaxLength: providerlimits.PinterestTitleMaxCharacters}, Help: "Left empty, the first line of the text becomes the title."},
 		{Key: "destination_link", Label: "Destination link", Type: "url"},
 		{Key: "cover_media_id", Label: "Cover image", Type: "media", Control: "media_picker", Intents: []string{IntentShortVideo}, MediaShapes: []string{MediaShapeVideo}, Constraints: SettingConstraint{Accept: []string{"image/jpeg", "image/png"}}},
 		{Key: "alt_text", Label: "Alt text", Type: "textarea", Scope: SettingScopeMediaItem, Constraints: SettingConstraint{MaxLength: 500}},

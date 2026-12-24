@@ -1960,6 +1960,7 @@
 	"postmovo_submit_choose_when": "选择发布时间",
 	"postmovo_submit_pick_time": "选择日期和时间",
 	"postmovo_submit_choose_accounts": "选择账号",
+	"postmovo_submit_write": "先写点内容",
 	"postmovo_submit_schedule_one": "定时发到 1 个账号",
 	"postmovo_submit_schedule_many": "定时发到 {count} 个账号",
 	"postmovo_submit_now_one": "立即发到 1 个账号",

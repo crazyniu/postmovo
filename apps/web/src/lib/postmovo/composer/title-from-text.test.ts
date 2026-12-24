@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { youtubeTitle } from './youtube-title.ts';
+import { titleFromText, youtubeTitle } from './title-from-text.ts';
 
 // The server decides the real title; its copy of these cases is
 // apps/server/internal/providerlimits/youtube_test.go.
@@ -13,4 +13,8 @@ it.each([
 	['no text', ' \n ', '']
 ])('%s', (_name, text, title) => {
 	expect(youtubeTitle(text)).toBe(title);
+});
+
+it('keeps those characters for other networks', () => {
+	expect(titleFromText('We <3 apples')).toBe('We <3 apples');
 });

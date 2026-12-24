@@ -38,8 +38,12 @@
 		)}
 	>
 		<ThemeIcon
+			role="chevron-right"
+			class="size-3.5 shrink-0 text-muted-foreground group-open:hidden"
+		/>
+		<ThemeIcon
 			role="chevron-down"
-			class="size-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+			class="hidden size-3.5 shrink-0 text-muted-foreground group-open:block"
 		/>
 		<span class="min-w-0 flex-1 truncate">{summary}</span>
 		{#if summaryEnd}

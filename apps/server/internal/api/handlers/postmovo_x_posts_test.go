@@ -3,8 +3,13 @@ package handlers
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/openpost/backend/internal/capabilities"
+	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 )
 
 // A post whose part for X the plan has no room for is refused before anything
@@ -25,4 +30,28 @@ func TestAPostWaitsUntilXHasRoomForIt(t *testing.T) {
 	require.NoError(t, err)
 	test.do(personToken, http.MethodPost, "/schedule", nil)
 	require.Len(t, pendingRunAts(t, test.srv, test.postID), 1)
+}
+
+// Somebody who cannot buy posts with a link reads it while writing, before
+// Publish is pressed for every network.
+func TestALinkForXIsRefusedWhileWriting(t *testing.T) {
+	t.Parallel()
+	_, plans := newPostWherePlansAreSold(t)
+	require.NoError(t, plans.ApplySubscription(t.Context(), "organization-1", postmovoplans.Subscription{
+		Store: postmovoplans.StoreAppStore, ID: "store", Status: "active", UpdatedAt: time.Now(), RenewsAt: time.Now().AddDate(0, 1, 0),
+	}, postmovoplans.Essentials, "monthly"))
+	handler := &CapabilityResolverHandler{entitlement: plans}
+	write := func(network, text string) capabilities.ResolvedCapability {
+		resolved := capabilities.ResolvedCapability{Compatible: true}
+		handler.refuseXLink(t.Context(), models.SocialAccount{WorkspaceID: "ws-1", Platform: network},
+			[]capabilities.ResolveSegment{{ID: "first", Body: "Good morning"}, {ID: "second", Body: text}}, nil, &resolved)
+		return resolved
+	}
+	refused := write(capabilities.ProviderX, "Come by: https://example.com")
+	require.False(t, refused.Compatible)
+	require.Len(t, refused.Issues, 1)
+	require.Equal(t, "second", refused.Issues[0].SegmentID)
+	require.Contains(t, refused.Issues[0].Message, "Take the link out")
+	require.True(t, write(capabilities.ProviderX, "Come by").Compatible)
+	require.True(t, write(capabilities.ProviderBluesky, "Come by: https://example.com").Compatible)
 }

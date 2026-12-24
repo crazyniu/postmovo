@@ -6,7 +6,7 @@ import (
 )
 
 // The web composer shows the same title before publishing; its copy of these
-// cases is apps/web/src/lib/postmovo/composer/youtube-title.test.ts.
+// cases is apps/web/src/lib/postmovo/composer/title-from-text.test.ts.
 func TestYouTubeTitleFromText(t *testing.T) {
 	words := strings.Repeat("orchard ", 20) // 160 characters
 	for name, tc := range map[string]struct{ text, want string }{

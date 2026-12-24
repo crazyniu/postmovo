@@ -113,6 +113,7 @@
 	import { refreshSignedOut } from '#lib/postmovo/channels/reconnect.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { planLockedChannels } from '#lib/postmovo/billing/plan-standing.svelte.ts';
+	import { rememberAccounts, usualAccounts } from '#lib/postmovo/composer/usual-accounts.ts';
 	import ComposerTags from '#lib/postmovo/composer/composer-tags.svelte';
 	import { formatText } from '#lib/postmovo/format/unicode-format.ts';
 	import { overLimitHighlights } from '#lib/postmovo/format/over-limit.ts';
@@ -129,7 +130,7 @@
 	import MediaProblems from '#lib/postmovo/composer/media-problems.svelte';
 	import { mediaProblems } from '#lib/postmovo/composer/media-problems.ts';
 	import { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
-	import { youtubeTitle } from '#lib/postmovo/composer/youtube-title.ts';
+	import { titleFromText, youtubeTitle } from '#lib/postmovo/composer/title-from-text.ts';
 	import SaveIndicator from './save-indicator.svelte';
 	import AccountStrip from '#lib/postmovo/composer/account-strip.svelte';
 	import ComposerMenu from '#lib/postmovo/composer/composer-menu.svelte';
@@ -984,7 +985,14 @@
 	const accountIssues = $derived.by(() =>
 		Object.fromEntries(
 			selectedAccounts
-				.map((account) => [account.id, accountIssueMessages(account)] as const)
+				.map(
+					(account) =>
+						[
+							account.id,
+							// Nothing is missing yet from a post nobody has begun.
+							hasContent ? accountIssueMessages(account) : accountReadinessMessages(account)
+						] as const
+				)
 				.filter(([, issues]) => issues.length > 0)
 		)
 	);
@@ -1077,22 +1085,27 @@
 			selectedAccounts[0] ??
 			null
 	);
-	function openRow(account: SocialAccount) {
+	function showRow(account: SocialAccount) {
 		openRows.add(account.id);
-		previewAccountId = account.id;
 		void capabilityResolver.loadSettings(account);
+	}
+	function openRow(account: SocialAccount) {
+		previewAccountId = account.id;
+		showRow(account);
 	}
 	function toggleRow(account: SocialAccount) {
 		if (openRows.has(account.id)) openRows.delete(account.id);
 		else openRow(account);
 	}
-	// A row opens by itself once, when the network first asks for something.
+	// A row opens by itself once, when the network first asks for something. An
+	// answer to an earlier state of the post says nothing about what is missing.
 	const asked = new Set<string>();
 	$effect(() => {
+		if (!hasContent || !capabilityResolver.capabilityReadinessKnown) return;
 		for (const account of selectedAccounts) {
 			if (asked.has(account.id) || !missingSetting(account)) continue;
 			asked.add(account.id);
-			untrack(() => openRow(account));
+			untrack(() => showRow(account));
 		}
 	});
 	function missingSetting(account: SocialAccount): boolean {
@@ -2320,11 +2333,10 @@
 		if (workspaces.length > 0) {
 			selectedWorkspaceId = workspaceCtx.currentWorkspace?.id ?? workspaces[0].id;
 			await ensureComposerWorkspace(selectedWorkspaceId);
-			await loadAccounts(
-				selectedWorkspaceId,
-				initialAccountIds.length ? initialAccountIds : undefined,
-				initialAccountIds.length > 0
-			);
+			const given = initialAccountIds.length > 0;
+			if (!given) void loadWorkspaceSocialSets(selectedWorkspaceId).catch(() => undefined);
+			await loadAccounts(selectedWorkspaceId, given ? initialAccountIds : undefined, given);
+			if (!given) await applyDefaultSocialSet(selectedWorkspaceId);
 			if (resolveAfter) await capabilityResolver.resolveCapabilities();
 			if (!initialToolDraft && initialMediaIds.length === 0) {
 				await restoreUnsavedDraft(selectedWorkspaceId, '');
@@ -2797,9 +2809,9 @@
 				const validIds = accounts.map((account) => account.id);
 				selectedAccountIds = selectionToPreserve.filter((id) => validIds.includes(id));
 			} else {
-				// PostMovo fork: a new post leaves out channels the plan locks.
-				const locked = planLockedChannels(selectedWorkspaceId);
-				selectedAccountIds = accounts.map((account) => account.id).filter((id) => !locked.has(id));
+				// PostMovo fork: a new post starts with the accounts of the last one, and
+				// leaves out channels the plan locks.
+				selectedAccountIds = usualAccounts(workspaceId, openAccountIds());
 			}
 			sanitizeSelectedAccounts(accounts);
 		} catch (e) {
@@ -2885,7 +2897,7 @@
 			});
 			goto(resolve('/'), { shallow: true, replace: true });
 		}
-		void loadAccounts(value);
+		void loadAccounts(value).then(() => applyDefaultSocialSet(value));
 	}
 
 	function toggleAccount(id: string) {
@@ -2913,10 +2925,14 @@
 		capabilityResolver.scheduleCapabilityResolve();
 	}
 
-	function selectAllAccounts() {
-		// PostMovo fork: Select all skips channels the plan locks.
+	/** PostMovo fork: every account but those the plan locks. */
+	function openAccountIds(): string[] {
 		const locked = planLockedChannels(selectedWorkspaceId);
-		selectedAccountIds = accounts.map((account) => account.id).filter((id) => !locked.has(id));
+		return accounts.map((account) => account.id).filter((id) => !locked.has(id));
+	}
+
+	function selectAllAccounts() {
+		selectedAccountIds = openAccountIds();
 		selectedSocialSetId = '';
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();
@@ -2972,9 +2988,10 @@
 			return;
 		}
 		selectedSocialSetId = set.id;
+		const open = new Set(openAccountIds());
 		const nextAccountIds = (set.accounts ?? [])
 			.map((membership) => membership.social_account_id)
-			.filter((id) => accounts.some((account) => account.id === id));
+			.filter((id) => open.has(id));
 		composerMedia.pasteMediaUploadQueue.discardWhere(
 			(upload) =>
 				upload.target.variantAccountId !== null &&
@@ -3692,6 +3709,7 @@
 			const refused = deliveryFeedback.some(needsAttention);
 			const staysOpen = deliveryFeedback.length > 0 && (publishNow || refused);
 			const workspaceID = selectedWorkspaceId;
+			rememberAccounts(workspaceID, selectedAccountIds);
 			if (!staysOpen) {
 				const postHref = resolveAppPath(
 					`/publications/${encodeURIComponent(deliveryPublicationID)}`
@@ -4186,8 +4204,15 @@
 		reasons?: readonly string[];
 		run: () => void | Promise<void>;
 	}
-	const waits = (label: string): Submission => ({ label, enabled: false, run: () => undefined });
-	/** What the button at the foot does, for the way the author chose. */
+	/** Leads to the part of the form that still waits for a choice. */
+	const leadTo = (label: string, selector: string, enabled = true): Submission => ({
+		label,
+		enabled,
+		run: () =>
+			focusIssueTarget(composerContentElement?.querySelector<HTMLElement>(selector) ?? null)
+	});
+	/** What the button at the foot does, for the way the author chose. Until the post is
+	    complete it names the next step and leads there. */
 	const submission = $derived.by((): Submission => {
 		if (timing === 'draft')
 			return {
@@ -4201,9 +4226,16 @@
 				enabled: canConnectAccounts,
 				run: openConnectDialog
 			};
-		if (!timing) return waits(m.postmovo_submit_choose_when());
 		const count = selectedAccounts.length;
-		if (!count) return waits(m.postmovo_submit_choose_accounts());
+		if (!count)
+			return leadTo(
+				m.postmovo_submit_choose_accounts(),
+				'[data-slot="account-pick"]:enabled',
+				!loadingAccounts
+			);
+		if (!hasContent && !hasPendingPasteMediaUploads)
+			return { label: m.postmovo_submit_write(), enabled: true, run: focusFirstBlocker };
+		if (!timing) return leadTo(m.postmovo_submit_choose_when(), '#composer-when [role="radio"]');
 		if (timing === 'schedule' && !(selectedDate && selectedTime))
 			return {
 				label: m.postmovo_submit_pick_time(),
@@ -4331,9 +4363,13 @@
 		return formatScheduleLabel(date, time);
 	});
 
-	function suggestedTitle(provider: string): string {
-		const first = posts[0]?.content.trim().split('\n')[0] ?? '';
-		return usesMarkdown(provider) ? withoutMarks(first) : first;
+	function firstLine(account: SocialAccount): string {
+		return posts[0] ? outgoingBody(posts[0], account).trim().split('\n')[0] : '';
+	}
+
+	function suggestedTitle(account: SocialAccount): string {
+		const first = firstLine(account);
+		return usesMarkdown(getPlatformKey(account.platform)) ? withoutMarks(first) : first;
 	}
 
 	function nativePreviewTitle(account: SocialAccount): string | undefined {
@@ -4363,16 +4399,17 @@
 				values.pin_title ||
 				titleWhenEmpty(account) ||
 				// PostMovo: these two go out without a title unless one is written.
-				(['tumblr', 'whop'].includes(provider) ? '' : suggestedTitle(provider)) ||
+				(['tumblr', 'whop'].includes(provider) ? '' : suggestedTitle(account)) ||
 				''
 		);
 	}
 
-	/** The title YouTube gets while the field is empty, so its form can show it. */
+	/** The title a network gets while its field is empty, so its form can show it. */
 	function titleWhenEmpty(account: SocialAccount): string {
-		return posts[0] && getPlatformKey(account.platform) === 'youtube'
-			? youtubeTitle(outgoingBody(posts[0], account))
-			: '';
+		const provider = getPlatformKey(account.platform);
+		if (provider !== 'youtube' && provider !== 'pinterest') return '';
+		const first = withoutMarks(firstLine(account));
+		return provider === 'youtube' ? youtubeTitle(first) : titleFromText(first);
 	}
 
 	function nativeDescriptionKey(account: SocialAccount): string | undefined {
@@ -4648,8 +4685,10 @@
 			limit: limit.limit
 		};
 	}
-	/** The name a network gives the form the post takes there, such as "Reel". */
+	/** The name a network gives the form the post takes there, such as "Reel"; none when
+	    it cannot take the files in any form. */
 	function formatLabel(account: SocialAccount): string {
+		if (misfits[account.id]) return '';
 		const options = destinationFormatOptions(account);
 		const current = formatValue(account);
 		return options.length > 1
@@ -5455,7 +5494,7 @@
 		</div>
 	{/if}
 
-	<div data-slot="split-view" class={resultShown ? 'hidden' : undefined}>
+	<div data-slot="split-view" hidden={resultShown}>
 		<div data-slot="split-form">
 			<div data-slot="split-form-body">
 				{#if error}
@@ -5483,10 +5522,8 @@
 							{selectedAccountIds}
 							issues={accountIssues}
 							{misfits}
-							selectedSetId={selectedSocialSetId}
 							disabled={savingEdits || isSubmitting}
 							loading={accountControlLoading}
-							autoApplyDefault={!initialPublication && !publicationId}
 							onApply={applySocialSet}
 							onToggle={(account) => toggleAccount(account.id)}
 							onSelectAll={selectAllAccounts}
@@ -5642,6 +5679,7 @@
 								issues={rowIssues(account)}
 								open={openRows.has(account.id)}
 								onToggle={() => toggleRow(account)}
+								onEnter={() => (previewAccountId = account.id)}
 							>
 								{#snippet solve()}
 									{#if accountNeedsReconnect(account)}

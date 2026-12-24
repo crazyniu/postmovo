@@ -2251,6 +2251,7 @@
 	"postmovo_submit_choose_when": "Choose when to post",
 	"postmovo_submit_pick_time": "Pick a date and time",
 	"postmovo_submit_choose_accounts": "Choose accounts",
+	"postmovo_submit_write": "Add text or media",
 	"postmovo_submit_schedule_one": "Schedule for 1 account",
 	"postmovo_submit_schedule_many": "Schedule for {count} accounts",
 	"postmovo_submit_now_one": "Publish to 1 account",

@@ -357,7 +357,12 @@ func TestYouTubeTakesAMissingTitleFromTheText(t *testing.T) {
 	requireNoIssueCode(t, Validate(ProviderYouTube, models.ContentProfileShortVideo, "\nOpening day <3\nCome by", "", "", video, settings), "title_required")
 	requireNoIssueCode(t, Validate(ProviderYouTube, models.ContentProfileShortVideo, strings.Repeat("orchard ", 40), "", "", video, settings), "setting_too_long")
 	requireIssueCode(t, Validate(ProviderYouTube, models.ContentProfileShortVideo, " \n", "", "", video, settings), "title_required")
-	requireIssueCode(t, Validate(ProviderYouTube, models.ContentProfileShortVideo, "Text", "a < b", "", video, settings), "title_invalid")
+	// The name of a post is its first line as a rule, and is cut to fit too.
+	long := Validate(ProviderYouTube, models.ContentProfileShortVideo, "Text", strings.Repeat("orchard ", 40)+"<3", "", video, settings)
+	requireNoIssueCode(t, long, "setting_too_long")
+	requireNoIssueCode(t, long, "title_invalid")
+	settings["title"] = "a < b"
+	requireIssueCode(t, Validate(ProviderYouTube, models.ContentProfileShortVideo, "Text", "Launch", "", video, settings), "title_invalid")
 }
 
 func TestFacebookKeepsPostsThatStoredTheRetiredFeedSetting(t *testing.T) {

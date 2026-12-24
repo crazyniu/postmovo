@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"maps"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -28,6 +29,7 @@ import (
 	"github.com/openpost/backend/internal/services/publishrecovery"
 	"github.com/openpost/backend/internal/services/tokenmanager"
 	"github.com/openpost/backend/internal/services/usage"
+	"github.com/openpost/backend/internal/textutil"
 	"github.com/uptrace/bun"
 )
 
@@ -341,6 +343,17 @@ func (o *publishOutcome) err() error {
 	}
 }
 
+// localReason is what our own code said about a failure without a known kind. A
+// network's words and the address of a request stay out of the log: they may
+// hold what a customer wrote, or a credential.
+func localReason(failure deliveryfailure.Failure, err error) string {
+	response, request := (*platform.HTTPError)(nil), (*url.Error)(nil)
+	if failure.Kind != deliveryfailure.KindUnknown || errors.As(err, &response) || errors.As(err, &request) {
+		return ""
+	}
+	return textutil.TruncateRunes(err.Error(), 300)
+}
+
 func (s *Service) recordRenditionFailure(ctx context.Context, publication *models.Publication, rendition *models.Rendition, wasRetry bool, err error, outcome *publishOutcome) {
 	if recovered := (*deliveryfailure.PanicError)(nil); errors.As(err, &recovered) {
 		outcome.panics = errors.Join(outcome.panics, err)
@@ -361,6 +374,9 @@ func (s *Service) recordRenditionFailure(ctx context.Context, publication *model
 		return
 	}
 	log.Printf("[Publisher] Rendition %s failed (%s, status=%d, code=%s)", rendition.ID, failure.Kind, failure.HTTPStatus, failure.Code)
+	if reason := localReason(failure, err); reason != "" {
+		log.Printf("[Publisher] Rendition %s: %s", rendition.ID, reason)
+	}
 	if diagnostic := platform.ProviderErrorDiagnostic(err); diagnostic != "" {
 		log.Printf("[Publisher] Rendition %s provider diagnostics (%s)", rendition.ID, diagnostic)
 	}

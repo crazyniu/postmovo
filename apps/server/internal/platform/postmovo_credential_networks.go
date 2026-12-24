@@ -139,25 +139,13 @@ func InstanceSignInAdvice(err error) string {
 // articleTitle is the title an article network publishes: the one written for
 // the network, else the post's title, else the first line of the text.
 func articleTitle(req *PublishRequest) string {
-	if title := textutil.FirstNonEmpty(settingString(req.Settings, CommunitySettingTitle), req.Title); title != "" {
-		return title
-	}
-	return plainFirstLine(req.Content)
+	return textutil.FirstNonEmpty(settingString(req.Settings, CommunitySettingTitle), req.Title, FirstLine(req.Content))
 }
 
 // optionalTitle is the title of a post that may go out without one: the one
-// written for the network, else the post's own title. A title PostMovo took
-// from the text is left out, or the post would open with the same line twice.
+// written for the network, else the post's own.
 func optionalTitle(req *PublishRequest) string {
-	if title := settingString(req.Settings, CommunitySettingTitle); title != "" {
-		return title
-	}
-	title := strings.TrimSpace(req.Title)
-	start := strings.TrimRight(title, "….")
-	if strings.HasPrefix(strings.TrimSpace(req.Content), start) || strings.HasPrefix(plainFirstLine(req.Content), start) {
-		return ""
-	}
-	return title
+	return textutil.FirstNonEmpty(settingString(req.Settings, CommunitySettingTitle), ownTitle(req))
 }
 
 // tagList reads the tags setting, stored as a list or as separated text.

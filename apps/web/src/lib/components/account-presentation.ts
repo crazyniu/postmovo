@@ -33,6 +33,21 @@ export function destinationAccountLabel(
 	return formatAccountPlatformLabel(socialAccountName(account), destinationPlatformName(account));
 }
 
+/** Accounts in a sentence: by their network, and by name too where it has several. */
+export function accountsInWords(
+	accounts: readonly SocialAccount[],
+	all: readonly SocialAccount[]
+): string {
+	const alone = (account: SocialAccount) =>
+		all.filter((other) => destinationPlatformName(other) === destinationPlatformName(account))
+			.length === 1;
+	return accounts
+		.map((account) =>
+			alone(account) ? destinationPlatformName(account) : destinationAccountLabel(account)
+		)
+		.join(', ');
+}
+
 function accountPlatformName(account: SocialAccount, entries: ProviderEntry[]): string {
 	const softwareName = accountSoftwareName(account);
 	if (softwareName) return softwareName;

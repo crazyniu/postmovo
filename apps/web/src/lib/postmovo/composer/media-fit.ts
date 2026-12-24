@@ -5,7 +5,10 @@ import { m } from '#lib/paraglide/messages.js';
 
 interface Format {
 	provider: string;
-	media: Pick<components['schemas']['MediaConstraint'], 'max_count' | 'allowed_mimes'>;
+	media: Pick<
+		components['schemas']['MediaConstraint'],
+		'max_count' | 'allowed_mimes' | 'video_exclusive'
+	>;
 }
 type Kind = 'image' | 'video';
 
@@ -24,6 +27,8 @@ function takes(format: Format, kind: Kind): boolean {
 		(format.media.allowed_mimes ?? []).some((mime) => mime.startsWith(`${kind}/`))
 	);
 }
+/** A form for one file, or with a video only for that, holds no two kinds at once. */
+const mixes = ({ media }: Format) => media.max_count > 1 && !media.video_exclusive;
 
 /** Why a network cannot take these files in any of its formats, in words; empty when it can. */
 export function mediaMisfit(
@@ -40,7 +45,9 @@ export function mediaMisfit(
 		if (!formats.some((format) => takes(format, other))) return m.postmovo_fit_text_only();
 		return missing[0] === 'video' ? m.postmovo_fit_no_video() : m.postmovo_fit_no_image();
 	}
-	const together = formats.filter((format) => kinds.every((kind) => takes(format, kind)));
+	const together = formats.filter(
+		(format) => kinds.every((kind) => takes(format, kind)) && (kinds.length === 1 || mixes(format))
+	);
 	if (!together.length) return m.postmovo_fit_no_mix();
 	const most = Math.max(...together.map((format) => format.media.max_count));
 	return mimes.length > most ? m.postmovo_fit_too_many({ count: most }) : '';

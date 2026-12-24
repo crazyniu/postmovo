@@ -2251,6 +2251,7 @@
 	"postmovo_submit_choose_when": "選擇發佈時間",
 	"postmovo_submit_pick_time": "選擇日期和時間",
 	"postmovo_submit_choose_accounts": "選擇帳號",
+	"postmovo_submit_write": "先寫點內容",
 	"postmovo_submit_schedule_one": "排程到 1 個帳號",
 	"postmovo_submit_schedule_many": "排程到 {count} 個帳號",
 	"postmovo_submit_now_one": "立即發到 1 個帳號",

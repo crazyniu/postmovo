@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/openpost/backend/internal/providerlimits"
 	"github.com/openpost/backend/internal/textutil"
 )
 
@@ -1068,12 +1069,18 @@ func validatePinterestPublishMedia(req *PublishRequest) error {
 	return nil
 }
 
+// pinterestTitle is the title written for the Pin, else as much of the post's
+// title or first line as Pinterest takes.
+func pinterestTitle(req *PublishRequest) string {
+	return textutil.FirstNonEmpty(settingString(req.Settings, "pin_title"), providerlimits.TitleFromText(req.Title, providerlimits.PinterestTitleMaxCharacters))
+}
+
 func pinterestPinMetadata(req *PublishRequest) (string, string, string, string, *pinterestAIDisclosures, error) {
-	title := strings.TrimSpace(textutil.FirstNonEmpty(settingString(req.Settings, "pin_title"), req.Title))
+	title := pinterestTitle(req)
 	description := strings.TrimSpace(textutil.FirstNonEmpty(req.Description, req.Content))
 	link := strings.TrimSpace(settingString(req.Settings, "destination_link"))
-	if utf8.RuneCountInString(title) > 100 {
-		return "", "", "", "", nil, fmt.Errorf("pinterest Pin title must be 100 characters or fewer")
+	if utf8.RuneCountInString(title) > providerlimits.PinterestTitleMaxCharacters {
+		return "", "", "", "", nil, fmt.Errorf("pinterest Pin title must be %d characters or fewer", providerlimits.PinterestTitleMaxCharacters)
 	}
 	if utf8.RuneCountInString(description) > 800 {
 		return "", "", "", "", nil, fmt.Errorf("pinterest Pin description must be 800 characters or fewer")
@@ -1175,11 +1182,11 @@ func pinterestVideoPinPayload(req *PublishRequest) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	title := textutil.FirstNonEmpty(settingString(req.Settings, "pin_title"), req.Title)
+	title := pinterestTitle(req)
 	description := textutil.FirstNonEmpty(strings.TrimSpace(req.Description), strings.TrimSpace(req.Content))
 	altText := textutil.FirstNonEmpty(settingString(req.Settings, "alt_text"), firstPinterestAltText(req.MediaAltTexts))
-	if utf8.RuneCountInString(title) > 100 {
-		return nil, fmt.Errorf("pinterest Pin title supports at most 100 characters")
+	if utf8.RuneCountInString(title) > providerlimits.PinterestTitleMaxCharacters {
+		return nil, fmt.Errorf("pinterest Pin title supports at most %d characters", providerlimits.PinterestTitleMaxCharacters)
 	}
 	if utf8.RuneCountInString(description) > 800 {
 		return nil, fmt.Errorf("pinterest Pin description supports at most 800 characters")
