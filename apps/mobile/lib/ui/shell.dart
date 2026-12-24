@@ -1,0 +1,152 @@
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'controls.dart';
+import 'marks.dart';
+import 'tokens.dart';
+
+/// How much the floating bar covers at the foot of a tab.
+double barSpace(BuildContext context) => 82 + MediaQuery.viewPaddingOf(context).bottom;
+
+/// The four places with the bar and the New button floating above them.
+class Shell extends StatefulWidget {
+  const Shell({super.key, required this.shell, required this.pages});
+
+  final StatefulNavigationShell shell;
+  final List<Widget> pages;
+
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  @override
+  Widget build(BuildContext context) {
+    final now = widget.shell.currentIndex;
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: Stack(
+        children: [
+          for (final (i, page) in widget.pages.indexed)
+            Positioned.fill(
+              child: IgnorePointer(
+                ignoring: i != now,
+                child: ExcludeSemantics(
+                  excluding: i != now,
+                  child: AnimatedOpacity(
+                    opacity: i == now ? 1 : 0,
+                    duration: Motion.tab,
+                    curve: Curves.easeOut,
+                    child: TickerMode(enabled: i == now, child: page),
+                  ),
+                ),
+              ),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _Bar(
+              now: now,
+              onTab: (i) {
+                if (i != now) HapticFeedback.lightImpact();
+                widget.shell.goBranch(i, initialLocation: i == now);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.now, required this.onTab});
+
+  final int now;
+  final ValueChanged<int> onTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, t = context.t;
+    final tabs = [
+      ('calendar-days', t.tabPosts),
+      ('lightbulb', t.tabIdeas),
+      ('message-circle', t.tabCommunity),
+      ('chart-no-axes-column', t.tabInsights),
+    ];
+    final bottom = MediaQuery.viewPaddingOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 8, 16, bottom > 0 ? bottom + 4 : 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 66,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: c.raised,
+                borderRadius: BorderRadius.circular(33),
+                boxShadow: Shadows.float,
+              ),
+              child: Row(
+                children: [
+                  for (final (i, (icon, label)) in tabs.indexed)
+                    Expanded(
+                      child: Semantics(
+                        selected: i == now,
+                        button: true,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => onTab(i),
+                          child: AnimatedContainer(
+                            duration: Motion.tab,
+                            decoration: BoxDecoration(
+                              color: i == now ? c.soft : c.soft.withValues(alpha: 0),
+                              borderRadius: BorderRadius.circular(29),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: 3,
+                              children: [
+                                PmIcon(icon, size: 22, color: i == now ? c.brandText : c.ink3),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 1),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      label,
+                                      maxLines: 1,
+                                      textScaler: TextScaler.noScaling,
+                                      style: Ty.tiny.on(i == now ? c.brandText : c.ink3),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Press(
+            label: t.newPost,
+            onTap: () => HapticFeedback.lightImpact(),
+            child: Container(
+              width: 66,
+              height: 66,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: c.brand, boxShadow: Shadows.float),
+              child: const PmIcon('plus', size: 28, color: Palette.onBrand),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

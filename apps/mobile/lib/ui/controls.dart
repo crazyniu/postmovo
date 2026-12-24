@@ -1,0 +1,530 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'marks.dart';
+import 'tokens.dart';
+
+/// Everything that can be pressed gives a little: 97 % while the finger is down.
+class Press extends StatefulWidget {
+  const Press({super.key, required this.onTap, required this.child, this.label, this.onLongPress});
+
+  final VoidCallback? onTap, onLongPress;
+  final Widget child;
+  final String? label;
+
+  @override
+  State<Press> createState() => _PressState();
+}
+
+class _PressState extends State<Press> {
+  bool _down = false;
+
+  void _set(bool down) {
+    if (widget.onTap != null && mounted) setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final calm = context.calm;
+    return Semantics(
+      button: true,
+      enabled: widget.onTap != null,
+      label: widget.label,
+      excludeSemantics: widget.label != null,
+      onTap: widget.label == null ? null : widget.onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
+        onTapDown: (_) => _set(true),
+        onTapUp: (_) => _set(false),
+        onTapCancel: () => _set(false),
+        child: AnimatedScale(
+          scale: _down && !calm ? .97 : 1,
+          duration: Duration(milliseconds: _down ? 120 : 250),
+          curve: _down ? Curves.easeOut : Motion.spring,
+          child: AnimatedOpacity(
+            opacity: _down && calm ? .7 : 1,
+            duration: const Duration(milliseconds: 80),
+            child: widget.child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum Kind { primary, soft, plain, ghost, danger, white, solid }
+
+(Color?, Color) _paint(Kind kind, Palette c) => switch (kind) {
+  Kind.primary => (c.brand, Palette.onBrand),
+  Kind.soft => (c.soft, c.brandText),
+  Kind.plain => (c.fill, c.ink),
+  Kind.ghost => (null, c.ink2),
+  Kind.danger => (c.badSoft, c.bad),
+  Kind.white => (const Color(0xFFFFFFFF), const Color(0xFF3B0F8F)),
+  Kind.solid => (c.solid, c.onSolid),
+};
+
+/// The wide key at the foot of a screen.
+class BigButton extends StatelessWidget {
+  const BigButton(
+    this.label, {
+    super.key,
+    required this.onTap,
+    this.kind = Kind.primary,
+    this.busy = false,
+    this.leading,
+    this.outlined = false,
+    this.color,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final Kind kind;
+  final bool busy, outlined;
+  final Widget? leading;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final (ground, ink) = _paint(kind, context.c);
+    final off = onTap == null && !busy;
+    return Press(
+      onTap: busy ? null : onTap,
+      child: AnimatedOpacity(
+        opacity: off ? .45 : 1,
+        duration: Motion.tab,
+        child: Container(
+          height: 54,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: outlined ? context.c.card : ground,
+            borderRadius: BorderRadius.circular(27),
+            border: outlined ? Border.all(color: context.c.line) : null,
+          ),
+          child: busy
+              ? SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.5, color: outlined ? context.c.ink : ink),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 10,
+                  children: [
+                    ?leading,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          style: Ty.bodyS.on(color ?? (outlined ? context.c.ink : ink)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 36 high; the finger still gets 44.
+class SmallButton extends StatelessWidget {
+  const SmallButton(this.label, {super.key, required this.onTap, this.kind = Kind.soft, this.icon});
+
+  final String label;
+  final VoidCallback? onTap;
+  final Kind kind;
+  final String? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final (ground, ink) = _paint(kind, context.c);
+    return Press(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          decoration: BoxDecoration(color: ground, borderRadius: BorderRadius.circular(18)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              if (icon != null) PmIcon(icon!, size: 16, color: ink),
+              Text(label, style: Ty.subS.on(ink)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Text that acts, without a ground.
+class TextAction extends StatelessWidget {
+  const TextAction(this.label, {super.key, required this.onTap, this.style, this.color, this.chevron = false});
+
+  final String label;
+  final VoidCallback? onTap;
+  final TextStyle? style;
+  final Color? color;
+  final bool chevron;
+
+  @override
+  Widget build(BuildContext context) => Press(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          Text(label, style: (style ?? Ty.subS).on(color ?? context.c.brandText)),
+          if (chevron) PmIcon('chevron-right', size: 15, color: color ?? context.c.brandText, flip: true),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Back, close, bell and the like.
+class RoundButton extends StatelessWidget {
+  const RoundButton(this.icon, {super.key, required this.label, required this.onTap, this.dot = false, this.glass = false});
+
+  final String icon, label;
+  final VoidCallback? onTap;
+  final bool dot, glass;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Press(
+      label: label,
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: glass ? const Color(0x29FFFFFF) : c.card,
+              boxShadow: glass || c.dark ? null : Shadows.card,
+            ),
+            child: PmIcon(
+              icon,
+              size: 20,
+              color: glass ? const Color(0xFFFFFFFF) : c.ink,
+              flip: icon == 'chevron-left',
+            ),
+          ),
+          if (dot)
+            PositionedDirectional(
+              end: 1,
+              top: 1,
+              child: Container(
+                width: 11,
+                height: 11,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c.bad,
+                  border: Border.all(color: c.bg, width: 2),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class PmSwitch extends StatelessWidget {
+  const PmSwitch(this.on, {super.key, required this.onChanged, required this.label});
+
+  final bool on;
+  final ValueChanged<bool>? onChanged;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Semantics(
+      toggled: on,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onChanged == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onChanged!(!on);
+              },
+        child: Opacity(
+          opacity: onChanged == null ? .5 : 1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Motion.glide,
+              width: 52,
+              height: 32,
+              padding: const EdgeInsets.all(3),
+              alignment: on ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+              decoration: BoxDecoration(color: on ? c.brand : c.fill, borderRadius: BorderRadius.circular(16)),
+              child: Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFFFFFFF),
+                  border: on ? null : Border.all(color: c.line),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Two to four views side by side; the light plate glides to the chosen one.
+class Segments extends StatelessWidget {
+  const Segments(this.items, {super.key, required this.index, required this.onChanged});
+
+  final List<String> items;
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Container(
+      height: 42,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: c.fill, borderRadius: BorderRadius.circular(21)),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: context.calm ? Duration.zero : const Duration(milliseconds: 320),
+            curve: Motion.glide,
+            alignment: AlignmentDirectional(items.length < 2 ? 0 : -1 + 2 * index / (items.length - 1), 0),
+            child: FractionallySizedBox(
+              widthFactor: 1 / items.length,
+              child: Container(
+                height: 34,
+                decoration: BoxDecoration(
+                  color: c.raised,
+                  borderRadius: BorderRadius.circular(17),
+                  boxShadow: c.dark ? null : Shadows.card,
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final (i, item) in items.indexed)
+                Expanded(
+                  child: Semantics(
+                    selected: i == index,
+                    button: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        if (i == index) return;
+                        HapticFeedback.selectionClick();
+                        onChanged(i);
+                      },
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(item, style: Ty.subS.on(i == index ? c.ink : c.ink2)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PmChip extends StatelessWidget {
+  const PmChip(this.label, {super.key, required this.on, required this.onTap, this.mark, this.icon, this.iconOnly = false});
+
+  final String label;
+  final bool on, iconOnly;
+  final VoidCallback? onTap;
+
+  /// A network, or an icon, before the words.
+  final String? mark, icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Press(
+      label: iconOnly ? label : null,
+      onTap: onTap == null
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              onTap!();
+            },
+      child: AnimatedContainer(
+        duration: Motion.tab,
+        height: 38,
+        padding: EdgeInsets.symmetric(horizontal: iconOnly ? 9 : 14),
+        decoration: BoxDecoration(color: on ? c.solid : c.card, borderRadius: BorderRadius.circular(19)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 7,
+          children: [
+            if (mark != null) NetworkMark(mark!, size: 20),
+            if (icon != null) PmIcon(icon!, size: 16, color: on ? c.onSolid : c.ink2),
+            if (!iconOnly) Text(label, style: Ty.subS.on(on ? c.onSolid : c.ink2)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The round tick of a list with choices.
+class Tick extends StatelessWidget {
+  const Tick(this.on, {super.key});
+
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return AnimatedContainer(
+      duration: Motion.tab,
+      width: 24,
+      height: 24,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: on ? c.brand : null,
+        border: on ? null : Border.all(color: c.line, width: 1.5),
+      ),
+      child: on ? const PmIcon('check', size: 15, color: Palette.onBrand) : null,
+    );
+  }
+}
+
+/// A field with its name inside.
+class Field extends StatefulWidget {
+  const Field({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.secret = false,
+    this.keyboard,
+    this.autofill,
+    this.next = false,
+    this.onDone,
+    this.autofocus = false,
+    this.hint,
+  });
+
+  final String label;
+  final String? hint;
+  final TextEditingController controller;
+  final bool secret, next, autofocus;
+  final TextInputType? keyboard;
+  final Iterable<String>? autofill;
+  final VoidCallback? onDone;
+
+  @override
+  State<Field> createState() => _FieldState();
+}
+
+class _FieldState extends State<Field> {
+  final _focus = FocusNode();
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, on = _focus.hasFocus;
+    return GestureDetector(
+      onTap: _focus.requestFocus,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 62),
+        padding: const EdgeInsetsDirectional.only(start: 16, end: 6),
+        decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(Radii.m)),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.m),
+          border: Border.all(color: on ? c.brand : c.line, width: on ? 2 : 1),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(widget.label, style: Ty.cap.on(on ? c.brandText : c.ink3)),
+                    TextField(
+                      controller: widget.controller,
+                      focusNode: _focus,
+                      autofocus: widget.autofocus,
+                      obscureText: widget.secret && !_shown,
+                      autocorrect: false,
+                      enableSuggestions: !widget.secret,
+                      keyboardType: widget.keyboard,
+                      autofillHints: widget.autofill,
+                      textInputAction: widget.next ? TextInputAction.next : TextInputAction.done,
+                      onSubmitted: (_) => widget.onDone?.call(),
+                      style: Ty.bodyM.on(c.ink),
+                      decoration: InputDecoration.collapsed(
+                        hintText: widget.hint,
+                        hintStyle: Ty.bodyM.on(c.ink3.withValues(alpha: .6)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (widget.secret)
+              Press(
+                label: context.t.showPassword,
+                onTap: () => setState(() => _shown = !_shown),
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: Center(child: PmIcon('eye', size: 20, color: _shown ? c.brandText : c.ink3)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

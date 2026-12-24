@@ -1,0 +1,249 @@
+{
+  "@@locale": "en",
+  "close": "Close",
+  "back": "Back",
+  "cancel": "Cancel",
+  "done": "Done",
+  "loading": "Loading",
+  "tryAgain": "Try again",
+  "goOn": "Continue",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "yesterday": "Yesterday",
+  "now": "now",
+  "errorServer": "Something went wrong on our side. Try again in a moment.",
+  "errorOffline": "No connection. Check your network and try again.",
+  "errorSignedOut": "You’ve been signed out. Sign in again.",
+  "errorNotAllowed": "Your role or plan doesn’t include this.",
+  "errorGone": "This isn’t there any more.",
+  "errorConflict": "Someone changed this in the meantime. Open it again.",
+  "tabPosts": "Posts",
+  "tabIdeas": "Ideas",
+  "tabCommunity": "Community",
+  "tabInsights": "Insights",
+  "newPost": "New",
+  "launchLine": "Plan it. Post it. Answer it.",
+  "welcomeTitle": "One post, every channel",
+  "welcomeText": "Plan, publish and answer comments from your phone.",
+  "continueApple": "Continue with Apple",
+  "continueGoogle": "Continue with Google",
+  "continueEmail": "Continue with email",
+  "email": "Email",
+  "terms": "Terms",
+  "privacyPolicy": "Privacy Policy",
+  "legalLine": "By continuing you accept the {terms} and the {privacy}.",
+  "@legalLine": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneTitle": "Same beans, slower pour.",
+  "sceneText": "Thirty seconds more.",
+  "emailTitle": "Sign in with email",
+  "joinTitle": "Create your account",
+  "password": "Password",
+  "newPassword": "Password, 8 characters or more",
+  "showPassword": "Show password",
+  "wrongPassword": "Email and password don’t match.",
+  "newHere": "New here? Create an account",
+  "haveAccount": "I have an account",
+  "forgot": "Forgot it?",
+  "signIn": "Sign in",
+  "createAccount": "Create account",
+  "checkMail": "Check your mail",
+  "checkMailText": "We sent six digits to {email}.",
+  "@checkMailText": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "secondStep": "One more step",
+  "secondStepText": "Enter the six digits from your authenticator app.",
+  "recoveryText": "Enter one of the recovery codes you saved.",
+  "code": "Code",
+  "recoveryCode": "Recovery code",
+  "useRecovery": "Use a recovery code",
+  "useApp": "Use the authenticator app",
+  "wrongCode": "That code isn’t right or has run out.",
+  "sendAgain": "Send a new code",
+  "sendAgainIn": "New code in {seconds} s",
+  "@sendAgainIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "forgotTitle": "New password",
+  "forgotText": "Tell us your email and we’ll send you a link.",
+  "sendLink": "Send the link",
+  "resetSent": "If {email} has an account, the link is on its way.",
+  "@resetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "backToSignIn": "Back to sign in",
+  "notifications": "Notifications",
+  "account": "Account",
+  "allChannels": "All channels",
+  "showChannels": "Show posts of",
+  "channelCount": "{n, plural, =1{1 channel} other{{n} channels}}",
+  "@channelCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "postCount": "{n, plural, =0{no posts} =1{1 post} other{{n} posts}}",
+  "@postCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "monthSummaryA": "{n, plural, =0{No posts} =1{1 post} other{{n} posts}}",
+  "@monthSummaryA": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "monthSummaryB": "{n, plural, =0{week is full} other{{n} free this week}}",
+  "@monthSummaryB": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "showWeek": "Show the week",
+  "showMonth": "Show the month",
+  "stateLive": "Live",
+  "stateFailed": "Not sent",
+  "statePartly": "{n, plural, =1{1 channel failed} other{{n} channels failed}}",
+  "@statePartly": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stateSending": "Going out",
+  "stateDraft": "Draft",
+  "stateWaiting": "Waiting for approval",
+  "stateReturned": "Sent back",
+  "minutes": "{n} min",
+  "@minutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hours": "{n} h",
+  "@hours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "days": "{n, plural, =1{1 day} other{{n} days}}",
+  "@days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ago": "{time} ago",
+  "@ago": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inTime": "in {time}",
+  "@inTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayAtTime": "{day}, {time}",
+  "@dayAtTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowAt": "Now, {time}",
+  "@nowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "freeSlot": "Free time",
+  "nothingPlanned": "Nothing planned yet",
+  "nothingPlannedText": "Write something and pick a time.",
+  "nothingThisDay": "Nothing on this day",
+  "freeTimesText": "{n, plural, =1{One good time is free. Pick it and write.} other{{n} good times are free. Pick one and write.}}",
+  "@freeTimesText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fromPostingTimes": "These come from your posting times.",
+  "writePost": "Write a post",
+  "failedOn": "A post isn’t on {network}",
+  "@failedOn": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "failedOnDay": "{day}: not on {network}",
+  "@failedOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "failedMany": "{n, plural, other{{n} posts didn’t go out}}",
+  "@failedMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fix": "Fix"
+}

@@ -1,0 +1,76 @@
+import '../core/api.dart';
+
+class Person {
+  const Person({required this.id, required this.name, required this.email, required this.avatar});
+
+  final String id, name, email, avatar;
+
+  factory Person.of(Json j) => Person(
+    id: j['id'] as String,
+    name: [
+      j['display_name'],
+      j['username'],
+      j['email'],
+    ].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => ''),
+    email: j['email'] as String? ?? '',
+    avatar: j['avatar_url'] as String? ?? '',
+  );
+}
+
+class Workspace {
+  const Workspace({
+    required this.id,
+    required this.name,
+    required this.avatar,
+    required this.role,
+    required this.canEdit,
+    required this.canApprove,
+    required this.canConnect,
+    required this.isOwner,
+  });
+
+  final String id, name, avatar, role;
+  final bool canEdit, canApprove, canConnect, isOwner;
+
+  factory Workspace.of(Json j) => Workspace(
+    id: j['id'] as String,
+    name: j['name'] as String? ?? '',
+    avatar: j['avatar_url'] as String? ?? '',
+    role: j['role'] as String? ?? '',
+    canEdit: j['can_edit'] == true,
+    canApprove: j['can_approve'] == true,
+    canConnect: j['can_connect'] == true,
+    isOwner: j['organization_role'] == 'owner',
+  );
+}
+
+/// One connected account on one network.
+class Channel {
+  const Channel({
+    required this.id,
+    required this.platform,
+    required this.name,
+    required this.avatar,
+    required this.active,
+    required this.signedOut,
+    required this.kind,
+  });
+
+  final String id, platform, name, avatar;
+  final String? kind;
+  final bool active, signedOut;
+
+  factory Channel.of(Json j) => Channel(
+    id: j['id'] as String,
+    platform: j['platform'] as String,
+    name: [
+      j['alias'],
+      j['account_username'],
+      j['account_id'],
+    ].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => ''),
+    avatar: j['account_avatar_url'] as String? ?? '',
+    active: j['is_active'] != false,
+    signedOut: j['needs_reconnect'] == true,
+    kind: j['account_kind'] as String?,
+  );
+}
