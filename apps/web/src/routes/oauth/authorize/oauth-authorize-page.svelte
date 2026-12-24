@@ -27,7 +27,9 @@
 	import type { SocialAccount, Workspace } from '#lib/api/client.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { apiProblem, errorStatus, toUserMessage, UserFacingError } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/utils.ts';
 
 	interface AuthorizationAuthState {
 		user: { id: string; email?: string } | null;
@@ -70,8 +72,9 @@
 	let oauthWorkspaceScope = $state('');
 	let externalApplicationName = $state('');
 	let mcpClient = $state<{ name: string; redirect_host: string; local: boolean } | null>(null);
+	// Who is asking is looked up first: nobody decides about an app under a wrong name.
+	let lookup = $state<'pending' | 'done' | 'refused'>('pending');
 	let switchingAccount = $state(false);
-	let externalRequestLoading = $state(false);
 	let selectedWorkspaceIDs = $state<string[]>([]);
 	let accountsByWorkspace = $state<Record<string, SocialAccount[]>>({});
 	let accountLoadingByWorkspace = $state<Record<string, boolean>>({});
@@ -133,7 +136,15 @@
 		externalApplicationName || mcpClient?.name || clientDisplayName(params.client_id)
 	);
 	let redirectHost = $derived(hostname(params.redirect_uri));
-	let requestError = $derived(validateRequest());
+	let requestBroken = $derived(
+		lookup === 'refused' ||
+			params.response_type !== 'code' ||
+			!params.client_id ||
+			!params.redirect_uri ||
+			!params.code_challenge ||
+			params.code_challenge_method !== 'S256'
+	);
+	let waiting = $derived(!authState.isAuthenticated || lookup === 'pending');
 	// PostMovo: the assistant gets one workspace, or every workspace you can open.
 	const oauthWorkspaceOptions = $derived([
 		...dependencies.workspace.workspaces.map((workspace) => ({
@@ -173,15 +184,6 @@
 		}
 	}
 
-	function validateRequest() {
-		if (params.response_type !== 'code') return m.oauth_authorize_missing_response_type();
-		if (!params.client_id) return m.oauth_authorize_missing_client_id();
-		if (!params.redirect_uri) return m.oauth_authorize_missing_redirect_uri();
-		if (!params.code_challenge) return m.oauth_authorize_missing_pkce_challenge();
-		if (params.code_challenge_method !== 'S256') return m.oauth_authorize_pkce_s256_required();
-		return '';
-	}
-
 	// An editor's own link opens the editor and leaves this page behind.
 	function goBack(url: string) {
 		redirecting = true;
@@ -191,15 +193,6 @@
 
 	async function submit(approved: boolean) {
 		if (submitting) return;
-		if (approved && requestError) {
-			error = '';
-			return;
-		}
-		if (!approved && (!params.redirect_uri || !params.client_id)) {
-			error = '';
-			return;
-		}
-
 		submitting = true;
 		redirecting = false;
 		pendingDecision = approved;
@@ -215,7 +208,7 @@
 				if (approved) {
 					await Promise.all(selectedWorkspaceIDs.map(loadAccounts));
 					if (!selectedWorkspaceIDs.every((workspaceID) => accountsByWorkspace[workspaceID])) {
-						throw new Error(m.oauth_authorize_accounts_failed());
+						throw new UserFacingError(m.oauth_authorize_accounts_failed());
 					}
 				}
 				const body: components['schemas']['AuthorizeExternalApplicationInputBody'] = {
@@ -234,14 +227,9 @@
 								: (selectedAccountIDs[workspaceID] ?? [])
 					}))
 				};
-				const { data, error: apiError } = await dependencies.post(
-					'/external-applications/oauth/authorize',
-					{ body }
-				);
-				if (apiError || !data?.redirect_url) {
-					throw new Error(apiError?.detail ?? m.oauth_authorize_failed());
-				}
-				goBack(data.redirect_url);
+				const answer = await dependencies.post('/external-applications/oauth/authorize', { body });
+				if (!answer.data?.redirect_url) throw apiProblem(answer);
+				goBack(answer.data.redirect_url);
 				return;
 			}
 			const body: components['schemas']['CreateMCPOAuthAuthorizationInputBody'] = {
@@ -250,15 +238,11 @@
 				approved
 			};
 			if (workspaceID) body.workspace_id = workspaceID;
-			const { data, error: apiError } = await dependencies.post('/mcp/oauth/authorize', {
-				body
-			});
-			if (apiError || !data?.redirect_url) {
-				throw new Error(apiError?.detail ?? m.oauth_authorize_failed());
-			}
-			goBack(data.redirect_url);
+			const answer = await dependencies.post('/mcp/oauth/authorize', { body });
+			if (!answer.data?.redirect_url) throw apiProblem(answer);
+			goBack(answer.data.redirect_url);
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : m.oauth_authorize_failed();
+			error = toUserMessage(cause, m.oauth_authorize_failed());
 		} finally {
 			if (!redirecting) {
 				submitting = false;
@@ -295,7 +279,6 @@
 	}
 
 	async function loadExternalApplication() {
-		externalRequestLoading = true;
 		try {
 			const data = await dependencies.cache.fetchQuery(
 				externalAuthorizationRequestQueryOptions(
@@ -305,24 +288,27 @@
 				)
 			);
 			externalApplicationName = data.application.name;
+			lookup = 'done';
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : m.oauth_authorize_failed();
-		} finally {
-			externalRequestLoading = false;
+			error = toUserMessage(cause, m.oauth_authorize_failed());
+			lookup = errorStatus(cause) === 400 ? 'refused' : 'done';
 		}
 	}
 
 	async function loadMCPClient() {
-		const { data } = await dependencies.get('/mcp/oauth/client', {
-			params: {
-				query: {
-					client_id: params.client_id,
-					redirect_uri: params.redirect_uri,
-					scope: scopes.join(' ')
+		const answer = await dependencies
+			.get('/mcp/oauth/client', {
+				params: {
+					query: {
+						client_id: params.client_id,
+						redirect_uri: params.redirect_uri,
+						scope: scopes.join(' ')
+					}
 				}
-			}
-		});
-		if (data) mcpClient = data;
+			})
+			.catch(() => null);
+		mcpClient = answer?.data ?? null;
+		lookup = answer?.response.status === 400 ? 'refused' : 'done';
 	}
 
 	async function switchAccount() {
@@ -350,8 +336,7 @@
 					[workspaceID]: accounts.map((account) => account.id)
 				};
 			} catch (cause) {
-				const message =
-					cause instanceof Error ? cause.message : m.oauth_authorize_accounts_failed();
+				const message = toUserMessage(cause, m.oauth_authorize_accounts_failed());
 				accountErrorByWorkspace = { ...accountErrorByWorkspace, [workspaceID]: message };
 				error = message;
 			} finally {
@@ -389,8 +374,8 @@
 	});
 
 	$effect(() => {
-		if (isExternalApplication || !authState.isAuthenticated || requestError || mcpClient) return;
-		void loadMCPClient();
+		if (isExternalApplication || !authState.isAuthenticated || requestBroken) return;
+		if (lookup === 'pending') void loadMCPClient();
 	});
 </script>
 
@@ -415,8 +400,12 @@
 {#snippet appTiles()}
 	<div class="mb-5 flex items-center justify-center gap-3.5" aria-hidden="true">
 		<span
-			class="flex size-14 items-center justify-center rounded-2xl bg-foreground text-2xl font-bold text-background uppercase"
-			>{clientLabel.slice(0, 1)}</span
+			class={cn(
+				'flex size-14 items-center justify-center rounded-2xl text-2xl font-bold uppercase',
+				waiting
+					? 'animate-pulse bg-muted motion-reduce:animate-none'
+					: 'bg-foreground text-background'
+			)}>{waiting ? '' : clientLabel.slice(0, 1)}</span
 		>
 		<span class="flex gap-1.5">
 			<i class="size-1.5 rounded-full bg-border"></i>
@@ -445,7 +434,7 @@
 			{m.postmovo_consent_open({ client: clientLabel })}
 		</Button>
 	</StandaloneShell>
-{:else if requestError && !isExternalApplication}
+{:else if requestBroken}
 	<StandaloneShell
 		title={m.postmovo_link_broken_heading()}
 		description={m.postmovo_link_broken_body()}
@@ -458,11 +447,12 @@
 	</StandaloneShell>
 {:else if !isExternalApplication}
 	<StandaloneShell
-		title={m.postmovo_consent_heading({
-			client: clientLabel,
-			app: 'PostMovo'
-		})}
+		title={waiting
+			? m.postmovo_consent_heading_waiting({ app: 'PostMovo' })
+			: m.postmovo_consent_heading({ client: clientLabel, app: 'PostMovo' })}
 		lead={appTiles}
+		loading={waiting}
+		loadingLabel={m.common_loading()}
 	>
 		{#if authState.user?.email}
 			<p
@@ -534,7 +524,7 @@
 				variant="outline"
 				class="h-11 w-full gap-2 sm:flex-1"
 				onclick={() => submit(false)}
-				disabled={submitting || !params.redirect_uri || !params.client_id}
+				disabled={submitting}
 			>
 				{#if pendingDecision === false}
 					<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
@@ -567,12 +557,14 @@
 {:else}
 	<StandaloneShell
 		title={m.oauth_authorize_app_heading()}
-		description={m.oauth_authorize_app_description({ client: clientLabel })}
+		description={waiting ? undefined : m.oauth_authorize_app_description({ client: clientLabel })}
 		icon={botIcon}
 		maxWidth="lg"
+		loading={waiting}
+		loadingLabel={m.common_loading()}
 	>
-		{#if error || requestError}
-			<InlineNotice tone="error" message={error || requestError} class="mb-4" />
+		{#if error}
+			<InlineNotice tone="error" message={error} class="mb-4" />
 		{/if}
 
 		<div class="space-y-5">
@@ -675,8 +667,7 @@
 					class="w-full gap-2 sm:flex-1"
 					onclick={() => submit(true)}
 					disabled={submitting ||
-						externalRequestLoading ||
-						!!requestError ||
+						!externalApplicationName ||
 						selectedWorkspaceIDs.length === 0 ||
 						!externalAccountsReady}
 				>
@@ -691,7 +682,7 @@
 					variant="outline"
 					class="w-full gap-2 sm:flex-1"
 					onclick={() => submit(false)}
-					disabled={submitting || !params.redirect_uri || !params.client_id}
+					disabled={submitting}
 				>
 					{#if pendingDecision === false}
 						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
