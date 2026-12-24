@@ -2,7 +2,7 @@
 	// PostMovo fork: Home, on one three-column grid. Get started (channels, a
 	// first post, an AI agent), the scorecard, what goes out next beside the
 	// comments waiting for a reply, how to use PostMovo from an agent, and a few
-	// templates.
+	// templates. Without a channel it is Get started alone.
 	import { onDestroy } from 'svelte';
 	import { Sprout } from '@lucide/svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
@@ -47,6 +47,7 @@
 	import HomeGuide from './home-guide.svelte';
 	import HomeStart from './home-start.svelte';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
+	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import { greetingFor, hourInZone, nameFromEmail, upNextEntries } from './home.ts';
 	import ScoreCard from '#lib/postmovo/scorecard/score-card.svelte';
 	import { scorecardQueryOptions } from '#lib/postmovo/scorecard/scorecard.ts';
@@ -108,11 +109,14 @@
 	const publishedPosts = $derived(
 		(publishedQuery.data?.pages ?? []).reduce((count, result) => count + result.items.length, 0)
 	);
+	const standing = createChannelStanding(() => workspaceId);
+	// Without a channel the next step is known before the other counts are.
 	const startReady = $derived(
-		accountsQuery.isSuccess &&
-			tokensQuery.isSuccess &&
-			scheduledQuery.isSuccess &&
-			(scheduled.length > 0 || publishedQuery.isSuccess)
+		standing.none ||
+			(accountsQuery.isSuccess &&
+				tokensQuery.isSuccess &&
+				scheduledQuery.isSuccess &&
+				(scheduled.length > 0 || publishedQuery.isSuccess))
 	);
 	const days = $derived(
 		queueDays<Rendition, Publication>({
@@ -290,7 +294,9 @@
 		{connectedAgents}
 	/>
 
-	{#if accountsQuery.isPending}
+	{#if accountsQuery.isPending && !standing.some}
+		<Skeleton class="h-96 rounded-xl" aria-hidden="true" />
+	{:else if accountsQuery.isPending}
 		<div class="grid grid-cols-1 gap-2 sm:gap-4 lg:grid-cols-3" aria-hidden="true">
 			{#each { length: 3 } as _, index (index)}<Skeleton class="h-16 rounded-xl lg:h-22" />{/each}
 		</div>
@@ -458,7 +464,7 @@
 		</div>
 	{/if}
 
-	<HomeGuide {connectedAgents} />
+	{#if accounts.length > 0}<HomeGuide {connectedAgents} />{/if}
 
 	{#if accounts.length > 0 && canEdit}
 		<section aria-label={m.common_templates()} data-testid="home-templates">

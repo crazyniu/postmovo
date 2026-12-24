@@ -114,7 +114,7 @@
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" disabled={busy || !date || !time || date < today}
-					>{m.common_plan()}</Button
+					>{m.calendar_plan_draft_action()}</Button
 				>
 			</Dialog.Footer>
 		</form>

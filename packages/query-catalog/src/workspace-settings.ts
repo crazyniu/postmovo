@@ -5,13 +5,11 @@ import { openPostWorkspaceKey } from "./keys";
 import { openPostQueryPolicy, queryStaleTime } from "./policies";
 
 export type WorkspaceTeam = components["schemas"]["WorkspaceTeamOutputBody"];
-export type WorkspaceSetup = components["schemas"]["WorkspaceSetupResponse"];
 export type WorkspaceSettings = components["schemas"]["GetWorkspaceSettingsOutputBody"];
 export type WorkspaceDeletionPreview = components["schemas"]["WorkspaceDeletionPreview"];
 
 export interface WorkspaceSettingsQueryAPI {
   getWorkspaceTeam(workspaceId: string, signal: AbortSignal): Promise<WorkspaceTeam>;
-  getWorkspaceSetup(workspaceId: string, signal: AbortSignal): Promise<WorkspaceSetup>;
   getWorkspaceSettings(workspaceId: string, signal: AbortSignal): Promise<WorkspaceSettings>;
   getWorkspaceDeletionPreview(
     workspaceId: string,
@@ -21,20 +19,9 @@ export interface WorkspaceSettingsQueryAPI {
 
 export const workspaceSettingsQueryKeys = {
   team: (workspaceId: string) => openPostWorkspaceKey(workspaceId, "team"),
-  setup: (workspaceId: string) => openPostWorkspaceKey(workspaceId, "setup"),
   deletionPreview: (workspaceId: string) => openPostWorkspaceKey(workspaceId, "deletion-preview"),
   settings: openPostBootstrapQueryKeys.workspaceSettings,
 };
-
-export function isWorkspaceSetupQueryKey(queryKey: readonly unknown[]): boolean {
-  return (
-    queryKey[0] === "openpost" &&
-    queryKey[1] === "v1" &&
-    queryKey[2] === "workspace" &&
-    typeof queryKey[3] === "string" &&
-    queryKey[4] === "setup"
-  );
-}
 
 export function workspaceTeamQueryOptions(
   api: Pick<WorkspaceSettingsQueryAPI, "getWorkspaceTeam">,
@@ -47,20 +34,6 @@ export function workspaceTeamQueryOptions(
     enabled: Boolean(workspaceId),
     queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>
       api.getWorkspaceTeam(workspaceId, signal),
-  };
-}
-
-export function workspaceSetupQueryOptions(
-  api: Pick<WorkspaceSettingsQueryAPI, "getWorkspaceSetup">,
-  workspaceId: string,
-) {
-  const queryKey = workspaceSettingsQueryKeys.setup(workspaceId);
-  return {
-    ...openPostQueryPolicy(queryStaleTime),
-    queryKey,
-    enabled: Boolean(workspaceId),
-    queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>
-      api.getWorkspaceSetup(workspaceId, signal),
   };
 }
 

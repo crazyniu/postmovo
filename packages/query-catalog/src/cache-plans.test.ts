@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/query-core";
 import { describe, expect, it } from "vitest";
 import {
   accountMutationCachePlan,
+  analyticsQueryKeys,
   authQueryKeys,
   developerQueryKeys,
   emailChangeCachePlan,
@@ -32,7 +33,7 @@ describe("mutation cache plans", () => {
     const client = new QueryClient();
     const bootstrap = openPostBootstrapQueryKeys.app("workspace-1");
     const workspaces = openPostBootstrapQueryKeys.workspaces();
-    const unrelated = workspaceSettingsQueryKeys.setup("workspace-1");
+    const unrelated = workspaceSettingsQueryKeys.team("workspace-1");
     seed(client, bootstrap, workspaces, unrelated);
 
     await applyPlan(client, workspaceCreationCachePlan());
@@ -48,12 +49,12 @@ describe("mutation cache plans", () => {
     const accounts = openPostQueryKeys.accounts("workspace-1");
     const otherAccounts = openPostQueryKeys.accounts("workspace-2");
     const socialSets = openPostQueryKeys.socialSets("workspace-1");
-    const setup = workspaceSettingsQueryKeys.setup("workspace-1");
-    seed(client, accounts, otherAccounts, socialSets, setup);
+    const numbers = analyticsQueryKeys.overview("workspace-1", { days: 30 });
+    seed(client, accounts, otherAccounts, socialSets, numbers);
 
     await applyPlan(client, accountMutationCachePlan("workspace-1"));
 
-    for (const queryKey of [accounts, socialSets, setup]) {
+    for (const queryKey of [accounts, socialSets, numbers]) {
       expectInvalidated(client, queryKey);
     }
     expect(client.getQueryState(otherAccounts)?.isInvalidated).toBe(false);
@@ -91,7 +92,6 @@ describe("Workspace invitation cache plans", () => {
       authQueryKeys.linkableOIDCProviders(),
       authQueryKeys.security(),
       workspaceSettingsQueryKeys.team("workspace-1"),
-      workspaceSettingsQueryKeys.setup("workspace-1"),
     ]);
 
     await applyPlan(client, plan);

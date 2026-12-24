@@ -4,6 +4,7 @@ import type {
 	AccountManagementFeedback
 } from '#lib/account-management.ts';
 import { m } from '#lib/paraglide/messages.js';
+import { connectionArrivalHref } from '#lib/postmovo/channels/connection-arrival.ts';
 
 export type AccountManagementURLFeedback = {
 	kind:
@@ -210,10 +211,10 @@ export function readFediverseCodeContinuation():
 export function accountConnectionHref(
 	connection: components['schemas']['AccountConnectionResponse']
 ): string {
-	if (!connection.open_fresh_composer) return accountManagementReturnHref();
-	const params = new URLSearchParams({
-		workspace_id: connection.workspace_id,
-		account_ids: (connection.account_ids ?? []).join(',')
-	});
-	return `/?${params}`;
+	// The contract's `open_fresh_composer` marks the workspace's first channel.
+	return connectionArrivalHref(
+		connection.workspace_id,
+		connection.account_ids ?? [],
+		connection.open_fresh_composer
+	);
 }

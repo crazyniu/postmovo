@@ -9,7 +9,8 @@
 		title,
 		enabled,
 		note,
-		onselect
+		onselect,
+		wide = false
 	}: {
 		providers: readonly P[];
 		title: (provider: P) => string;
@@ -17,10 +18,15 @@
 		/** Why the network can't connect right now, shown instead of its account kinds. */
 		note: (provider: P) => string;
 		onselect: (provider: P) => void;
+		/** In a page, the columns follow the room there is; it sits in a `@container`. */
+		wide?: boolean;
 	} = $props();
 </script>
 
-<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="provider-list">
+<ul
+	class={['grid grid-cols-2 gap-3', wide ? '@md:grid-cols-3 @3xl:grid-cols-4' : 'sm:grid-cols-3']}
+	data-testid="provider-list"
+>
 	{#each providers as provider (provider.platform)}
 		{@const detail = note(provider) || networkAccountKinds(provider.platform)}
 		<li>

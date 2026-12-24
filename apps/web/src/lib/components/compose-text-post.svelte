@@ -100,6 +100,8 @@
 	import ChannelPicker from '#lib/postmovo/composer/channel-picker.svelte';
 	// PostMovo fork: required details grouped per channel, raw option values in words.
 	import ComposerRequiredFields from '#lib/postmovo/composer/required-details.svelte';
+	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
+	import ComposerConnectActions from '#lib/postmovo/composer/connect-actions.svelte';
 	import ComposerPublishActions from '#lib/postmovo/composer/delivery-actions.svelte';
 	// PostMovo fork: the Ideas button shows only where AI writing is set up.
 	import ComposerAIActionButton from '#lib/postmovo/composer/ai-action-button.svelte';
@@ -143,7 +145,6 @@
 		withTextCardImages,
 		type TextCardResult
 	} from '#lib/text-cards.ts';
-	import WorkspaceSetupGuide from './workspace-setup-guide.svelte';
 	import { formatSocialAccountName, getPlatformKey } from '#lib/utils.ts';
 	import { CalendarDate, isEqualDay } from '@internationalized/date';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -703,24 +704,34 @@
 	const desktopComposerControls = new MediaQuery('min-width: 768px');
 	const accountControlLoading = $derived(loadingWorkspaces || loadingAccounts);
 	const canConnectAccounts = $derived(
-		workspaceCtx.currentWorkspace?.id === selectedWorkspaceId &&
+		(!selectedWorkspaceId || workspaceCtx.currentWorkspace?.id === selectedWorkspaceId) &&
 			(workspaceCtx.currentWorkspace?.can_connect ?? false)
 	);
 	let ConnectDialog = $state<
 		typeof import('./compose/composer-connect-dialog.svelte').default | null
 	>(null);
 	let connectDialogOpen = $state(false);
+	// PostMovo fork: nothing to post to yet, so the post is written and kept. The
+	// app already knows this while the composer still loads.
+	const standing = createChannelStanding(
+		() => selectedWorkspaceId || workspaceCtx.currentWorkspace?.id || ''
+	);
+	const withoutChannel = $derived(standing.none && accounts.length === 0);
 
 	async function openConnectDialog() {
+		// Some networks sign in on their own site, which leaves this page: the
+		// stored draft opens again afterwards.
+		if (autoSavesDraft && hasContent && !(await flushPendingTextDraft())) return;
 		ConnectDialog ??= (await import('./compose/composer-connect-dialog.svelte')).default;
 		connectDialogOpen = true;
 	}
 
 	// A new account joins the draft's destinations; typing and selection stay as they were.
 	async function handleAccountsConnected(accountIDs: string[]) {
-		if (!selectedWorkspaceId) return;
+		if (composerDestroyed || !selectedWorkspaceId) return;
 		const selection = [...new Set([...selectedAccountIds, ...accountIDs])];
 		await loadAccounts(selectedWorkspaceId, selection, true);
+		if (composerDestroyed) return;
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();
 		composerContentElement
@@ -2559,7 +2570,10 @@
 			await applyDefaultSocialSet(publication.workspace_id);
 		refreshSavedTextCardPreviews();
 		if (resolveAfter) await capabilityResolver.resolveCapabilities();
-		lastSavedSnapshot = getSaveSnapshot();
+		// PostMovo fork: a stored draft without a channel opens with the ones a new
+		// post takes. They still have to be saved.
+		const choseAccounts = !publication.renditions?.length && selectedAccountIds.length > 0;
+		lastSavedSnapshot = choseAccounts ? '' : getSaveSnapshot();
 		await restoreUnsavedDraft(publication.workspace_id, publication.id, publication.revision);
 	}
 
@@ -2796,6 +2810,19 @@
 		composerMedia.mediaSizes = new SvelteMap(draft.media.map((item) => [item.id, item.size]));
 		void startFirstComposition(draft.media.length ? 'media' : 'text');
 		scheduleAutoSave();
+	});
+
+	// PostMovo fork: a draft opened again after a network's own sign-in takes the
+	// new channels along, once.
+	let joinedAccountsTo = '';
+	$effect(() => {
+		const publication = initialPublication;
+		const accountIDs = initialAccountIds;
+		if (loadingWorkspaces || !publication || accountIDs.length === 0) return;
+		if (lastInitializedPublicationId !== publication.id || joinedAccountsTo === publication.id)
+			return;
+		joinedAccountsTo = publication.id;
+		void handleAccountsConnected(accountIDs);
 	});
 
 	$effect(() => {
@@ -3578,6 +3605,8 @@
 		if (isSubmitting || isSaving) return;
 		if (!autoSavesDraft) {
 			if (canSaveEditedPost) void saveEditedPost();
+		} else if (connectsFirst) {
+			if (canConnectAccounts) void openConnectDialog();
 		} else if (canQuickSchedule) {
 			void quickSchedule();
 		} else {
@@ -3842,7 +3871,6 @@
 				},
 				{ immediate: true }
 			);
-			ui.refreshWorkspaceSetup();
 			refreshPublishViews(selectedWorkspaceId);
 
 			// PostMovo fork: like Buffer, a scheduled post closes the composer and a toast
@@ -4363,6 +4391,10 @@
 	const approval = createApprovalAvailability(() => selectedWorkspaceId);
 	// PostMovo fork: an unsaved post may have nothing to set.
 	const hasPostSettings = $derived(Boolean(onOpenVersionHistory || onCopyAsDraft));
+	// PostMovo fork: without a channel the footer leads to connecting one, and
+	// the bar above the text has nothing to choose from.
+	const connectsFirst = $derived(withoutChannel && autoSavesDraft);
+	const controlsHidden = $derived(resultShown || connectsFirst);
 
 	// The next free queue slot, shown on the primary action before anyone presses it.
 	// A failed read keeps the generic label; pressing the primary reports the failure.
@@ -4951,7 +4983,6 @@
 			if (claimError || !data) return;
 			compositionClaimedWorkspaceIDs.add(workspaceID);
 			compositionClaimOrigins.delete(workspaceID);
-			if (selectedWorkspaceId === workspaceID) ui.refreshWorkspaceSetup();
 		} finally {
 			compositionClaimPendingWorkspaceIDs.delete(workspaceID);
 		}
@@ -5266,7 +5297,7 @@
 		<ThemeIcon role="sparkles" class="size-4" />
 		<span class="max-sm:sr-only">{m.common_tools()}</span>
 	</Button>
-	{#if desktopComposerControls.current && (wideLayout.current || sidePreviewAccount)}
+	{#if desktopComposerControls.current && !withoutChannel && (wideLayout.current || sidePreviewAccount)}
 		<Button
 			variant={previewPanelShown ? 'secondary' : 'ghost'}
 			size="sm"
@@ -5291,20 +5322,7 @@
 {/snippet}
 
 {#snippet socialSetControl()}
-	{#if selectedWorkspaceId && accounts.length === 0 && !accountControlLoading && !accountLoadError && canConnectAccounts}
-		<!-- First run: the destination slot connects an account in place and keeps the draft. -->
-		<Button
-			type="button"
-			variant="default"
-			size="sm"
-			class="h-11 shrink-0 gap-1.5 md:h-8"
-			onclick={() => void openConnectDialog()}
-			data-testid="composer-connect-account"
-		>
-			<ThemeIcon role="add" class="size-3.5" />
-			{m.common_connect_an_account()}
-		</Button>
-	{:else if selectedWorkspaceId && accounts.length > 0}
+	{#if selectedWorkspaceId && accounts.length > 0}
 		<ChannelPicker
 			workspaceId={selectedWorkspaceId}
 			{accounts}
@@ -5346,6 +5364,16 @@
 			shorteningIssueId={textShortening.shorteningKey}
 		/>
 	{/if}
+{/snippet}
+
+{#snippet connectActions()}
+	<ComposerConnectActions
+		{saveIndicator}
+		canSave={hasContent || Boolean(publicationId)}
+		busy={isSubmitting || isSaving || isDeleting}
+		onConnect={canConnectAccounts ? () => void openConnectDialog() : undefined}
+		onDelete={publicationId ? requestDraftDelete : undefined}
+	/>
 {/snippet}
 
 {#snippet deliveryActions(className?: string)}
@@ -5398,6 +5426,7 @@
 {#if ConnectDialog}
 	<ConnectDialog
 		bind:open={connectDialogOpen}
+		draftId={autoSavesDraft ? publicationId : ''}
 		onConnected={(ids) => void handleAccountsConnected(ids)}
 	/>
 {/if}
@@ -5414,16 +5443,9 @@
 	data-testid="text-thread-composer-content"
 	bind:this={composerContentElement}
 >
-	{#if selectedWorkspaceId}
-		<WorkspaceSetupGuide
-			workspaceID={selectedWorkspaceId}
-			context="composer"
-			wrapperClass="border-b px-3 py-3 sm:px-4"
-		/>
-	{/if}
 	{#if !desktopComposerControls.current}
 		<div
-			class={['sticky top-0 z-20 border-b bg-background px-3 py-1.5', resultShown && 'hidden']}
+			class={['sticky top-0 z-20 border-b bg-background px-3 py-1.5', controlsHidden && 'hidden']}
 			data-testid="mobile-composer-controls"
 			data-keyboard-collapse
 		>
@@ -5488,7 +5510,7 @@
 		<div
 			class={[
 				'flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3',
-				resultShown && 'hidden'
+				controlsHidden && 'hidden'
 			]}
 			data-testid="desktop-composer-controls"
 		>
@@ -6460,7 +6482,11 @@
 			accountLabels={deliveryAccountLabels}
 			class="mb-2"
 		/>
-		{@render deliveryActions('w-full')}
+		{#if connectsFirst}
+			{@render connectActions()}
+		{:else}
+			{@render deliveryActions('w-full')}
+		{/if}
 	</div>
 </div>
 

@@ -179,7 +179,7 @@
 	{/snippet}
 	{#snippet actions()}
 		{#if feeds.length}
-			<Button variant="focal" onclick={openAdd}>
+			<Button variant="outline" onclick={openAdd}>
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_feeds_add()}
 			</Button>
 		{/if}
@@ -200,7 +200,6 @@
 			description={m.postmovo_feeds_empty_hint()}
 			actionLabel={m.postmovo_feeds_add()}
 			onAction={openAdd}
-			primary
 		/>
 		<div class="mt-8">
 			<CuratedFeeds {followed} adding={addingCurated} onadd={(url) => void addCurated(url)} />

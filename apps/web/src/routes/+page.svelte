@@ -1,43 +1,38 @@
 <script lang="ts">
-	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { goto, onNavigate } from '$app/navigation';
+	// PostMovo fork: the way into the app, never a page of its own. It leads to
+	// the person's landing page. The composer opens over that page when the
+	// address describes a post, when it was open before a reload, or when it is
+	// what the person starts with.
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolveAppPath } from '#lib/app-path.ts';
-	import ComposeShell from '#lib/components/compose-shell.svelte';
-	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
-	import { m } from '#lib/paraglide/messages.js';
-	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
 	import { appEntryPath } from '#lib/app-navigation.ts';
+	import { hasNoChannel } from '#lib/postmovo/channels/channel-standing.svelte.ts';
+	import { describesPost, openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { personalPreferences } from '#lib/postmovo/preferences/personal.svelte.ts';
+	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 
-	function entryPath(entry: ReturnType<typeof appEntryPath>) {
-		return entry === '/home' ? personalPreferences.landingPath : entry;
-	}
-
-	const openComposer = sidebarPreferences.shouldOpenComposer(page.url.search !== '');
-	if (openComposer) sidebarPreferences.requestComposer();
-
-	onNavigate(({ to, shallow, type }) => {
-		if (shallow && type === 'goto') return;
-		if (to?.url.pathname !== '/') sidebarPreferences.leaveComposer();
-	});
-
-	$effect(() => {
+	onMount(async () => {
 		const workspace = workspaceCtx.currentWorkspace;
-		if (!openComposer || (workspace && !workspace.can_edit))
-			// PostMovo fork: Home gives way to the person's landing page.
-			void goto(resolveAppPath(entryPath(appEntryPath(workspace))), { replaceState: true });
+		const hasPost = describesPost(page.url.searchParams);
+		const composerHref = resolveAppPath(`/${hasPost ? page.url.search : ''}`);
+		const entry = appEntryPath(workspace);
+		await goto(resolveAppPath(entry === '/home' ? personalPreferences.landingPath : entry), {
+			replace: true
+		});
+		if (!workspace?.can_edit || !sidebarPreferences.shouldOpenComposer(hasPost)) return;
+		// Without a channel an empty post leads nowhere; the landing page says what does.
+		if (!hasPost && (await hasNoChannel(workspace.id))) {
+			sidebarPreferences.leaveComposer();
+			return;
+		}
+		sidebarPreferences.requestComposer();
+		await openComposerDialog(composerHref);
 	});
 </script>
 
 <svelte:head>
 	<title>PostMovo</title>
 </svelte:head>
-
-<div class="flex flex-1 flex-col overflow-hidden">
-	{#if openComposer && workspaceCtx.currentWorkspace?.can_edit}
-		<ComposerFrame title={m.common_create_post()}>
-			<ComposeShell />
-		</ComposerFrame>
-	{/if}
-</div>

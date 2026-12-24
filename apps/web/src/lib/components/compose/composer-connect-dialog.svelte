@@ -1,28 +1,24 @@
 <script lang="ts">
-	// Connects an account without leaving the composer. Credential providers
-	// finish in place and hand back the new account IDs; OAuth providers leave
-	// for the provider and the draft is already saved (and kept on this device).
+	// Connects an account without leaving the page or the composer. Credential
+	// providers finish in place and hand back the new account IDs; OAuth providers
+	// leave for the provider, and the draft (`draftId`) opens again on return.
 	import * as Dialog from '@openpost/ui/components/dialog';
-	import AccountManagement from '#lib/components/account-management.svelte';
+	import ConnectNetworks from '#lib/postmovo/channels/connect-networks.svelte';
 	import RequestChannel from '#lib/postmovo/channels/request-channel.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
-	import type { AccountManagementContinuation } from '#lib/account-management.ts';
-	import { rememberAccountManagementContinuation } from '#lib/account-management-route.ts';
-	import { resolveAppPath } from '#lib/app-path.ts';
-	import { goto } from '$app/navigation';
-	import { ui } from '#lib/stores/ui.svelte.ts';
-	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let {
 		open = $bindable(false),
 		onConnected,
-		platform = ''
+		platform = '',
+		draftId = ''
 	}: {
 		open?: boolean;
 		onConnected: (accountIDs: string[]) => void;
 		/** Starts connecting this platform at once, to refresh a channel's connection. */
 		platform?: string;
+		draftId?: string;
 	} = $props();
 
 	// PostMovo fork: the plans take this dialog's place; they would open behind it.
@@ -30,27 +26,12 @@
 		if (planDialog.open) open = false;
 	});
 
-	const links = {
-		billingHref: '/settings?tab=plan',
-		mastodonCallbackHref: '/accounts/mastodon/callback',
-		pixelfedCallbackHref: '/accounts/pixelfed/callback'
-	};
-
 	// The network's sign-in opens once this dialog has taken focus; opened any
 	// earlier, the dialog's own focus would close it again.
 	let focused = $state(false);
 	$effect(() => {
 		if (!open) focused = false;
 	});
-
-	function continueConnection(continuation: AccountManagementContinuation) {
-		rememberAccountManagementContinuation(continuation);
-		if (continuation.kind === 'external-oauth') {
-			window.location.assign(continuation.url);
-			return;
-		}
-		void goto(resolveAppPath(continuation.href));
-	}
 </script>
 
 <Dialog.Root bind:open>
@@ -62,12 +43,9 @@
 		<Dialog.Header>
 			<Dialog.Title>{m.postmovo_connect_new_channel()}</Dialog.Title>
 		</Dialog.Header>
-		<AccountManagement
-			workspace={workspaceCtx.currentWorkspace}
-			{links}
-			onContinue={continueConnection}
-			onAccountsChanged={() => ui.refreshWorkspaceSetup()}
-			startPlatform={focused ? platform : ''}
+		<ConnectNetworks
+			platform={focused ? platform : ''}
+			{draftId}
 			onConnected={(accountIDs) => {
 				open = false;
 				onConnected(accountIDs);

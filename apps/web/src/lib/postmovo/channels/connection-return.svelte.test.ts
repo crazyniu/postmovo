@@ -96,7 +96,7 @@ function renderZernioReturn(query: string) {
 	return { post, workspace, renderPage: () => render(ConnectionReturn) };
 }
 
-it('clears provider data before completing and opens the composer only with server IDs', async () => {
+it('clears provider data before completing and names a first channel only by server IDs', async () => {
 	const { post, workspace, renderPage } = renderZernioReturn(
 		'zernio_state=opaque&connected=true&connectionId=remote&account_id=fake&account_ids=fake&workspace_id=other&username=private#profile'
 	);
@@ -119,8 +119,9 @@ it('clears provider data before completing and opens the composer only with serv
 		'/accounts/zernio/complete',
 		expect.objectContaining({ body: { state: 'opaque' } })
 	);
+	expect(route.url.pathname).toBe('/home');
 	expect(route.url.searchParams.get('workspace_id')).toBe(workspace.id);
-	expect(route.url.searchParams.get('account_ids')).toBe('saved');
+	expect(route.url.searchParams.get('new_channels')).toBe('saved');
 });
 
 it.each([

@@ -20,7 +20,6 @@
 	import { invalidateAccountMutationDependencies } from '#lib/query/accounts.ts';
 	import { queryClient } from '#lib/query/client.ts';
 	import { auth } from '#lib/stores/auth.ts';
-	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 
 	const authState = $derived($auth);
@@ -112,7 +111,6 @@
 				}
 				if (!isCurrent()) return;
 				if (workspaceCtx.currentWorkspace?.id !== workspaceID) throw new Error();
-				ui.refreshWorkspaceSetup();
 				feedback = { tone: 'success', message: m.accounts_zernio_connect_success() };
 				if (data.open_fresh_composer) {
 					await goto(resolveAppPath(accountConnectionHref(data)), { replace: true });

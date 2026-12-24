@@ -11,7 +11,6 @@ const publicationRefreshDebounceMS = 2_500;
 export class UIState {
 	publicationInvalidations = $state.raw<PublicationInvalidationBatch>({ revision: 0, entries: [] });
 	composerResetCounter = $state(0);
-	workspaceSetupRevision = $state(0);
 	pendingComposerWorkspaceNotice = $state.raw<{
 		message: string;
 		workspaceId: string;
@@ -53,10 +52,6 @@ export class UIState {
 		this.composerResetCounter++;
 		sidebarPreferences.requestComposer();
 		return true;
-	}
-
-	refreshWorkspaceSetup() {
-		this.workspaceSetupRevision++;
 	}
 
 	invalidatePublications(

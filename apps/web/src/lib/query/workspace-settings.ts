@@ -20,18 +20,6 @@ function createWorkspaceSettingsQueryAPI(transport: QueryTransport): WorkspaceSe
 			});
 			return data;
 		},
-		async getWorkspaceSetup(workspaceId, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.load_failed_workspace_setup(),
-				request: (requestSignal) =>
-					transport.GET('/workspaces/{id}/setup', {
-						params: { path: { id: workspaceId } },
-						signal: requestSignal
-					})
-			});
-			return data;
-		},
 		async getWorkspaceSettings(workspaceId, signal) {
 			const { data } = await queryGET({
 				signal,

@@ -94,7 +94,6 @@ it('starts Google Business OAuth in the selected workspace', async () => {
 			workspace,
 			links,
 			onContinue,
-			onAccountsChanged: vi.fn(),
 			onConnected: vi.fn()
 		},
 		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
@@ -162,8 +161,7 @@ async function openNetwork({
 			workspace,
 			links,
 			onContinue,
-			onConnected,
-			onAccountsChanged: vi.fn()
+			onConnected
 		},
 		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
 	);

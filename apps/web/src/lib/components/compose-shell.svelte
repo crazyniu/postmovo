@@ -17,7 +17,7 @@
 	import { composerPrefs } from '#lib/postmovo/composer/composer-prefs.svelte.ts';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 
-	// PostMovo fork: the URL is the composer dialog's when it is open over a page.
+	// PostMovo fork: a new post is always the dialog over a page, and the URL is the dialog's.
 	const place = composerPlace();
 	const modal = composerModal();
 	const initialScheduleDate = $derived(place.url.searchParams.get('date'));
@@ -80,14 +80,11 @@
 		goto(resolve('/'), { shallow: true, replace: true });
 	}
 
-	// PostMovo fork: like Buffer, a scheduled or shared post returns to
-	// Publish, or to the page under the dialog, unless the author ticked
-	// "Create another".
+	// PostMovo fork: like Buffer, a scheduled or shared post returns to the page
+	// under the dialog, unless the author ticked "Create another".
 	function handleComposerSuccess(createAnother = composerPrefs.createAnother) {
 		handleComposerReset();
-		if (createAnother) return;
-		if (modal) modal.close();
-		else void goto(resolveAppPath('/publications'));
+		if (!createAnother) modal?.close();
 	}
 
 	function handlePublicationDraftCreated(id: string) {

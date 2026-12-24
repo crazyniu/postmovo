@@ -1,7 +1,8 @@
 // PostMovo fork: the composer opens over the current page, as Buffer's Create
 // post dialog. A shallow navigation gives the dialog its own URL (`/?…` for a
 // new post, `/publications/<id>` to edit one) while the page underneath stays
-// mounted; loading either URL directly still shows the full-page composer.
+// mounted. Loading `/?…` directly opens the dialog over the landing page;
+// loading an edit's URL shows the full-page composer.
 import { getContext, setContext } from 'svelte';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
@@ -19,15 +20,22 @@ export type ComposerModal = Place & {
 
 export type ComposerModalTarget = { kind: 'new' } | { kind: 'edit'; id: string };
 
-const composerRoutes = new Set(['/', '/publications/[id]']);
+const editRoute = '/publications/[id]';
 const modalKey = Symbol('postmovo-composer-modal');
 
+// The page that shows the composer itself, without the dialog.
 export function isComposerRoute(routeId: string | null | undefined): boolean {
-	return composerRoutes.has(routeId ?? '');
+	return routeId === editRoute;
+}
+
+// Whether a new post's address says anything about it: its time, channel,
+// files or a draft handed over by another page.
+export function describesPost(params: Pick<URLSearchParams, 'has'>): boolean {
+	return ['date', 'account_ids', 'media_id', 'tool_draft'].some((name) => params.has(name));
 }
 
 // The dialog's target, or null when no composer is open over the page. The
-// full-page composer routes keep their own shallow URLs to themselves.
+// full-page composer keeps its own shallow URLs to itself.
 export function composerModalTarget(
 	routeId: string | null | undefined,
 	shallow: {
@@ -38,7 +46,7 @@ export function composerModalTarget(
 	if (isComposerRoute(routeId) || !shallow?.route) return null;
 	if (shallow.route.id === '/') return { kind: 'new' };
 	const id = shallow.params?.id;
-	if (shallow.route.id === '/publications/[id]' && id) return { kind: 'edit', id };
+	if (shallow.route.id === editRoute && id) return { kind: 'edit', id };
 	return null;
 }
 

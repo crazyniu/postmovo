@@ -25,8 +25,14 @@
 	const storageKey = $derived(`postmovo:channel-usage-closed:${workspace?.id ?? ''}`);
 	const marker = $derived(trial ? `trial:${plan.trialDaysLeft}` : `${used}/${limit}`);
 	let closedAt = $derived(localStorage.getItem(storageKey));
+	// A count of none says nothing, so the card waits for the first channel.
 	const shown = $derived(
-		plan.loaded && plan.enabled && Boolean(workspace) && !plan.paid && closedAt !== marker
+		plan.loaded &&
+			plan.enabled &&
+			Boolean(workspace) &&
+			!plan.paid &&
+			used > 0 &&
+			closedAt !== marker
 	);
 	const segments = $derived(!trial && limit <= MAX_SEGMENTS ? limit : 0);
 

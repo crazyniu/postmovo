@@ -13,10 +13,13 @@
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { hasNoChannel } from '#lib/postmovo/channels/channel-standing.svelte.ts';
+	import { connectDialog } from '#lib/postmovo/channels/connect-dialog.svelte.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
 	import { composerHeader } from './composer-header.svelte.ts';
 	import {
 		composerModalTarget,
+		describesPost,
 		isComposerRoute,
 		provideComposerModal,
 		type ComposerModalTarget
@@ -35,6 +38,8 @@
 			}
 			if (!mode) return;
 			mode = null;
+			// Back closes the dialog too, so a reload must not bring it back.
+			sidebarPreferences.leaveComposer();
 			// The page underneath stayed mounted: show what the composer saved.
 			const workspaceId = workspaceCtx.currentWorkspace?.id;
 			if (workspaceId) refreshPublishViews(workspaceId);
@@ -42,7 +47,6 @@
 	});
 
 	function close() {
-		sidebarPreferences.leaveComposer();
 		void goto(page.url.href, { replace: true, reset: false });
 	}
 
@@ -72,11 +76,24 @@
 		if (!to || navigation.willUnload || navigation.shallow) return;
 		if (navigation.type !== 'link' && navigation.type !== 'goto') return;
 		if (isComposerRoute(page.route.id) || to.route.id !== '/') return;
-		if (!mode && !sidebarPreferences.shouldOpenComposer(to.url.search !== '')) return;
+		const hasPost = describesPost(to.url.searchParams);
+		if (!mode && !sidebarPreferences.shouldOpenComposer(hasPost)) return;
 		navigation.cancel();
 		// New post from inside the dialog starts over in place.
-		open(to.url.href, mode !== null);
+		if (mode || hasPost) open(to.url.href, mode !== null);
+		else void openEmptyPost(to.url.href);
 	});
+
+	// Without a channel an empty post leads nowhere, so connecting one comes first.
+	async function openEmptyPost(href: string) {
+		const workspace = workspaceCtx.currentWorkspace;
+		if (workspace?.can_connect && (await hasNoChannel(workspace.id))) {
+			sidebarPreferences.leaveComposer();
+			connectDialog.show();
+			return;
+		}
+		open(href, false);
+	}
 
 	function openEditLink(event: MouseEvent) {
 		if (event.defaultPrevented || event.button !== 0) return;

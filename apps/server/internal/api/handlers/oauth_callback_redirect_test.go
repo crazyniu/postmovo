@@ -112,7 +112,10 @@ func TestOAuthCallbackReauthorizationOfInactiveDestinationReturnsToAccounts(t *t
 	t.Cleanup(func() { _ = result.Body.Close() })
 
 	require.Equal(t, http.StatusTemporaryRedirect, result.StatusCode)
-	require.Equal(t, "https://app.openpost.test/settings?tab=channels", result.Header.Get("Location"))
+	require.Equal(t,
+		"https://app.openpost.test/settings?new_channels=inactive-destination&tab=channels&workspace_id=ws-1",
+		result.Header.Get("Location"),
+	)
 }
 
 func TestOAuthCallbackProviderCancellationPreservesWorkspaceScope(t *testing.T) {

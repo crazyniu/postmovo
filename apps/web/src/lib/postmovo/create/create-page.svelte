@@ -261,7 +261,7 @@
 				<ThemeIcon role="sparkles" class="size-4" />{m.meme_generator_generate()}
 			</Button>
 		{/if}
-		<Button variant="focal" onclick={() => openIdea()}>
+		<Button variant="outline" onclick={() => openIdea()}>
 			<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new()}
 		</Button>
 	{/snippet}

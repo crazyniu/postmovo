@@ -99,7 +99,7 @@ describe('account OAuth callback selection flow', () => {
 		expect(mocks.get).toHaveBeenCalledWith('/accounts/selections/{connection_id}', {
 			params: { path: { connection_id: 'conn_123' } }
 		});
-		await screen.getByRole('radio', { name: /OpenPost Page/ }).click();
+		await screen.getByRole('radio', { name: /PostMovo Page/ }).click();
 		await screen.getByRole('button', { name: 'Connect selected account' }).click();
 
 		expect(mocks.post).toHaveBeenCalledWith('/accounts/selections/{connection_id}/complete', {
@@ -120,14 +120,14 @@ describe('account OAuth callback selection flow', () => {
 		});
 		await vi.waitFor(() =>
 			expect(mocks.goto).toHaveBeenCalledWith(
-				'/?workspace_id=workspace_123&account_ids=saved_account'
+				'/home?workspace_id=workspace_123&new_channels=saved_account'
 			)
 		);
 		expect(screen.container.textContent).not.toContain('Account connected');
 		expect(screen.container.textContent).not.toContain('Create first post');
 	});
 
-	it('returns re-authorization to Settings instead of opening the first-use composer', async () => {
+	it('returns later channels and re-authorization to the channel list', async () => {
 		mocks.post.mockResolvedValue({
 			data: {
 				id: 'saved_account',
@@ -140,10 +140,14 @@ describe('account OAuth callback selection flow', () => {
 		setCallbackUrl('status=selection_required&platform=facebook&connection_id=conn_123');
 
 		const screen = await renderCallbackPage();
-		await screen.getByRole('radio', { name: /OpenPost Page/ }).click();
+		await screen.getByRole('radio', { name: /PostMovo Page/ }).click();
 		await screen.getByRole('button', { name: 'Connect selected account' }).click();
 
-		await vi.waitFor(() => expect(mocks.goto).toHaveBeenCalledWith('/settings?tab=channels'));
+		await vi.waitFor(() =>
+			expect(mocks.goto).toHaveBeenCalledWith(
+				'/settings?tab=channels&workspace_id=workspace_123&new_channels=saved_account'
+			)
+		);
 		expect(screen.container.textContent).not.toContain('Account connected');
 	});
 
@@ -153,7 +157,7 @@ describe('account OAuth callback selection flow', () => {
 
 		const screen = await renderCallbackPage();
 
-		await screen.getByRole('radio', { name: /OpenPost Page/ }).click();
+		await screen.getByRole('radio', { name: /PostMovo Page/ }).click();
 		await screen.getByRole('button', { name: 'Connect selected account' }).click();
 
 		await vi.waitFor(() =>

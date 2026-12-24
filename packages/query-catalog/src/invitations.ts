@@ -12,7 +12,6 @@ export function workspaceInvitationRefreshCachePlan(workspaceId: string): QueryC
       { queryKey: authQueryKeys.linkableOIDCProviders(), exact: true },
       { queryKey: authQueryKeys.security(), exact: true },
       { queryKey: workspaceSettingsQueryKeys.team(workspaceId), exact: true },
-      { queryKey: workspaceSettingsQueryKeys.setup(workspaceId), exact: true },
     ],
   };
 }

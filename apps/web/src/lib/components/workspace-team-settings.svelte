@@ -501,10 +501,6 @@
 			}),
 			queryClient.invalidateQueries({
 				queryKey: workspaceSettingsQueryKeys.team(targetWorkspaceID)
-			}),
-			queryClient.invalidateQueries({
-				queryKey: workspaceSettingsQueryKeys.setup(targetWorkspaceID),
-				exact: true
 			})
 		]);
 	}
