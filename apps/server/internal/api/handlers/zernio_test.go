@@ -345,7 +345,7 @@ func TestServerZernioKeyRequiresInstanceAdminAndMatchingWorkspace(t *testing.T) 
 			}
 		}
 		if id == "ws-1" {
-			require.ElementsMatch(t, []string{"instagram", "facebook", "linkedin", "x", "threads", "bluesky", "tiktok", "youtube", "telegram", "discord", "googlebusiness", "pinterest"}, names)
+			require.ElementsMatch(t, []string{"instagram", "facebook", "linkedin", "x", "threads", "bluesky", "tiktok", "youtube", "telegram", "discord", "googlebusiness", "pinterest", "slack"}, names)
 		} else {
 			require.Empty(t, names)
 		}
