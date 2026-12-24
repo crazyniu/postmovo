@@ -3,8 +3,12 @@ import {
 	MEDIA_VIDEO_MAX_BYTES,
 	inferredMediaMime,
 	selectMediaInputFiles,
-	type MediaInputRejectionReason
+	type MediaInputSelection
 } from '#lib/media-input.ts';
+import type { VideoPreparationProgress, VideoPreparationStage } from '#lib/video/types.ts';
+
+/** What a post can carry, for the file chooser and for dropped files. */
+export const COMPOSER_FILE_TYPES = ['image/*', 'video/*'];
 
 export interface PasteMediaUploadTarget {
 	workspaceId: string;
@@ -12,7 +16,7 @@ export interface PasteMediaUploadTarget {
 	variantAccountId: string | null;
 }
 
-export type PasteMediaUploadStatus = 'queued' | 'uploading' | 'paused' | 'failed';
+export type PasteMediaUploadStatus = 'queued' | 'uploading' | 'failed';
 
 export interface PasteMediaUploadItem {
 	id: string;
@@ -20,6 +24,9 @@ export interface PasteMediaUploadItem {
 	previewURL: string;
 	target: PasteMediaUploadTarget;
 	status: PasteMediaUploadStatus;
+	/** What the upload is doing: a video is checked and converted before it is sent. */
+	stage: VideoPreparationStage;
+	/** How far that stage is, or null while it cannot be measured. */
 	progress: number | null;
 	error: string;
 }
@@ -28,14 +35,6 @@ export interface ClipboardFileItem {
 	kind: string;
 	type: string;
 	getAsFile(): File | null;
-}
-
-export type PastedImageRejectionReason = MediaInputRejectionReason;
-
-export interface PastedImageSelection {
-	accepted: File[];
-	rejected: Array<{ file: File; reason: PastedImageRejectionReason }>;
-	hasImageFiles: boolean;
 }
 
 interface InternalPasteMediaUploadItem<Result> extends PasteMediaUploadItem {
@@ -49,12 +48,9 @@ interface PasteMediaUploadQueueOptions<Result> {
 		file: File;
 		target: PasteMediaUploadTarget;
 		signal: AbortSignal;
-		onProgress: (fraction: number) => void;
+		onProgress: (progress: Omit<VideoPreparationProgress, 'message'>) => void;
 	}) => Promise<Result>;
-	onComplete: (
-		item: PasteMediaUploadItem,
-		result: Result
-	) => boolean | void | Promise<boolean | void>;
+	onComplete: (item: PasteMediaUploadItem, result: Result) => void | Promise<void>;
 	onChange: (items: PasteMediaUploadItem[]) => void;
 	errorMessage: (cause: unknown) => string;
 	createPreviewURL?: (file: File) => string;
@@ -75,53 +71,40 @@ export function availablePasteMediaSlots(
 	return Math.max(0, maximum - Math.max(0, persistedCount) - Math.max(0, pendingCount));
 }
 
-export function hasUnsettledPasteMediaUploads(items: Iterable<PasteMediaUploadItem>): boolean {
-	return [...items].some(
-		(item) =>
-			item.status === 'queued' ||
-			item.status === 'uploading' ||
-			item.status === 'paused' ||
-			item.status === 'failed'
-	);
-}
-
 export function firstFailedPasteMediaUpload(
 	items: Iterable<PasteMediaUploadItem>
 ): PasteMediaUploadItem | undefined {
 	return [...items].find((item) => item.status === 'failed');
 }
 
-export function selectPastedImageFiles(
-	items: Iterable<ClipboardFileItem>,
+/** The pictures and videos in a paste. Text and other files paste as usual. */
+export function pastedMediaFiles(items: Iterable<ClipboardFileItem>): File[] {
+	const files: File[] = [];
+	for (const item of items) {
+		const file = item.kind === 'file' ? item.getAsFile() : null;
+		if (!file) continue;
+		const types = [item.type, file.type, inferredMediaMime(file.name)];
+		if (types.some((type) => /^(image|video)\//.test(type))) files.push(file);
+	}
+	return files;
+}
+
+export function selectComposerFiles(
+	files: File[],
 	capacity: number,
 	existingSignatures: Iterable<string> = []
-): PastedImageSelection {
+): MediaInputSelection {
 	const seen = [...existingSignatures];
-	const files: File[] = [];
-	let hasImageFiles = false;
-	for (const item of items) {
-		if (item.kind !== 'file') continue;
-		const file = item.getAsFile();
-		if (!file) continue;
-		const looksLikeImage =
-			item.type.startsWith('image/') ||
-			file.type.startsWith('image/') ||
-			inferredMediaMime(file.name).startsWith('image/');
-		if (!looksLikeImage) continue;
-		hasImageFiles = true;
-		files.push(file);
-	}
-	const selection = selectMediaInputFiles(
+	return selectMediaInputFiles(
 		files,
 		{
-			accept: ['image/*'],
+			accept: COMPOSER_FILE_TYPES,
 			maxBytes: MEDIA_IMAGE_MAX_BYTES,
 			maxVideoBytes: MEDIA_VIDEO_MAX_BYTES,
 			maxFiles: seen.length + Math.max(0, capacity)
 		},
 		seen
 	);
-	return { accepted: selection.accepted, rejected: selection.rejected, hasImageFiles };
 }
 
 export class ComposerSessionMediaQueue<Result> {
@@ -155,6 +138,7 @@ export class ComposerSessionMediaQueue<Result> {
 			previewURL: this.#options.createPreviewURL(file),
 			target: { ...target },
 			status: 'queued',
+			stage: 'uploading',
 			progress: null,
 			error: '',
 			generation: this.#generation,
@@ -170,22 +154,12 @@ export class ComposerSessionMediaQueue<Result> {
 
 	retry(id: string): void {
 		const item = this.#find(id);
-		if (!item || (item.status !== 'failed' && item.status !== 'paused')) return;
+		if (item?.status !== 'failed') return;
 		item.status = 'queued';
 		item.progress = null;
 		item.error = '';
 		this.#emit();
 		this.#schedule();
-	}
-
-	cancel(id: string): void {
-		const item = this.#find(id);
-		if (!item || item.status !== 'uploading') return;
-		item.status = 'paused';
-		item.progress = null;
-		item.error = '';
-		this.#emit();
-		item.controller?.abort();
 	}
 
 	remove(id: string): void {
@@ -258,6 +232,7 @@ export class ComposerSessionMediaQueue<Result> {
 		const controller = new AbortController();
 		item.controller = controller;
 		item.status = 'uploading';
+		item.stage = 'uploading';
 		item.progress = null;
 		item.error = '';
 		this.#emit();
@@ -268,9 +243,10 @@ export class ComposerSessionMediaQueue<Result> {
 					file: item.file,
 					target: item.target,
 					signal: controller.signal,
-					onProgress: (fraction) => {
+					onProgress: ({ stage, fraction, indeterminate }) => {
 						if (!this.#isLive(item) || item.status !== 'uploading') return;
-						item.progress = Math.max(0, Math.min(1, fraction));
+						item.stage = stage;
+						item.progress = indeterminate ? null : Math.max(0, Math.min(1, fraction));
 						this.#emit();
 					}
 				});
@@ -279,20 +255,17 @@ export class ComposerSessionMediaQueue<Result> {
 				result = item.completion.result;
 			}
 			if (!this.#isLive(item) || controller.signal.aborted) return;
-			const applied = await this.#options.onComplete(this.#publicItem(item), result);
+			const outcome = this.#options.onComplete(this.#publicItem(item), result);
+			// Without a pause the stored file takes the upload's place in one step.
+			if (outcome instanceof Promise) await outcome;
 			if (!this.#isLive(item)) return;
 			this.#remove(item);
 			this.#emit();
-			if (applied === false) return;
 		} catch (cause) {
 			if (!this.#isLive(item)) return;
 			item.controller = null;
-			if (controller.signal.aborted) {
-				if (item.status === 'uploading') item.status = 'paused';
-			} else {
-				item.status = 'failed';
-				item.error = this.#options.errorMessage(cause);
-			}
+			item.status = 'failed';
+			item.error = this.#options.errorMessage(cause);
 			item.progress = null;
 			this.#emit();
 		} finally {
@@ -324,6 +297,7 @@ export class ComposerSessionMediaQueue<Result> {
 			previewURL: item.previewURL,
 			target: { ...item.target },
 			status: item.status,
+			stage: item.stage,
 			progress: item.progress,
 			error: item.error
 		};

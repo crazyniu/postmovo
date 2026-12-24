@@ -69,15 +69,17 @@ export interface ComposerHost {
 	readonly attachmentRequirements: Record<string, AttachmentRequirement>;
 	readonly hasPendingPasteMediaUploads: boolean;
 	readonly pasteMediaUploadBlocker: () => string;
-	mediaPickerOpen: boolean;
-	mediaPickerPostIndex: number;
-	mediaPickerInitialFiles: File[];
 	settingsAccountId: string;
 	settingsDialogOpen: boolean;
 	readonly resolvedCapabilities: Record<string, ResolvedAccountCapabilityWithReadiness>;
 	readonly getVariantContent: (accountId: string, postKey: string) => string | null;
 	readonly getVariantPost: (accountId: string, postKey: string) => VariantPost | null;
 	readonly getVariantMediaIds: (accountId: string, postKey: string) => string[] | null;
+	/** Videos that are not stored yet, described so the server can judge them. */
+	readonly uploadingVideosFor: (
+		postKey: string,
+		variantAccountId: string | null
+	) => components['schemas']['ResolveCapabilityMediaInput'][];
 	readonly getEditorContentForPost: (post: PostItem) => string;
 	readonly getEditorMediaIdsForPost: (post: PostItem) => string[];
 	readonly setEditorMediaIds: (postIndex: number, mediaIds: string[]) => void;

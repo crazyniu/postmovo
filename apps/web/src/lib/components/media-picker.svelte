@@ -38,10 +38,9 @@
 		title = m.media_picker_add_media(),
 		compactNavigation = false,
 		initialMode = 'library',
-		initialFiles = [],
+		allowUpload = true,
 		autoConfirmUploads = false,
 		onConfirm,
-		onInitialFilesConsumed,
 		services = {
 			listMedia: queryLibraryMedia,
 			listTags: listMediaTags
@@ -56,13 +55,13 @@
 		title?: string;
 		compactNavigation?: boolean;
 		initialMode?: 'library' | 'upload';
-		initialFiles?: File[];
+		/** Off where the page takes files itself. */
+		allowUpload?: boolean;
 		autoConfirmUploads?: boolean;
 		onConfirm: (
 			mediaIDs: string[],
 			media: LibraryMediaItem[]
 		) => void | boolean | Promise<void | boolean>;
-		onInitialFilesConsumed?: () => void;
 		services?: {
 			listMedia: typeof queryLibraryMedia;
 			listTags: typeof listMediaTags;
@@ -123,7 +122,7 @@
 		untrack(() => {
 			selectedIDs = [...currentSelection];
 			error = '';
-			pickerMode = initialFiles.length > 0 || initialMode === 'upload' ? 'device' : 'library';
+			pickerMode = initialMode === 'upload' ? 'device' : 'library';
 			if (loadedForWorkspace !== workspaceId) {
 				media = [];
 				selectedTagIDs = [];
@@ -300,71 +299,75 @@
 				})}
 			</Dialog.Description>
 		</Dialog.Header>
-		<div
-			class="flex shrink-0 items-center gap-1 border-b bg-muted/10 px-3 py-2 sm:px-4"
-			role="group"
-			aria-label={m.media_source()}
-		>
-			<Tabs
-				value={pickerMode}
-				onValueChange={(value) => selectPickerMode(value as typeof pickerMode)}
-				class="min-w-0 flex-1"
+		{#if allowUpload || canUseStock}
+			<div
+				class="flex shrink-0 items-center gap-1 border-b bg-muted/10 px-3 py-2 sm:px-4"
+				role="group"
+				aria-label={m.media_source()}
 			>
-				<TabsList
-					class="w-full min-w-0 justify-start gap-1 overflow-x-auto"
-					aria-label={m.media_source()}
+				<Tabs
+					value={pickerMode}
+					onValueChange={(value) => selectPickerMode(value as typeof pickerMode)}
+					class="min-w-0 flex-1"
 				>
-					<TabsTrigger value="library" class="min-h-11 flex-none px-3 sm:min-h-0">
-						<ThemeIcon role="media" />
-						{m.media_picker_library()}
-					</TabsTrigger>
-					<TabsTrigger
-						value="device"
-						class="min-h-11 flex-none px-3 sm:min-h-0"
-						disabled={actionLoading || selectedIDs.length >= maxSelection}
+					<TabsList
+						class="w-full min-w-0 justify-start gap-1 overflow-x-auto"
+						aria-label={m.media_source()}
 					>
-						<ThemeIcon role="upload" />
-						{m.media_upload_device()}
-					</TabsTrigger>
-					{#if !useCompactNavigation && canUseStock}
-						<TabsTrigger
-							value="stock"
-							class="min-h-11 flex-none px-3 sm:min-h-0"
-							disabled={actionLoading || selectedIDs.length >= maxSelection}
-						>
-							<ThemeIcon role="image" />
-							{m.stock_media()}
+						<TabsTrigger value="library" class="min-h-11 flex-none px-3 sm:min-h-0">
+							<ThemeIcon role="media" />
+							{m.media_picker_library()}
 						</TabsTrigger>
-					{/if}
-				</TabsList>
-			</Tabs>
-			{#if useCompactNavigation && canUseStock}
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<Button
-								{...props}
-								variant="outline"
-								size="icon"
-								class="size-11 shrink-0 shadow-none sm:size-9"
-								aria-label={m.sidebar_more()}
+						{#if allowUpload}
+							<TabsTrigger
+								value="device"
+								class="min-h-11 flex-none px-3 sm:min-h-0"
+								disabled={actionLoading || selectedIDs.length >= maxSelection}
 							>
-								<ThemeIcon role="more-horizontal" />
-							</Button>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content class="w-56" align="end">
-						<DropdownMenu.Item
-							disabled={actionLoading || selectedIDs.length >= maxSelection}
-							onclick={() => selectPickerMode('stock')}
-						>
-							<ThemeIcon role="image" class="size-4" />
-							{m.common_search_stock_media()}
-						</DropdownMenu.Item>
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
-			{/if}
-		</div>
+								<ThemeIcon role="upload" />
+								{m.media_upload_device()}
+							</TabsTrigger>
+						{/if}
+						{#if !useCompactNavigation && canUseStock}
+							<TabsTrigger
+								value="stock"
+								class="min-h-11 flex-none px-3 sm:min-h-0"
+								disabled={actionLoading || selectedIDs.length >= maxSelection}
+							>
+								<ThemeIcon role="image" />
+								{m.stock_media()}
+							</TabsTrigger>
+						{/if}
+					</TabsList>
+				</Tabs>
+				{#if useCompactNavigation && canUseStock}
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger>
+							{#snippet child({ props })}
+								<Button
+									{...props}
+									variant="outline"
+									size="icon"
+									class="size-11 shrink-0 shadow-none sm:size-9"
+									aria-label={m.sidebar_more()}
+								>
+									<ThemeIcon role="more-horizontal" />
+								</Button>
+							{/snippet}
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Content class="w-56" align="end">
+							<DropdownMenu.Item
+								disabled={actionLoading || selectedIDs.length >= maxSelection}
+								onclick={() => selectPickerMode('stock')}
+							>
+								<ThemeIcon role="image" class="size-4" />
+								{m.common_search_stock_media()}
+							</DropdownMenu.Item>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
+				{/if}
+			</div>
+		{/if}
 
 		{#if pickerMode === 'library'}
 			<div class="min-h-0 flex-1 overflow-y-auto px-4 py-3">
@@ -558,8 +561,6 @@
 							{accept}
 							maxFiles={Math.max(1, maxSelection - selectedIDs.length)}
 							tagId={uploadTagID()}
-							{initialFiles}
-							{onInitialFilesConsumed}
 							onUploaded={handleUploaded}
 						/>
 					</div>

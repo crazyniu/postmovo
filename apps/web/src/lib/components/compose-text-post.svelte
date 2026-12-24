@@ -132,7 +132,20 @@
 	import ComposerCharCounter from './composer-char-counter.svelte';
 	import ComposerMediaGrid from './composer-media-grid.svelte';
 	import ComposerMediaActions from './composer-media-actions.svelte';
-	import PasteUploadList from './paste-upload-list.svelte';
+	// PostMovo fork: media goes straight into the post; formats, problems and the
+	// cover show beside it.
+	import { COMPOSER_FILE_TYPES } from '#lib/composer/media-queue.ts';
+	import { attachments } from '#lib/postmovo/composer/attachment.ts';
+	import { channelFormats } from '#lib/postmovo/composer/channel-formats.ts';
+	import CoverDialog from '#lib/postmovo/composer/cover-dialog.svelte';
+	import FormatRow from '#lib/postmovo/composer/format-row.svelte';
+	import MediaDropRow from '#lib/postmovo/composer/media-drop-row.svelte';
+	import MediaMenu from '#lib/postmovo/composer/media-menu.svelte';
+	import MediaProblems from '#lib/postmovo/composer/media-problems.svelte';
+	import UploadList from '#lib/postmovo/composer/upload-list.svelte';
+	import { mediaProblems } from '#lib/postmovo/composer/media-problems.ts';
+	import { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
+	import { youtubeTitle } from '#lib/postmovo/composer/youtube-title.ts';
 	import SaveIndicator from './save-indicator.svelte';
 	import { DraftCheck, draftIssues } from './compose/preflight.svelte';
 	import ComposerValidationMenu from './composer-validation-menu.svelte';
@@ -244,7 +257,6 @@
 		type ProviderReadinessOperation,
 		type ProviderReadinessPresentation
 	} from '#lib/provider-readiness.ts';
-	import { hasUnsettledPasteMediaUploads } from '#lib/composer/media-queue.ts';
 	import { ComposerTextShortening } from './compose/text-shortening.svelte';
 	import { ComposerLinkTracking } from './compose/link-tracking.svelte';
 	import TrackedLinksButton from './compose/tracked-links-button.svelte';
@@ -466,30 +478,14 @@
 		get hasPendingPasteMediaUploads() {
 			return hasPendingPasteMediaUploads;
 		},
-		get mediaPickerOpen() {
-			return mediaPickerOpen;
-		},
-		set mediaPickerOpen(value) {
-			mediaPickerOpen = value;
-		},
-		get mediaPickerPostIndex() {
-			return mediaPickerPostIndex;
-		},
-		set mediaPickerPostIndex(value) {
-			mediaPickerPostIndex = value;
-		},
-		get mediaPickerInitialFiles() {
-			return mediaPickerInitialFiles;
-		},
-		set mediaPickerInitialFiles(value) {
-			mediaPickerInitialFiles = value;
-		},
 		get resolvedCapabilities() {
 			return capabilityResolver.resolvedCapabilities;
 		},
 		getVariantContent,
 		getVariantPost,
 		getVariantMediaIds,
+		uploadingVideosFor: (postKey, accountId) =>
+			composerMedia.uploadingVideosFor(postKey, accountId),
 		getEditorContentForPost,
 		getEditorMediaIdsForPost,
 		setEditorMediaIds,
@@ -670,7 +666,8 @@
 	let mediaSettingsByAccount = $state<Record<string, Record<string, ComposerSettings>>>({});
 	let mediaPickerOpen = $state(false);
 	let mediaPickerPostIndex = $state(0);
-	let mediaPickerInitialFiles = $state.raw<File[]>([]);
+	let fileInput = $state<HTMLInputElement | null>(null);
+	let filePostIndex = 0;
 	let validationIssues = $state<ValidationIssue[]>([]);
 	let settingsDialogOpen = $state(false);
 	let initialSetting = $state('');
@@ -680,6 +677,7 @@
 	let settingsAccountId = $state('');
 
 	const capabilityResolver = new ComposerCapabilityResolver(composer);
+	const videoCover = new VideoCover(composer, composerMedia);
 
 	let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
 	let savedIndicatorTimer: ReturnType<typeof setTimeout> | null = null;
@@ -813,9 +811,7 @@
 	const activePost = $derived(posts[activePostIndex] ?? posts[0]);
 	const isThread = $derived(posts.length > 1);
 	const hasContent = $derived(hasAnyContent(posts));
-	const hasPendingPasteMediaUploads = $derived(
-		hasUnsettledPasteMediaUploads(composerMedia.pasteMediaUploads)
-	);
+	const hasPendingPasteMediaUploads = $derived(composerMedia.pasteMediaUploads.length > 0);
 	const canBuildPost = $derived(
 		!isThread &&
 			!activeVariantAccountId &&
@@ -843,6 +839,24 @@
 			{ guardWorkspaceSwitch: false }
 		);
 		return () => unsavedChanges?.clear(unsavedChangesKey);
+	});
+	// PostMovo fork: closing while a file uploads asks first; the draft itself stays.
+	const pendingUploadCount = $derived(composerMedia.pasteMediaUploads.length);
+	$effect(() => {
+		const key = `${unsavedChangesKey}-uploads`;
+		unsavedChanges?.set(key, pendingUploadCount > 0, m.compose_leave_uploading(), {
+			guardWorkspaceSwitch: false,
+			labels: {
+				title:
+					pendingUploadCount === 1
+						? m.media_upload_discard_one()
+						: m.media_upload_discard_many({ count: pendingUploadCount }),
+				keep: m.media_upload_keep(),
+				discard: m.media_upload_discard_action()
+			},
+			onDiscard: () => composerMedia.pasteMediaUploadQueue.reset()
+		});
+		return () => unsavedChanges?.clear(key);
 	});
 	const selectedAccounts = $derived(
 		selectedAccountIds
@@ -878,7 +892,7 @@
 	const inlineSettingsReady = $derived(
 		inlineSettingsAccount
 			? visibleSettings(inlineSettingsAccount).some((field) =>
-					inlineSettingsFields(inlineSettingsAccount).includes(field.key)
+					inlineSettingsFields.includes(field.key)
 				)
 			: false
 	);
@@ -888,25 +902,19 @@
 			untrack(() => void capabilityResolver.loadDestinationOptions(account));
 		}
 	});
-	function inlineSettingsFields(account: SocialAccount): string[] {
-		const short =
-			(requestedOutputProfiles[account.id] ||
-				capabilityResolver.resolvedCapabilities[account.id]?.output_profile) === 'youtube.short';
-		return [
-			'title',
-			'category_id',
-			'privacy',
-			'license',
-			'playlist_id',
-			'tags',
-			'notify_subscribers',
-			'embeddable',
-			'self_declared_made_for_kids',
-			'contains_synthetic_media',
-			'first_comment',
-			...(short ? [] : ['thumbnail_media_id'])
-		];
-	}
+	const inlineSettingsFields = [
+		'title',
+		'category_id',
+		'privacy',
+		'license',
+		'playlist_id',
+		'tags',
+		'notify_subscribers',
+		'embeddable',
+		'self_declared_made_for_kids',
+		'contains_synthetic_media',
+		'first_comment'
+	];
 	const settingsDialogFields = $derived(
 		settingsAccount
 			? visibleSettings(settingsAccount).filter(
@@ -1103,7 +1111,8 @@
 	// Use the same readiness decision for the action and its explanation.
 	function deliveryState(operation: DeliveryOperation) {
 		if (!capabilityResolver.capabilityReadinessKnown) return { enabled: false, reasons: [] };
-		const reasons = [...localBlockers];
+		const uploading = composerMedia.pasteMediaUploadBlocker();
+		const reasons = uploading ? [...localBlockers, uploading] : [...localBlockers];
 		let enabled = !hasPendingPasteMediaUploads && localBlockers.length === 0;
 		for (const { account, blockers } of deliveryAccounts) {
 			const readiness = accountReadiness(account, operation);
@@ -1612,12 +1621,26 @@
 		return '';
 	}
 
+	/** The files a channel gets for a post, those still uploading too. */
+	function filesForAccount(account: SocialAccount, post: PostItem) {
+		const own = getVariantMediaIds(account.id, post.key);
+		return attachments(
+			composerMedia,
+			own ?? post.mediaIds,
+			composerMedia.pasteMediaUploadsForTarget({
+				workspaceId: selectedWorkspaceId,
+				postKey: post.key,
+				variantAccountId: own ? account.id : null
+			})
+		);
+	}
+
 	function authoredPreviewForAccount(account: SocialAccount) {
 		const joined =
 			capabilityResolver.resolvedCapabilities[account.id]?.segment_strategy === 'join' &&
 			posts.length > 1;
 		const segments = posts.map((post) => {
-			const mediaIds = getVariantMediaIds(account.id, post.key) ?? post.mediaIds;
+			const files = filesForAccount(account, post);
 			const resolvedText = destinationPostText(post, account);
 			const projection = joined
 				? {
@@ -1636,16 +1659,26 @@
 					getPlatformKey(account.platform),
 					outgoingBody(post, account),
 					{ ...settingsForAccount(account), ...projection.settings },
-					mediaIds.length
+					files.length
 				),
 				url: previewLinkURL(post, account),
-				media: mediaIds.map((id) => ({
-					id,
-					mimeType: composerMedia.mediaMimeTypes.get(id),
-					altText: composerMedia.mediaAltTextForAccount(id, account.id),
-					...composerMedia.mediaPreviewMetadata.get(id),
-					settings: mediaSettingsByAccount[id]?.[account.id]
-				}))
+				media: files.map(({ mediaId, upload, video, local }) =>
+					upload
+						? {
+								id: upload.id,
+								src: local,
+								mimeType: video ? 'video/mp4' : upload.file.type,
+								...composerMedia.localVideos.get(upload.id)
+							}
+						: {
+								id: mediaId,
+								src: local,
+								mimeType: composerMedia.mediaMimeTypes.get(mediaId),
+								altText: composerMedia.mediaAltTextForAccount(mediaId, account.id),
+								...composerMedia.mediaPreviewMetadata.get(mediaId),
+								settings: mediaSettingsByAccount[mediaId]?.[account.id]
+							}
+				)
 			};
 		});
 		if (joined) {
@@ -1914,20 +1947,12 @@
 		capabilityResolver.scheduleCapabilityResolve();
 	}
 
-	async function uploadDestinationSettingFile(
-		setting: SettingDefinition,
-		file: File,
-		metadata?: { sourceMediaId: string; timestampMs: number }
-	) {
+	async function uploadDestinationSettingFile(setting: SettingDefinition, file: File) {
 		const account = settingsAccount;
 		if (!account || !selectedWorkspaceId) {
 			throw new UserFacingError(m.compose_please_select_workspace());
 		}
-		const uploaded = await uploadMediaFile({
-			workspaceId: selectedWorkspaceId,
-			file,
-			parentMediaId: metadata?.sourceMediaId ?? ''
-		});
+		const uploaded = await uploadMediaFile({ workspaceId: selectedWorkspaceId, file });
 		updateAccountSetting(account, setting.key, uploaded.id);
 	}
 
@@ -1968,7 +1993,8 @@
 		const blockers: string[] = [];
 		if (!selectedWorkspaceId) blockers.push(m.compose_choose_workspace_blocker());
 		if (selectedAccountIds.length === 0) blockers.push(m.compose_select_account());
-		if (!hasContent) blockers.push(m.compose_please_enter_content());
+		if (!hasContent && !hasPendingPasteMediaUploads)
+			blockers.push(m.compose_please_enter_content());
 		if (
 			isThread &&
 			posts.filter((post) => post.content.trim() || post.mediaIds.length > 0 || post.poll).length <
@@ -2363,10 +2389,6 @@
 		}, 1600);
 	}
 
-	function isVideoMedia(mediaId: string): boolean {
-		return composerMedia.mediaMimeTypes.get(mediaId)?.startsWith('video/') ?? false;
-	}
-
 	function mergeMediaIds(current: string[], incoming: string[]): string[] {
 		const seen = new SvelteSet<string>();
 		const merged: string[] = [];
@@ -2397,11 +2419,15 @@
 		capabilityResolver.scheduleCapabilityResolve();
 	}
 
+	function chooseFiles(postIndex: number) {
+		filePostIndex = postIndex;
+		fileInput?.click();
+	}
+
 	function openMediaPicker(postIndex: number) {
 		const post = posts[postIndex];
 		const target = post ? composerMedia.pasteMediaTargetForPost(post) : null;
 		if (target && composerMedia.pasteMediaUploadsForTarget(target).length > 0) return;
-		mediaPickerInitialFiles = [];
 		mediaPickerPostIndex = postIndex;
 		mediaPickerOpen = true;
 	}
@@ -2715,11 +2741,8 @@
 	beforeNavigate((navigation) => {
 		if (navigation.shallow && navigation.type === 'goto') return;
 
-		if (hasPendingPasteMediaUploads) {
-			navigation.cancel();
-			error = composerMedia.pasteMediaUploadBlocker();
-			return;
-		}
+		// The app's unsaved-changes dialog asks about running uploads and then navigates.
+		if (hasPendingPasteMediaUploads) return navigation.cancel();
 		if (allowNavigationOnce) {
 			allowNavigationOnce = false;
 			invalidatePendingComposerRequests();
@@ -3087,7 +3110,7 @@
 		media: m.compose_needs_media
 	};
 	const accountConstraints = $derived.by((): Record<string, string> => {
-		if (posts.some((post) => post.mediaIds.length > 0)) return {};
+		if (hasPendingPasteMediaUploads || posts.some((post) => post.mediaIds.length > 0)) return {};
 		return Object.fromEntries(
 			accounts.flatMap((account) => {
 				const requirement = mediaRequirement(account);
@@ -3213,11 +3236,10 @@
 	}
 
 	function accountUsesManualFormat(account: SocialAccount): boolean {
-		if (account.publishing_backend === 'zernio') {
-			const resolved = capabilityResolver.resolvedCapabilities[account.id];
-			return Boolean(requestedOutputProfiles[account.id] || resolved?.format_selection_required);
-		}
-		return ['instagram', 'facebook', 'tiktok'].includes(getPlatformKey(account.platform));
+		return (
+			['instagram', 'facebook', 'tiktok'].includes(getPlatformKey(account.platform)) ||
+			(account.publishing_backend === 'zernio' && Boolean(requestedOutputProfiles[account.id]))
+		);
 	}
 
 	function selectDestinationFormat(account: SocialAccount, outputProfile: string) {
@@ -3659,9 +3681,9 @@
 
 	function submissionError(): string {
 		if (!selectedWorkspaceId) return m.compose_please_select_workspace();
-		if (!hasContent) return m.compose_please_enter_content();
 		const uploadError = composerMedia.pasteMediaUploadBlocker();
 		if (uploadError) return uploadError;
+		if (!hasContent) return m.compose_please_enter_content();
 		return selectedAccountIds.length === 0 ? m.compose_select_account() : '';
 	}
 
@@ -4461,10 +4483,18 @@
 			values.title ||
 				values.video_title ||
 				values.pin_title ||
+				titleWhenEmpty(account) ||
 				// PostMovo: these two go out without a title unless one is written.
 				(['tumblr', 'whop'].includes(provider) ? '' : suggestedTitle(provider)) ||
 				''
 		);
+	}
+
+	/** The title YouTube gets while the field is empty, so its form can show it. */
+	function titleWhenEmpty(account: SocialAccount): string {
+		return posts[0] && getPlatformKey(account.platform) === 'youtube'
+			? youtubeTitle(outgoingBody(posts[0], account))
+			: '';
 	}
 
 	function nativeDescriptionKey(account: SocialAccount): string | undefined {
@@ -5174,8 +5204,7 @@
 			role="region"
 			aria-label={m.compose_drop_zone({ number: index + 1 })}
 			onfocusin={() => setActivePost(index)}
-			ondragover={composerMedia.handleDragOver}
-			ondragleave={composerMedia.handleDragLeave}
+			ondragover={(event) => composerMedia.handleDragOver(event, index)}
 			ondrop={(event) => composerMedia.handleDrop(event, index)}
 		>
 			{#key `${post.key}:${activeVariantAccountId ?? 'shared'}`}
@@ -5450,6 +5479,24 @@
 	onkeydowncapture={(event) => {
 		textShortening.handleShortenUndoShortcut(event);
 		handleComposerShortcut(event);
+	}}
+	ondragover={resultShown ? undefined : (event) => composerMedia.handleDragOver(event)}
+	ondragleave={composerMedia.handleDragLeave}
+	ondrop={resultShown ? undefined : (event) => composerMedia.handleDrop(event)}
+/>
+
+<Input
+	bind:ref={fileInput}
+	type="file"
+	multiple
+	accept={COMPOSER_FILE_TYPES.join(',')}
+	class="sr-only"
+	tabindex={-1}
+	aria-hidden="true"
+	data-testid="composer-file-input"
+	onchange={(event) => {
+		composerMedia.addFiles([...(event.currentTarget.files ?? [])], filePostIndex);
+		event.currentTarget.value = '';
 	}}
 />
 
@@ -5916,33 +5963,18 @@
 								{@const pendingMediaUploads = composerMedia.visiblePasteMediaUploads(post)}
 								{@const mediaBlockedReason = isSubmitting
 									? m.tip_wait_for_save()
-									: pendingMediaUploads.length > 0
-										? m.tip_wait_for_uploads()
-										: getEditorMediaIdsForPost(post).length >= composerMediaLimit
-											? m.tip_media_limit_reached({ count: composerMediaLimit })
-											: ''}
+									: getEditorMediaIdsForPost(post).length + pendingMediaUploads.length >=
+										  composerMediaLimit
+										? m.tip_media_limit_reached({ count: composerMediaLimit })
+										: ''}
 								<div class="flex flex-wrap items-center gap-2 py-2">
-									<Tip label={mediaBlockedReason}>
-										{#snippet trigger(tipProps)}
-											<!-- A disabled button gets no pointer events, so the wrapper carries its tooltip. -->
-											<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-											<span
-												{...tipProps}
-												tabindex={mediaBlockedReason ? 0 : undefined}
-												class="inline-flex"
-											>
-												<Button
-													variant="ghost"
-													size="icon"
-													id="composer-variant-add-media"
-													aria-label={m.media_picker_add_media()}
-													disabled={!!mediaBlockedReason}
-													onclick={() => openMediaPicker(activePostIndex)}
-													><ThemeIcon role="image" class="size-4" /></Button
-												>
-											</span>
-										{/snippet}
-									</Tip>
+									<MediaMenu
+										id="composer-variant-add-media"
+										blocked={mediaBlockedReason}
+										libraryBlocked={pendingMediaUploads.length > 0 ? m.tip_wait_for_uploads() : ''}
+										onChoose={() => chooseFiles(activePostIndex)}
+										onLibrary={() => openMediaPicker(activePostIndex)}
+									/>
 									{#if posts.some((source) => getEditorMediaIdsForPost(source).length)}
 										<Button
 											variant="ghost"
@@ -5951,6 +5983,11 @@
 											onclick={() =>
 												(composerMedia.previewMediaOpen = !composerMedia.previewMediaOpen)}
 											>{m.compose_edit_media()}</Button
+										>
+									{/if}
+									{#if videoCover.channels.length > 0 && !composerMedia.previewMediaOpen}
+										<Button variant="ghost" size="sm" onclick={() => videoCover.edit()}
+											>{m.compose_cover()}</Button
 										>
 									{/if}
 									{#if !post.poll && !accountPreview.poll && supportsNativePoll(visibleSettings(activeVariantAccount))}
@@ -5976,6 +6013,16 @@
 										limits={editorPlatformLimits}
 									/>
 								</div>
+								<FormatRow
+									formats={channelFormats(
+										[activeVariantAccount],
+										capabilityResolver.resolvedCapabilities,
+										requestedOutputProfiles,
+										filesForAccount(activeVariantAccount, post).length
+									)}
+									disabled={isSubmitting}
+									onChange={selectDestinationFormat}
+								/>
 								{#if composerMedia.previewMediaOpen}
 									<div data-testid="composer-media-editor">
 										{#each posts as source, index (source.key)}
@@ -5985,30 +6032,20 @@
 												onfocusin={() => setActivePost(index)}
 											>
 												<ComposerMediaGrid
+													media={composerMedia}
 													mediaIds={getEditorMediaIdsForPost(source)}
-													mediaCount={getEditorMediaIdsForPost(source).length +
-														composerMedia.visiblePasteMediaUploads(source).length}
+													uploads={composerMedia.visiblePasteMediaUploads(source)}
 													altTexts={editorMediaAltTexts}
 													altTextMaxLength={activeAltTextMaxLength}
-													captioningIds={composerMedia.captioningMediaIds}
-													failedCaptionIds={composerMedia.failedCaptionMediaIds}
-													bind:editingAltMediaId={composerMedia.editingAltMediaId}
-													pendingUploads={composerMedia.visiblePasteMediaUploads(source)}
-													queue={composerMedia.pasteMediaUploadQueue}
-													{isVideoMedia}
-													onRemoveMedia={(mediaIndex) =>
-														composerMedia.removeMedia(index, mediaIndex)}
-													onAltText={composerMedia.setMediaAltText}
-													onRetryCaption={composerMedia.retryMediaAltText}
+													cover={index === 0 ? videoCover : undefined}
+													onRemove={(mediaIndex) => composerMedia.removeMedia(index, mediaIndex)}
 												/>
 											</div>
 										{/each}
 									</div>
 								{:else}
-									<PasteUploadList
+									<UploadList
 										uploads={pendingMediaUploads}
-										mediaCount={getEditorMediaIdsForPost(post).length + pendingMediaUploads.length}
-										baseCount={getEditorMediaIdsForPost(post).length}
 										queue={composerMedia.pasteMediaUploadQueue}
 									/>
 								{/if}
@@ -6053,24 +6090,22 @@
 								{@const pendingMediaUploads = composerMedia.visiblePasteMediaUploads(post)}
 								{@const pasteFeedback = composerMedia.visiblePasteMediaFeedback(post)}
 								{@const editorMediaCount = editorMediaIds.length + pendingMediaUploads.length}
+								{@const receivesFiles = composerMedia.dropPostIndex === i}
 								{@const addMediaBlockedReason = isSubmitting
 									? m.tip_wait_for_save()
-									: pendingMediaUploads.length > 0
-										? m.tip_wait_for_uploads()
-										: editorMediaCount >= composerMediaLimit
-											? m.tip_media_limit_reached({ count: composerMediaLimit })
-											: !!activeVariantAccountId && !activeVariantIsUnsynced
-												? m.tip_customize_to_change_media()
-												: ''}
+									: editorMediaCount >= composerMediaLimit
+										? m.tip_media_limit_reached({ count: composerMediaLimit })
+										: !!activeVariantAccountId && !activeVariantIsUnsynced
+											? m.tip_customize_to_change_media()
+											: ''}
 								<div
-									class="group/post relative {composerMedia.isDraggingFile && activePostIndex === i
+									class="group/post relative {receivesFiles && editorMediaCount > 0
 										? 'bg-primary/5'
 										: ''}"
 									role="region"
 									aria-label={m.compose_drop_zone({ number: i + 1 })}
 									onfocusin={() => setActivePost(i)}
-									ondragover={composerMedia.handleDragOver}
-									ondragleave={composerMedia.handleDragLeave}
+									ondragover={(e) => composerMedia.handleDragOver(e, i)}
 									ondrop={(e) => composerMedia.handleDrop(e, i)}
 								>
 									{#if isThread && i < posts.length - 1}
@@ -6152,21 +6187,42 @@
 												</div>
 											{/if}
 
-											<ComposerMediaGrid
-												mediaIds={editorMediaIds}
-												mediaCount={editorMediaCount}
-												altTexts={editorMediaAltTexts}
-												altTextMaxLength={activeAltTextMaxLength}
-												captioningIds={composerMedia.captioningMediaIds}
-												failedCaptionIds={composerMedia.failedCaptionMediaIds}
-												bind:editingAltMediaId={composerMedia.editingAltMediaId}
-												pendingUploads={pendingMediaUploads}
-												queue={composerMedia.pasteMediaUploadQueue}
-												{isVideoMedia}
-												onRemoveMedia={(mi) => composerMedia.removeMedia(i, mi)}
-												onAltText={composerMedia.setMediaAltText}
-												onRetryCaption={composerMedia.retryMediaAltText}
-											/>
+											{#if editorMediaCount > 0}
+												<ComposerMediaGrid
+													media={composerMedia}
+													mediaIds={editorMediaIds}
+													uploads={pendingMediaUploads}
+													altTexts={editorMediaAltTexts}
+													altTextMaxLength={activeAltTextMaxLength}
+													cover={i === 0 ? videoCover : undefined}
+													onRemove={(mediaIndex) => composerMedia.removeMedia(i, mediaIndex)}
+												/>
+												{#if !isThread}
+													<FormatRow
+														formats={channelFormats(
+															selectedAccounts,
+															capabilityResolver.resolvedCapabilities,
+															requestedOutputProfiles,
+															editorMediaCount
+														)}
+														disabled={isSubmitting}
+														onChange={selectDestinationFormat}
+													/>
+												{/if}
+												<MediaProblems
+													problems={mediaProblems(
+														selectedAccounts,
+														capabilityResolver.resolvedCapabilities,
+														post.key
+													)}
+												/>
+											{:else if !post.poll && !addMediaBlockedReason && (activePostIndex === i || receivesFiles)}
+												<MediaDropRow
+													receiving={receivesFiles}
+													onChoose={() => chooseFiles(i)}
+													onLibrary={() => openMediaPicker(i)}
+												/>
+											{/if}
 
 											{@render sharedPollControl(post, i, 'summary')}
 
@@ -6177,28 +6233,14 @@
 													? 'opacity-100'
 													: 'pointer-events-none opacity-0'}"
 											>
-												<Tip label={addMediaBlockedReason}>
-													{#snippet trigger(tipProps)}
-														<!-- A disabled button gets no pointer events, so the wrapper carries its tooltip. -->
-														<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-														<span
-															{...tipProps}
-															tabindex={addMediaBlockedReason ? 0 : undefined}
-															class="inline-flex"
-														>
-															<button
-																type="button"
-																class="flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 md:size-7"
-																disabled={!!addMediaBlockedReason}
-																aria-busy={pendingMediaUploads.length > 0}
-																onclick={() => openMediaPicker(i)}
-																aria-label={m.media_picker_add_media()}
-															>
-																<ThemeIcon role="image" class="h-3.5 w-3.5" />
-															</button>
-														</span>
-													{/snippet}
-												</Tip>
+												<MediaMenu
+													blocked={addMediaBlockedReason}
+													libraryBlocked={pendingMediaUploads.length > 0
+														? m.tip_wait_for_uploads()
+														: ''}
+													onChoose={() => chooseFiles(i)}
+													onLibrary={() => openMediaPicker(i)}
+												/>
 												{#if !post.poll}
 													{@const anyDestinationSupportsPolls =
 														selectedAccounts.length === 0 ||
@@ -6355,8 +6397,11 @@
 				{/if}
 				<!-- PostMovo fork: what a channel still needs comes after the text. -->
 				{#if !activeVariantAccountId && selectedAccounts.length > 0}
+					<!-- YouTube's own panel below holds its required fields already. -->
 					<ComposerRequiredFields
-						accounts={selectedAccounts}
+						accounts={inlineSettingsReady
+							? selectedAccounts.filter((account) => account !== inlineSettingsAccount)
+							: selectedAccounts}
 						resolvedByAccount={capabilityResolver.resolvedCapabilities}
 						valuesByAccount={requiredValuesByAccount}
 						{linkedAccountIds}
@@ -6364,8 +6409,7 @@
 						optionErrorsByAccount={capabilityResolver.destinationOptionsErrors}
 						optionsLoadingAccountIds={capabilityResolver.destinationOptionsLoadingAccountIds}
 						onChange={updateAccountSetting}
-						onFormatChange={selectDestinationFormat}
-						onAddMedia={() => openMediaPicker(activePostIndex)}
+						onAddMedia={() => chooseFiles(activePostIndex)}
 						mediaActionDisabled={hasPendingPasteMediaUploads}
 					/>
 				{/if}
@@ -6395,7 +6439,7 @@
 						{#await import('./destination-settings-dialog.svelte') then { default: DestinationSettingsDialog }}
 							<DestinationSettingsDialog
 								inline
-								fieldOrder={inlineSettingsFields(account)}
+								fieldOrder={inlineSettingsFields}
 								{account}
 								notices={capabilityResolver.resolvedCapabilities[account.id]?.notices ?? []}
 								settings={visibleSettings(account)}
@@ -6414,8 +6458,6 @@
 								formatOptions={accountUsesManualFormat(account)
 									? destinationFormatOptions(account)
 									: []}
-								formatRequired={capabilityResolver.resolvedCapabilities[account.id]
-									?.format_selection_required ?? false}
 								onFormatChange={(value) => selectDestinationFormat(account, value)}
 								onChange={(key, value) => updateAccountSetting(account, key, value)}
 								onOptionSearch={(setting, search) => {
@@ -6440,10 +6482,11 @@
 									}
 								}}
 								onRetry={() => void capabilityResolver.loadDestinationOptions(account, true)}
-								onFileChange={(setting, file, metadata) => {
+								onFileChange={(setting, file) => {
 									settingsAccountId = account.id;
-									return uploadDestinationSettingFile(setting, file, metadata);
+									return uploadDestinationSettingFile(setting, file);
 								}}
+								emptyTitle={titleWhenEmpty(account)}
 							/>
 						{/await}
 					</section>
@@ -6592,11 +6635,7 @@
 		: []}
 	maxSelection={composerMediaLimit}
 	multiple={composerMediaLimit > 1}
-	compactNavigation
-	autoConfirmUploads
-	initialMode="upload"
-	initialFiles={mediaPickerInitialFiles}
-	onInitialFilesConsumed={() => (mediaPickerInitialFiles = [])}
+	allowUpload={false}
 	onConfirm={async (ids) => {
 		const postContext = posts[mediaPickerPostIndex]
 			? getEditorContentForPost(posts[mediaPickerPostIndex])
@@ -6661,7 +6700,7 @@
 			!hasPendingPasteMediaUploads
 				? () => {
 						settingsDialogOpen = false;
-						openMediaPicker(activePostIndex);
+						chooseFiles(activePostIndex);
 					}
 				: undefined}
 			values={settingsDialogValues}
@@ -6688,10 +6727,6 @@
 			formatOptions={settingsAccount && accountUsesManualFormat(settingsAccount)
 				? destinationFormatOptions(settingsAccount)
 				: []}
-			formatRequired={settingsAccount
-				? (capabilityResolver.resolvedCapabilities[settingsAccount.id]?.format_selection_required ??
-					false)
-				: false}
 			socialSet={selectedSocialSetId && selectedWorkspaceId
 				? { workspaceId: selectedWorkspaceId, id: selectedSocialSetId }
 				: undefined}
@@ -6736,8 +6771,16 @@
 				}
 			}}
 			onFileChange={uploadDestinationSettingFile}
+			onEditCover={settingsAccount && videoCover.takesCover(settingsAccount.id)
+				? () => videoCover.edit(settingsAccount!.id)
+				: undefined}
+			emptyTitle={settingsAccount ? titleWhenEmpty(settingsAccount) : ''}
 		/>
 	{/await}
+{/if}
+
+{#if videoCover.editing}
+	<CoverDialog cover={videoCover} channels={videoCover.editing} workspaceId={selectedWorkspaceId} />
 {/if}
 
 <WorkspaceSwitchDialog

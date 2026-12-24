@@ -48,6 +48,7 @@ type CapabilityResolverHost = Pick<
 	| 'destinationSettingsForAccount'
 	| 'pollProjection'
 	| 'getVariantMediaIds'
+	| 'uploadingVideosFor'
 	| 'accountNeedsOwnSegmentCopy'
 	| 'refreshSavedTextCardPreviews'
 >;
@@ -90,6 +91,17 @@ export class ComposerCapabilityResolver {
 
 	private capabilityResolveRequestSequence = 0;
 
+	// A text, so an upload's progress changes nothing here until its video is read or stored.
+	private readonly uploadingVideos = $derived.by(() =>
+		JSON.stringify(
+			this.host.posts.flatMap((post) =>
+				[null, ...this.host.selectedAccountIds].map((accountID) =>
+					this.host.uploadingVideosFor(post.key, accountID)
+				)
+			)
+		)
+	);
+
 	readonly capabilityInputSnapshot = $derived.by(() =>
 		JSON.stringify({
 			workspace: this.host.selectedWorkspaceId,
@@ -111,7 +123,8 @@ export class ComposerCapabilityResolver {
 			captionMentionsByAccount: this.host.captionMentionsByAccount,
 			segmentSettingsByPost: this.host.segmentSettingsByPost,
 			mediaSettingsByAccount: this.host.mediaSettingsByAccount,
-			attachmentRequirements: this.host.attachmentRequirements
+			attachmentRequirements: this.host.attachmentRequirements,
+			uploadingVideos: this.uploadingVideos
 		})
 	);
 
@@ -144,7 +157,8 @@ export class ComposerCapabilityResolver {
 			]),
 			settingsByAccount: this.host.settingsByAccount,
 			segmentSettingsByPost: this.host.segmentSettingsByPost,
-			attachmentRequirements: this.host.attachmentRequirements
+			attachmentRequirements: this.host.attachmentRequirements,
+			uploadingVideos: this.uploadingVideos
 		})
 	);
 
@@ -216,31 +230,38 @@ export class ComposerCapabilityResolver {
 							.filter((account) => this.host.accountNeedsOwnSegmentCopy(account.id))
 							.map((account) => [
 								account.id,
-								this.host.posts.map((post) => ({
-									id: post.key,
-									content: this.host.pollProjection(post, account).body,
-									url: post === this.host.posts[0] ? this.host.linkUrl : '',
-									settings:
-										post === this.host.posts[0] && this.host.attachmentRequirements[account.id]
-											? { attachment_requirement: this.host.attachmentRequirements[account.id] }
-											: undefined,
-									media: (this.host.getVariantMediaIds(account.id, post.key) ?? post.mediaIds).map(
-										(mediaId) => ({
-											media_id: mediaId,
-											alt_text: this.host.mediaAltTextForAccount(mediaId, account.id)
-										})
-									)
-								}))
+								this.host.posts.map((post) => {
+									const ownMediaIds = this.host.getVariantMediaIds(account.id, post.key);
+									return {
+										id: post.key,
+										content: this.host.pollProjection(post, account).body,
+										url: post === this.host.posts[0] ? this.host.linkUrl : '',
+										settings:
+											post === this.host.posts[0] && this.host.attachmentRequirements[account.id]
+												? { attachment_requirement: this.host.attachmentRequirements[account.id] }
+												: undefined,
+										media: [
+											...(ownMediaIds ?? post.mediaIds).map((mediaId) => ({
+												media_id: mediaId,
+												alt_text: this.host.mediaAltTextForAccount(mediaId, account.id)
+											})),
+											...this.host.uploadingVideosFor(post.key, ownMediaIds ? account.id : null)
+										]
+									};
+								})
 							])
 					),
 					segments: this.host.posts.map((post) => ({
 						id: post.key,
 						content: post.content,
 						url: post === this.host.posts[0] ? this.host.linkUrl : '',
-						media: post.mediaIds.map((mediaID) => ({
-							media_id: mediaID,
-							alt_text: this.host.mediaAltTexts.get(mediaID) ?? ''
-						}))
+						media: [
+							...post.mediaIds.map((mediaID) => ({
+								media_id: mediaID,
+								alt_text: this.host.mediaAltTexts.get(mediaID) ?? ''
+							})),
+							...this.host.uploadingVideosFor(post.key, null)
+						]
 					}))
 				}
 			});

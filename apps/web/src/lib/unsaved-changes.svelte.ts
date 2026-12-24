@@ -1,10 +1,18 @@
 import { createContext } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 
+/** The question in its own words, for work that is not an edit, such as an upload. */
+interface UnsavedChangesLabels {
+	title: string;
+	keep: string;
+	discard: string;
+}
+
 interface UnsavedChangesSource {
 	message: string;
 	discardable: boolean;
 	guardWorkspaceSwitch: boolean;
+	labels?: UnsavedChangesLabels;
 	onDiscard?: () => void;
 }
 
@@ -13,6 +21,7 @@ export interface UnsavedChangesRequest {
 	message: string;
 	/** Work that cannot be dropped: the dialog only explains why the user must wait. */
 	blocking: boolean;
+	labels?: UnsavedChangesLabels;
 }
 
 export class UnsavedChangesContext {
@@ -36,13 +45,14 @@ export class UnsavedChangesContext {
 		key: string,
 		dirty: boolean,
 		message: string,
-		options: { discardable?: boolean; guardWorkspaceSwitch?: boolean; onDiscard?: () => void } = {}
+		options: Partial<Omit<UnsavedChangesSource, 'message'>> = {}
 	): void {
 		if (dirty) {
 			this.sources.set(key, {
 				message,
 				discardable: options.discardable ?? true,
 				guardWorkspaceSwitch: options.guardWorkspaceSwitch ?? true,
+				labels: options.labels,
 				onDiscard: options.onDiscard
 			});
 		} else this.sources.delete(key);
@@ -66,7 +76,7 @@ export class UnsavedChangesContext {
 		const blockingSource = sources.find((source) => !source.discardable);
 		const request: UnsavedChangesRequest = blockingSource
 			? { message: blockingSource.message, blocking: true }
-			: { message: sources[0]?.message ?? '', blocking: false };
+			: { message: sources[0].message, blocking: false, labels: sources[0].labels };
 		return new Promise((resolve) => {
 			this.pending = { request, sources, resolve };
 		});

@@ -22,12 +22,11 @@
 	import PollBuilder from './compose/poll-builder.svelte';
 	import MediaTagEditor from './compose/media-tag-editor.svelte';
 	import TagInput from './tag-input.svelte';
-	import VideoCoverFramePicker, {
-		type GeneratedCoverFrame
-	} from './video-cover-frame-picker.svelte';
 	import type { ComposerSettingValue } from '#lib/components/compose/modes.ts';
 	import { requiredFieldIsMissing } from './compose/required-destination-fields';
+	import { coverSettingKeys } from '#lib/postmovo/composer/cover.ts';
 	import { choiceLabel } from '#lib/postmovo/composer/option-labels.ts';
+	import SettingFile from '#lib/postmovo/composer/setting-file.svelte';
 	import { settingLabel, staticAudienceLabel } from '#lib/setting-label.ts';
 	import { showToast } from '#lib/toast.ts';
 	import DiscordEmbedEditor from './discord-embed-editor.svelte';
@@ -75,7 +74,6 @@
 		onAddMedia?: () => void;
 		formatValue?: string;
 		formatOptions?: Array<{ value: string; label: string }>;
-		formatRequired?: boolean;
 		/** Lets the user save the chosen format as the active Social Set's default. */
 		socialSet?: { workspaceId: string; id: string };
 		textCardSavedPreview?: TextCardResult;
@@ -91,11 +89,11 @@
 		onOptionSearch?: (setting: SettingDefinition, search: string) => void;
 		onOptionLoadMore?: (setting: SettingDefinition) => void;
 		onRetry?: () => void;
-		onFileChange?: (
-			setting: SettingDefinition,
-			file: File,
-			metadata?: GeneratedCoverFrame
-		) => void | Promise<void>;
+		onFileChange?: (setting: SettingDefinition, file: File) => void | Promise<void>;
+		/** PostMovo fork: opens the cover dialog, on channels whose video takes a cover. */
+		onEditCover?: () => void;
+		/** The title that goes out while the title field is empty. */
+		emptyTitle?: string;
 		onRemove?: () => void;
 		/**
 		 * PostMovo fork: render the fields in place, under the composer text,
@@ -123,7 +121,6 @@
 		onAddMedia,
 		formatValue = '',
 		formatOptions = [],
-		formatRequired = false,
 		socialSet,
 		textCardSavedPreview,
 		textCardText = '',
@@ -137,6 +134,8 @@
 		onOptionLoadMore,
 		onRetry,
 		onFileChange,
+		onEditCover,
+		emptyTitle = '',
 		onRemove,
 		inline = false,
 		fieldOrder
@@ -144,8 +143,6 @@
 
 	let searchBySetting = $state<Record<string, string>>({});
 	let searchTimers: Record<string, ReturnType<typeof setTimeout>> = {};
-	let uploadingSettingKey = $state('');
-	let uploadErrorBySetting = $state<Record<string, string>>({});
 	let validationKey = $state('');
 	let validationMessage = $state('');
 
@@ -174,8 +171,13 @@
 			Boolean(setting.unavailable_reason)
 		);
 	}
+	// One row stands for every way a network stores a cover.
+	const coverKey = $derived(
+		onEditCover && settings.find((setting) => coverSettingKeys.has(setting.key))?.key
+	);
 	function shownSetting(setting: SettingDefinition): boolean {
 		return (
+			(!coverSettingKeys.has(setting.key) || setting.key === coverKey) &&
 			setting.key !== 'text_card' &&
 			!setting.key.startsWith('text_card_') &&
 			setting.scope !== 'media_item' &&
@@ -223,11 +225,6 @@
 					: dependenciesMet(setting, values) && !hasVisibleValue(setting, values))
 		)
 	);
-	const videoMediaItem = $derived(
-		mediaItems.find((item) => item.mimeType.startsWith('video/')) ??
-			(mediaItems.length === 1 ? mediaItems[0] : undefined)
-	);
-
 	function youtubeDescriptionInvalid(setting: SettingDefinition): boolean {
 		if (account?.platform !== 'youtube' || setting.key !== 'description') return false;
 		const text = valueAsString(setting.key).trim();
@@ -453,52 +450,42 @@
 	}
 
 	function finish(): void {
-		if (formatRequired && formatOptions.length > 1 && onFormatChange) {
-			validationKey = '__format__';
-			validationMessage = m.common_is_required({ field: m.compose_destination_format() });
-		} else {
-			const missing = missingRequiredSetting();
-			const unmet = missing
-				? undefined
-				: visibleSettings.find((setting) => requiresAnyOfUnmet(setting, values));
-			if (unmet) {
-				// The inline message under the group already explains the rule.
-				showToast(requiresMessage(unmet), 'error');
-				requestAnimationFrame(() =>
-					document.getElementById(`destination-setting-${unmet.key}`)?.focus()
-				);
-				return;
-			}
-			if (!missing) {
-				validationKey = '';
-				validationMessage = '';
-				open = false;
-				return;
-			}
-			validationKey = missing.key;
-			validationMessage = m.compose_destination_setting_required({
-				setting: settingLabel(missing),
-				platform: account ? destinationPlatformName(account) : ''
-			});
-			if (missing.unavailable_reason) {
-				validationMessage += ` ${missing.unavailable_reason}`;
-			} else if (
-				missing.options_source &&
-				!optionsLoading &&
-				(optionGroups[missing.options_source]?.length ?? 0) === 0
-			) {
-				validationMessage += ` ${m.compose_no_provider_options({ setting: settingLabel(missing) })}`;
-			}
+		const missing = missingRequiredSetting();
+		const unmet = missing
+			? undefined
+			: visibleSettings.find((setting) => requiresAnyOfUnmet(setting, values));
+		if (unmet) {
+			// The inline message under the group already explains the rule.
+			showToast(requiresMessage(unmet), 'error');
+			focusSetting(unmet.key);
+			return;
+		}
+		if (!missing) {
+			validationKey = '';
+			validationMessage = '';
+			open = false;
+			return;
+		}
+		validationKey = missing.key;
+		validationMessage = m.compose_destination_setting_required({
+			setting: settingLabel(missing),
+			platform: account ? destinationPlatformName(account) : ''
+		});
+		if (missing.unavailable_reason) {
+			validationMessage += ` ${missing.unavailable_reason}`;
+		} else if (
+			missing.options_source &&
+			!optionsLoading &&
+			(optionGroups[missing.options_source]?.length ?? 0) === 0
+		) {
+			validationMessage += ` ${m.compose_no_provider_options({ setting: settingLabel(missing) })}`;
 		}
 		showToast(validationMessage, 'error');
-		requestAnimationFrame(() => {
-			const target = document.getElementById(
-				validationKey === '__format__'
-					? 'destination-format'
-					: `destination-setting-${validationKey}`
-			);
-			target?.focus();
-		});
+		focusSetting(missing.key);
+	}
+
+	function focusSetting(key: string): void {
+		requestAnimationFrame(() => document.getElementById(`destination-setting-${key}`)?.focus());
 	}
 
 	$effect(() => {
@@ -509,7 +496,7 @@
 	});
 
 	$effect(() => {
-		if (!validationKey || validationKey === '__format__') return;
+		if (!validationKey) return;
 		if (missingRequiredSetting()?.key !== validationKey) {
 			validationKey = '';
 			validationMessage = '';
@@ -520,33 +507,6 @@
 		if (setting.type === 'number') return 'number';
 		if (setting.type === 'url' || setting.control === 'quote_url') return 'url';
 		return 'text';
-	}
-
-	function acceptsFor(setting: SettingDefinition): string {
-		const configured = setting.constraints?.accept ?? [];
-		if (configured.length > 0) return configured.join(',');
-		if (['thumbnail_media_id', 'cover_media_id'].includes(setting.key)) return 'image/*';
-		return '';
-	}
-
-	function supportsGeneratedCover(setting: SettingDefinition): boolean {
-		return ['thumbnail_media_id', 'cover_media_id'].includes(setting.key);
-	}
-
-	async function uploadSelectedFile(setting: SettingDefinition, file: File) {
-		if (!onFileChange || uploadingSettingKey) return;
-		uploadErrorBySetting = { ...uploadErrorBySetting, [setting.key]: '' };
-		uploadingSettingKey = setting.key;
-		try {
-			await onFileChange(setting, file);
-		} catch {
-			uploadErrorBySetting = {
-				...uploadErrorBySetting,
-				[setting.key]: m.compose_destination_file_upload_failed()
-			};
-		} finally {
-			uploadingSettingKey = '';
-		}
 	}
 
 	function updateOptionSearch(setting: SettingDefinition, search: string) {
@@ -614,22 +574,15 @@
 		<section class="space-y-2" aria-labelledby="destination-format-heading">
 			<h3 id="destination-format-heading" class="text-sm font-semibold">
 				{m.compose_destination_format()}
-				{#if formatRequired}<span class="text-destructive" aria-hidden="true">*</span>{/if}
 			</h3>
 			<AppSelect
 				id="destination-format"
-				value={formatRequired ? '' : formatValue}
+				value={formatValue}
 				options={formatOptions}
-				placeholder={m.common_choose_a_format()}
 				ariaLabel={m.compose_destination_format()}
-				class="h-11"
-				onValueChange={(value) => {
-					validationKey = '';
-					validationMessage = '';
-					onFormatChange?.(value);
-				}}
+				onValueChange={onFormatChange}
 			/>
-			{#if socialSet && account && !formatRequired}
+			{#if socialSet && account}
 				<SocialSetDefaultFormat
 					workspaceId={socialSet.workspaceId}
 					socialSetId={socialSet.id}
@@ -672,15 +625,24 @@
 						control === 'structured_editor' ||
 						control === 'chips' ||
 						control === 'follow_up' ||
-						control === 'cover_frame' ||
 						isMultipleRemotePicker(setting) ||
-						supportsGeneratedCover(setting) ||
 						setting.parent ||
 						hasChildren(setting.key)
 							? ['sm:col-span-2', setting.parent && 'ms-8']
 							: ''}
 					>
-						{#if setting.unavailable_reason && !lockedInteraction(setting)}
+						{#if setting.key === coverKey}
+							<p class="text-sm font-medium">{m.compose_cover()}</p>
+							<Button
+								id="destination-setting-{setting.key}"
+								class="mt-1"
+								variant="outline"
+								aria-label="{m.common_edit()}: {m.compose_cover()}"
+								onclick={onEditCover}
+							>
+								<ThemeIcon role="image" class="size-3.5" />{m.common_edit()}
+							</Button>
+						{:else if setting.unavailable_reason && !lockedInteraction(setting)}
 							<p
 								id="destination-setting-{setting.key}"
 								tabindex="-1"
@@ -716,7 +678,7 @@
 							<AppSelect
 								id="destination-setting-{setting.key}"
 								ariaLabel={settingLabel(setting)}
-								class="mt-1 h-11 w-full"
+								class="mt-1 w-full"
 								value={valueAsString(setting.key) || 'inherit'}
 								options={[
 									{ value: 'inherit', label: m.common_not_specified() },
@@ -752,7 +714,7 @@
 								</p>
 							{/if}
 						{:else}
-							{#if control === 'cover_frame' || control === 'structured_editor'}
+							{#if control === 'structured_editor'}
 								<p class="text-sm font-medium">{settingLabel(setting)}</p>
 							{:else}
 								<label class="text-sm font-medium" for="destination-setting-{setting.key}">
@@ -793,7 +755,7 @@
 										]}
 										onValueChange={(value) =>
 											onChange(setting.key, value === '__none__' ? '' : Number(value))}
-										class="mt-1 h-11 w-full"
+										class="mt-1 w-full"
 									/>
 								{:else}
 									<p class="mt-1 text-xs text-muted-foreground">{m.compose_add_media()}</p>
@@ -884,7 +846,7 @@
 									onValueChange={(value) =>
 										onChange(setting.key, value === '__none__' ? '' : value)}
 									options={selectOptionsFor(setting, authoredSelectValue)}
-									class="mt-1 h-11 w-full"
+									class="mt-1 w-full"
 								/>
 							{:else if control === 'chips' && setting.options?.length}
 								<div
@@ -905,7 +867,7 @@
 							{:else if control === 'language' && setting.key === 'language'}
 								<Input
 									id="destination-setting-{setting.key}"
-									class="mt-1 h-11"
+									class="mt-1"
 									value={valueAsString(setting.key)}
 									placeholder="en"
 									oninput={(event) => onChange(setting.key, event.currentTarget.value)}
@@ -914,50 +876,18 @@
 								<TagInput
 									id="destination-setting-{setting.key}"
 									value={valueAsString(setting.key)}
+									placeholder={control === 'user_picker' ? '@' : undefined}
 									onChange={(value) => onChange(setting.key, value)}
 								/>
-							{:else if control === 'cover_frame' && videoMediaItem}
-								{#key videoMediaItem.id}
-									<VideoCoverFramePicker
-										mediaId={videoMediaItem.id}
-										value={values[setting.key]}
-										mode="timestamp"
-										label={settingLabel(setting)}
-										onTimestampChange={(timestampMs) => onChange(setting.key, timestampMs)}
-									/>
-								{/key}
 							{:else if ['media_picker', 'captions_file'].includes(control) && onFileChange}
-								<Input
+								<SettingFile
 									id="destination-setting-{setting.key}"
-									class="mt-1 h-11 file:me-3"
-									type="file"
-									accept={acceptsFor(setting)}
-									disabled={Boolean(uploadingSettingKey)}
-									onchange={(event) => {
-										const file = event.currentTarget.files?.[0];
-										if (file) void uploadSelectedFile(setting, file);
-									}}
+									label={settingLabel(setting)}
+									value={valueAsString(setting.key)}
+									accept={(setting.constraints?.accept ?? []).join(',')}
+									onChoose={(file) => onFileChange(setting, file)}
+									onRemove={() => onChange(setting.key, '')}
 								/>
-								{#if uploadingSettingKey === setting.key}
-									<p class="mt-1 text-xs text-muted-foreground" aria-live="polite">
-										{m.compose_destination_file_uploading()}
-									</p>
-								{:else if uploadErrorBySetting[setting.key]}
-									<p class="mt-1 text-xs text-destructive" role="alert">
-										{uploadErrorBySetting[setting.key]}
-									</p>
-								{/if}
-								{#if supportsGeneratedCover(setting) && videoMediaItem}
-									{#key videoMediaItem.id}
-										<VideoCoverFramePicker
-											mediaId={videoMediaItem.id}
-											value={values[setting.key]}
-											mode="image"
-											label={settingLabel(setting)}
-											onFileChange={(file, metadata) => onFileChange?.(setting, file, metadata)}
-										/>
-									{/key}
-								{/if}
 							{:else if setting.type === 'textarea' || control === 'follow_up'}
 								<Textarea
 									id="destination-setting-{setting.key}"
@@ -998,9 +928,10 @@
 							{:else}
 								<Input
 									id="destination-setting-{setting.key}"
-									class="mt-1 h-11"
+									class="mt-1"
 									type={inputType(setting)}
 									value={valueAsString(setting.key)}
+									placeholder={setting.key === 'title' ? emptyTitle : undefined}
 									min={setting.constraints?.minimum}
 									max={setting.constraints?.maximum}
 									maxlength={setting.constraints?.max_length}
@@ -1169,7 +1100,7 @@
 															label: option
 														}))
 													]}
-													class="mt-1 h-11 w-full"
+													class="mt-1 w-full"
 												/>
 											{:else if control === 'media_tags'}
 												<MediaTagEditor
@@ -1185,6 +1116,7 @@
 												<TagInput
 													id="destination-media-{item.id}-{setting.key}"
 													value={valueAsString(setting.key, scopedValues)}
+													placeholder={control === 'user_picker' ? '@' : undefined}
 													onChange={(value) => onMediaChange?.(item.id, setting.key, value)}
 												/>
 											{:else if setting.type === 'textarea'}
@@ -1200,7 +1132,7 @@
 											{:else}
 												<Input
 													id="destination-media-{item.id}-{setting.key}"
-													class="mt-1 h-11"
+													class="mt-1"
 													type={inputType(setting)}
 													value={valueAsString(setting.key, scopedValues)}
 													min={setting.constraints?.minimum}

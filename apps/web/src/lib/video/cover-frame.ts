@@ -49,6 +49,44 @@ export async function captureVideoFrame(
 	});
 }
 
+/** Opens a video off the page to read pictures from it. Call `release` when done. */
+export async function openVideoFrames(
+	src: string
+): Promise<{ video: HTMLVideoElement; durationMs: number; release: () => void }> {
+	const video = document.createElement('video');
+	// A CORS load keeps stored media same-origin instead of following the
+	// redirect to object storage, which would taint the canvas.
+	video.crossOrigin = 'anonymous';
+	video.muted = true;
+	video.playsInline = true;
+	video.preload = 'auto';
+	const release = () => {
+		video.removeAttribute('src');
+		video.load();
+	};
+	try {
+		await new Promise<void>((resolve, reject) => {
+			const timeout = window.setTimeout(
+				() => reject(new Error('Timed out while opening the video.')),
+				FRAME_SEEK_TIMEOUT_MS
+			);
+			video.onloadeddata = () => {
+				window.clearTimeout(timeout);
+				resolve();
+			};
+			video.onerror = () => {
+				window.clearTimeout(timeout);
+				reject(new Error('The video could not be read.'));
+			};
+			video.src = src;
+		});
+	} catch (cause) {
+		release();
+		throw cause;
+	}
+	return { video, durationMs: Math.round(video.duration * 1000), release };
+}
+
 async function seekVideo(video: HTMLVideoElement, seconds: number): Promise<void> {
 	if (
 		Math.abs(video.currentTime - seconds) < 0.01 &&
