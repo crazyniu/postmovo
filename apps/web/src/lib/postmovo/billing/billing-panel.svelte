@@ -65,6 +65,7 @@
 		return '';
 	});
 	const planLine = $derived.by(() => {
+		if (plan.ended) return m.postmovo_plan_ended();
 		if (plan.plan === 'none') return m.postmovo_plan_needed();
 		if (plan.plan === 'free') return m.postmovo_billing_free_forever();
 		// Only what is paid here has our price: a phone's store has its own.

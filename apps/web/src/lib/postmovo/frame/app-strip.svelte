@@ -9,6 +9,7 @@
 	// a channel lost its sign-in. Closing it holds until something else breaks or
 	// the app reloads.
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { TriangleAlert, X } from '@lucide/svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import { createQuery } from '@tanstack/svelte-query';
@@ -40,6 +41,11 @@
 	}: { workspaceId: string; canConnect: boolean; shown?: boolean } = $props();
 
 	const plan = createPlanStanding(() => workspaceId);
+	// The billing page says what is wrong with the plan itself.
+	const onBilling = $derived(
+		page.url.pathname === '/settings' && page.url.searchParams.get('tab') === 'plans'
+	);
+	const mendsPlan = $derived(plan.canManage && !onBilling);
 	const accounts = createQuery(() => ({
 		...workspaceAccountsQueryOptions(queryAPI, workspaceId),
 		enabled: canConnect
@@ -62,7 +68,7 @@
 	// What stops the most comes first.
 	const troubles = $derived.by(() => {
 		const found: Trouble[] = [];
-		if (plan.canManage && plan.subscribed && plan.pastDue) {
+		if (mendsPlan && plan.subscribed && plan.pastDue) {
 			found.push({
 				about: [`payment ${workspaceId}`],
 				message: m.postmovo_billing_past_due({ plan: planName(plan.plan) }),
@@ -70,7 +76,7 @@
 				mend: updatePaymentMethod
 			});
 		}
-		if (plan.canManage && plan.ended) {
+		if (mendsPlan && plan.ended) {
 			found.push({
 				about: [`plan ${workspaceId}`],
 				message: m.postmovo_plan_ended(),
