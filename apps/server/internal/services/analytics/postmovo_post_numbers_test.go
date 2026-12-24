@@ -17,7 +17,8 @@ func seedPostOnThreeChannels(t *testing.T, now time.Time) (*Service, *bun.DB) {
 	t.Helper()
 	db := newAnalyticsTestDB(t)
 	metadata := `{"views":{"unit":"count","aggregation":"lifetime_total","source":"provider"}}`
-	rows := []any{&models.Publication{ID: "post", WorkspaceID: "workspace-1", CreatedByID: "user-1", Status: models.PublicationStatusFailed, Title: "Launch", ActualRunAt: now.AddDate(0, 0, -4)}}
+	rows := make([]any, 0, 13)
+	rows = append(rows, &models.Publication{ID: "post", WorkspaceID: "workspace-1", CreatedByID: "user-1", Status: models.PublicationStatusFailed, Title: "Launch", ActualRunAt: now.AddDate(0, 0, -4)})
 	for id, published := range map[string]time.Time{"early": now.AddDate(0, 0, -4), "late": now.AddDate(0, 0, -3), "failed": {}} {
 		rendition := models.Rendition{ID: id, PublicationID: "post", SocialAccountID: id + "-account", Platform: "test", Status: models.RenditionStatusPublished, PublishedAt: published, ExternalID: id}
 		if published.IsZero() {

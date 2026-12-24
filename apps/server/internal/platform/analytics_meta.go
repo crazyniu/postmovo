@@ -117,11 +117,22 @@ func facebookContentInsightRequest(input ContentAnalyticsRequest, externalID str
 			"post_clicks",
 		}, true
 	}
-	watched := []string{"fb_reels_total_plays", "post_video_avg_time_watched", "post_video_view_time"}
 	if input.Profile == "long_video" || input.OutputProfile == "facebook.video" {
-		watched = []string{"total_video_views", "total_video_avg_time_watched", "total_video_view_total_time"}
+		return "video_insights", []string{
+			"total_video_views",
+			"total_video_avg_time_watched",
+			"total_video_view_total_time",
+			"post_video_likes_by_reaction_type",
+			"post_video_social_actions",
+		}, false
 	}
-	return "video_insights", append(watched, "post_video_likes_by_reaction_type", "post_video_social_actions"), false
+	return "video_insights", []string{
+		"fb_reels_total_plays",
+		"post_video_avg_time_watched",
+		"post_video_view_time",
+		"post_video_likes_by_reaction_type",
+		"post_video_social_actions",
+	}, false
 }
 
 func (f *FacebookAdapter) fetchFacebookFeedEngagement(ctx context.Context, accessToken, externalID string, total AnalyticsValues) error {

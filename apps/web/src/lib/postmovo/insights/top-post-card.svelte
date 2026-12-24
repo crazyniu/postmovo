@@ -1,13 +1,13 @@
 <script lang="ts">
 	// PostMovo fork: one of Insights' top posts as a card: its rank and the
 	// number it ranks by, the network and date, the text and picture, and ways
-	// to its comments and to the post on the network.
+	// to its comments and to the post on the network. A click opens its details.
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import { resolveAppPath } from '#lib/app-path.ts';
 	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { commentsHref } from '../community/comments-href.ts';
 	import CommunityPostThumb from '../community/community-post-thumb.svelte';
 
 	let {
@@ -22,7 +22,8 @@
 		text,
 		publicationId,
 		postKey,
-		url
+		url,
+		onopen
 	}: {
 		rank: number;
 		/** The number it ranks by, formatted. */
@@ -38,10 +39,14 @@
 		/** Community's key for the post, to open its comments. */
 		postKey: string;
 		url: string;
+		onopen: () => void;
 	} = $props();
 </script>
 
-<li class="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card" data-testid="top-post">
+<li
+	class="relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-sm"
+	data-testid="top-post"
+>
 	<div class="flex items-baseline gap-2 border-b bg-muted/40 px-3 py-2">
 		<span class="font-semibold tabular-nums">#{rank}</span>
 		<span class="ms-auto truncate text-sm text-muted-foreground">
@@ -54,7 +59,12 @@
 			<NetworkMark {platform} class="size-3.5 shrink-0" />
 			<span class="truncate">{accountName || getPlatformName(platform)} · {date}</span>
 		</p>
-		<p class="line-clamp-3 text-sm">{text}</p>
+		<button
+			type="button"
+			class="text-start after:absolute after:inset-0 focus-visible:outline-none"
+			disabled={!publicationId}
+			onclick={onopen}><span class="line-clamp-3 text-sm">{text}</span></button
+		>
 		<div class="mt-auto flex items-end justify-between gap-2 pt-1">
 			<CommunityPostThumb
 				{workspaceId}
@@ -64,15 +74,13 @@
 				{avatarUrl}
 				class="size-16"
 			/>
-			<div class="flex gap-1">
+			<div class="relative z-10 flex gap-1">
 				{#if postKey}
 					<Button
 						variant="ghost"
 						size="icon-sm"
 						class="size-11 text-muted-foreground md:size-8"
-						href={resolveAppPath(
-							`/community?${new URLSearchParams({ show: 'all', post: postKey, publication: publicationId })}`
-						)}
+						href={commentsHref({ publicationId, renditionId: postKey })}
 						aria-label={m.common_comments()}
 						title={m.common_comments()}
 					>

@@ -18,6 +18,14 @@ func TestPostmovoSummaryAddsSharesAndWatchTime(t *testing.T) {
 	addPostmovoSummary(&summary,
 		platform.AnalyticsValues{platform.MetricShares: 4},
 		map[string]platform.AnalyticsMetricMetadata{platform.MetricShares: lifetime})
+	// A Threads post: shared, reposted and quoted, still one post.
+	addPostmovoSummary(&summary,
+		platform.AnalyticsValues{platform.MetricShares: 1, platform.MetricReposts: 5, platform.MetricQuotes: 2},
+		map[string]platform.AnalyticsMetricMetadata{
+			platform.MetricShares:  lifetime,
+			platform.MetricReposts: lifetime,
+			platform.MetricQuotes:  lifetime,
+		})
 	// A YouTube video: report-period shares and watch time.
 	addPostmovoSummary(&summary,
 		platform.AnalyticsValues{platform.MetricReportShares: 3, platform.MetricEstimatedWatchTime: 120_000},
@@ -34,6 +42,6 @@ func TestPostmovoSummaryAddsSharesAndWatchTime(t *testing.T) {
 		platform.AnalyticsValues{platform.MetricEstimatedWatchTime: 9},
 		map[string]platform.AnalyticsMetricMetadata{platform.MetricEstimatedWatchTime: periodCount})
 
-	require.Equal(t, MetricSummary{Value: 7, Measured: 2}, summary.Shares)
+	require.Equal(t, MetricSummary{Value: 15, Measured: 3}, summary.Shares)
 	require.Equal(t, MetricSummary{Value: 150_000, Measured: 2}, summary.WatchTime)
 }

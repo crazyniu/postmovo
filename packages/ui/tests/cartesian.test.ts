@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { labelAnchor, niceScale, xLabelIndices } from "../src/lib/components/charts/cartesian.js";
+import {
+  labelAnchor,
+  layoutPlot,
+  niceScale,
+  xLabelIndices,
+} from "../src/lib/components/charts/cartesian.js";
 
 // Daily labels as the app formats them ("Dec 13"), ending on Dec 13, 2026.
 const dailyLabels = (days: number) =>
@@ -106,5 +111,48 @@ describe("niceScale", () => {
 
   test("fractions keep fractional ticks", () => {
     expect(niceScale([0.4, 0.9]).ticks).toEqual([0, 0.25, 0.5, 0.75, 1]);
+  });
+});
+
+describe("points at their own places", () => {
+  // Read daily for a week, then on days 10, 20 and 40.
+  const days = [0, 1, 2, 3, 4, 5, 6, 10, 20, 40];
+  const frame = (positions?: readonly number[]) =>
+    layoutPlot({
+      count: days.length,
+      formatTick: String,
+      height: 140,
+      layout: "point",
+      positions,
+      scale: niceScale([0, 100]),
+      width: 520,
+    });
+
+  test("stand as far apart as the days between them", () => {
+    const { plot, xAt } = frame(days);
+    expect(xAt(0)).toBe(plot.left);
+    expect(xAt(days.length - 1)).toBe(plot.right);
+    expect(xAt(8) - xAt(7)).toBeCloseTo((xAt(1) - xAt(0)) * 10);
+  });
+
+  test("are evenly spaced without places, or when all share one", () => {
+    const even = frame();
+    expect(even.xAt(8) - even.xAt(7)).toBeCloseTo(even.xAt(1) - even.xAt(0));
+    const same = frame(days.map(() => 5));
+    expect(same.xAt(3)).toBeCloseTo(even.xAt(3));
+  });
+
+  test("keep their labels apart", () => {
+    const { plotWidth, xAt } = frame(days);
+    const shown = xLabelIndices({
+      count: days.length,
+      evenlySpaced: false,
+      layout: "point",
+      plotWidth,
+      widthOf: () => 45,
+      xAt,
+    });
+    // The first week crowds the start; days 10, 20 and 40 have room.
+    expect([...shown].sort((a, b) => a - b)).toEqual([0, 7, 8, 9]);
   });
 });

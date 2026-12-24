@@ -11,8 +11,7 @@ func addPostmovoSummary(
 	values platform.AnalyticsValues,
 	metadata map[string]platform.AnalyticsMetricMetadata,
 ) {
-	if value, ok := metricWith(values, metadata, platform.MetricShares,
-		platform.AnalyticsMetricUnitCount, platform.AnalyticsMetricAggregationLifetimeTotal); ok {
+	if value, ok := passedOn(values, metadata); ok {
 		addSummaryValue(&summary.Shares, value)
 	} else if value, ok := metricWith(values, metadata, platform.MetricReportShares,
 		platform.AnalyticsMetricUnitCount, platform.AnalyticsMetricAggregationReportingPeriodTotal); ok {
@@ -25,6 +24,25 @@ func addPostmovoSummary(
 		platform.AnalyticsMetricUnitMilliseconds, platform.AnalyticsMetricAggregationReportingPeriodTotal); ok {
 		addSummaryValue(&summary.WatchTime, value)
 	}
+}
+
+// passedOn counts how often a post was passed on. X, Bluesky, Mastodon and
+// Threads call that a repost or a quote, and LinkedIn a reshare.
+func passedOn(
+	values platform.AnalyticsValues,
+	metadata map[string]platform.AnalyticsMetricMetadata,
+) (int64, bool) {
+	var total int64
+	measured := false
+	for _, metric := range []string{platform.MetricShares, platform.MetricReposts, platform.MetricQuotes} {
+		value, ok := metricWith(values, metadata, metric,
+			platform.AnalyticsMetricUnitCount, platform.AnalyticsMetricAggregationLifetimeTotal)
+		if ok {
+			total += value
+			measured = true
+		}
+	}
+	return total, measured
 }
 
 func metricWith(

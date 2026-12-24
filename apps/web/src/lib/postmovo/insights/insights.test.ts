@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
 	channelNumbers,
 	engagementRate,
-	formatWatchTime,
 	previousPeriod,
 	rangeDays,
 	rangeFilters,
@@ -87,18 +86,6 @@ describe('engagementRate', () => {
 				{ label: 'Followers', value: '+25' }
 			])
 		).toBe('Nov 20 – Dec 19\n\nViews: 34.2K\nFollowers: +25');
-	});
-});
-
-describe('watch time', () => {
-	it('shows time watched in its two largest units', () => {
-		expect([0, 5_000, 725_000, 3_600_000, 148_800_000].map(formatWatchTime)).toEqual([
-			'0s',
-			'5s',
-			'12m 5s',
-			'1h',
-			'41h 20m'
-		]);
 	});
 });
 

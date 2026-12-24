@@ -5,7 +5,10 @@
 	import { publicationDetailQueryOptions } from '@openpost/query-catalog';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { queryAPI } from '#lib/query/api.ts';
+	import PlayMark from '#lib/postmovo/publish/play-mark.svelte';
+	import { postCover } from '#lib/postmovo/publish/post-cover.ts';
 	import PostThumbnail from '#lib/postmovo/publish/post-thumbnail.svelte';
+	import { postVideo } from '#lib/postmovo/publish/queue.ts';
 
 	let {
 		workspaceId,
@@ -33,7 +36,10 @@
 {/snippet}
 
 {#if detail.data}
-	<PostThumbnail publication={detail.data} class={className} fallback={avatar} />
+	<span class="relative block shrink-0">
+		<PostThumbnail publication={detail.data} class={className} fallback={avatar} />
+		{#if postVideo(detail.data) && postCover(detail.data)}<PlayMark />{/if}
+	</span>
 {:else}
 	{@render avatar()}
 {/if}

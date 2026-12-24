@@ -43,13 +43,14 @@
 	import ReportExportDialog from './report-export-dialog.svelte';
 	import { reportMarkdown } from './report-markdown.ts';
 	import type { ReportContent } from './report-pdf.ts';
+	import { formatWatchTime } from '../watch-time.ts';
+	import PostDetails from './post-details.svelte';
 	import PostTable from './post-table.svelte';
 	import ShareSummary from './share-summary.svelte';
 	import TopPostCard from './top-post-card.svelte';
 	import {
 		channelNumbers,
 		engagementRate,
-		formatWatchTime,
 		previousPeriod,
 		rangeDays,
 		rangeFilters,
@@ -341,6 +342,7 @@
 		}
 	}
 
+	let postDetails = $state<PostDetails>();
 	let exportOpen = $state(false);
 	const exportAccounts = $derived(
 		accounts.map(({ id, username, platform, avatar_url }) => ({
@@ -616,6 +618,8 @@
 	{/if}
 </PageContainer>
 
+<PostDetails bind:this={postDetails} {workspaceId} {timeZone} canRefresh={canEdit} />
+
 {#snippet report()}
 	<!-- Until a new channel, tag or range has loaded, the numbers on screen are the old ones. -->
 	<div
@@ -758,6 +762,7 @@
 					accountName={accountLabel(selectedAccount)}
 					avatarUrl={selectedAccount?.avatar_url}
 					{canEdit}
+					onopen={(id, listed) => postDetails?.open(id, listed)}
 				/>
 			{:else}
 				<section aria-labelledby="insights-top">
@@ -801,6 +806,11 @@
 									publicationId={item.publication_id ?? ''}
 									postKey={item.rendition_id || item.publication_id || ''}
 									url={item.external_url ?? ''}
+									onopen={() =>
+										postDetails?.open(
+											item.publication_id ?? '',
+											content.flatMap((post) => post.publication_id ?? [])
+										)}
 								/>
 							{/each}
 						</ol>

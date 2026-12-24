@@ -4,6 +4,7 @@ import { openPostWorkspaceKey } from "./keys";
 import { openPostQueryPolicy, queryStaleTime } from "./policies";
 
 export type AnalyticsOverview = components["schemas"]["Overview"];
+export type PublicationAnalytics = components["schemas"]["PostNumbers"];
 export type AnalyticsRangeDays = 0 | 7 | 30 | 90 | 365;
 export type AnalyticsSort =
   | "engagement"
@@ -33,12 +34,20 @@ export interface AnalyticsQueryAPI {
     cursor: string,
     signal: AbortSignal,
   ): Promise<AnalyticsOverview>;
+  // PostMovo fork: the stored numbers of one post, channel by channel.
+  getPublicationAnalytics(
+    workspaceId: string,
+    publicationId: string,
+    signal: AbortSignal,
+  ): Promise<PublicationAnalytics>;
 }
 
 export const analyticsQueryKeys = {
   all: (workspaceId: string) => openPostWorkspaceKey(workspaceId, "analytics"),
   overview: (workspaceId: string, filters: AnalyticsFilters) =>
     openPostWorkspaceKey(workspaceId, "analytics", "overview", normalizeAnalyticsFilters(filters)),
+  publication: (workspaceId: string, publicationId: string) =>
+    openPostWorkspaceKey(workspaceId, "analytics", "publication", publicationId),
 };
 
 export function analyticsOverviewQueryOptions(
@@ -60,6 +69,21 @@ export function analyticsOverviewQueryOptions(
     queryFn: ({ pageParam, signal }: QueryFunctionContext<typeof queryKey, string>) =>
       api.getAnalyticsOverview(workspaceId, normalized, pageParam, signal),
     getNextPageParam: (lastPage: AnalyticsOverview) => lastPage.content_next_cursor || undefined,
+  };
+}
+
+export function publicationAnalyticsQueryOptions(
+  api: Pick<AnalyticsQueryAPI, "getPublicationAnalytics">,
+  workspaceId: string,
+  publicationId: string,
+) {
+  const queryKey = analyticsQueryKeys.publication(workspaceId, publicationId);
+  return {
+    ...openPostQueryPolicy(queryStaleTime),
+    queryKey,
+    enabled: Boolean(workspaceId && publicationId),
+    queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>
+      api.getPublicationAnalytics(workspaceId, publicationId, signal),
   };
 }
 

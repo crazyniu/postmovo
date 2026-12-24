@@ -19,6 +19,7 @@
 	import ObjectMenuEntries, {
 		type ObjectMenuEntry
 	} from '#lib/components/object-menu-entries.svelte';
+	import { commentsHref } from '#lib/postmovo/community/comments-href.ts';
 	import CommunityPostThumb from '#lib/postmovo/community/community-post-thumb.svelte';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import Segmented from '../segmented.svelte';
@@ -43,7 +44,8 @@
 		timeZone,
 		accountName,
 		avatarUrl,
-		canEdit
+		canEdit,
+		onopen
 	}: {
 		workspaceId: string;
 		channel: string;
@@ -55,6 +57,8 @@
 		accountName: string;
 		avatarUrl?: string | null;
 		canEdit: boolean;
+		/** Opens a post's details; the ids are the listed posts in order. */
+		onopen: (publicationId: string, listed: string[]) => void;
 	} = $props();
 
 	const locale = getLocaleTag();
@@ -78,6 +82,13 @@
 	);
 	const rows = $derived((query.data?.pages ?? []).flatMap((part) => part.content ?? []));
 	const total = $derived(query.data?.pages[0]?.content_total ?? rows.length);
+	function openPost(item: Content) {
+		if (!item.publication_id) return;
+		onopen(
+			item.publication_id,
+			rows.flatMap((row) => row.publication_id ?? [])
+		);
+	}
 
 	function longDate(day: string) {
 		return new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, {
@@ -184,18 +195,17 @@
 			});
 		}
 		if (item.rendition_id) {
-			const params = new URLSearchParams({
+			const href = commentsHref({
 				channel,
-				show: 'all',
-				post: item.rendition_id,
-				publication: item.publication_id ?? ''
+				publicationId: item.publication_id ?? '',
+				renditionId: item.rendition_id
 			});
 			entries.push({
 				kind: 'item',
 				id: 'comments',
 				label: m.postmovo_insights_open_comments(),
 				icon: 'communications',
-				run: () => void goto(resolveAppPath(`/community?${params}`))
+				run: () => void goto(href)
 			});
 		}
 		if (canEdit && item.publication_id) {
@@ -232,6 +242,21 @@
 			{#if sort === key}<ThemeIcon role="arrow-down" class="size-3.5" />{/if}
 		</button>
 	</th>
+{/snippet}
+
+{#snippet postName(item: Content, size = '')}
+	{#if item.publication_id}
+		<button
+			type="button"
+			class="line-clamp-2 rounded-sm text-start font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none {size}"
+			onclick={(event) => {
+				event.stopPropagation();
+				openPost(item);
+			}}>{item.title || item.excerpt}</button
+		>
+	{:else}
+		<p class="line-clamp-2 font-medium {size}">{item.title || item.excerpt}</p>
+	{/if}
 {/snippet}
 
 <section
@@ -290,7 +315,7 @@
 							{avatarUrl}
 						/>
 						<div class="min-w-0 flex-1">
-							<p class="line-clamp-2 text-sm font-medium">{item.title || item.excerpt}</p>
+							{@render postName(item, 'text-sm')}
 							<p class="text-xs text-muted-foreground">{dateCell(item.published_at)}</p>
 							<dl class="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
 								{#each columns as column (column.sort)}
@@ -336,7 +361,14 @@
 				</thead>
 				<tbody>
 					{#each rows as item, index (`${item.rendition_id ?? item.publication_id}:${index}`)}
-						<tr class="border-b last:border-0" data-testid="post-table-row">
+						<tr
+							class={[
+								'border-b last:border-0',
+								item.publication_id && 'cursor-pointer hover:bg-muted/40'
+							]}
+							onclick={() => openPost(item)}
+							data-testid="post-table-row"
+						>
 							<td class="py-2.5 text-muted-foreground tabular-nums">#{index + 1}</td>
 							<td class="py-2.5 pe-4">
 								<div class="flex min-w-0 items-center gap-3">
@@ -348,7 +380,7 @@
 										{avatarUrl}
 									/>
 									<div class="min-w-0">
-										<p class="line-clamp-2 font-medium">{item.title || item.excerpt}</p>
+										{@render postName(item)}
 										<p class="text-xs text-muted-foreground">{dateCell(item.published_at)}</p>
 									</div>
 								</div>
@@ -359,7 +391,7 @@
 									>{column.value(item)}</td
 								>
 							{/each}
-							<td class="py-2.5 text-end">
+							<td class="py-2.5 text-end" onclick={(event) => event.stopPropagation()}>
 								{#if menuEntries(item).length > 0}
 									<OverflowMenu label={m.common_actions()}>
 										{#snippet items()}

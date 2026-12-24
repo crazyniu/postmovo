@@ -18,6 +18,18 @@ export function createAnalyticsQueryAPI(transport: QueryTransport): AnalyticsQue
 					})
 			});
 			return data;
+		},
+		async getPublicationAnalytics(workspaceId, publicationId, signal) {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.load_failed_analytics(),
+				request: (requestSignal) =>
+					transport.GET('/analytics/publications/{id}', {
+						params: { path: { id: publicationId }, query: { workspace_id: workspaceId } },
+						signal: requestSignal
+					})
+			});
+			return data;
 		}
 	};
 }

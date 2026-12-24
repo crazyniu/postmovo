@@ -171,6 +171,7 @@ export const layoutPlot = ({
   formatTick,
   height,
   layout,
+  positions,
   scale,
   width,
 }: {
@@ -178,6 +179,8 @@ export const layoutPlot = ({
   formatTick: (value: number) => string;
   height: number;
   layout: "point" | "band";
+  /** Where each point stands on the x axis, in ascending order; without them points are evenly spaced. */
+  positions?: readonly number[];
   scale: Scale;
   width: number;
 }) => {
@@ -192,10 +195,16 @@ export const layoutPlot = ({
   const plotWidth = Math.max(1, plot.right - plot.left);
   const slots = layout === "band" ? count : count - 1;
   const band = plotWidth / Math.max(1, slots);
-  const xAt = (index: number) =>
-    layout === "band"
-      ? plot.left + band * (index + 0.5)
-      : plot.left + (count === 1 ? plotWidth / 2 : band * index);
+  const start = positions?.[0] ?? 0;
+  const reach = (positions?.at(-1) ?? 0) - start;
+  const xAt = (index: number) => {
+    if (layout === "band") return plot.left + band * (index + 0.5);
+    if (count === 1) return plot.left + plotWidth / 2;
+    const position = positions?.[index];
+    return position === undefined || reach <= 0
+      ? plot.left + band * index
+      : plot.left + (plotWidth * (position - start)) / reach;
+  };
   const span = scale.max - scale.min || 1;
   const yAt = (value: number) =>
     plot.bottom - ((value - scale.min) / span) * (plot.bottom - plot.top);
@@ -223,16 +232,20 @@ const LABEL_SPACING = 72;
 /**
  * Which x labels to draw: an even rhythm spaced for the widest label, keeping
  * the first and the last, and dropping any label whose box would touch its
- * neighbour's. The SVG axes use the same physical coordinates in both directions.
+ * neighbour's. Points that stand at their own places are labelled as often as
+ * that spacing allows. The SVG axes use the same physical coordinates in both
+ * directions.
  */
 export const xLabelIndices = ({
   count,
+  evenlySpaced = true,
   layout,
   plotWidth,
   widthOf,
   xAt,
 }: {
   count: number;
+  evenlySpaced?: boolean;
   layout: "point" | "band";
   plotWidth: number;
   widthOf: (index: number) => number;
@@ -242,7 +255,7 @@ export const xLabelIndices = ({
   if (count === 0) return shown;
   const widths = Array.from({ length: count }, (_, index) => widthOf(index));
   const spacing = Math.max(LABEL_SPACING, Math.max(...widths) + LABEL_GAP);
-  const every = Math.ceil(count / Math.max(1, Math.floor(plotWidth / spacing)));
+  const every = evenlySpaced ? Math.ceil(count / Math.max(1, Math.floor(plotWidth / spacing))) : 1;
   const box = (index: number) => {
     const x = xAt(index);
     const width = widths[index] ?? 0;
@@ -254,13 +267,16 @@ export const xLabelIndices = ({
   const last = count - 1;
   const lastBox = box(last);
   let previous = box(0);
+  let previousX = xAt(0);
   shown.add(0);
   for (let index = every; index < last; index += every) {
     const current = box(index);
     if (current.left - previous.right < LABEL_GAP) continue;
+    if (!evenlySpaced && xAt(index) - previousX < spacing) continue;
     if (lastBox.left - current.right < LABEL_GAP) break;
     shown.add(index);
     previous = current;
+    previousX = xAt(index);
   }
   // When even the first and last would touch, the latest point keeps its label.
   if (last > 0 && lastBox.left - box(0).right < LABEL_GAP) shown.delete(0);

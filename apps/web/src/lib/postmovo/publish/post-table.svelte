@@ -7,9 +7,9 @@
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import * as Table from '@openpost/ui/components/table';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import PlayMark from './play-mark.svelte';
 	import { numberLabels, shortNumber } from './number-labels.ts';
 	import { numberKeys, type PostNumbers } from './post-numbers.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
@@ -113,13 +113,7 @@
 											></span>{/if}
 									{/snippet}
 								</PostThumbnail>
-								{#if video}
-									<span
-										class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
-										aria-hidden="true"
-										><ProtectedIcon icon="play" class="size-3 fill-current" /></span
-									>
-								{/if}
+								{#if video}<PlayMark size="size-3" />{/if}
 							</span>
 							<span class="min-w-0 flex-1">
 								<span dir="auto" class="block truncate text-sm">{text}</span>
