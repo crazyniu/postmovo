@@ -26,6 +26,8 @@
 	"Verify your email in Bluesky before publishing videos. Text and image posts remain available.": "動画を公開する前に、Blueskyでメールアドレスを確認してください。テキストと画像の投稿は引き続き利用できます。",
 	"Google asks for a new sign-in, or your Google Workspace administrator must allow PostMovo first. Then reconnect this channel.": "Googleで再度サインインするか、Google Workspaceの管理者が先にPostMovoを許可する必要があります。その後、チャンネルを再接続してください。",
 	"This Pinterest account cannot publish to the chosen board. Choose another board, or reconnect the channel if its access changed.": "このPinterestアカウントは選択したボードに公開できません。別のボードを選ぶか、アクセス権が変わった場合はチャンネルを再接続してください。",
+	"%s does not know this community. Choose another one, then publish again.": "$1でこのコミュニティが見つかりませんでした。別のコミュニティを選んで、もう一度公開してください。",
+	"Only moderators can post in this community. Choose another one, then publish again.": "このコミュニティに投稿できるのはモデレーターだけです。別のコミュニティを選んで、もう一度公開してください。",
 	"YouTube published the video without your thumbnail: it takes one only from channels with a verified phone number. Verify yours at youtube.com/verify, then set the thumbnail on YouTube.": "YouTubeはサムネイルなしで動画を公開しました。サムネイルを設定できるのは、電話番号を確認済みのチャンネルだけです。youtube.com/verifyで確認してから、YouTubeでサムネイルを設定してください。",
 	"Allow Attach Files for the bot in this Discord channel, or remove the attachments.": "このDiscordチャンネルでボットに「ファイルを添付」権限を許可するか、添付ファイルを削除してください。",
 	"Allow the bot to mention those roles, people or @everyone in this Discord channel, or change who the post mentions.": "このDiscordチャンネルで、ボットがこれらのロール、メンバーまたは@everyoneにメンションできるようにするか、投稿でメンションする対象を変更してください。",

@@ -63,6 +63,7 @@ func TestCommunityPickerTakesAPastedAddress(t *testing.T) {
 				_, _ = w.Write([]byte(`{"error":"couldnt_find_object"}`))
 			}
 		},
+		"GET /api/v3/site": answer(`{"my_user":{"moderates":[]}}`),
 		"GET /api/v3/search": func(w http.ResponseWriter, _ *http.Request) {
 			searches++
 			_, _ = w.Write([]byte(`{"communities":[]}`))

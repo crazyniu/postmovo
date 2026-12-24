@@ -667,7 +667,7 @@ func publicationValidationError(issues []capabilities.ValidationIssue) error {
 			message = issue.Message
 		}
 		if issue.Provider != "" {
-			message = issue.Provider + ": " + message
+			message = capabilities.ProviderDisplayName(issue.Provider) + ": " + message
 		}
 		if !slices.Contains(messages, message) {
 			messages = append(messages, message)
@@ -676,7 +676,7 @@ func publicationValidationError(issues []capabilities.ValidationIssue) error {
 	if len(messages) == 0 {
 		return nil
 	}
-	return fmt.Errorf("%w: %s", errPublicationValidationBlocked, strings.Join(messages, "; "))
+	return fmt.Errorf("%w %s", errPublicationValidationBlocked, strings.Join(messages, "; "))
 }
 
 func hasBlockingIssues(issues []capabilities.ValidationIssue) bool {

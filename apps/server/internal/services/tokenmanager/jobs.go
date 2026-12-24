@@ -38,18 +38,19 @@ func scheduleRefreshJob(ctx context.Context, db *bun.DB, target refreshJobPayloa
 	if db == nil || (target.GrantID == "" && target.AccountID == "") || expiresAt.IsZero() {
 		return nil
 	}
+	runAt, err := renewalTime(ctx, db, target, expiresAt)
+	if err != nil {
+		return err
+	}
+	return enqueueRefreshJob(ctx, db, target, runAt)
+}
 
+func enqueueRefreshJob(ctx context.Context, db *bun.DB, target refreshJobPayload, runAt time.Time) error {
 	payloadBytes, err := json.Marshal(target)
 	if err != nil {
 		return err
 	}
 	payload := string(payloadBytes)
-
-	runAt := expiresAt.Add(-refreshLeadTime)
-	now := time.Now().UTC()
-	if runAt.Before(now) {
-		runAt = now
-	}
 
 	return db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
 		workspaceID, err := refreshTargetWorkspace(txCtx, tx, target)

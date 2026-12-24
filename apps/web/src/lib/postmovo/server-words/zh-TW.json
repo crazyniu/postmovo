@@ -26,6 +26,8 @@
 	"Verify your email in Bluesky before publishing videos. Text and image posts remain available.": "請先在 Bluesky 驗證你的電子郵件，才能發佈影片。文字和圖片貼文不受影響。",
 	"Google asks for a new sign-in, or your Google Workspace administrator must allow PostMovo first. Then reconnect this channel.": "Google 要求重新登入，或你的 Google Workspace 管理員必須先允許使用 PostMovo。接著請重新連結頻道。",
 	"This Pinterest account cannot publish to the chosen board. Choose another board, or reconnect the channel if its access changed.": "這個 Pinterest 帳號無法發佈到選取的看板。請選擇其他看板；如果權限有所變更，請重新連結頻道。",
+	"%s does not know this community. Choose another one, then publish again.": "$1 找不到這個社群。請選擇其他社群後，再次發佈。",
+	"Only moderators can post in this community. Choose another one, then publish again.": "只有版主才能在這個社群發文。請選擇其他社群後，再次發佈。",
 	"YouTube published the video without your thumbnail: it takes one only from channels with a verified phone number. Verify yours at youtube.com/verify, then set the thumbnail on YouTube.": "YouTube 已發佈影片，但沒有使用你的縮圖：只有已驗證電話號碼的頻道才能使用自訂縮圖。請前往 youtube.com/verify 完成驗證，再到 YouTube 設定縮圖。",
 	"Allow Attach Files for the bot in this Discord channel, or remove the attachments.": "請在這個 Discord 頻道中允許機器人使用「附加檔案」權限，或移除附件。",
 	"Allow the bot to mention those roles, people or @everyone in this Discord channel, or change who the post mentions.": "請允許機器人在這個 Discord 頻道中提及這些身分組、成員或 @everyone，或修改貼文提及的對象。",
