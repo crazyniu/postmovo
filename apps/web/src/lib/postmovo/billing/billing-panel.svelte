@@ -29,6 +29,7 @@
 	import CancelSubscriptionDialog from './cancel-subscription-dialog.svelte';
 	import { keepPlan, openLink, paymentMethodURL } from './checkout.ts';
 	import InvoiceList from './invoice-list.svelte';
+	import PhoneStoreNotice from './phone-store-notice.svelte';
 	import { SUPPORT_URL } from '../support.ts';
 
 	const PRICING_URL = 'https://postmovo.com/pricing';
@@ -155,12 +156,14 @@
 				<h2 id="billing-plan" class="min-w-0 flex-1 text-base font-semibold">
 					{m.purchase_choice_heading()}
 				</h2>
-				<Button
-					variant="outline"
-					class="[@media(pointer:coarse)]:min-h-11"
-					onclick={() => planDialog.show()}
-					data-testid="billing-change-plan">{m.settings_instance_change_plan()}</Button
-				>
+				{#if !plan.phoneStore}
+					<Button
+						variant="outline"
+						class="[@media(pointer:coarse)]:min-h-11"
+						onclick={() => planDialog.show()}
+						data-testid="billing-change-plan">{m.settings_instance_change_plan()}</Button
+					>
+				{/if}
 				<DropdownMenu.Root>
 					<DropdownMenu.Trigger>
 						{#snippet child({ props })}
@@ -200,6 +203,9 @@
 				</DropdownMenu.Root>
 			</div>
 
+			{#if plan.phoneStore}
+				<PhoneStoreNotice store={plan.phoneStore} class="mb-3" />
+			{/if}
 			{#if plan.pastDue}
 				<InlineNotice
 					tone="error"
@@ -207,7 +213,7 @@
 					class="mb-3"
 				>
 					{#snippet actions()}
-						{#if plan.canManage}
+						{#if plan.canManage && plan.subscribed}
 							<Button variant="outline" size="sm" disabled={working} onclick={updatePaymentMethod}
 								>{m.common_update_payment_method()}</Button
 							>
@@ -234,7 +240,7 @@
 							<p class="text-sm text-muted-foreground" data-testid="billing-period">{periodLine}</p>
 						{/if}
 					</div>
-					{#if plan.endsAt && plan.canManage}
+					{#if plan.endsAt && plan.canManage && plan.subscribed}
 						<Button
 							variant="outline"
 							size="sm"
@@ -346,7 +352,7 @@
 			</p>
 		</section>
 
-		{#if plan.canManage}
+		{#if plan.canManage && !plan.phoneStore}
 			<section class="border-t pt-8" aria-labelledby="billing-email">
 				<h2 id="billing-email" class="text-base font-semibold">
 					{m.postmovo_billing_email_title()}
@@ -386,7 +392,11 @@
 				<h2 id="billing-invoices" class="text-base font-semibold">
 					{m.postmovo_billing_invoices()}
 				</h2>
-				<InvoiceList workspaceId={workspace.id} available={plan.checkoutAvailable} />
+				{#if plan.phoneStore}
+					<p class="mt-3 text-sm text-muted-foreground">{plan.phoneStore.receipts()}</p>
+				{:else}
+					<InvoiceList workspaceId={workspace.id} available={plan.checkoutAvailable} />
+				{/if}
 			</section>
 			<CancelSubscriptionDialog
 				bind:open={canceling}

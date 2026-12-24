@@ -57,6 +57,20 @@ type OIDCStartInput struct {
 	ReturnPath string `query:"return_path"`
 	Signup     bool   `query:"signup" doc:"Whether this login was started from the sign-up page"`
 	Cookie     string `header:"Cookie"`
+
+	OriginReported bool   `query:"origin" doc:"Whether the page says what brought the person"`
+	Source         string `query:"source"`
+	Medium         string `query:"medium"`
+	Campaign       string `query:"campaign"`
+	Referrer       string `query:"referrer"`
+	LandingPage    string `query:"landing_page"`
+}
+
+func (i *OIDCStartInput) origin() *SignUpOrigin {
+	if !i.OriginReported {
+		return nil
+	}
+	return &SignUpOrigin{Source: i.Source, Medium: i.Medium, Campaign: i.Campaign, Referrer: i.Referrer, LandingPage: i.LandingPage}
 }
 
 type OIDCCallbackInput struct {
@@ -222,6 +236,7 @@ func (h *OIDCHandler) start(ctx context.Context, input *OIDCStartInput) (*huma.S
 		Intent:         intent,
 		ReturnPath:     input.ReturnPath,
 		BrowserBinding: oidcBindingCookieValue(input.Cookie),
+		Origin:         signUpOrigin(ctx, input.origin()),
 	})
 	if err != nil {
 		return h.loginErrorRedirect(err)
@@ -617,6 +632,8 @@ func oidcPublicError(err error) string {
 		return disabledaccounts.SignInMessage
 	case errors.Is(err, identity.ErrEmailConflict):
 		return "An account already uses this email. Sign in to that account, then link this provider."
+	case errors.Is(err, identity.ErrHiddenEmailUnknown):
+		return "No PostMovo account uses this Apple Account yet. Sign in the way you did before and add Apple in Settings, or create an account."
 	case errors.Is(err, identity.ErrJITDisabled):
 		return "This identity is not assigned to a PostMovo account."
 	case errors.Is(err, identity.ErrVerifiedEmailRequired):

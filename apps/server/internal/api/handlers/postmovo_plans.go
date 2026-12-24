@@ -48,7 +48,8 @@ func (h *PlansHandler) WithBilling(billing *postmovobilling.Service) *PlansHandl
 }
 
 type PlanSubscription struct {
-	Status   string     `json:"status" doc:"Paddle's subscription status, such as active or past_due"`
+	Store    string     `json:"store" enum:"paddle,app_store,google_play" doc:"Who collects for the plan. A plan bought in the phone app is changed and canceled in that phone's store."`
+	Status   string     `json:"status" doc:"The subscription's status, such as active or past_due"`
 	RenewsAt *time.Time `json:"renews_at,omitempty" doc:"When the next payment is due"`
 	EndsAt   *time.Time `json:"ends_at,omitempty" doc:"When a canceled subscription ends"`
 }
@@ -281,7 +282,7 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 		CheckoutAvailable: h.billing != nil,
 	}
 	if subscription := standing.Subscription; subscription.Live() {
-		body.Subscription = &PlanSubscription{Status: subscription.Status, RenewsAt: planTime(subscription.RenewsAt), EndsAt: planTime(subscription.EndsAt)}
+		body.Subscription = &PlanSubscription{Store: string(subscription.Store), Status: subscription.Status, RenewsAt: planTime(subscription.RenewsAt), EndsAt: planTime(subscription.EndsAt)}
 	}
 	if standing.TrialActive {
 		endsAt := standing.TrialEndsAt

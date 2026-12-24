@@ -35,6 +35,8 @@ const (
 	UserAgentKey       contextKey = "user_agent"
 	ClientIPKey        contextKey = "client_ip"
 	OriginKey          contextKey = "request_origin"
+	CountryKey         contextKey = "client_country"
+	ClientHintKey      contextKey = "client_hint"
 	SecureKey          contextKey = "secure_request"
 	InstallationIDKey  contextKey = "external_app_installation_id"
 	DelegatedScopesKey contextKey = "external_app_delegated_scopes"
@@ -520,10 +522,24 @@ func RequestMetadataMiddleware() func(ctx huma.Context, next func(huma.Context))
 		}
 		ctx = huma.WithValue(ctx, OriginKey, browserOrigin)
 		ctx = huma.WithValue(ctx, ClientIPKey, requestClientIP(ctx))
+		ctx = huma.WithValue(ctx, CountryKey, ctx.Header("CF-IPCountry"))
+		ctx = huma.WithValue(ctx, ClientHintKey, strings.TrimSpace(ctx.Header("X-OpenPost-Client")))
 		ctx = huma.WithValue(ctx, UserAgentKey, strings.TrimSpace(ctx.Header("User-Agent")))
 		ctx = huma.WithValue(ctx, SecureKey, ctx.TLS() != nil || strings.EqualFold(strings.TrimSpace(ctx.Header("X-Forwarded-Proto")), "https"))
 		next(ctx)
 	}
+}
+
+// ClientCountry is the country Cloudflare saw the request come from, if any.
+func ClientCountry(ctx context.Context) string {
+	country, _ := ctx.Value(CountryKey).(string)
+	return country
+}
+
+// ClientHint is what the app that sent the request calls itself, such as ios.
+func ClientHint(ctx context.Context) string {
+	hint, _ := ctx.Value(ClientHintKey).(string)
+	return hint
 }
 
 func IsSecureRequest(ctx context.Context) bool {

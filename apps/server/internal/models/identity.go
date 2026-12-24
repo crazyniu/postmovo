@@ -158,6 +158,7 @@ type OIDCAuthRequest struct {
 	Intent             string    `bun:",notnull" json:"intent"`
 	ReauthAction       string    `bun:"reauth_action,notnull,default:''" json:"reauth_action,omitempty"`
 	ReturnPath         string    `bun:"return_path,notnull,default:'/'" json:"return_path"`
+	SignUpOrigin       string    `bun:"sign_up_origin,notnull,default:''" json:"-"`
 	ExpiresAt          time.Time `bun:",notnull" json:"expires_at"`
 	ConsumedAt         time.Time `bun:",nullzero" json:"consumed_at,omitempty"`
 	CreatedAt          time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`

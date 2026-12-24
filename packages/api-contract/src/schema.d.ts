@@ -9369,8 +9369,13 @@ export interface components {
              * @description When the next payment is due
              */
             renews_at?: string;
-            /** @description Paddle's subscription status, such as active or past_due */
+            /** @description The subscription's status, such as active or past_due */
             status: string;
+            /**
+             * @description Who collects for the plan. A plan bought in the phone app is changed and canceled in that phone's store.
+             * @enum {string}
+             */
+            store: "paddle" | "app_store" | "google_play";
         };
         PlanTrial: {
             active: boolean;
@@ -10463,6 +10468,8 @@ export interface components {
             email: string;
             /** @description Pending workspace invitation token for this email; lets the invitee register while public registration is closed */
             invitation_token?: string;
+            /** @description What brought the person to the sign-up page. Kept once, for statistics. */
+            origin?: components["schemas"]["SignUpOrigin"];
             /** @description User password (min 12 characters) */
             password: string;
             /** @description Optional unique public username; PostMovo creates one from the email when omitted */
@@ -11654,6 +11661,18 @@ export interface components {
             readonly $schema?: string;
             /** @description Signed part upload requests */
             parts: components["schemas"]["SignedMediaUploadPart"][] | null;
+        };
+        SignUpOrigin: {
+            /** @description Campaign name, such as utm_campaign */
+            campaign?: string;
+            /** @description Path of the first page of the website the person opened */
+            landing_page?: string;
+            /** @description Campaign medium, such as utm_medium */
+            medium?: string;
+            /** @description Host of the site the person came from */
+            referrer?: string;
+            /** @description Campaign source, such as utm_source */
+            source?: string;
         };
         SignedMediaUploadPart: {
             /** @description Part URL expiration time */

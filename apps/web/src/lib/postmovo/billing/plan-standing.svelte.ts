@@ -64,6 +64,30 @@ export async function setBillingEmail(workspaceId: string, email: string): Promi
 	storePlan(workspaceId, result.data);
 }
 
+export interface PhoneStore {
+	/** Says where the plan was bought and who can change it. */
+	notice: () => string;
+	manage: () => string;
+	receipts: () => string;
+	/** The store's own list of the person's subscriptions. */
+	href: string;
+}
+
+const phoneStores = {
+	app_store: {
+		notice: m.postmovo_billing_app_store_notice,
+		manage: m.postmovo_billing_app_store_manage,
+		receipts: m.postmovo_billing_app_store_receipts,
+		href: 'https://apps.apple.com/account/subscriptions'
+	},
+	google_play: {
+		notice: m.postmovo_billing_google_play_notice,
+		manage: m.postmovo_billing_google_play_manage,
+		receipts: m.postmovo_billing_google_play_receipts,
+		href: 'https://play.google.com/store/account/subscriptions'
+	}
+} satisfies Record<string, PhoneStore>;
+
 type PlanData = Awaited<ReturnType<ReturnType<typeof planQueryOptions>['queryFn']>>;
 
 /**
@@ -139,9 +163,14 @@ export function createPlanStanding(workspaceId: () => string) {
 		get checkoutAvailable(): boolean {
 			return data?.checkout_available ?? false;
 		},
-		/** A subscription pays for the plan, so it can be changed and canceled here. */
+		/** A subscription bought on the web pays for the plan, so it can be changed and canceled here. */
 		get subscribed(): boolean {
-			return Boolean(data?.subscription);
+			return data?.subscription?.store === 'paddle';
+		},
+		/** The phone's store that sold the plan. Only that store can change or cancel it. */
+		get phoneStore(): PhoneStore | undefined {
+			const store = data?.subscription?.store;
+			return store === 'app_store' || store === 'google_play' ? phoneStores[store] : undefined;
 		},
 		get pastDue(): boolean {
 			return data?.subscription?.status === 'past_due';

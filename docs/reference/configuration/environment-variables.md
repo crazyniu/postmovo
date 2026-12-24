@@ -67,6 +67,7 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `OPENPOST_AUTH_GOOGLE_CLIENT_SECRET` | Required when the Google client ID is configured | empty | Google OAuth client secret. Prefer `OPENPOST_AUTH_GOOGLE_CLIENT_SECRET_FILE` in production. |
 | `OPENPOST_AUTH_SUPABASE_URL` | No | empty | Supabase project URL. Runs Google sign-in through Supabase Auth instead of the Google client above. Allow `/api/v1/auth/oidc/google/callback**` on the app URL in Supabase. |
 | `OPENPOST_AUTH_SUPABASE_PUBLISHABLE_KEY` | Required when the Supabase URL is configured | empty | Supabase publishable (or legacy anon) key. Never the secret or `service_role` key. |
+| `OPENPOST_AUTH_SUPABASE_APPLE` | No | `false` | Shows Sign in with Apple, run through the same Supabase project. Turn it on after the Apple provider is set up there, and allow `/api/v1/auth/oidc/apple/callback**` on the app URL in Supabase. |
 | `OPENPOST_OIDC_ISSUER` | No | empty | Exact issuer for the optional instance-wide OIDC provider. Private network issuers are allowed because this is trusted operator configuration. |
 | `OPENPOST_OIDC_CLIENT_ID` | Required when OIDC issuer is set | empty | Client ID for the instance-wide OIDC provider. |
 | `OPENPOST_OIDC_CLIENT_SECRET` | No | empty | OIDC client secret. Prefer `OPENPOST_OIDC_CLIENT_SECRET_FILE` in production. |

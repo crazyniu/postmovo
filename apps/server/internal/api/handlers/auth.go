@@ -31,6 +31,7 @@ import (
 	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/sessions"
+	"github.com/openpost/backend/internal/services/signups"
 	"github.com/openpost/backend/internal/services/workspaceteam"
 	"github.com/openpost/backend/internal/usernames"
 	"github.com/uptrace/bun"
@@ -146,6 +147,8 @@ type RegisterInput struct {
 		Password        string `json:"password" minLength:"12" maxLength:"1024" doc:"User password (min 12 characters)"`
 		AcceptedLegal   *bool  `json:"accepted_legal,omitempty" doc:"Whether the user accepted the current terms and privacy policy"`
 		InvitationToken string `json:"invitation_token,omitempty" maxLength:"256" doc:"Pending workspace invitation token for this email; lets the invitee register while public registration is closed"`
+
+		Origin *SignUpOrigin `json:"origin,omitempty" doc:"What brought the person to the sign-up page. Kept once, for statistics."`
 	}
 }
 
@@ -433,6 +436,7 @@ func (h *AuthHandler) handleRegister(ctx context.Context, input *RegisterInput) 
 		input.Body.Password,
 		acceptedLegal,
 		input.Body.InvitationToken,
+		signUpOrigin(ctx, input.Body.Origin),
 	)
 	if err != nil {
 		return nil, registrationHTTPError(err)
@@ -482,7 +486,7 @@ func registrationHTTPError(err error) error {
 	}
 }
 
-func (h *AuthHandler) registerUserWithPolicy(ctx context.Context, email, username, password string, acceptedLegal bool, invitationToken string) (*models.User, error) {
+func (h *AuthHandler) registerUserWithPolicy(ctx context.Context, email, username, password string, acceptedLegal bool, invitationToken string, origin signups.Origin) (*models.User, error) {
 	normalizedEmail := strings.TrimSpace(strings.ToLower(email))
 	normalizedUsername := usernames.Normalize(username)
 	userID := uuid.New().String()
@@ -515,7 +519,10 @@ func (h *AuthHandler) registerUserWithPolicy(ctx context.Context, email, usernam
 	}
 
 	err = h.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
-		return h.insertRegistrationUser(txCtx, tx, user, invitationToken)
+		if err := h.insertRegistrationUser(txCtx, tx, user, invitationToken); err != nil {
+			return err
+		}
+		return signups.Record(txCtx, tx, user.ID, signups.MethodEmail, origin, createdAt)
 	})
 	if err != nil {
 		return nil, err

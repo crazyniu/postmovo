@@ -21,7 +21,10 @@ type OrganizationPlan struct {
 	BillingEmail string    `bun:"billing_email,notnull,default:''"`
 	UpdatedAt    time.Time `bun:"updated_at,notnull,default:current_timestamp"`
 
-	// The latest snapshot of the Paddle subscription that pays for the plan.
+	// The latest snapshot of the subscription that pays for the plan, and the
+	// store that collects for it.
+	SubscriptionStore     string    `bun:"subscription_store,notnull,default:''"`
+	StoreSubscriptionID   string    `bun:"store_subscription_id,notnull,default:''"`
 	PaddleCustomerID      string    `bun:"paddle_customer_id,notnull,default:''"`
 	PaddleSubscriptionID  string    `bun:"paddle_subscription_id,notnull,default:''"`
 	SubscriptionStatus    string    `bun:"subscription_status,notnull,default:''"`

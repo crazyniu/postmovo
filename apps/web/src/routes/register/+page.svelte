@@ -33,7 +33,9 @@
 	} from '@openpost/query-catalog';
 	import { authQueryAPI } from '#lib/query/auth.ts';
 	import { queryClient } from '#lib/query/client.ts';
+	import { personalProviders } from '#lib/postmovo/auth/personal-providers.ts';
 	import { captureReferral } from '#lib/postmovo/referral/referral.ts';
+	import { currentArrival, rememberArrival } from '#lib/postmovo/sign-up-origin.ts';
 	import {
 		invitationTokenFromRedirect,
 		loadInvitationPreview,
@@ -46,6 +48,7 @@
 	const invitationToken = invitationTokenFromRedirect(page.url);
 	// PostMovo fork: a Refer a Friend link's code waits here until the account exists.
 	captureReferral(page.url);
+	rememberArrival(page.url, document.referrer);
 	const passwordRegistrationAllowed = (configuration: AuthConfiguration | null) =>
 		Boolean(configuration && (configuration.registration_enabled || invitationToken));
 	let password = $state('');
@@ -62,10 +65,8 @@
 	let oidcProviders = $state.raw<OIDCProvider[]>([]);
 	let registrationRequestSequence = 0;
 	let active = true;
-	// PostMovo: sign-up offers Google and email only.
-	const signupProviders = $derived(
-		oidcProviders.filter((provider) => provider.kind === 'oauth' && provider.id === 'google')
-	);
+	// PostMovo: sign-up offers Google, Apple and email.
+	const signupProviders = $derived(personalProviders(oidcProviders));
 	const passwordLength = $derived(passwordCharacterCount(password));
 	const passwordHasMinimum = $derived(passwordLength >= PASSWORD_MIN_CHARACTERS);
 	const passwordsMatch = $derived(confirmPassword.length > 0 && confirmPassword === password);
@@ -202,7 +203,8 @@
 			email,
 			password,
 			acceptedLegal,
-			invitationToken: invitationToken || undefined
+			invitationToken: invitationToken || undefined,
+			origin: currentArrival()
 		});
 		if (!isCurrentRequest()) return;
 

@@ -16,8 +16,8 @@ import (
 	"golang.org/x/oauth2"
 )
 
-// SupabaseConfig sends first-party Google sign-in through a Supabase project.
-// Supabase runs the Google exchange; PostMovo keeps its own users, sessions
+// SupabaseConfig sends first-party sign-in with Google and Apple through a
+// Supabase project. Supabase runs the exchange; PostMovo keeps its own users, sessions
 // and workspace permissions, and drops the Supabase tokens after reading the
 // identity.
 type SupabaseConfig struct {
@@ -27,8 +27,12 @@ type SupabaseConfig struct {
 
 const maxSupabaseResponseBytes = 1 << 20
 
+// appleRelaySuffix ends the address Apple makes for someone who hides theirs.
+const appleRelaySuffix = "@privaterelay.appleid.com"
+
 func (s *Service) usesSupabase(provider models.IdentityProvider) bool {
-	return provider.ID == GoogleProviderID && provider.Source == "first_party" && s.config.Supabase.URL != ""
+	return (provider.ID == GoogleProviderID || provider.ID == AppleProviderID) &&
+		provider.Source == "first_party" && s.config.Supabase.URL != ""
 }
 
 func (s *Service) supabaseAuthURL(path string) string {
@@ -36,12 +40,12 @@ func (s *Service) supabaseAuthURL(path string) string {
 }
 
 // supabaseAuthorizationURL starts Supabase's PKCE flow. Supabase owns the
-// OAuth state it exchanges with Google, so PostMovo's state travels in the
+// OAuth state it exchanges with the provider, so PostMovo's state travels in the
 // redirect URL, which Supabase returns with the code added.
 //
 // Confirming a sensitive action takes the same round trip. Supabase does not
-// report when the person last signed in to Google, so the proof is that this
-// browser can choose the linked Google account again: a stolen PostMovo session
+// report when the person last signed in to Google or Apple, so the proof is that this
+// browser can choose the linked account again: a stolen PostMovo session
 // alone cannot. Refusing it instead left accounts without a password no way to
 // change their email, add a passkey or delete themselves.
 func (s *Service) supabaseAuthorizationURL(providerID, state, verifier string) string {
@@ -50,7 +54,10 @@ func (s *Service) supabaseAuthorizationURL(providerID, state, verifier string) s
 		"redirect_to":           {s.callbackURL(providerID) + "?" + url.Values{"state": {state}}.Encode()},
 		"code_challenge":        {oauth2.S256ChallengeFromVerifier(verifier)},
 		"code_challenge_method": {"s256"},
-		"prompt":                {"select_account"},
+	}
+	// Supabase passes this on. Apple always asks and does not know it.
+	if providerID == GoogleProviderID {
+		query.Set("prompt", "select_account")
 	}
 	return s.supabaseAuthURL("authorize") + "?" + query.Encode()
 }
@@ -85,9 +92,10 @@ func (s *Service) verifySupabaseCode(
 	if err != nil {
 		return VerifiedIdentity{}, err
 	}
-	// Read the Google identity, never the Supabase user: its subject is the
-	// Google account ID that direct Google sign-in stored, and the user's own
-	// email can come from another sign-in method.
+	// Read the provider's identity, never the Supabase user: its subject is the
+	// account ID the provider gives, the one direct Google sign-in stored and
+	// the phone app gets from Apple, and the user's own email can come from
+	// another sign-in method.
 	for _, linked := range response.User.Identities {
 		if linked.Provider != provider.ID {
 			continue

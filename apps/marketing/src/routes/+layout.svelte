@@ -16,9 +16,10 @@
 	import SiteFooter from './_postmovo/SiteFooter.svelte';
 	import SiteNav from './_postmovo/SiteNav.svelte';
 	import { cardLight } from './_postmovo/motion';
-	import { isIndexable } from './_postmovo/site';
+	import { isIndexable, loginUrl, signupUrl } from './_postmovo/site';
 	import { articleDates, articleTopics, structuredDataForPage } from './_postmovo/structured-data';
 	import TelemetryConsent from '@openpost/ui/components/telemetry-consent';
+	import { currentArrival, handOver, rememberArrival } from '#lib/postmovo/sign-up-origin.ts';
 
 	let { children } = $props();
 	// A translated page describes itself in its own language and names its other languages.
@@ -116,10 +117,25 @@
 					: 'page';
 			captureTelemetryEvent('marketing cta clicked', { action, placement, target });
 		}
+		// The app cannot see what brought someone to this site, so its links take that along.
+		rememberArrival(new URL(location.href), document.referrer);
+		function takeOriginAlong(event: MouseEvent) {
+			if (!(event.target instanceof Element)) return;
+			const anchor = event.target.closest('a');
+			const origin = currentArrival();
+			if (anchor && origin && [signupUrl, loginUrl].includes(anchor.href)) {
+				anchor.href = handOver(anchor.href, origin);
+			}
+		}
 		document.addEventListener('click', measureCTA);
+		// Before the browser follows the link, a middle click or a copied address included.
+		document.addEventListener('pointerdown', takeOriginAlong, true);
+		document.addEventListener('click', takeOriginAlong, true);
 		return () => {
 			stopCardLight();
 			document.removeEventListener('click', measureCTA);
+			document.removeEventListener('pointerdown', takeOriginAlong, true);
+			document.removeEventListener('click', takeOriginAlong, true);
 		};
 	});
 </script>

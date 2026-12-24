@@ -91,6 +91,7 @@ type Config struct {
 	GoogleAuthClientSecret                   string
 	SupabaseAuthURL                          string
 	SupabaseAuthPublishableKey               string
+	SupabaseAuthApple                        bool
 
 	EmailVerificationRequired  bool
 	EmailProvider              string
@@ -247,6 +248,7 @@ func Load() *Config {
 		GoogleAuthClientSecret:     getEnvDefault("OPENPOST_AUTH_GOOGLE_CLIENT_SECRET", ""),
 		SupabaseAuthURL:            strings.TrimRight(strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_SUPABASE_URL", "")), "/"),
 		SupabaseAuthPublishableKey: strings.TrimSpace(getEnvDefault("OPENPOST_AUTH_SUPABASE_PUBLISHABLE_KEY", "")),
+		SupabaseAuthApple:          getEnvBoolWithAliases(false, "OPENPOST_AUTH_SUPABASE_APPLE"),
 
 		EmailVerificationRequired:  getEnvBoolWithAliases(false, "OPENPOST_EMAIL_VERIFICATION_REQUIRED"),
 		EmailProvider:              getEnvEnum("OPENPOST_EMAIL_PROVIDER", "", "smtp", "resend", "cloudflare"),
@@ -751,6 +753,9 @@ func (c *Config) invalidGoogleAuthenticationConfig() []string {
 	}
 	if c.SupabaseAuthURL != "" && !strings.HasPrefix(c.SupabaseAuthURL, "https://") {
 		return []string{"OPENPOST_AUTH_SUPABASE_URL must use https"}
+	}
+	if c.SupabaseAuthApple && c.SupabaseAuthURL == "" {
+		return []string{"OPENPOST_AUTH_SUPABASE_APPLE needs OPENPOST_AUTH_SUPABASE_URL"}
 	}
 	return nil
 }

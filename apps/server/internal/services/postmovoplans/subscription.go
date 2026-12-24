@@ -20,8 +20,20 @@ var ErrOtherSubscription = errors.New("the organization already has a subscripti
 // payment keeps it while Paddle retries; Paddle then cancels or pauses it.
 var liveStatuses = []string{"active", "trialing", "past_due"}
 
-// Subscription is the latest known state of a Paddle subscription.
+// Store is who collects for a subscription.
+type Store string
+
+const (
+	StorePaddle     Store = "paddle"
+	StoreAppStore   Store = "app_store"
+	StoreGooglePlay Store = "google_play"
+)
+
+// Subscription is the latest known state of a subscription. An organization
+// has one, whichever store sold it: a second one is never started while the
+// first is live.
 type Subscription struct {
+	Store      Store
 	ID         string
 	CustomerID string
 	Status     string
@@ -29,6 +41,19 @@ type Subscription struct {
 	RenewsAt   time.Time
 	// EndsAt is set while a cancellation waits for the end of the period.
 	EndsAt time.Time
+}
+
+// subscriptionOf reads the stored subscription, whose id stands in the column
+// of its store.
+func subscriptionOf(row models.OrganizationPlan) Subscription {
+	store, id := Store(row.SubscriptionStore), row.StoreSubscriptionID
+	if row.PaddleSubscriptionID != "" {
+		store, id = StorePaddle, row.PaddleSubscriptionID
+	}
+	return Subscription{
+		Store: store, ID: id, CustomerID: row.PaddleCustomerID, Status: row.SubscriptionStatus,
+		UpdatedAt: row.SubscriptionUpdatedAt, RenewsAt: row.RenewsAt, EndsAt: row.EndsAt,
+	}
 }
 
 // Live reports a subscription that pays for a plan.
@@ -44,10 +69,16 @@ func (s Subscription) Live() bool {
 	return false
 }
 
+// SoldByPhoneStore reports a subscription bought in the phone app. Only the
+// store that sold it can change or cancel it.
+func (s Subscription) SoldByPhoneStore() bool {
+	return s.Store == StoreAppStore || s.Store == StoreGooglePlay
+}
+
 // PastDue reports a renewal payment that failed and is being retried.
 func (s Subscription) PastDue() bool { return s.Status == "past_due" }
 
-// OrganizationOfSubscription returns the organization the subscription pays
+// OrganizationOfSubscription returns the organization the Paddle subscription pays
 // for, or nothing when it is not known yet.
 func (s *Service) OrganizationOfSubscription(ctx context.Context, subscriptionID string) (string, error) {
 	var organizationID string
@@ -74,6 +105,10 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 	if cycle != "yearly" {
 		cycle = "monthly"
 	}
+	paddleID, storeID := subscription.ID, ""
+	if subscription.SoldByPhoneStore() {
+		paddleID, storeID = "", subscription.ID
+	}
 	return s.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
 		row := models.OrganizationPlan{OrganizationID: organizationID, Plan: string(Free), BillingCycle: "monthly", UpdatedAt: s.now()}
 		if _, err := tx.NewInsert().Model(&row).On("CONFLICT (organization_id) DO NOTHING").Exec(ctx); err != nil {
@@ -82,9 +117,9 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		if err := tx.NewSelect().Model(&row).WherePK().For("UPDATE").Scan(ctx); err != nil {
 			return fmt.Errorf("locking organization plan: %w", err)
 		}
-		stored := Subscription{ID: row.PaddleSubscriptionID, Status: row.SubscriptionStatus}
+		stored := subscriptionOf(row)
 		switch {
-		case stored.ID == subscription.ID:
+		case stored.Store == subscription.Store && stored.ID == subscription.ID:
 			if row.SubscriptionUpdatedAt.After(subscription.UpdatedAt) {
 				return nil
 			}
@@ -95,7 +130,8 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		}
 		_, err := tx.NewUpdate().Model((*models.OrganizationPlan)(nil)).
 			Set("plan = ?, channels = ?, billing_cycle = ?", string(plan), channels, cycle).
-			Set("paddle_customer_id = ?, paddle_subscription_id = ?, subscription_status = ?", subscription.CustomerID, subscription.ID, subscription.Status).
+			Set("subscription_store = ?, store_subscription_id = ?", string(subscription.Store), storeID).
+			Set("paddle_customer_id = ?, paddle_subscription_id = ?, subscription_status = ?", subscription.CustomerID, paddleID, subscription.Status).
 			Set("subscription_updated_at = ?, renews_at = ?, ends_at = ?", bun.NullTime{Time: subscription.UpdatedAt}, bun.NullTime{Time: subscription.RenewsAt}, bun.NullTime{Time: subscription.EndsAt}).
 			Set("updated_at = ?", s.now()).
 			Where("organization_id = ?", organizationID).
@@ -107,9 +143,11 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 	})
 }
 
-// RenewingSubscription reports whether a subscription will charge the
-// organization again: it is live and no cancellation is scheduled. Deleting
-// the organization has to wait until that is stopped.
+// RenewingSubscription reports whether Paddle will charge the organization
+// again: its subscription is live and no cancellation is scheduled. Deleting
+// the organization has to wait until that is stopped. A subscription of a phone
+// store does not count: only the person can cancel it, there, and the stores
+// ask that an account can be deleted all the same.
 func RenewingSubscription(ctx context.Context, db interface{ NewSelect() *bun.SelectQuery }, organizationID string) (bool, error) {
 	return db.NewSelect().Model((*models.OrganizationPlan)(nil)).
 		Where("organization_id = ? AND paddle_subscription_id <> '' AND ends_at IS NULL", organizationID).
