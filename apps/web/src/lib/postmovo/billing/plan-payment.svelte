@@ -202,6 +202,17 @@
 		return false;
 	}
 
+	// The plan that runs. It is not the one ordered here when another tab or
+	// another person paid first.
+	const running = $derived(standing.offer ?? plan);
+	$effect(() => {
+		// Paying here as well would buy a second plan.
+		if (step !== 'open' || paying || !order || !standing.subscribed) return;
+		paddle?.Checkout.close();
+		step = 'done';
+		planDialog.bought('plans');
+	});
+
 	function switchCycle(next: BillingCycle) {
 		if (next === current?.cycle || paid) return;
 		cycle = next;
@@ -236,19 +247,19 @@
 			this={place === 'page' ? 'h1' : 'h2'}
 			class="mt-3 text-3xl font-bold tracking-tight"
 			>{order
-				? m.postmovo_subscribe_done_title({ plan: planName(order.plan) })
+				? m.postmovo_subscribe_done_title({ plan: planName(running?.id ?? order.plan) })
 				: m.checkout_managed_success_heading()}</svelte:element
 		>
 		<p class="max-w-sm text-[15px] text-balance text-white/80">
-			{#if !plan}
+			{#if !running || !order}
 				{m.checkout_managed_success_description()}
-			{:else if trial}
+			{:else if standing.trialActive}
 				{m.postmovo_subscribe_trial_done({
-					channels: channelCount(plan.channels),
-					date: nextPayment
+					channels: channelCount(running.channels),
+					date: longDate(standing.trialEndsAt) || nextPayment
 				})}
 			{:else}
-				{m.postmovo_subscribe_done_body({ channels: channelCount(plan.channels) })}
+				{m.postmovo_subscribe_done_body({ channels: channelCount(running.channels) })}
 			{/if}
 		</p>
 		<button
