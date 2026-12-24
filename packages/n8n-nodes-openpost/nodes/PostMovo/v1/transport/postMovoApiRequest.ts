@@ -2,7 +2,7 @@ import type { IExecuteFunctions, IHttpRequestOptions, IN8nHttpFullResponse } fro
 import { sleep } from "n8n-workflow";
 
 import { shouldRetryPostMovo } from "../actions/mapper";
-import { toPostMovoNodeError } from "../errors";
+import { answerOf, headerOf, toPostMovoNodeError } from "../errors";
 
 const credentialsType = "postMovoApi";
 
@@ -22,7 +22,7 @@ export async function postMovoApiRequest(
       )) as IN8nHttpFullResponse;
     } catch (error) {
       lastError = error;
-      const statusCode = responseStatus(error);
+      const statusCode = answerOf(error)?.statusCode;
       if (
         attempt >= maxAttempts ||
         !shouldRetryPostMovo({
@@ -40,14 +40,8 @@ export async function postMovoApiRequest(
   throw toPostMovoNodeError(context.getNode(), lastError);
 }
 
-function responseStatus(error: unknown): number | undefined {
-  if (!error || typeof error !== "object") return undefined;
-  const response = (error as { response?: { statusCode?: number; status?: number } }).response;
-  return response?.statusCode ?? response?.status;
-}
-
 function retryDelayMs(error: unknown, attempt: number): number {
-  const retryAfter = retryAfterHeader(error);
+  const retryAfter = headerOf(answerOf(error)?.headers, "retry-after");
   if (retryAfter) {
     const seconds = Number(retryAfter);
     if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
@@ -55,15 +49,6 @@ function retryDelayMs(error: unknown, attempt: number): number {
     if (Number.isFinite(date)) return Math.max(0, date - Date.now());
   }
   return Math.min(250 * 2 ** (attempt - 1), 2000);
-}
-
-function retryAfterHeader(error: unknown): string {
-  if (!error || typeof error !== "object") return "";
-  const headers = (error as { response?: { headers?: Record<string, unknown> } }).response?.headers;
-  if (!headers) return "";
-  const entry = Object.entries(headers).find(([key]) => key.toLowerCase() === "retry-after");
-  if (!entry) return "";
-  return Array.isArray(entry[1]) ? String(entry[1][0] ?? "") : String(entry[1] ?? "");
 }
 
 function delay(ms: number) {

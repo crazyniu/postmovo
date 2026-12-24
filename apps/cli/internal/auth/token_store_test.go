@@ -4,6 +4,10 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/zalando/go-keyring"
+
+	"github.com/openpost/cli/internal/config"
 )
 
 func TestCredentialRewriteRepairsPermissions(t *testing.T) {
@@ -37,5 +41,28 @@ func TestEmptyFileCredentialDoesNotSelectFileStorage(t *testing.T) {
 	}
 	if hasFileToken(path, "default") {
 		t.Fatal("empty credentials must not hide keyring token")
+	}
+}
+
+// A profile can have an old key in the keyring and the one in use in the file.
+func TestStatusNamesTheStoreTheCommandsUse(t *testing.T) {
+	keyring.MockInit()
+	cfg := &config.Runtime{ProfileName: "default", CredentialPath: filepath.Join(t.TempDir(), "credentials.json")}
+	if store, ok := HasToken(cfg); ok || store != "" {
+		t.Fatalf("without a key = %q %v", store, ok)
+	}
+	if err := NewKeyringStore().Set("default", "old"); err != nil {
+		t.Fatal(err)
+	}
+	if store, ok := HasToken(cfg); !ok || store != "keyring" {
+		t.Fatalf("with a key in the keyring = %q %v", store, ok)
+	}
+	if err := NewInsecureStore(cfg.CredentialPath).Set("default", "new"); err != nil {
+		t.Fatal(err)
+	}
+	store, ok := HasToken(cfg)
+	token, err := NewStore(cfg).Get("default")
+	if !ok || store != "file" || err != nil || token != "new" {
+		t.Fatalf("with a key in the file = %q %v, used %q %v", store, ok, token, err)
 	}
 }

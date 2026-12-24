@@ -41,7 +41,7 @@ func newThreadCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fm, segments, err := parseThreadMarkdown(string(data))
+			fm, segments, err := parseThreadMarkdown(string(plainText(data)))
 			if err != nil {
 				return err
 			}

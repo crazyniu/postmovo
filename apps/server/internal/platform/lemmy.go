@@ -144,7 +144,7 @@ func (l *LemmyAdapter) GetProfile(ctx context.Context, accessToken string) (*Use
 		return nil, err
 	}
 	if site.MyUser == nil {
-		return nil, fmt.Errorf("lemmy profile is unavailable")
+		return nil, errSignedOut()
 	}
 	person := site.MyUser.LocalUserView.Person
 	return &UserProfile{
@@ -202,7 +202,7 @@ func lemmyCommunityIdentity(view lemmyCommunityView) CommunityIdentity {
 // connected instance, so remote communities stay addressable without an
 // account on their origin server.
 func (l *LemmyAdapter) resolveCommunity(ctx context.Context, jwt, ref string) (CommunityIdentity, error) {
-	return resolveCommunity(ctx, providerLemmy, l.instanceURL, "/api/v3/resolve_object", jwt, ref, "lemmy community resolution", lemmyCommunityIdentity)
+	return resolveCommunity(ctx, providerLemmy, l.instanceURL, "/api/v3", jwt, ref, lemmyCommunityIdentity)
 }
 
 // SearchPublishingOptions serves the composer's community and language
@@ -228,7 +228,7 @@ func (l *LemmyAdapter) ValidatePublishingTarget(ctx context.Context, accessToken
 		return err
 	}
 	if identity.PostingRestrictedToMods {
-		return fmt.Errorf("community %s restricts posting to moderators", CommunityDisplayRef(identity.Name, identity.Host))
+		return communityRefusal(communityModeratorsOnlyCode)
 	}
 	return nil
 }
@@ -263,7 +263,7 @@ func (l *LemmyAdapter) Publish(ctx context.Context, accessToken, _ string, req *
 		return PublishResult{}, err
 	}
 	if identity.PostingRestrictedToMods {
-		return PublishResult{}, fmt.Errorf("community %s restricts posting to moderators", CommunityDisplayRef(identity.Name, identity.Host))
+		return PublishResult{}, communityRefusal(communityModeratorsOnlyCode)
 	}
 	communityID, err := strconv.ParseInt(identity.LocalID, 10, 64)
 	if err != nil {

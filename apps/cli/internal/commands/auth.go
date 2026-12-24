@@ -3,7 +3,9 @@ package commands
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
+	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
@@ -37,10 +39,11 @@ func newAuthLoginCmd() *cobra.Command {
 	var insecureStorage bool
 
 	cmd := &cobra.Command{
-		Use:   "login [instance]",
-		Short: "Log in to PostMovo",
-		Long:  "Log in to PostMovo and store the key for the active profile. Without an address the profile's own address is used, which is " + config.DefaultInstance + " unless you changed it.",
-		Args:  cobra.MaximumNArgs(1),
+		Use:         "login [instance]",
+		Short:       "Log in to PostMovo",
+		Long:        "Log in to PostMovo and store the key for the active profile. Without an address the profile's own address is used, which is " + config.DefaultInstance + " unless you changed it.",
+		Args:        cobra.MaximumNArgs(1),
+		Annotations: map[string]string{createsProfile: "yes"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := runtimeFrom(cmd)
 			if err != nil {
@@ -66,6 +69,11 @@ func newAuthLoginCmd() *cobra.Command {
 				return err
 			}
 
+			workspaces, err := api.New(instance, token).ListWorkspaces(cmd.Context())
+			if err != nil {
+				return keyProblem(instance, err)
+			}
+
 			store := auth.NewStore(cfg)
 			if insecureStorage {
 				store = auth.NewInsecureStore(cfg.CredentialPath)
@@ -73,16 +81,24 @@ func newAuthLoginCmd() *cobra.Command {
 			if err := store.Set(cfg.ProfileName, token); err != nil {
 				return fmt.Errorf("store token: %w", err)
 			}
+			var workspace string
 			if err := updateProfile(cfg.ProfileName, func(prof *config.Profile) {
 				prof.Instance = instance
+				chooseWorkspace(prof, workspaces)
+				workspace = prof.WorkspaceName
 			}); err != nil {
 				return err
+			}
+			next := "Choose a workspace with `postmovo workspace use <name>`."
+			if workspace != "" {
+				next = fmt.Sprintf("Using workspace %q.", workspace)
 			}
 			return p.Resultf(map[string]any{
 				"profile":    cfg.ProfileName,
 				"instance":   instance,
+				"workspace":  workspace,
 				"expires_at": expiresAt,
-			}, "Logged in to %s as profile %q.", instance, cfg.ProfileName)
+			}, "Logged in to %s as profile %q. %s", instance, cfg.ProfileName, next)
 		},
 	}
 	cmd.Flags().BoolVar(&device, "device", false, "print the device code and poll without opening a browser")
@@ -200,6 +216,29 @@ func newAuthTokenCmd() *cobra.Command {
 	return cmd
 }
 
+// keyProblem says what to do when the key somebody signs in with does not work.
+func keyProblem(instance string, err error) error {
+	var answer *api.Error
+	if errors.As(err, &answer) && answer.StatusCode == http.StatusUnauthorized {
+		return fmt.Errorf("%s does not accept this key: copy the whole key again, or create a new one under Settings > API", instance)
+	}
+	return fmt.Errorf("check the key with %s: %w", instance, err)
+}
+
+// chooseWorkspace keeps the profile's workspace while the key opens it and
+// otherwise takes the only one there is.
+func chooseWorkspace(prof *config.Profile, workspaces []api.Workspace) {
+	for i := range workspaces {
+		if workspaces[i].ID == prof.WorkspaceID {
+			return
+		}
+	}
+	prof.WorkspaceID, prof.WorkspaceName = "", ""
+	if len(workspaces) == 1 {
+		prof.WorkspaceID, prof.WorkspaceName = workspaces[0].ID, workspaces[0].Name
+	}
+}
+
 func readTokenFromStdin() (string, error) {
 	scanner := bufio.NewScanner(os.Stdin)
 	if !scanner.Scan() {
@@ -208,7 +247,7 @@ func readTokenFromStdin() (string, error) {
 		}
 		return "", fmt.Errorf("no token provided on stdin")
 	}
-	token := strings.TrimSpace(scanner.Text())
+	token := strings.TrimSpace(string(plainText(scanner.Bytes())))
 	if token == "" {
 		return "", fmt.Errorf("no token provided on stdin")
 	}

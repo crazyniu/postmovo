@@ -2,11 +2,15 @@
 
 Official n8n community node for PostMovo. The package is MIT licensed and calls the normal PostMovo REST API with API tokens.
 
-It needs Node.js 22.22 or newer.
+It runs on your own n8n server with Node.js 22.22 or newer.
 
 ## Install
 
-In n8n, open **Settings > Community nodes**, select **Install** and enter `@postmovo/n8n-nodes-postmovo`.
+n8n 3.0 and later install only community nodes that n8n has reviewed, and the review of this one is not done yet. Start your server with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`; without it, n8n answers that the package "is not vetted for installation".
+
+Then open **Settings > Community nodes** in n8n, select **Install** and enter `@postmovo/n8n-nodes-postmovo`.
+
+On n8n Cloud, call the PostMovo API with n8n's HTTP Request node instead: [without the node](https://postmovo.com/docs/automate/n8n#without-the-node).
 
 ## Credentials
 

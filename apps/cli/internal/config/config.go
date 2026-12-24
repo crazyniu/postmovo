@@ -41,6 +41,8 @@ type FlagOverrides struct {
 	Quiet     bool
 	Yes       bool
 	NoColor   bool
+	// NewProfile accepts a profile name the config file does not hold yet.
+	NewProfile bool
 }
 
 // Profile is one named entry in the config file.
@@ -108,7 +110,7 @@ func Load(overrides FlagOverrides) (*Runtime, error) {
 	profileName := cmp.Or(overrides.Profile, os.Getenv("POSTMOVO_PROFILE"), cfg.CurrentProfile, "default")
 
 	prof, ok := cfg.Profiles[profileName]
-	if !ok && profileName != "default" {
+	if !ok && !overrides.NewProfile && profileName != "default" {
 		return nil, fmt.Errorf("profile %q not found in %s", profileName, path)
 	}
 
