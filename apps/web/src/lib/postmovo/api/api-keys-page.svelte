@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The person's own API keys, and below them the clients they register so that
 	// other people can sign in to their app.
+	import { page } from '$app/state';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { apiTokensQueryOptions } from '@openpost/query-catalog';
 	import { Badge } from '@openpost/ui/components/badge';
@@ -26,7 +27,8 @@
 	import type { PickOption } from '../kit/options.ts';
 	import type { TableColumn } from '../kit/table.ts';
 	import { apiUsageQueryOptions, revokeAPIToken } from './api-access.ts';
-	import ApiDrawer from './api-drawer.svelte';
+	import AccessPanels from './access-panels.svelte';
+	import ApiButton from './api-button.svelte';
 	import AppClients from './app-clients.svelte';
 	import { filterKeys, hasRoom, personalKeys, type KeyFilter } from './api.ts';
 	import KeyDrawer from './key-drawer.svelte';
@@ -51,8 +53,8 @@
 		...keyScopes.map((scope) => ({ value: scope.value, label: scope.label() }))
 	];
 
-	let keyOpen = $state(false);
-	let apiOpen = $state(false);
+	// The API drawer of another page leads here to make a key.
+	let keyOpen = $state(page.url.searchParams.get('new') === '1');
 	let pending = $state.raw<APITokenSummary>();
 	let confirmOpen = $state(false);
 	async function revoke(): Promise<DestructiveActionOutcome> {
@@ -156,9 +158,7 @@
 				onpick={(value) => (filter.scope = value)}
 				testId="api-keys-permission"
 			/>
-			<Button variant="outline" onclick={() => (apiOpen = true)} data-testid="api-open">
-				<ThemeIcon role="code" class="size-4" />{m.postmovo_settings_api()}
-			</Button>
+			<ApiButton page="keys"><AccessPanels /></ApiButton>
 			<Button
 				variant="focal"
 				disabled={!room}
@@ -214,7 +214,6 @@
 </PageContainer>
 
 <KeyDrawer bind:open={keyOpen} workspaceId={workspaceCtx.currentWorkspace?.id ?? ''} />
-<ApiDrawer bind:open={apiOpen} />
 <DestructiveConfirmDialog
 	bind:open={confirmOpen}
 	title={m.postmovo_api_revoke_title({ name: pending?.name ?? '' })}

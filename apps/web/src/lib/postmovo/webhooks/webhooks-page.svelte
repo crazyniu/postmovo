@@ -19,6 +19,7 @@
 	import { canOpenSettings } from '#lib/settings-navigation.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
+	import ApiButton from '../api/api-button.svelte';
 	import type { MoreAction } from '../kit/actions.ts';
 	import DataTable from '../kit/data-table.svelte';
 	import type { TableColumn } from '../kit/table.ts';
@@ -179,6 +180,7 @@
 							onclear={() => (search = '')}
 						/>
 					</Toolbar.Fill>
+					<ApiButton page="webhooks" />
 					<Button variant="focal" onclick={() => show()} data-testid="webhooks-add">
 						<ThemeIcon role="add" class="size-4" />{m.postmovo_webhooks_add()}
 					</Button>

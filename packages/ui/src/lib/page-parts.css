@@ -742,6 +742,88 @@
     white-space: pre-wrap;
   }
 
+  /* What the API does: rows that open to a request, two small buttons at the end. */
+  [data-slot="endpoint-list"] {
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+  }
+  [data-slot="endpoint-list"] > [data-slot="collapsible"] + [data-slot="collapsible"] {
+    border-block-start: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="endpoint-list"] > [data-slot="collapsible"][data-state="open"] {
+    background: var(--background);
+  }
+  [data-slot="endpoint"] {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--theme-panel-padding);
+  }
+  [data-slot="endpoint"] > [data-slot="collapsible-trigger"] {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--theme-page-gutter);
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: var(--theme-page-gutter) var(--theme-control-gap);
+    text-align: start;
+  }
+  [data-slot="endpoint"] > [data-slot="collapsible-trigger"]:focus-visible,
+  [data-slot="ai-box"] > [data-slot="collapsible-trigger"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  [data-slot="endpoint"] code {
+    min-width: 0;
+    margin-inline-start: auto;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--theme-type-code-size);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="endpoint-body"] {
+    padding: 0 var(--theme-page-gutter) var(--theme-page-gutter);
+  }
+  [data-slot="endpoint-body"] [data-slot="code-box"],
+  [data-slot="ai-box"] [data-slot="code-box"] {
+    background: var(--card);
+  }
+
+  /* A start for assistants and editors, on the picture's dotted ground. */
+  [data-slot="ai-box"] {
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background:
+      radial-gradient(var(--border) 1px, transparent 1px) 0 0 / 0.75rem 0.75rem,
+      color-mix(in oklab, var(--primary) 5%, var(--card));
+  }
+  [data-slot="ai-box"] > [data-slot="collapsible-trigger"] {
+    display: flex;
+    align-items: center;
+    gap: var(--theme-control-gap);
+    width: 100%;
+    min-height: 2.75rem;
+    padding-inline: var(--theme-page-gutter);
+    font-weight: 500;
+    text-align: start;
+  }
+  [data-slot="ai-box"] > [data-slot="collapsible-trigger"] > :last-child {
+    margin-inline-start: auto;
+  }
+  [data-slot="ai-box-body"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--theme-page-gutter);
+    padding: 0 var(--theme-page-gutter) var(--theme-page-gutter);
+  }
+  [data-slot="ai-box-places"] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--theme-control-gap);
+  }
+
   /* Numbers in one line of boxes, each with what it means. */
   [data-slot="score-row"] {
     display: grid;

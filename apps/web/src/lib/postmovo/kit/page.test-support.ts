@@ -37,13 +37,19 @@ type Json =
 export type Answers = { [path: string]: Json };
 
 /** `answers` holds what each GET path returns; every other path has nothing. */
-export function renderPage(Page: Component, answers: Answers, access: Partial<Workspace> = {}) {
+export function serve(answers: Answers, access: Partial<Workspace> = {}) {
 	vi.spyOn(client, 'GET').mockImplementation(async (url) => ({
 		data: answers[url] ?? { items: [] },
 		response: new Response()
 	}));
 	workspaceCtx.currentWorkspace = { ...workspace, ...access };
-	render(Page, {}, { wrapper: QueryClientProvider, wrapperProps: { client: queryClient } });
+}
+
+export const inApp = { wrapper: QueryClientProvider, wrapperProps: { client: queryClient } };
+
+export function renderPage(Page: Component, answers: Answers, access: Partial<Workspace> = {}) {
+	serve(answers, access);
+	render(Page, {}, inApp);
 }
 
 export function clearPage() {
