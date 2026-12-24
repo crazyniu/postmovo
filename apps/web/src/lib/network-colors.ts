@@ -24,6 +24,7 @@ const SHADED = new Map<string, ColorToken>([
 	['pinterest', '--destructive'],
 	['discord', '--chart-5'],
 	['telegram', '--chart-4'],
+	['slack', '--chart-1'],
 	['googlebusiness', '--chart-5'],
 	['reddit', '--destructive'],
 	['pixelfed', '--chart-4'],

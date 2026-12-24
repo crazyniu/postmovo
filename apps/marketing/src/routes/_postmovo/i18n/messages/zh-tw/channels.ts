@@ -205,6 +205,10 @@ const channels: typeof en = {
 					'把 PostMovo 機器人加入你的頻道或群組，設為可以發文的管理員，再到那裡傳送一個指令。',
 				rule: '圖片或影片下方的文字上限較短，放不下的部分會以第二則訊息送出。'
 			},
+			slack: {
+				connect: '在你的 Slack 工作區授權 PostMovo，再選擇要發文的頻道。',
+				rule: '私人頻道要先邀請 PostMovo 加入。它只會傳送你的貼文，不會讀取你們的對話。'
+			},
 			tumblr: {
 				connect: '用 Tumblr 登入。除非另外選擇，貼文會發佈到你的主要部落格。',
 				rule: '一則貼文可以放圖片或一部影片。'

@@ -7,6 +7,7 @@
     tumblr: "post",
     nostr: "post",
     whop: "post",
+    slack: "post",
     twitch: "chat",
     kick: "chat",
     wordpress: "article",

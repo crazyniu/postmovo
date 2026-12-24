@@ -216,6 +216,10 @@ const channels = {
 					'Add the PostMovo bot to your channel or group as an admin who may post, then send one command there.',
 				rule: 'The text under a picture or video has a shorter limit. What does not fit follows as a second message.'
 			},
+			slack: {
+				connect: 'Approve PostMovo in your Slack workspace, then choose the channels it posts to.',
+				rule: 'Invite PostMovo to a private channel first. It sends your posts and does not read your conversations.'
+			},
 			tumblr: {
 				connect: 'Sign in with Tumblr. Posts go to your main blog unless you pick another one.',
 				rule: 'A post takes pictures or one video.'

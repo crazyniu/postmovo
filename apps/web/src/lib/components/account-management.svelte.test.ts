@@ -8,7 +8,6 @@ import { auth } from '#lib/stores/auth.ts';
 import { userProfileDefaults } from '#lib/test-fixtures/user-profile.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 import AccountManagement from './account-management.svelte';
-import AccountSlackDialog from './account-slack-dialog.svelte';
 import '../../routes/layout.css';
 
 afterEach(() => {
@@ -315,40 +314,4 @@ it('rejects unsafe authorization URLs without reflecting provider data', async (
 		.toHaveTextContent(/Couldn’t connect through Zernio/);
 	expect(document.body.textContent).not.toContain('secret');
 	expect(onContinue).not.toHaveBeenCalled();
-});
-
-it('connects one Slack channel without reflecting errors containing a bot token', async () => {
-	const onConnected = vi.fn().mockResolvedValue(undefined);
-	const connection = {
-		account_ids: ['channel-1'],
-		workspace_id: 'workspace-slack',
-		open_fresh_composer: true
-	};
-	const post = vi
-		.spyOn(client, 'POST')
-		.mockRejectedValueOnce(new Error('xoxb-fake'))
-		.mockResolvedValueOnce({ data: connection, response: new Response() });
-	render(AccountSlackDialog, {
-		workspaceID: 'workspace-slack',
-		isCurrent: () => true,
-		onClose: vi.fn(),
-		onConnected
-	});
-	await page.getByLabelText('Channel ID').fill('C0123456789');
-	const token = page.getByLabelText('Slack bot token');
-	await expect.element(token).toHaveAttribute('type', 'password');
-	await token.fill('xoxb-fake');
-	const submit = page.getByRole('dialog').getByRole('button', { name: 'Connect', exact: true });
-	await submit.click();
-	await expect.element(page.getByText(/Check the bot token/)).toBeVisible();
-	await expect.element(page.getByText('xoxb-fake')).not.toBeInTheDocument();
-	await submit.click();
-	expect(post).toHaveBeenLastCalledWith(
-		'/accounts/slack/channel',
-		expect.objectContaining({
-			body: { channel_id: 'C0123456789', bot_token: 'xoxb-fake', workspace_id: 'workspace-slack' },
-			cache: 'no-store'
-		})
-	);
-	await vi.waitFor(() => expect(onConnected).toHaveBeenCalledWith(connection));
 });

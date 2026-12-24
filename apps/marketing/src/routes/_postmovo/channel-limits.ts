@@ -80,6 +80,7 @@ const limits = {
 		video: { files: 'MP4, MOV' },
 		deletes: true
 	},
+	slack: { text: 12000, images: { most: 10, files: 'JPEG, PNG, GIF' }, deletes: true },
 	tumblr: {
 		text: 50000,
 		images: { most: 30, files: 'JPEG, PNG, WebP, GIF' },

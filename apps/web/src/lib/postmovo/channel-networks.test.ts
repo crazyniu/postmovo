@@ -12,14 +12,15 @@ const providers = [
 	{ platform: 'devnull' }
 ];
 
-test('offers every network but Slack and dev/null', () => {
+test('offers every network but dev/null', () => {
 	expect(offeredNetworks(providers).map((provider) => provider.platform)).toEqual([
 		'youtube',
 		'pixelfed',
 		'discord',
 		'telegram',
 		'mastodon',
-		'nostr'
+		'nostr',
+		'slack'
 	]);
 });
 

@@ -11,6 +11,7 @@
 	import { formatSocialAccountName } from '#lib/utils.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
+	import { Input } from '@openpost/ui/components/input';
 	import * as RadioGroup from '@openpost/ui/components/radio-group';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -42,7 +43,15 @@
 		platform ? getPlatformName(platform) : m.accounts_callback_social_account()
 	);
 	let options = $derived(selection?.options ?? []);
-	let allowsMultiple = $derived(platform === 'linkedin');
+	// PostMovo: a Slack workspace can have hundreds of channels.
+	const searchableFrom = 10;
+	let search = $state('');
+	let shownOptions = $derived.by(() => {
+		const words = search.trim().toLocaleLowerCase();
+		if (!words) return options;
+		return options.filter((option) => optionTitle(option).toLocaleLowerCase().includes(words));
+	});
+	let allowsMultiple = $derived(platform === 'linkedin' || platform === 'slack');
 	let selectedCount = $derived(allowsMultiple ? selectedIds.length : selectedId ? 1 : 0);
 	let shellTitle = $derived.by(() => {
 		if (viewState === 'error') return m.accounts_callback_attention_heading();
@@ -191,7 +200,9 @@
 <StandaloneShell
 	title={shellTitle}
 	description={viewState === 'selection' && allowsMultiple
-		? m.accounts_callback_linkedin_selection()
+		? platform === 'slack'
+			? m.postmovo_slack_channel_selection()
+			: m.accounts_callback_linkedin_selection()
 		: undefined}
 	maxWidth="lg"
 	loading={viewState === 'loading'}
@@ -238,8 +249,18 @@
 			<fieldset class="space-y-3" disabled={submitting}>
 				<legend class="sr-only">{m.accounts_callback_available({ platform: platformName })}</legend>
 				{#if allowsMultiple}
-					{#each options as option (option.id)}
+					{#if options.length > searchableFrom}
+						<Input
+							type="search"
+							bind:value={search}
+							placeholder={m.postmovo_composer_channels_search()}
+							aria-label={m.postmovo_composer_channels_search()}
+						/>
+					{/if}
+					{#each shownOptions as option (option.id)}
 						{@render optionCard(option, true)}
+					{:else}
+						<p class="text-sm text-muted-foreground">{m.stock_media_empty()}</p>
 					{/each}
 				{:else}
 					<RadioGroup.Root

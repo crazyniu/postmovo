@@ -105,10 +105,10 @@ func TestPublishingConnectionsAreAvailable(t *testing.T) {
 	for _, network := range []string{"slack", "snapchat"} {
 		require.Contains(t, catalog.Body.String(), `"provider":"`+network+`"`)
 	}
-	for _, obsolete := range []string{"/accounts/zernio/discover", "/accounts/zernio/import"} {
+	for _, obsolete := range []string{"/accounts/zernio/discover", "/accounts/zernio/import", "/accounts/slack/channel"} {
 		require.NotContains(t, api.OpenAPI().Paths, obsolete)
 	}
-	for _, path := range []string{"/accounts/zernio", "/accounts/zernio/profiles", "/accounts/zernio/connect", "/accounts/zernio/complete", "/accounts/slack/channel"} {
+	for _, path := range []string{"/accounts/zernio", "/accounts/zernio/profiles", "/accounts/zernio/connect", "/accounts/zernio/complete"} {
 		require.Contains(t, api.OpenAPI().Paths, path)
 	}
 }

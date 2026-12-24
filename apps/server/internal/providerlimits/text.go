@@ -21,8 +21,14 @@ import (
 )
 
 const (
-	// SlackTextLimit prevents silent truncation in chat.postMessage.
-	SlackTextLimit = 40000
+	// SlackTextLimit stays below the 13,200 characters after which
+	// chat.postMessage answers msg_blocks_too_long for a formatted message.
+	// Slack documents no number; measured 2026-12-24.
+	SlackTextLimit = 12_000
+	// SlackMaxImages and SlackImageMaxBytes are PostMovo's own bounds; Slack
+	// takes up to 50 blocks per message.
+	SlackMaxImages     = 10
+	SlackImageMaxBytes = 20 << 20
 	// XStandardTextLimit is the X post limit without a premium subscription.
 	XStandardTextLimit = 280
 	// XPremiumTextLimit is the X post limit with Basic/Premium/Premium+.

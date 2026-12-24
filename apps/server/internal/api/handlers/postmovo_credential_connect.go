@@ -42,6 +42,7 @@ var oauthNetworkCatalog = []ProviderInfo{
 	{Platform: "tumblr", DisplayName: "Tumblr", AuthMode: "oauth", Description: "Post text, photos and videos to your Tumblr blogs.", Capabilities: []string{"Text posts", "Image posts", "Videos", "Scheduling", "MCP workflows"}},
 	{Platform: "twitch", DisplayName: "Twitch", AuthMode: "oauth", Description: "Send messages and announcements to your Twitch chat.", Capabilities: chatNetworkCapabilities},
 	{Platform: "kick", DisplayName: "Kick", AuthMode: "oauth", Description: "Send messages to your Kick chat.", Capabilities: chatNetworkCapabilities},
+	{Platform: "slack", DisplayName: "Slack", AuthMode: "oauth", Description: "Send messages and pictures to your Slack channels.", Capabilities: []string{"Channel messages", "Image posts", "Scheduling", "MCP workflows"}},
 	{Platform: "dribbble", DisplayName: "Dribbble", AuthMode: "oauth", Description: "Publish shots to your Dribbble profile.", Capabilities: []string{"Shots", "Scheduling", "MCP workflows"}},
 }
 

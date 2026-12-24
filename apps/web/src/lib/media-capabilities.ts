@@ -101,6 +101,7 @@ export function validateProviderMedia(
 		case 'kick':
 			return validateImagesOnly(provider, media, 0);
 		case 'whop':
+		case 'slack':
 			return validateImagesOnly(provider, media, 10);
 		case 'dribbble':
 			return validateImagesOnly(provider, media, 1);

@@ -13,6 +13,7 @@ const networks = [
 	'googlebusiness',
 	'discord',
 	'telegram',
+	'slack',
 	'pixelfed',
 	'peertube',
 	'lemmy',
@@ -32,12 +33,9 @@ const networks = [
 /** How many networks PostMovo offers, for copy that names the number. */
 export const offeredNetworkCount = networks.length;
 
-// Slack takes a bot token only from an instance admin, through the API, and
-// dev/null publishes nowhere, so the app offers neither.
-const unofferedNetworks = new Set(['slack', 'devnull']);
-
+// dev/null publishes nowhere, so the app doesn't offer it.
 export function offeredNetworks<P extends { platform: string }>(providers: readonly P[]): P[] {
-	return providers.filter((provider) => !unofferedNetworks.has(provider.platform));
+	return providers.filter((provider) => provider.platform !== 'devnull');
 }
 
 /** The networks most people post to, best known first. */
@@ -54,6 +52,7 @@ export const popularNetworks: readonly string[] = [
 	'mastodon',
 	'discord',
 	'telegram',
+	'slack',
 	'wordpress',
 	'tumblr',
 	'twitch'

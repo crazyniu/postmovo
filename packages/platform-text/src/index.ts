@@ -133,6 +133,13 @@ export const PLATFORM_LIMITS = {
     media: "Text only",
     note: "Sent to your chat as one line.",
   },
+  slack: {
+    key: "slack",
+    name: "Slack",
+    charLimit: 12_000,
+    media: "Up to 10 images",
+    note: "Sent as written; nobody in the channel is notified.",
+  },
   dribbble: {
     key: "dribbble",
     name: "Dribbble",

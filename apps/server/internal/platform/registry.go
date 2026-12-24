@@ -114,6 +114,12 @@ var appBuilders = map[string]appBuilder{
 		}
 		return NewDribbbleAdapter(app.ClientID, app.ClientSecret, app.RedirectURI), nil
 	},
+	providerSlack: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
+		if err := requireOAuthApp(app); err != nil {
+			return nil, err
+		}
+		return NewSlackAdapter(app.ClientID, app.ClientSecret, app.RedirectURI), nil
+	},
 	providerPeerTube: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
 		return NewPeerTubeAdapter(app.InstanceURL), nil
 	},
@@ -123,7 +129,6 @@ var appBuilders = map[string]appBuilder{
 		}
 		return NewPixelfedAdapter(app.ClientID, app.ClientSecret, app.RedirectURI, app.InstanceURL), nil
 	},
-	providerSlack: func(_ AppConfig, _ RegistryOptions) (Adapter, error) { return &SlackAdapter{}, nil },
 	providerBluesky: func(_ AppConfig, _ RegistryOptions) (Adapter, error) {
 		return NewBlueskyAdapter(""), nil
 	},

@@ -31,6 +31,7 @@ var (
 		{platform.AppConfig{Provider: "twitch"}, "TWITCH", oauthFields},
 		{platform.AppConfig{Provider: "kick"}, "KICK", oauthFields},
 		{platform.AppConfig{Provider: "dribbble"}, "DRIBBBLE", oauthFields},
+		{platform.AppConfig{Provider: "slack"}, "SLACK", oauthFields},
 		{platform.AppConfig{Provider: "discord", ConnectionMode: platform.ConnectionModeBot}, "DISCORD", []string{"CLIENT_ID", "CLIENT_SECRET", "BOT_TOKEN"}},
 		{platform.AppConfig{Provider: "telegram"}, "TELEGRAM", []string{"BOT_TOKEN", "BOT_USERNAME", "WEBHOOK_SECRET"}},
 	}

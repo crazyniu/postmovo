@@ -81,6 +81,7 @@ const pages: typeof en = {
 		mastodon: { title: 'Posts e threads', text: 'posts e threads' },
 		discord: { title: 'Anúncios de canal', text: 'anúncios de canal' },
 		telegram: { title: 'Posts de canal', text: 'posts de canal' },
+		slack: { title: 'Mensagens de canal', text: 'mensagens de canal' },
 		tumblr: { title: 'Textos, fotos e vídeos', text: 'textos, fotos e vídeos' },
 		wordpress: { title: 'Posts de blog', text: 'posts de blog' },
 		devto: { title: 'Artigos', text: 'artigos' },

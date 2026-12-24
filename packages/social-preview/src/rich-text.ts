@@ -62,6 +62,7 @@ const rules: Record<PreviewPlatformKey, RichTextRules> = {
   tiktok: { hashtag: "all", mention: "meta" },
   discord: { url: "full", markdownLink: true, angleUrl: true, mention: "discord" },
   telegram: { url: "full", bareUrl: true, hashtag: "all", mention: "telegram" },
+  slack: { url: "full" },
   pinterest: {},
   reddit: { url: "full", markdownLink: true, mention: "reddit" },
   googlebusiness: {},

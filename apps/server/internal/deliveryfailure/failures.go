@@ -241,7 +241,18 @@ var providerFailureOverrides = map[string]providerFailureOverride{
 		kind:    KindPermission,
 		action:  ActionEdit,
 	},
+	"slack:not_in_channel":                        {message: slackChannelLostMessage},
+	"slack:channel_not_found":                     {message: slackChannelLostMessage},
+	"slack:is_archived":                           {message: "This Slack channel is archived. Restore it in Slack, then publish again."},
+	"slack:restricted_action":                     {message: slackChannelRestrictedMessage},
+	"slack:restricted_action_read_only_channel":   {message: slackChannelRestrictedMessage},
+	"slack:restricted_action_thread_only_channel": {message: slackChannelRestrictedMessage},
 }
+
+const (
+	slackChannelLostMessage       = "PostMovo cannot reach this Slack channel. Invite PostMovo to it in Slack, then publish again."
+	slackChannelRestrictedMessage = "This Slack channel does not let PostMovo post. Ask an admin of the Slack workspace to allow it, then publish again."
+)
 
 func classifyProviderSpecificFailure(err error, providerErr *platform.HTTPError) (Failure, bool) {
 	if providerErr.Code == "youtube:daily_upload_quota_exceeded" {

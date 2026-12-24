@@ -204,6 +204,10 @@ const channels: typeof en = {
 					'把 PostMovo 机器人加入你的频道或群组，设为可以发帖的管理员，再到那里发送一条指令。',
 				rule: '图片或视频下方的文字上限较短，放不下的部分会作为第二条消息发出。'
 			},
+			slack: {
+				connect: '在你的 Slack 工作区里授权 PostMovo，再选择要发布到的频道。',
+				rule: '私有频道需要先邀请 PostMovo 加入。它只发送你的帖子，不会读取你们的对话。'
+			},
 			tumblr: {
 				connect: '用 Tumblr 登录。除非另外选择，帖子会发布到你的主博客。',
 				rule: '一条帖子可以放图片或一个视频。'
