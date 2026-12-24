@@ -20,6 +20,7 @@ import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
 import '../compose/time_sheet.dart';
+import '../plans/buy.dart';
 import 'post_card.dart';
 import 'post_numbers.dart';
 import 'posts_data.dart';
@@ -90,7 +91,7 @@ class _PostPageState extends ConsumerState<PostPage> {
     if (_busy) return false;
     setState(() => _busy = true);
     try {
-      await action(ref.read(apiProvider));
+      await withPlan(context, ref, () => action(ref.read(apiProvider)));
       return true;
     } on ApiError catch (e) {
       if (mounted) say(context, troubleText(context, e), bad: true);

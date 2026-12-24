@@ -498,6 +498,7 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
 /// What went wrong in one sentence.
 String troubleText(BuildContext context, Object error) {
   if (error is! ApiError) return context.t.errorServer;
+  if (error.linkOnX) return context.t.xLinkCosts;
   final detail = error.detail;
   if (detail != null && detail.isNotEmpty) return detail;
   return switch (error.trouble) {

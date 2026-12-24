@@ -164,6 +164,20 @@ GoRoute rising(
 
 final rootKey = GlobalKey<NavigatorState>();
 
+/// What is sold, and what buying it leads to.
+final planRoutes = [
+  rising(
+    '/plans',
+    (_, s) =>
+        PlansPage(network: s.extra as String?, sending: s.uri.queryParameters['for'] == 'post'),
+  ),
+  side('/plans/compare', (_, s) => ComparePage(first: s.extra as String? ?? 'essentials')),
+  rising('/plans/change', (_, s) => ChoosePlanPage(start: s.extra as Order?)),
+  rising('/plans/payment', (_, _) => const PaymentFailedPage()),
+  rising('/plans/trial-ended', (_, _) => const TrialEndedPage()),
+  rising('/plans/done', (_, s) => PlanDonePage(network: s.extra as String?)),
+];
+
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
   ref
@@ -239,12 +253,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       side('/assistants', (_, _) => const AssistantsPage()),
       side('/settings', (_, _) => const SettingsPage()),
       side('/settings/delete', (_, _) => const DeleteAccountPage()),
-      rising('/plans', (_, s) => PlansPage(network: s.extra as String?)),
-      side('/plans/compare', (_, s) => ComparePage(first: s.extra as String? ?? 'essentials')),
-      rising('/plans/change', (_, s) => ChoosePlanPage(start: s.extra as Order?)),
-      rising('/plans/payment', (_, _) => const PaymentFailedPage()),
-      rising('/plans/trial-ended', (_, _) => const TrialEndedPage()),
-      rising('/plans/done', (_, s) => PlanDonePage(network: s.extra as String?)),
+      ...planRoutes,
       StatefulShellRoute(
         pageBuilder: (_, state, shell) => WayPage(Way.fade, key: state.pageKey, child: shell),
         navigatorContainerBuilder: (_, shell, children) => Shell(shell: shell, pages: children),

@@ -22,6 +22,7 @@ import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
 import '../account/account_data.dart';
+import '../plans/buy.dart';
 import '../posts/post_card.dart';
 import '../posts/posts_data.dart';
 import 'channel_settings.dart';
@@ -228,7 +229,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
           await post.store();
         } on ApiError catch (e) {
           // It stays on the phone, whatever the reason.
-          if (!e.passing) post.refused ??= e.forPeople;
+          if (!e.passing) post.refused ??= Composer.reasonOf(e);
         }
       }
       await post.keep();
@@ -305,7 +306,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
     try {
-      await post.launch(at);
+      await withPlan(context, ref, () => post.launch(at));
       if (!mounted) return;
       postsChanged(ref);
       ref.invalidate(draftsProvider);
@@ -342,7 +343,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     HapticFeedback.mediumImpact();
     if (_post!.theirs != null) return unawaited(_versions());
     if (_post!.refused == Composer.goneMark || _post!.refused == Composer.outMark) return;
-    if (e.status == 402) {
+    if (e.status == 402 && !e.linkOnX) {
       return say(
         context,
         troubleText(context, e),
@@ -869,6 +870,7 @@ class _Notice extends StatelessWidget {
       ),
       Composer(refused: Composer.goneMark) => (t.deletedElsewhere, null, null),
       Composer(refused: Composer.outMark) => (t.wentOutElsewhere, null, null),
+      Composer(refused: Composer.linkMark) => (t.xLinkCosts, null, null),
       Composer(refused: final String why) when why.isNotEmpty => (
         why,
         t.seePlans,

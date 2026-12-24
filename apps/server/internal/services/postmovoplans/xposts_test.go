@@ -47,6 +47,7 @@ func refusedOnX(t *testing.T, err error, message string, links bool) {
 	require.ErrorAs(t, err, &refusal)
 	require.Equal(t, message, refusal.Message)
 	require.Equal(t, links, refusal.Links)
+	require.NotContains(t, refusal.DeliveryFailure().Message, "$", "a failed post shows in the phone app, which names no price of the web")
 }
 
 func TestPostsOnXCountByTheMonth(t *testing.T) {
