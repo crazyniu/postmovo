@@ -282,10 +282,7 @@ url = "${mcpUrl}"`
 			code: `{
   "mcpServers": {
     "postmovo": {
-      "url": "${mcpUrl}",
-      "auth": {
-        "CLIENT_ID": "Cursor"
-      }
+      "url": "${mcpUrl}"
     }
   }
 }`
@@ -293,7 +290,7 @@ url = "${mcpUrl}"`
 		steps: [
 			{
 				title: 'Edit the MCP file',
-				text: 'Add the entry above to ~/.cursor/mcp.json for all projects, or to .cursor/mcp.json for one. Keep the CLIENT_ID line: Cursor cannot sign in without it.'
+				text: 'Add the entry above to ~/.cursor/mcp.json for all projects, or to .cursor/mcp.json for one.'
 			},
 			{
 				title: 'Connect and sign in',

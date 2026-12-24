@@ -65,6 +65,7 @@
 	let error = $state('');
 	let submitting = $state(false);
 	let redirecting = $state(false);
+	let editorLink = $state('');
 	let pendingDecision = $state<boolean | null>(null);
 	let oauthWorkspaceScope = $state('');
 	let externalApplicationName = $state('');
@@ -97,16 +98,20 @@
 			.map((scope) => scope.trim())
 			.filter(Boolean)
 	);
+	let requestedMCPScopes = $derived(requestedScopes.filter((scope) => scope.startsWith('mcp:')));
+	// A tool that registered itself is always here for the MCP server.
+	let registeredTool = $derived(params.client_id.startsWith('mcp_client_'));
 	let isExternalApplication = $derived(
-		params.client_id.startsWith('op_app_') ||
-			!requestedScopes.some((scope) => scope.startsWith('mcp:'))
+		params.client_id.startsWith('op_app_') || (!registeredTool && !requestedMCPScopes.length)
 	);
 	// MCP clients can request every scope in shared server discovery. Consent and
 	// the token exchange must agree on the subset supported by the MCP resource.
 	let scopes = $derived(
 		isExternalApplication
 			? requestedScopes
-			: requestedScopes.filter((scope) => scope.startsWith('mcp:'))
+			: requestedMCPScopes.length
+				? requestedMCPScopes
+				: ['mcp:full']
 	);
 
 	let requestsMCPAccess = $derived(scopes.some((scope) => scope.startsWith('mcp:')));
@@ -154,7 +159,7 @@
 	}
 
 	function clientDisplayName(clientID: string) {
-		if (!clientID) return m.oauth_authorize_default_client();
+		if (!clientID || registeredTool) return m.oauth_authorize_default_client();
 		const host = hostname(clientID);
 		if (host) return host;
 		return clientID;
@@ -175,6 +180,13 @@
 		if (!params.code_challenge) return m.oauth_authorize_missing_pkce_challenge();
 		if (params.code_challenge_method !== 'S256') return m.oauth_authorize_pkce_s256_required();
 		return '';
+	}
+
+	// An editor's own link opens the editor and leaves this page behind.
+	function goBack(url: string) {
+		redirecting = true;
+		if (!/^https?:/.test(url)) editorLink = url;
+		window.location.href = url;
 	}
 
 	async function submit(approved: boolean) {
@@ -229,8 +241,7 @@
 				if (apiError || !data?.redirect_url) {
 					throw new Error(apiError?.detail ?? m.oauth_authorize_failed());
 				}
-				redirecting = true;
-				window.location.href = data.redirect_url;
+				goBack(data.redirect_url);
 				return;
 			}
 			const body: components['schemas']['CreateMCPOAuthAuthorizationInputBody'] = {
@@ -245,8 +256,7 @@
 			if (apiError || !data?.redirect_url) {
 				throw new Error(apiError?.detail ?? m.oauth_authorize_failed());
 			}
-			redirecting = true;
-			window.location.href = data.redirect_url;
+			goBack(data.redirect_url);
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : m.oauth_authorize_failed();
 		} finally {
@@ -425,7 +435,17 @@
 	<ThemeIcon role="unlink" class="size-6" />
 {/snippet}
 
-{#if requestError && !isExternalApplication}
+{#if editorLink}
+	<StandaloneShell
+		title={m.postmovo_connect_back({ site: clientLabel })}
+		description={m.cli_authorize_close_tab()}
+		lead={appTiles}
+	>
+		<Button href={editorLink} variant="outline" class="h-11 w-full">
+			{m.postmovo_consent_open({ client: clientLabel })}
+		</Button>
+	</StandaloneShell>
+{:else if requestError && !isExternalApplication}
 	<StandaloneShell
 		title={m.postmovo_link_broken_heading()}
 		description={m.postmovo_link_broken_body()}

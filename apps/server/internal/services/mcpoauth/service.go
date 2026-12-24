@@ -11,7 +11,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"net"
 	"net/http"
 	"net/url"
 	"slices"
@@ -21,6 +20,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/netguard"
+	"github.com/openpost/backend/internal/oauthredirect"
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/uptrace/bun"
@@ -53,6 +53,7 @@ type Service struct {
 	db         *bun.DB
 	tokens     *apitokens.Service
 	httpClient *http.Client
+	clientKey  []byte
 	now        func() time.Time
 }
 
@@ -111,10 +112,13 @@ type clientMetadata struct {
 	Scope                   string   `json:"scope"`
 }
 
-func NewService(db *bun.DB, tokens *apitokens.Service) *Service {
+// NewService takes the key that signs the client IDs of tools that register
+// themselves.
+func NewService(db *bun.DB, tokens *apitokens.Service, clientKey string) *Service {
 	return &Service{
 		db:         db,
 		tokens:     tokens,
+		clientKey:  []byte(clientKey),
 		httpClient: netguard.NewHTTPClient(5*time.Second, clientMetadataURLPolicy),
 		now: func() time.Time {
 			return time.Now().UTC()
@@ -349,6 +353,9 @@ func (s *Service) resolveClient(ctx context.Context, clientID, redirectURI, scop
 	if clientID == "" {
 		return "", ErrInvalidClient
 	}
+	if strings.HasPrefix(clientID, registeredClientPrefix) {
+		return s.resolveRegisteredClient(clientID, redirectURI)
+	}
 	clientURL, err := validateClientMetadataURL(clientID)
 	if err != nil {
 		return resolveFallbackClient(clientID, redirectURI)
@@ -396,7 +403,7 @@ func (s *Service) fetchClientMetadata(ctx context.Context, clientURL string) (cl
 }
 
 func validateClientMetadata(metadata clientMetadata, redirectURI, scope string) error {
-	if len(metadata.RedirectURIs) == 0 || !redirectURIRegistered(metadata.RedirectURIs, redirectURI) {
+	if len(metadata.RedirectURIs) == 0 || !oauthredirect.Registered(metadata.RedirectURIs, redirectURI) {
 		return ErrInvalidClient
 	}
 	if metadata.TokenEndpointAuthMethod != "" && metadata.TokenEndpointAuthMethod != "none" {
@@ -540,11 +547,8 @@ func validCodeParam(value string) bool {
 }
 
 func validateRedirectURI(raw string) (*url.URL, error) {
-	parsed, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || parsed.Scheme == "" || parsed.Host == "" || parsed.Fragment != "" || parsed.User != nil {
-		return nil, ErrInvalidRequest
-	}
-	if !oauthURLSchemeAllowed(parsed.Scheme, parsed.Hostname()) {
+	parsed, ok := oauthredirect.Parse(raw)
+	if !ok {
 		return nil, ErrInvalidRequest
 	}
 	return parsed, nil
@@ -561,31 +565,19 @@ func validateClientMetadataURL(raw string) (*url.URL, error) {
 	return parsed, nil
 }
 
-func oauthURLSchemeAllowed(scheme, host string) bool {
-	return scheme == "https" || (scheme == "http" && isLoopbackHost(host))
-}
-
+// fallbackRedirectAllowed is for a client that only has a name: it returns to
+// ChatGPT or to an app on the person's own computer.
 func fallbackRedirectAllowed(raw string) bool {
 	parsed, err := validateRedirectURI(raw)
 	if err != nil {
 		return false
 	}
-	host := strings.ToLower(parsed.Hostname())
-	switch host {
+	switch strings.ToLower(parsed.Hostname()) {
 	case "chatgpt.com", "chat.openai.com":
 		return strings.HasPrefix(parsed.EscapedPath(), "/connector")
 	default:
-		return isLoopbackHost(host)
+		return oauthredirect.OnComputer(parsed)
 	}
-}
-
-func isLoopbackHost(host string) bool {
-	host = strings.Trim(strings.ToLower(host), "[]")
-	if host == "localhost" {
-		return true
-	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsLoopback()
 }
 
 func generateSecretHash() (string, string, error) {

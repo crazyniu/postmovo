@@ -87,7 +87,7 @@ func TestWorkspaceSettingsEndpointsFollowTheRoleMatrix(t *testing.T) {
 		APITokenService:     tokens,
 		SessionService:      sessions.NewService(db),
 		CLIAuthService:      cliauth.NewService(db, tokens),
-		MCPOAuthService:     mcpoauth.NewService(db, tokens),
+		MCPOAuthService:     mcpoauth.NewService(db, tokens, "client-key"),
 		ExternalApps:        externalapps.NewService(db, tokens, "https://app.example.test"),
 		NotificationService: notificationService,
 	})

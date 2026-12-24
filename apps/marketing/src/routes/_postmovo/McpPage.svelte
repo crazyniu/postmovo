@@ -155,7 +155,7 @@
 		{
 			question: 'My client asks for an OAuth client ID. What do I enter?',
 			answer: [
-				'ChatGPT: enter ChatGPT and leave the secret empty. Cursor: add "auth": { "CLIENT_ID": "Cursor" } to mcp.json. Claude and VS Code need nothing extra.'
+				'Any name works: enter ChatGPT in ChatGPT, for example, and leave the secret empty. Claude, Cursor, VS Code and Gemini CLI register by themselves.'
 			]
 		},
 		{

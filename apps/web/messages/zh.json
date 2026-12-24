@@ -2050,6 +2050,7 @@
 	"postmovo_consent_no_channels": "连接或移除渠道",
 	"postmovo_consent_no_changes": "更改 {app} 里的任何内容",
 	"postmovo_consent_all_workspaces": "我的所有工作区",
+	"postmovo_consent_open": "打开 {client}",
 	"postmovo_consent_returns_web": "允许后会回到 {host}。",
 	"postmovo_consent_returns_local": "允许后会回到这台电脑上的 {client}。",
 	"postmovo_consent_disconnect": "可随时在设置中断开 {client}。",

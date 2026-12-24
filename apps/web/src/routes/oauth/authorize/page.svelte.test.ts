@@ -199,6 +199,37 @@ describe('OAuth authorization request validation', () => {
 		});
 	});
 
+	it('leads back to an editor that registered itself and opens through its own link', async () => {
+		const url = new URL('http://localhost/oauth/authorize');
+		url.search = new URLSearchParams({
+			response_type: 'code',
+			client_id: 'mcp_client_eyJuYW1lIjoiQ3Vyc29yIn0.signature',
+			redirect_uri: 'cursor://anysphere.cursor-mcp/oauth/callback',
+			scope: 'openid email profile',
+			code_challenge: '3rgf7n37A6IgrmPpqiynur2As3KRmee9Zl1gtrIEXRg',
+			code_challenge_method: 'S256'
+		}).toString();
+		mocks.pageValue.url = url;
+		mocks.get.mockResolvedValue({
+			data: { name: 'Cursor', redirect_host: 'anysphere.cursor-mcp', local: true },
+			error: undefined,
+			response: new Response(null, { status: 200 })
+		});
+		const back = 'cursor://anysphere.cursor-mcp/oauth/callback?code=one-use';
+		mocks.post.mockResolvedValue({ data: { redirect_url: back }, error: undefined });
+
+		const screen = await renderAuthorizePage();
+		await expect.element(screen.getByText(/go back to Cursor on this computer/)).toBeVisible();
+		await screen.getByRole('button', { name: 'Allow access' }).click();
+		expect(mocks.post).toHaveBeenCalledWith('/mcp/oauth/authorize', {
+			body: expect.objectContaining({ scope: 'mcp:full', workspace_id: 'workspace-1' })
+		});
+		await expect.element(screen.getByRole('heading', { name: 'Back to Cursor' })).toBeVisible();
+		await expect
+			.element(screen.getByRole('link', { name: 'Open Cursor' }))
+			.toHaveAttribute('href', back);
+	});
+
 	it('authorizes every eligible current workspace when selected', async () => {
 		mocks.pageValue.url = new URL(
 			'http://localhost/oauth/authorize?response_type=code&client_id=op_app_1&redirect_uri=https%3A%2F%2Fclient.example%2Fcallback&scope=workspace%3Aread+accounts%3Aread&code_challenge=challenge&code_challenge_method=S256'

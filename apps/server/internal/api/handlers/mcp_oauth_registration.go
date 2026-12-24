@@ -49,14 +49,6 @@ func supportedOAuthCapabilities() oauthCapabilities {
 	}
 }
 
-// defaultRegistrationScopes is the ceiling for a client that omits scope. MCP
-// clients such as Claude register without scope and ask for it at authorization,
-// where the user still consents to what they get. Clients that need granular
-// scopes name them at registration.
-func defaultRegistrationScopes() []string {
-	return []string{externalapps.ScopeMCPRead, externalapps.ScopeMCPFull}
-}
-
 // RFC 7591 section 2: unrecognized metadata is ignored, so this struct lists
 // only the fields OpenPost acts on and is decoded without DisallowUnknownFields.
 type dynamicClientRegistrationRequest struct {
@@ -68,23 +60,51 @@ type dynamicClientRegistrationRequest struct {
 	ResponseTypes           []string `json:"response_types"`
 }
 
-func (h *MCPOAuthHandler) registerExternalApplication(c echo.Context) error {
+// register answers RFC 7591. A tool for the MCP server gets a client ID that
+// needs no storage. An application that names REST scopes is stored, where the
+// operator allows it.
+func (h *MCPOAuthHandler) register(c echo.Context) error {
+	request, err := decodeRegistrationRequest(http.MaxBytesReader(c.Response().Writer, c.Request().Body, 64*1024))
+	if err != nil {
+		return h.invalidClientMetadata(c, "%s", err)
+	}
+	metadata, err := validateRegistrationMetadata(request)
+	if err != nil {
+		return h.invalidClientMetadata(c, "%s", err)
+	}
+	if len(metadata.scopes) == 0 {
+		return h.registerMCPClient(c, request)
+	}
+	return h.registerExternalApplication(c, request, metadata)
+}
+
+func (h *MCPOAuthHandler) invalidClientMetadata(c echo.Context, format string, args ...any) error {
+	return h.oauthError(c, http.StatusBadRequest, "invalid_client_metadata", fmt.Sprintf(format, args...))
+}
+
+// registerMCPClient answers with what the server honors, not with an echo of
+// the request (RFC 7591 section 3.2.1): the client is public and may ask for
+// every MCP scope, because the person sees and decides on the consent page.
+func (h *MCPOAuthHandler) registerMCPClient(c echo.Context, request dynamicClientRegistrationRequest) error {
+	clientID, err := h.service.RegisterClient(request.ClientName, request.RedirectURIs)
+	if err != nil {
+		return h.invalidClientMetadata(c, "client_name can have up to 120 characters, and redirect_uris must list the HTTPS or http://localhost addresses the client returns to, without fragments or credentials")
+	}
+	return c.JSON(http.StatusCreated, map[string]any{
+		"client_id": clientID, "client_id_issued_at": time.Now().Unix(),
+		"client_name": request.ClientName, "redirect_uris": request.RedirectURIs,
+		"token_endpoint_auth_method": authMethodNone,
+		"grant_types":                []string{grantAuthorizationCode}, "response_types": []string{responseTypeCode},
+		"scope": externalapps.ScopeMCPRead + " " + externalapps.ScopeMCPFull,
+	})
+}
+
+func (h *MCPOAuthHandler) registerExternalApplication(c echo.Context, request dynamicClientRegistrationRequest, metadata registrationMetadata) error {
 	if h.externalApps == nil || !h.externalApps.DynamicRegistrationEnabled() {
 		return h.oauthError(c, http.StatusForbidden, "access_denied", "Dynamic client registration is disabled")
 	}
 	if h.limiter == nil || !h.limiter.Allow("oauth-register:"+registrationClientIP(c), dynamicClientRegistrationsPerHour, time.Hour) {
 		return h.oauthError(c, http.StatusTooManyRequests, "temporarily_unavailable", "Dynamic client registration is rate limited")
-	}
-	invalid := func(format string, args ...any) error {
-		return h.oauthError(c, http.StatusBadRequest, "invalid_client_metadata", fmt.Sprintf(format, args...))
-	}
-	request, err := decodeRegistrationRequest(http.MaxBytesReader(c.Response().Writer, c.Request().Body, 64*1024))
-	if err != nil {
-		return invalid("%s", err)
-	}
-	metadata, err := validateRegistrationMetadata(request)
-	if err != nil {
-		return invalid("%s", err)
 	}
 	registered, err := h.externalApps.RegisterDynamicApplication(c.Request().Context(), externalapps.RegisterApplicationInput{
 		Name: request.ClientName, ClientType: metadata.clientType, RedirectURIs: request.RedirectURIs, AllowedScopes: metadata.scopes,
@@ -92,11 +112,11 @@ func (h *MCPOAuthHandler) registerExternalApplication(c echo.Context) error {
 	if err != nil {
 		switch {
 		case errors.Is(err, externalapps.ErrInvalidScope):
-			return invalid("Unsupported scope")
+			return h.invalidClientMetadata(c, "Unsupported scope")
 		case errors.Is(err, externalapps.ErrInvalidRequest):
-			return invalid("client_name must be 1 to 120 characters and redirect_uris must list 1 to 10 HTTPS redirect URLs without fragments or credentials")
+			return h.invalidClientMetadata(c, "client_name must be 1 to 120 characters and redirect_uris must list 1 to 10 HTTPS or http://localhost redirect URLs without fragments or credentials")
 		default:
-			return invalid("Invalid client metadata")
+			return h.invalidClientMetadata(c, "Invalid client metadata")
 		}
 	}
 	return c.JSON(http.StatusCreated, map[string]any{
@@ -110,7 +130,7 @@ func (h *MCPOAuthHandler) registerExternalApplication(c echo.Context) error {
 }
 
 // registrationMetadata is client metadata that passed validation, with
-// defaults applied.
+// defaults applied. It has no scopes when the client is here for the MCP server.
 type registrationMetadata struct {
 	clientType, authMethod            string
 	grantTypes, responseTypes, scopes []string
@@ -163,17 +183,32 @@ func validateRegistrationMetadata(request dynamicClientRegistrationRequest) (reg
 	if metadata.responseTypes, err = registeredValues("response_types", request.ResponseTypes, capabilities.ResponseTypes); err != nil {
 		return metadata, err
 	}
-	metadata.scopes = strings.Fields(request.Scope)
-	if len(metadata.scopes) == 0 {
-		metadata.scopes = defaultRegistrationScopes()
+	if metadata.scopes = restScopes(strings.Fields(request.Scope)); len(metadata.scopes) == 0 {
+		return metadata, nil
 	}
 	if unsupported := unsupportedValues(metadata.scopes, capabilities.Scopes); len(unsupported) > 0 {
 		return metadata, fmt.Errorf("unsupported scope %s; supported: %s", strings.Join(unsupported, " "), strings.Join(capabilities.Scopes, " "))
 	}
-	if mixesMCPScopes(metadata.scopes) {
-		return metadata, fmt.Errorf("scope cannot combine %s or %s with granular scopes; register them separately", externalapps.ScopeMCPRead, externalapps.ScopeMCPFull)
-	}
 	return metadata, nil
+}
+
+// restScopes returns the scopes of an application for the REST API, and none
+// for a client that names an MCP scope or nothing this server knows. The two
+// never go together: an AI tool that asks for everything gets the MCP server.
+func restScopes(requested []string) []string {
+	known := 0
+	for _, scope := range requested {
+		if scope == externalapps.ScopeMCPRead || scope == externalapps.ScopeMCPFull {
+			return nil
+		}
+		if slices.Contains(externalapps.SupportedScopes(), scope) {
+			known++
+		}
+	}
+	if known == 0 {
+		return nil
+	}
+	return requested
 }
 
 // registeredValues returns the requested values after checking each is
@@ -186,16 +221,6 @@ func registeredValues(field string, requested, supported []string) ([]string, er
 		return nil, fmt.Errorf("unsupported %s %s; supported: %s", field, strings.Join(unsupported, " "), strings.Join(supported, " "))
 	}
 	return requested, nil
-}
-
-func mixesMCPScopes(scopes []string) bool {
-	mcp := 0
-	for _, scope := range scopes {
-		if scope == externalapps.ScopeMCPRead || scope == externalapps.ScopeMCPFull {
-			mcp++
-		}
-	}
-	return mcp != 0 && mcp != len(scopes)
 }
 
 func unsupportedValues(requested, supported []string) []string {

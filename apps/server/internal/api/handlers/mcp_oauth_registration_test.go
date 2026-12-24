@@ -63,7 +63,7 @@ func TestDynamicRegistrationRejectsUnsupportedMetadata(t *testing.T) {
 	}{
 		{"grant type", "client_credentials", map[string]any{"grant_types": []string{"authorization_code", "client_credentials"}}},
 		{"response type", "token", map[string]any{"response_types": []string{"token"}}},
-		{"mixed mcp and granular scopes", "mcp:", map[string]any{"scope": "mcp:full workspace:read"}},
+		{"unknown scope", "everything:write", map[string]any{"scope": "workspace:read everything:write"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			body := map[string]any{"client_name": "X", "redirect_uris": []string{"https://example.com/cb"}, "scope": "workspace:read"}
@@ -158,7 +158,10 @@ func TestDynamicRegistrationRejectsWithSpecificErrors(t *testing.T) {
 		{"wrong type", `{"client_name":"X","redirect_uris":"https://e.com/cb"}`, "redirect_uris"},
 		{"not json", `nope`, "JSON"},
 		{"http redirect", `{"client_name":"X","redirect_uris":["http://e.com/cb"]}`, "redirect_uris"},
-		{"missing name", `{"redirect_uris":["https://e.com/cb"]}`, "client_name"},
+		{"no redirect", `{"client_name":"X"}`, "redirect_uris"},
+		{"script redirect", `{"client_name":"X","redirect_uris":["javascript://localhost/%0aalert(1)"]}`, "redirect_uris"},
+		{"long name", `{"client_name":"` + strings.Repeat("x", 121) + `","redirect_uris":["https://e.com/cb"]}`, "client_name"},
+		{"application without a name", `{"redirect_uris":["https://e.com/cb"],"scope":"workspace:read"}`, "client_name"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/oauth/register", strings.NewReader(tc.body))
@@ -215,36 +218,126 @@ func mcpToolNames(t *testing.T, listed map[string]any) []string {
 	return names
 }
 
-// registerAndConnect registers a client from body, authorizes requestedScope
-// for the MCP resource, and exchanges the code.
-func registerAndConnect(t *testing.T, srv *mcpOAuthTestServer, apps *externalapps.Service, body map[string]any, requestedScope string) (clientID string, tokens map[string]any) {
+// connectTool registers an AI tool, lets the signed-in person allow it and
+// exchanges the code, the way the tool and the consent page do.
+func (s *mcpOAuthTestServer) connectTool(t *testing.T, body map[string]any, returnTo, scope string) string {
 	t.Helper()
-	resp := srv.request(t, http.MethodPost, "/oauth/register", body, "")
+	resp := s.request(t, http.MethodPost, "/oauth/register", body, "")
 	require.Equal(t, http.StatusCreated, resp.Code, resp.Body.String())
 	var registered struct {
-		ClientID string `json:"client_id"`
-		Scope    string `json:"scope"`
+		ClientID     string   `json:"client_id"`
+		AuthMethod   string   `json:"token_endpoint_auth_method"`
+		RedirectURIs []string `json:"redirect_uris"`
+		Scope        string   `json:"scope"`
 	}
 	require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &registered))
-	if _, explicit := body["scope"]; !explicit {
-		require.ElementsMatch(t, []string{"mcp:read", "mcp:full"}, strings.Fields(registered.Scope))
+	require.NotContains(t, resp.Body.String(), "client_secret")
+	require.Equal(t, "none", registered.AuthMethod)
+	require.Equal(t, body["redirect_uris"], registered.RedirectURIs)
+	require.Equal(t, "mcp:read mcp:full", registered.Scope)
+
+	verifier := strings.Repeat("c", 43)
+	allowed := s.request(t, http.MethodPost, "/api/v1/mcp/oauth/authorize", map[string]any{
+		"approved": true, "workspace_id": "ws-1", "response_type": "code", "client_id": registered.ClientID, "redirect_uri": returnTo,
+		"scope": scope, "state": "s", "code_challenge": mcpOAuthPKCEChallenge(verifier), "code_challenge_method": "S256",
+		"resource": "https://app.openpost.test/mcp",
+	}, "web-token")
+	require.Equal(t, http.StatusOK, allowed.Code, allowed.Body.String())
+	var authorization struct {
+		RedirectURL string `json:"redirect_url"`
 	}
-	redirect := body["redirect_uris"].([]string)[0]
+	require.NoError(t, json.Unmarshal(allowed.Body.Bytes(), &authorization))
+	require.True(t, strings.HasPrefix(authorization.RedirectURL, returnTo+"?"), authorization.RedirectURL)
+	redirect, err := url.Parse(authorization.RedirectURL)
+	require.NoError(t, err)
+
+	tokenResp := s.form(t, "/oauth/token", url.Values{
+		"grant_type": {"authorization_code"}, "code": {redirect.Query().Get("code")}, "redirect_uri": {returnTo},
+		"client_id": {registered.ClientID}, "code_verifier": {verifier}, "resource": {"https://app.openpost.test/mcp"},
+	})
+	require.Equal(t, http.StatusOK, tokenResp.Code, tokenResp.Body.String())
+	var token struct {
+		AccessToken string `json:"access_token"`
+	}
+	require.NoError(t, json.Unmarshal(tokenResp.Body.Bytes(), &token))
+	return token.AccessToken
+}
+
+// The registrations are what these tools really send.
+func TestToolsThatRegisterThemselvesReachMCP(t *testing.T) {
+	t.Parallel()
+	srv := newMCPOAuthTestServer(t)
+	cursor := []string{"cursor://anysphere.cursor-mcp/oauth/callback", "https://www.cursor.com/agents/mcp/oauth/callback", "http://localhost:8787/callback"}
+	grants := []string{"authorization_code", "refresh_token"}
+	for _, tc := range []struct {
+		name, returnTo, scope string
+		redirects             []string
+		extra                 map[string]any
+	}{
+		{"Gemini CLI MCP Client", "http://localhost:41234/oauth/callback", "mcp:read mcp:full", []string{"http://localhost:41234/oauth/callback"}, map[string]any{"grant_types": grants, "token_endpoint_auth_method": "none", "scope": ""}},
+		{"Cursor", cursor[0], "mcp:full", cursor, map[string]any{"grant_types": grants, "token_endpoint_auth_method": "none"}},
+		{"Cursor on the web", cursor[1], "mcp:full", cursor, nil},
+		{"Another port", "http://127.0.0.1:50123/callback", "mcp:full", []string{"http://127.0.0.1:3334/callback"}, nil},
+		{"Asks for a secret", "https://automation.example/callback", "mcp:full", []string{"https://automation.example/callback"}, map[string]any{"token_endpoint_auth_method": "client_secret_basic"}},
+		{"Asks for everything", "https://e.example/cb", "mcp:full", []string{"https://e.example/cb"}, map[string]any{"scope": strings.Join(externalapps.SupportedScopes(), " ")}},
+		{"Asks for a profile", "https://e.example/cb", "mcp:full", []string{"https://e.example/cb"}, map[string]any{"scope": "openid email profile"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body := map[string]any{"client_name": tc.name, "redirect_uris": tc.redirects}
+			for key, value := range tc.extra {
+				body[key] = value
+			}
+			token := srv.connectTool(t, body, tc.returnTo, tc.scope)
+			require.Contains(t, mcpToolNames(t, srv.listMCPTools(t, token)), "create_post")
+			var stored models.APIToken
+			require.NoError(t, srv.db.NewSelect().Model(&stored).Where("token_prefix = ?", tokenPrefix(t, token)).Scan(t.Context()))
+			require.Equal(t, tc.name, stored.Name)
+		})
+	}
+	t.Run("read only", func(t *testing.T) {
+		token := srv.connectTool(t, map[string]any{"client_name": "Reader", "redirect_uris": []string{"https://e.example/cb"}}, "https://e.example/cb", "mcp:read")
+		tools := mcpToolNames(t, srv.listMCPTools(t, token))
+		require.NotContains(t, tools, "create_post")
+		require.Contains(t, tools, "list_posts")
+	})
+	stored, err := srv.db.NewSelect().Model((*models.ExternalApplication)(nil)).Count(t.Context())
+	require.NoError(t, err)
+	require.Zero(t, stored)
+}
+
+func TestApplicationsRegisterThemselvesOnlyWhereTheOperatorAllowsIt(t *testing.T) {
+	t.Parallel()
+	srv := newMCPOAuthTestServer(t)
+	resp := srv.request(t, http.MethodPost, "/oauth/register", map[string]any{
+		"client_name": "Automation", "redirect_uris": []string{"https://automation.example/cb"}, "scope": "workspace:read",
+	}, "")
+	require.Equal(t, http.StatusForbidden, resp.Code, resp.Body.String())
+}
+
+// connectApplication connects an application a person created, with access to
+// the MCP server. Its tokens can be refreshed.
+func connectApplication(t *testing.T, srv *mcpOAuthTestServer, apps *externalapps.Service, scope string) (clientID string, tokens map[string]any) {
+	t.Helper()
+	const redirect = "https://client.example/callback"
+	registered, err := apps.RegisterApplication(t.Context(), externalapps.RegisterApplicationInput{
+		Name: "Client", ClientType: externalapps.ClientTypePublic, RedirectURIs: []string{redirect},
+		AllowedScopes: []string{externalapps.ScopeMCPRead, externalapps.ScopeMCPFull}, CreatedByUserID: "user-1",
+	})
+	require.NoError(t, err)
 	verifier := strings.Repeat("c", 43)
 	authorized, err := apps.Authorize(t.Context(), externalapps.AuthorizeInput{
-		UserID: "user-1", SessionID: "session-1", ClientID: registered.ClientID, RedirectURI: redirect,
-		Scopes:          strings.Fields(requestedScope),
+		UserID: "user-1", SessionID: "session-1", ClientID: registered.Application.ClientID, RedirectURI: redirect,
+		Scopes: []string{scope}, CodeChallenge: mcpOAuthPKCEChallenge(verifier),
 		WorkspaceGrants: []externalapps.WorkspaceGrantInput{{WorkspaceID: "ws-1", AllCurrentAccounts: true}},
-		CodeChallenge:   mcpOAuthPKCEChallenge(verifier),
 	})
 	require.NoError(t, err)
 	tokenResp := srv.form(t, "/oauth/token", url.Values{
 		"grant_type": {"authorization_code"}, "code": {authorized.Code}, "redirect_uri": {redirect},
-		"client_id": {registered.ClientID}, "code_verifier": {verifier}, "resource": {"https://app.openpost.test/mcp"},
+		"client_id": {registered.Application.ClientID}, "code_verifier": {verifier}, "resource": {"https://app.openpost.test/mcp"},
 	})
 	require.Equal(t, http.StatusOK, tokenResp.Code, tokenResp.Body.String())
 	require.NoError(t, json.Unmarshal(tokenResp.Body.Bytes(), &tokens))
-	return registered.ClientID, tokens
+	return registered.Application.ClientID, tokens
 }
 
 func refreshTokens(t *testing.T, srv *mcpOAuthTestServer, clientID string, tokens map[string]any) map[string]any {
@@ -259,45 +352,22 @@ func refreshTokens(t *testing.T, srv *mcpOAuthTestServer, clientID string, token
 	return out
 }
 
-func TestChatGPTDynamicRegistrationConnectsToMCPEndToEnd(t *testing.T) {
+func TestApplicationTokenKeepsItsAccessToMCPAfterARefresh(t *testing.T) {
 	t.Parallel()
 	srv, apps := newMCPDCRServer(t)
-	clientID, tokens := registerAndConnect(t, srv, apps, map[string]any{
-		"client_name":                "ChatGPT",
-		"redirect_uris":              []string{"https://chatgpt.com/connector_platform_oauth_redirect"},
-		"token_endpoint_auth_method": "none",
-		"scope":                      "mcp:read mcp:full",
-		"grant_types":                []string{"authorization_code", "refresh_token"},
-		"response_types":             []string{"code"},
-	}, "mcp:full")
+	clientID, tokens := connectApplication(t, srv, apps, "mcp:full")
 	require.Equal(t, "https://app.openpost.test/mcp", tokens["resource"])
-	require.Contains(t, mcpToolNames(t, srv.listMCPTools(t, tokens["access_token"].(string))), "create_post")
-
 	refreshed := refreshTokens(t, srv, clientID, tokens)
 	require.NotEqual(t, tokens["access_token"], refreshed["access_token"])
-	require.Contains(t, mcpToolNames(t, srv.listMCPTools(t, refreshed["access_token"].(string))), "create_post")
+	for _, token := range []string{tokens["access_token"].(string), refreshed["access_token"].(string)} {
+		require.Contains(t, mcpToolNames(t, srv.listMCPTools(t, token)), "create_post")
+	}
 }
 
-func TestClaudeDynamicRegistrationWithoutScopeAuthorizesMCPFull(t *testing.T) {
+func TestReadOnlyApplicationStaysReadOnlyAtMCP(t *testing.T) {
 	t.Parallel()
 	srv, apps := newMCPDCRServer(t)
-	_, tokens := registerAndConnect(t, srv, apps, map[string]any{
-		"client_name":                "Claude",
-		"redirect_uris":              []string{"https://claude.ai/api/mcp/auth_callback"},
-		"grant_types":                []string{"authorization_code", "refresh_token"},
-		"response_types":             []string{"code"},
-		"token_endpoint_auth_method": "none",
-		"client_uri":                 "https://claude.ai",
-	}, "mcp:full")
-	require.Contains(t, mcpToolNames(t, srv.listMCPTools(t, tokens["access_token"].(string))), "create_post")
-}
-
-func TestReadOnlyDynamicClientStaysReadOnlyAtMCP(t *testing.T) {
-	t.Parallel()
-	srv, apps := newMCPDCRServer(t)
-	clientID, tokens := registerAndConnect(t, srv, apps, map[string]any{
-		"client_name": "Reader", "redirect_uris": []string{"https://example.com/cb"}, "scope": "mcp:read mcp:full",
-	}, "mcp:read")
+	clientID, tokens := connectApplication(t, srv, apps, "mcp:read")
 	for _, token := range []string{tokens["access_token"].(string), refreshTokens(t, srv, clientID, tokens)["access_token"].(string)} {
 		tools := mcpToolNames(t, srv.listMCPTools(t, token))
 		require.NotContains(t, tools, "create_post")
@@ -308,9 +378,7 @@ func TestReadOnlyDynamicClientStaysReadOnlyAtMCP(t *testing.T) {
 func TestRevokedInstallationMCPTokenIsRejected(t *testing.T) {
 	t.Parallel()
 	srv, apps := newMCPDCRServer(t)
-	_, tokens := registerAndConnect(t, srv, apps, map[string]any{
-		"client_name": "ChatGPT", "redirect_uris": []string{"https://chatgpt.com/cb"}, "scope": "mcp:read mcp:full",
-	}, "mcp:full")
+	_, tokens := connectApplication(t, srv, apps, "mcp:full")
 	access := tokens["access_token"].(string)
 	srv.listMCPTools(t, access)
 	_, err := srv.db.NewUpdate().Model((*models.ExternalAppInstallation)(nil)).Set("revoked_at = ?", time.Now().UTC()).Where("revoked_at IS NULL").Exec(t.Context())
@@ -319,27 +387,21 @@ func TestRevokedInstallationMCPTokenIsRejected(t *testing.T) {
 	require.Equal(t, http.StatusUnauthorized, resp.Code, resp.Body.String())
 }
 
-func TestDynamicMCPClientCannotExceedConsentedBoundaries(t *testing.T) {
+func TestApplicationCannotExceedItsRegisteredScopes(t *testing.T) {
 	t.Parallel()
 	srv, apps := newMCPDCRServer(t)
-	granularReg := srv.request(t, http.MethodPost, "/oauth/register", map[string]any{
+	resp := srv.request(t, http.MethodPost, "/oauth/register", map[string]any{
 		"client_name": "Granular", "redirect_uris": []string{"https://example.com/cb"}, "scope": "workspace:read",
 	}, "")
-	require.Equal(t, http.StatusCreated, granularReg.Code, granularReg.Body.String())
+	require.Equal(t, http.StatusCreated, resp.Code, resp.Body.String())
 	var granular struct {
 		ClientID string `json:"client_id"`
 	}
-	require.NoError(t, json.Unmarshal(granularReg.Body.Bytes(), &granular))
+	require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &granular))
 	_, err := apps.Authorize(t.Context(), externalapps.AuthorizeInput{
 		UserID: "user-1", SessionID: "session-1", ClientID: granular.ClientID, RedirectURI: "https://example.com/cb",
 		Scopes: []string{"mcp:full"}, CodeChallenge: mcpOAuthPKCEChallenge(strings.Repeat("c", 43)),
 		WorkspaceGrants: []externalapps.WorkspaceGrantInput{{WorkspaceID: "ws-1", AllCurrentAccounts: true}},
 	})
 	require.ErrorIs(t, err, externalapps.ErrInvalidScope)
-
-	mixed := srv.request(t, http.MethodPost, "/oauth/register", map[string]any{
-		"client_name": "Mixed", "redirect_uris": []string{"https://example.com/cb"}, "scope": "mcp:full workspace:read",
-	}, "")
-	require.Equal(t, http.StatusBadRequest, mixed.Code, mixed.Body.String())
-	require.Contains(t, mixed.Body.String(), "mcp:")
 }

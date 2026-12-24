@@ -55,12 +55,7 @@ export function manualInstall(agent: ManualAgentID, serverURL: string): string {
 		case 'codex':
 			return `[mcp_servers.postmovo]\nurl = "${serverURL}"`;
 		case 'cursor':
-			// PostMovo has no dynamic client registration, so Cursor needs a client name.
-			return JSON.stringify(
-				{ mcpServers: { postmovo: { url: serverURL, auth: { CLIENT_ID: 'Cursor' } } } },
-				null,
-				2
-			);
+			return JSON.stringify({ mcpServers: { postmovo: { url: serverURL } } }, null, 2);
 		case 'vs-code':
 			return JSON.stringify({ servers: { postmovo: { type: 'http', url: serverURL } } }, null, 2);
 	}

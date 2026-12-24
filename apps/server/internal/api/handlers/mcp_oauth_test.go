@@ -93,7 +93,7 @@ func newMCPOAuthTestServer(t *testing.T) *mcpOAuthTestServer {
 	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
 	tokenService := apitokens.NewService(db)
 	authenticator := mcpOAuthTestAuthenticator{tokens: tokenService}
-	oauthService := mcpoauth.NewService(db, tokenService)
+	oauthService := mcpoauth.NewService(db, tokenService, "client-key")
 	oauthHandler := NewMCPOAuthHandler(oauthService, authenticator, "https://app.openpost.test")
 	oauthHandler.RegisterEchoRoutes(e)
 	oauthHandler.RegisterAPIRoutes(api)
