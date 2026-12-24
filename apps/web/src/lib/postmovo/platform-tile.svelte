@@ -5,7 +5,7 @@
 	// white disc here, so those use their letter alone; YouTube uses its play
 	// triangle on red.
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
-	import { isBlackBrand, markFit } from '#lib/postmovo/mark-fit.ts';
+	import { isBlackBrand, isColouredMark, markFit } from '#lib/postmovo/mark-fit.ts';
 	import { cn, getPlatformColor, getPlatformKey } from '#lib/utils.ts';
 
 	let {
@@ -68,6 +68,7 @@
 		'flex shrink-0 items-center justify-center text-white',
 		background,
 		isBlackBrand(platform) && 'dark:bg-white dark:text-black',
+		isColouredMark(platform) && '[&_path]:fill-current',
 		className
 	)}
 	aria-hidden="true"

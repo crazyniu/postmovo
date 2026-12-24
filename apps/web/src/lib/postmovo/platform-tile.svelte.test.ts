@@ -27,3 +27,11 @@ it('gives a thin-lined mark more room and weight, still inside its tile', async 
 	expect(Number.parseFloat(getComputedStyle(svg).strokeWidth)).toBeGreaterThan(0);
 	view.unmount();
 });
+
+it('draws a mark with its own colours in white', async () => {
+	const view = render(Host, { platform: 'slack' });
+	const paths = [...page.getByTestId('host').element().querySelectorAll('path')];
+	expect(paths).toHaveLength(4);
+	for (const path of paths) expect(getComputedStyle(path).fill).toBe('rgb(255, 255, 255)');
+	view.unmount();
+});
