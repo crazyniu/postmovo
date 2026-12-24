@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
@@ -189,6 +192,7 @@ String networkName(String platform) => switch (platform) {
   'tiktok' => 'TikTok',
   'youtube' => 'YouTube',
   'linkedin' => 'LinkedIn',
+  'googlebusiness' => 'Google Business',
   'wordpress' => 'WordPress',
   'devto' => 'DEV',
   'peertube' => 'PeerTube',
@@ -196,3 +200,21 @@ String networkName(String platform) => switch (platform) {
   '' => '',
   _ => platform[0].toUpperCase() + platform.substring(1),
 };
+
+/// A picture of this phone that has not reached the server yet.
+class LocalPicture extends StatelessWidget {
+  const LocalPicture(this.file, {super.key, this.size});
+
+  final XFile file;
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) => Image.file(
+    File(file.path),
+    width: size,
+    height: size,
+    fit: BoxFit.cover,
+    cacheWidth: ((size ?? 400) * MediaQuery.devicePixelRatioOf(context) * 1.3).round(),
+    errorBuilder: (_, _, _) => ColoredBox(color: context.c.fill),
+  );
+}

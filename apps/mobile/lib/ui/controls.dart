@@ -528,3 +528,35 @@ class _FieldState extends State<Field> {
     );
   }
 }
+
+class SearchField extends StatelessWidget {
+  const SearchField({super.key, required this.controller, required this.hint, required this.onChanged, this.autofocus = false});
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 44,
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+    decoration: BoxDecoration(color: context.c.fill, borderRadius: BorderRadius.circular(22)),
+    child: Row(
+      spacing: 9,
+      children: [
+        PmIcon('search', size: 18, color: context.c.ink3),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            autofocus: autofocus,
+            onChanged: onChanged,
+            textInputAction: TextInputAction.search,
+            style: Ty.bodyM.on(context.c.ink),
+            decoration: InputDecoration.collapsed(hintText: hint, hintStyle: Ty.bodyM.on(context.c.ink3)),
+          ),
+        ),
+      ],
+    ),
+  );
+}

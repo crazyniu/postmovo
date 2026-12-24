@@ -77,6 +77,18 @@ final failedPostsProvider = FutureProvider<List<Post>>((ref) async {
   return rows.map(Post.of).where((p) => !p.dismissed).toList();
 });
 
+/// Unfinished posts without a time, newest first.
+final draftsProvider = FutureProvider<List<Post>>((ref) async {
+  final workspace = await ref.watch(workspaceProvider.future);
+  final rows = await ref.watch(apiProvider).list('/publications', {
+    'workspace_id': workspace.id,
+    'status': 'draft',
+    'limit': 100,
+  });
+  return rows.map(Post.of).where((p) => p.state == PostState.draft).toList()
+    ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+});
+
 final unreadProvider = FutureProvider<int>((ref) async {
   final workspace = await ref.watch(workspaceProvider.future);
   final answer = await ref.watch(apiProvider).get('/notifications', {
@@ -91,5 +103,6 @@ void postsChanged(dynamic ref) {
   ref
     ..invalidate(_monthPosts)
     ..invalidate(monthSlotsProvider)
-    ..invalidate(failedPostsProvider);
+    ..invalidate(failedPostsProvider)
+    ..invalidate(draftsProvider);
 }

@@ -1,0 +1,308 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api.dart';
+import '../../core/days.dart';
+import '../../core/session.dart';
+import '../../models/post.dart';
+import '../../ui/controls.dart';
+import '../../ui/marks.dart';
+import '../../ui/parts.dart';
+import '../../ui/shell.dart';
+import '../../ui/tab_header.dart';
+import '../../ui/tokens.dart';
+import '../posts/post_card.dart';
+import 'ideas_data.dart';
+
+/// Notes as loose cards in two columns. A line at the top takes a thought in one go.
+class IdeasPage extends ConsumerStatefulWidget {
+  const IdeasPage({super.key});
+
+  @override
+  ConsumerState<IdeasPage> createState() => _IdeasPageState();
+}
+
+class _IdeasPageState extends ConsumerState<IdeasPage> {
+  final _quick = TextEditingController(), _search = TextEditingController();
+
+  /// Null shows everything, "" what is in no group.
+  String? _group;
+  bool _searching = false, _busy = false;
+
+  @override
+  void dispose() {
+    _quick.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _keep() async {
+    final lines = _quick.text.trim().split('\n');
+    if (_busy || lines.first.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      final workspace = await ref.read(workspaceProvider.future), api = ref.read(apiProvider);
+      final saved = await api.post(
+        '/scratchpad',
+        Idea.input(
+          workspace.id,
+          title: lines.first.trim(),
+          body: lines.skip(1).join('\n').trim(),
+          mediaIds: const [],
+        ),
+      );
+      if (_group case final String group when group.isNotEmpty) {
+        await placeIdea(ref, saved['id'] as String, group);
+      }
+      await HapticFeedback.lightImpact();
+      _quick.clear();
+      if (mounted) FocusScope.of(context).unfocus();
+      ref.invalidate(ideasProvider);
+    } on ApiError catch (e) {
+      if (mounted) say(context, troubleText(context, e), bad: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t, state = ref.watch(ideasProvider), board = state.value;
+    final group = board?.groups.where((g) => g.id == _group).firstOrNull;
+    final word = _search.text.trim().toLowerCase();
+    final shown = [
+      for (final idea in group?.ideas ?? board?.all ?? const <Idea>[])
+        if (word.isEmpty || idea.text.toLowerCase().contains(word)) idea,
+    ];
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          TabHeader(
+            title: t.tabIdeas,
+            sub: board == null ? null : t.savedCount(board.all.length),
+            action: (board?.all.length ?? 0) < 4
+                ? null
+                : RoundButton(
+                    _searching ? 'x' : 'search',
+                    label: t.search,
+                    onTap: () => setState(() {
+                      _searching = !_searching;
+                      _search.clear();
+                    }),
+                  ),
+          ),
+          Expanded(
+            child: PullToRefresh(
+              onRefresh: () => ref.refresh(ideasProvider.future),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.fromLTRB(0, 8, 0, barSpace(context) + 16),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _searching
+                        ? SearchField(
+                            controller: _search,
+                            hint: t.searchIdeas,
+                            autofocus: true,
+                            onChanged: (_) => setState(() {}),
+                          )
+                        : _Quick(controller: _quick, busy: _busy, onSave: _keep),
+                  ),
+                  if (board != null && board.groups.length > 1)
+                    SizedBox(
+                      height: 62,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        children: [
+                          PmChip(t.all, on: _group == null, onTap: () => setState(() => _group = null)),
+                          for (final g in board.groups)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(start: 8),
+                              child: PmChip(
+                                [
+                                  g.id.isEmpty ? t.unsorted : g.name,
+                                  if (g.ideas.isNotEmpty) '${g.ideas.length}',
+                                ].join(' '),
+                                on: _group == g.id,
+                                onTap: () => setState(() => _group = g.id),
+                              ),
+                            ),
+                        ],
+                      ),
+                    )
+                  else
+                    const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: board == null
+                        ? state.hasError
+                              ? TroubleBox(state.error!, onRetry: () => ref.invalidate(ideasProvider))
+                              : const Skeleton([150, 120, 180])
+                        : shown.isEmpty
+                        ? EmptyBox(
+                            icon: 'lightbulb',
+                            title: word.isEmpty ? t.noIdeas : t.nothingFound,
+                            text: word.isEmpty ? t.noIdeasText : '',
+                          )
+                        : _Columns(board: board, ideas: shown),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Quick extends StatelessWidget {
+  const _Quick({required this.controller, required this.busy, required this.onSave});
+
+  final TextEditingController controller;
+  final bool busy;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsetsDirectional.only(start: 18, end: 6),
+      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(28)),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              minLines: 1,
+              maxLines: 6,
+              textCapitalization: TextCapitalization.sentences,
+              keyboardType: TextInputType.multiline,
+              style: Ty.body.on(c.ink),
+              decoration: InputDecoration.collapsed(
+                hintText: context.t.onYourMind,
+                hintStyle: Ty.body.on(c.ink3),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          ValueListenableBuilder(
+            valueListenable: controller,
+            builder: (_, value, _) {
+              final ready = value.text.trim().isNotEmpty;
+              return Press(
+                label: context.t.saveIdea,
+                onTap: ready && !busy ? onSave : null,
+                child: AnimatedContainer(
+                  duration: Motion.tab,
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: ready ? c.brand : c.soft),
+                  child: busy
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Palette.onBrand),
+                        )
+                      : PmIcon(ready ? 'arrow-up' : 'plus', size: 20, color: ready ? Palette.onBrand : c.brandText),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Each card goes to the shorter column.
+class _Columns extends StatelessWidget {
+  const _Columns({required this.board, required this.ideas});
+
+  final IdeaBoard board;
+  final List<Idea> ideas;
+
+  @override
+  Widget build(BuildContext context) {
+    final columns = [<Widget>[], <Widget>[]], heights = [0.0, 0.0];
+    for (final idea in ideas) {
+      final cover = board.cover(idea), i = heights[0] <= heights[1] ? 0 : 1;
+      final length = idea.title.length + idea.body.length;
+      heights[i] += (cover == null ? 60 : 210) + 22.0 * (length / 20).ceil().clamp(1, 6) + 12;
+      columns[i].add(_Card(idea, cover: cover, tinted: cover == null && columns[i].length.isOdd));
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        for (final cards in columns) Expanded(child: Column(spacing: 12, children: cards)),
+      ],
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card(this.idea, {required this.cover, required this.tinted});
+
+  final Idea idea;
+  final Media? cover;
+  final bool tinted;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, t = context.t, big = idea.title.isNotEmpty && idea.body.isNotEmpty;
+    return Press(
+      onTap: () => context.push('/ideas/${idea.id}'),
+      child: Container(
+        width: double.infinity,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: tinted ? c.soft : c.card, borderRadius: BorderRadius.circular(Radii.l)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (cover != null)
+              AspectRatio(aspectRatio: 1.17, child: Cover.fill(cover!)),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (idea.title.isNotEmpty)
+                    Text(
+                      idea.title,
+                      maxLines: 5,
+                      overflow: TextOverflow.ellipsis,
+                      style: (big ? Ty.head : Ty.body).on(c.ink),
+                    ),
+                  if (idea.body.isNotEmpty) ...[
+                    if (idea.title.isNotEmpty) const SizedBox(height: 4),
+                    Text(
+                      idea.body,
+                      maxLines: idea.title.isEmpty ? 6 : 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: Ty.sub.on(c.ink2),
+                    ),
+                  ],
+                  if (idea.text.isNotEmpty) const SizedBox(height: 8),
+                  Text(
+                    [context.dayWord(idea.createdAt), if (idea.postId != null) t.becamePost].join('  ·  '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Ty.cap.on(tinted ? c.brandText : c.ink3),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -54,11 +54,14 @@ class Channel {
     required this.active,
     required this.signedOut,
     required this.kind,
+    required this.longPosts,
   });
 
   final String id, platform, name, avatar;
   final String? kind;
-  final bool active, signedOut;
+
+  /// X takes 25,000 characters from paying accounts.
+  final bool active, signedOut, longPosts;
 
   factory Channel.of(Json j) => Channel(
     id: j['id'] as String,
@@ -72,5 +75,6 @@ class Channel {
     active: j['is_active'] != false,
     signedOut: j['needs_reconnect'] == true,
     kind: j['account_kind'] as String?,
+    longPosts: j['limit_profile'] == 'x-premium',
   );
 }

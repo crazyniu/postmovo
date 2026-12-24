@@ -144,7 +144,7 @@ extension Ink on TextStyle {
 }
 
 abstract final class Radii {
-  static const s = 10.0, m = 16.0, l = 22.0, sheet = 32.0;
+  static const s = 10.0, m = 16.0, l = 22.0, xl = 26.0, sheet = 32.0;
 }
 
 abstract final class Motion {

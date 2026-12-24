@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/days.dart';
-import '../../core/session.dart';
 import '../../models/people.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
@@ -13,6 +12,7 @@ import '../../ui/marks.dart';
 import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/shell.dart';
+import '../../ui/tab_header.dart';
 import '../../ui/tokens.dart';
 import 'calendar.dart';
 import 'post_card.dart';
@@ -163,73 +163,46 @@ class _Header extends ConsumerWidget {
     final c = context.c, t = context.t;
     final channels = ref.watch(channelsProvider).value ?? const <Channel>[];
     final only = ref.watch(channelFilterProvider);
-    final workspace = ref.watch(workspaceProvider).value;
     final chosen = channels.where((ch) => only.contains(ch.id)).toList();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
-      child: Row(
-        spacing: 16,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Press(
-                    onTap: onTitle,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(month ? context.monthName(day) : context.weekday(day), style: Ty.large.on(c.ink)),
-                    ),
-                  ),
+    return TabHeader(
+      title: month ? context.monthName(day) : context.weekday(day),
+      onTitle: onTitle,
+      under: Press(
+        onTap: channels.length < 2 ? null : () => _pick(context, ref, channels),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Flexible(
+                child: Text(
+                  [
+                    if (!month) context.shortDate(day),
+                    if (month && summary != null) summary!,
+                    if (!month && channels.length > 1)
+                      chosen.isEmpty
+                          ? t.allChannels
+                          : chosen.length == 1
+                          ? chosen.first.name
+                          : t.channelCount(chosen.length),
+                  ].join('  ·  '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Ty.sub.on(chosen.isEmpty ? c.ink3 : c.brandText),
                 ),
-                Press(
-                  onTap: channels.length < 2 ? null : () => _pick(context, ref, channels),
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            [
-                              if (!month) context.shortDate(day),
-                              if (month && summary != null) summary!,
-                              if (!month && channels.length > 1)
-                                chosen.isEmpty
-                                    ? t.allChannels
-                                    : chosen.length == 1
-                                    ? chosen.first.name
-                                    : t.channelCount(chosen.length),
-                            ].join('  ·  '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Ty.sub.on(chosen.isEmpty ? c.ink3 : c.brandText),
-                          ),
-                        ),
-                        if (!month && channels.length > 1)
-                          PmIcon('chevron-down', size: 14, color: chosen.isEmpty ? c.ink3 : c.brandText),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              if (!month && channels.length > 1)
+                PmIcon('chevron-down', size: 14, color: chosen.isEmpty ? c.ink3 : c.brandText),
+            ],
           ),
-          RoundButton(
-            'bell',
-            label: t.notifications,
-            dot: (ref.watch(unreadProvider).value ?? 0) > 0,
-            onTap: () => context.push('/notifications'),
-          ),
-          Press(
-            label: t.account,
-            onTap: () => context.push('/account'),
-            child: Avatar(url: workspace?.avatar ?? '', name: workspace?.name ?? '', size: 44),
-          ),
-        ],
+        ),
+      ),
+      action: RoundButton(
+        'bell',
+        label: t.notifications,
+        dot: (ref.watch(unreadProvider).value ?? 0) > 0,
+        onTap: () => context.push('/notifications'),
       ),
     );
   }

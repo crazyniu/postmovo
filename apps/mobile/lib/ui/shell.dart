@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/compose/new_sheet.dart';
 import 'controls.dart';
 import 'marks.dart';
 import 'tokens.dart';
@@ -136,7 +137,7 @@ class _Bar extends StatelessWidget {
           const SizedBox(width: 8),
           Press(
             label: t.newPost,
-            onTap: () => HapticFeedback.lightImpact(),
+            onTap: () => showNew(context),
             child: Container(
               width: 66,
               height: 66,

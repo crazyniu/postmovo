@@ -64,4 +64,13 @@ extension DayWords on BuildContext {
     }
     return gap.isNegative ? t.ago(words) : t.inTime(words);
   }
+
+  /// "12 min", "3 h", "Wed", "Dec 4": short, for lists.
+  String since(DateTime at) {
+    final gap = DateTime.now().difference(at);
+    if (gap.inMinutes < 1) return t.now;
+    if (gap.inMinutes < 60) return t.minutes(gap.inMinutes);
+    if (gap.inHours < 24) return t.hours(gap.inHours);
+    return gap.inDays < 7 ? DateFormat.E(_tongue).format(at) : shortDate(at);
+  }
 }

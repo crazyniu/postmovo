@@ -88,26 +88,38 @@ class PostCard extends StatelessWidget {
 
 /// A square of a picture or a film, with the play sign for films.
 class Cover extends StatelessWidget {
-  const Cover(this.media, {super.key, required this.size, this.radius = 13});
+  const Cover(this.media, {super.key, required double this.size, this.radius = 13});
+
+  /// As large as the place it stands in.
+  const Cover.fill(this.media, {super.key}) : size = null, radius = 0;
 
   final Media media;
-  final double size, radius;
+  final double? size;
+  final double radius;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    alignment: Alignment.center,
-    children: [
-      Picture(media.thumb, width: size, height: size, radius: radius),
-      if (media.isVideo)
-        Container(
-          width: size * .36,
-          height: size * .36,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x8C120A26)),
-          child: PmIcon('play', size: size * .19, color: const Color(0xFFFFFFFF)),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final play = size == null ? 44.0 : size! * .36;
+    return Stack(
+      alignment: Alignment.center,
+      fit: size == null ? StackFit.expand : StackFit.loose,
+      children: [
+        Picture(media.thumb, width: size, height: size, radius: radius),
+        if (media.isVideo)
+          Center(
+            widthFactor: size == null ? null : 1,
+            heightFactor: size == null ? null : 1,
+            child: Container(
+              width: play,
+              height: play,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x8C120A26)),
+              child: PmIcon('play', size: play * .53, color: const Color(0xFFFFFFFF)),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// The point of a post on the trail.

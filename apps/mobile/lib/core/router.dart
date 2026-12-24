@@ -2,10 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/community/comment_page.dart';
+import '../features/community/community_page.dart';
+import '../features/compose/compose_page.dart';
+import '../features/compose/drafts_page.dart';
+import '../features/ideas/idea_page.dart';
+import '../features/ideas/ideas_page.dart';
+import '../features/insights/insights_page.dart';
+import '../features/posts/post_page.dart';
 import '../features/posts/posts_page.dart';
 import '../features/start/email_page.dart';
 import '../features/start/launch_page.dart';
 import '../features/start/welcome_page.dart';
+import '../models/post.dart';
 import '../ui/shell.dart';
 import '../ui/tokens.dart';
 import 'session.dart';
@@ -129,6 +138,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           side('code', (_, state) => CodePage(state.extra! as CodeRequest)),
         ],
       ),
+      side('/post/:id', (_, s) => PostPage(s.pathParameters['id']!, known: s.extra as Post?)),
+      rising('/drafts', (_, _) => const DraftsPage()),
+      rising(
+        '/compose',
+        (_, s) => ComposePage(
+          start: switch (s.extra) {
+            final ComposeStart start => start,
+            final DateTime at => ComposeStart(at: at),
+            final Post post => ComposeStart(copyOf: post.id),
+            _ => const ComposeStart(),
+          },
+        ),
+      ),
+      rising('/compose/:id', (_, s) => ComposePage(id: s.pathParameters['id'])),
+      rising('/ideas/new', (_, _) => const IdeaPage()),
+      rising('/ideas/:id', (_, s) => IdeaPage(id: s.pathParameters['id'])),
+      side('/community/:id', (_, s) => CommentPage(s.pathParameters['id']!)),
       StatefulShellRoute(
         pageBuilder: (_, state, shell) => FadePage(key: state.pageKey, child: shell),
         navigatorContainerBuilder: (_, shell, children) => Shell(shell: shell, pages: children),
@@ -138,13 +164,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [GoRoute(path: '/posts', builder: (_, _) => const PostsPage())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/ideas', builder: (_, _) => const SizedBox())],
+            routes: [GoRoute(path: '/ideas', builder: (_, _) => const IdeasPage())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/community', builder: (_, _) => const SizedBox())],
+            routes: [GoRoute(path: '/community', builder: (_, _) => const CommunityPage())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/insights', builder: (_, _) => const SizedBox())],
+            routes: [GoRoute(path: '/insights', builder: (_, _) => const InsightsPage())],
           ),
         ],
       ),

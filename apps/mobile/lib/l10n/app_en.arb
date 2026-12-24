@@ -245,5 +245,417 @@
       }
     }
   },
-  "fix": "Fix"
+  "fix": "Fix",
+  "whenTitle": "When should it go out?",
+  "nowTitle": "Now",
+  "rightAway": "Right away",
+  "nextSlot": "Next slot",
+  "postNow": "Post now",
+  "timePassed": "This time has passed",
+  "moveTo": "Move to {time}",
+  "@moveTo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleFor": "Schedule for {time}",
+  "@scheduleFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneTime": "Your phone’s time, {zone}",
+  "@phoneTime": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "movedTo": "Moved to {time}",
+  "@movedTo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "postNowTitle": "Post it now?",
+  "postNowText": "{n, plural, =1{It goes out on 1 channel right away.} other{It goes out on {n} channels right away.}}",
+  "@postNowText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePostTitle": "Delete this post?",
+  "deleteDraftTitle": "Delete this draft?",
+  "deletePostText": "It is gone for everyone in the workspace.",
+  "delete": "Delete",
+  "deletePost": "Delete post",
+  "backToDraft": "Back to drafts",
+  "backToDraftText": "It won’t go out until you plan it again.",
+  "useAgain": "Use it again",
+  "useAgainText": "A new post with the same text and pictures.",
+  "more": "More",
+  "edit": "Edit",
+  "goOnWriting": "Go on writing",
+  "noTimeYet": "No time yet",
+  "change": "Change",
+  "signedOutBy": "{network} signed this channel out",
+  "@signedOutBy": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "ready": "Ready",
+  "chosen": "Chosen",
+  "goingOut": "It’s on its way",
+  "goingOutText": "This takes a few seconds, longer with a video.",
+  "liveSince": "Live since {time}",
+  "@liveSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sendingNow": "Going out now",
+  "isNext": "Next",
+  "partlyLive": "Not everywhere yet",
+  "someDidNotGo": "{failed} of {all} channels didn’t get it.",
+  "@someDidNotGo": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "didNotGo": "It didn’t go out",
+  "whatWeSent": "What we sent",
+  "notPosted": "Not posted",
+  "noReason": "{network} gave no reason.",
+  "@noReason": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAndSend": "Change it and send again",
+  "skipNetwork": "Leave {network} out",
+  "@skipNetwork": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "views": "Views",
+  "impressions": "Impressions",
+  "likes": "Likes",
+  "comments": "Comments",
+  "replies": "Replies",
+  "shares": "Shares",
+  "reposts": "Reposts",
+  "saves": "Saves",
+  "viewsByChannel": "Views by channel",
+  "likesByChannel": "Likes by channel",
+  "commentCount": "{n, plural, =1{1 comment} other{{n} comments}}",
+  "@commentCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingForAnswer": "{n, plural, =0{All answered} =1{1 waits for an answer} other{{n} wait for an answer}}",
+  "@waitingForAnswer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openOn": "Open on {network}",
+  "@openOn": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "shareLink": "Share the link",
+  "numbersLater": "The networks send the first numbers after about a day.",
+  "numbersFrom": "Numbers from {time}",
+  "@numbersFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "oneVideo": "Video",
+  "onePhoto": "Photo",
+  "photosClosed": "PostMovo can’t open your photos or camera. Allow it in your phone’s settings.",
+  "leaveTitle": "Leave without saving?",
+  "leaveText": "Your changes to this planned post are lost.",
+  "leave": "Leave",
+  "notSavedTitle": "This isn’t saved",
+  "needText": "Write something or add a photo first.",
+  "needChannel": "Choose a channel first.",
+  "stillUploading": "Your photos are still uploading.",
+  "uploadFailed": "A photo didn’t upload. Tap it to try again.",
+  "changedElsewhere": "This post was changed somewhere else.",
+  "reload": "Reload",
+  "writeHint": "What’s new?",
+  "writeMore": "Go on here",
+  "arrangedOnComputer": "You arranged this one on the computer. Change its text there.",
+  "ownTextFor": "Own text for {network}",
+  "@ownTextFor": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedText": "Same text as everywhere",
+  "useSharedText": "Use shared text",
+  "pickTime": "Pick a time",
+  "save": "Save",
+  "schedule": "Schedule",
+  "addPhotos": "Add photos or videos",
+  "takePhoto": "Take a photo",
+  "addHashtag": "Add a hashtag",
+  "charsOver": "{n} too many",
+  "@charsOver": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "charsLeft": "{n} left",
+  "@charsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notSaved": "Not saved",
+  "saved": "Saved",
+  "notSavedYet": "Not saved yet",
+  "saving": "Saving…",
+  "preview": "Preview",
+  "addChannel": "Add a channel",
+  "everywhere": "Everywhere",
+  "altTitle": "Describe this picture",
+  "altText": "For people who can’t see it. Networks read it too.",
+  "altLabel": "What is in it",
+  "removePhoto": "Remove",
+  "plannedFor": "Planned for {time}",
+  "@plannedFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedText": "{n, plural, =1{{day}, on 1 channel. We’ll tell you when it’s live.} other{{day}, on {n} channels. We’ll tell you when it’s live.}}",
+  "@plannedText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "writeAnother": "Write another",
+  "previewSwipe": "Swipe to see {networks}",
+  "@previewSwipe": {
+    "placeholders": {
+      "networks": {
+        "type": "String"
+      }
+    }
+  },
+  "previewNote": "Close to what people see. Networks may cut long texts.",
+  "finishOnComputer": "Still needed, best done on your computer: {list}",
+  "@finishOnComputer": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "choose": "Choose",
+  "none": "None",
+  "search": "Search",
+  "nothingFound": "Nothing found",
+  "tagsHint": "Separate them with commas.",
+  "forNowOrLater": "For now or later",
+  "saveIdea": "Save an idea",
+  "justForYou": "Just for you",
+  "startFrom": "Start from a picture",
+  "fromPhotos": "Photos",
+  "fromCamera": "Camera",
+  "fromFilm": "Film",
+  "drafts": "Drafts",
+  "unfinished": "{n, plural, =0{None at the moment} =1{1 unfinished} other{{n} unfinished}}",
+  "@unfinished": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "draftsEverywhere": "The same drafts are on your computer.",
+  "noDrafts": "No drafts",
+  "noDraftsText": "What you start and don’t finish waits here.",
+  "noTextYet": "No text yet",
+  "byAssistant": "Written by an AI assistant",
+  "searchIdeas": "Search your ideas",
+  "all": "All",
+  "unsorted": "Unsorted",
+  "savedCount": "{n, plural, =0{Nothing saved yet} other{{n} saved}}",
+  "@savedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noIdeas": "A place for half thoughts",
+  "noIdeasText": "Write one line now. Make a post of it later.",
+  "onYourMind": "What’s on your mind?",
+  "becamePost": "now a post",
+  "newIdea": "New idea",
+  "idea": "Idea",
+  "turnIntoPost": "Make it a post",
+  "openThePost": "Open the post",
+  "ideaTitle": "Title",
+  "ideaBody": "Add details, or leave it at that.",
+  "ideaGroup": "Group",
+  "deleteIdeaTitle": "Delete this idea?",
+  "leaveIdeaText": "Your last changes to this idea are lost.",
+  "answeredDone": "Marked as answered",
+  "undo": "Undo",
+  "waiting": "Waiting",
+  "byPost": "By post",
+  "commentsClosed": "{network} no longer lets us read comments.",
+  "@commentsClosed": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "allAnswered": "All answered",
+  "allAnsweredText": "New comments show up here by themselves.",
+  "noComments": "No comments yet",
+  "noCommentsText": "What people write under your posts comes here.",
+  "you": "You",
+  "reply": "Reply",
+  "like": "Like",
+  "unlike": "Take back the like",
+  "markAnswered": "Mark as answered",
+  "markWaiting": "Put it back to waiting",
+  "waitingAgain": "Back in Waiting",
+  "moreComments": "{n, plural, =1{1 more comment} other{{n} more comments}}",
+  "@moreComments": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "thePost": "The post",
+  "hideComment": "Hide this comment",
+  "hideCommentText": "Only the writer and their friends still see it.",
+  "hideDone": "Hidden",
+  "deleteComment": "Delete this comment",
+  "deleteCommentTitle": "Delete the comment?",
+  "deleteCommentText": "It is removed from {network} for everyone.",
+  "@deleteCommentText": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sentTo": "Sent to {network}",
+  "@sentTo": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sendingTo": "On its way to {network}",
+  "@sendingTo": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "replyAs": "Reply as {name}",
+  "@replyAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "send": "Send",
+  "lastDays": "{n} days",
+  "@lastDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "thisMonth": "This month",
+  "noNumbers": "Numbers are on their way",
+  "noNumbersText": "The networks send them about a day after your first post.",
+  "reactions": "Reactions",
+  "postsOut": "Posts",
+  "followers": "Followers",
+  "percentUp": "{n}% up",
+  "@percentUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "percentDown": "{n}% down",
+  "@percentDown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "moreOnWeb": "Tables and reports are on postmovo.com.",
+  "bestPost": "Best post",
+  "viewCount": "{n} views",
+  "@viewCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

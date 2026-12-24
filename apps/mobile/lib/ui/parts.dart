@@ -379,7 +379,7 @@ class SheetTitle extends StatelessWidget {
             spacing: 4,
             children: [
               Semantics(header: true, child: Text(title, style: Ty.title.on(context.c.ink))),
-              if (sub != null) Text(sub!, style: Ty.sub.on(context.c.ink2)),
+              if (sub != null && sub!.isNotEmpty) Text(sub!, style: Ty.sub.on(context.c.ink2)),
             ],
           ),
         ),
@@ -484,6 +484,32 @@ class TroubleBox extends StatelessWidget {
   );
 }
 
+/// Nothing here yet, and what would bring something.
+class EmptyBox extends StatelessWidget {
+  const EmptyBox({super.key, required this.icon, required this.title, this.text = '', this.action, this.onAction});
+
+  final String icon, title, text;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 56, horizontal: 16),
+    child: Column(
+      children: [
+        IconTile(icon, size: 60),
+        const SizedBox(height: 18),
+        Text(title, textAlign: TextAlign.center, style: Ty.title.on(context.c.ink)),
+        if (text.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(text, textAlign: TextAlign.center, style: Ty.sub.on(context.c.ink2)),
+        ],
+        if (action != null) ...[const SizedBox(height: 18), SmallButton(action!, onTap: onAction)],
+      ],
+    ),
+  );
+}
+
 /// A short word at the lower edge; it goes by itself.
 void say(BuildContext context, String text, {bool bad = false, String? action, VoidCallback? onAction}) {
   final c = context.c;
@@ -544,3 +570,20 @@ Future<bool> confirm(
       ),
     ) ??
     false;
+
+/// A whole page from below, for pages that share what the page before holds.
+Route<T> risingRoute<T>(Widget page) => PageRouteBuilder<T>(
+  fullscreenDialog: true,
+  transitionDuration: Motion.sheet,
+  reverseTransitionDuration: Motion.pop,
+  pageBuilder: (_, _, _) => page,
+  transitionsBuilder: (context, v, _, child) => context.calm
+      ? FadeTransition(opacity: v, child: child)
+      : SlideTransition(
+          position: Tween(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: v, curve: Motion.glide, reverseCurve: Motion.glide.flipped)),
+          child: child,
+        ),
+);
