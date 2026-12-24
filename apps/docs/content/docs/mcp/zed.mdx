@@ -1,0 +1,63 @@
+---
+title: Connect Zed to PostMovo
+description: Add PostMovo to the Zed editor as a remote MCP server, sign in through the browser, and draft or schedule social media posts from the Agent Panel.
+icon: zed
+---
+
+<BeforeYouStart>
+
+- A current version of Zed
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Add the server
+
+<Steps>
+  <Step title="Add a remote server.">
+
+Open **Settings → AI → MCP Servers**, choose **Add Server**, then **Add Remote Server**. Name it `postmovo` and enter `https://mcp.postmovo.com`. You can also write it into your settings file:
+
+```json
+{
+  "context_servers": {
+    "postmovo": {
+      "url": "https://mcp.postmovo.com"
+    }
+  }
+}
+```
+
+  </Step>
+  <Step title="Sign in.">
+    Zed asks you to authenticate. Approve access on the PostMovo page.
+  </Step>
+  <Step title="Check the connection.">
+    The dot beside `postmovo` turns green. Open the Agent Panel and ask, "List my PostMovo workspaces."
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The dot is not green.** Hover over it to read the reason, then sign in again.
+
+**Zed does not ask you to sign in.** Remove any `Authorization` header from the server entry.
+
+**The agent does not use PostMovo.** Name it in the request, and check that your agent profile allows the tools.
+
+See [Zed MCP documentation](https://zed.dev/docs/ai/mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

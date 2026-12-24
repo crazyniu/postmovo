@@ -1224,6 +1224,22 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "mcp/amp.mdx",
+    "title": "Connect Amp to PostMovo",
+    "description": "Add PostMovo's MCP server to Amp with one command and browser sign-in, then review your queue and draft or schedule social media posts from a thread.",
+    "route": "/mcp/amp",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
     "page": "mcp/antigravity.mdx",
     "title": "Connect Antigravity to PostMovo",
     "description": "Use PostMovo from Google Antigravity through the local MCP bridge, so its agent can review your queue and draft or schedule social media posts.",
@@ -1304,6 +1320,22 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "mcp/cline.mdx",
+    "title": "Connect Cline to PostMovo",
+    "description": "Add PostMovo's MCP server to Cline in VS Code, JetBrains or the terminal, sign in through the browser, and draft or schedule social media posts.",
+    "route": "/mcp/cline",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
     "page": "mcp/codex.mdx",
     "title": "Connect Codex to PostMovo",
     "description": "Add PostMovo's MCP server to Codex CLI, the IDE extension or the desktop app, sign in in the browser, and manage social media posts from Codex.",
@@ -1352,6 +1384,22 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "mcp/droid.mdx",
+    "title": "Connect Droid to PostMovo",
+    "description": "Add PostMovo's MCP server to Droid, Factory's coding agent, with two commands, then review your queue and draft or schedule social media posts.",
+    "route": "/mcp/droid",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
     "page": "mcp/gemini-cli.mdx",
     "title": "Connect Gemini CLI to PostMovo",
     "description": "Add PostMovo's MCP server to Gemini CLI settings, authorize it in the browser, and review, draft or schedule social media posts from your terminal.",
@@ -1372,6 +1420,22 @@ export const docsPageCatalog = Object.freeze([
     "title": "Connect GitHub Copilot to PostMovo",
     "description": "Use PostMovo's MCP tools from GitHub Copilot agent chat in VS Code to review your queue and draft or schedule social media posts from the editor.",
     "route": "/mcp/github-copilot",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/goose.mdx",
+    "title": "Connect goose to PostMovo",
+    "description": "Add PostMovo to goose Desktop or the goose CLI as a remote extension with browser sign-in, then draft and schedule social media posts from a session.",
+    "route": "/mcp/goose",
     "agentRepresentation": {
       "membership": "ordinary"
     },
@@ -1449,6 +1513,86 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "mcp/junie.mdx",
+    "title": "Connect Junie to PostMovo",
+    "description": "Add PostMovo's MCP server to Junie, the JetBrains coding agent, sign in through the browser, and draft or schedule social media posts from your IDE.",
+    "route": "/mcp/junie",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/kilo-code.mdx",
+    "title": "Connect Kilo Code to PostMovo",
+    "description": "Add PostMovo's MCP server to Kilo Code as a remote server with browser sign-in, then review your queue and draft or schedule social media posts.",
+    "route": "/mcp/kilo-code",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/kiro.mdx",
+    "title": "Connect Kiro to PostMovo",
+    "description": "Add PostMovo's MCP server to the Kiro IDE or Kiro CLI with one JSON entry and browser sign-in, then draft and schedule social media posts from chat.",
+    "route": "/mcp/kiro",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/lm-studio.mdx",
+    "title": "Connect LM Studio to PostMovo",
+    "description": "Add PostMovo's MCP server to LM Studio with an API key, so a model on your own computer can review your queue and draft social media posts.",
+    "route": "/mcp/lm-studio",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/manus.mdx",
+    "title": "Connect Manus to PostMovo",
+    "description": "Add PostMovo to Manus as a custom MCP server with an API key, then let Manus review your queue and draft or schedule social media posts in a task.",
+    "route": "/mcp/manus",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
     "page": "mcp/mcp-guide/index.mdx",
     "title": "PostMovo MCP server",
     "description": "Connect any MCP client to PostMovo: the server URL, OAuth sign-in, read-only and full access, workspace limits and a record of what each assistant did.",
@@ -1501,6 +1645,22 @@ export const docsPageCatalog = Object.freeze([
     "title": "Prompts and troubleshooting for assistants",
     "description": "Prompts to copy for reviewing a queue, drafting, scheduling and fixing failed posts through PostMovo's MCP server, plus fixes for connection problems.",
     "route": "/mcp/mcp-guide/use-cases",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/mistral-vibe.mdx",
+    "title": "Connect Mistral Vibe to PostMovo",
+    "description": "Add PostMovo's MCP server to Mistral Vibe, formerly Le Chat, as a custom connector, then review your queue and draft or schedule posts from a chat.",
+    "route": "/mcp/mistral-vibe",
     "agentRepresentation": {
       "membership": "ordinary"
     },
@@ -1577,6 +1737,38 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "mcp/qwen-code.mdx",
+    "title": "Connect Qwen Code to PostMovo",
+    "description": "Add PostMovo's MCP server to Qwen Code with one command and browser sign-in, then review your queue and draft or schedule social media posts.",
+    "route": "/mcp/qwen-code",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/raycast.mdx",
+    "title": "Connect Raycast to PostMovo",
+    "description": "Install PostMovo's MCP server in Raycast AI with browser sign-in, then check your queue and draft social media posts from Raycast on Mac, Windows or iOS.",
+    "route": "/mcp/raycast",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
     "page": "mcp/skills/index.mdx",
     "title": "Use PostMovo from a terminal agent",
     "description": "Give Claude Code, Codex or another coding agent the PostMovo command-line tool and a short rule set, so it drafts and schedules posts from your terminal.",
@@ -1597,6 +1789,38 @@ export const docsPageCatalog = Object.freeze([
     "title": "Connect VS Code to PostMovo",
     "description": "Add PostMovo's MCP server to VS Code agent chat, sign in in the browser, and review, draft or schedule social media posts without leaving the editor.",
     "route": "/mcp/vs-code",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/warp.mdx",
+    "title": "Connect Warp to PostMovo",
+    "description": "Add PostMovo's MCP server to Warp, sign in through the browser, and let Warp's agent review your queue and draft or schedule social media posts.",
+    "route": "/mcp/warp",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "mcp"
+    }
+  },
+  {
+    "page": "mcp/zed.mdx",
+    "title": "Connect Zed to PostMovo",
+    "description": "Add PostMovo to the Zed editor as a remote MCP server, sign in through the browser, and draft or schedule social media posts from the Agent Panel.",
+    "route": "/mcp/zed",
     "agentRepresentation": {
       "membership": "ordinary"
     },

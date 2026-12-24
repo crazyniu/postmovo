@@ -457,6 +457,10 @@
   gap: 0.85rem;
   padding: 0.9rem 1rem;
 }
+/* A tile with a name only: the name stands level with the middle of its mark. */
+.op-feature-tiles .op-card:not(:has(.op-card-description, .op-card-meta)) {
+  align-items: center;
+}
 .op-feature-tiles .op-card-mark {
   width: 2.25rem;
   height: 2.25rem;

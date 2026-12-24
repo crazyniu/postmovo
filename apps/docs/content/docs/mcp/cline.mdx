@@ -1,0 +1,56 @@
+---
+title: Connect Cline to PostMovo
+description: Add PostMovo's MCP server to Cline in VS Code, JetBrains or the terminal, sign in through the browser, and draft or schedule social media posts.
+icon: cline
+---
+
+<BeforeYouStart>
+
+- Cline in your editor, or the Cline CLI
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Add the server
+
+<Steps>
+  <Step title="Open the remote servers.">
+    In the Cline panel, click the **MCP Servers** icon and open the **Remote Servers** tab.
+  </Step>
+  <Step title="Enter the server.">
+    Name it `postmovo`, enter `https://mcp.postmovo.com`, choose **Streamable HTTP** and click **Add
+    Server**.
+  </Step>
+  <Step title="Sign in.">
+    Click **Authenticate** on the server and approve access on the PostMovo page.
+  </Step>
+  <Step title="Check the connection.">
+    Ask Cline, "List my PostMovo workspaces," then "Review this week's queue without changing
+    anything."
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**You use the Cline CLI.** Run `cline mcp add postmovo https://mcp.postmovo.com --transport http --yes`, then `cline mcp` and choose **Authorize OAuth**.
+
+**The server fails after you edited the JSON file.** Add `"type": "streamableHttp"` beside the URL. Without it, Cline uses the older SSE transport.
+
+**The browser does not return to the editor.** Allow the browser to open your editor, then click **Authenticate** again.
+
+See [Cline MCP documentation](https://docs.cline.bot/mcp/mcp-overview).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

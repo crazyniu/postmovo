@@ -1,0 +1,65 @@
+---
+title: Connect Kilo Code to PostMovo
+description: Add PostMovo's MCP server to Kilo Code as a remote server with browser sign-in, then review your queue and draft or schedule social media posts.
+icon: kilocode
+---
+
+<BeforeYouStart>
+
+- Kilo Code in your editor or terminal
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Configure the server
+
+<Steps>
+  <Step title="Merge the server entry.">
+
+Add this to `~/.config/kilo/kilo.jsonc` for every project, or to `kilo.jsonc` for one project:
+
+```json
+{
+  "mcp": {
+    "postmovo": {
+      "type": "remote",
+      "url": "https://mcp.postmovo.com",
+      "enabled": true
+    }
+  }
+}
+```
+
+  </Step>
+  <Step title="Sign in.">
+    Open Kilo Code's settings, then **Agent Behaviour → MCP Servers**. Sign in to `postmovo` if the browser has not opened by itself, and approve access.
+  </Step>
+  <Step title="Check the connection.">
+    Ask, "List my PostMovo workspaces," then ask for the queue of a workspace you name.
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The server is not in the list.** Check that the entry stands under `mcp` and that `enabled` is `true`.
+
+**The sign-in expired.** Reset the sign-in of `postmovo` under **MCP Servers**, then sign in again.
+
+**The URL returns an error.** Check that it is exactly `https://mcp.postmovo.com`.
+
+See [Kilo Code MCP documentation](https://kilo.ai/docs/automate/mcp/using-in-kilo-code).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

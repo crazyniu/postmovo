@@ -1,4 +1,9 @@
 Client logos adapted from https://github.com/trypostit/trypost-docs/tree/main/images/ai.
+Cline, Kilo Code, Junie, goose, Amp, Kiro, Qwen, Mistral, Manus and LM Studio logos from
+https://github.com/lobehub/lobe-icons (MIT License, Copyright (c) 2023 LobeHub).
+Zed, Warp and Raycast logos from https://github.com/simple-icons/simple-icons (CC0 1.0).
+Factory logo from https://factory.com.
+
 Brand names and logos belong to their respective owners.
 
 MIT License

@@ -361,7 +361,7 @@ type mcpDocEntry struct {
 // on the app origin. TestMCPDocRegistryPathsExist keeps every path on a
 // published page, so update an entry whenever its page moves.
 var mcpDocRegistry = []mcpDocEntry{
-	{Title: "AI assistants", Path: "/docs/mcp", Snippet: "Pick a chat or coding assistant and connect it to PostMovo over MCP.", Keywords: "mcp setup connect assistant install agent choose compare devin antigravity opencode openclaw hermes"},
+	{Title: "AI assistants", Path: "/docs/mcp", Snippet: "Pick a chat or coding assistant and connect it to PostMovo over MCP.", Keywords: "mcp setup connect assistant install agent choose compare devin antigravity opencode openclaw hermes cline kilo zed junie jetbrains kiro warp amp droid factory goose qwen mistral vibe manus raycast lm studio"},
 	{Title: "Connect with MCP", Path: "/docs/mcp/mcp-guide", Snippet: "Choose the direct or compact endpoint, sign in, pick a scope, and verify access.", Keywords: "mcp endpoint direct compact code mode oauth token sign in connect"},
 	{Title: "MCP scopes and safety", Path: "/docs/mcp/mcp-guide#choose-a-scope", Snippet: "mcp:read versus mcp:full, workspace-bound tokens, and stopping before publish.", Keywords: "mcp scopes permissions safety approval mcp:read mcp:full destructive review"},
 	{Title: "Use the local MCP bridge", Path: "/docs/mcp/mcp-guide#use-the-local-bridge", Snippet: "Run the postmovo-mcp bridge for a desktop client that only starts local commands.", Keywords: "mcp local stdio proxy bridge postmovo-mcp desktop command profile"},

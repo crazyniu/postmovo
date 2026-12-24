@@ -15,6 +15,8 @@ func TestParseAcceptsWebsitesAndAppsOnTheComputer(t *testing.T) {
 		"http://127.0.0.1:19876/mcp/oauth/callback":        true,
 		"http://[::1]:8080/callback":                       true,
 		"cursor://anysphere.cursor-mcp/oauth/callback":     true,
+		"vscode://saoudrizwan.claude-dev/mcp-auth/cb/ab12": true,
+		"warp://mcp/oauth2callback":                        true,
 		"https://www.cursor.com/agents/mcp/oauth/callback": false,
 	} {
 		parsed, ok := Parse(" " + raw + " ")
@@ -24,7 +26,7 @@ func TestParseAcceptsWebsitesAndAppsOnTheComputer(t *testing.T) {
 	for _, raw := range []string{
 		"", "nope", "/callback", "https:///callback",
 		"http://example.com/callback", "http://localhost.example.com/callback", "http://10.0.0.8/callback",
-		"javascript:alert(1)", "javascript://localhost/%0aalert(1)", "data:text/html,x", "file:///etc/passwd", "ftp://localhost/x",
+		"javascript:alert(1)", "javascript://localhost/%0aalert(1)", "data:text/html,x", "vscode-other://ext/callback", "file:///etc/passwd", "ftp://localhost/x",
 		"https://user:secret@example.com/callback", "https://example.com/callback#token",
 	} {
 		_, ok := Parse(raw)

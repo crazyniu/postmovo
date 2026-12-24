@@ -1,0 +1,62 @@
+---
+title: Connect Warp to PostMovo
+description: Add PostMovo's MCP server to Warp, sign in through the browser, and let Warp's agent review your queue and draft or schedule social media posts.
+icon: warp
+---
+
+<BeforeYouStart>
+
+- The Warp app
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Add the server
+
+<Steps>
+  <Step title="Open the MCP servers.">
+    Go to **Settings > Agents > MCP servers** and click **+ Add**.
+  </Step>
+  <Step title="Paste the server.">
+
+```json
+{
+  "postmovo": {
+    "url": "https://mcp.postmovo.com"
+  }
+}
+```
+
+  </Step>
+  <Step title="Sign in.">
+    Start the server. Warp opens the PostMovo page, where you approve access.
+  </Step>
+  <Step title="Check the connection.">
+    The running server lists its tools. Ask Warp's agent, "List my PostMovo workspaces."
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The browser does not return to Warp.** Allow the browser to open Warp, then stop and start the server.
+
+**The server does not start.** Click **View Logs** on the server to read the reason.
+
+**You moved to a new computer.** Sign in again there. Warp keeps the sign-in on the device.
+
+See [Warp MCP documentation](https://docs.warp.dev/agents/capabilities/mcp/).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

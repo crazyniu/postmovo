@@ -1,0 +1,58 @@
+---
+title: Connect goose to PostMovo
+description: Add PostMovo to goose Desktop or the goose CLI as a remote extension with browser sign-in, then draft and schedule social media posts from a session.
+icon: goose
+---
+
+<BeforeYouStart>
+
+- goose Desktop or the goose CLI
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Add the extension
+
+<Steps>
+  <Step title="Open the extension form.">
+    In goose Desktop, open **Extensions** in the sidebar and click **Add custom extension**. In the
+    CLI, run `goose configure`, choose **Add Extension**, then **Remote Extension (Streamable
+    HTTP)**.
+  </Step>
+  <Step title="Enter the server.">
+    Name it `postmovo`, choose the type **Streamable HTTP** and enter `https://mcp.postmovo.com`. No
+    headers are needed.
+  </Step>
+  <Step title="Sign in.">
+    goose opens the PostMovo page when it first connects. Approve access there.
+  </Step>
+  <Step title="Check the connection.">
+    Start a session and ask, "List my PostMovo workspaces," then ask for the queue of a workspace
+    you name.
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The extension does not start.** Check that its type is **Streamable HTTP**, not **Standard IO**.
+
+**You only need it once.** Run `goose session --with-streamable-http-extension "https://mcp.postmovo.com"`.
+
+**A remote machine has no browser.** Send an [API key](/mcp/mcp-guide#connect-without-oauth) in an `Authorization` header instead.
+
+See [goose extensions](https://goose-docs.ai/docs/getting-started/using-extensions).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

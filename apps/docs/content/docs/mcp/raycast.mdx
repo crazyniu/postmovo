@@ -1,0 +1,55 @@
+---
+title: Connect Raycast to PostMovo
+description: Install PostMovo's MCP server in Raycast AI with browser sign-in, then check your queue and draft social media posts from Raycast on Mac, Windows or iOS.
+icon: raycast
+---
+
+<BeforeYouStart>
+
+- Raycast Pro, which includes MCP servers
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Install the server
+
+<Steps>
+  <Step title="Open the form.">
+    Run the **Install MCP Server** command. On iOS, open **Account Avatar → AI → MCP Servers** and
+    tap the plus icon.
+  </Step>
+  <Step title="Enter the server.">
+    Name it `PostMovo`, choose **HTTP** as the transport and enter `https://mcp.postmovo.com`. Set
+    **OAuth Type** to **Dynamic** and install.
+  </Step>
+  <Step title="Sign in.">Choose **Sign In**, then approve access on the PostMovo page.</Step>
+  <Step title="Check the connection.">
+    Open AI Chat and ask, "List my PostMovo workspaces," then ask for the queue of a workspace you
+    name.
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**No tools appear.** Open **Manage MCP Servers**, check that the server is **Running**, and choose **Sign In**.
+
+**The sign-in expired.** Choose **Logout Server** in **Manage MCP Servers**, then sign in again. On iOS, tap **Reconnect**.
+
+**Raycast asks for a client ID.** Set **OAuth Type** back to **Dynamic**. PostMovo needs no client ID.
+
+See [MCP in the Raycast manual](https://manual.raycast.com/ai/model-context-protocol).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>
