@@ -4,7 +4,6 @@
 	// its state. A click anywhere opens the post's details.
 	import type { Snippet } from 'svelte';
 	import { Badge, type BadgeTone } from '@openpost/ui/components/badge';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import TagChip from '../tags/tag-chip.svelte';
