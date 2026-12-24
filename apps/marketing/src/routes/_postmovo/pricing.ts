@@ -45,11 +45,11 @@ const paidPlan = (id: PaidPlanID): PaidPlan => {
 	if (!plan) throw new Error(`Unknown plan ${id}`);
 	return plan;
 };
-const channels: Record<PaidPlanID, number> = {
+const channels = {
 	essentials: paidPlan('essentials').channels,
 	team: paidPlan('team').channels,
 	agency: paidPlan('agency').channels
-};
+} satisfies Record<PaidPlanID, number>;
 
 /** What the plan costs per billing period. */
 export const planTotal = (id: PaidPlanID, cycle: BillingCycle) => planPrice(paidPlan(id), cycle);

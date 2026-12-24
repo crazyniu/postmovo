@@ -44,7 +44,7 @@ func TestNothingGoesOutWithoutAPlan(t *testing.T) {
 		refused(token, "/publish-now")
 	}
 	require.Equal(t, models.PublicationStatusDraft, test.post().Status)
-	tool := mcpCallToolResult(t, test.srv, "no-plan", mcpToolPublishPubNow, map[string]any{"post_id": test.postID, "expected_revision": test.post().Revision})
+	tool := mcpCallToolResult(t, test.srv, "no-plan", mcpToolPublishPubNow, map[string]any{"post_id": test.postID, "expected_revision": test.post().Revision, "confirm": true})
 	require.Contains(t, fmt.Sprint(tool), problemPlanRequired)
 
 	// A post that failed while there was a plan is not sent again without one.

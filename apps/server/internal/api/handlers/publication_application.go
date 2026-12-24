@@ -97,7 +97,7 @@ func publicationStatusError(err error) error {
 			return publicationservice.NewError(publicationservice.ErrorAccessDenied, err)
 		case 404:
 			return publicationservice.NewError(publicationservice.ErrorNotFound, err)
-		case 409:
+		case 402, 409: // PostMovo fork: 402 is a plan that lets nothing more out.
 			return publicationservice.NewError(publicationservice.ErrorInvalidLifecycleState, err)
 		}
 	}
