@@ -86,6 +86,7 @@
 		parseNaturalScheduleInput(toSchedulePhrase(input, getLocaleTag()), new Date(), timezone);
 
 	let scheduleInput = $state('');
+	let scheduleField = $state<HTMLInputElement | null>(null);
 	let inputError = $state('');
 	const parsedPreview = $derived.by(() => {
 		if (!scheduleInput.trim()) return '';
@@ -309,6 +310,7 @@
 <Dialog.Root bind:open>
 	<Dialog.Content
 		data-testid="schedule-dialog-shell"
+		onOpenAutoFocus={() => scheduleField?.focus()}
 		class="flex max-h-[calc(100dvh-1rem)] max-w-[calc(100%-0.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[44rem]"
 	>
 		<Dialog.Header
@@ -343,6 +345,7 @@
 				}}
 			>
 				<Input
+					bind:ref={scheduleField}
 					bind:value={scheduleInput}
 					placeholder={m.compose_schedule_input_placeholder()}
 					class="bg-muted/40 text-base sm:text-sm"

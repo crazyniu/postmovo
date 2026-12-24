@@ -16,6 +16,7 @@
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
+	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import MediaPreviewImage from '#lib/components/media-preview-image.svelte';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
@@ -192,10 +193,11 @@
 		}),
 		enabled: Boolean(workspaceId) && open && sentDays.length > 0
 	}));
-	// Another post's numbers stand in while this one's are read.
-	const reading = $derived(numbersQuery.isPending || numbersQuery.isPlaceholderData);
+	// Until this post's numbers are read, and when reading fails, the ones the
+	// page has stand in. The query itself holds the last post's meanwhile.
+	const read = $derived(numbersQuery.isPlaceholderData ? undefined : numbersQuery.data?.pages);
 	const byRendition = $derived(
-		reading ? (numbers ?? new Map()) : numbersByRendition(numbersQuery.data?.pages ?? [])
+		read ? numbersByRendition(read) : (numbers ?? new Map<string, PostNumbers>())
 	);
 	const totals = $derived(
 		sumNumbers(
@@ -217,6 +219,7 @@
 		return resolveAppPath(`/community?${query}`);
 	}
 	const heading = 'mb-2 text-sm font-semibold';
+	let sheet = $state<HTMLElement | null>(null);
 </script>
 
 {#snippet step(label: string, icon: 'chevron-left' | 'chevron-right', go: (() => void) | undefined)}
@@ -250,7 +253,7 @@
 				<dl class="grid grid-cols-2 overflow-hidden rounded-xl border bg-card sm:grid-cols-4">
 					{#each reported as key (key)}
 						{@const Icon = numberLabels[key].icon}
-						<div class="-ms-px -mt-px border-s border-t p-3">
+						<div class="-me-px -mb-px border-e border-b p-3">
 							<dt class="text-xs text-muted-foreground">{numberLabels[key].label()}</dt>
 							<dd class="mt-1 flex items-center gap-2 text-lg font-semibold tabular-nums">
 								<Icon class="size-4 text-muted-foreground" aria-hidden="true" />
@@ -265,9 +268,13 @@
 						<table class="w-full text-sm">
 							<thead class="bg-muted/40 text-xs text-muted-foreground">
 								<tr>
-									<th scope="col" class="px-3 py-2 text-start font-medium">{m.common_channel()}</th>
+									<th scope="col" class="py-2 ps-3 pe-2 text-start font-medium"
+										>{m.common_channel()}</th
+									>
 									{#each reported as key (key)}
-										<th scope="col" class="px-3 py-2 text-end font-medium whitespace-nowrap"
+										<th
+											scope="col"
+											class="px-2 py-2 text-end font-medium whitespace-nowrap last:pe-3"
 											>{numberLabels[key].label()}</th
 										>
 									{/each}
@@ -276,7 +283,7 @@
 							<tbody class="divide-y">
 								{#each sent as rendition (rendition.id)}
 									<tr>
-										<th scope="row" class="px-3 py-2 text-start font-normal whitespace-nowrap">
+										<th scope="row" class="py-2 ps-3 pe-2 text-start font-normal whitespace-nowrap">
 											<span class="flex items-center gap-2">
 												<PlatformTile
 													platform={rendition.platform}
@@ -286,7 +293,7 @@
 											</span>
 										</th>
 										{#each reported as key (key)}
-											<td class="px-3 py-2 text-end tabular-nums"
+											<td class="px-2 py-2 text-end tabular-nums last:pe-3"
 												>{@render value(byRendition.get(rendition.id), key, rendition)}</td
 											>
 										{/each}
@@ -296,7 +303,15 @@
 						</table>
 					</div>
 				{/if}
-			{:else if reading}
+			{:else if numbersQuery.isError}
+				<InlineNotice tone="error" message={m.analytics_failed_load()}>
+					{#snippet actions()}
+						<Button variant="outline" size="sm" onclick={() => void numbersQuery.refetch()}
+							>{m.common_retry()}</Button
+						>
+					{/snippet}
+				</InlineNotice>
+			{:else if !read}
 				<Skeleton class="h-[4.5rem] rounded-xl" />
 			{:else}
 				<p class="text-muted-foreground">{m.postmovo_post_no_numbers()}</p>
@@ -306,9 +321,15 @@
 {/snippet}
 
 <Sheet.Root bind:open>
+	<!-- The details take the focus themselves, so opening them rings no button. -->
 	<Sheet.Content
+		bind:ref={sheet}
+		onOpenAutoFocus={(event) => {
+			event.preventDefault();
+			sheet?.focus();
+		}}
 		side="right"
-		class="gap-0 text-sm data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
+		class="gap-0 text-sm outline-none data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
 		data-testid="post-drawer"
 	>
 		<Sheet.Header

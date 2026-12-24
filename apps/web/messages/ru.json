@@ -2979,7 +2979,7 @@
 	"postmovo_post_next": "Следующий пост",
 	"postmovo_post_no_numbers": "Соцсеть ещё не передала данные.",
 	"postmovo_schedule_time_in_zone": "{time} по времени {zone}",
-	"postmovo_schedule_change_zone": "Изменить часовой пояс",
+	"postmovo_schedule_change_zone": "Изменить",
 	"postmovo_tpl_made_for": "Для кого",
 	"postmovo_tpl_for_founders": "Основатели",
 	"postmovo_tpl_for_businesses": "Компании",

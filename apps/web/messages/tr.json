@@ -2979,7 +2979,7 @@
 	"postmovo_post_next": "Sonraki gönderi",
 	"postmovo_post_no_numbers": "Platformdan henüz sayı gelmedi.",
 	"postmovo_schedule_time_in_zone": "{zone} saatiyle {time}",
-	"postmovo_schedule_change_zone": "Saat dilimini değiştir",
+	"postmovo_schedule_change_zone": "Değiştir",
 	"postmovo_tpl_made_for": "Şunlar için",
 	"postmovo_tpl_for_founders": "Kurucular",
 	"postmovo_tpl_for_businesses": "İşletmeler",

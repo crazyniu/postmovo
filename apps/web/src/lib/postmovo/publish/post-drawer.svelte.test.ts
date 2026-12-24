@@ -7,29 +7,30 @@ import { queryClient } from '#lib/query/client.ts';
 import PostDrawer from './post-drawer.svelte';
 import type { PostNumbers } from './post-numbers.ts';
 import type { PostRow } from './post-views.ts';
-import type { Publication } from './queue.ts';
+import type { Publication, Rendition } from './queue.ts';
 import '../../../routes/layout.css';
 
 const wrapper = { wrapper: QueryClientProvider, wrapperProps: { client: queryClient } };
 
 function sentPost(platforms: string[], statuses: string[] = []): PostRow<Publication> {
-	// SAFETY: the fixture sets every field the drawer reads; the others stay unset.
+	// SAFETY: the fixtures set every field the drawer reads; the others stay unset.
 	const publication = {
 		id: 'post-1',
 		workspace_id: 'w',
 		status: 'published',
 		source_text: 'The timer that starts itself',
 		actual_run_at: '2026-12-20T09:00:00Z',
-		segments: [],
-		media: [],
-		renditions: platforms.map((platform, index) => ({
-			id: `r-${platform}`,
-			platform,
-			social_account_id: `a-${platform}`,
-			status: statuses[index] ?? 'published',
-			published_at: '2026-12-20T09:00:00Z',
-			settings: {}
-		}))
+		renditions: platforms.map(
+			(platform, index) =>
+				({
+					id: `r-${platform}`,
+					platform,
+					social_account_id: `a-${platform}`,
+					status: statuses[index] ?? 'published',
+					published_at: '2026-12-20T09:00:00Z',
+					settings: {}
+				}) as Rendition
+		)
 	} as Publication;
 	return {
 		publication,
@@ -91,6 +92,15 @@ it('keeps a failure above the numbers', async () => {
 	await open(sentPost(['youtube', 'x'], ['published', 'failed']));
 	await expect.element(page.getByTestId('post-drawer-analytics')).toBeVisible();
 	expect(sections().at(-1)).toBe('post-drawer-analytics');
+});
+
+it('says the numbers could not be read instead of that there are none', async () => {
+	// No server answers here, and the page holds nothing for this network.
+	await open(sentPost(['telegram']));
+	await expect
+		.element(page.getByText(m.analytics_failed_load()), { timeout: 10_000 })
+		.toBeVisible();
+	await expect.element(page.getByTestId('post-drawer')).toHaveFocus();
 });
 
 it('steps to the next listed post and stays put at the end', async () => {

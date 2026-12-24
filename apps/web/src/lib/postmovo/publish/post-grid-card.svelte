@@ -3,6 +3,7 @@
 	// it goes to, a thumbnail beside three lines of text, when it goes out and
 	// its state. A click anywhere opens the post's details.
 	import type { Snippet } from 'svelte';
+	import { Eye } from '@lucide/svelte';
 	import { Badge, type BadgeTone } from '@openpost/ui/components/badge';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
@@ -116,11 +117,12 @@
 	</button>
 	<div class="mt-auto flex min-w-0 flex-col gap-3">
 		{#if numbers}
-			<ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="post-grid-numbers">
-				{#each cardKeys(numbers) as key (key)}
-					{@const Icon = numberLabels[key].icon}
-					<li class="flex items-center gap-1.5 tabular-nums">
-						<Icon class="size-4 text-muted-foreground" aria-hidden="true" />
+			<ul class="flex flex-wrap gap-x-3 gap-y-1 text-xs" data-testid="post-grid-numbers">
+				{#each cardKeys(numbers) as key, index (key)}
+					<!-- The first tells how many saw it, by whichever name the network counts. -->
+					{@const Icon = index === 0 ? Eye : numberLabels[key].icon}
+					<li class="flex items-center gap-1 tabular-nums">
+						<Icon class="size-3.5 text-muted-foreground" aria-hidden="true" />
 						<span class="sr-only">{numberLabels[key].label()}</span>
 						{shortNumber(numbers, key)}
 					</li>
