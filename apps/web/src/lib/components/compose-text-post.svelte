@@ -3981,7 +3981,11 @@
 		if (!failedID) return;
 		if (editedCopy.of !== renditionID) editedCopy = { of: renditionID, key: crypto.randomUUID() };
 		try {
-			const failed = await queryAPI.getPublication(selectedWorkspaceId, failedID);
+			const failed = await queryAPI.getPublication(
+				selectedWorkspaceId,
+				failedID,
+				new AbortController().signal
+			);
 			const outcome = await duplicatePublicationAsDraft(unsentPart(failed, renditionID), {
 				idempotencyKey: editedCopy.key,
 				isCurrent: () => !composerDestroyed && deliveryPublicationID === failedID,

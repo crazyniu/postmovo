@@ -480,13 +480,13 @@ Access: Full.
 
 Follow what happened after publishing, retry what failed, and read metrics.
 
-| Tool                                              | Access                  | What it does                                                                             |
-| ------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------- |
-| [`list_post_events`](#list_post_events)           | Read                    | Inspect post history when diagnosing delivery, retry, or moderation state.               |
-| [`retry_failed_variants`](#retry_failed_variants) | Full, reaches a network | Queue one retry batch for the remaining safely retryable failed destination variants.    |
-| [`retry_variant`](#retry_variant)                 | Full, reaches a network | Queue a retry for one failed destination variant with a confirmed safe delivery outcome. |
-| [`reply_to_variant`](#reply_to_variant)           | Full, reaches a network | Queue a reply to an already published provider variant, either now or at a future time.  |
-| [`get_post_metrics`](#get_post_metrics)           | Read                    | Read stored analytics for a post when performance per destination is needed.             |
+| Tool                                              | Access                  | What it does                                                                                    |
+| ------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| [`list_post_events`](#list_post_events)           | Read                    | Inspect post history when diagnosing delivery, retry, or moderation state.                      |
+| [`retry_failed_variants`](#retry_failed_variants) | Full, reaches a network | Queue one retry batch for the remaining safely retryable failed destination variants.           |
+| [`retry_variant`](#retry_variant)                 | Full, reaches a network | Queue a retry for one failed destination variant, unless the network may already have the post. |
+| [`reply_to_variant`](#reply_to_variant)           | Full, reaches a network | Queue a reply to an already published provider variant, either now or at a future time.         |
+| [`get_post_metrics`](#get_post_metrics)           | Read                    | Read stored analytics for a post when performance per destination is needed.                    |
 
 ### list_post_events
 
@@ -516,7 +516,7 @@ Access: Full, reaches a network.
 
 ### retry_variant
 
-**Retry variant.** Queue a retry for one failed destination variant with a confirmed safe delivery outcome. Returns the post state and durable retry job ID.
+**Retry variant.** Queue a retry for one failed destination variant, unless the network may already have the post. Returns the post state and durable retry job ID.
 
 Access: Full, reaches a network.
 
