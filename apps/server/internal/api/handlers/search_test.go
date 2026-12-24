@@ -62,9 +62,13 @@ func TestMediaLibrarySearchMatchesFilenamesAltTextAndTags(t *testing.T) {
 		{ID: "alt", WorkspaceID: "ws-1", OriginalFilename: "upload.png", AltText: "Team photo at the Señora Lounge"},
 		{ID: "tagged", WorkspaceID: "ws-1", OriginalFilename: "upload-2.png"},
 		{ID: "unrelated", WorkspaceID: "ws-1", OriginalFilename: "logo.svg", AltText: "Logo"},
+		{ID: "captions", WorkspaceID: "ws-1", OriginalFilename: "cafe_opening.en.vtt", MimeType: "text/plain; charset=utf-8"},
 		{ID: "other-workspace", WorkspaceID: "ws-2", OriginalFilename: "cafe_opening.jpg", AltText: "Senora lounge", FileHash: "other"},
 	} {
-		media.FilePath, media.MimeType, media.ProcessingStatus = "media/"+media.ID, "image/png", "ready"
+		media.FilePath, media.ProcessingStatus = "media/"+media.ID, "ready"
+		if media.MimeType == "" {
+			media.MimeType = "image/png"
+		}
 		if media.FileHash == "" {
 			media.FileHash = media.ID
 		}
@@ -90,7 +94,7 @@ func TestMediaLibrarySearchMatchesFilenamesAltTextAndTags(t *testing.T) {
 		return ids
 	}
 
-	require.Equal(t, []string{"filename"}, search("cafe_open"), "filenames match substrings without accents")
+	require.Equal(t, []string{"filename"}, search("cafe_open"), "filenames match substrings without accents, and caption files stay with their video")
 	require.Equal(t, []string{"filename"}, search("G-20"))
 	require.Equal(t, []string{"alt"}, search("SENORA lou"), "alt text matches word prefixes without accents")
 	require.Equal(t, []string{"tagged"}, search("evene"), "tag names match substrings without accents")

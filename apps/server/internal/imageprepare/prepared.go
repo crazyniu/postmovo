@@ -3,8 +3,6 @@ package imageprepare
 import (
 	"bytes"
 	"crypto/sha256"
-	"image"
-	"slices"
 
 	"github.com/disintegration/imaging"
 	"github.com/openpost/backend/internal/imagethumbnail"
@@ -34,25 +32,21 @@ func (p *Prepared) Matches(content []byte, mime string) bool {
 	return p != nil && p.MIME == mime && p.receipt == sha256.Sum256(content) && fitDimensionsSafe(p.Width, p.Height)
 }
 
-func completePreparation(content []byte, mime string) (*Prepared, error) {
-	decoded, format, err := image.Decode(bytes.NewReader(content))
-	if err != nil || !slices.Contains([]string{"png", "jpeg", "webp"}, format) {
+func completePreparation(copied *fitted) (*Prepared, error) {
+	size := copied.canvas.Bounds().Size()
+	if !fitDimensionsSafe(size.X, size.Y) {
 		return nil, ErrCannotFit
 	}
-	width, height := decoded.Bounds().Dx(), decoded.Bounds().Dy()
-	if !fitDimensionsSafe(width, height) {
-		return nil, ErrCannotFit
-	}
-	result := &Prepared{Content: content, MIME: mime, Width: width, Height: height}
-	thumbnailFormat, thumbnailMIME := imaging.JPEG, "image/jpeg"
-	if opaque, ok := decoded.(interface{ Opaque() bool }); ok && !opaque.Opaque() {
-		thumbnailFormat, thumbnailMIME = imaging.PNG, "image/png"
+	result := &Prepared{Content: copied.content, MIME: copied.mime, Width: size.X, Height: size.Y}
+	thumbnailFormat, thumbnailMIME := imaging.JPEG, mimeJPEG
+	if !isOpaque(copied.canvas) {
+		thumbnailFormat, thumbnailMIME = imaging.PNG, mimePNG
 	}
 	for _, variant := range []struct {
 		name string
 		size int
 	}{{"sm", ThumbnailSizeSM}, {"md", ThumbnailSizeMD}} {
-		thumbnail := imagethumbnail.Square(decoded, variant.size)
+		thumbnail := imagethumbnail.Square(copied.canvas, variant.size)
 		var encoded bytes.Buffer
 		if err := imaging.Encode(&encoded, thumbnail, thumbnailFormat); err != nil {
 			return nil, err

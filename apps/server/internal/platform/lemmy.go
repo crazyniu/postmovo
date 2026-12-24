@@ -374,6 +374,9 @@ type lemmyCommentView struct {
 	MyVote *int64 `json:"my_vote"`
 }
 
+// lemmyMaxCommentDepth is how deep Lemmy lets replies nest.
+const lemmyMaxCommentDepth = "100"
+
 func (l *LemmyAdapter) EngagementSupport() EngagementSupport {
 	return EngagementSupport{Enabled: true, CanReply: true, CanDelete: true, CanLike: true}
 }
@@ -387,8 +390,10 @@ func (l *LemmyAdapter) ListComments(ctx context.Context, accessToken, accountID,
 		Comments []lemmyCommentView `json:"comments"`
 	}](ctx, l.instanceURL, "/api/v3/comment/list", url.Values{
 		"post_id": {strconv.FormatInt(postID, 10)},
-		"sort":    {"Old"},
-		"limit":   {"100"},
+		"sort":    {"New"},
+		// Without a depth Lemmy refuses more than 50 comments at once. With one it
+		// sends the whole tree, up to 300 comments.
+		"max_depth": {lemmyMaxCommentDepth},
 	}, accessToken, "lemmy comment listing")
 	if err != nil {
 		return nil, err

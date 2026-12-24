@@ -17,19 +17,21 @@ const issue = (code: string, message: string, more: Partial<Issue> = {}): Issue 
 
 it('writes each problem with the files once, the blocking ones first', () => {
 	const shape = issue('media_aspect', 'Made for 9:16.', { severity: 'warning' });
+	const issues = new Map([
+		['instagram', [shape]],
+		['tiktok', [shape, issue('media_duration', 'Too long.')]],
+		[
+			'youtube',
+			[
+				issue('media_required', 'Add a video.'),
+				issue('setting_required', 'Choose an audience.'),
+				issue('media_size', 'Too large.', { segment_id: 'another-post' })
+			]
+		]
+	]);
 	const problems = mediaProblems(
 		[account('instagram'), account('tiktok'), account('youtube')],
-		{
-			instagram: { issues: [shape] },
-			tiktok: { issues: [shape, issue('media_duration', 'Too long.')] },
-			youtube: {
-				issues: [
-					issue('media_required', 'Add a video.'),
-					issue('setting_required', 'Choose an audience.'),
-					issue('media_size', 'Too large.', { segment_id: 'another-post' })
-				]
-			}
-		},
+		({ id }) => issues.get(id) ?? [],
 		'post'
 	);
 	expect(

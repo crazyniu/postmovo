@@ -37,17 +37,32 @@ type Limits struct {
 var ErrCannotFit = errors.New("image cannot be fitted within the destination limits")
 var ErrAnimated = errors.New("animated images cannot be fitted without losing frames")
 
+// fitted is a finished copy together with its pixels.
+type fitted struct {
+	content []byte
+	mime    string
+	canvas  image.Image
+}
+
+const (
+	mimeJPEG = "image/jpeg"
+	mimePNG  = "image/png"
+	mimeWebP = "image/webp"
+)
+
+const maxFitAttempts = 7
+
 // fit creates a padded, downscaled derivative. It never crops or modifies the
 // source. Decoding and canvas allocations are bounded before they occur.
-func fit(ctx context.Context, input []byte, limits Limits) ([]byte, string, error) {
-	source, err := decodeFitImage(ctx, input)
+func fit(ctx context.Context, input []byte, limits Limits) (*fitted, error) {
+	source, format, err := decodeFitImage(ctx, input)
 	if err != nil {
-		return nil, "", err
+		return nil, err
 	}
 	w, h := source.Bounds().Dx(), source.Bounds().Dy()
 	width, height := fitCanvas(w, h, limits)
-	if !fitDimensionsSafe(width, height) {
-		return nil, "", ErrCannotFit
+	if !fitDimensionsSafe(width, height) || width < limits.MinWidth || height < limits.MinHeight {
+		return nil, ErrCannotFit
 	}
 	maxBytes := int64(32 * 1024 * 1024)
 	for _, n := range []int64{limits.MaxSizeBytes, limits.MaxImageSizeBytes} {
@@ -55,85 +70,184 @@ func fit(ctx context.Context, input []byte, limits Limits) ([]byte, string, erro
 			maxBytes = n
 		}
 	}
-	for attempt := range 7 {
-		if err := ctx.Err(); err != nil {
-			return nil, "", err
-		}
-		factor := math.Pow(.8, float64(attempt))
-		cw, ch := max(1, int(float64(width)*factor)), max(1, int(float64(height)*factor))
-		if cw < limits.MinWidth || ch < limits.MinHeight {
-			break
-		}
-		scale := math.Min(1, math.Min(float64(cw)/float64(w), float64(ch)/float64(h)))
-		resized := imaging.Resize(source, max(1, int(float64(w)*scale)), max(1, int(float64(h)*scale)), imaging.Lanczos)
-		canvas := imaging.PasteCenter(imaging.New(cw, ch, color.NRGBA{}), resized)
-		data, mime, err := encodeFittedCanvas(ctx, canvas, limits.AllowedMIMEs, maxBytes)
-		if err != nil || data != nil {
-			return data, mime, err
-		}
-	}
-	return nil, "", ErrCannotFit
-}
-
-func decodeFitImage(ctx context.Context, input []byte) (image.Image, error) {
-	config, format, err := image.DecodeConfig(bytes.NewReader(input))
-	if err != nil || !slices.Contains([]string{"png", "jpeg", "webp"}, format) || !fitDimensionsSafe(config.Width, config.Height) {
+	opaque := isOpaque(source)
+	// What the copy weighs if it keeps the bytes for each pixel of its source.
+	expected := float64(len(input)) * float64(width) * float64(height) / (float64(w) * float64(h))
+	formats := fitFormats(format, opaque, expected > 2*float64(maxBytes), limits.AllowedMIMEs)
+	if len(formats) == 0 {
 		return nil, ErrCannotFit
 	}
+	least := math.Max(float64(limits.MinWidth)/float64(width), float64(limits.MinHeight)/float64(height))
+	factor := 1.0
+	if formats[0] == mimeJPEG && format != "png" {
+		// A photo's own weight tells how much smaller its copy has to be.
+		factor = math.Max(least, math.Min(1, math.Sqrt(float64(maxBytes)/expected)))
+	}
+	for range maxFitAttempts {
+		canvas := drawFitted(source, scaledSide(width, factor), scaledSide(height, factor))
+		copied, needed, err := encodeFitted(ctx, canvas, formats, maxBytes)
+		if err != nil || copied != nil {
+			return copied, err
+		}
+		if factor <= least {
+			break
+		}
+		// Smaller pictures need more bytes for each pixel, so aim a little lower.
+		shrink := math.Min(.8, .95*math.Sqrt(float64(maxBytes)/float64(needed)))
+		factor = math.Max(least, factor*shrink)
+	}
+	return nil, ErrCannotFit
+}
+
+func scaledSide(side int, factor float64) int {
+	return max(1, min(side, int(math.Ceil(float64(side)*factor-1e-6))))
+}
+
+func decodeFitImage(ctx context.Context, input []byte) (image.Image, string, error) {
+	config, format, err := image.DecodeConfig(bytes.NewReader(input))
+	if err != nil || !slices.Contains([]string{"png", "jpeg", "webp"}, format) || !fitDimensionsSafe(config.Width, config.Height) {
+		return nil, "", ErrCannotFit
+	}
 	if animated(input, format) {
-		return nil, ErrAnimated
+		return nil, "", ErrAnimated
 	}
 	if err := ctx.Err(); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	source, err := imaging.Decode(bytes.NewReader(input), imaging.AutoOrientation(true))
 	if err != nil {
-		return nil, ErrCannotFit
+		return nil, "", ErrCannotFit
 	}
-	return source, nil
+	return source, format, nil
 }
 
-func encodeFittedCanvas(ctx context.Context, canvas image.Image, allowed []string, maxBytes int64) ([]byte, string, error) {
-	for _, mime := range []string{"image/png", "image/webp", "image/jpeg"} {
-		if len(allowed) > 0 && !slices.Contains(allowed, mime) {
+func isOpaque(source image.Image) bool {
+	known, ok := source.(interface{ Opaque() bool })
+	return ok && known.Opaque()
+}
+
+// fitFormats lists the formats worth trying, the best first. A photo becomes a
+// JPEG: without loss it would weigh many times more and take seconds to write.
+// The same goes for any other picture without transparency that is far too heavy.
+func fitFormats(source string, opaque, heavy bool, allowed []string) []string {
+	accepted := func(mimes ...string) []string {
+		return slices.DeleteFunc(mimes, func(mime string) bool {
+			return len(allowed) > 0 && !slices.Contains(allowed, mime)
+		})
+	}
+	if opaque && (source != "png" || heavy) {
+		if jpegOnly := accepted(mimeJPEG); len(jpegOnly) > 0 {
+			return jpegOnly
+		}
+	}
+	if opaque {
+		return accepted(mimePNG, mimeJPEG, mimeWebP)
+	}
+	return accepted(mimePNG, mimeWebP, mimeJPEG)
+}
+
+// drawFitted puts the whole picture in the middle of a canvas of this size.
+func drawFitted(source image.Image, width, height int) *image.NRGBA {
+	w, h := source.Bounds().Dx(), source.Bounds().Dy()
+	scale := math.Min(1, math.Min(float64(width)/float64(w), float64(height)/float64(h)))
+	rw, rh := scaledSide(w, scale), scaledSide(h, scale)
+	if width-rw <= 1 && height-rh <= 1 {
+		// Rounding must not leave an empty line at the edge.
+		rw, rh = width, height
+	}
+	resized := imaging.Resize(source, rw, rh, imaging.Lanczos)
+	if rw == width && rh == height {
+		return resized
+	}
+	return imaging.PasteCenter(imaging.New(width, height, color.NRGBA{}), resized)
+}
+
+// encodeFitted returns the first copy within maxBytes, or how many bytes the
+// smallest one needed.
+func encodeFitted(ctx context.Context, canvas *image.NRGBA, formats []string, maxBytes int64) (*fitted, int64, error) {
+	needed := int64(0)
+	for _, mime := range formats {
+		if mime == mimeWebP && needed > 2*maxBytes {
+			// Lossless WebP saves about a third of a PNG, never half of it.
 			continue
 		}
-		for _, quality := range []int{94, 86, 78} {
-			if err := ctx.Err(); err != nil {
-				return nil, "", err
-			}
-			data, err := encodeFittedImage(canvas, mime, quality)
-			if err != nil {
-				return nil, "", err
-			}
-			if err := ctx.Err(); err != nil {
-				return nil, "", err
-			}
-			if int64(len(data)) <= maxBytes {
-				return data, mime, nil
-			}
-			if mime != "image/jpeg" {
-				break
-			}
+		pixels := canvas
+		if mime == mimeJPEG {
+			pixels = onWhite(canvas)
+		}
+		content, bytesNeeded, err := encodeFittedImage(ctx, pixels, mime, maxBytes)
+		if err != nil {
+			return nil, 0, err
+		}
+		if content != nil {
+			return &fitted{content: content, mime: mime, canvas: pixels}, 0, nil
+		}
+		if needed == 0 || bytesNeeded < needed {
+			needed = bytesNeeded
 		}
 	}
-	return nil, "", nil
+	return nil, needed, nil
 }
 
-func encodeFittedImage(canvas image.Image, mime string, quality int) ([]byte, error) {
+// onWhite fills what is transparent, because a JPEG cannot leave it out.
+func onWhite(canvas *image.NRGBA) *image.NRGBA {
+	if canvas.Opaque() {
+		return canvas
+	}
+	size := canvas.Bounds().Size()
+	return imaging.Overlay(imaging.New(size.X, size.Y, color.White), canvas, image.Point{}, 1)
+}
+
+func encodeFittedImage(ctx context.Context, canvas *image.NRGBA, mime string, maxBytes int64) ([]byte, int64, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, 0, err
+	}
+	if mime == mimeJPEG {
+		return encodeFittedJPEG(ctx, canvas, maxBytes)
+	}
 	var output bytes.Buffer
 	var err error
-	switch mime {
-	case "image/png":
+	if mime == mimePNG {
 		err = png.Encode(&output, canvas)
-	case "image/webp":
+	} else {
 		err = nativewebp.Encode(&output, canvas, &nativewebp.Options{CompressionLevel: nativewebp.DefaultCompression})
-	case "image/jpeg":
-		size := canvas.Bounds().Size()
-		opaque := imaging.Overlay(imaging.New(size.X, size.Y, color.White), canvas, image.Point{}, 1)
-		err = jpeg.Encode(&output, opaque, &jpeg.Options{Quality: quality})
 	}
-	return output.Bytes(), err
+	if err != nil || int64(output.Len()) > maxBytes {
+		return nil, int64(output.Len()), err
+	}
+	return output.Bytes(), 0, nil
+}
+
+// encodeFittedJPEG lowers the quality step by step, down to where it would show.
+func encodeFittedJPEG(ctx context.Context, canvas *image.NRGBA, maxBytes int64) ([]byte, int64, error) {
+	// Opaque pixels look the same in both layouts, and the encoder is several
+	// times faster with this one.
+	opaque := &image.RGBA{Pix: canvas.Pix, Stride: canvas.Stride, Rect: canvas.Rect}
+	best := int64(0)
+	for _, step := range []struct {
+		quality int
+		// share is the least part of the best quality's bytes this one needs.
+		share float64
+	}{{94, 1}, {86, .5}, {78, .38}} {
+		if err := ctx.Err(); err != nil {
+			return nil, 0, err
+		}
+		if float64(best)*step.share > float64(maxBytes) {
+			continue
+		}
+		var output bytes.Buffer
+		if err := jpeg.Encode(&output, opaque, &jpeg.Options{Quality: step.quality}); err != nil {
+			return nil, 0, err
+		}
+		if int64(output.Len()) <= maxBytes {
+			return output.Bytes(), 0, nil
+		}
+		if best == 0 {
+			best = int64(output.Len())
+		}
+	}
+	// A smaller copy should fit at the middle quality.
+	return nil, best * 6 / 10, nil
 }
 
 func fitDimensionsSafe(w, h int) bool {
