@@ -12,6 +12,7 @@
 	import { formatActivityTime } from '#lib/relative-time.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import CommentWords from './comment-words.svelte';
 	import { commentUrl, isUnanswered, itemTime, type EngagementItem } from './community.ts';
 
 	let {
@@ -143,7 +144,9 @@
 				</button>
 			{/if}
 		</div>
-		<p class="col-span-2 col-start-2 text-sm break-words whitespace-pre-line">{item.body}</p>
+		<div class="col-span-2 col-start-2 text-sm">
+			<CommentWords text={item.body} platform={item.platform} />
+		</div>
 	</div>
 	{#if replies.length > 0 || item.reply_body || sending}
 		<ul class="ms-4 mt-3 flex flex-col gap-2 border-s-2 ps-4">
@@ -155,7 +158,7 @@
 							: reply.author_name || reply.author_handle}
 						· {formatActivityTime(itemTime(reply))}
 					</span>
-					<p class="break-words whitespace-pre-line">{reply.body}</p>
+					<CommentWords text={reply.body} platform={item.platform} />
 				</li>
 			{/each}
 			{#if item.reply_body}
@@ -164,13 +167,13 @@
 						{m.postmovo_community_you_replied()}
 						{#if item.replied_at}· {formatActivityTime(item.replied_at)}{/if}
 					</span>
-					<p class="break-words whitespace-pre-line">{item.reply_body}</p>
+					<CommentWords text={item.reply_body} platform={item.platform} />
 				</li>
 			{/if}
 			{#if sending}
 				<li class="text-sm">
 					<span class="text-xs text-muted-foreground">{m.postmovo_community_you_replied()}</span>
-					<p class="break-words whitespace-pre-line">{sending}</p>
+					<CommentWords text={sending} platform={item.platform} />
 				</li>
 			{/if}
 		</ul>

@@ -129,10 +129,13 @@ it('reports an oversized image only when no smaller copy can be made', async () 
 	const { host, media } = setup();
 	expect(media.fitsItself(account as never, 'big')).toBe(true);
 
+	expect(media.waitReason()).toBe('');
 	const fitting = media.autoFitNext();
 	expect(media.fitsItself(account as never, 'big')).toBe(true);
+	expect(media.waitReason()).toBe('Preparing image…');
 	answer({ data: { media: { id: 'small', size: 1000 } }, response: new Response() } as never);
 	await fitting;
+	expect(media.waitReason()).toBe('');
 	// The list of problems still names the original until the server checks the copy.
 	expect(media.fitsItself(account as never, 'big')).toBe(true);
 	expect(media.fitsItself(account as never, undefined)).toBe(false);

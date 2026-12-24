@@ -11,6 +11,8 @@
 		failedCaptionIds: Set<string>;
 		editing: boolean;
 		overlay?: boolean;
+		/** What is being done with the file right now, before the buttons. */
+		status?: string;
 		onRemove: () => void;
 		onAltText: (mediaId: string, alt: string) => void;
 		onToggleAlt: () => void;
@@ -25,6 +27,7 @@
 		failedCaptionIds,
 		editing,
 		overlay = false,
+		status = '',
 		onRemove,
 		onAltText,
 		onToggleAlt,
@@ -53,6 +56,9 @@
 		: '@container flex flex-wrap items-center justify-end pt-1'}
 	data-testid="composer-media-actions"
 >
+	{#if status && !overlay}
+		<p class="me-auto min-w-0 text-xs text-muted-foreground" role="status">{status}</p>
+	{/if}
 	<button
 		type="button"
 		class={buttonClass}

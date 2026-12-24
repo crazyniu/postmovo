@@ -1126,9 +1126,9 @@
 	// Use the same readiness decision for the action and its explanation.
 	function deliveryState(operation: DeliveryOperation) {
 		if (!capabilityResolver.capabilityReadinessKnown) return { enabled: false, reasons: [] };
-		const uploading = composerMedia.pasteMediaUploadBlocker();
-		const reasons = uploading ? [...localBlockers, uploading] : [...localBlockers];
-		let enabled = !hasPendingPasteMediaUploads && localBlockers.length === 0;
+		const waiting = composerMedia.waitReason();
+		const reasons = waiting ? [...localBlockers, waiting] : [...localBlockers];
+		let enabled = !waiting && localBlockers.length === 0;
 		for (const { account, blockers } of deliveryAccounts) {
 			const readiness = accountReadiness(account, operation);
 			if (readiness.canProceed && blockers.length === 0) continue;
@@ -2017,7 +2017,6 @@
 		if (pasteUploadIssue) blockers.push(pasteUploadIssue);
 		if (capabilityResolver.capabilityResolveError)
 			blockers.push(capabilityResolver.capabilityResolveError);
-		if (composerMedia.fittingImageId) blockers.push(m.common_preparing_image());
 		return uniqueIssueMessages(blockers);
 	}
 
@@ -5921,7 +5920,7 @@
 					/>
 				{/each}
 
-				{#if composerMedia.fittingImageId || composerMedia.imagePreparationNotice}<p
+				{#if (activeVariantAccount && composerMedia.fittingImageId) || composerMedia.imagePreparationNotice}<p
 						class="py-2 text-sm text-muted-foreground"
 						role="status"
 					>
