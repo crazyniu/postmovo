@@ -43,7 +43,7 @@ Open Insights in PostMovo once a week, at the same time, and work through this l
 
 If you want a record, export the week as a PDF or Markdown file and keep it in a folder. If you share progress with your audience, you can turn a summary into a post straight from Insights.
 
-> **Tip:** [An AI agent connected to PostMovo](/agents) can read your Insights for you. Ask it for "the best and worst post of the same format this week, and one thing they differ in". Treat the answer as a starting point and check it against the table.
+> **Tip:** [An AI agent connected to PostMovo](/agents) can read your Insights for you, YouTube's numbers excepted. Ask it for "the best and worst post of the same format this week, and one thing they differ in". Treat the answer as a starting point and check it against the table.
 
 ## When to change your schedule
 

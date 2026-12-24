@@ -139,6 +139,17 @@ const channels: typeof en = {
 			firstPost: 'Llegó la primavera y, con ella, nuestro nuevo menú 🌸',
 			secondPost: 'Detrás de cámaras: nuestra primera sesión de fotos al amanecer'
 		},
+		youtube: {
+			ai: 'Conecta Claude, ChatGPT o Codex mediante MCP y escribirán títulos y descripciones para YouTube con tu tono y los guardarán como borradores. Tú apruebas cada vídeo en PostMovo.',
+			prompt:
+				'Planifica los vídeos de YouTube de la próxima semana sobre nuestro menú de primavera y guárdalos como borradores.',
+			reply:
+				'Guardé cinco borradores para YouTube, de lunes a viernes. Ábrelos en PostMovo para aprobar cada uno.',
+			bulk: 'Añade todas las publicaciones que quieras a la cola de YouTube o arrastra borradores al calendario. Tu agente de IA puede preparar los borradores de una semana entera, y tú apruebas cada uno.',
+			assistant:
+				'Tu asistente puede prepararlas. Conéctalo al servidor MCP de PostMovo y pídele borradores para YouTube; después abres cada borrador en PostMovo y lo programas o lo publicas tú. El asistente no ve tus comentarios, tus cifras ni los datos de tu canal de YouTube.',
+			api: 'Sí, para borradores. La API REST, el SDK y la CLI crean borradores de YouTube con vídeo, título y descripción. Tú apruebas cada vídeo en PostMovo, y los webhooks te avisan cuando se publica.'
+		},
 		limits: {
 			title: 'Límites de caracteres y archivos en {name}',
 			text: 'Lo que cabe en una publicación de {name}. PostMovo revisa cada publicación con estos límites antes de programarla.',

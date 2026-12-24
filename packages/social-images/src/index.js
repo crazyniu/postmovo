@@ -171,7 +171,7 @@ const postmovoEntries = [
     title: "AI agent social media posting - PostMovo",
     socialTitle: "Let your AI agent post for you.",
     description:
-      "Connect ChatGPT, Claude, Codex, Cursor and other AI agents to PostMovo over MCP, then draft, schedule and publish to every channel while you approve.",
+      "Connect ChatGPT, Claude, Codex, Cursor and other AI agents to PostMovo over MCP, then draft, schedule and publish your posts while you approve.",
     label: "AI agents",
     priority: "0.8",
     lastModified: postmovoAgentPagesChanged,
@@ -193,7 +193,7 @@ const postmovoEntries = [
       key: `pm-agent-${agent.slug}`,
       title: `Post to social media from ${agent.name} - PostMovo`,
       socialTitle: `${agent.name} + PostMovo.`,
-      description: `${agent.tagline} Connect ${agent.name} to PostMovo and schedule posts to YouTube, TikTok and more.`,
+      description: `${agent.tagline} Connect ${agent.name} to PostMovo and schedule posts to TikTok, Instagram and more.`,
       label: `${agent.name} guide`,
       subject: agent.name,
       lastModified: postmovoAgentPagesChanged,

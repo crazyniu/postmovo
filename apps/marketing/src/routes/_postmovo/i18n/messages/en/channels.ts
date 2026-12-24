@@ -140,6 +140,19 @@ const channels = {
 			firstPost: 'Spring is here and so is our new menu 🌸',
 			secondPost: 'Behind the scenes: our first sunrise shoot'
 		},
+		// YouTube's rules ask the person to approve every upload: an assistant and the API stop at
+		// drafts, and see no YouTube data. On its page these replace `rows.ai.text`, the sample chat
+		// and three answers. Change them together with `home.youtube` and the privacy policy.
+		youtube: {
+			ai: 'Connect Claude, ChatGPT or Codex over MCP and they write YouTube titles and descriptions in your tone and save them as drafts. You approve every upload in PostMovo.',
+			prompt: "Plan next week's YouTube videos about our spring menu and save them as drafts.",
+			reply:
+				'I saved five YouTube drafts for Monday to Friday. Open them in PostMovo to approve each one.',
+			bulk: 'Add as many posts as you like to the YouTube queue, or drag drafts onto the calendar. Your AI agent can prepare a whole week of drafts, and you approve each one.',
+			assistant:
+				'Your assistant can prepare them. Connect it to the PostMovo MCP server and ask for YouTube drafts, then open each draft in PostMovo and schedule or publish it yourself. The assistant can’t see your YouTube comments, numbers or channel details.',
+			api: 'Yes, for drafts. The REST API, SDK and CLI create YouTube drafts with video, title and description. You approve every upload in PostMovo, and webhooks tell you when the video is published.'
+		},
 		// What one post may carry; the numbers come from `channel-limits.ts`.
 		limits: {
 			title: '{name} character and media limits',

@@ -1,4 +1,4 @@
-Claude can title, describe and schedule a week of YouTube Shorts for you, once it is connected to a scheduler that holds your channel. Upload the finished clips to PostMovo, tell Claude in one line what each clip shows, and it saves five drafts. You read them and say which ones go into the queue.
+Claude can write the titles and descriptions for a week of YouTube Shorts and save them as drafts, once it is connected to a scheduler that holds your channel. Upload the finished clips to PostMovo, tell Claude in one line what each clip shows, and it prepares five drafts. You check each one and put it into the queue yourself.
 
 ## What you do and what Claude does
 
@@ -8,8 +8,10 @@ Claude can title, describe and schedule a week of YouTube Shorts for you, once i
 | Upload them to the media library                     | You                          |
 | Write titles and descriptions, attach the right clip | Claude                       |
 | Watch each draft once and correct it                 | You                          |
-| Check the limits and fill the queue                  | Claude, when you say so      |
+| Approve it: add it to the queue or set a time        | You, in PostMovo             |
 | Upload to YouTube at the set time                    | PostMovo, with Claude closed |
+
+The approval is always yours. YouTube's rules ask for a person's consent to every upload, so PostMovo lets an assistant prepare YouTube posts and leaves the queue to you.
 
 Claude does not watch your clips. It works from the file name and from what you tell it, which is why one line per clip decides how good the titles are.
 
@@ -67,7 +69,7 @@ The answer should look like this example:
 
 YouTube allows 100 characters, but the Shorts feed shows far fewer. Under 60 is a safe habit, with the point in the first words.
 
-## Read the drafts, then fill the queue
+## Read the drafts, then approve each one
 
 Open **Publish › Drafts** in PostMovo and look at each one. It takes a few minutes, and four things can be wrong:
 
@@ -76,15 +78,14 @@ Open **Publish › Drafts** in PostMovo and look at each one. It takes a few min
 - **Made-up facts.** A price, a number or a result you never mentioned.
 - **The settings under the text.** Privacy, playlist, and whether the video is made for kids.
 
-Correct a draft by hand or tell Claude what to change. Then hand over the rest:
+Correct a draft by hand or tell Claude what to change. Before you approve anything, let it check the limits:
 
 ```text
-Validate the five drafts. Add the ones that pass to my YouTube
-channel's queue in this order: 1, 3, 4, 2, 5. Tell me the day and
-time of each, and what is wrong with any that did not pass.
+Validate the five drafts and tell me what is wrong with any that
+would not pass. Do not change anything.
 ```
 
-Each Short takes the channel's next free posting time. With one time per weekday, five drafts fill Monday to Friday.
+Then open the first draft, choose **Edit** and **Add to Queue**, and go on with the next. Each Short takes the channel's next free posting time. With one time per weekday, five drafts fill Monday to Friday. For an hour of your own, choose **Custom time** instead.
 
 {{status:tiktok,instagram}}
 
@@ -94,22 +95,29 @@ The Free plan holds 10 scheduled posts per channel, which is two weeks of a Shor
 
 ## Send the same clip to TikTok and Instagram
 
-If you connect [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) as well, one more sentence in the prompt covers them: "Add my TikTok and Instagram channels to each draft, each with a caption of its own." The same file becomes a TikTok and a Reel. Look at the caption on each channel's tab before you approve the drafts, because YouTube needs a title and the other two a first line.
+If you connect [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) as well, ask for a second set:
+
+```text
+Take the same five clips and create one draft each for my TikTok and
+Instagram channels, with a caption of its own for each channel.
+```
+
+The same file becomes a TikTok and a Reel. Look at the caption on each channel's tab before it goes out, because YouTube needs a title and the other two a first line. This second set Claude may also queue for you, once you say so.
 
 ## Let the numbers write the next batch
 
-After two or three weeks, start the session with a look back:
+After two or three weeks, start with a look back. YouTube's numbers stay in PostMovo and Claude does not see them, so open [Insights](/features/insights), choose the YouTube channel and sort the posts by views. Then ask Claude about the titles:
 
 ```text
-Read the results of my YouTube Shorts from the last 30 days.
-List them by views with their titles. What do the best three titles
-have in common? Say how sure you can be with this few videos.
+These three of my Shorts titles did best this month: [paste].
+These three did worst: [paste]. What do the best ones have in
+common? Say how sure you can be with this few videos.
 Do not create anything yet.
 ```
 
 Use the answer for the next batch, and change only one thing at a time: the topic, the title style or the hour. [More views on Shorts](/blog/how-to-get-more-views-on-youtube-shorts) explains which numbers matter.
 
-The weekly routine is then short: export, upload, paste the five lines, read five drafts, say yes. If you would rather do it without an assistant, [Studio and the composer](/blog/how-to-schedule-youtube-videos-and-shorts) work as well.
+The weekly routine is then short: export, upload, paste the five lines, read five drafts, add each to the queue. If you would rather do it without an assistant, [Studio and the composer](/blog/how-to-schedule-youtube-videos-and-shorts) work as well.
 
 ## What stops an upload
 
@@ -120,22 +128,26 @@ The weekly routine is then short: export, upload, paste the five lines, read fiv
 | Title            | 100 characters, without `<` or `>`                                                     |
 | Description      | 5,000 characters, counted in bytes                                                     |
 
-"Validate" in the prompt checks these before anything is queued.
+"Validate" in the prompt checks these before you queue anything.
 
 ## Frequently asked questions
 
 ### Can Claude upload videos to YouTube?
 
-Not directly. Connected to PostMovo, it attaches a video from your media library to a post, and PostMovo uploads it to YouTube at the scheduled time.
+No. Connected to PostMovo, it prepares the draft with title, description and video. You approve each one in PostMovo, and PostMovo uploads it to YouTube at the time you chose.
+
+### Why can't Claude add the Shorts to the queue itself?
+
+YouTube's rules ask for a person's approval of every upload. PostMovo therefore refuses to schedule or publish a YouTube post for any assistant or API key. On other networks Claude can schedule when you ask it to.
 
 ### Can Claude watch my Short and write the title?
 
 Not in this setup. It sees the file name and the details of the file. Give it one line about the content, or paste the transcript.
 
-### Is it free to schedule Shorts with Claude?
+### Is it free to plan Shorts with Claude?
 
 PostMovo's Free plan includes the connection, three channels and 10 scheduled posts per channel. Your Claude account has to allow custom connectors.
 
 ### Will the Shorts go out if my computer is off?
 
-Yes. Once a Short is in the queue, PostMovo publishes it. Neither Claude nor your computer has to be on.
+Yes. Once you have added a Short to the queue, PostMovo publishes it. Neither Claude nor your computer has to be on.

@@ -155,7 +155,8 @@ const features: typeof en = {
 			{
 				question: '¿Puede un agente de IA programar publicaciones por mí?',
 				answer: [
-					'Sí. Conecta Claude, ChatGPT, Cursor u otro cliente MCP al servidor MCP de PostMovo. Lo que programe aparece en tu calendario, donde puedes revisarlo.'
+					'Sí. Conecta Claude, ChatGPT, Cursor u otro cliente MCP al servidor MCP de PostMovo. Lo que programe aparece en tu calendario, donde puedes revisarlo.',
+					'Para YouTube prepara borradores, y tú apruebas cada vídeo en PostMovo.'
 				]
 			}
 		]
@@ -511,7 +512,8 @@ const features: typeof en = {
 			{
 				question: '¿Puede un agente de IA leer mis estadísticas?',
 				answer: [
-					'Sí. Un agente de IA conectado al servidor MCP de PostMovo puede leer las cifras de cada publicación, así que puedes preguntarle cuáles funcionaron mejor.'
+					'Sí. Un agente de IA conectado al servidor MCP de PostMovo puede leer las cifras de cada publicación, así que puedes preguntarle cuáles funcionaron mejor.',
+					'Las cifras de YouTube son la excepción: tú las ves en PostMovo, pero los agentes conectados no.'
 				]
 			},
 			{

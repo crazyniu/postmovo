@@ -18,7 +18,15 @@
 	import TerminalMock from './TerminalMock.svelte';
 	import { reveal } from './motion';
 	import { pricingLine } from './pricing';
-	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, mcpUrl, signupUrl } from './site';
+	import {
+		agentDocsUrl,
+		agents,
+		assistantChannels,
+		docsLinks,
+		docsUrl,
+		mcpUrl,
+		signupUrl
+	} from './site';
 
 	const makers = [
 		{ name: 'OpenAI', slugs: ['chatgpt', 'codex'] },
@@ -83,8 +91,8 @@
 		},
 		{
 			icon: Globe,
-			title: `${channelList.length} networks`,
-			text: 'Post to YouTube, TikTok, Instagram, LinkedIn, X and more from one agent.'
+			title: `${assistantChannels.length} networks`,
+			text: 'Post to TikTok, Instagram, LinkedIn, X and more from one agent. YouTube videos wait as drafts for your approval.'
 		},
 		{
 			icon: CalendarClock,
@@ -152,7 +160,8 @@
 		{
 			question: 'Can an AI agent publish without my approval?',
 			answer: [
-				'Only if you allowed it to publish, and only to channels you connected. The sign-in page shows what the agent will be able to do. Ask for drafts first; they wait on your calendar until you schedule them. Please keep a human in the loop.'
+				'Only if you allowed it to publish, and only to channels you connected. The sign-in page shows what the agent will be able to do. Ask for drafts first; they wait on your calendar until you schedule them. Please keep a human in the loop.',
+				'Never on YouTube. There an agent only prepares drafts, and you approve every upload in PostMovo.'
 			]
 		},
 		{
@@ -169,7 +178,7 @@
 		bullets={[
 			`${agents.length} agents with step-by-step guides`,
 			'MCP server, CLI and API for any other agent',
-			`Draft, schedule and publish to ${channelList.length} networks`
+			`Draft, schedule and publish to ${assistantChannels.length} networks`
 		]}
 	>
 		{#snippet badge()}<span class="pm-codetile"><CodeXml aria-hidden="true" /></span>{/snippet}
@@ -310,8 +319,8 @@
 			<div class="pm-band-head" use:reveal>
 				<h2 id="pm-hub-orbit">One PostMovo account powers every channel your agents post to</h2>
 				<p>
-					Connect your accounts in PostMovo once. Any AI agent can then post to any of them, and
-					PostMovo publishes at the time you set.
+					Connect your accounts in PostMovo once. Any AI agent can then post to them, and PostMovo
+					publishes at the time you set. YouTube videos wait for your approval.
 				</p>
 			</div>
 			<ChannelOrbit>
@@ -353,8 +362,8 @@
 					lines={[
 						'$ postmovo auth login',
 						'✓ Signed in',
-						'$ postmovo post create --content-profile long_video --accounts youtube \\',
-						'    --video-title "Launch day" --privacy private --media ./launch.mp4',
+						'$ postmovo post create --content-profile short_video --accounts tiktok \\',
+						'    --caption "Launch day" --media ./launch.mp4',
 						'✓ Draft saved',
 						'$ postmovo post schedule <post-id> --at "Friday 10am"',
 						'✓ Scheduled for Friday at 10:00 AM'
@@ -420,7 +429,7 @@
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-platforms">Which platforms can AI agents post to?</h2>
-				<p>Every network PostMovo supports, {channelList.length} in total.</p>
+				<p>{assistantChannels.length} networks, as soon as you connect your account there.</p>
 			</div>
 			<PlatformList />
 		</div>

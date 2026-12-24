@@ -133,6 +133,15 @@ const channels: typeof en = {
 			firstPost: '春天来了，我们的新菜单也来了 🌸',
 			secondPost: '幕后花絮：我们的第一次日出拍摄'
 		},
+		youtube: {
+			ai: '通过 MCP 连接 Claude、ChatGPT 或 Codex，它们会用你的语气写好 YouTube 标题和简介，存成草稿。每次上传都由你在 PostMovo 里批准。',
+			prompt: '围绕我们的春季菜单规划下周的 YouTube 视频，存成草稿。',
+			reply: '我存好了周一到周五的五条 YouTube 草稿。请在 PostMovo 里打开，逐条批准。',
+			bulk: '往 YouTube 队列里加多少条帖子都行，也可以把草稿拖到日历上。AI 智能体可以先备好一整周的草稿，由你逐条批准。',
+			assistant:
+				'助手可以帮你准备草稿。把它连接到 PostMovo MCP 服务器，让它起草 YouTube 帖子，然后你在 PostMovo 里打开草稿，自己排期或发布。助手看不到你的 YouTube 评论、数据和频道信息。',
+			api: '有，用来准备草稿。REST API、SDK 和 CLI 可以创建带视频、标题和简介的 YouTube 草稿，每次上传都由你在 PostMovo 里批准，视频发布时 Webhook 会通知你。'
+		},
 		limits: {
 			title: '{name} 字数与媒体限制',
 			text: '一条 {name} 帖子能放多少内容。定时之前，PostMovo 会按这些限制检查每条帖子。',

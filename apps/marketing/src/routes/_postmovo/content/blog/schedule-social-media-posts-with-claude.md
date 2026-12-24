@@ -14,7 +14,7 @@ Claude has no access of its own to your channels, and it does nothing once a cha
 
 You need a Claude account that allows custom connectors. In a company account, an owner may have to allow the connector first.
 
-1. Sign up for PostMovo and connect one channel: choose **+** beside **Channels**, pick the network and sign in there. Instagram, LinkedIn, YouTube, TikTok, Bluesky and [22 more networks](/channels) are on the list. Claude cannot do this step for you.
+1. Sign up for PostMovo and connect one channel: choose **+** beside **Channels**, pick the network and sign in there. Instagram, LinkedIn, Facebook, TikTok, Bluesky and [22 more networks](/channels) are on the list. Claude cannot do this step for you.
 2. In Claude, open **Customize › Connectors**, or **Settings › Connectors** in versions that use that name. Choose **Add custom connector**.
 3. Name it PostMovo and paste the address below. Leave the client ID and the secret empty.
 4. Choose **Connect** and sign in to PostMovo. Read what Claude will be able to do, pick the workspace if you have several, and choose **Allow access**.
@@ -136,6 +136,7 @@ If several people work on your channels, the Team plan has a stricter lock: with
 
 - Connect or reconnect a channel, or see the password of a social account.
 - Know today's prices, dates or news unless you paste them.
+- Publish to YouTube, or read YouTube's comments and numbers. It prepares the draft, and you approve every upload in PostMovo.
 - Take a large video from the chat. Upload it to the **Media library** first and give the file a clear name. [A week of Shorts with Claude](/blog/schedule-youtube-shorts-with-claude) works that way.
 - Go past your plan. On [the Free plan](/pricing) each channel holds 10 scheduled posts.
 

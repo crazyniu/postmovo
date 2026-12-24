@@ -143,7 +143,8 @@ const features: typeof en = {
 			{
 				question: 'AI 에이전트가 게시물을 대신 예약해 줄 수 있나요?',
 				answer: [
-					'네. Claude, ChatGPT, Cursor 같은 MCP 클라이언트를 PostMovo MCP 서버에 연결하세요. 에이전트가 예약한 게시물은 캘린더에 표시되어 직접 검토할 수 있습니다.'
+					'네. Claude, ChatGPT, Cursor 같은 MCP 클라이언트를 PostMovo MCP 서버에 연결하세요. 에이전트가 예약한 게시물은 캘린더에 표시되어 직접 검토할 수 있습니다.',
+					'YouTube는 초안까지만 준비하고, 업로드는 매번 PostMovo에서 직접 승인합니다.'
 				]
 			}
 		]
@@ -463,7 +464,8 @@ const features: typeof en = {
 			{
 				question: 'AI 에이전트가 분석 데이터를 읽을 수 있나요?',
 				answer: [
-					'네. PostMovo MCP 서버에 연결된 AI 에이전트는 게시물별 수치를 읽을 수 있어, 어떤 게시물의 성과가 가장 좋았는지 물어볼 수 있습니다.'
+					'네. PostMovo MCP 서버에 연결된 AI 에이전트는 게시물별 수치를 읽을 수 있어, 어떤 게시물의 성과가 가장 좋았는지 물어볼 수 있습니다.',
+					'YouTube 수치는 예외입니다. PostMovo에서는 볼 수 있지만 연결된 에이전트에는 제공되지 않습니다.'
 				]
 			},
 			{

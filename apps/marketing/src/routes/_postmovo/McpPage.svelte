@@ -23,7 +23,15 @@
 	import TerminalMock from './TerminalMock.svelte';
 	import { reveal } from './motion';
 	import { pricingLine } from './pricing';
-	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, mcpUrl, signupUrl } from './site';
+	import {
+		agentDocsUrl,
+		agents,
+		assistantChannels,
+		docsLinks,
+		docsUrl,
+		mcpUrl,
+		signupUrl
+	} from './site';
 
 	const mcpAgents = agents.filter((agent) => agent.slug !== 'grok-bot');
 	const featured = ['claude', 'chatgpt', 'cursor'].flatMap(
@@ -38,8 +46,8 @@
 		},
 		{
 			icon: Globe,
-			title: `${channelList.length} networks at once`,
-			text: 'Post to YouTube, TikTok, Instagram, LinkedIn, X and more from a single conversation.'
+			title: `${assistantChannels.length} networks at once`,
+			text: 'Post to TikTok, Instagram, LinkedIn, X and more from a single conversation. YouTube videos wait as drafts for your approval.'
 		},
 		{
 			icon: Link,
@@ -113,14 +121,14 @@
 			icon: 'claude',
 			prompt: 'List my connected channels, then draft a post announcing our new feature for each.',
 			reply:
-				'You have YouTube, TikTok and Instagram connected. I saved three drafts, one per channel, for your review.',
+				'You have TikTok, Bluesky and Instagram connected. I saved three drafts, one per channel, for your review.',
 			done: 'Saved as drafts in PostMovo'
 		},
 		{
 			agent: 'ChatGPT',
 			icon: 'chatgpt',
-			prompt: 'Schedule this week’s three videos to YouTube, one per day at 10am.',
-			reply: 'Done. Monday, Tuesday and Wednesday at 10:00 AM are booked on YouTube.',
+			prompt: 'Schedule this week’s three videos to TikTok, one per day at 10am.',
+			reply: 'Done. Monday, Tuesday and Wednesday at 10:00 AM are booked on TikTok.',
 			done: 'Scheduled in PostMovo'
 		},
 		{
@@ -153,6 +161,13 @@
 			]
 		},
 		{
+			question: 'Can my assistant post to YouTube?',
+			answer: [
+				'No. It can prepare the draft: title, description and video. You open the draft in PostMovo and schedule or publish it yourself, for every upload.',
+				'YouTube comments, numbers, video links and channel details stay in PostMovo. The MCP server does not hand them out.'
+			]
+		},
+		{
 			question: 'My client asks for an OAuth client ID. What do I enter?',
 			answer: [
 				'Any name works: enter ChatGPT in ChatGPT, for example, and leave the secret empty. Claude, Cursor, VS Code and Gemini CLI register by themselves.'
@@ -171,7 +186,7 @@
 		title="Social Media MCP Server for AI Agents"
 		bullets={[
 			'Works with Claude, ChatGPT, Cursor, Codex and any MCP client',
-			`Schedule and publish to ${channelList.length} networks by asking`,
+			`Schedule and publish to ${assistantChannels.length} networks by asking`,
 			'One link and a browser sign-in. No API key'
 		]}
 	>
@@ -392,8 +407,8 @@
 			<div class="pm-band-head" use:reveal>
 				<h2 id="pm-mcp-orbit">One MCP link powers every channel you run</h2>
 				<p>
-					Connect your accounts in PostMovo once. Any MCP client can then post to any of them, and
-					PostMovo publishes at the time you set.
+					Connect your accounts in PostMovo once. Any MCP client can then post to them, and PostMovo
+					publishes at the time you set. YouTube videos wait for your approval.
 				</p>
 			</div>
 			<ChannelOrbit>
@@ -449,7 +464,7 @@
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-platforms">Which platforms can my AI post to?</h2>
-				<p>Every network PostMovo supports, {channelList.length} in total.</p>
+				<p>{assistantChannels.length} networks, as soon as you connect your account there.</p>
 			</div>
 			<PlatformList />
 		</div>

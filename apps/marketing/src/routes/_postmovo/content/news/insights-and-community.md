@@ -10,4 +10,4 @@ This update is about what happens after you publish.
 
 The Home page now has a scorecard. Set a posting goal and see your current streak, so you know at a glance whether this week is on track.
 
-> **Tip:** Insights and Community work with [YouTube](/channels/youtube) today, and with each new network as it opens. An AI agent connected to PostMovo can read Insights as well, so you can ask it for a weekly summary.
+> **Tip:** Insights and Community work with [YouTube](/channels/youtube), [Bluesky](/channels/bluesky) and [Mastodon](/channels/mastodon) today, and with each new network as it opens. An AI agent connected to PostMovo can read Insights as well, so you can ask it for a weekly summary. YouTube is the exception: its numbers and comments stay in PostMovo.

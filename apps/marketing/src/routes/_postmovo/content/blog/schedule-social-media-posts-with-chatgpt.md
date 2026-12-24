@@ -15,7 +15,7 @@ You still connect the channels and read the drafts. PostMovo has no AI writer of
 
 You need a ChatGPT account or workspace that allows Developer mode and custom connections. In a company workspace, an administrator may control both.
 
-1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Instagram, Facebook, LinkedIn, YouTube, TikTok and [22 more networks](/channels) are on the list.
+1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Instagram, Facebook, LinkedIn, TikTok, Bluesky and [22 more networks](/channels) are on the list.
 2. In ChatGPT, open **Settings › Security and login** and turn on **Developer mode**.
 3. Open [ChatGPT Plugins](https://chatgpt.com/plugins), select the plus button and name the connection PostMovo.
 4. Paste the address below, create the connection and look at the tools it finds.
@@ -129,7 +129,7 @@ ChatGPT can open a file picker in the chat. The file goes straight to your PostM
 
 ## What ChatGPT cannot do here
 
-It cannot connect or reconnect a channel, and it never sees the password of a social account. It posts only to the channels you connected. On [the Free plan](/pricing) each channel holds 10 scheduled posts, so a large batch stops there. Everything it does counts toward the request limit of your plan, which is 150 requests in 15 minutes on Free.
+It cannot connect or reconnect a channel, and it never sees the password of a social account. It posts only to the channels you connected. On YouTube it stops at the draft: you approve every upload in PostMovo, and YouTube's comments and numbers stay there. On [the Free plan](/pricing) each channel holds 10 scheduled posts, so a large batch stops there. Everything it does counts toward the request limit of your plan, which is 150 requests in 15 minutes on Free.
 
 ## Frequently asked questions
 

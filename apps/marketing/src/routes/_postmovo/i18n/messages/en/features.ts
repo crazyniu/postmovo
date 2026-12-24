@@ -159,7 +159,8 @@ const features = {
 			{
 				question: 'Can an AI agent schedule posts for me?',
 				answer: [
-					'Yes. Connect Claude, ChatGPT, Cursor or another MCP client to the PostMovo MCP server. What it schedules appears on your calendar, where you can review it.'
+					'Yes. Connect Claude, ChatGPT, Cursor or another MCP client to the PostMovo MCP server. What it schedules appears on your calendar, where you can review it.',
+					'For YouTube it prepares drafts, and you approve every upload in PostMovo.'
 				]
 			}
 		]
@@ -497,7 +498,8 @@ const features = {
 			{
 				question: 'Can an AI agent read my analytics?',
 				answer: [
-					'Yes. An AI agent connected to the PostMovo MCP server can read the numbers of each post, so you can ask it which posts did best.'
+					'Yes. An AI agent connected to the PostMovo MCP server can read the numbers of each post, so you can ask it which posts did best.',
+					'YouTube’s numbers are the exception: you see them in PostMovo, and connected agents don’t.'
 				]
 			},
 			{

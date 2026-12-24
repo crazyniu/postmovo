@@ -552,7 +552,7 @@ export const postmovoNewsPlan = [
     cover: "news-3",
     title: "Insights, Community and a Home scorecard",
     date: "2026-12-19",
-    updated: "2026-12-21",
+    updated: "2026-12-24",
     summary:
       "See what each post did in Insights, answer comments from one Community inbox, and track your posting streak and goal from Home.",
   },
@@ -1125,6 +1125,7 @@ export const postmovoPostPlan = [
     slug: "mcp-servers-for-marketing",
     title: "Official MCP servers for marketing: the 2027 list",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-89",
     topics: ["mcp", "ai-agents", "tools", "analytics"],
     summary:
@@ -1395,6 +1396,7 @@ export const postmovoPostPlan = [
     slug: "schedule-social-media-posts-with-claude",
     title: "How to schedule social media posts with Claude",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-35",
     topics: ["ai-agents", "claude", "mcp", "scheduling"],
     summary:
@@ -1455,6 +1457,7 @@ export const postmovoPostPlan = [
     slug: "how-to-calculate-engagement-rate",
     title: "How to calculate engagement rate, with examples",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-39",
     topics: ["analytics", "social-media-marketing"],
     summary:
@@ -1465,6 +1468,7 @@ export const postmovoPostPlan = [
     slug: "content-pillars-for-social-media",
     title: "Content pillars for social media, with examples",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-37",
     topics: ["social-media-marketing"],
     summary:
@@ -1505,6 +1509,7 @@ export const postmovoPostPlan = [
     slug: "social-media-audit",
     title: "How to do a social media audit in two hours",
     date: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-41",
     topics: ["analytics", "social-media-marketing"],
     summary:
@@ -1515,7 +1520,7 @@ export const postmovoPostPlan = [
     slug: "how-to-schedule-youtube-videos-and-shorts",
     title: "How to schedule YouTube videos and Shorts",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-7",
     topics: ["video", "youtube", "scheduling"],
     summary:
@@ -1526,7 +1531,7 @@ export const postmovoPostPlan = [
     slug: "what-is-mcp-for-social-media",
     title: "What is an MCP server? MCP for social media, explained",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-15",
     topics: ["ai-agents", "mcp"],
     summary:
@@ -1548,7 +1553,7 @@ export const postmovoPostPlan = [
     slug: "schedule-social-media-posts-with-chatgpt",
     title: "How to schedule social media posts with ChatGPT",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-16",
     topics: ["ai-agents", "mcp", "social-media-marketing"],
     summary:
@@ -1570,7 +1575,7 @@ export const postmovoPostPlan = [
     slug: "find-your-best-time-to-post",
     title: "How to find your best time to post on social media",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-19",
     topics: ["analytics", "social-media-marketing"],
     summary:
@@ -1592,7 +1597,7 @@ export const postmovoPostPlan = [
     slug: "social-media-api-schedule-posts-with-one-request",
     title: "Social media API: schedule posts from your own code",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-17",
     topics: ["developers", "automation"],
     summary:
@@ -1625,7 +1630,7 @@ export const postmovoPostPlan = [
     slug: "automate-social-media-with-n8n",
     title: "n8n social media automation: schedule posts from a workflow",
     date: "2026-12-21",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-18",
     topics: ["developers", "automation"],
     summary:
@@ -1689,20 +1694,20 @@ export const postmovoPostPlan = [
   },
   {
     slug: "schedule-youtube-shorts-with-claude",
-    title: "How to schedule YouTube Shorts with Claude",
+    title: "How to plan YouTube Shorts with Claude",
     date: "2026-12-20",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-1",
     topics: ["ai-agents", "youtube", "video", "claude"],
     summary:
-      "Upload five clips, give Claude one line about each, and get five Shorts with titles and descriptions as drafts. You approve, the queue publishes them.",
-    action: "Queue your next five Shorts with Claude",
+      "Upload five clips, give Claude one line about each, and get five Shorts with titles and descriptions as drafts. You approve each one, the queue publishes it.",
+    action: "Prepare your next five Shorts with Claude",
   },
   {
     slug: "ai-social-media-manager-for-a-solo-founder",
     title: "An AI social media manager for a one-person company",
     date: "2026-12-20",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-2",
     topics: ["ai-agents", "social-media-marketing"],
     summary:
@@ -1735,7 +1740,7 @@ export const postmovoPostPlan = [
     slug: "read-your-numbers-in-ten-minutes",
     title: "Read your social numbers in ten minutes a week",
     date: "2026-12-20",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     cover: "blog-5",
     topics: ["analytics", "social-media-marketing"],
     summary:

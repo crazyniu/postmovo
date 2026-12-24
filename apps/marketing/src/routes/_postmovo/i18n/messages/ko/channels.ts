@@ -131,6 +131,16 @@ const channels: typeof en = {
 			firstPost: '봄이 왔어요, 새 메뉴도 함께요 🌸',
 			secondPost: '비하인드: 첫 일출 촬영 현장'
 		},
+		youtube: {
+			ai: 'Claude, ChatGPT, Codex를 MCP로 연결하면 내 어조에 맞춰 YouTube 제목과 설명을 써서 초안으로 저장해 줍니다. 업로드는 매번 PostMovo에서 직접 승인합니다.',
+			prompt: '봄 신메뉴를 주제로 다음 주 YouTube 동영상을 계획하고, 초안으로 저장해 줘.',
+			reply:
+				'월요일부터 금요일까지 YouTube 초안 5개를 저장했습니다. PostMovo에서 열어 하나씩 승인해 주세요.',
+			bulk: 'YouTube 대기열에 게시물을 원하는 만큼 추가하거나, 초안을 캘린더로 드래그하세요. AI 에이전트가 한 주 분량의 초안을 준비하면 하나씩 직접 승인하면 됩니다.',
+			assistant:
+				'어시스턴트는 초안까지 준비할 수 있습니다. PostMovo MCP 서버에 연결해 YouTube 초안을 요청한 뒤, PostMovo에서 초안을 열어 직접 예약하거나 게시하세요. YouTube 댓글, 수치, 채널 정보는 어시스턴트가 볼 수 없습니다.',
+			api: '네, 초안용 API가 있습니다. REST API, SDK, CLI로 동영상, 제목, 설명이 담긴 YouTube 초안을 만들 수 있습니다. 업로드는 매번 PostMovo에서 직접 승인하며, 게시되면 웹훅으로 알려 줍니다.'
+		},
 		limits: {
 			title: '{name} 글자 수와 미디어 제한',
 			text: '{name} 게시물 하나에 담을 수 있는 양입니다. 예약하기 전에 PostMovo가 모든 게시물을 이 제한과 비교해 확인합니다.',

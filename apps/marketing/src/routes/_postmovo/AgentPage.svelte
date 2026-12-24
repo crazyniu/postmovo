@@ -24,8 +24,7 @@
 	import {
 		agentDocsUrl,
 		agents,
-		channelList,
-		openChannels,
+		assistantChannels,
 		channelName,
 		mcpUrl,
 		signupUrl,
@@ -62,6 +61,7 @@
 		);
 		return [agent, ...unique.slice(0, 2)];
 	});
+	const openToAssistants = assistantChannels.filter((channel) => channel.live).length;
 	const usesApi = $derived(agent.slug === 'grok-bot');
 	const docs = $derived(agentDocsUrl(agent.docs));
 
@@ -73,8 +73,8 @@
 		},
 		{
 			icon: Globe,
-			title: `${channelList.length} networks`,
-			text: `Post to YouTube, TikTok, Instagram, LinkedIn, X and more, all from one conversation with ${agent.name}.`
+			title: `${assistantChannels.length} networks`,
+			text: `Post to TikTok, Instagram, LinkedIn, X and more, all from one conversation with ${agent.name}. YouTube videos wait as drafts for your approval.`
 		},
 		{
 			icon: KeyRound,
@@ -140,7 +140,8 @@
 		{
 			question: `Which social media platforms can ${agent.name} post to?`,
 			answer: [
-				`Every channel you connect in PostMovo: ${channelList.map(channelName).join(', ')}. ${openChannels.length} of them are open today; the others open as each network approves our app.`
+				`${assistantChannels.map(channelName).join(', ')}. ${openToAssistants} of them are open today; the others open as each network approves our app.`,
+				`On YouTube, ${agent.name} only prepares drafts. You approve every upload in PostMovo, and your YouTube comments, numbers and channel details stay there.`
 			]
 		},
 		{
@@ -169,7 +170,7 @@
 		title="Post to Social Media from {agent.name}"
 		bullets={[
 			`Set up in minutes: ${agent.surface}`,
-			`Draft, schedule and publish to ${channelList.length} networks by asking`,
+			`Draft, schedule and publish to ${assistantChannels.length} networks by asking`,
 			'Every post lands on your PostMovo calendar for review'
 		]}
 	>
@@ -263,8 +264,8 @@
 			<div class="pm-band-head" use:reveal>
 				<h2 id="pm-orbit-title">One connection powers every channel you run</h2>
 				<p>
-					Connect your accounts in PostMovo once. From then on {agent.name} can post to any of them, and
-					PostMovo publishes at the time you set.
+					Connect your accounts in PostMovo once. From then on {agent.name} can post to them, and PostMovo
+					publishes at the time you set. YouTube videos wait for your approval.
 				</p>
 			</div>
 			<ChannelOrbit icon={agent.icon} />
@@ -276,7 +277,7 @@
 			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-can-title">What can {agent.name} do with PostMovo?</h2>
 				<p>
-					{agent.name} can write, schedule and publish posts for every channel connected to your PostMovo
+					{agent.name} can write, schedule and publish posts for the channels connected to your PostMovo
 					account, plan content ahead, answer comments and report on what worked.
 				</p>
 			</div>
@@ -377,8 +378,8 @@
 			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-platforms-title">Which platforms can {agent.name} post to?</h2>
 				<p>
-					{agent.name} can post to every network PostMovo supports, {channelList.length} in total. Connect
-					your accounts in PostMovo once, then post to any of them just by asking.
+					{agent.name} can post to {assistantChannels.length} networks. Connect your accounts in PostMovo
+					once, then post to any of them just by asking.
 				</p>
 			</div>
 			<PlatformList />

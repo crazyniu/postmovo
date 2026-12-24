@@ -886,6 +886,10 @@ func (commands publicationApplication) prepareEnqueueIdempotency(
 }
 
 func (commands publicationApplication) validateForEnqueue(ctx context.Context, userID, publicationID string) error {
+	// PostMovo fork: a person approves every YouTube upload.
+	if err := commands.handler.requirePersonToSend(ctx, publicationID); err != nil {
+		return err
+	}
 	issues, err := commands.Validate(ctx, userID, publicationID)
 	if err != nil {
 		return err

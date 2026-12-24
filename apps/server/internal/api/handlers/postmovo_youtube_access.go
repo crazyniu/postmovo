@@ -3,12 +3,14 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"slices"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/publicationauth"
 	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
@@ -93,6 +95,24 @@ func hideYouTubeEvent(ctx context.Context, event PublicationLifecycleEventRespon
 func refuseYouTubeData(ctx context.Context, platform string) error {
 	if youtubepolicy.Hides(ctx, platform) {
 		return huma.Error403Forbidden(youtubepolicy.ErrDataUnavailable.Error())
+	}
+	return nil
+}
+
+// requirePersonToSend answers a program that asks to send a post to YouTube
+// before anything else is checked: whatever is missing, the person has to
+// approve it. The receipt in publicationauth decides again.
+func (h *PublicationHandler) requirePersonToSend(ctx context.Context, publicationID string) error {
+	if !youtubepolicy.Outside(ctx) {
+		return nil
+	}
+	var renditions []models.Rendition
+	if err := h.db.NewSelect().Model(&renditions).Column("platform", "status", "delivery_mode").
+		Where("publication_id = ?", publicationID).Scan(ctx); err != nil {
+		return fmt.Errorf("load destinations: %w", err)
+	}
+	if publicationauth.YouTubeNeedsPerson(renditions) {
+		return youtubepolicy.ErrPersonRequired
 	}
 	return nil
 }

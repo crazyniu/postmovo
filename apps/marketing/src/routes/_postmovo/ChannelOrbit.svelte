@@ -3,14 +3,16 @@
 	import AgentIcon from './AgentIcon.svelte';
 	import ChannelTile from './ChannelTile.svelte';
 	import { play } from './motion';
-	import { featuredChannels } from './site';
+	import { assistantChannels, featuredChannels } from './site';
 
 	// Channel bubbles on two rings around a big centre mark: one connection, many channels.
 	// The centre shows an agent's mark, a channel, or any custom content passed as children.
+	// The pages about assistants show it, so the bubbles are channels an assistant publishes to.
 	let { icon, platform, children }: { icon?: string; platform?: string; children?: Snippet } =
 		$props();
-	const inner = featuredChannels.slice(0, 5);
-	const outer = featuredChannels.slice(5);
+	const shown = assistantChannels.slice(0, featuredChannels.length);
+	const inner = shown.slice(0, 5);
+	const outer = shown.slice(5);
 	const place = (index: number, count: number, radius: number, offset = 0) => {
 		const angle = (index / count) * Math.PI * 2 + offset;
 		return `left:${50 + Math.cos(angle) * radius}%;top:${50 + Math.sin(angle) * radius}%`;

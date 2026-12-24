@@ -140,7 +140,8 @@ const features: typeof en = {
 			{
 				question: 'AI 代理可以幫我排程貼文嗎？',
 				answer: [
-					'可以。把 Claude、ChatGPT、Cursor 或其他 MCP 用戶端連結到 PostMovo MCP 伺服器。它排程的內容會出現在你的行事曆上，你可以在那裡檢查。'
+					'可以。把 Claude、ChatGPT、Cursor 或其他 MCP 用戶端連結到 PostMovo MCP 伺服器。它排程的內容會出現在你的行事曆上，你可以在那裡檢查。',
+					'YouTube 只能準備草稿，每次上傳都由你在 PostMovo 裡核准。'
 				]
 			}
 		]
@@ -450,7 +451,8 @@ const features: typeof en = {
 			{
 				question: 'AI 代理可以讀取我的分析數據嗎？',
 				answer: [
-					'可以。連結到 PostMovo MCP 伺服器的 AI 代理可以讀取每則貼文的數據，你可以直接問它哪些貼文表現最好。'
+					'可以。連結到 PostMovo MCP 伺服器的 AI 代理可以讀取每則貼文的數據，你可以直接問它哪些貼文表現最好。',
+					'YouTube 的數據是例外：你在 PostMovo 裡看得到，已連結的代理看不到。'
 				]
 			},
 			{

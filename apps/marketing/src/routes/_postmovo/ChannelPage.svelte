@@ -114,12 +114,14 @@
 		];
 	});
 	const network = $derived(named(texts.networks, channel.slug));
+	// On YouTube an assistant and the API only prepare drafts.
+	const drafts = $derived(channel.slug === 'youtube' ? texts.youtube : undefined);
 	const lastRow = $derived(channel.insights ? texts.rows.analytics : texts.rows.inbox);
 
 	const faqs: FaqItem[] = $derived(
 		[
 			texts.faq.setup,
-			texts.faq.bulk,
+			{ ...texts.faq.bulk, answer: drafts?.bulk ?? texts.faq.bulk.answer },
 			texts.faq.formats,
 			{
 				question: texts.faq.available.question,
@@ -134,8 +136,8 @@
 				answer: channel.slug === paidChannel ? texts.faq.free.answerPaid : texts.faq.free.answer
 			},
 			...(channel.insights ? [texts.faq.analytics] : []),
-			texts.faq.assistant,
-			texts.faq.api
+			{ ...texts.faq.assistant, answer: drafts?.assistant ?? texts.faq.assistant.answer },
+			{ ...texts.faq.api, answer: drafts?.api ?? texts.faq.api.answer }
 		].map((item) => ({
 			question: say(item.question),
 			answer: [say(item.answer), ...(item === texts.faq.setup && network ? [network.connect] : [])]
@@ -231,8 +233,10 @@
 							compact
 							agent="Claude"
 							icon="claude"
-							prompt={say(texts.chat.prompt)}
-							reply={say(texts.chat.reply)}
+							prompt={drafts?.prompt ?? say(texts.chat.prompt)}
+							reply={drafts?.reply ?? say(texts.chat.reply)}
+							tool={drafts ? 'create_post' : undefined}
+							done={drafts ? 'Saved as drafts in PostMovo' : undefined}
 							cards={[
 								{
 									platform: channel.slug,
@@ -252,7 +256,7 @@
 						/>
 					{/snippet}
 					<h3>{say(texts.rows.ai.title)}</h3>
-					<p>{say(texts.rows.ai.text)}</p>
+					<p>{drafts?.ai ?? say(texts.rows.ai.text)}</p>
 				</ShowRow>
 				<ShowRow tone="blue">
 					{#snippet stage()}

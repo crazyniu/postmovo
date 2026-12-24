@@ -94,7 +94,7 @@ line, format. Then name three things the best ones share that the
 weakest ones do not. Say so if the sample is too small.
 ```
 
-This works in PostMovo with [Claude, ChatGPT and other MCP clients](/mcp), with read-only access.
+This works in PostMovo with [Claude, ChatGPT and other MCP clients](/mcp), with read-only access. For YouTube, sort the table in Insights yourself: its numbers stay in PostMovo.
 
 ## Step 6: Look at three peers
 

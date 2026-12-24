@@ -5,8 +5,6 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/services/publicationauth"
 	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
@@ -21,15 +19,12 @@ const (
 
 // refuseYouTubePost gives a dry run the answer the real call would get.
 func (h *MCPHandler) refuseYouTubePost(ctx context.Context, publicationID string) *mcpError {
-	var renditions []models.Rendition
-	if err := h.db.NewSelect().Model(&renditions).Column("platform", "status", "delivery_mode").
-		Where("publication_id = ?", publicationID).Scan(ctx); err != nil {
-		return &mcpError{Code: -32603, Message: "failed to validate post"}
+	err := h.publicationHandler().requirePersonToSend(ctx, publicationID)
+	if err == nil {
+		return nil
 	}
-	if publicationauth.YouTubeNeedsPerson(renditions) {
-		return publicationMutationMCPError(knownPublicationApplicationError(youtubepolicy.ErrPersonRequired), "failed to validate post")
-	}
-	return nil
+	categorizePublicationError(&err)
+	return publicationMutationMCPError(err, "failed to validate post")
 }
 
 // linkYouTubePost tells the AI app where the user approves the upload.

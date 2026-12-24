@@ -135,6 +135,17 @@ const channels: typeof en = {
 			firstPost: 'A primavera chegou, e nosso novo cardápio também 🌸',
 			secondPost: 'Bastidores: nossa primeira sessão de fotos ao nascer do sol'
 		},
+		youtube: {
+			ai: 'Conecte o Claude, o ChatGPT ou o Codex via MCP, e eles escrevem títulos e descrições para o YouTube no seu tom e salvam tudo como rascunho. Você aprova cada envio no PostMovo.',
+			prompt:
+				'Planeje os vídeos da semana que vem no YouTube sobre nosso cardápio de primavera e salve como rascunhos.',
+			reply:
+				'Salvei cinco rascunhos para o YouTube, de segunda a sexta. Abra cada um no PostMovo para aprovar.',
+			bulk: 'Adicione quantos posts quiser à fila do YouTube ou arraste rascunhos para o calendário. Seu agente de IA pode preparar os rascunhos de uma semana inteira, e você aprova cada um.',
+			assistant:
+				'Seu assistente pode preparar os posts. Conecte-o ao servidor MCP do PostMovo e peça rascunhos para o YouTube; depois, você abre cada rascunho no PostMovo e agenda ou publica. O assistente não vê seus comentários, números nem dados do canal do YouTube.',
+			api: 'Sim, para rascunhos. A API REST, o SDK e a CLI criam rascunhos do YouTube com vídeo, título e descrição. Você aprova cada envio no PostMovo, e os webhooks avisam quando o vídeo é publicado.'
+		},
 		limits: {
 			title: 'Limites de caracteres e mídia no {name}',
 			text: 'O que cabe em um post do {name}. O PostMovo confere cada post com esses limites antes do agendamento.',
