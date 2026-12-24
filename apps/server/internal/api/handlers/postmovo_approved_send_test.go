@@ -51,9 +51,9 @@ func (f *reviewInboxFixture) authorNotices(t *testing.T) map[string]string {
 	return texts
 }
 
-func (f *reviewInboxFixture) turnOff(t *testing.T, channelID string) {
+func (f *reviewInboxFixture) connect(t *testing.T, channelID string, connected bool) {
 	t.Helper()
-	_, err := f.srv.db.NewUpdate().Model((*models.SocialAccount)(nil)).Set("is_active = false").Where("id = ?", channelID).Exec(t.Context())
+	_, err := f.srv.db.NewUpdate().Model((*models.SocialAccount)(nil)).Set("is_active = ?", connected).Where("id = ?", channelID).Exec(t.Context())
 	require.NoError(t, err)
 }
 
@@ -119,9 +119,9 @@ func TestApprovingQueuesAPostWithoutATimeAhead(t *testing.T) {
 
 func TestAnApprovedPostThatCannotBeScheduledStaysADraft(t *testing.T) {
 	f := newReviewInboxFixture(t)
-	post := f.createPost(t, "Its channel is turned off")
+	post := f.createPost(t, "Its channel is disconnected")
 	review := f.sendReview(t, post.ID, "client-1")
-	f.turnOff(t, "account-1")
+	f.connect(t, "account-1", false)
 
 	approved := f.approve(t, review)
 
@@ -133,6 +133,10 @@ func TestAnApprovedPostThatCannotBeScheduledStaysADraft(t *testing.T) {
 	require.NoError(t, publicationauth.RequireReview(t.Context(), f.srv.db, post.ID), "the approval stands")
 	require.Zero(t, f.count(t, (*models.Job)(nil), "scope_id = ?", post.ID))
 	require.Equal(t, map[string]string{"Post approved": "It isn't scheduled yet. Open it to schedule or publish it."}, f.authorNotices(t))
+
+	f.connect(t, "account-1", true)
+	response := publicationApplicationRequest(t.Context(), t, f.editor, http.MethodPost, "/api/v1/publications/"+post.ID+"/publish-now", map[string]any{"expected_revision": draft.Revision})
+	require.Equal(t, http.StatusOK, response.Code, "it may go out at another time than the approved one: %s", response.Body.String())
 }
 
 func TestApproveAllTellsWhichPostIsNotScheduled(t *testing.T) {
@@ -143,7 +147,7 @@ func TestApproveAllTellsWhichPostIsNotScheduled(t *testing.T) {
 	stuck, err := f.h.publicationApplication().Create(t.Context(), "user-1", CreatePublicationBody{WorkspaceID: "ws-1", SourceText: "Stuck", SocialAccountIDs: []string{"account-2"}})
 	require.NoError(t, err)
 	third := f.sendReview(t, stuck.ID, "client-1")
-	f.turnOff(t, "account-2")
+	f.connect(t, "account-2", false)
 
 	body := f.approveAll(t, f.client, first, second, third)
 

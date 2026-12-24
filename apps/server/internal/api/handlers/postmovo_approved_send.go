@@ -84,7 +84,14 @@ func (h *PublicationHandler) approveReviewTx(ctx context.Context, tx bun.Tx, use
 	if err := storeReviewDecisionTx(ctx, tx, post, review); err != nil {
 		return approvedPost{}, err
 	}
-	return h.sendApprovedPostTx(ctx, tx, userID, post, times)
+	sent, err := h.sendApprovedPostTx(ctx, tx, userID, post, times)
+	if err != nil || sent.problem == "" {
+		return sent, err
+	}
+	// Its author puts it right and then sends it when they can, which needs no second approval.
+	review.IncludesSchedule = false
+	_, err = tx.NewUpdate().Model(review).Column("includes_schedule").WherePK().Exec(ctx)
+	return sent, err
 }
 
 // sendApprovedPostTx schedules the post its approver just approved, inside

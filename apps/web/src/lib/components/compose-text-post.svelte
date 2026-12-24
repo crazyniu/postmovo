@@ -4372,6 +4372,9 @@
 	// the next open slot and say so. Scheduled posts keep their time.
 	async function advanceStaleSchedule(): Promise<boolean> {
 		if (advancingStaleSchedule || !autoSavesDraft || !selectedDate || !selectedTime) return false;
+		// PostMovo fork: opening a post that awaits approval changes nothing on it, or the
+		// request would end. Approving it gives it a new time.
+		if (reviewState === 'pending') return false;
 		if (!selectedWorkspaceSettingsReady || selectedScheduleIsReachable()) return false;
 		advancingStaleSchedule = true;
 		const missed = formatScheduledDisplay();
@@ -4460,6 +4463,7 @@
 		() => selectedWorkspaceId,
 		() => $auth.user?.id
 	);
+	const approvalFirst = $derived(approval.comesFirst && reviewState !== 'approved');
 	// PostMovo fork: an unsaved post may have nothing to set.
 	const hasPostSettings = $derived(Boolean(onOpenVersionHistory || onCopyAsDraft));
 	// PostMovo fork: without a channel the footer leads to connecting one, and
@@ -5473,7 +5477,7 @@
 			onPublish={() => publish(true)}
 			onSaveAndNew={() => void saveDraftAndStartNew()}
 			onRequestApproval={approval.canRequest ? openClientReview : undefined}
-			approvalFirst={approval.comesFirst && reviewState !== 'approved'}
+			{approvalFirst}
 			onDelete={!autoSavesDraft || publicationId ? requestDraftDelete : undefined}
 			primary={autoSavesDraft
 				? {
@@ -5671,6 +5675,8 @@
 					if (!autoSavesDraft) await saveEditedPost(false);
 					else await publish(false);
 				}}
+				onRequestApproval={autoSavesDraft && approval.canRequest ? openClientReview : undefined}
+				approvalFirst={autoSavesDraft && approvalFirst}
 				onClear={() => (scheduleInputError = '')}
 			/>
 		{/await}

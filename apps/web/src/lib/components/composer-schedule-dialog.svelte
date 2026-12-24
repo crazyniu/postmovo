@@ -57,6 +57,10 @@
 		/** Label of the confirm button; defaults to "Schedule". */
 		submitLabel?: string;
 		onSchedule: () => void | Promise<void>;
+		// PostMovo fork: somebody else may approve the post for the chosen time.
+		onRequestApproval?: () => void;
+		/** Only an approver may schedule here, so asking them is the one way out. */
+		approvalFirst?: boolean;
 		onClear?: () => void;
 	}
 
@@ -79,6 +83,8 @@
 		onSuggest,
 		submitLabel,
 		onSchedule,
+		onRequestApproval,
+		approvalFirst = false,
 		onClear
 	}: Props = $props();
 
@@ -139,6 +145,7 @@
 	);
 	// The confirm button stays disabled until a time is chosen; say why next to the field.
 	const needsDateTime = $derived(!scheduleInput.trim() && (!selectedDate || !selectedTime));
+	const hasTime = $derived(Boolean(scheduleInput.trim()) || !(isPastDay || needsDateTime));
 	const agendaDate = $derived(browsedDate ?? workspaceClock(timezone).date);
 	const agendaDateLabel = $derived(
 		agendaDate.toDate(timezone).toLocaleDateString(getLocaleTag(), {
@@ -289,7 +296,7 @@
 		open = false;
 	}
 
-	async function schedule() {
+	async function useTime(next: () => void | Promise<void>) {
 		if (!applyScheduleInput() || !selectedDate || !selectedTime) return;
 		const scheduledAt = workspaceScheduleToISO(selectedDate, selectedTime, timezone);
 		if (!scheduledAt) {
@@ -301,7 +308,7 @@
 			return;
 		}
 		open = false;
-		await onSchedule();
+		await next();
 	}
 </script>
 
@@ -586,19 +593,27 @@
 			class="shrink-0 flex-row justify-end border-t px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
 		>
 			<Button type="button" variant="outline" onclick={close}>{m.common_cancel()}</Button>
-			<Button
-				type="button"
-				onclick={schedule}
-				disabled={submitting ||
-					!canSchedule ||
-					(!scheduleInput.trim() && (isPastDay || !selectedDate || !selectedTime))}
-			>
-				{#if submitting}<ProtectedIcon
-						icon="loading"
-						class="me-2 size-4 animate-spin motion-reduce:animate-none"
-					/>{/if}
-				{submitLabel ?? m.compose_schedule()}
-			</Button>
+			{#if onRequestApproval}
+				<Button
+					type="button"
+					variant={approvalFirst ? 'default' : 'outline'}
+					onclick={() => useTime(onRequestApproval)}
+					disabled={submitting || !hasTime}>{m.review_send()}</Button
+				>
+			{/if}
+			{#if !approvalFirst}
+				<Button
+					type="button"
+					onclick={() => useTime(onSchedule)}
+					disabled={submitting || !canSchedule || !hasTime}
+				>
+					{#if submitting}<ProtectedIcon
+							icon="loading"
+							class="me-2 size-4 animate-spin motion-reduce:animate-none"
+						/>{/if}
+					{submitLabel ?? m.compose_schedule()}
+				</Button>
+			{/if}
 		</Dialog.Footer>
 	</Dialog.Content>
 </Dialog.Root>

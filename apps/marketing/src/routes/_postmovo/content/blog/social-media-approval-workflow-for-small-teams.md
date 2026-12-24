@@ -42,7 +42,7 @@ Approvals are part of the Team plan. It is priced per connected channel, not per
 
 1. Connect your accounts with **+** beside **Channels**. Roles and approvals work the same on [all 27 networks](/channels).
 2. Invite your team and give each person a role. Admins manage the workspace, editors write and schedule, approvers review and approve, and viewers can look without changing anything.
-3. An editor writes a post, sets its time and chooses **Request approval** in the menu beside the main button. The post waits, and everything that is waiting is listed under **Approvals** on the Publish page.
+3. An editor writes a post, selects **Custom time** in the menu beside the main button, picks the time and chooses **Request approval**. The post waits, and everything that is waiting is listed under **Approvals** on the Publish page.
 4. The approver gets a notification, opens the post, and approves it or requests changes with a note. The writer hears about it either way.
 5. An approved post goes out at its scheduled time. If the text changes after that, it needs a new approval.
 6. If nothing should ever go out unreviewed, an admin turns on **Require approval for every post** in the workspace settings.
