@@ -7,12 +7,12 @@ import type en from '../en/pricing';
 // is 무료 플랜 in running text.
 const pricing: typeof en = {
 	meta: {
-		title: 'PostMovo 요금제: 채널 {free}개까지 무료, 이후 채널당 {price}부터',
+		title: 'PostMovo 요금제: 채널 {free}개까지 무료, 이후 채널당 월 {price}',
 		description:
-			'PostMovo는 채널 {free}개까지 무료입니다. 연간 결제 시 Essentials는 채널당 월 {essentials}부터, Team은 월 {team}부터이며, 채널이 늘수록 추가 요금은 저렴해집니다.'
+			'PostMovo는 채널 {free}개까지 무료입니다. 이후 Essentials는 채널당 월 {essentials}, Team은 월 {team}이며, 연간 결제 시 {months}개월분을 아낄 수 있습니다.'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo는 채널 {free}개까지 무료입니다. 유료 플랜은 연간 결제 기준 채널당 월 {price}부터입니다.',
+	line: 'PostMovo는 채널 {free}개까지 무료입니다. 유료 플랜은 채널당 월 {price}부터이며, 연간 결제 시 월 {yearly}부터입니다.',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
 		title: '채널 수에 맞춘 [요금제]',
@@ -38,7 +38,7 @@ const pricing: typeof en = {
 		billedMonthly: '매월 결제',
 		// Read by screen readers on each card's button: "Team 플랜: 시작하기".
 		ctaLabel: '{plan} 플랜: {cta}',
-		note: '모든 계정은 무료 플랜으로 시작합니다. 채널이 더 필요하거나 팀과 함께 쓰고 싶을 때 앱에서 업그레이드하세요.',
+		note: '모든 계정은 무료 플랜으로 시작합니다. Team은 카드 없이 {trial}일 동안 무료로 체험할 수 있습니다. 채널이 더 필요하거나 팀과 함께 쓰고 싶을 때 앱에서 업그레이드하세요.',
 		free: {
 			name: '무료',
 			tagline: '이제 막 시작해 관심 있는 채널을 모두 써 보려는 분을 위한 플랜입니다.',
@@ -66,7 +66,8 @@ const pricing: typeof en = {
 				'X 채널',
 				'예약 게시물, 스레드, 아이디어 무제한',
 				'채널 그룹',
-				'사용자 1명'
+				'사용자 1명',
+				'API 키 {essentialsKeys}개와 더 많은 API 요청'
 			],
 			cta: '시작하기'
 		},
@@ -74,7 +75,13 @@ const pricing: typeof en = {
 			name: 'Team',
 			tagline: '함께 기획하고 검토하고 게시하는 팀과 에이전시를 위한 플랜입니다.',
 			listLabel: 'Essentials의 모든 기능에 더해:',
-			features: ['팀원 무제한', '멤버별 접근 권한', '콘텐츠 승인', '여러 워크스페이스'],
+			features: [
+				'팀원 무제한',
+				'멤버별 접근 권한',
+				'콘텐츠 승인',
+				'여러 워크스페이스',
+				'API 키 {teamKeys}개와 가장 많은 API 요청'
+			],
 			cta: '시작하기'
 		}
 	},
@@ -88,7 +95,7 @@ const pricing: typeof en = {
 		title: '플랜별 기능 비교',
 		lede: 'AI 에이전트, API, 수신함, 인사이트는 모든 플랜에 포함됩니다. 유료 플랜에서는 더 많은 채널, 추가 게시 기능, 팀 협업을 쓸 수 있습니다.',
 		feature: '기능',
-		from: '채널당 {price}부터',
+		from: '채널당 월 {price}',
 		included: '포함',
 		notIncluded: '미포함',
 		values: {
@@ -154,6 +161,7 @@ const pricing: typeof en = {
 					mcp: 'Claude, ChatGPT, Cursor 등을 위한 MCP 서버',
 					api: 'REST API와 TypeScript SDK',
 					apiKeys: '1인당 API 키',
+					apiRequests: '채널당 월간 API 요청 수(채널 10개까지 합산)',
 					cli: 'CLI와 n8n 노드',
 					webhooks: '웹훅'
 				}
@@ -172,7 +180,7 @@ const pricing: typeof en = {
 			{
 				question: 'PostMovo는 무료인가요?',
 				answer: [
-					'네. 무료 플랜에서는 채널을 {free}개까지 연결하고 비용 없이 게시물을 예약할 수 있습니다. 유료 플랜은 연간 결제 기준 채널당 월 {price}부터입니다.'
+					'네. 무료 플랜에서는 채널을 {free}개까지 연결하고 비용 없이 게시물을 예약할 수 있습니다. 유료 플랜은 채널당 월 {price}부터이며, 연간 결제 시 월 {yearly}부터입니다.'
 				]
 			},
 			{
@@ -196,7 +204,7 @@ const pricing: typeof en = {
 			{
 				question: '월간 결제와 연간 결제 중 어느 쪽이 좋을까요?',
 				answer: [
-					'어느 쪽이든 괜찮습니다. 연간 결제는 {paid}개월분 요금으로 1년을 이용하므로 {months}개월분을 아낄 수 있습니다.'
+					'어느 쪽이든 괜찮습니다. 연간 결제는 {paid}개월분 요금으로 1년을 이용합니다. Essentials 채널 하나가 월 {price} 대신 월 {yearly}인 셈입니다.'
 				]
 			},
 			{

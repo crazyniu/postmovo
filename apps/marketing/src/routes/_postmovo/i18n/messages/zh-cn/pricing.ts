@@ -6,12 +6,12 @@ import type en from '../en/pricing';
 // sign next to one. Essentials and Team stay in English; Free is 免费版.
 const pricing: typeof en = {
 	meta: {
-		title: 'PostMovo 价格：{free} 个渠道免费，之后每个渠道 {price} 起',
+		title: 'PostMovo 价格：{free} 个渠道免费，之后每个渠道每月 {price}',
 		description:
-			'PostMovo 最多 {free} 个渠道免费。按年付费时，Essentials 每个渠道每月 {essentials} 起，Team 每个渠道每月 {team} 起，渠道越多，单价越低。'
+			'PostMovo 最多 {free} 个渠道免费。之后 Essentials 每个渠道每月 {essentials}，Team 每个渠道每月 {team}；按年付费可省 {months} 个月。'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo 最多 {free} 个渠道免费。付费版按年付费时，每个渠道每月 {price} 起。',
+	line: 'PostMovo 最多 {free} 个渠道免费。付费版每个渠道每月 {price} 起，按年付费则为 {yearly} 起。',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
 		title: '[价格]跟着渠道数量走',
@@ -37,7 +37,7 @@ const pricing: typeof en = {
 		billedMonthly: '按月付费',
 		// Read by screen readers on each card's button: "Get started on the Team plan".
 		ctaLabel: '{cta}（版本：{plan}）',
-		note: '每个账号都从免费版开始。需要更多渠道或想带上团队时，在应用内升级即可。',
+		note: '每个账号都从免费版开始。Team 可免费试用 {trial} 天，无需绑卡。需要更多渠道或想带上团队时，在应用内升级即可。',
 		free: {
 			name: '免费',
 			tagline: '适合刚起步、想把关心的渠道都试一遍的你。',
@@ -65,7 +65,8 @@ const pricing: typeof en = {
 				'X 渠道',
 				'定时帖子、帖子串和灵感数量不限',
 				'渠道分组',
-				'1 位用户'
+				'1 位用户',
+				'{essentialsKeys} 个 API 密钥，API 请求额度更高'
 			],
 			cta: '开始使用'
 		},
@@ -73,7 +74,13 @@ const pricing: typeof en = {
 			name: 'Team',
 			tagline: '适合一起规划、审核和发布的团队与代理机构。',
 			listLabel: '包含 Essentials 版的全部功能，另加：',
-			features: ['团队成员数量不限', '权限级别', '内容审批', '多个工作区'],
+			features: [
+				'团队成员数量不限',
+				'权限级别',
+				'内容审批',
+				'多个工作区',
+				'{teamKeys} 个 API 密钥，API 请求额度最高'
+			],
 			cta: '开始使用'
 		}
 	},
@@ -87,7 +94,7 @@ const pricing: typeof en = {
 		title: '对比各版本包含的功能',
 		lede: 'AI 智能体、API、收件箱和洞察，所有版本都有。付费版增加更多渠道、发布进阶功能和团队协作。',
 		feature: '功能',
-		from: '每个渠道 {price} 起',
+		from: '每个渠道每月 {price}',
 		included: '包含',
 		notIncluded: '不包含',
 		values: {
@@ -153,6 +160,7 @@ const pricing: typeof en = {
 					mcp: '适用于 Claude、ChatGPT、Cursor 等的 MCP 服务器',
 					api: 'REST API 和 TypeScript SDK',
 					apiKeys: '每人的 API 密钥数',
+					apiRequests: '每个渠道每月的 API 请求数（最多按 10 个渠道累加）',
 					cli: 'CLI 和 n8n 节点',
 					webhooks: 'Webhook'
 				}
@@ -171,7 +179,7 @@ const pricing: typeof en = {
 			{
 				question: 'PostMovo 免费吗？',
 				answer: [
-					'免费。免费版可以连接最多 {free} 个渠道并定时发帖，不花一分钱。付费版按年付费时，每个渠道每月 {price} 起。'
+					'免费。免费版可以连接最多 {free} 个渠道并定时发帖，不花一分钱。付费版每个渠道每月 {price} 起，按年付费则为 {yearly} 起。'
 				]
 			},
 			{
@@ -194,7 +202,9 @@ const pricing: typeof en = {
 			},
 			{
 				question: '按月付好，还是按年付好？',
-				answer: ['都可以。按年付费只收 {paid} 个月的费用就能用一整年，相当于省下 {months} 个月。']
+				answer: [
+					'都可以。按年付费只收 {paid} 个月的费用就能用一整年：Essentials 每个渠道折合每月 {yearly}，按月付费则是 {price}。'
+				]
 			},
 			{
 				question: 'Essentials 和 Team 有什么区别？',

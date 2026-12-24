@@ -6,12 +6,12 @@ import type en from '../en/pricing';
 // sign next to one. Essentials and Team stay in English; the free plan is "der kostenlose Tarif".
 const pricing: typeof en = {
 	meta: {
-		title: 'PostMovo-Preise: kostenlos für {free} Kanäle, ab {price} pro Kanal',
+		title: 'PostMovo-Preise: {free} Kanäle kostenlos, danach {price} pro Kanal',
 		description:
-			'PostMovo ist für bis zu {free} Kanäle kostenlos. Essentials ab {essentials}, Team ab {team} pro Kanal und Monat bei jährlicher Zahlung; weitere Kanäle kosten weniger.'
+			'PostMovo ist für bis zu {free} Kanäle kostenlos. Danach kostet Essentials {essentials} und Team {team} pro Kanal und Monat; jährliche Zahlung spart {months} Monate.'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo ist für bis zu {free} Kanäle kostenlos. Bezahlte Tarife gibt es ab {price} pro Kanal und Monat bei jährlicher Abrechnung.',
+	line: 'PostMovo ist für bis zu {free} Kanäle kostenlos. Bezahlte Tarife gibt es ab {price} pro Kanal und Monat, bei jährlicher Abrechnung ab {yearly}.',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
 		title: '[Preise], die sich nach deinen Kanälen richten',
@@ -37,7 +37,7 @@ const pricing: typeof en = {
 		billedMonthly: 'monatlich abgerechnet',
 		// Read by screen readers on each card's button: "Jetzt starten im Tarif Team".
 		ctaLabel: '{cta} im Tarif {plan}',
-		note: 'Jedes Konto startet im kostenlosen Tarif. Wechsle in der App in einen bezahlten Tarif, wenn du mehr Kanäle brauchst oder dein Team dazuholen willst.',
+		note: 'Jedes Konto startet im kostenlosen Tarif. Team kannst du {trial} Tage lang kostenlos testen, ohne Karte. Wechsle in der App in einen bezahlten Tarif, wenn du mehr Kanäle brauchst oder dein Team dazuholen willst.',
 		free: {
 			name: 'Kostenlos',
 			tagline: 'Für den Einstieg und zum Ausprobieren aller Kanäle, die dir wichtig sind.',
@@ -65,7 +65,8 @@ const pricing: typeof en = {
 				'X-Kanäle',
 				'Unbegrenzt viele geplante Beiträge, Threads und Ideen',
 				'Kanalgruppen',
-				'1 Nutzer'
+				'1 Nutzer',
+				'{essentialsKeys} API-Schlüssel und mehr API-Anfragen'
 			],
 			cta: 'Jetzt starten'
 		},
@@ -77,7 +78,8 @@ const pricing: typeof en = {
 				'Unbegrenzt viele Teammitglieder',
 				'Zugriffsstufen',
 				'Freigabe von Inhalten',
-				'Mehrere Workspaces'
+				'Mehrere Workspaces',
+				'{teamKeys} API-Schlüssel und die meisten API-Anfragen'
 			],
 			cta: 'Jetzt starten'
 		}
@@ -92,7 +94,7 @@ const pricing: typeof en = {
 		title: 'Alle Tarife im Vergleich',
 		lede: 'KI-Agenten, die API, der Posteingang und die Analysen sind in jedem Tarif dabei. Bezahlte Tarife bringen mehr Kanäle, Extras beim Veröffentlichen und Teamarbeit.',
 		feature: 'Funktion',
-		from: 'Ab {price} pro Kanal',
+		from: '{price} pro Kanal und Monat',
 		included: 'Enthalten',
 		notIncluded: 'Nicht enthalten',
 		values: {
@@ -158,6 +160,7 @@ const pricing: typeof en = {
 					mcp: 'MCP-Server für Claude, ChatGPT, Cursor und mehr',
 					api: 'REST-API und TypeScript-SDK',
 					apiKeys: 'API-Schlüssel pro Person',
+					apiRequests: 'API-Anfragen pro Monat für jeden der ersten 10 Kanäle',
 					cli: 'CLI und n8n-Node',
 					webhooks: 'Webhooks'
 				}
@@ -176,7 +179,7 @@ const pricing: typeof en = {
 			{
 				question: 'Ist PostMovo kostenlos?',
 				answer: [
-					'Ja. Im kostenlosen Tarif verbindest du bis zu {free} Kanäle und planst Beiträge, ohne etwas zu zahlen. Bezahlte Tarife gibt es ab {price} pro Kanal und Monat bei jährlicher Abrechnung.'
+					'Ja. Im kostenlosen Tarif verbindest du bis zu {free} Kanäle und planst Beiträge, ohne etwas zu zahlen. Bezahlte Tarife gibt es ab {price} pro Kanal und Monat, bei jährlicher Abrechnung ab {yearly}.'
 				]
 			},
 			{
@@ -200,7 +203,7 @@ const pricing: typeof en = {
 			{
 				question: 'Soll ich monatlich oder jährlich zahlen?',
 				answer: [
-					'Beides geht. Bei jährlicher Abrechnung zahlst du {paid} Monate für ein ganzes Jahr und sparst so {months} Monate.'
+					'Beides geht. Bei jährlicher Abrechnung zahlst du {paid} Monate für ein ganzes Jahr. Ein Essentials-Kanal kostet dann umgerechnet {yearly} statt {price} im Monat.'
 				]
 			},
 			{

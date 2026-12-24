@@ -136,11 +136,11 @@ describe('structured data', () => {
 		expect(graph('/pricing').some((entry) => entry['@type'] === 'VideoObject')).toBe(false);
 	});
 
-	test('the pricing page offers the free plan and both paid plans at their lowest rate', () => {
+	test('the pricing page offers the free plan and both paid plans at what a month costs', () => {
 		const software = graph('/pricing').find((node) =>
 			[node['@type']].flat().includes('SoftwareApplication')
 		);
-		expect(software).toMatchObject({ offers: [{ price: '0' }, { price: '5' }, { price: '10' }] });
+		expect(software).toMatchObject({ offers: [{ price: '0' }, { price: '6' }, { price: '12' }] });
 	});
 });
 
@@ -161,7 +161,9 @@ describe('prices', () => {
 	test('the pricing title names the same starting price as the page', () => {
 		const pricing = marketingRouteManifest.find((route) => route.path === '/pricing');
 		expect(pricing?.title).toContain(`free for ${freeChannels} channels`);
-		expect(pricing?.title).toContain(`from $${planMonthly('essentials', 1, 'yearly')} per channel`);
+		expect(pricing?.title).toContain(
+			`then $${planMonthly('essentials', 1, 'monthly')} per channel`
+		);
 	});
 });
 

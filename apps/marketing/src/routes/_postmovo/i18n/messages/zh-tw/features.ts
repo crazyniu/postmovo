@@ -9,7 +9,7 @@ const features: typeof en = {
 	page: {
 		cta: '免費開始使用',
 		pricing: '查看價格',
-		note: '最多 {free} 個頻道免費，之後每個頻道每月 {price} 起',
+		note: '最多 {free} 個頻道免費，之後每個頻道每月 {price}',
 		sectionsLabel: '「{name}」能做什麼',
 		worksTitle: '「{name}」支援這些頻道',
 		worksText: '部分平台現在就能使用，其他平台會在核准 PostMovo 應用程式後陸續開放。',

@@ -35,11 +35,7 @@
 	const madeBy = (slug: string) =>
 		makers.find((maker) => maker.slugs.includes(slug))?.name ?? 'Open source';
 	const signIn = (slug: string) =>
-		slug === 'grok-bot'
-			? 'Developer token'
-			: slug === 'antigravity'
-				? 'Local bridge'
-				: 'OAuth sign-in';
+		slug === 'grok-bot' ? 'API key' : slug === 'antigravity' ? 'Local bridge' : 'OAuth sign-in';
 
 	const surfaces = [
 		{
@@ -59,21 +55,21 @@
 		{
 			name: 'CLI',
 			best: 'Agents that run shell commands, scripts and CI',
-			auth: 'Browser sign-in or developer token',
+			auth: 'Browser sign-in or API key',
 			href: docsLinks.cli,
 			link: 'CLI docs'
 		},
 		{
 			name: 'REST API and SDK',
 			best: 'Bots and your own apps',
-			auth: 'Developer token with api:read or api:write',
+			auth: 'API key, read-only or read and change',
 			href: docsLinks.api,
 			link: 'API docs'
 		},
 		{
 			name: 'n8n node',
 			best: 'Draft, approve and publish from n8n workflows',
-			auth: 'Developer token',
+			auth: 'API key',
 			href: docsLinks.n8n,
 			link: 'n8n docs'
 		}
@@ -115,7 +111,7 @@
 	const cliSteps = [
 		{
 			title: 'Sign in',
-			text: 'Sign in once in the browser. Scripts and CI use a profile with a developer token.',
+			text: 'Sign in once in the browser. Scripts and CI use a profile with an API key.',
 			lines: ['$ postmovo auth login', '✓ Signed in', '$ postmovo auth status --json']
 		},
 		{
@@ -150,7 +146,7 @@
 		{
 			question: 'Do I need an API key?',
 			answer: [
-				'Not for MCP or the CLI: you sign in and approve access in the browser. Bots, scripts and the API use an expiring developer token limited to one workspace.'
+				'Not for MCP or the CLI: you sign in and approve access in the browser. Bots, scripts and the API use a key you create under Settings, API. You choose what it may do, which workspace it reaches and when it expires.'
 			]
 		},
 		{

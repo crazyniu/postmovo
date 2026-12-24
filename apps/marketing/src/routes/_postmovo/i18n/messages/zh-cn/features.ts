@@ -9,7 +9,7 @@ const features: typeof en = {
 	page: {
 		cta: '免费开始使用',
 		pricing: '查看价格',
-		note: '最多 {free} 个渠道免费，之后每个渠道每月 {price} 起',
+		note: '最多 {free} 个渠道免费，之后每个渠道每月 {price}',
 		sectionsLabel: '“{name}”能做什么',
 		worksTitle: '“{name}”支持这些渠道',
 		worksText: '部分平台现已开放。其他平台会在审核通过 PostMovo 应用后陆续开放。',

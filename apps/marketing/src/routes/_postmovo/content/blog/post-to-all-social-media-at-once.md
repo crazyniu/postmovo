@@ -7,7 +7,7 @@ To post to all social media at once, connect your accounts to one scheduler, wri
 | Copy and paste                 | Everything             | Your time, again for every network                |
 | Meta Business Suite            | Facebook and Instagram | Free                                              |
 | Sharing from the Instagram app | Facebook and Threads   | Free                                              |
-| **PostMovo**                   | 27 networks            | Free for three channels, paid from $5 per channel |
+| **PostMovo**                   | 27 networks            | Free for three channels, paid from $6 per channel |
 
 The two Meta ways are fine as long as you stay inside Meta. Once LinkedIn, TikTok, YouTube or a newsletter joins in, you need something that is not owned by one network.
 

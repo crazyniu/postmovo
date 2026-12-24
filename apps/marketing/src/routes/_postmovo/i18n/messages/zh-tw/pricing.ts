@@ -7,12 +7,12 @@ import type en from '../en/pricing';
 // the Free plan is 免費 (免費方案 in a sentence).
 const pricing: typeof en = {
 	meta: {
-		title: 'PostMovo 價格：{free} 個頻道免費，之後每個頻道 {price} 起',
+		title: 'PostMovo 價格：{free} 個頻道免費，之後每個頻道每月 {price}',
 		description:
-			'PostMovo 最多 {free} 個頻道免費。年繳時，Essentials 每個頻道每月 {essentials} 起，Team 每個頻道每月 {team} 起，而且每多一個頻道都更便宜。'
+			'PostMovo 最多 {free} 個頻道免費。之後 Essentials 每個頻道每月 {essentials}，Team 每個頻道每月 {team}；年繳可省 {months} 個月。'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo 最多 {free} 個頻道免費。付費方案年繳時，每個頻道每月 {price} 起。',
+	line: 'PostMovo 最多 {free} 個頻道免費。付費方案每個頻道每月 {price} 起，年繳則為 {yearly} 起。',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
 		title: '跟著頻道數走的[價格]',
@@ -39,7 +39,7 @@ const pricing: typeof en = {
 		// Read by screen readers on each card's button: "開始使用，方案：Team". The plan name comes
 		// last so no space is left hanging after a Chinese plan name.
 		ctaLabel: '{cta}，方案：{plan}',
-		note: '每個帳號都從免費方案開始。需要更多頻道或想邀請團隊加入時，在應用程式內升級即可。',
+		note: '每個帳號都從免費方案開始。Team 可免費試用 {trial} 天，不需要信用卡。需要更多頻道或想邀請團隊加入時，在應用程式內升級即可。',
 		free: {
 			name: '免費',
 			tagline: '適合剛起步、想把在意的頻道都試一遍的你。',
@@ -67,7 +67,8 @@ const pricing: typeof en = {
 				'X 頻道',
 				'排程貼文、串文與點子無上限',
 				'頻道群組',
-				'1 位使用者'
+				'1 位使用者',
+				'{essentialsKeys} 個 API 金鑰，API 請求額度更高'
 			],
 			cta: '開始使用'
 		},
@@ -75,7 +76,13 @@ const pricing: typeof en = {
 			name: 'Team',
 			tagline: '適合一起規劃、審核與發佈的團隊和代理商。',
 			listLabel: 'Essentials 的所有功能，再加上：',
-			features: ['團隊成員人數無上限', '存取權限等級', '內容審核', '多個工作區'],
+			features: [
+				'團隊成員人數無上限',
+				'存取權限等級',
+				'內容審核',
+				'多個工作區',
+				'{teamKeys} 個 API 金鑰，API 請求額度最高'
+			],
 			cta: '開始使用'
 		}
 	},
@@ -89,7 +96,7 @@ const pricing: typeof en = {
 		title: '比較各方案包含的功能',
 		lede: 'AI 代理、API、收件匣和數據分析，每個方案都有。付費方案多了更多頻道、進階發佈功能與團隊協作。',
 		feature: '功能',
-		from: '每個頻道 {price} 起',
+		from: '每個頻道每月 {price}',
 		included: '包含',
 		notIncluded: '不包含',
 		values: {
@@ -155,6 +162,7 @@ const pricing: typeof en = {
 					mcp: '支援 Claude、ChatGPT、Cursor 等的 MCP 伺服器',
 					api: 'REST API 與 TypeScript SDK',
 					apiKeys: '每人的 API 金鑰數',
+					apiRequests: '每個頻道每月的 API 請求數（最多以 10 個頻道累計）',
 					cli: 'CLI 與 n8n 節點',
 					webhooks: 'Webhook'
 				}
@@ -173,7 +181,7 @@ const pricing: typeof en = {
 			{
 				question: 'PostMovo 是免費的嗎？',
 				answer: [
-					'是的。免費方案可以連結最多 {free} 個頻道並排程貼文，完全不用付費。付費方案年繳時，每個頻道每月 {price} 起。'
+					'是的。免費方案可以連結最多 {free} 個頻道並排程貼文，完全不用付費。付費方案每個頻道每月 {price} 起，年繳則為 {yearly} 起。'
 				]
 			},
 			{
@@ -196,7 +204,9 @@ const pricing: typeof en = {
 			},
 			{
 				question: '該選月繳還是年繳？',
-				answer: ['都可以。年繳只收 {paid} 個月的費用就能用一整年，等於省下 {months} 個月。']
+				answer: [
+					'都可以。年繳只收 {paid} 個月的費用就能用一整年：Essentials 每個頻道換算下來每月 {yearly}，月繳則是 {price}。'
+				]
 			},
 			{
 				question: 'Essentials 和 Team 有什麼不同？',

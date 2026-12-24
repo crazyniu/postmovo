@@ -293,7 +293,10 @@ const channels: typeof en = {
 			},
 			free: {
 				question: '有免費的 {name} 排程工具嗎？',
-				answer: '{pricing}'
+				answer: '{pricing}',
+				// For a channel the Free plan leaves out.
+				answerPaid:
+					'{name} 需要付費方案，每個頻道每月 {price} 起，年繳則為 {yearly} 起。免費方案可以連結最多 {free} 個其他頻道。'
 			},
 			analytics: {
 				question: 'PostMovo 會顯示哪些 {name} 分析數據？',

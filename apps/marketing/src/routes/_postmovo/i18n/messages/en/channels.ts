@@ -58,10 +58,10 @@ const channels = {
 	},
 	page: {
 		title: '{name} scheduler for {formatsText}',
-		lead: 'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and manage every comment from one dashboard. PostMovo pairs AI drafting with real analytics, so your {name} channel keeps going without babysitting.',
+		lead: 'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and answer the comments in one inbox. The numbers from {name} show you what to post next.',
 		// The lead for a channel whose comments or numbers PostMovo does not show.
 		leadPublish:
-			'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and see them on one calendar with your other channels. Your {name} channel keeps going without babysitting.',
+			'Schedule {name} {formatsText} in bulk, let your AI agent draft them, and see them on one calendar with your other channels. PostMovo publishes each one to {name} at the time you set.',
 		// The mark under the button: the channel is open, or waits for the network's approval.
 		availableNow: 'Available now',
 		opensWhenApproved: 'Opens when {name} approves our app',
@@ -73,7 +73,7 @@ const channels = {
 		cards: {
 			bulk: {
 				title: 'Schedule {name} posts in bulk',
-				text: 'Queue a full month of {formatsText} in minutes. Give {name} its own posting slots and PostMovo keeps the channel active without reminders or last-minute scrambles.'
+				text: 'Queue a month of {formatsText} in one sitting. {name} gets its own posting times, and PostMovo publishes each post when its time comes.'
 			},
 			planner: {
 				title: 'AI-powered {name} content planner',
@@ -88,7 +88,7 @@ const channels = {
 				text: 'Write once and give {name} and your other channels their own version of the same post, each with its own text, media and settings.'
 			},
 			analytics: {
-				title: '{name} analytics that actually help',
+				title: '{name} analytics for every post',
 				text: 'See which {name} posts drive views and engagement, compare them fairly and schedule more of what already works.'
 			},
 			teams: {
@@ -98,18 +98,18 @@ const channels = {
 		},
 		// The heading of the five picture rows.
 		rows: {
-			title: 'Plan, schedule {name} posts, and grow engagement — all in one app',
+			title: 'Plan, schedule and improve your {name} posts in one app',
 			text: 'A {name} post scheduler should do more than post on time. PostMovo pairs your AI agent, a shared content calendar, a comment inbox and real numbers, so your whole {name} marketing workflow lives in one window instead of five.',
 			// The same for a channel whose comments or numbers PostMovo does not show.
 			textPublish:
 				'A {name} post scheduler should do more than post on time. PostMovo pairs your AI agent, a shared content calendar and team approvals, so your whole {name} workflow lives in one window instead of five.',
 			allInOne: {
 				title: 'The all-in-one {name} marketing tool',
-				text: 'Schedule {formatsText} on a week or month calendar, draft captions with AI and approve with teammates, all from one window built for teams that actually ship.'
+				text: 'Schedule {formatsText} on a week or month calendar, draft captions with AI and approve with teammates, all in one place.'
 			},
 			ai: {
-				title: 'Supercharge {name} content creation with AI',
-				text: 'No more empty compose boxes. Connect Claude, ChatGPT or Codex over MCP and they write {name} captions in your tone and load them into your content calendar, ready to schedule or review.'
+				title: 'Write {name} posts with your AI assistant',
+				text: 'Connect Claude, ChatGPT or Codex over MCP and they write {name} captions in your tone and load them into your content calendar, ready to schedule or review.'
 			},
 			// `{names}` lists this channel first, then four others.
 			crossPost: {
@@ -307,7 +307,10 @@ const channels = {
 			},
 			free: {
 				question: 'Is there a free {name} scheduler?',
-				answer: '{pricing}'
+				answer: '{pricing}',
+				// For a channel the Free plan leaves out.
+				answerPaid:
+					'{name} is part of the paid plans, which start at {price} per channel a month, or {yearly} with yearly billing. The Free plan covers {free} other channels.'
 			},
 			analytics: {
 				question: 'What {name} analytics does PostMovo show?',

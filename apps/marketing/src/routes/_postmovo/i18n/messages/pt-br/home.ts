@@ -94,7 +94,7 @@ const home: typeof en = {
 		networks: 'redes sociais para publicar',
 		assistants: 'assistentes e agentes de IA que você pode conectar',
 		free: 'canais no plano grátis',
-		price: 'ao mês por canal, com cobrança anual'
+		price: 'ao mês por canal, ou {yearly} na cobrança anual'
 	},
 	cta: {
 		title: 'Coloque suas redes sociais [em dia]',

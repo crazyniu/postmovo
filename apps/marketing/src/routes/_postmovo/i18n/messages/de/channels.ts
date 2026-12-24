@@ -299,7 +299,10 @@ const channels: typeof en = {
 			},
 			free: {
 				question: 'Gibt es ein kostenloses Planungstool für {name}?',
-				answer: '{pricing}'
+				answer: '{pricing}',
+				// For a channel the Free plan leaves out.
+				answerPaid:
+					'{name} gehört zu den bezahlten Tarifen. Sie kosten ab {price} pro Kanal und Monat, bei jährlicher Abrechnung ab {yearly}. Der kostenlose Tarif umfasst {free} andere Kanäle.'
 			},
 			analytics: {
 				question: 'Welche Analysen zeigt PostMovo für {name}?',

@@ -57,7 +57,7 @@ function socialImageUrl(entry) {
 
 // PostMovo: the day the pages reworked together last changed (home, pricing, features, channels).
 // A page's `lastModified` is the day its content last changed, written out; nothing computes it.
-const postmovoPagesChanged = "2026-12-23";
+const postmovoPagesChanged = "2026-12-24";
 const newestDate = (items) =>
   items
     .map((item) => item.updated ?? item.date)
@@ -83,10 +83,10 @@ const staticMarketingEntries = [
   {
     path: "/pricing",
     key: "pricing",
-    title: "PostMovo pricing: free for 3 channels, from $5 per channel",
+    title: "PostMovo pricing: free for 3 channels, then $6 per channel",
     socialTitle: "Pay for the channels you use.",
     description:
-      "PostMovo is free for up to 3 channels. Essentials starts at $5 and Team at $10 per channel a month, billed yearly, and each extra channel costs less.",
+      "PostMovo is free for up to 3 channels. After that, Essentials costs $6 and Team $12 per channel a month, and yearly billing saves 2 months.",
     label: "Pricing",
     kind: "workflow",
     agentRepresentation: "static",
@@ -163,7 +163,7 @@ const postmovoEntry = (entry) => ({
   title: postmovoFitTitle(entry.title),
 });
 // The agent pages and the MCP page last changed together.
-const postmovoAgentPagesChanged = "2026-12-23";
+const postmovoAgentPagesChanged = "2026-12-24";
 const postmovoEntries = [
   postmovoEntry({
     path: "/agents",
@@ -239,9 +239,13 @@ const postmovoEntries = [
       key: `pm-channel-${channel.slug}`,
       title: `${channel.name} scheduler: ${channel.formats} - PostMovo`,
       socialTitle: `${channel.name} post scheduler.`,
-      description: channel.insights
-        ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. Free for 3 channels.`
-        : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them for you. Free for up to 3 channels.`,
+      // The Free plan leaves X out.
+      description:
+        channel.slug === "x"
+          ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. ${channel.name} is part of the paid plans.`
+          : channel.insights
+            ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. Free for 3 channels.`
+            : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them for you. Free for up to 3 channels.`,
       label: `${channel.name} scheduler`,
       subject: channel.name,
       platform: channel.slug,

@@ -4,11 +4,11 @@ To manage multiple social media accounts without logging in and out, connect the
 
 The three cases need different setups, and different plans.
 
-| Your case                       | What must stay apart             | What can be shared         | In PostMovo                                                       |
-| ------------------------------- | -------------------------------- | -------------------------- | ----------------------------------------------------------------- |
-| One brand on many networks      | Text and format per network      | Ideas, files, schedule     | Free up to 3 channels, then $5 per channel a month, billed yearly |
-| Several channels on one network | Content and audience             | Production, style, routine | The same: each channel counts as one                              |
-| Several brands or clients       | Channels, files, people, reports | Your routine               | One workspace per brand, on the Team plan                         |
+| Your case                       | What must stay apart             | What can be shared         | In PostMovo                                        |
+| ------------------------------- | -------------------------------- | -------------------------- | -------------------------------------------------- |
+| One brand on many networks      | Text and format per network      | Ideas, files, schedule     | Free up to 3 channels, then $6 per channel a month |
+| Several channels on one network | Content and audience             | Production, style, routine | The same: each channel counts as one               |
+| Several brands or clients       | Channels, files, people, reports | Your routine               | One workspace per brand, on the Team plan          |
 
 ## Put all accounts in one place
 
@@ -55,7 +55,7 @@ Here the danger is a post on the wrong account. It happens to careful people, us
 3. **One approval step** for brands where a mistake is expensive. [A light version](/blog/social-media-approval-workflow-for-small-teams) is enough for most.
 4. **One brand sheet:** tone, words to avoid, who approves, who to call when something goes wrong.
 
-Several workspaces, roles and approvals are part of [the Team plan](/pricing), at $10 per channel a month billed yearly for any number of people. You can try it for 14 days without a card. For networks you open directly, use a separate browser profile per brand, each with its own color.
+Several workspaces, roles and approvals are part of [the Team plan](/pricing), at $12 per channel a month, or $10 with yearly billing, for any number of people. You can try it for 14 days without a card. For networks you open directly, use a separate browser profile per brand, each with its own color.
 
 Block your time by brand, too. Two hours for one client, then two for the next, works better than switching every ten minutes.
 

@@ -118,4 +118,4 @@ All three can be connected. With PostMovo the assistant reaches 27 networks, you
 
 ### Which is best for an agency?
 
-Count clients and people. PostMovo's Team plan costs $10 per channel with yearly billing, for any number of people, with one workspace per client and [approvals](/features/collaborate).
+Count clients and people. PostMovo's Team plan costs $12 per channel, or $10 with yearly billing, for any number of people, with one workspace per client and [approvals](/features/collaborate).

@@ -161,12 +161,6 @@
 		{
 			question: 'How much does it cost?',
 			answer: [`The MCP server has no separate charge and works on every plan. ${pricingLine}`]
-		},
-		{
-			question: 'Can I use it with a self-hosted instance?',
-			answer: [
-				'Yes. Replace the hosted origin with your server’s HTTPS origin and keep /mcp. Desktop apps that only run local servers can use the local bridge.'
-			]
 		}
 	];
 </script>

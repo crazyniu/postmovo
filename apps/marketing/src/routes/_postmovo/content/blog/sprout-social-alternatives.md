@@ -1,4 +1,4 @@
-For a team that plans, approves and publishes, our pick among the Sprout Social alternatives is PostMovo: three people with ten accounts pay $100 a month instead of $897, and a fourth or a tenth person adds nothing. Approvals, comments, numbers and 27 networks are included.
+For a team that plans, approves and publishes, our pick among the Sprout Social alternatives is PostMovo: with yearly billing, three people with ten accounts pay $100 a month instead of $897, and a fourth or a tenth person adds nothing. Approvals, comments, numbers and 27 networks are included.
 
 We make PostMovo. Sprout's prices are from [its pricing page](https://sproutsocial.com/pricing/), opened in December 2026 like those of the other tools, and all of them are per month with yearly billing.
 
@@ -97,7 +97,7 @@ No, there is a free trial of 30 days. PostMovo has a Free plan with three channe
 
 ### What is the best Sprout Social alternative for a small team?
 
-We recommend our own product, PostMovo Team, if your work is planning, approving, publishing and reporting: $10 per channel with yearly billing and no price per person.
+We recommend our own product, PostMovo Team, if your work is planning, approving, publishing and reporting: $12 per channel, or $10 with yearly billing, and no price per person.
 
 ### Can clients approve posts without a paid seat?
 

@@ -14,7 +14,7 @@ const features = {
 	page: {
 		cta: 'Get started for free',
 		pricing: 'See pricing',
-		note: 'Free for up to {free} channels, then from {price} per channel a month',
+		note: 'Free for up to {free} channels, then {price} per channel a month',
 		sectionsLabel: 'What {name} does',
 		worksTitle: '{name} works with these channels',
 		worksText:

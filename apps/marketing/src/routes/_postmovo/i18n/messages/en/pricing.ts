@@ -5,12 +5,12 @@
 // stay in English; the Free plan's `name` is the language's own word for it.
 const pricing = {
 	meta: {
-		title: 'PostMovo pricing: free for {free} channels, from {price} per channel',
+		title: 'PostMovo pricing: free for {free} channels, then {price} per channel',
 		description:
-			'PostMovo is free for up to {free} channels. Essentials starts at {essentials} and Team at {team} per channel a month, billed yearly, and each extra channel costs less.'
+			'PostMovo is free for up to {free} channels. After that, Essentials costs {essentials} and Team {team} per channel a month, and yearly billing saves {months} months.'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo is free for up to {free} channels. Paid plans start at {price} per channel a month, billed yearly.',
+	line: 'PostMovo is free for up to {free} channels. Paid plans start at {price} per channel a month, or {yearly} with yearly billing.',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
 		title: '[Pricing] that follows your channels',
@@ -36,7 +36,7 @@ const pricing = {
 		billedMonthly: 'billed monthly',
 		// Read by screen readers on each card's button: "Get started on the Team plan".
 		ctaLabel: '{cta} on the {plan} plan',
-		note: 'Every account starts on Free. Upgrade in the app when you need more channels or want to bring your team.',
+		note: 'Every account starts on Free. You can try Team free for {trial} days, without a card. Upgrade in the app when you need more channels or want to bring your team.',
 		free: {
 			name: 'Free',
 			tagline: 'For getting started and trying every channel you care about.',
@@ -64,7 +64,8 @@ const pricing = {
 				'X channels',
 				'Unlimited scheduled posts, threads and ideas',
 				'Channel groups',
-				'1 user'
+				'1 user',
+				'{essentialsKeys} API keys and more API requests'
 			],
 			cta: 'Get started'
 		},
@@ -76,7 +77,8 @@ const pricing = {
 				'Unlimited team members',
 				'Access levels',
 				'Content approval',
-				'Several workspaces'
+				'Several workspaces',
+				'{teamKeys} API keys and the most API requests'
 			],
 			cta: 'Get started'
 		}
@@ -91,7 +93,7 @@ const pricing = {
 		title: 'Compare what each plan includes',
 		lede: 'AI agents, the API, the inbox and Insights are on every plan. Paid plans add channels, publishing extras and teamwork.',
 		feature: 'Feature',
-		from: 'From {price} a channel',
+		from: '{price} per channel a month',
 		included: 'Included',
 		notIncluded: 'Not included',
 		values: {
@@ -157,6 +159,7 @@ const pricing = {
 					mcp: 'MCP server for Claude, ChatGPT, Cursor and more',
 					api: 'REST API and TypeScript SDK',
 					apiKeys: 'API keys per person',
+					apiRequests: 'API requests a month for each of the first 10 channels',
 					cli: 'CLI and n8n node',
 					webhooks: 'Webhooks'
 				}
@@ -175,7 +178,7 @@ const pricing = {
 			{
 				question: 'Is PostMovo free?',
 				answer: [
-					'Yes. The Free plan lets you connect up to {free} channels and schedule posts at no cost. Paid plans start at {price} per channel a month, billed yearly.'
+					'Yes. The Free plan lets you connect up to {free} channels and schedule posts at no cost. Paid plans start at {price} per channel a month, or {yearly} with yearly billing.'
 				]
 			},
 			{
@@ -199,7 +202,7 @@ const pricing = {
 			{
 				question: 'Should I pay monthly or yearly?',
 				answer: [
-					'Either works. Yearly billing charges {paid} months for a full year, so you save {months} months.'
+					'Either works. With yearly billing you pay {paid} months for a full year, so an Essentials channel comes to {yearly} a month instead of {price}.'
 				]
 			},
 			{

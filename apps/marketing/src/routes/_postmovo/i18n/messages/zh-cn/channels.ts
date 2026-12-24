@@ -292,7 +292,10 @@ const channels: typeof en = {
 			},
 			free: {
 				question: '有免费的 {name} 排期工具吗？',
-				answer: '{pricing}'
+				answer: '{pricing}',
+				// For a channel the Free plan leaves out.
+				answerPaid:
+					'{name} 需要付费版，每个渠道每月 {price} 起，按年付费则为 {yearly} 起。免费版可以连接最多 {free} 个其他渠道。'
 			},
 			analytics: {
 				question: 'PostMovo 提供哪些 {name} 数据分析？',

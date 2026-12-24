@@ -29,6 +29,11 @@ export const freeScheduledThreads = 1;
 // How many ideas the Free plan keeps, and the API keys each plan gives a person.
 export const freeIdeas = 100;
 export const apiKeys = { free: 1, essentials: 3, team: 5 } as const;
+// API requests in 30 days for each connected channel. Ten channels reach a plan's cap
+// (apps/server/internal/services/postmovoplans/usage.go).
+const apiRequests = { free: 1000, essentials: 3000, team: 10_000 } as const;
+// The one channel the Free plan leaves out.
+export const paidChannel = 'x';
 
 const paidPlan = (id: PaidPlanID): PaidPlan => {
 	const plan = paidPlans.find((candidate) => candidate.id === id);
@@ -44,14 +49,17 @@ export const planTotal = (id: PaidPlanID, channels: number, cycle: BillingCycle)
 export const planMonthly = (id: PaidPlanID, channels: number, cycle: BillingCycle) =>
 	Math.round(planTotal(id, channels, cycle) / (cycle === 'yearly' ? 12 : 1));
 
-/** The lowest price of a paid channel per month: Essentials, billed yearly. */
-export const priceFrom = planMonthly('essentials', 1, 'yearly');
+/** What a paid channel costs a month: Essentials, billed monthly, as the app's plans panel opens. */
+export const priceFrom = planMonthly('essentials', 1, 'monthly');
+
+/** The same channel's monthly share when it is billed yearly. Never quote it on its own. */
+export const priceYearly = planMonthly('essentials', 1, 'yearly');
 
 export const usd = (amount: number) => `$${amount.toLocaleString('en-US')}`;
 
 /** The price sentence in a language's own words. */
 export const localPricingLine = (texts: PricingMessages) =>
-	fill(texts.line, { free: freeChannels, price: usd(priceFrom) });
+	fill(texts.line, { free: freeChannels, price: usd(priceFrom), yearly: usd(priceYearly) });
 
 /** The price sentence in English, for pages that are not translated. */
 export const pricingLine = localPricingLine(englishPricing);
@@ -91,8 +99,11 @@ export const fullRateChannels = volumeBands[0]?.through ?? 10;
 export const pricingValues = {
 	free: freeChannels,
 	price: usd(priceFrom),
-	essentials: usd(planMonthly('essentials', 1, 'yearly')),
-	team: usd(planMonthly('team', 1, 'yearly')),
+	yearly: usd(priceYearly),
+	essentials: usd(planMonthly('essentials', 1, 'monthly')),
+	team: usd(planMonthly('team', 1, 'monthly')),
+	essentialsKeys: apiKeys.essentials,
+	teamKeys: apiKeys.team,
 	posts: freeScheduledPosts,
 	ideas: freeIdeas,
 	trial: trialDays,
@@ -132,7 +143,8 @@ const paid = [false, true, true] as const;
 const teamOnly = [false, false, true] as const;
 
 // Which plan gets what: one line for every row the messages name, under the same ids.
-const compareCells = (texts: PricingMessages) => {
+const compareCells = (texts: PricingMessages, lang: string) => {
+	const amount = new Intl.NumberFormat(lang);
 	const word = (key: CompareWord) => fill(texts.compare.values[key], pricingValues);
 	return {
 		create: {
@@ -166,6 +178,11 @@ const compareCells = (texts: PricingMessages) => {
 			mcp: all,
 			api: all,
 			apiKeys: [String(apiKeys.free), String(apiKeys.essentials), String(apiKeys.team)],
+			apiRequests: [
+				amount.format(apiRequests.free),
+				amount.format(apiRequests.essentials),
+				amount.format(apiRequests.team)
+			],
 			cli: all,
 			webhooks: all
 		},
@@ -181,9 +198,9 @@ const compareGroup = (
 	rows: Object.entries(cells).map(([id, values]) => ({ name: copy.rows[id] ?? id, values }))
 });
 
-/** The comparison table in a language's own words. */
-export const comparison = (texts: PricingMessages): readonly CompareGroup[] => {
-	const cells = compareCells(texts);
+/** The comparison table in a language's own words, with its numbers written the way `lang` does. */
+export const comparison = (texts: PricingMessages, lang: string): readonly CompareGroup[] => {
+	const cells = compareCells(texts, lang);
 	const groups = texts.compare.groups;
 	return [
 		compareGroup(groups.create, cells.create),

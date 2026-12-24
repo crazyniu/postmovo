@@ -33,7 +33,7 @@ Nothing has to be switched off first. A Page and an Instagram account can be con
 
 [Plan Facebook, Instagram and one more for free](https://app.postmovo.com/register)
 
-[The Free plan](/pricing) holds 10 waiting posts on each of three channels, and a place is free again when a post goes out. From the fourth channel on it is $5 per channel a month with yearly billing.
+[The Free plan](/pricing) holds 10 waiting posts on each of three channels, and a place is free again when a post goes out. If you need a fourth, all channels move to a paid plan: $6 per channel a month, or $5 with yearly billing.
 
 ## What you gain in a normal week
 

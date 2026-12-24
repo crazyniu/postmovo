@@ -78,9 +78,9 @@
 		},
 		{
 			icon: KeyRound,
-			title: usesApi ? 'One scoped token' : 'Connect once, no API key',
+			title: usesApi ? 'One API key' : 'Connect once, no API key',
 			text: usesApi
-				? 'The Bot uses an expiring developer token you create, limited to one workspace and the scopes you pick.'
+				? 'The Bot uses an API key you create, limited to the workspace and the access you choose.'
 				: `${agent.name} signs in to your PostMovo account in the browser. You allow one workspace or all of them.`
 		},
 		{
@@ -131,7 +131,7 @@
 			question: 'Do I need an API key?',
 			answer: usesApi
 				? [
-						'Yes. A Grok Bot uses the HTTP API, so you create an expiring developer token in PostMovo and store it as a secure credential, never in the chat.'
+						'Yes. A Grok Bot uses the HTTP API, so you create an API key in PostMovo and store it as a secure credential, never in the chat.'
 					]
 				: [
 						'No. You sign in to PostMovo in the browser and choose Allow access. The client stores a token for your account; there is no key to copy.'
@@ -208,7 +208,7 @@
 					<CodeBlock label={setup.snippet.label} code={setup.snippet.code} />
 					<p class="pm-fine">
 						{usesApi
-							? 'The Bot reads your schedule with an api:read token; add api:write only when it should create drafts.'
+							? 'The Bot reads your schedule with a read-only key. Give it a key that can change things only when it should create drafts.'
 							: 'No API key needed: you sign in to PostMovo in the browser.'}
 						Details in the <a href={docs}>{agent.name} guide</a>.
 						{#if setup.moreDocs}
@@ -305,7 +305,7 @@
 				</h2>
 				<p>
 					{usesApi
-						? 'A Grok Bot calls the PostMovo REST API with a token you create. It can review your schedule and prepare drafts; you decide what goes live.'
+						? 'A Grok Bot calls the PostMovo REST API with a key you create. It can review your schedule and prepare drafts; you decide what goes live.'
 						: `The PostMovo MCP is a Model Context Protocol server that exposes your PostMovo channels, posts, comments and numbers to ${agent.name} as tools. MCP is the standard way AI assistants plug into apps, so ${agent.name} can post, schedule and report without you opening a dashboard.`}
 				</p>
 			</div>
@@ -337,7 +337,7 @@
 					<!-- Long lines scroll sideways, so the keyboard has to reach the box. -->
 					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 					<pre tabindex="0">{usesApi
-							? `REST API (developer token):\n  https://api.postmovo.com/v1\n  # api:read  - review the schedule\n  # api:write - prepare drafts`
+							? `REST API (API key):\n  https://api.postmovo.com/v1\n  # api:read  - review the schedule\n  # api:write - prepare drafts`
 							: `MCP server (OAuth sign-in):\n  ${mcpUrl}\n${tools.map((tool) => `  # - ${tool}`).join('\n')}`}</pre>
 				</div>
 			</div>
@@ -443,7 +443,7 @@
 					<h3>How is access secured?</h3>
 					<p>
 						{usesApi
-							? 'The Bot uses a developer token you create in PostMovo, limited to one workspace, the scopes you pick and an expiry date. Revoke it at any time in your PostMovo settings.'
+							? 'The Bot uses an API key you create in PostMovo. You choose its workspace, its access and the day it expires, and you can revoke it at any time under Settings, API.'
 							: `${agent.name} signs in to your PostMovo account in the browser and you allow one workspace or all of them. No API key or password is stored in the chat, and ${agent.name} only reaches the channels already connected in PostMovo. Revoke access at any time.`}
 					</p>
 				</div>

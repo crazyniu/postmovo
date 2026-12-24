@@ -300,7 +300,10 @@ const channels: typeof en = {
 			},
 			free: {
 				question: 'Existe-t-il un outil de programmation {name} gratuit ?',
-				answer: '{pricing}'
+				answer: '{pricing}',
+				// For a channel the Free plan leaves out.
+				answerPaid:
+					'{name} fait partie des offres payantes, à partir de {price} par canal et par mois, ou {yearly} en facturation annuelle. L’offre gratuite couvre {free} autres canaux.'
 			},
 			analytics: {
 				question: 'Quelles statistiques {name} PostMovo affiche-t-il ?',

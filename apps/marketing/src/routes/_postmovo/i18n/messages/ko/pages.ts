@@ -53,7 +53,10 @@ const pages: typeof en = {
 		description:
 			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고 초안은 AI 에이전트에 맡기세요. 채널 {free}개까지 무료입니다.',
 		descriptionWithInsights:
-			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고, 초안은 AI 에이전트에 맡기고, 성과도 확인하세요. 채널 {free}개까지 무료입니다.'
+			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고, 초안은 AI 에이전트에 맡기고, 성과도 확인하세요. 채널 {free}개까지 무료입니다.',
+		// For a channel the Free plan leaves out.
+		descriptionPaid:
+			'{name} {formatsText} 예약을 캘린더 하나에서 관리하고, 초안은 AI 에이전트에 맡기고, 성과도 확인하세요. {name} 채널은 유료 플랜에 포함됩니다.'
 	},
 	// What each channel publishes. Korean needs no separate sentence form, so `title` and `text`
 	// are the same words. Three or more items are joined with commas, two with 과/와.
