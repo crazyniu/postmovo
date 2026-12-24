@@ -13,6 +13,7 @@ import { getLocaleRegion, getLocaleTag } from '#lib/i18n.ts';
 import { client, type SocialAccount } from '#lib/api/client.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { loadableDestinationOptionSources, mergeDestinationOptions } from './destination-options';
+import { withoutFilledFields } from './required-destination-fields';
 import { publishingOptionsQueryOptions } from '@openpost/query-catalog';
 import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 import { queryClient } from '#lib/query/client.ts';
@@ -280,10 +281,20 @@ export class ComposerCapabilityResolver {
 				return;
 			this.capabilityResolveError = '';
 			// PostMovo fork: the server's setting texts in the reader's language.
-			const resolvedAccounts = (data?.accounts ?? []).map(localizeCapability);
-			this.resolvedCapabilities = Object.fromEntries(
-				resolvedAccounts.map((capability) => [capability.account_id, capability])
-			);
+			let resolvedAccounts = (data?.accounts ?? []).map(localizeCapability);
+			const answers = () =>
+				Object.fromEntries(
+					resolvedAccounts.map((capability) => [capability.account_id, capability])
+				);
+			this.resolvedCapabilities = answers();
+			// The answer names the fields, and with them the defaults that fill them.
+			resolvedAccounts = resolvedAccounts.map((capability) => {
+				const account = this.host.selectedAccounts.find(({ id }) => id === capability.account_id);
+				return account
+					? withoutFilledFields(capability, this.host.settingsForAccount(account))
+					: capability;
+			});
+			this.resolvedCapabilities = answers();
 			for (const capability of resolvedAccounts) {
 				const dynamic = capability.dynamic_options ?? {};
 				if (Object.keys(dynamic).length === 0) continue;

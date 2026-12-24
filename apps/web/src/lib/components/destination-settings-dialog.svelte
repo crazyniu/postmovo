@@ -293,6 +293,11 @@
 		return !setting.parent || booleanOn(setting.parent);
 	}
 
+	/** A title is read as one line, so it gets the whole row. */
+	function isLongLine(setting: SettingDefinition): boolean {
+		return setting.type === 'text' && (setting.constraints?.max_length ?? 0) >= 80;
+	}
+
 	function hasChildren(key: string): boolean {
 		return settings.some((setting) => setting.parent === key);
 	}
@@ -409,9 +414,6 @@
 		}
 		if (setting.key === 'graduation_strategy' && option === 'SS_PERFORMANCE') {
 			return m.compose_setting_graduation_performance();
-		}
-		if (setting.key === 'license' && option === 'creativeCommon') {
-			return m.compose_setting_license_creative_commons();
 		}
 		return choiceLabel(setting.key, option);
 	}
@@ -622,6 +624,7 @@
 						class={control === 'poll' ||
 						setting.type === 'textarea' ||
 						setting.type === 'tags' ||
+						isLongLine(setting) ||
 						control === 'structured_editor' ||
 						control === 'chips' ||
 						control === 'follow_up' ||
@@ -789,9 +792,7 @@
 											? ''
 											: valueAsString(setting.key) || (setting.required ? '' : '__none__')}
 										label={settingLabel(setting)}
-										placeholder={setting.key === 'privacy_level'
-											? m.preview_choose_one()
-											: m.compose_choose_setting({ setting: settingLabel(setting) })}
+										placeholder={m.preview_choose_one()}
 										searchPlaceholder={m.compose_search_options()}
 										emptyLabel={m.compose_no_provider_options({
 											setting: settingLabel(setting)
@@ -839,9 +840,7 @@
 									id="destination-setting-{setting.key}"
 									ariaLabel={settingLabel(setting)}
 									value={effectiveSelectValue}
-									placeholder={setting.key === 'privacy_level'
-										? m.preview_choose_one()
-										: m.compose_choose_setting({ setting: settingLabel(setting) })}
+									placeholder={m.preview_choose_one()}
 									disabled={Boolean(setting.unavailable_reason)}
 									onValueChange={(value) =>
 										onChange(setting.key, value === '__none__' ? '' : value)}
@@ -1045,9 +1044,7 @@
 													value={valueAsString(setting.key, scopedValues) ||
 														(setting.required ? '' : '__none__')}
 													label={settingLabel(setting)}
-													placeholder={m.compose_choose_setting({
-														setting: settingLabel(setting)
-													})}
+													placeholder={m.preview_choose_one()}
 													searchPlaceholder={m.compose_search_options()}
 													emptyLabel={m.compose_no_provider_options({
 														setting: settingLabel(setting)
@@ -1081,9 +1078,7 @@
 													value={valueAsString(setting.key, scopedValues) ||
 														mediaDefaultOption ||
 														(setting.required ? '' : '__none__')}
-													placeholder={m.compose_choose_setting({
-														setting: settingLabel(setting)
-													})}
+													placeholder={m.preview_choose_one()}
 													disabled={Boolean(setting.unavailable_reason)}
 													onValueChange={(value) =>
 														onMediaChange?.(

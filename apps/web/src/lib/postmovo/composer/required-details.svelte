@@ -238,7 +238,7 @@
 											<AppSelect
 												value={valueAsString(account.id, setting.key)}
 												options={optionsFor(account.id, setting)}
-												placeholder={m.compose_choose_value({ field: label })}
+												placeholder={m.preview_choose_one()}
 												ariaLabel={`${label} · ${destinationAccountLabel(account)}`}
 												disabled={setting.control === 'remote_picker' &&
 													optionsLoadingAccountIds?.has(account.id)}

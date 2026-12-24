@@ -41,3 +41,23 @@ export function requiredFieldIsMissing(
 	if (setting.type === 'boolean') return value !== true;
 	return value === undefined || value === null || String(value).trim() === '';
 }
+
+/**
+ * The answer that first names a field also calls it missing: the request could not
+ * carry the field's default yet. Such a report is out of date as soon as it arrives.
+ */
+export function withoutFilledFields(
+	capability: ResolvedAccountCapability,
+	values: ComposerSettings
+): ResolvedAccountCapability {
+	const settings = (capability.setting_groups ?? []).flatMap((group) => group.settings ?? []);
+	return {
+		...capability,
+		issues: (capability.issues ?? []).filter((issue) => {
+			const setting = settings.find(({ key }) => key === issue.field);
+			return (
+				issue.code !== 'setting_required' || !setting || requiredFieldIsMissing(setting, values)
+			);
+		})
+	};
+}

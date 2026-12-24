@@ -13,7 +13,9 @@ const known = new Map<string, () => string>([
 	['privacy_level:SELF_ONLY', m.accounts_zernio_audience_self],
 	['privacy:public', m.preview_public],
 	['privacy:unlisted', m.postmovo_privacy_unlisted],
-	['privacy:private', m.postmovo_privacy_private]
+	['privacy:private', m.postmovo_privacy_private],
+	['license:youtube', m.compose_setting_license_youtube],
+	['license:creativeCommon', m.compose_setting_license_creative_commons]
 ]);
 
 // "DIRECT_POST" and "content_posting_method" as plain words.
