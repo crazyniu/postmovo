@@ -1,7 +1,6 @@
 <script lang="ts">
-	// PostMovo fork: the sections of Settings. Those that have a page of
-	// their own in the sidebar (Members, API keys, Webhooks) open
-	// through it too, with `tab` fixed by their route.
+	// PostMovo fork: the sections of Settings. Members, API keys and Webhooks
+	// are pages of their own.
 	import { onDestroy } from 'svelte';
 	import { get } from 'svelte/store';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -17,7 +16,6 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
-		canOpenSettings,
 		getSettingsDestination,
 		normalizeSettingsTab,
 		settingsDestinationIcons,
@@ -36,26 +34,20 @@
 	import { provideSettingsHeading } from '#lib/postmovo/settings/heading-slot.svelte.ts';
 	import { createSettingsAccess } from '#lib/postmovo/settings-access.svelte.ts';
 
-	let { tab: ownTab }: { tab?: SettingsPanelID } = $props();
-
 	const settingsPanelLoaders = {
 		profile: () => import('#lib/components/settings/ProfileSettingsTab.svelte'),
 		// PostMovo fork: Buffer's Preferences layout and settings.
 		preferences: () => import('#lib/postmovo/preferences/preferences-panel.svelte'),
 		notifications: () => import('#lib/components/notification-preferences.svelte'),
 		security: () => import('#lib/components/settings/SecuritySettingsTab.svelte'),
-		// PostMovo fork: Buffer's API page replaces the developer tab's token form.
-		developer: () => import('#lib/postmovo/api/api-panel.svelte'),
 		integrations: () => import('#lib/postmovo/integrations/integrations-panel.svelte'),
 		refer: () => import('#lib/postmovo/referral/referral-panel.svelte'),
 		apps: () => import('#lib/postmovo/apps/apps-panel.svelte'),
 		general: () => import('#lib/components/settings/WorkspacePreferencesSettings.svelte'),
-		members: () => import('#lib/components/workspace-team-settings.svelte'),
 		'channel-groups': () => import('#lib/postmovo/channel-groups/channel-groups-panel.svelte'),
 		tags: () => import('#lib/postmovo/tags/tags-panel.svelte'),
 		'saved-replies': () => import('#lib/postmovo/replies/saved-replies-panel.svelte'),
 		snippets: () => import('#lib/postmovo/snippets/snippets-panel.svelte'),
-		webhooks: () => import('#lib/postmovo/webhooks/webhooks-panel.svelte'),
 		plans: () => import('#lib/postmovo/billing/billing-panel.svelte')
 	} satisfies Record<SettingsPanelID, () => Promise<object>>;
 
@@ -74,20 +66,15 @@
 	const requestedTab = $derived(
 		page.url.searchParams.get('tab') || page.url.hash.replace(/^#/, '') || null
 	);
-	const activeSettingsTab = $derived(ownTab ?? normalizeSettingsTab(requestedTab, settingsAccess));
-	// A page this person cannot use is not in their sidebar; its address leads home.
-	const refused = $derived(ownTab !== undefined && !canOpenSettings(ownTab, settingsAccess));
-	$effect(() => {
-		if (refused) void goto(resolveAppPath('/home'), { replaceState: true });
-	});
+	const activeSettingsTab = $derived(normalizeSettingsTab(requestedTab, settingsAccess));
 	// Phones have no Settings sidebar: /settings is the menu, and each page leads back to it.
 	const phone = new MediaQuery('max-width: 767px', false);
-	const menuShown = $derived(!ownTab && phone.current && !requestedTab);
+	const menuShown = $derived(phone.current && !requestedTab);
 	const panelError = $derived(panelFailure?.tab === activeSettingsTab ? panelFailure.message : '');
 
 	$effect(() => {
 		const tab = activeSettingsTab;
-		if (menuShown || refused) return;
+		if (menuShown) return;
 		for (const entry of [tab]) {
 			if (panels[entry] || pendingPanels.has(entry) || panelError) continue;
 			pendingPanels.add(entry);
@@ -141,14 +128,6 @@
 
 	$effect.pre(() => settingsInitialLoad.activate(settingsInitialLoadPlan));
 
-	async function refreshMembershipBootstrap() {
-		const actorID = authState.user?.id ?? '';
-		const projection = auth.captureUserProjection(actorID);
-		if (!projection) return;
-		const bootstrap = await workspaceCtx.loadWorkspaces();
-		if (authState.user?.id === actorID) auth.projectBootstrap(bootstrap, projection);
-	}
-
 	async function deleteCurrentWorkspace(
 		workspaceID: string,
 		confirmation: {
@@ -185,9 +164,7 @@
 	<title
 		>{menuShown
 			? m.common_settings()
-			: ownTab
-				? `${activeSettingsDestination.label} - PostMovo`
-				: m.settings_section_page_title({ section: activeSettingsDestination.label })}</title
+			: m.settings_section_page_title({ section: activeSettingsDestination.label })}</title
 	>
 </svelte:head>
 
@@ -207,7 +184,7 @@
 	<PageContainer title={m.common_settings()} themeIconRole="settings">
 		<SettingsNavigation access={settingsAccess} />
 	</PageContainer>
-{:else if !refused}
+{:else}
 	<div class="settings-page relative">
 		<!-- Over the page's corner, so saving never moves what is being edited. -->
 		<SaveIndicator
@@ -232,7 +209,7 @@
 			headerActionLayout="inline"
 			description={heading.parts?.meta ? undefined : heading.parts?.intro}
 			meta={heading.parts?.meta}
-			leading={phone.current && !ownTab ? backToMenu : undefined}
+			leading={phone.current ? backToMenu : undefined}
 			actions={heading.parts?.actions}
 		>
 			<div class="min-w-0 space-y-8">
@@ -268,7 +245,7 @@
 							</InlineNotice>
 						{/if}
 
-						<div class="min-w-0 space-y-6" data-postmovo-reading-width={ownTab ? undefined : ''}>
+						<div class="min-w-0 space-y-6" data-postmovo-reading-width>
 							{#if activeSettingsTab === 'profile'}
 								{#if panels['profile']}
 									{@const ProfileSettingsTab = panels['profile'].default}
@@ -292,11 +269,6 @@
 									{@const SecuritySettingsTab = panels['security'].default}
 									<SecuritySettingsTab />
 								{/if}
-							{:else if activeSettingsTab === 'developer'}
-								{#if panels['developer']}
-									{@const DeveloperSettingsTab = panels['developer'].default}
-									<DeveloperSettingsTab />
-								{/if}
 							{:else if activeSettingsTab === 'channel-groups'}
 								{#if panels['channel-groups']}
 									{@const ChannelGroupsPanel = panels['channel-groups'].default}
@@ -317,11 +289,6 @@
 									{@const SnippetsPanel = panels['snippets'].default}
 									<SnippetsPanel />
 								{/if}
-							{:else if activeSettingsTab === 'webhooks'}
-								{#if panels['webhooks']}
-									{@const WebhooksPanel = panels['webhooks'].default}
-									<WebhooksPanel />
-								{/if}
 							{:else if activeSettingsTab === 'integrations'}
 								{#if panels['integrations']}
 									{@const IntegrationsPanel = panels['integrations'].default}
@@ -341,16 +308,6 @@
 								{#if panels['general']}
 									{@const WorkspacePreferencesSettings = panels['general'].default}
 									<WorkspacePreferencesSettings onDelete={() => (destructiveDialogOpen = true)} />
-								{/if}
-							{:else if activeSettingsTab === 'members'}
-								{#if panels['members']}
-									{@const WorkspaceTeamSettings = panels['members'].default}
-									<WorkspaceTeamSettings
-										workspaceID={workspaceCtx.currentWorkspace?.id ?? ''}
-										currentUserID={authState.user?.id ?? ''}
-										active
-										onMembershipChanged={refreshMembershipBootstrap}
-									/>
 								{/if}
 							{:else if activeSettingsTab === 'plans'}
 								{#if panels['plans']}

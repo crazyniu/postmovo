@@ -1,28 +1,29 @@
 import { describe, expect, test } from 'vitest';
-import { aiConnections, claudeCodeCommand, isClaudeConnection } from './connections.ts';
+import { aiConnections, canWrite, claudeCodeCommand, isClaudeConnection } from './connections.ts';
 
-const token = (id: string, name: string, scope: string, status = 'active') => ({
-	id,
-	name,
-	scope,
-	status
-});
+const token = (name: string, scope: string, status = 'active') => ({ name, scope, status });
 
-describe('AI connections', () => {
-	test('are the active MCP tokens only', () => {
+describe('connections', () => {
+	test('counts the active MCP tokens as assistants', () => {
 		const tokens = [
-			token('a', 'Claude', 'mcp:full'),
-			token('b', 'n8n', 'api:write'),
-			token('c', 'Claude Code', 'mcp:read', 'revoked'),
-			token('d', 'Cursor', 'mcp:read')
+			token('Claude', 'mcp:full'),
+			token('n8n', 'api:write'),
+			token('Claude Code', 'mcp:read', 'revoked'),
+			token('Cursor', 'mcp:read')
 		];
-		expect(aiConnections(tokens).map((item) => item.id)).toEqual(['a', 'd']);
+		expect(aiConnections(tokens).map((item) => item.name)).toEqual(['Claude', 'Cursor']);
 	});
 
 	test('recognises Claude clients by name', () => {
-		expect(isClaudeConnection(token('a', 'Claude Code', 'mcp:full'))).toBe(true);
-		expect(isClaudeConnection(token('b', 'ClaudeBot clone', 'mcp:full'))).toBe(false);
-		expect(isClaudeConnection(token('c', 'Cursor', 'mcp:full'))).toBe(false);
+		expect(isClaudeConnection(token('Claude Code', 'mcp:full'))).toBe(true);
+		expect(isClaudeConnection(token('ClaudeBot clone', 'mcp:full'))).toBe(false);
+		expect(isClaudeConnection(token('Cursor', 'mcp:full'))).toBe(false);
+	});
+
+	test('tells assistants that write from those that only read', () => {
+		expect(canWrite(token('Claude', 'mcp:full'))).toBe(true);
+		expect(canWrite(token('Shop', 'posts:read posts:write'))).toBe(true);
+		expect(canWrite(token('Cursor', 'mcp:read'))).toBe(false);
 	});
 
 	test('builds the Claude Code command for this server', () => {

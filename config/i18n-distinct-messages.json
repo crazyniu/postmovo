@@ -3,7 +3,6 @@
   "Channel": ["accounts_fediverse_channel", "common_channel"],
   "Color": ["image_editor_color", "video_editor_marker_color"],
   "Content": ["settings_instance_content", "workflows_utm_content"],
-  "Created": ["media_created", "settings_invitation_status_created"],
   "Edit post": ["publication_edit_title", "series_edit_post"],
   "Expired": ["settings_invitation_status_expired", "settings_token_status_expired"],
   "Favorite": ["media_favorite", "preview_favorite"],

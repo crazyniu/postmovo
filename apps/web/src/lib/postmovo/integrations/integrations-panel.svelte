@@ -20,7 +20,9 @@
 	import { queryClient } from '#lib/query/client.ts';
 	import { developerQueryAPI } from '#lib/query/developer.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { aiConnections, claudeCodeCommand, isClaudeConnection } from './connections.ts';
+	import ConnectedApplicationsSettings from '#lib/components/settings/ConnectedApplicationsSettings.svelte';
+	import { integrationTokens } from '../api/api.ts';
+	import { canWrite, claudeCodeCommand, isClaudeConnection } from './connections.ts';
 	import { createMcpAddress } from '../service-addresses.svelte.ts';
 	import SettingsHeading from '../settings/settings-heading.svelte';
 
@@ -35,7 +37,7 @@
 	];
 
 	const tokensQuery = createQuery(() => apiTokensQueryOptions(developerQueryAPI));
-	const connections = $derived(aiConnections(tokensQuery.data ?? []));
+	const connections = $derived(integrationTokens(tokensQuery.data ?? []));
 	const claudeCount = $derived(connections.filter(isClaudeConnection).length);
 	const loadError = $derived(
 		tokensQuery.error ? toUserMessage(tokensQuery.error, m.settings_tokens_load_failed()) : ''
@@ -156,10 +158,9 @@
 							<p class="text-sm text-muted-foreground">
 								{m.postmovo_integrations_connection_meta({
 									date: dateFormat.format(new Date(connection.created_at)),
-									access:
-										connection.scope === 'mcp:full'
-											? m.postmovo_integrations_access_full()
-											: m.postmovo_integrations_access_read()
+									access: canWrite(connection)
+										? m.postmovo_integrations_access_full()
+										: m.postmovo_integrations_access_read()
 								})}
 							</p>
 						</div>
@@ -179,6 +180,7 @@
 			</ul>
 		{/if}
 	</section>
+	<ConnectedApplicationsSettings />
 </div>
 
 {#snippet step(number: number, title: string, body: Snippet | undefined)}

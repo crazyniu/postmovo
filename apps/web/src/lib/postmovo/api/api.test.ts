@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-	hasRoom,
-	integrationTokens,
-	personalKeys,
-	redirectList,
-	usagePercent,
-	usageTone
-} from './api.ts';
+import { filterKeys, hasRoom, integrationTokens, personalKeys, redirectList } from './api.ts';
 
-describe('Settings › API', () => {
+describe('API keys', () => {
 	it('separates the keys a person made from the tokens assistants hold', () => {
 		const tokens = [
 			{ id: 'key', scope: 'api:write', status: 'active' },
@@ -22,14 +15,19 @@ describe('Settings › API', () => {
 		expect(integrationTokens(tokens).map((token) => token.id)).toEqual(['claude', 'app']);
 	});
 
-	it('reads a request window as a bounded percentage with a tone', () => {
-		expect(usagePercent(68, 30000)).toBe(0);
-		expect(usagePercent(750, 1500)).toBe(50);
-		expect(usagePercent(9000, 1500)).toBe(100);
-		expect(usagePercent(5, 0)).toBe(0);
-		expect(usageTone(100, 1500)).toBe('ok');
-		expect(usageTone(1200, 1500)).toBe('near');
-		expect(usageTone(1500, 1500)).toBe('full');
+	it('leaves the keys that match the search, the state and the permission', () => {
+		const keys = [
+			{ name: 'Promo scheduler', token_prefix: 'op_4f92', scope: 'api:write', status: 'active' },
+			{ name: 'Reports', token_prefix: 'op_f911', scope: 'api:read', status: 'expired' }
+		];
+		const found = (filter: Partial<Parameters<typeof filterKeys>[1]>) =>
+			filterKeys(keys, { search: '', status: '', scope: '', ...filter }).map((key) => key.name);
+		expect(found({})).toEqual(['Promo scheduler', 'Reports']);
+		expect(found({ search: ' PROMO ' })).toEqual(['Promo scheduler']);
+		expect(found({ search: 'f911' })).toEqual(['Reports']);
+		expect(found({ status: 'expired' })).toEqual(['Reports']);
+		expect(found({ scope: 'api:write' })).toEqual(['Promo scheduler']);
+		expect(found({ scope: 'api:write', status: 'expired' })).toEqual([]);
 	});
 
 	it('reads redirect URLs one per line without blanks or repeats', () => {
