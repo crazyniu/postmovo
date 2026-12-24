@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_ground" android:gravity="center_vertical"
+    android:orientation="horizontal" android:padding="16dp">
+    <ImageView android:id="@+id/widget_cover"
+        android:layout_width="96dp" android:layout_height="match_parent"
+        android:layout_marginEnd="14dp" android:contentDescription="@null"
+        android:scaleType="fitCenter" android:visibility="gone"/>
+    <LinearLayout
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/widget_head"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:ellipsize="end" android:maxLines="1" android:text="PostMovo"
+                android:textColor="@color/widget_ink" android:textSize="17sp" android:textStyle="bold"/>
+            <ImageView android:id="@+id/widget_plus"
+                android:layout_width="32dp" android:layout_height="32dp"
+                android:background="@drawable/widget_brand" android:contentDescription="@null"
+                android:padding="7dp" android:src="@drawable/widget_plus"/>
+        </LinearLayout>
+        <TextView android:id="@+id/widget_text"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:maxLines="1"
+            android:textColor="@color/widget_ink3" android:textSize="14sp"/>
+        <LinearLayout android:id="@+id/widget_marks"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="5dp" android:orientation="horizontal"/>
+        <LinearLayout android:id="@+id/widget_rows"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:orientation="vertical"/>
+    </LinearLayout>
+</LinearLayout>
