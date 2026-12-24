@@ -12,6 +12,7 @@ import 'package:postmovo/features/compose/versions_page.dart';
 /// Holds one post like the server does: revisions, conflicts, and one answer per key.
 class _Server implements HttpClientAdapter {
   Json? post;
+  List<Json> accounts = [];
   final calls = <String>[], _answers = <String, (String, String)>{};
 
   /// The next change arrives, but its answer does not.
@@ -21,7 +22,7 @@ class _Server implements HttpClientAdapter {
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? _, Future<void>? _) async {
     final path = o.path, key = o.headers['Idempotency-Key'] as String?;
     if (o.method != 'GET' && !path.contains('resolve')) calls.add('${o.method} $path');
-    if (path.contains('resolve')) return _say(200, {'destinations': <Object>[]});
+    if (path.contains('resolve')) return _say(200, {'accounts': accounts});
     if (o.method == 'GET') return _say(200, post!);
     final sent = jsonEncode(o.data);
     if (key != null && _answers[key] != null) {
@@ -139,6 +140,28 @@ void main() {
     expect(await post.deliver(), true);
     expect(server.calls.where((c) => c.endsWith('publish-now')), isEmpty);
     expect((post.refused, post.theirs), (null, null));
+  });
+
+  test('a needed setting that shows its default is sent, one without stays open', () async {
+    server.accounts = [
+      {
+        'account_id': 'ch-1',
+        'settings': [
+          for (final (key, own) in [('method', 'DIRECT_POST'), ('audience', null)])
+            {
+              'key': key,
+              'type': 'select',
+              'scope': 'destination',
+              'required': true,
+              'default': own,
+            },
+        ],
+      },
+    ];
+    final post = writer()..channels.add('ch-1');
+    post.touch(save: false);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    expect(post.version('ch-1').settings, {'method': 'DIRECT_POST'});
   });
 
   test('both versions mark only what the other does not have', () {

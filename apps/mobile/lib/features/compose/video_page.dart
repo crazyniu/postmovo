@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -99,15 +98,14 @@ class _VideoPageState extends ConsumerState<VideoPage> {
       await reader.setVolume(0);
       if (!mounted || film != _film) return;
       setState(() {});
+      final eye = FilmEye(_plate, () => mounted && film == _film);
+      (await eye.first())?.dispose();
       final step = reader.value.duration.inMilliseconds ~/ _count;
       for (var i = 0; i < _count; i++) {
         await reader.seekTo(Duration(milliseconds: step * i + step ~/ 2));
-        await Future<void>.delayed(const Duration(milliseconds: 220));
-        if (!mounted || film != _film) return;
-        final box = _plate.currentContext?.findRenderObject();
-        if (box is! RenderRepaintBoundary || !box.hasSize) continue;
-        final image = await box.toImage(pixelRatio: 2);
-        if (!mounted || film != _film) return image.dispose();
+        final image = await eye.next();
+        if (!mounted || film != _film) return image?.dispose();
+        if (image == null) continue;
         setState(() => _frames[i] = image);
       }
     } on Object {
@@ -272,7 +270,7 @@ class _VideoPageState extends ConsumerState<VideoPage> {
           RowCard([
             PmRow(
               icon: 'eye',
-              title: t.altTitle,
+              title: t.altFilmTitle,
               sub: _film.alt.isEmpty ? null : _film.alt,
               onTap: () => describe(context, _film, post.touch),
             ),

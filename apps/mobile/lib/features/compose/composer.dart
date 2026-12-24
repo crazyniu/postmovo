@@ -880,12 +880,28 @@ class Composer extends ChangeNotifier {
         for (final a in (answer['accounts'] as List? ?? const []).cast<Json>())
           a['account_id'] as String: Fit(a),
       };
-      final covered = _cover();
+      final filled = _fill(), covered = _cover();
       if (_gone) return;
-      covered ? touch() : notifyListeners();
+      filled || covered ? touch() : notifyListeners();
     } on ApiError {
       // The limits come back with the next change; writing goes on without them.
     }
+  }
+
+  /// Writes down the choice a needed setting shows by itself: the server counts only what is sent.
+  bool _fill() {
+    var changed = false;
+    for (final ch in channels) {
+      final fit = fits[ch], values = version(ch).settings;
+      if (fit == null) continue;
+      for (final s in fit.settings.where((s) => ChannelSettings.applies(s, fit, values)).toList()) {
+        final key = s['key'] as String, own = s['default'];
+        if (s['required'] != true || values.containsKey(key) || own == null || own == '') continue;
+        values[key] = own;
+        changed = true;
+      }
+    }
+    return changed;
   }
 
   /// Gives the chosen cover to every channel with a setting for it. True when that changed something.

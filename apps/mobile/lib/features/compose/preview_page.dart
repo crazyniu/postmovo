@@ -173,7 +173,7 @@ class _Look extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: _pictureFirst.contains(channel.platform)
-            ? [head, ?pictures, const _Acts(), words]
+            ? [head, ?pictures, const _Acts(end: 4), words]
             : [head, if (text.isNotEmpty) words, ?pictures, const _Acts()],
       ),
     );
@@ -184,12 +184,14 @@ class _Look extends StatelessWidget {
 }
 
 class _Acts extends StatelessWidget {
-  const _Acts();
+  const _Acts({this.end = 14});
+
+  final double end;
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.fromLTRB(14, 12, 14, 4),
-    child: Row(
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(14, 12, 14, end),
+    child: const Row(
       spacing: 14,
       children: [
         Rise.pop(order: 4, child: PmIcon('heart', size: 24)),

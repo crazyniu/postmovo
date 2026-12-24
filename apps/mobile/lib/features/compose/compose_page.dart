@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../core/api.dart';
 import '../../core/days.dart';
@@ -1116,7 +1121,10 @@ void describe(BuildContext context, Attachment item, VoidCallback onChanged) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetTitle(t.altTitle, sub: t.altText),
+        SheetTitle(
+          item.isVideo ? t.altFilmTitle : t.altTitle,
+          sub: item.isVideo ? t.altFilmText : t.altText,
+        ),
         Field(label: t.altLabel, controller: field, autofocus: true),
         const SizedBox(height: 14),
         BigButton(
@@ -1147,14 +1155,141 @@ class AttachmentCover extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: item.isVideo
-          ? Container(
-              width: size,
-              height: size,
-              color: context.c.fill,
-              alignment: Alignment.center,
-              child: PmIcon('play', size: size * .27, color: context.c.ink2),
-            )
+          ? _FilmStill(item.file!, at: item.cover ?? 0, size: size)
           : LocalPicture(item.file!, size: size),
+    );
+  }
+}
+
+/// Takes pictures of a player nobody touches. A jump inside a film shows late, and nothing says
+/// when, so the next picture is the first one that looks different.
+class FilmEye {
+  FilmEye(this.plate, this.live);
+
+  final GlobalKey plate;
+  final bool Function() live;
+  Uint8List? _last;
+
+  Future<ui.Image?> first() async {
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    return next();
+  }
+
+  Future<ui.Image?> next() async {
+    for (var i = 0; ; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final box = live() ? plate.currentContext?.findRenderObject() : null;
+      if (box is! RenderRepaintBoundary || !box.hasSize) return null;
+      final image = await box.toImage(pixelRatio: 2);
+      final bytes = (await image.toByteData())?.buffer.asUint8List();
+      // A still scene never changes: it is taken as it is after a while.
+      if (i >= 12 || !listEquals(bytes, _last)) {
+        _last = bytes;
+        return image;
+      }
+      image.dispose();
+    }
+  }
+}
+
+/// The cover of a film that lies on the phone: the player shows it once, then only the picture stays.
+class _FilmStill extends StatefulWidget {
+  const _FilmStill(this.file, {required this.at, required this.size});
+
+  final XFile file;
+  final int at;
+  final double size;
+
+  @override
+  State<_FilmStill> createState() => _FilmStillState();
+}
+
+class _FilmStillState extends State<_FilmStill> {
+  final _plate = GlobalKey();
+  VideoPlayerController? _player;
+  ui.Image? _still;
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  @override
+  void didUpdateWidget(_FilmStill old) {
+    super.didUpdateWidget(old);
+    if (old.at != widget.at || old.file.path != widget.file.path) _read();
+  }
+
+  @override
+  void dispose() {
+    _player?.dispose();
+    _still?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _read() async {
+    final player = VideoPlayerController.file(File(widget.file.path)), before = _player;
+    _player = player;
+    unawaited(before?.dispose());
+    bool current() => mounted && _player == player;
+    try {
+      await player.initialize();
+      if (!current()) return;
+      setState(() {});
+      final eye = FilmEye(_plate, current);
+      var image = await eye.first();
+      if (image != null && widget.at > 0) {
+        image.dispose();
+        await player.seekTo(Duration(milliseconds: widget.at));
+        image = await eye.next();
+      }
+      if (!current()) return image?.dispose();
+      if (image == null) throw StateError('no picture');
+      final old = _still;
+      setState(() {
+        _still = image;
+        _player = null;
+      });
+      old?.dispose();
+      await player.dispose();
+    } on Object {
+      // A film the phone cannot read keeps the plain sign.
+      if (!current()) return;
+      setState(() => _player = null);
+      await player.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final player = _player, still = _still;
+    return Container(
+      width: widget.size,
+      height: widget.size,
+      color: context.c.fill,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (still != null) RawImage(image: still, fit: BoxFit.cover),
+          if (player != null && player.value.isInitialized)
+            RepaintBoundary(
+              key: _plate,
+              child: FittedBox(
+                fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox.fromSize(size: player.value.size, child: VideoPlayer(player)),
+              ),
+            ),
+          Center(
+            child: PmIcon(
+              'play',
+              size: widget.size * .27,
+              color: still == null && player == null ? context.c.ink2 : const Color(0xFFFFFFFF),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1189,7 +1324,7 @@ class MediaTile extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Press(
-            label: item.alt.isEmpty ? t.altTitle : item.alt,
+            label: item.alt.isNotEmpty ? item.alt : (item.isVideo ? t.film : t.altTitle),
             onTap: item.failed || item.waiting
                 ? onRetry
                 : (onChanged == null ? null : onOpen ?? () => describe(context, item, onChanged!)),
