@@ -295,7 +295,7 @@ export function buildPublicationPayload(
 					delete segmentSettings.link_url;
 				}
 				const firstComment = parseComposerSettingString(segmentSettings.first_comment).trim();
-				const commentIsSetting = native && COMMENT_SETTING_PLATFORMS.has(platform);
+				const commentIsSetting = COMMENT_SETTING_PLATFORMS.has(platform);
 				if (!firstComment || !commentIsSetting) delete segmentSettings.first_comment;
 				dropSettingsOutsideFormat(segmentSettings, resolved, outputProfile);
 				if (firstComment && !commentIsSetting) {
