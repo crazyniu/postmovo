@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "Następny post",
 	"postmovo_post_no_numbers": "Platforma nie przesłała jeszcze danych.",
 	"postmovo_numbers_none": "{network} nie udostępnia PostMovo danych o postach.",
+	"postmovo_numbers_not_public": "{network} udostępnia dane tylko o postach widocznych dla wszystkich.",
 	"postmovo_numbers_later": "Nie udało się teraz odczytać danych. PostMovo spróbuje ponownie automatycznie.",
 	"postmovo_numbers_first": "Pierwsze dane pojawią się w ciągu godziny.",
 	"postmovo_numbers_by_you": "Ten post publikujesz samodzielnie, więc PostMovo nie może odczytać jego danych.",

@@ -2650,6 +2650,7 @@
 	"postmovo_post_next": "下一条帖子",
 	"postmovo_post_no_numbers": "平台还没有返回数据。",
 	"postmovo_numbers_none": "{network} 没有向 PostMovo 提供帖子数据。",
+	"postmovo_numbers_not_public": "{network} 只提供公开帖子的数据。",
 	"postmovo_numbers_later": "暂时没能读取数据，PostMovo 会自动重试。",
 	"postmovo_numbers_first": "第一批数据会在一小时内出现。",
 	"postmovo_numbers_by_you": "这条是你自己发布的，PostMovo 读不到它的数据。",

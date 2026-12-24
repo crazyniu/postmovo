@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "المنشور التالي",
 	"postmovo_post_no_numbers": "لم ترسل المنصة أي أرقام بعد.",
 	"postmovo_numbers_none": "لا تزوّد {network} تطبيق PostMovo بأي أرقام عن المنشورات.",
+	"postmovo_numbers_not_public": "لا تقدّم {network} الأرقام إلا للمنشورات التي يمكن للجميع رؤيتها.",
 	"postmovo_numbers_later": "تعذّرت قراءة الأرقام الآن. سيعيد PostMovo المحاولة تلقائيًا.",
 	"postmovo_numbers_first": "تصل الأرقام الأولى خلال ساعة.",
 	"postmovo_numbers_by_you": "نشرتَ هذا المنشور بنفسك، لذا لا يستطيع PostMovo قراءة أرقامه.",

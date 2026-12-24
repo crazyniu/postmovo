@@ -138,9 +138,7 @@
 	{#if error}
 		<p class="line-clamp-2 text-xs text-destructive">{error}</p>
 	{:else if warning}
-		<p class="inline-flex items-center gap-1 text-xs font-medium text-warning-foreground">
-			<ThemeIcon role="unlink" class="size-3.5 shrink-0" />{warning}
-		</p>
+		<p class="line-clamp-2 text-xs font-medium text-warning-foreground">{warning}</p>
 	{/if}
 	{#if tags.length}
 		<div class="relative z-10 flex min-w-0 flex-wrap items-center gap-1.5">

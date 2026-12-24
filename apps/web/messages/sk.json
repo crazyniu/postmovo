@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "Nasledujúci príspevok",
 	"postmovo_post_no_numbers": "Platforma zatiaľ neposlala žiadne čísla.",
 	"postmovo_numbers_none": "{network} neposkytuje PostMovo čísla k príspevkom.",
+	"postmovo_numbers_not_public": "{network} poskytuje čísla len k príspevkom, ktoré vidia všetci.",
 	"postmovo_numbers_later": "Čísla sa teraz nepodarilo načítať. PostMovo to skúsi znova sám.",
 	"postmovo_numbers_first": "Prvé čísla prídu do hodiny.",
 	"postmovo_numbers_by_you": "Tento príspevok ste zverejnili sami, preto PostMovo nemôže načítať jeho čísla.",

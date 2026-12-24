@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "Sonraki gönderi",
 	"postmovo_post_no_numbers": "Platformdan henüz sayı gelmedi.",
 	"postmovo_numbers_none": "{network}, gönderi sayılarını PostMovo ile paylaşmıyor.",
+	"postmovo_numbers_not_public": "{network} yalnızca herkesin görebildiği gönderilerin sayılarını verir.",
 	"postmovo_numbers_later": "Sayılar şu anda okunamadı. PostMovo kendiliğinden yeniden dener.",
 	"postmovo_numbers_first": "İlk sayılar bir saat içinde gelir.",
 	"postmovo_numbers_by_you": "Bunu kendin paylaştın, bu yüzden PostMovo sayılarını okuyamıyor.",

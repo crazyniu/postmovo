@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "Publicação seguinte",
 	"postmovo_post_no_numbers": "A plataforma ainda não enviou números.",
 	"postmovo_numbers_none": "{network} não fornece ao PostMovo os números das publicações.",
+	"postmovo_numbers_not_public": "{network} só fornece os números de publicações que todos podem ver.",
 	"postmovo_numbers_later": "Não foi possível ler os números agora. O PostMovo volta a tentar automaticamente.",
 	"postmovo_numbers_first": "Os primeiros números chegam no prazo de uma hora.",
 	"postmovo_numbers_by_you": "Esta publicação foi feita por si, por isso o PostMovo não consegue ler os números dela.",

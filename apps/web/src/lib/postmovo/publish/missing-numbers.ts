@@ -21,7 +21,7 @@ const noAccess = ['feature_disabled', 'provider_readiness_blocked'];
 export function missingNumbers(
 	rendition: Pick<Rendition, 'platform' | 'delivery_mode' | 'network_deletion'>,
 	channel: string,
-	report: Pick<ChannelReport, 'status' | 'error_code' | 'metrics'> | undefined
+	report: Pick<ChannelReport, 'status' | 'error_code' | 'metrics' | 'collected_at'> | undefined
 ): MissingNumbers | null {
 	const because = (text: string, reconnect = false) => ({ text, reconnect });
 	const network = getPlatformName(rendition.platform);
@@ -29,6 +29,9 @@ export function missingNumbers(
 	if (rendition.delivery_mode === 'reminder') return because(m.postmovo_numbers_by_you());
 	if (!report) return null;
 	const hasNumbers = Object.keys(report.metrics ?? {}).length > 0;
+	if (report.error_code === 'post_not_public') {
+		return because(m.postmovo_numbers_not_public({ network }));
+	}
 	switch (report.status) {
 		case 'ok':
 			return hasNumbers ? null : because(m.postmovo_post_no_numbers());
@@ -39,7 +42,10 @@ export function missingNumbers(
 		case 'unsupported':
 			return because(m.postmovo_numbers_none({ network }));
 		case 'not_found':
-			return because(m.postmovo_off_network({ network }));
+			// A post that was never read may only be too new for its network to find.
+			return because(
+				report.collected_at ? m.postmovo_off_network({ network }) : m.postmovo_post_no_numbers()
+			);
 		case 'rate_limited':
 		case 'failed':
 			// The last numbers stay on screen with their time.
