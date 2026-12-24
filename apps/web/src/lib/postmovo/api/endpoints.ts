@@ -30,6 +30,7 @@ export type ApiPageID =
 	| 'connections'
 	| 'posts'
 	| 'queues'
+	| 'analytics'
 	| 'links'
 	| 'media'
 	| 'webhooks'
@@ -214,6 +215,41 @@ export const apiPages = {
 			path: '/posting-schedules/{id}',
 			title: m.postmovo_api_do_time_delete,
 			id: 'POSTING_TIME_ID'
+		}
+	]),
+	analytics: apiPage(m.common_analytics, [
+		{
+			operation: 'get-analytics-overview',
+			folder: 'analytics',
+			method: 'GET',
+			path: '/analytics',
+			title: m.postmovo_api_do_analytics,
+			query: { ...workspace, days: '30' }
+		},
+		{
+			operation: 'get-publication-analytics',
+			folder: 'analytics',
+			method: 'GET',
+			path: '/analytics/publications/{id}',
+			title: m.postmovo_api_do_analytics_post,
+			id: 'POST_ID',
+			query: workspace
+		},
+		{
+			operation: 'export-analytics',
+			folder: 'analytics',
+			method: 'GET',
+			path: '/analytics/export',
+			title: m.postmovo_api_do_analytics_export,
+			query: { ...workspace, days: '30', format: 'csv' }
+		},
+		{
+			operation: 'refresh-analytics',
+			folder: 'analytics',
+			method: 'POST',
+			path: '/analytics/refresh',
+			title: m.postmovo_api_do_analytics_refresh,
+			body: workspace
 		}
 	]),
 	links: apiPage(m.compose_ai_context_links, [

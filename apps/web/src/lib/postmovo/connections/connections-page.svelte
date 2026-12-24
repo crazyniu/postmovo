@@ -291,6 +291,8 @@
 		new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'medium' }).format(new Date(value));
 </script>
 
+<svelte:head><title>{m.postmovo_nav_connections()} - PostMovo</title></svelte:head>
+
 {#snippet accountCell(account: SocialAccount)}
 	<button
 		type="button"

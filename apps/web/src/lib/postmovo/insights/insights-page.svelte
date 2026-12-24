@@ -19,6 +19,7 @@
 	import { queryAPI } from '#lib/query/api.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { formatSocialAccountName, socialAccountName } from '#lib/utils.ts';
+	import ApiButton from '../api/api-button.svelte';
 	import { channelGroupsQueryOptions } from '../channel-groups/api.ts';
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import FirstChannel from '../channels/first-channel.svelte';
@@ -271,6 +272,7 @@
 			>
 				{#if overview}<SyncNote {workspaceId} {overview} canRefresh={canEdit} />{/if}
 				<div class="ms-auto flex items-center gap-2">
+					<ApiButton page="analytics" />
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger disabled={!overview}>
 							{#snippet child({ props })}
