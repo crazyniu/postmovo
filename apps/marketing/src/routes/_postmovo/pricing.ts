@@ -38,11 +38,12 @@ const apiRequests = {
 	agency: 300_000
 } satisfies Record<PaidPlanID, number>;
 
-const ofEach = (amount: (plan: PaidPlan) => number): Record<PaidPlanID, number> => ({
-	essentials: amount(paidPlan('essentials')),
-	team: amount(paidPlan('team')),
-	agency: amount(paidPlan('agency'))
-});
+const ofEach = (amount: (plan: PaidPlan) => number) =>
+	({
+		essentials: amount(paidPlan('essentials')),
+		team: amount(paidPlan('team')),
+		agency: amount(paidPlan('agency'))
+	}) satisfies Record<PaidPlanID, number>;
 const channels = ofEach((plan) => plan.channels);
 const xPosts = ofEach((plan) => plan.xPosts);
 
