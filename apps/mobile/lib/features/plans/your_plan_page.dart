@@ -13,8 +13,11 @@ import '../../ui/tokens.dart';
 import '../account/account_data.dart';
 import '../posts/posts_data.dart';
 import 'buy.dart';
+import 'choose_page.dart';
 import 'plans_data.dart';
+import 'products.dart';
 import 'store.dart';
+import 'store_door.dart';
 
 /// Where the store keeps its subscriptions: payment, receipts and the way out.
 Future<void> openStore(String? store) => launchUrl(
@@ -26,6 +29,12 @@ Future<void> openStore(String? store) => launchUrl(
   mode: LaunchMode.externalApplication,
 );
 
+/// The same plan by the year. Not every one is sold like that in every country.
+Order? _byYear(Order order, Map<String, Price>? prices) {
+  final yearly = order.copyWith(yearly: true);
+  return order.yearly || !(prices?.containsKey(yearly.id) ?? true) ? null : yearly;
+}
+
 /// What is paid for, until when, and how to change it. A plan is changed where it was bought.
 class YourPlanPage extends ConsumerWidget {
   const YourPlanPage({super.key});
@@ -36,6 +45,7 @@ class YourPlanPage extends ConsumerWidget {
     if (plan == null) return const Scaffold();
     final order = plan.order, here = storeKey == plan.store, ends = plan.ends;
     final day = plan.renews == null ? '' : context.dayMonth(plan.renews!);
+    final prices = ref.watch(pricesProvider).value;
     void change(Order start) => context.push('/plans/change', extra: start);
     return PmPage(
       bar: NavBar(title: t.yourPlan, close: true),
@@ -76,7 +86,7 @@ class YourPlanPage extends ConsumerWidget {
             ),
           )
         else if (plan.canManage && order != null && ends == null && !plan.pastDue) ...[
-          if (!order.yearly)
+          if (_byYear(order, prices) case final yearly?)
             PmCard(
               color: c.okSoft,
               child: Row(
@@ -86,39 +96,27 @@ class YourPlanPage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(t.paySave(usd(order.price * 2)), style: Ty.bodyS.on(c.ok)),
+                        Text(t.paySave(usd(order.saved)), style: Ty.bodyS.on(c.ok)),
                         Text(
-                          t.payInstead(
-                            usd(order.copyWith(yearly: true).price),
-                            usd(order.price * 12),
-                          ),
+                          t.payInstead(usd(yearly.price), usd(order.monthly * 12)),
                           style: Ty.sub.on(c.ink2),
                         ),
                       ],
                     ),
                   ),
-                  SmallButton(
-                    t.switchTo,
-                    kind: Kind.solid,
-                    onTap: () => change(order.copyWith(yearly: true)),
-                  ),
+                  SmallButton(t.switchTo, kind: Kind.solid, onTap: () => change(yearly)),
                 ],
               ),
             ),
           RowCard([
-            PmRow(
-              icon: 'plus',
-              title: t.changeChannels,
-              sub: order.yearly ? t.eachYear(usd(order.each)) : t.eachMonth(usd(order.each)),
-              onTap: () => change(order),
-            ),
-            if (order.plan != 'team')
+            if (order.above case final above?)
               PmRow(
                 icon: 'users',
-                title: t.moveToTeam,
-                sub: t.teamHolds,
-                onTap: () => change(order.copyWith(plan: 'team')),
+                title: t.moveUpTo(above.name),
+                sub: holdsOf(context, above),
+                onTap: () => change(above),
               ),
+            PmRow(icon: 'pencil', title: t.changePlan, onTap: () => change(order)),
           ]),
         ],
         if (here)
@@ -177,6 +175,8 @@ class _PlanHead extends ConsumerWidget {
             ? t.endsOn(context.dayMonth(plan.ends!))
             : plan.pastDue || plan.renews == null
             ? ''
+            : plan.onTrial
+            ? t.freeUntil(context.dayMonth(plan.renews!))
             : t.renewsOn(context.dayMonth(plan.renews!)));
     return Container(
       padding: const EdgeInsets.all(20),
@@ -250,7 +250,7 @@ class PaymentFailedPage extends ConsumerWidget {
     final c = context.c, t = context.t, plan = ref.watch(planProvider).value;
     final planned = (ref.watch(queuedProvider).value ?? const {}).values.fold(0, (a, b) => a + b);
     final channels = ref.watch(channelsProvider).value ?? const <Channel>[], store = plan?.store;
-    final here = store == storeKey, over = channels.length - 3;
+    final here = store == storeKey, over = channels.length - freeChannels;
     Widget line(String icon, Color color, String text) => Row(
       spacing: 11,
       children: [
@@ -301,7 +301,10 @@ class PaymentFailedPage extends ConsumerWidget {
             spacing: 14,
             children: [
               line('check', c.ok, planned > 0 ? t.stillGoOut(planned) : t.stillWorks),
-              if (over > 0) line('lock', c.ink2, t.thenLocked(over)),
+              if (plan != null && !plan.backToFree)
+                line('clock', c.ink2, t.thenWait)
+              else if (over > 0)
+                line('lock', c.ink2, t.thenLocked(over)),
             ],
           ),
         ),
@@ -310,7 +313,8 @@ class PaymentFailedPage extends ConsumerWidget {
   }
 }
 
-/// Back on Free: which channels go on, which wait, and what brings them back.
+/// Back on Free: which channels go on, which wait, and what brings them back. Without Free, all of
+/// them wait for a plan.
 class TrialEndedPage extends ConsumerWidget {
   const TrialEndedPage({super.key});
 
@@ -324,7 +328,7 @@ class TrialEndedPage extends ConsumerWidget {
       ...channels.where((ch) => !locked.contains(ch.id)),
       ...channels.where((ch) => locked.contains(ch.id)),
     ];
-    final order = all >= 1 && all <= mostChannels ? Order('essentials', all) : null;
+    final order = fitting(all, people: plan.people);
     return PmPage(
       bar: const NavBar(close: true),
       foot: Column(
@@ -332,16 +336,24 @@ class TrialEndedPage extends ConsumerWidget {
         spacing: 4,
         children: [
           BigButton(
-            order == null || locked.isEmpty ? t.seePlans : t.unlockAll(all, usd(order.price)),
+            locked.isEmpty || all > order.channels
+                ? t.seePlans
+                : t.unlockAll(all, usd(order.price)),
             onTap: () => context.pushReplacement('/plans'),
           ),
-          BigButton(t.stayFree, kind: Kind.ghost, onTap: () => context.pop()),
+          BigButton(
+            plan.none ? t.notNow : t.stayFree,
+            kind: Kind.ghost,
+            onTap: () => context.pop(),
+          ),
         ],
       ),
       children: [
         Semantics(header: true, child: Text(t.trialEnded, style: Ty.large.on(c.ink))),
         Text(
-          locked.isEmpty
+          plan.none
+              ? t.trialEndedNone
+              : locked.isEmpty
               ? t.trialEndedText
               : t.trialEndedLocked(all - locked.length, locked.length),
           style: Ty.body.on(c.ink2),
@@ -353,10 +365,10 @@ class TrialEndedPage extends ConsumerWidget {
               child: PmRow(
                 lead: Avatar(url: ch.avatar, name: ch.name, platform: ch.platform, size: 42),
                 title: ch.name,
-                end: locked.contains(ch.id)
+                end: plan.none || locked.contains(ch.id)
                     ? Rise.pop(
                         order: i + 3,
-                        child: PmIcon('lock', size: 18, color: c.ink2),
+                        child: PmIcon(plan.none ? 'clock' : 'lock', size: 18, color: c.ink2),
                       )
                     : Row(
                         mainAxisSize: MainAxisSize.min,

@@ -758,7 +758,10 @@ class Composer extends ChangeNotifier {
 
   static bool _open(Json post) => const {'draft', 'scheduled'}.contains(post['status']);
 
-  static const goneMark = 'gone', outMark = 'out';
+  static const goneMark = 'gone', outMark = 'out', linkMark = 'link';
+
+  /// Why the server refused: its own words, or a mark for what the app says itself.
+  static String reasonOf(ApiError e) => e.linkOnX ? linkMark : e.forPeople;
 
   bool meet(Json fresh, {DateTime? plan, int? mark}) {
     final other = Composer(api, workspaceId)..look(fresh);
@@ -887,7 +890,7 @@ class Composer extends ChangeNotifier {
     } on ApiError catch (e) {
       if (e.passing || e.trouble == Trouble.signedOut) return false;
       wish = null;
-      if (theirs == null) refused ??= e.forPeople;
+      if (theirs == null) refused ??= reasonOf(e);
       await keep();
       return true;
     }

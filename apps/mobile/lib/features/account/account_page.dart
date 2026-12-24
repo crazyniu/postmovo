@@ -9,6 +9,7 @@ import '../../ui/marks.dart';
 import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
+import '../plans/plans_data.dart';
 import '../posts/posts_data.dart';
 import 'account_data.dart';
 
@@ -212,13 +213,15 @@ class PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     const white = Color(0xFFFFFFFF);
     final t = context.t, all = plan.channels, used = plan.used;
-    final title = plan.onTrial
-        ? t.planTrial(plan.trialDaysLeft)
+    final title = plan.none
+        ? t.planNone
+        : plan.onTrial
+        ? t.planTrial(planName(plan.name), plan.trialDaysLeft)
         : plan.free
         ? t.planFree
-        : t.planNamed(plan.name == 'team' ? 'Team' : 'Essentials');
+        : t.planNamed(planName(plan.name));
     return Press(
-      onTap: () => context.push('/plans'),
+      onTap: plan.given ? null : () => context.push('/plans'),
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
@@ -246,19 +249,23 @@ class PlanCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Container(
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(18)),
-                  child: Text(
-                    plan.free ? t.seePlans : t.yourPlan,
-                    style: Ty.subS.on(const Color(0xFF5120B8)),
+                if (!plan.given)
+                  Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: white,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Text(
+                      plan.subscribed ? t.yourPlan : t.seePlans,
+                      style: Ty.subS.on(const Color(0xFF5120B8)),
+                    ),
                   ),
-                ),
               ],
             ),
-            if (all != null && all <= 12) ...[
+            if (all != null && all <= 15) ...[
               const SizedBox(height: 14),
               Row(
                 spacing: 5,

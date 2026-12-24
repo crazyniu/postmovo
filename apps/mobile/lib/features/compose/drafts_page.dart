@@ -224,6 +224,8 @@ class _KeptDraft extends ConsumerWidget {
         ? (t.deletedElsewhere, true)
         : refused == Composer.outMark
         ? (t.wentOutElsewhere, true)
+        : refused == Composer.linkMark
+        ? (t.xLinkCosts, true)
         : refused != null
         ? (refused.isEmpty ? t.notReady : refused, true)
         : wish != null

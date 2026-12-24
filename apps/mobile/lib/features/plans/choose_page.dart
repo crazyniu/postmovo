@@ -24,14 +24,26 @@ import 'your_plan_page.dart';
 const _white = Color(0xFFFFFFFF);
 
 /// What is paid for, or the choice of a plan when nothing is.
-class PlansPage extends ConsumerWidget {
-  const PlansPage({super.key, this.network});
+class PlansPage extends ConsumerStatefulWidget {
+  const PlansPage({super.key, this.network, this.sending = false});
 
   /// The network that was being added when there was no room.
   final String? network;
 
+  /// Something is ready to go out and waits for a plan.
+  final bool sending;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlansPage> createState() => _PlansPageState();
+}
+
+class _PlansPageState extends ConsumerState<PlansPage> {
+  /// A purchase runs its course. The plan runs before it is over, and the page must not turn into
+  /// the other one under it.
+  bool _buying = false;
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(planProvider), plan = state.value;
     if (plan == null) {
       return PmPage(
@@ -44,18 +56,28 @@ class PlansPage extends ConsumerWidget {
         ],
       );
     }
-    return plan.subscribed ? const YourPlanPage() : ChoosePlanPage(network: network);
+    return plan.subscribed && !_buying
+        ? const YourPlanPage()
+        : ChoosePlanPage(
+            network: widget.network,
+            sending: widget.sending,
+            onBuying: (buying) => setState(() => _buying = buying),
+          );
   }
 }
 
-/// How many channels, by month or year, and which plan: the price follows every tap.
+/// Which plan, by month or year: the price and the places follow every tap.
 class ChoosePlanPage extends ConsumerStatefulWidget {
-  const ChoosePlanPage({super.key, this.network, this.start});
+  const ChoosePlanPage({super.key, this.network, this.sending = false, this.start, this.onBuying});
 
   final String? network;
+  final bool sending;
 
   /// What is chosen first; the present plan when one is being changed.
   final Order? start;
+
+  /// Told when a purchase begins, and when none came of it.
+  final ValueChanged<bool>? onBuying;
 
   @override
   ConsumerState<ChoosePlanPage> createState() => _ChoosePlanPageState();
@@ -65,12 +87,10 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
   late Order _order = widget.start ?? _first();
   bool _busy = false;
 
+  /// The smallest plan that holds what is here.
   Order _first() {
     final plan = ref.read(planProvider).value!;
-    return Order(
-      plan.onTrial ? 'team' : 'essentials',
-      (plan.used + (widget.network == null ? 0 : 1)).clamp(1, mostChannels),
-    );
+    return fitting(plan.used + (widget.network == null ? 0 : 1), people: plan.people);
   }
 
   void _set(Order order) {
@@ -80,10 +100,13 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
 
   Future<void> _buy() async {
     setState(() => _busy = true);
+    widget.onBuying?.call(true);
     final bought = await buy(context, ref, _order);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (!bought) return;
+    if (!bought) return widget.onBuying?.call(false);
+    // What waits goes out by itself, and shows then how it went.
+    if (widget.sending) return context.pop();
     final goOn = await context.push<bool>('/plans/done', extra: widget.network);
     if (mounted) context.pop(goOn);
   }
@@ -102,15 +125,11 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
     final foreign = _foreign(prices, _order), price = foreign ?? usd(_order.price);
     final abroad = foreign != null && prices?[_order.id]?.currency != 'USD';
     final closed = prices != null && (prices.isEmpty || !plan.openStores.contains(storeKey));
-    final most = mostSold(_order, prices?.keys ?? const []), sold = _order.channels <= most;
-    final lost = plan.used - _order.channels;
-    final same =
-        widget.start != null &&
-        // A smaller plan that waits can be taken back by choosing the present one.
-        plan.next == null &&
-        plan.order?.price == _order.price &&
-        plan.name == _order.plan &&
-        plan.yearly == _order.yearly;
+    // The dearest plans by the year are above the store's highest price in some countries.
+    final missing = !closed && prices != null && !prices.containsKey(_order.id);
+    final free = closed ? 0 : freeDays(plan, prices?[_order.id]);
+    // A smaller plan that waits can be taken back by choosing the present one.
+    final same = widget.start != null && plan.next == null && plan.order == _order;
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -163,27 +182,7 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                                 more: crowded ? _order.channels - 5 : 0,
                               ),
                             ),
-                            const SizedBox(height: 10),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _step('minus', t.fewerChannels, -1),
-                                SizedBox(
-                                  width: 132,
-                                  child: Words(
-                                    _order.channels,
-                                    align: Alignment.center,
-                                    child: Text(
-                                      t.channelCount(_order.channels),
-                                      textAlign: TextAlign.center,
-                                      style: Ty.head.on(_white),
-                                    ),
-                                  ),
-                                ),
-                                _step('plus', t.moreChannels, 1),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 14),
                             Semantics(
                               label: _order.yearly ? t.aYear(price) : t.aMonth(price),
                               excludeSemantics: true,
@@ -217,14 +216,9 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${abroad ? t.inDollars(usd(_order.price)) : '${t.channelCount(_order.channels)} × ${usd(_order.each)}'}${_order.yearly ? t.twoFree : ''}',
+                              '${abroad ? t.inDollars(usd(_order.price)) : t.channelCount(_order.channels)}${_order.yearly ? t.twoFree : ''}',
                               textAlign: TextAlign.center,
                               style: Ty.sub.on(_white.withValues(alpha: .82)),
-                            ),
-                            Reveal(
-                              child: lost > 0
-                                  ? Text(t.someLocked(lost), style: Ty.subS.on(Palette.skyTrail))
-                                  : null,
                             ),
                           ],
                         ),
@@ -247,9 +241,12 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (plan.onTrial && plan.trialEnds != null) ...[
+                          if (widget.sending && plan.canManage ||
+                              plan.onTrial && !plan.subscribed && plan.trialEnds != null) ...[
                             Text(
-                              t.trialKeeps(context.dayMonth(plan.trialEnds!)),
+                              widget.sending
+                                  ? t.readyToSend
+                                  : t.trialKeeps(context.dayMonth(plan.trialEnds!)),
                               textAlign: TextAlign.center,
                               style: Ty.subM.on(c.ink2),
                             ),
@@ -262,20 +259,19 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                                 setState(() => _order = _order.copyWith(yearly: i == 1)),
                           ),
                           const SizedBox(height: 12),
-                          for (final (name, holds) in [
-                            ('essentials', t.essentialsHolds),
-                            ('team', t.teamHolds),
-                          ]) ...[
+                          for (final o in packages.keys.map((p) => _order.copyWith(plan: p))) ...[
                             _PlanChoice(
-                              _order.copyWith(plan: name),
-                              holds,
-                              price:
-                                  _foreign(prices, _order.copyWith(plan: name)) ??
-                                  usd(_order.copyWith(plan: name).price),
-                              on: _order.plan == name,
-                              onTap: () => _set(_order.copyWith(plan: name)),
+                              o,
+                              holds: holdsOf(context, o),
+                              price: _foreign(prices, o) ?? usd(o.price),
+                              lost: [
+                                if (plan.used > o.channels) t.someLocked(plan.used - o.channels),
+                                if (plan.people > 1 && !o.forTeams) t.onePerson,
+                              ],
+                              on: o == _order,
+                              onTap: () => _set(o),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 8),
                           ],
                           Center(
                             child: TextAction(
@@ -291,13 +287,15 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                             ),
                           ),
                           BigButton(
-                            _order.yearly
+                            free > 0
+                                ? t.startFree(free)
+                                : _order.yearly
                                 ? t.getYearly(_order.name, price)
                                 : t.getMonthly(_order.name, price),
                             busy: _busy,
-                            onTap: plan.canManage && !same && sold ? _buy : null,
+                            onTap: plan.canManage && !same && !missing ? _buy : null,
                           ),
-                          if (plan.trialOpen && plan.canManage)
+                          if (plan.cardlessTrial && plan.canManage)
                             Center(
                               child: TextAction(
                                 t.trialFirst(plan.trialDays),
@@ -321,13 +319,11 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                           Text(
                             !plan.canManage
                                 ? t.ownerBuys
-                                : !sold
-                                ? t.yearlyMost(most, mostChannels)
                                 : closed
                                 ? t.storeSoon(storeName)
-                                : _order.yearly
-                                ? t.renewsYearly(price, storeName)
-                                : t.renewsMonthly(price, storeName),
+                                : missing
+                                ? t.monthlyOnly(storeName, _order.name)
+                                : _terms(price, free),
                             textAlign: TextAlign.center,
                             style: Ty.cap.on(c.ink2),
                           ),
@@ -345,21 +341,26 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
     );
   }
 
-  Widget _step(String icon, String label, int by) {
-    final next = _order.channels + by;
-    // One that is too dear by the year can still be made smaller.
-    final here = ref.watch(pricesProvider).value?.keys ?? const <String>[];
-    final open = by < 0 ? next >= 1 : next <= mostSold(_order, here);
-    return Opacity(
-      opacity: open ? 1 : .4,
-      child: RoundButton(
-        icon,
-        label: label,
-        glass: true,
-        onTap: open ? () => _set(_order.copyWith(channels: next)) : null,
-      ),
-    );
+  /// What is paid from when on, and where it ends.
+  String _terms(String price, int free) {
+    final t = context.t, day = context.dayMonth(DateTime.now().plusDays(free));
+    return switch ((free > 0, _order.yearly)) {
+      (true, false) => t.thenMonthly(day, price, storeName),
+      (true, true) => t.thenYearly(day, price, storeName),
+      (false, false) => t.renewsMonthly(price, storeName),
+      (false, true) => t.renewsYearly(price, storeName),
+    };
   }
+}
+
+/// How large a plan is and whom it is for.
+String holdsOf(BuildContext context, Order order) {
+  final t = context.t, channels = t.channelCount(order.channels);
+  return switch (order.plan) {
+    'essentials' => t.essentialsHolds(channels),
+    'team' => t.teamHolds(channels),
+    _ => t.agencyHolds(channels),
+  };
 }
 
 /// The store's own price where it is not the one in US dollars.
@@ -372,15 +373,19 @@ String? _foreign(Map<String, Price>? prices, Order order) {
 
 class _PlanChoice extends StatelessWidget {
   const _PlanChoice(
-    this.order,
-    this.holds, {
+    this.order, {
+    required this.holds,
     required this.price,
+    required this.lost,
     required this.on,
     required this.onTap,
   });
 
   final Order order;
   final String holds, price;
+
+  /// What here does not fit into the plan.
+  final List<String> lost;
   final bool on;
   final VoidCallback onTap;
 
@@ -410,6 +415,7 @@ class _PlanChoice extends StatelessWidget {
                   children: [
                     Text(order.name, style: Ty.head.on(c.ink)),
                     Text(holds, style: Ty.sub.on(c.ink2)),
+                    for (final line in lost) Text(line, style: Ty.cap.on(c.warn)),
                   ],
                 ),
               ),
@@ -470,52 +476,46 @@ class _ComparePageState extends State<ComparePage> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.c, t = context.t, team = _on == 'team';
-    final rows = <(String, Object, Object, Object)>[
-      (t.channels, '3', t.youPick, t.youPick),
-      ('X', false, true, true),
-      (t.cmpPosts, t.tenEach, t.noLimit, t.noLimit),
-      (t.cmpThreads, '1', t.noLimit, t.noLimit),
-      (t.tabIdeas, '100', t.noLimit, t.noLimit),
-      (t.cmpGroups, false, true, true),
-      (t.cmpPeople, '1', '1', t.noLimit),
-      (t.approvals, false, false, true),
-      (t.workspaces, '1', '1', t.several),
-      (t.tabInsights, true, true, true),
-      (t.cmpComments, true, true, true),
+    final c = context.c, t = context.t, all = [for (final plan in packages.keys) Order(plan)];
+    final rows = <(String, List<Object>)>[
+      (t.channels, [for (final o in all) '${o.channels}']),
+      (t.cmpX, [for (final o in all) count(o.xPosts)]),
+      (t.cmpPosts, [for (final _ in all) t.noLimit]),
+      (t.cmpPeople, [for (final o in all) o.forTeams ? t.noLimit : '1']),
+      (t.approvals, [for (final o in all) o.forTeams]),
+      (t.workspaces, [for (final o in all) o.forTeams ? t.several : '1']),
+      // The server's limits.go has these two.
+      (t.cmpMedia, const ['20 GB', '100 GB', '500 GB']),
+      (t.cmpKeys, const ['3', '5', '10']),
+      (t.assistants, [for (final _ in all) true]),
+      (t.tabInsights, [for (final _ in all) true]),
+      (t.cmpComments, [for (final _ in all) true]),
     ];
-    Widget cell(Object v, bool paid) => switch (v) {
+    Widget cell(Object v) => switch (v) {
       true => PmIcon('check', size: 18, color: c.ok),
       false => Text('–', style: Ty.sub.on(c.ink3)),
       _ => FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text('$v', style: (paid ? Ty.subS : Ty.sub).on(paid ? c.ink : c.ink2)),
+        child: Text('$v', style: Ty.subS.on(c.ink)),
       ),
     };
-    Widget head(String name, String price, String? plan) {
-      final on = plan == _on;
+    Widget head(Order order) {
+      final on = order.plan == _on;
       return Semantics(
-        button: plan != null,
+        button: true,
         selected: on,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: plan == null
-              ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _on = plan);
-                },
+          onTap: () {
+            HapticFeedback.selectionClick();
+            setState(() => _on = order.plan);
+          },
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              FittedBox(child: Text(name, style: Ty.capS.on(on ? c.brandText : c.ink))),
-              Text(price, style: Ty.head.on(on ? c.brandText : c.ink)),
-              FittedBox(
-                child: Text(
-                  plan == null ? '' : t.perChannel,
-                  style: Ty.tiny.on(on ? c.brandText : c.ink2),
-                ),
-              ),
+              FittedBox(child: Text(order.name, style: Ty.capS.on(on ? c.brandText : c.ink))),
+              Text(usd(order.price), style: Ty.head.on(on ? c.brandText : c.ink)),
+              FittedBox(child: Text(t.perMonth, style: Ty.tiny.on(on ? c.brandText : c.ink2))),
             ],
           ),
         ),
@@ -528,13 +528,13 @@ class _ComparePageState extends State<ComparePage> {
       children: [
         LayoutBuilder(
           builder: (context, box) {
-            final col = box.maxWidth * .215, first = box.maxWidth - col * 3;
+            final col = box.maxWidth * .22, first = box.maxWidth - col * all.length;
             return Stack(
               children: [
                 AnimatedPositionedDirectional(
                   duration: context.calm ? Duration.zero : Motion.push,
                   curve: Motion.glide,
-                  start: first + col * (team ? 2 : 1),
+                  start: first + col * all.indexWhere((o) => o.plan == _on),
                   top: 0,
                   bottom: 0,
                   width: col,
@@ -552,23 +552,11 @@ class _ComparePageState extends State<ComparePage> {
                       child: Row(
                         children: [
                           SizedBox(width: first),
-                          SizedBox(width: col, child: head('Free', usd(0), null)),
-                          SizedBox(
-                            width: col,
-                            child: head(
-                              'Essentials',
-                              usd(const Order('essentials', 1).price),
-                              'essentials',
-                            ),
-                          ),
-                          SizedBox(
-                            width: col,
-                            child: head('Team', usd(const Order('team', 1).price), 'team'),
-                          ),
+                          for (final o in all) SizedBox(width: col, child: head(o)),
                         ],
                       ),
                     ),
-                    for (final (name, free, essentials, own) in rows)
+                    for (final (name, values) in rows)
                       Container(
                         constraints: const BoxConstraints(minHeight: 43),
                         decoration: BoxDecoration(
@@ -587,17 +575,13 @@ class _ComparePageState extends State<ComparePage> {
                                 child: Text(name, style: Ty.subM.on(c.ink)),
                               ),
                             ),
-                            for (final (v, paid) in [
-                              (free, false),
-                              (essentials, true),
-                              (own, true),
-                            ])
+                            for (final v in values)
                               SizedBox(
                                 width: col,
                                 child: Center(
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                                    child: cell(v, paid),
+                                    child: cell(v),
                                   ),
                                 ),
                               ),
@@ -666,15 +650,17 @@ class _PlanDonePageState extends ConsumerState<PlanDonePage> {
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
-                          trial ? t.trialOn(plan.trialDays) : t.planOn(name),
+                          trial ? t.trialOn(name, plan.trialDaysLeft) : t.planOn(name),
                           style: Ty.big.on(_white),
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         trial && plan.trialEnds != null
-                            ? t.trialOnText(context.dayMonth(plan.trialEnds!))
-                            : t.planOnText(t.channelCount(plan.paid)),
+                            ? plan.subscribed
+                                  ? t.freeUntilText(context.dayMonth(plan.trialEnds!), storeName)
+                                  : t.trialOnText(context.dayMonth(plan.trialEnds!))
+                            : t.planOnText(t.channelCount(plan.channels ?? plan.used)),
                         style: Ty.body.on(_white.withValues(alpha: .8)),
                       ),
                     ]),

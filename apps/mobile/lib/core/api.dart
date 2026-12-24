@@ -31,6 +31,10 @@ class ApiError implements Exception {
   /// What a plan does not cover comes with a sentence to show; the rest is a list for developers.
   String get forPeople => status == 402 ? detail ?? '' : '';
 
+  /// X charges for posts with a link, and none are left. The server's sentence offers more of them
+  /// for a price that is paid on the web, which the stores let no app say.
+  bool get linkOnX => code == 'x_links_required';
+
   /// The server's own sentence. Only kept where it is written for people.
   final String? detail;
   final String? code;

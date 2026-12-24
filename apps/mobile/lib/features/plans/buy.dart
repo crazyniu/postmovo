@@ -43,14 +43,27 @@ Future<void> restore(BuildContext context, WidgetRef ref) async {
   }
 }
 
+/// Does [act]. When nothing goes out without a plan, the plans open, and once one runs the same
+/// thing is done again.
+Future<T> withPlan<T>(BuildContext context, WidgetRef ref, Future<T> Function() act) async {
+  try {
+    return await act();
+  } on ApiError catch (e) {
+    if (e.code != 'plan_required' || !context.mounted) rethrow;
+    ref.invalidate(planProvider);
+    await context.push('/plans?for=post');
+    if (!context.mounted || (await ref.read(planProvider.future)).none) rethrow;
+    return act();
+  }
+}
+
 /// The smaller plan that waits, and from when.
 String? nextLine(BuildContext context, Plan plan) => switch (plan.next) {
   null => null,
-  (:final order, :final at) => context.t.nextPlan(
-    order.name,
-    context.t.channelCount(order.channels),
+  (:final order, :final at) when order.plan == plan.name => context.t.nextMonthly(
     context.dayMonth(at),
   ),
+  (:final order, :final at) => context.t.nextPlan(order.name, context.dayMonth(at)),
 };
 
 void _tell(BuildContext context, Deal deal, Plan? plan) {
@@ -157,7 +170,11 @@ class _TrialState extends ConsumerState<_Trial> {
         const SizedBox(height: 22),
         Semantics(header: true, child: Text(t.trialTitle(widget.days), style: Ty.title.on(c.ink))),
         const SizedBox(height: 10),
-        Gains([t.trialChannels, t.trialPeople, t.noLimits]),
+        Gains([
+          t.trialChannels(t.channelCount(const Order('team').channels)),
+          t.trialPeople,
+          t.noLimits,
+        ]),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(14),
@@ -212,7 +229,7 @@ class Gains extends StatelessWidget {
   );
 }
 
-/// One channel more than the plan holds: what it costs is said before anything else.
+/// One channel more than the plan holds: the plan with room for it is named before anything else.
 /// True when there is room now and [network] can be connected.
 Future<bool> offerChannel(BuildContext context, WidgetRef ref, Plan plan, String network) async {
   final way = await showSheet<String>(context, (_) => _OneMore(plan, network));
@@ -236,12 +253,11 @@ class _OneMore extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.c, t = context.t, name = networkName(network), count = plan.used + 1;
+    final c = context.c, t = context.t, name = networkName(network), places = plan.used + 1;
     final have = [
       for (final ch in ref.watch(channelsProvider).value ?? const []) ch.platform as String,
     ];
-    final order = Order('essentials', count.clamp(1, mostChannels));
-    final paidOnly = !plan.full;
+    final order = fitting(places, people: plan.people), paidOnly = !plan.full;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: risen([
@@ -257,23 +273,26 @@ class _OneMore extends ConsumerWidget {
         Semantics(
           header: true,
           child: Text(
-            paidOnly ? t.paidOnlyTitle(name) : t.oneMoreTitle(count),
+            paidOnly ? t.paidOnlyTitle(name) : t.oneMoreTitle(places),
             style: Ty.title.on(c.ink),
           ),
         ),
         const SizedBox(height: 6),
         Text(
-          count > mostChannels
+          places > order.channels
               ? t.planFullText(plan.channels ?? plan.used)
-              : plan.free && !paidOnly
-              ? t.oneMoreText(plan.channels!, usd(order.each), usd(order.price), count)
-              : t.oneMorePrice(usd(order.each), usd(order.price), count),
+              : t.planHolds(order.name, t.channelCount(order.channels), usd(order.price)),
           style: Ty.body.on(c.ink2),
         ),
         const SizedBox(height: 14),
-        Gains([if (network != 'x') t.xToo, t.noLimits]),
+        if (places <= order.channels)
+          Gains([
+            !plan.hasX && network != 'x' ? t.xToo : t.xEachMonth(count(order.xPosts)),
+            if (order.forTeams && !plan.forTeams) t.trialPeople,
+            if (plan.free) t.noLimits,
+          ]),
         const SizedBox(height: 22),
-        if (plan.trialOpen && plan.canManage) ...[
+        if (plan.cardlessTrial && plan.canManage) ...[
           BigButton(t.trialTitle(plan.trialDays), onTap: () => Navigator.of(context).pop('trial')),
           const SizedBox(height: 4),
           BigButton(t.seePlans, kind: Kind.ghost, onTap: () => Navigator.of(context).pop('plans')),

@@ -566,6 +566,48 @@ func TestGooglePlayChangesOfPlan(t *testing.T) {
 	s.has(orgOne, "essentialsmonthly@active", "the smaller plan has begun")
 }
 
+func TestAFreeTrialOfAStoreIsATrialHere(t *testing.T) {
+	t.Parallel()
+	s := newShop(t)
+	month, ends := start.AddDate(0, 1, 0), start.AddDate(0, 0, 14)
+	proof := s.apple("100", orgOne, "teammonthly", appleActive, ends, func(a *appleSubscription) { a.transaction["offerDiscountType"] = "FREE_TRIAL" })
+	require.NoError(t, s.claim(orgOne, postmovoplans.StoreAppStore, proof))
+	standing := s.has(orgOne, "teammonthly@trialing", "nothing was paid yet")
+	require.True(t, standing.TrialActive)
+	require.WithinDuration(t, ends, standing.TrialEndsAt, 0)
+	s.now = ends
+	require.NoError(t, s.appleNotifies(s.apple("100", orgOne, "teammonthly", appleActive, month, nil)))
+	require.False(t, s.has(orgOne, "teammonthly@active", "the first payment").TrialActive)
+
+	phase := func(name string, value any, more func(map[string]any)) func(map[string]any) {
+		return func(p map[string]any) {
+			p["lineItems"].([]any)[0].(map[string]any)["offerPhase"] = map[string]any{name: value}
+			if more != nil {
+				more(p)
+			}
+		}
+	}
+	s.now = start
+	s.play("a", orgTwo, "essentialsmonthly", "ACTIVE", ends, phase("freeTrial", map[string]any{}, nil))
+	require.NoError(t, s.claim(orgTwo, postmovoplans.StoreGooglePlay, "a"))
+	require.WithinDuration(t, ends, s.has(orgTwo, "essentialsmonthly@trialing", "nothing was paid yet").TrialEndsAt, 0)
+
+	s.now = s.now.Add(time.Hour)
+	s.play("b", orgTwo, "teammonthly", "ACTIVE", ends, phase("prorationPeriod", map[string]any{"originalOfferPhaseType": "FREE_TRIAL"}, replacing("a")))
+	require.NoError(t, s.claim(orgTwo, postmovoplans.StoreGooglePlay, "b"))
+	s.has(orgTwo, "teammonthly@trialing", "a larger plan for the rest of the trial")
+
+	s.now = s.now.Add(time.Hour)
+	s.play("b", orgTwo, "teammonthly", "CANCELED", ends, phase("prorationPeriod", map[string]any{"originalOfferPhaseType": "FREE_TRIAL"}, replacing("a")))
+	require.NoError(t, s.googleNotifies("b", nil))
+	require.WithinDuration(t, ends, s.has(orgTwo, "teammonthly@trialing", "canceled, but the trial runs on").Subscription.EndsAt, 0)
+
+	s.now = ends
+	s.play("b", orgTwo, "teammonthly", "ACTIVE", month, phase("basePrice", map[string]any{}, replacing("a")))
+	require.NoError(t, s.googleNotifies("b", nil))
+	require.False(t, s.has(orgTwo, "teammonthly@active", "kept after all, and paid").TrialActive)
+}
+
 func TestLostNotificationsAreCaughtUp(t *testing.T) {
 	t.Parallel()
 	s := newShop(t)

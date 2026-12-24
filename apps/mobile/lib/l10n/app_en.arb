@@ -15,6 +15,7 @@
   "errorOffline": "No connection. Check your network and try again.",
   "errorSignedOut": "You’ve been signed out. Sign in again.",
   "errorNotAllowed": "Your role or plan doesn’t include this.",
+  "xLinkCosts": "X charges extra for posts with a link. Take the link out to post it there.",
   "errorGone": "This isn’t there any more.",
   "errorConflict": "Someone changed this in the meantime. Open it again.",
   "tabPosts": "Posts",
@@ -724,9 +725,13 @@
       }
     }
   },
-  "planTrial": "{n, plural, =1{Team trial, 1 day left} other{Team trial, {n} days left}}",
+  "planNone": "No plan",
+  "planTrial": "{n, plural, =1{{plan} trial, 1 day left} other{{plan} trial, {n} days left}}",
   "@planTrial": {
     "placeholders": {
+      "plan": {
+        "type": "String"
+      },
       "n": {
         "type": "int"
       }
@@ -815,7 +820,7 @@
       }
     }
   },
-  "partOfPlans": "Part of Essentials and Team",
+  "partOfPlans": "Part of the paid plans",
   "channelLimitTitle": "Your plan is full",
   "kindInstagram": "Business or Creator account",
   "kindFacebook": "Pages",
@@ -1235,7 +1240,14 @@
       }
     }
   },
-  "trialChannels": "Every channel, X included",
+  "trialChannels": "{channels}, X included",
+  "@trialChannels": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
   "trialPeople": "Invite people and approve their posts",
   "noLimits": "No limit on planned posts and ideas",
   "trialSafe": "No card needed. It ends by itself and you go back to Free.",
@@ -1264,34 +1276,17 @@
       }
     }
   },
-  "oneMoreText": "Free covers {free}. Essentials is {each} a month for each channel, so {all} for {n}.",
-  "@oneMoreText": {
+  "planHolds": "{plan} holds {channels} for {price} a month.",
+  "@planHolds": {
     "placeholders": {
-      "free": {
-        "type": "int"
-      },
-      "each": {
+      "plan": {
         "type": "String"
       },
-      "all": {
+      "channels": {
         "type": "String"
       },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "oneMorePrice": "Essentials is {each} a month for each channel, so {all} for {n}.",
-  "@oneMorePrice": {
-    "placeholders": {
-      "each": {
+      "price": {
         "type": "String"
-      },
-      "all": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
       }
     }
   },
@@ -1304,10 +1299,16 @@
     }
   },
   "xToo": "X becomes available too",
+  "xEachMonth": "{n} posts a month on X",
+  "@xEachMonth": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "swapChannel": "Swap a channel instead",
   "restore": "Restore",
-  "fewerChannels": "One channel fewer",
-  "moreChannels": "One channel more",
   "perMonth": "a month",
   "perYear": "a year",
   "aMonth": "{price} a month",
@@ -1335,6 +1336,7 @@
       }
     }
   },
+  "onePerson": "For one person: the others lose access",
   "trialKeeps": "Your trial runs until {day}. Pick what stays.",
   "@trialKeeps": {
     "placeholders": {
@@ -1343,10 +1345,33 @@
       }
     }
   },
+  "readyToSend": "It’s ready. Choose a plan and it goes out by itself.",
   "monthly": "Monthly",
   "yearlyFree": "Yearly, 2 months free",
-  "essentialsHolds": "X, unlimited posts and ideas",
-  "teamHolds": "More people and approvals",
+  "essentialsHolds": "{channels}, for one person",
+  "@essentialsHolds": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
+  "teamHolds": "{channels}, for your team",
+  "@teamHolds": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
+  "agencyHolds": "{channels}, for clients",
+  "@agencyHolds": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
   "comparePlans": "Compare plans",
   "getMonthly": "Get {plan} for {price} a month",
   "@getMonthly": {
@@ -1370,7 +1395,15 @@
       }
     }
   },
-  "getPlan": "Get {plan}",
+  "startFree": "{n, plural, =1{Start 1 day free} other{Start {n} days free}}",
+  "@startFree": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "getPlan": "Choose {plan}",
   "@getPlan": {
     "placeholders": {
       "plan": {
@@ -1409,16 +1442,53 @@
       }
     }
   },
-  "youPick": "You pick",
+  "thenMonthly": "Free until {day}. Then {price} a month until you cancel in {store}.",
+  "@thenMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "thenYearly": "Free until {day}. Then {price} a year until you cancel in {store}.",
+  "@thenYearly": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyOnly": "{store} sells {plan} only by the month here.",
+  "@monthlyOnly": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "noLimit": "No limit",
-  "tenEach": "10 each",
   "several": "Several",
   "cmpPosts": "Planned posts",
-  "cmpThreads": "Planned threads",
-  "cmpGroups": "Channel groups",
   "cmpPeople": "People",
   "cmpComments": "Answer comments",
-  "perChannel": "a channel",
+  "cmpX": "X posts a month",
+  "cmpMedia": "Media",
+  "cmpKeys": "API keys",
   "planOn": "You’re on {plan}",
   "@planOn": {
     "placeholders": {
@@ -1427,7 +1497,7 @@
       }
     }
   },
-  "planOnText": "{channels}, X and no limits on posts or ideas.",
+  "planOnText": "{channels}, every network and no limit on planned posts.",
   "@planOnText": {
     "placeholders": {
       "channels": {
@@ -1435,9 +1505,12 @@
       }
     }
   },
-  "trialOn": "{n, plural, =1{1 day of Team} other{{n} days of Team}}",
+  "trialOn": "{n, plural, =1{1 day of {plan}} other{{n} days of {plan}}}",
   "@trialOn": {
     "placeholders": {
+      "plan": {
+        "type": "String"
+      },
       "n": {
         "type": "int"
       }
@@ -1447,6 +1520,17 @@
   "@trialOnText": {
     "placeholders": {
       "day": {
+        "type": "String"
+      }
+    }
+  },
+  "freeUntilText": "Free until {day}. Cancel in {store} before then and you pay nothing.",
+  "@freeUntilText": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "store": {
         "type": "String"
       }
     }
@@ -1492,24 +1576,15 @@
     }
   },
   "switchTo": "Switch",
-  "changeChannels": "Add or remove channels",
-  "eachMonth": "{price} each a month",
-  "@eachMonth": {
+  "changePlan": "Change plan",
+  "moveUpTo": "Move to {plan}",
+  "@moveUpTo": {
     "placeholders": {
-      "price": {
+      "plan": {
         "type": "String"
       }
     }
   },
-  "eachYear": "{price} each a year",
-  "@eachYear": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "moveToTeam": "Move to Team",
   "paymentReceipts": "Payment and receipts",
   "inYourStore": "In your {store} account",
   "@inYourStore": {
@@ -1542,6 +1617,14 @@
   },
   "renewsOn": "Renews {day}",
   "@renewsOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "freeUntil": "Free until {day}",
+  "@freeUntil": {
     "placeholders": {
       "day": {
         "type": "String"
@@ -1587,6 +1670,7 @@
       }
     }
   },
+  "thenWait": "If it fails for good, planned posts wait for a new plan",
   "trialEnded": "Your trial has ended",
   "trialEndedText": "You’re on Free now. Your channels stay on. Nothing was removed.",
   "trialEndedLocked": "You’re on Free now: {on} channels on, {locked} locked. Nothing was removed.",
@@ -1600,6 +1684,7 @@
       }
     }
   },
+  "trialEndedNone": "Your planned posts wait until you choose a plan. Nothing was removed.",
   "unlockAll": "Unlock all {n} for {price} a month",
   "@unlockAll": {
     "placeholders": {
@@ -1615,17 +1700,6 @@
   "paymentStrip": "A payment didn’t go through",
   "isOn": "On",
   "gotIt": "Got it",
-  "yearlyMost": "Yearly goes up to {count} channels, monthly up to {most}.",
-  "@yearlyMost": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "most": {
-        "type": "int"
-      }
-    }
-  },
   "storeSoon": "Plans aren’t on sale in {store} yet. Nothing is charged.",
   "@storeSoon": {
     "placeholders": {
@@ -1642,15 +1716,20 @@
       }
     }
   },
-  "nextPlan": "{plan}, {channels} from {day}",
+  "nextPlan": "{plan} from {day}",
   "@nextPlan": {
     "placeholders": {
       "plan": {
         "type": "String"
       },
-      "channels": {
+      "day": {
         "type": "String"
-      },
+      }
+    }
+  },
+  "nextMonthly": "Paid by the month from {day}",
+  "@nextMonthly": {
+    "placeholders": {
       "day": {
         "type": "String"
       }

@@ -1,6 +1,7 @@
 package postmovoplans
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -47,8 +48,11 @@ type XPosts struct {
 // shown to the customer.
 type XPostsError struct {
 	Message string
-	// Links means that a pack of posts with a link is all that is missing.
+	// Links means that a pack of posts with a link is all that is missing. The
+	// message then names what it costs on the web.
 	Links bool
+	// Record is what a failed post keeps when that is not the message.
+	Record string
 }
 
 func (e *XPostsError) Error() string { return e.Message }
@@ -57,7 +61,7 @@ func (e *XPostsError) Error() string { return e.Message }
 func (e *XPostsError) DeliveryFailure() deliveryfailure.Failure {
 	return deliveryfailure.Failure{
 		Kind: deliveryfailure.KindBillingRequired, Code: "x_posts_used_up", HTTPStatus: http.StatusPaymentRequired,
-		Message: e.Message, Action: deliveryfailure.ActionBilling,
+		Message: cmp.Or(e.Record, e.Message), Action: deliveryfailure.ActionBilling,
 	}
 }
 
@@ -100,10 +104,13 @@ func (s Standing) noRoomOnX(window xWindow) error {
 }
 
 func (s Standing) noLinksOnX(link string) error {
+	plain := fmt.Sprintf("X charges extra for posts with a link, and this one has %s. Take the link out to post it.", link)
 	if !s.BuysXLinks() {
-		return &XPostsError{Message: fmt.Sprintf("X charges extra for posts with a link, and this one has %s. Take the link out to post it.", link)}
+		return &XPostsError{Message: plain}
 	}
-	return &XPostsError{Links: true, Message: fmt.Sprintf(
+	// A failed post shows in the phone app too, where the stores let nobody
+	// name a price that is paid on the web.
+	return &XPostsError{Links: true, Record: plain, Message: fmt.Sprintf(
 		"X charges extra for posts with a link, and this one has %s. Take the link out, or add %d posts with a link for $%d under Settings › Plans and billing.",
 		link, XLinkPack.Posts, XLinkPack.Price)}
 }

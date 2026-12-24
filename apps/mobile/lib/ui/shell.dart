@@ -37,7 +37,7 @@ class _ShellState extends ConsumerState<Shell> {
       await saved.setBool(key, true);
     } else if (saved.getBool(key) ?? false) {
       await saved.remove(key);
-      if (mounted && plan.free) await context.push('/plans/trial-ended');
+      if (mounted && (plan.free || plan.none)) await context.push('/plans/trial-ended');
     }
   }
 

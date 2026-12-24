@@ -82,6 +82,15 @@ final pricesProvider = FutureProvider<Map<String, Price>>((ref) async {
   }
 }, retry: (_, _) => null);
 
+/// The free days a purchase starts with. Apple gives them to whoever has never had them; at
+/// Google they are taken only while the account here still has its trial.
+int freeDays(Plan plan, Price? price) =>
+    price == null ||
+        plan.subscribed ||
+        !plan.trialOpen && defaultTargetPlatform != TargetPlatform.iOS
+    ? 0
+    : price.freeDays;
+
 /// Listens to the store from the start of the app, so that a purchase that was interrupted,
 /// waited for a parent or came back after a restart still reaches the server.
 final cashierProvider = Provider<Cashier>((ref) {
@@ -240,7 +249,14 @@ class Cashier {
     final asked = _asked = Completer<Deal>();
     final Sale? trouble;
     try {
-      trouble = await _door.open(order, account: account, instead: old, now: now);
+      trouble = await _door.open(
+        order,
+        account: account,
+        instead: old,
+        now: now,
+        trial: !plan.subscribed && plan.trialOpen,
+        trialing: plan.subscribed && plan.onTrial,
+      );
     } on Exception {
       _asked = null;
       return Deal.failed;

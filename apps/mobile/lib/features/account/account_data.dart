@@ -18,8 +18,15 @@ class Plan {
   /// An own server without plans has nothing to sell.
   bool get sold => raw['enabled'] == true;
   String get name => raw['plan'] as String? ?? 'free';
+
+  /// Nothing goes out until a plan is picked, for the first time or after the last one ended.
+  bool get none => name == 'none';
   bool get free => name == 'free' && !onTrial;
+
+  /// A plan somebody at PostMovo gave: nothing is paid, and there is nothing to choose.
+  bool get given => !free && !none && !onTrial && !subscribed;
   bool get canManage => raw['can_manage'] == true;
+  int get people => raw['members'] as int? ?? 1;
   int get used => raw['connected_channels'] as int? ?? 0;
   int? get channels => _limits['channels'] as int?;
   bool get full => channels != null && used >= channels!;
@@ -27,9 +34,15 @@ class Plan {
   bool get onTrial => _trial['active'] == true;
   int get trialDays => _trial['days'] as int? ?? 14;
   bool get trialOpen => _trial['available'] == true;
+
+  /// Some days of Team without buying anything. Once plans are on sale, a trial starts with one.
+  bool get cardlessTrial => trialOpen && raw['checkout_available'] != true;
   DateTime? get trialEnds => DateTime.tryParse(_trial['ends_at'] as String? ?? '')?.toLocal();
   int get trialDaysLeft =>
       trialEnds == null ? 0 : (trialEnds!.difference(DateTime.now()).inHours / 24).ceil();
+
+  /// Accounts from before the plans went on sale go back to Free when theirs ends.
+  bool get backToFree => raw['plan_after'] != 'none';
 
   Json? get _subscription => raw['subscription'] as Json?;
   bool get subscribed => _subscription != null;
@@ -40,7 +53,6 @@ class Plan {
   DateTime? get renews =>
       DateTime.tryParse(_subscription?['renews_at'] as String? ?? '')?.toLocal();
   DateTime? get ends => DateTime.tryParse(_subscription?['ends_at'] as String? ?? '')?.toLocal();
-  int get paid => raw['paid_channels'] as int? ?? 0;
   bool get yearly => raw['billing_cycle'] == 'yearly';
 
   Json get _stores => raw['phone_stores'] as Json? ?? const {};
@@ -53,14 +65,10 @@ class Plan {
 
   /// The smaller plan that follows when the paid period ends.
   ({Order order, DateTime at})? get next {
-    final next = _stores['next'] as Json?;
-    if (next == null) return null;
+    final next = _stores['next'] as Json?, plan = next?['plan'] as String?;
+    if (next == null || !packages.containsKey(plan)) return null;
     return (
-      order: Order(
-        next['plan'] as String,
-        next['channels'] as int,
-        yearly: next['billing_cycle'] == 'yearly',
-      ),
+      order: Order(plan!, yearly: next['billing_cycle'] == 'yearly'),
       at: DateTime.parse(next['at'] as String).toLocal(),
     );
   }

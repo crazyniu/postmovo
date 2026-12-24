@@ -13,6 +13,7 @@ import '../../ui/marks.dart';
 import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
+import '../plans/buy.dart';
 import 'community_data.dart';
 import 'community_page.dart';
 
@@ -48,6 +49,7 @@ class _CommentPageState extends ConsumerState<CommentPage> {
     final text = _text.text.trim();
     if (text.isEmpty) return;
     await HapticFeedback.lightImpact();
+    if (!mounted) return;
     setState(() {
       _sent = text;
       _arrived = false;
@@ -55,7 +57,7 @@ class _CommentPageState extends ConsumerState<CommentPage> {
     });
     _toEnd();
     try {
-      await actOnComment(ref, comment.id, 'reply', message: text);
+      await withPlan(context, ref, () => actOnComment(ref, comment.id, 'reply', message: text));
       // The network takes a moment; the tick appears when it has the answer.
       _looks = 0;
       _look = Timer.periodic(const Duration(seconds: 2), (timer) async {

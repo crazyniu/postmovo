@@ -1,103 +1,27 @@
-import 'dart:async';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:postmovo/core/api.dart';
 import 'package:postmovo/core/session.dart';
+import 'package:postmovo/features/account/account_data.dart';
 import 'package:postmovo/features/plans/plans_data.dart';
 import 'package:postmovo/features/plans/products.dart';
 import 'package:postmovo/features/plans/store.dart';
 import 'package:postmovo/features/plans/store_door.dart';
 import 'package:postmovo/models/people.dart';
 
-class _SignedIn extends SessionNotifier {
-  @override
-  Session build() => const Session(SessionState.signedIn, token: 'token');
-}
-
-/// The server: a plan, and an answer for each purchase handed in.
-class _Server extends Api {
-  _Server() : super(token: 'token', onSignedOut: () {});
-
-  Json plan = {
-    'enabled': true,
-    'plan': 'free',
-    'can_manage': true,
-    'phone_stores': {
-      'open': ['google_play', 'app_store'],
-      'account': 'org-1',
-    },
-  };
-  final answers = <String, ApiError>{};
-  final claimed = <String>[];
-  void Function(String proof)? onClaim;
-
-  void runs(String plan, int channels, {String store = 'google_play', Json? next}) => this.plan = {
-    ...this.plan,
-    'plan': plan,
-    'paid_channels': channels,
-    'billing_cycle': 'monthly',
-    'subscription': {'store': store, 'status': 'active'},
-    'phone_stores': {...this.plan['phone_stores'] as Json, 'next': ?next},
-  };
-
-  @override
-  Future<Json> get(String path, [Json? query]) async => plan;
-
-  @override
-  Future<Json> post(String path, [Object? body, Json? query]) async {
-    final proof = (body! as Json)['proof'] as String;
-    claimed.add(proof);
-    if (answers[proof] case final refusal?) throw refusal;
-    onClaim?.call(proof);
-    return plan;
-  }
-}
-
-class _Door implements StoreDoor {
-  final _reports = StreamController<Report>.broadcast();
-  List<Purchase> has = [], open_ = [];
-  Map<String, Price> sells = {for (final o in allProducts) o.id: const Price(r'$6.00', 6, 'USD')};
-  final finished = <String>[];
-  Report result = const Report(Sale.bought, Purchase('new'));
-  ({Order order, String account, String? instead, bool now})? asked;
-
-  void tell(Report report) => _reports.add(report);
-
-  @override
-  Stream<Report> get reports => _reports.stream;
-  @override
-  Future<Map<String, Price>> prices() async => sells;
-  @override
-  Future<List<Purchase>> owned() async => has;
-  @override
-  Future<List<Purchase>> unfinished() async => open_;
-  @override
-  Future<Sale?> open(
-    Order order, {
-    required String account,
-    Purchase? instead,
-    bool now = true,
-  }) async {
-    asked = (order: order, account: account, instead: instead?.proof, now: now);
-    Timer.run(() => tell(result));
-    return null;
-  }
-
-  @override
-  Future<void> finish(Purchase purchase) async => finished.add(purchase.proof);
-}
+import 'fakes.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late _Server server;
-  late _Door door;
+  late FakeServer server;
+  late FakeDoor door;
 
   Cashier open() {
     final box = ProviderContainer(
       overrides: [
-        sessionProvider.overrideWith(_SignedIn.new),
+        sessionProvider.overrideWith(SignedIn.new),
         apiProvider.overrideWithValue(server),
         storeDoorProvider.overrideWithValue(door),
         workspaceProvider.overrideWith((_) async => Workspace.of({'id': 'ws-1', 'name': 'Studio'})),
@@ -108,39 +32,59 @@ void main() {
   }
 
   setUp(() {
-    server = _Server();
-    door = _Door();
+    server = FakeServer();
+    door = FakeDoor();
   });
 
-  test('thirty-eight products, each with the name the server knows', () {
-    expect({for (final o in allProducts) o.id}, hasLength(38));
-    expect(const Order('team', 3, yearly: true).id, 'team3yearly');
+  test('six products, each with the name the server knows', () {
+    expect(
+      [for (final o in allProducts) o.id],
+      [
+        'essentialsmonthly',
+        'essentialsyearly',
+        'teammonthly',
+        'teamyearly',
+        'agencymonthly',
+        'agencyyearly',
+      ],
+    );
     for (final order in allProducts) {
-      final read = orderOf(order.id)!;
-      expect((read.plan, read.channels, read.yearly), (order.plan, order.channels, order.yearly));
+      expect(orderOf(order.id), order);
     }
-    expect(orderOf('team11yearly'), isNull);
-    expect(orderOf('team9yearly'), isNull, reason: 'above the highest price of the App Store');
-    expect(const Order('team', 9, yearly: true).most, 8);
     expect(orderOf('postmovo'), isNull);
   });
 
-  test('a country without the dearest yearly plans stops at the ones it has', () {
-    const yearly = Order('team', 1, yearly: true);
-    expect(mostSold(yearly, const []), 8);
-    expect(mostSold(yearly, allProducts.map((o) => o.id)), 8);
-    expect(mostSold(yearly, const ['team6yearly', 'team7yearly', 'team10monthly']), 7);
-    expect(mostSold(yearly.copyWith(yearly: false), const ['team7yearly', 'team10monthly']), 10);
+  test('only a larger plan, or a year instead of a month, starts at once', () {
+    const team = Order('team'), yearly = Order('team', yearly: true);
+    expect(const Order('agency').outranks(yearly), isTrue);
+    expect(team.outranks(const Order('essentials', yearly: true)), isTrue);
+    expect(const Order('essentials', yearly: true).outranks(team), isFalse);
+    expect(yearly.outranks(team), isTrue);
+    expect(team.outranks(yearly), isFalse);
+    expect(team.outranks(team), isFalse);
   });
 
-  test('only a larger plan starts at once', () {
-    const team2 = Order('team', 2), essentials4 = Order('essentials', 4);
-    expect(const Order('essentials', 5).outranks(team2), isTrue);
-    expect(team2.outranks(essentials4), isTrue, reason: 'the same price, but Team');
-    expect(essentials4.outranks(team2), isFalse);
-    expect(team2.copyWith(yearly: true).outranks(team2), isTrue);
-    expect(team2.outranks(team2.copyWith(yearly: true)), isFalse);
-    expect(team2.outranks(team2), isFalse);
+  test('the free time of a store', () {
+    expect(
+      [
+        for (final p in const ['P14D', 'P2W', 'P1M', 'P1W3D', '']) daysOf(p),
+      ],
+      [14, 14, 30, 10, 0],
+    );
+    const price = Price(r'$39.00', 39, 'USD', freeDays: 14);
+    Plan plan({required bool trial, Json? subscription}) => Plan({
+      'plan': 'none',
+      'trial': {'available': trial},
+      'subscription': subscription,
+    });
+    // The tests run as on Android.
+    expect(freeDays(plan(trial: true), price), 14);
+    expect(freeDays(plan(trial: false), price), 0, reason: 'this account had its trial');
+    expect(freeDays(plan(trial: true, subscription: {'store': 'google_play'}), price), 0);
+    expect(freeDays(plan(trial: true), null), 0);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(freeDays(plan(trial: false), price), 14, reason: 'Apple gives it all the same');
+    debugDefaultTargetPlatformOverride = null;
   });
 
   test('the words of the stores', () {
@@ -175,10 +119,17 @@ void main() {
   test('a purchase is finished only after the server took it', () async {
     server.onClaim = (_) {
       expect(door.finished, isEmpty);
-      server.runs('team', 3);
+      server.runs('team');
     };
-    expect(await open().buy(const Order('team', 3)), Deal.on);
-    expect(door.asked, (order: door.asked!.order, account: 'org-1', instead: null, now: true));
+    expect(await open().buy(const Order('team')), Deal.on);
+    expect(door.asked, (
+      order: const Order('team'),
+      account: 'org-1',
+      instead: null,
+      now: true,
+      trial: false,
+      trialing: false,
+    ));
     expect(door.finished, ['new']);
   });
 
@@ -189,7 +140,7 @@ void main() {
       ('store_purchase_pending', Deal.pending),
     ]) {
       server.answers['new'] = ApiError(Trouble.conflict, status: 409, code: code);
-      expect(await open().buy(const Order('team', 3)), deal);
+      expect(await open().buy(const Order('team')), deal);
     }
     expect(door.finished, isEmpty);
   });
@@ -201,40 +152,61 @@ void main() {
       (Sale.failed, Deal.failed),
     ]) {
       door.result = Report(sale);
-      expect(await open().buy(const Order('team', 3)), deal);
+      expect(await open().buy(const Order('team')), deal);
     }
     expect(server.claimed, isEmpty);
   });
 
+  test(
+    'a trial is asked for while the account has one, and a change keeps the rest of it',
+    () async {
+      server
+        ..plan = {
+          ...server.plan,
+          'plan': 'none',
+          'trial': {'available': true, 'active': false, 'days': 14},
+        }
+        ..onClaim = (_) => server.runs('team', trial: true);
+      final shop = open();
+      expect(await shop.buy(const Order('team')), Deal.on);
+      expect((door.asked!.trial, door.asked!.trialing), (true, false));
+
+      door.has = [const Purchase('old', done: true)];
+      server.onClaim = (proof) => server.runs(proof == 'new' ? 'agency' : 'team', trial: true);
+      expect(await shop.buy(const Order('agency')), Deal.on);
+      expect((door.asked!.trial, door.asked!.trialing, door.asked!.instead), (false, true, 'old'));
+    },
+  );
+
   test('a smaller plan replaces the old purchase and waits', () async {
-    server.runs('team', 3);
+    server.runs('team');
     door.has = [const Purchase('old', done: true)];
     server.onClaim = (proof) {
       if (proof != 'new') return;
       server.runs(
         'team',
-        3,
         next: {
           'plan': 'essentials',
-          'channels': 1,
+          'channels': 5,
           'billing_cycle': 'monthly',
           'at': '2027-01-24T10:00:00Z',
         },
       );
     };
     final shop = open();
-    expect(await shop.buy(const Order('essentials', 1)), Deal.later);
+    expect(await shop.buy(const Order('essentials')), Deal.later);
     expect((door.asked!.instead, door.asked!.now), ('old', false));
-    expect(await shop.buy(const Order('team', 4)), Deal.later);
+    expect(Plan(server.plan).next!.order, const Order('essentials'));
+    await shop.buy(const Order('agency'));
     expect(door.asked!.now, isTrue);
   });
 
   test('nothing is opened when it would be paid twice or for somebody else', () async {
-    server.runs('team', 3, store: 'paddle');
-    expect(await open().buy(const Order('team', 4)), Deal.otherStore);
+    server.runs('team', store: 'paddle');
+    expect(await open().buy(const Order('agency')), Deal.otherStore);
 
-    server.runs('team', 3);
-    expect(await open().buy(const Order('team', 4)), Deal.otherAccount);
+    server.runs('team');
+    expect(await open().buy(const Order('agency')), Deal.otherAccount);
 
     door.has = [const Purchase('theirs')];
     server.answers['theirs'] = const ApiError(
@@ -242,13 +214,13 @@ void main() {
       status: 409,
       code: 'store_purchase_elsewhere',
     );
-    expect(await open().buy(const Order('team', 4)), Deal.elsewhere);
+    expect(await open().buy(const Order('agency')), Deal.elsewhere);
     expect(door.asked, isNull);
   });
 
   test('a store without products is closed, not broken', () async {
     door.sells = const {};
-    expect(await open().buy(const Order('team', 3)), Deal.closed);
+    expect(await open().buy(const Order('team')), Deal.closed);
     expect(await open().restore(), Deal.nothing);
   });
 

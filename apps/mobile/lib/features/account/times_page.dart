@@ -12,6 +12,7 @@ import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../../ui/wheel.dart';
+import '../plans/buy.dart';
 import '../posts/posts_data.dart';
 import 'account_data.dart';
 import 'account_page.dart';
@@ -207,9 +208,11 @@ class _TimesState extends ConsumerState<_Times> {
   Future<void> _pause(bool on) async {
     setState(() => _switching = true);
     try {
-      final answer = await ref
-          .read(apiProvider)
-          .post('/accounts/$_id/queue/${on ? 'pause' : 'resume'}');
+      final answer = await withPlan(
+        context,
+        ref,
+        () => ref.read(apiProvider).post('/accounts/$_id/queue/${on ? 'pause' : 'resume'}'),
+      );
       ref.invalidate(pausedProvider);
       await ref.read(pausedProvider.future);
       postsChanged(ref);
