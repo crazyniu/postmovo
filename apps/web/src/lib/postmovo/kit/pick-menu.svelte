@@ -16,6 +16,7 @@
 		icon,
 		heading = '',
 		label = '',
+		prefix = '',
 		footer,
 		align = 'end',
 		testId
@@ -28,6 +29,8 @@
 		heading?: string;
 		/** What the button chooses, for screen readers; the button shows the choice. */
 		label?: string;
+		/** Stands quietly before the choice on the button, such as "Sort:". */
+		prefix?: string;
 		/** Menu items after the choices, such as "New group". */
 		footer?: Snippet;
 		align?: 'start' | 'end';
@@ -47,11 +50,12 @@
 			<Button
 				{...props}
 				variant="outline"
-				class="max-w-64"
+				class="max-w-80"
 				aria-label={label ? `${label}: ${current?.label ?? ''}` : undefined}
 				data-testid={testId}
 			>
 				{#if icon}<ThemeIcon role={icon} class="size-4" />{/if}
+				{#if prefix}<span class="text-muted-foreground">{prefix}</span>{/if}
 				<span class="truncate">{current?.label ?? ''}</span>
 				<ThemeIcon role="chevron-down" class="size-4" />
 			</Button>

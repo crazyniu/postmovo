@@ -12,13 +12,14 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { DOCS_URL, SUPPORT_URL } from '../support.ts';
 	import FeedbackButton from './feedback-button.svelte';
-	import { frameTitle } from './navigation.ts';
+	import { frameSection, frameTitle } from './navigation.ts';
 	import { pageTitle } from './page-title.svelte.ts';
 
 	const sidebar = Sidebar.useSidebar();
 	// A client who only approves has no commands to search.
 	const searchable = $derived(!isConfinedApprover(workspaceCtx.currentWorkspace));
 	const title = $derived(frameTitle(page.url.pathname, pageTitle.current));
+	const section = $derived(frameSection(page.url.pathname));
 </script>
 
 <div
@@ -42,7 +43,9 @@
 		aria-hidden="true"
 		data-testid="top-bar-title"
 	>
-		{title}
+		{#if section}<span class="font-normal text-muted-foreground"
+				>{section.label()} /
+			</span>{/if}{title}
 	</p>
 	<div class="flex shrink-0 items-center gap-1.5">
 		{#if searchable}

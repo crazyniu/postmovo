@@ -121,8 +121,16 @@ export function reportedKeys<Key extends NumberKey>(
 	return keys.filter((key) => numbers[key] !== undefined);
 }
 
-/** The few a card shows. */
-export const cardKeys = ['seen', 'likes', 'comments', 'shares'] as const;
+/** The numbers of the Posts table, in its order. */
+export const tableKeys = [
+	'likes',
+	'comments',
+	'shares',
+	'saves',
+	'clicks',
+	'views',
+	'impressions'
+] as const;
 
 // An average over several channels would need each channel's own count of views.
 const averages: readonly NumberKey[] = ['viewDuration', 'viewedPart'];

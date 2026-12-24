@@ -1,7 +1,7 @@
 <script lang="ts">
-	// PostMovo fork: what a post says beside the video or picture it went out
-	// with. A click plays the video or shows the picture at full size, and a long
-	// text is folded so the numbers below stay in sight.
+	// What a post says, under the video or picture it went out with. A click
+	// plays the video or shows the picture at full size, and a long text is
+	// folded so what is below stays in reach.
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import MediaPreviewImage from '#lib/components/media-preview-image.svelte';
 	import { formatVideoDuration } from '#lib/media-presentation.ts';
@@ -62,11 +62,10 @@
 
 	// In the video's own shape: an upright one stands higher than a wide one.
 	const ratio = $derived(single?.width && single.height ? single.width / single.height : 1);
-	const height = $derived(ratio > 1.2 ? 112 : 144);
+	const height = $derived(ratio > 1.2 ? 120 : 160);
 	const width = $derived(Math.round(height * Math.min(1.78, Math.max(0.56, ratio))));
 
-	// Six lines, as high as an upright video beside them.
-	const foldAt = 144;
+	const foldAt = 264;
 	let words = $state(0);
 	let unfolded = $state(false);
 	// A line more is shown rather than hidden behind a button of its own height.
@@ -98,12 +97,12 @@
 	>
 {/snippet}
 
-<div class="rounded-xl border bg-card p-3">
-	<div class="flex items-start gap-3">
+<div data-slot="panel" class="p-3">
+	<div class="grid justify-items-start gap-3">
 		{#if single}
 			<button
 				type="button"
-				class="relative shrink-0 overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				class="relative overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 				style:width="{width}px"
 				style:height="{height}px"
 				onclick={(event) => viewer?.open(single.key, event.currentTarget)}
@@ -117,7 +116,7 @@
 				{@render openLabel(single)}
 			</button>
 		{/if}
-		<div class="min-w-0 flex-1">
+		<div class="w-full min-w-0">
 			<div
 				class={['relative', folded && 'overflow-hidden']}
 				style:max-height={folded ? `${foldAt}px` : undefined}

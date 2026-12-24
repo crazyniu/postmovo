@@ -171,6 +171,11 @@
       "svelte": "./dist/components/panel/index.js",
       "default": "./dist/components/panel/index.js"
     },
+    "./components/card-grid": {
+      "types": "./dist/components/card-grid/index.d.ts",
+      "svelte": "./dist/components/card-grid/index.js",
+      "default": "./dist/components/card-grid/index.js"
+    },
     "./components/toolbar": {
       "types": "./dist/components/toolbar/index.d.ts",
       "svelte": "./dist/components/toolbar/index.js",

@@ -27,20 +27,7 @@ export type QueueSlot = { kind: 'slot'; key: string; at: string; accountId: stri
 export type QueueEntry<P = Publication, R = Rendition> = QueuePost<P, R> | QueueSlot;
 export type QueueDay<P = Publication, R = Rendition> = { day: string; entries: QueueEntry<P, R>[] };
 
-export type PublishTab = 'queue' | 'drafts' | 'approvals' | 'sent';
-
-// Old List links (?tab=scheduled, published, failed, ?status=published) land
-// on the matching Buffer tab.
-export function publishTabFromURL(url: { searchParams: Pick<URLSearchParams, 'get'> }): PublishTab {
-	const tab = url.searchParams.get('tab') ?? url.searchParams.get('status') ?? '';
-	if (tab === 'drafts' || tab === 'draft') return 'drafts';
-	if (tab === 'approvals') return 'approvals';
-	if (tab === 'sent' || tab === 'published' || tab === 'failed') return 'sent';
-	return 'queue';
-}
-
-// Buffer's Approvals tab holds drafts sent for approval that are not approved
-// yet: waiting for the approver, changed since, or sent back with feedback.
+// A draft sent for approval that is not approved yet: waiting for the approver, changed since, or sent back with feedback.
 export function awaitsApproval(publication: { review_state?: string }): boolean {
 	return (
 		publication.review_state === 'pending' ||
@@ -146,13 +133,6 @@ export function queueDays<R extends QueueRendition, P extends QueuePublication<R
 	return days;
 }
 
-// The other destinations of a post and when each goes out, for "Also on …".
-export function otherDestinations(publication: Publication, rendition: Rendition): Rendition[] {
-	return (publication.renditions ?? []).filter(
-		(other) => other.social_account_id !== rendition.social_account_id
-	);
-}
-
 // The AI app that created a post through MCP, recorded by the server.
 export function createdWith(
 	publication: Pick<Publication, 'creation_source' | 'metadata'>
@@ -200,24 +180,4 @@ export function postVideo(publication: Publication) {
 		...(publication.segments ?? []).flatMap((segment) => segment.media ?? []),
 		...(publication.renditions ?? []).flatMap((rendition) => rendition.media ?? [])
 	].find((item) => item.mime_type?.startsWith('video/'));
-}
-
-export interface FreeTime {
-	at: string;
-	/** Every channel free at that time, in the queue's order. */
-	accountIds: string[];
-}
-
-/** The open times across the days, one entry per time with all its free channels. */
-export function freeTimesOf<P, R>(days: readonly QueueDay<P, R>[]): FreeTime[] {
-	const times = new Map<string, FreeTime>();
-	for (const day of days) {
-		for (const entry of day.entries) {
-			if (entry.kind !== 'slot') continue;
-			const time = times.get(entry.at);
-			if (time) time.accountIds.push(entry.accountId);
-			else times.set(entry.at, { at: entry.at, accountIds: [entry.accountId] });
-		}
-	}
-	return [...times.values()];
 }

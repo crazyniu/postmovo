@@ -1,11 +1,11 @@
-// PostMovo fork: the Posts page's grid and table views and their toolbar:
-// one row or card per post, a platform select, a sort select and a filter
-// menu over the Publish tabs.
-import { dayInZone, renditionTime, type PublishTab } from './queue.ts';
+// The Posts page's grid and table: one row or card per post, their order, and
+// the dates and states they show.
+import { dayInZone, renditionTime } from './queue.ts';
 import type { ChannelSelection } from './channel-filter.ts';
 
 export type PostLayout = 'grid' | 'table';
-export type PostSort = 'newest' | 'oldest';
+export const postSorts = ['newest', 'oldest', 'created', 'created-oldest'] as const;
+export type PostSort = (typeof postSorts)[number];
 export type PostDateRange = 'today' | 'week' | 'month';
 
 // One channel a post goes to, as the grid and table draw it.
@@ -55,11 +55,12 @@ export function postLayout(url: Params, remembered: string | null): PostLayout {
 	return remembered === 'table' ? 'table' : 'grid';
 }
 
-// The queue reads soonest first; drafts and sent posts read newest first.
-export function postSort(url: Params, tab: PublishTab): PostSort {
-	const named = url.searchParams.get('sort');
-	if (named === 'newest' || named === 'oldest') return named;
-	return tab === 'queue' ? 'oldest' : 'newest';
+export function postSort(url: Params): PostSort {
+	return postSorts.find((sort) => sort === url.searchParams.get('sort')) ?? 'newest';
+}
+/** An order that starts at the far end needs every post before its first is known. */
+export function oldestFirst(sort: PostSort): boolean {
+	return sort === 'oldest' || sort === 'created-oldest';
 }
 
 export function postDateRange(url: Params): PostDateRange | '' {
@@ -138,54 +139,18 @@ export function postDate(publication: DatedPost): string {
 	return times[0] || publication.scheduled_at || publication.updated_at || '';
 }
 
-// Each channel of a post goes out at its own time, so one that was sent is
-// listed under Sent while the others still wait in the queue. A tab lists only
-// the channels that belong to it, and leaves out a failure someone dismissed.
-export function tabDestinations<R extends { status?: string }>(
-	publication: { failure_dismissed_at?: string; renditions?: readonly R[] | null },
-	tab: PublishTab
-): R[] {
-	const destinations = publication.renditions ?? [];
-	if (tab === 'queue') return destinations.filter(stillWaits);
-	if (tab === 'sent')
-		return destinations.filter((destination) =>
-			destination.status === 'failed'
-				? !publication.failure_dismissed_at
-				: destination.status === 'published'
-		);
-	return [...destinations];
-}
-function stillWaits(destination: { status?: string }): boolean {
-	return destination.status !== 'published' && destination.status !== 'failed';
+/** The moment a post is sorted by: when it goes or went out, or when it was made. */
+export function sortDate(post: DatedPost & { created_at?: string }, sort: PostSort): string {
+	return sort === 'created' || sort === 'created-oldest' ? (post.created_at ?? '') : postDate(post);
 }
 
-// The moment a tab lists a post under: in the queue when its next channel goes
-// out, under Sent when its last one so far did. `shown` keeps the channels the
-// page is narrowed to, so a channel's own page dates a post by that channel.
-export function tabDate<P extends DatedPost>(
-	publication: P,
-	tab: PublishTab,
-	shown: (destination: NonNullable<P['renditions']>[number]) => boolean = () => true
-): string {
-	const destinations = publication.renditions ?? [];
-	const own = tabDestinations(publication, tab).filter(shown);
-	if (own.length === 0 || own.length === destinations.length) return postDate(publication);
-	if (tab === 'queue') {
-		const times = own.map((destination) => renditionTime(publication, destination)).filter(Boolean);
-		return times.sort()[0] || postDate(publication);
-	}
-	const sent = own.map((destination) => destination.published_at ?? '').filter(Boolean);
-	return sent.sort().at(-1) || postDate(publication);
-}
-
-export function sortPosts<P extends DatedPost>(
+export function sortPosts<P extends DatedPost & { created_at?: string }>(
 	posts: readonly P[],
-	sort: PostSort,
-	dateOf: (post: P) => string = postDate
+	sort: PostSort
 ): P[] {
-	const direction = sort === 'oldest' ? 1 : -1;
+	const direction = oldestFirst(sort) ? 1 : -1;
 	return posts
-		.map((post, index) => ({ post, index, at: dateOf(post) }))
+		.map((post, index) => ({ post, index, at: sortDate(post, sort) }))
 		.sort((a, b) => (a.at < b.at ? -direction : a.at > b.at ? direction : a.index - b.index))
 		.map((entry) => entry.post);
 }
@@ -230,9 +195,4 @@ export function platformChannels(
 // The platforms the workspace has channels on, each once, in channel order.
 export function platformsOf(accounts: readonly { platform: string }[]): string[] {
 	return [...new Set(accounts.map((account) => account.platform).filter(Boolean))];
-}
-
-// The start of a post's id, as the copy chip shows it.
-export function shortId(id: string): string {
-	return id.length > 8 ? `${id.slice(0, 7)}…` : id;
 }

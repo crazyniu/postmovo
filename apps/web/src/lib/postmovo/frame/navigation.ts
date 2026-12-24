@@ -4,11 +4,13 @@ import type { Component } from 'svelte';
 import {
 	BadgeCheck,
 	ChartColumn,
+	Files,
 	House,
 	Image,
 	Inbox,
 	Lightbulb,
 	Link,
+	List,
 	LockKeyhole,
 	ScrollText,
 	SlidersHorizontal,
@@ -48,6 +50,18 @@ export interface FrameEntry {
 	label: () => string;
 	/** The other addresses that belong to it; its own is always one. */
 	routes?: readonly string[];
+	/** The pages of a section with several: they take the sidebar while one is open. */
+	pages?: readonly FramePage[];
+}
+
+export interface FramePage {
+	id: string;
+	href: string;
+	icon: Component;
+	label: () => string;
+	routes?: readonly string[];
+	/** Left out for a client who only approves. */
+	members?: boolean;
 }
 
 export const mainEntries: readonly FrameEntry[] = [
@@ -56,15 +70,30 @@ export const mainEntries: readonly FrameEntry[] = [
 		id: 'connections',
 		href: '/connections',
 		icon: Unplug,
-		label: m.postmovo_nav_connections,
-		routes: ['/channels']
+		label: m.postmovo_nav_connections
 	},
 	{
 		id: 'posts',
 		href: '/publications',
 		icon: SquarePen,
 		label: m.common_posts,
-		routes: ['/calendar', '/']
+		pages: [
+			{
+				id: 'all',
+				href: '/publications',
+				icon: Files,
+				label: m.common_all_posts,
+				routes: ['/calendar', '/']
+			},
+			{
+				id: 'queues',
+				href: '/queues',
+				icon: List,
+				label: m.postmovo_queues,
+				routes: ['/channels'],
+				members: true
+			}
+		]
 	},
 	{ id: 'analytics', href: '/insights', icon: ChartColumn, label: m.common_analytics },
 	{ id: 'inbox', href: '/community', icon: Inbox, label: m.common_inbox },
@@ -121,13 +150,27 @@ function covers(route: string, pathname: string): boolean {
 	return pathname === route || (route !== '/' && pathname.startsWith(`${route}/`));
 }
 
+const holds = (place: { href: string; routes?: readonly string[] }, pathname: string) =>
+	[place.href, ...(place.routes ?? [])].some((route) => covers(route, pathname));
+
 /** The entry a page belongs to, or null for a page of its own such as Notifications. */
 export function frameEntryOf(pathname: string): FrameEntry | null {
 	return (
-		[...mainEntries, ...developerEntries, ...bottomEntries].find((entry) =>
-			[entry.href, ...(entry.routes ?? [])].some((route) => covers(route, pathname))
+		[...mainEntries, ...developerEntries, ...bottomEntries].find(
+			(entry) => holds(entry, pathname) || entry.pages?.some((page) => holds(page, pathname))
 		) ?? null
 	);
+}
+
+/** The pages of a section this person can open; none when there is only one. */
+export function framePages(entry: FrameEntry | null, workspace: FrameWorkspace): FramePage[] {
+	const pages = (entry?.pages ?? []).filter(
+		(page) => !page.members || !isConfinedApprover(workspace)
+	);
+	return pages.length > 1 ? pages : [];
+}
+export function framePageOf(entry: FrameEntry | null, pathname: string): FramePage | null {
+	return entry?.pages?.find((page) => holds(page, pathname)) ?? null;
 }
 
 /** Whether the sidebar shows the Settings menu instead of the main one. */
@@ -138,4 +181,11 @@ export function inSettingsMenu(pathname: string): boolean {
 /** The name in the top bar: the page's own, or its section's until the page has said it. */
 export function frameTitle(pathname: string, title: string): string {
 	return title || (frameEntryOf(pathname)?.label() ?? '');
+}
+
+/** The section written before that name, on every page of it but the first. */
+export function frameSection(pathname: string): FrameEntry | null {
+	const entry = frameEntryOf(pathname);
+	const page = framePageOf(entry, pathname);
+	return page && page !== entry?.pages?.[0] ? entry : null;
 }

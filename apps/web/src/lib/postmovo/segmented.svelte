@@ -13,15 +13,14 @@
 </script>
 
 <script lang="ts" generics="T extends string | number">
-	// PostMovo fork: the one control for a few choices side by side, such as
-	// views and periods. The chosen one is filled. It is as high as a button,
-	// so toolbars keep one line.
+	// The one control for a few choices side by side, such as views and periods.
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	let {
 		value,
 		options,
 		label,
+		named = false,
 		onchange,
 		optionLabels = 'always',
 		fill = false,
@@ -30,8 +29,9 @@
 	}: {
 		value: T;
 		options: readonly SegmentedOption<T>[];
-		/** What the choice is about; read out. */
+		/** What the choice is about; read out, and written before it when `named`. */
 		label: string;
+		named?: boolean;
 		onchange?: (value: T) => void;
 		/** "wide" hides the texts beside the icons on phones, "never" everywhere. */
 		optionLabels?: 'always' | 'wide' | 'never';
@@ -45,43 +45,31 @@
 	const hidden = $derived(
 		optionLabels === 'never' ? 'sr-only' : optionLabels === 'wide' ? 'max-sm:sr-only' : ''
 	);
-	function look(chosen: boolean, icon: boolean) {
-		return [
-			// The invisible edge keeps the touch target at 44px inside the frame.
-			'relative inline-flex h-full min-h-0! grow items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-			icon && optionLabels === 'never'
-				? 'w-8 [@media(pointer:coarse)]:w-11'
-				: 'px-2.5 [@media(pointer:coarse)]:px-3',
-			chosen
-				? 'bg-navigation-active text-navigation-active-foreground'
-				: 'text-muted-foreground hover:text-foreground'
-		];
-	}
+	const width = $derived(fill ? 'max-sm:w-full' : undefined);
 </script>
 
 {#snippet content(option: SegmentedOption<T>)}
 	{#if option.icon}<ThemeIcon role={option.icon} class="size-4" />{/if}
 	<span class={option.icon ? hidden : ''}>{option.label}</span>
-	{#if option.note}<span class="text-xs text-success-foreground">{option.note}</span>{/if}
+	{#if option.note}<span class="text-xs">{option.note}</span>{/if}
 {/snippet}
 
-<div class={['flex items-center gap-2', fill && 'max-sm:w-full']} data-testid={testid}>
-	<div
-		role="group"
-		aria-label={label}
-		class={[
-			'inline-flex h-9 gap-0.5 rounded-lg border bg-background p-0.5 [@media(pointer:coarse)]:h-11',
-			fill && 'max-sm:w-full'
-		]}
-	>
+<div
+	data-slot="segmented"
+	data-marks={optionLabels === 'never' || undefined}
+	class={width}
+	data-testid={testid}
+>
+	{#if named}<span aria-hidden="true">{label}</span>{/if}
+	<div role="group" aria-label={label} data-slot="segmented-options" class={width}>
 		{#each options as option (option.value)}
 			{@const chosen = value === option.value}
 			{@const title = option.icon && optionLabels !== 'always' ? option.label : undefined}
 			{#if option.href}
 				<a
 					href={option.href}
+					data-slot="segmented-option"
 					aria-current={chosen ? 'page' : undefined}
-					class={look(chosen, Boolean(option.icon))}
 					{title}
 					data-value={option.value}
 					data-testid={optionTestid ? `${optionTestid}-${option.value}` : undefined}
@@ -90,8 +78,8 @@
 			{:else}
 				<button
 					type="button"
+					data-slot="segmented-option"
 					aria-pressed={chosen}
-					class={look(chosen, Boolean(option.icon))}
 					{title}
 					data-value={option.value}
 					data-testid={optionTestid ? `${optionTestid}-${option.value}` : undefined}

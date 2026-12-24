@@ -4,6 +4,7 @@
 	import SheetContent from '../sheet/sheet-content.svelte';
 
 	let {
+		ref = $bindable(null),
 		size = 'default',
 		children,
 		...restProps
@@ -14,6 +15,6 @@
 	} = $props();
 </script>
 
-<SheetContent side="right" showCloseButton={false} data-drawer={size} {...restProps}>
+<SheetContent bind:ref side="right" showCloseButton={false} data-drawer={size} {...restProps}>
 	{@render children()}
 </SheetContent>

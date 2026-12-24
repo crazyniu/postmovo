@@ -71,17 +71,12 @@ const sections = () =>
 		section.getAttribute('data-testid')
 	);
 
-it('shows the numbers under what was posted, and each channel’s own below', async () => {
+it('shows each network’s own numbers, and their sum below', async () => {
 	await page.viewport(1280, 900);
 	await open(sentPost(['youtube', 'x']));
 	const analytics = page.getByTestId('post-numbers');
 	await expect.element(analytics).toBeVisible();
-	expect(sections()).toEqual([
-		'post-drawer-content',
-		'post-numbers',
-		'post-drawer-platforms',
-		'post-drawer-settings'
-	]);
+	expect(sections()).toEqual(['post-drawer-content', 'post-drawer-platforms', 'post-numbers']);
 	const labels = [...analytics.element().querySelectorAll('dt')].map((item) => item.textContent);
 	expect(labels).toEqual([
 		m.analytics_views(),
@@ -102,15 +97,11 @@ it('shows the numbers under what was posted, and each channel’s own below', as
 	expect(target.searchParams.get('publication')).toBe('post-1');
 });
 
-it('keeps a failure above the numbers', async () => {
+it('says on which network it failed', async () => {
 	await open(sentPost(['youtube', 'x'], ['published', 'failed']));
-	await expect.element(page.getByTestId('post-numbers')).toBeVisible();
-	expect(sections()).toEqual([
-		'post-drawer-content',
-		'post-drawer-platforms',
-		'post-numbers',
-		'post-drawer-settings'
-	]);
+	const platforms = page.getByTestId('post-drawer-platforms');
+	await expect.element(platforms.getByText(m.activity_status_failed())).toBeVisible();
+	await expect.element(platforms.getByText(m.activity_status_published())).toBeVisible();
 });
 
 it('says the numbers could not be read instead of that there are none', async () => {

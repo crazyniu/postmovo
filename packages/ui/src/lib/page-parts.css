@@ -78,6 +78,401 @@
     border-bottom: 0;
   }
 
+  /* Card grid: a list as cards; the table shows the same rows. */
+  [data-slot="card-grid"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--theme-card-width)), 1fr));
+    gap: var(--theme-page-gutter);
+  }
+  [data-slot="card-grid-item"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--theme-control-gap);
+    min-width: 0;
+    padding: var(--theme-page-gutter);
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+    font-size: var(--theme-type-body-size);
+    transition: border-color 120ms;
+  }
+  [data-slot="card-grid-item"]:hover {
+    border-color: var(--input);
+  }
+  [data-slot="card-grid-item"][data-selected] {
+    border-color: var(--primary);
+  }
+  [data-slot="card-grid-item"] [data-cover]::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+  [data-slot="card-grid-item"] [data-cover]:focus-visible {
+    outline: none;
+  }
+  [data-slot="card-grid-item"]:has([data-cover]:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  [data-slot="card-grid-item"] [data-above] {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Segmented: a few choices side by side; the chosen one is filled. */
+  [data-slot="segmented"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: calc(var(--theme-control-gap) * 1.25);
+    color: var(--muted-foreground);
+  }
+  [data-slot="segmented-options"] {
+    display: inline-flex;
+    height: var(--theme-control-height);
+    padding: 2px;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+  }
+  [data-slot="segmented-option"] {
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--theme-radius-sm);
+    font-size: var(--theme-type-body-size);
+    white-space: nowrap;
+    transition:
+      background-color 120ms,
+      color 120ms;
+  }
+  [data-slot="segmented-option"]:hover {
+    color: var(--foreground);
+  }
+  [data-slot="segmented-option"]:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  [data-slot="segmented-option"]:is([aria-pressed="true"], [aria-current="page"]) {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  /* Marks alone, such as the three views of a list: joined squares, the chosen one dark. */
+  [data-slot="segmented"][data-marks] [data-slot="segmented-options"] {
+    padding: 0;
+    overflow: hidden;
+  }
+  [data-slot="segmented"][data-marks] [data-slot="segmented-option"] {
+    width: var(--theme-control-height);
+    padding: 0;
+    border-radius: 0;
+    background: var(--background);
+  }
+  [data-slot="segmented"][data-marks]
+    [data-slot="segmented-option"]
+    + [data-slot="segmented-option"] {
+    border-inline-start: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="segmented"][data-marks]
+    [data-slot="segmented-option"]:is([aria-pressed="true"], [aria-current="page"]) {
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  /* Calendar: a month of days or a week of hours, as tall as the window leaves. */
+  [data-slot="calendar"] {
+    --calendar-line: var(--theme-border-width) var(--theme-border-style) var(--border);
+    --calendar-height: max(32rem, calc(100svh - 10.5rem));
+    overflow: hidden;
+    border: var(--calendar-line);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+    font-size: var(--theme-type-body-size);
+  }
+  [data-slot="calendar-head"] {
+    display: grid;
+    height: var(--theme-table-head-height);
+    border-bottom: var(--calendar-line);
+    color: var(--muted-foreground);
+    font-size: var(--theme-type-metadata-size);
+  }
+  [data-slot="calendar-head"] > div {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding-inline: 0.5rem;
+  }
+  [data-slot="calendar-head"] > div + div {
+    border-inline-start: var(--calendar-line);
+  }
+  [data-slot="calendar-date"] {
+    min-width: 1.5rem;
+    padding: 0.125rem 0.25rem;
+    border-radius: var(--theme-radius-sm);
+    font-size: var(--theme-type-metadata-size);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="calendar-date"]:hover {
+    background: var(--muted);
+  }
+  [data-slot="calendar-date"][aria-current] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+  }
+  [data-slot="calendar"] :is([data-slot="calendar-date"], [data-slot="calendar-new"]):focus-visible,
+  [data-slot="calendar-entry"]:focus-visible,
+  [data-slot="calendar-more"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+
+  [data-slot="calendar"][data-view="month"] [data-slot="calendar-head"],
+  [data-slot="calendar-weeks"] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  [data-slot="calendar-weeks"] {
+    min-height: calc(var(--calendar-height) - var(--theme-table-head-height));
+    grid-auto-rows: minmax(
+      calc((var(--calendar-height) - var(--theme-table-head-height)) / var(--calendar-weeks)),
+      auto
+    );
+  }
+  [data-slot="calendar-day"] {
+    position: relative;
+    min-width: 0;
+    padding: 0.25rem;
+  }
+  [data-slot="calendar-day"]:not(:nth-child(7n + 1)) {
+    border-inline-start: var(--calendar-line);
+  }
+  [data-slot="calendar-day"]:nth-child(n + 8) {
+    border-top: var(--calendar-line);
+  }
+  [data-slot="calendar-day"][data-outside] [data-slot="calendar-date"] {
+    color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  }
+  [data-slot="calendar-day"][data-target],
+  [data-slot="calendar-undated"][data-target] {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+    background: color-mix(in oklab, var(--primary) 8%, var(--card));
+  }
+  [data-slot="calendar-more"] {
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--theme-radius-sm);
+    color: var(--muted-foreground);
+    font-size: var(--theme-type-metadata-size);
+  }
+  [data-slot="calendar-more"]:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  [data-slot="calendar-day"] [data-slot="calendar-new"] {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: var(--theme-radius-sm);
+    opacity: 0;
+  }
+  [data-slot="calendar-day"] [data-slot="calendar-new"]:hover {
+    background: var(--muted);
+  }
+  [data-slot="calendar-day"]:hover [data-slot="calendar-new"],
+  [data-slot="calendar-day"] [data-slot="calendar-new"]:focus-visible {
+    opacity: 1;
+  }
+
+  [data-slot="calendar"][data-view="week"] {
+    display: flex;
+    flex-direction: column;
+    height: var(--calendar-height);
+  }
+  [data-slot="calendar"][data-view="week"] [data-slot="calendar-head"],
+  [data-slot="calendar-scroll"] {
+    display: grid;
+    grid-template-columns: 4.5rem repeat(7, minmax(0, 1fr));
+    scrollbar-gutter: stable;
+  }
+  /* The head keeps the room of the scroll bar below it, so the days stay in line. */
+  [data-slot="calendar"][data-view="week"] [data-slot="calendar-head"] {
+    flex: none;
+    overflow: hidden;
+  }
+  [data-slot="calendar-scroll"] {
+    position: relative;
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+  [data-slot="calendar-hours"],
+  [data-slot="calendar-column"] {
+    position: relative;
+    height: calc(24 * var(--theme-hour-height));
+  }
+  [data-slot="calendar-hours"] {
+    color: var(--muted-foreground);
+    font-size: var(--theme-type-metadata-size);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="calendar-hours"] > span {
+    position: absolute;
+    inset-inline-end: 0.5rem;
+    translate: 0 -50%;
+    white-space: nowrap;
+  }
+  [data-slot="calendar-column"] {
+    border-inline-start: var(--calendar-line);
+    background-image: linear-gradient(var(--border) 1px, transparent 1px);
+    background-position: 0 -1px;
+    background-size: 100% var(--theme-hour-height);
+  }
+  [data-slot="calendar-place"] {
+    position: absolute;
+    padding: 1px 2px;
+  }
+  [data-slot="calendar-column"] [data-slot="calendar-new"],
+  [data-slot="calendar-target"] {
+    position: absolute;
+    inset-inline: 2px;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: calc(var(--theme-hour-height) / 2);
+    padding-inline: 0.375rem;
+    border-radius: var(--theme-radius-md);
+    background: color-mix(in oklab, var(--primary) 8%, var(--card));
+    color: var(--primary);
+    font-size: var(--theme-type-metadata-size);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="calendar-target"] {
+    z-index: 3;
+    height: calc(1.5 * var(--theme-hour-height));
+    align-items: flex-start;
+    padding-block: 0.25rem;
+    border: 1px solid var(--primary);
+    pointer-events: none;
+  }
+  [data-slot="calendar-now"] {
+    position: absolute;
+    z-index: 2;
+    inset-inline: 0;
+    height: 2px;
+    translate: 0 -50%;
+    background: var(--primary);
+    pointer-events: none;
+  }
+
+  [data-slot="calendar-entry"] {
+    min-width: 0;
+    border-radius: var(--theme-radius-md);
+    text-align: start;
+    container-type: inline-size;
+  }
+  [data-slot="calendar-entry"][draggable="true"] {
+    cursor: grab;
+  }
+  [data-slot="calendar-entry"][aria-busy="true"],
+  [data-slot="calendar-undated"] [data-busy] {
+    opacity: 0.4;
+  }
+  [data-slot="calendar-entry-time"] {
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="calendar-entry"][data-state="failed"] [data-slot="calendar-entry-time"] {
+    color: var(--destructive);
+  }
+  [data-slot="calendar-entry"][data-state="waiting"] [data-slot="calendar-entry-time"] {
+    color: var(--warning-foreground);
+  }
+  [data-slot="calendar-entry"][data-state="gone"] {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+  [data-slot="calendar-entry-marks"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+  }
+  [data-slot="calendar-entry"][data-look="line"] {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    width: 100%;
+    height: 1.875rem;
+    padding-inline: 0.375rem;
+  }
+  [data-slot="calendar-entry"][data-look="line"]:hover {
+    background: var(--muted);
+  }
+  [data-slot="calendar-entry"][data-look="line"] [data-slot="calendar-entry-words"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="calendar-entry"][data-look="card"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    column-gap: 0.25rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.25rem 0.375rem;
+    overflow: hidden;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    background: var(--card);
+  }
+  [data-slot="calendar-entry"][data-look="card"]:hover {
+    z-index: 1;
+    border-color: var(--muted-foreground);
+  }
+  [data-slot="calendar-entry"][data-look="card"][data-state="draft"] {
+    border-style: dashed;
+    border-color: var(--input);
+  }
+  [data-slot="calendar-entry"][data-look="card"] [data-slot="calendar-entry-words"] {
+    display: -webkit-box;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+  /* Beside another card there is no room for the networks. */
+  @container (max-width: 8rem) {
+    [data-look="card"] [data-slot="calendar-entry-marks"] {
+      display: none;
+    }
+  }
+
+  [data-slot="calendar-undated"] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 16rem;
+    max-height: max(32rem, calc(100svh - 10.5rem));
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+    font-size: var(--theme-type-body-size);
+  }
+  [data-slot="calendar-undated"] [draggable="true"] {
+    cursor: grab;
+  }
+
   /* Panel: a titled box of rows, in drawers and on Settings. */
   [data-slot="panel"] {
     overflow: hidden;

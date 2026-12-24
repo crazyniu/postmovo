@@ -85,6 +85,8 @@ const structure: Omit<ThemeSchemeManifest, "colors" | "protectedEditor"> = {
     panelPadding: "0.5rem",
     tableHeadHeight: "2.25rem",
     tableRowHeight: "3.25rem",
+    cardWidth: "18.5rem",
+    hourHeight: "3rem",
     drawerWidth: "28rem",
     drawerWideWidth: "42rem",
     drawerFullWidth: "84rem",

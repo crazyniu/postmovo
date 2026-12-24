@@ -9,10 +9,7 @@ import {
 	postDateRange,
 	postLayout,
 	postSort,
-	shortId,
 	sortPosts,
-	tabDate,
-	tabDestinations,
 	timeHasCome
 } from './post-views.ts';
 
@@ -26,11 +23,10 @@ describe('post views', () => {
 		expect(postLayout(url('?view=calendar'), null)).toBe('grid');
 	});
 
-	it('reads the queue soonest first and other tabs newest first', () => {
-		expect(postSort(url(''), 'queue')).toBe('oldest');
-		expect(postSort(url(''), 'sent')).toBe('newest');
-		expect(postSort(url('?sort=newest'), 'queue')).toBe('newest');
-		expect(postSort(url('?sort=sideways'), 'drafts')).toBe('newest');
+	it('starts with the newest posts unless the address says otherwise', () => {
+		expect(postSort(url(''))).toBe('newest');
+		expect(postSort(url('?sort=created-oldest'))).toBe('created-oldest');
+		expect(postSort(url('?sort=sideways'))).toBe('newest');
 	});
 
 	it('ignores an unknown date range', () => {
@@ -72,50 +68,6 @@ describe('post views', () => {
 		expect(timeHasCome({}, {}, now)).toBe(true);
 	});
 
-	it('lists each channel of a post under the tab it belongs to', () => {
-		const sent = { id: 'x', status: 'published', published_at: '2026-12-20T09:01:00Z' };
-		const waits = { id: 'ig', status: 'scheduled', schedule_override: '2026-12-22T15:00:00Z' };
-		const broke = { id: 'in', status: 'failed' };
-		const post = {
-			status: 'scheduled',
-			scheduled_at: '2026-12-20T09:00:00Z',
-			renditions: [sent, waits]
-		};
-		const mixed = { renditions: [sent, waits, broke] };
-		expect(tabDestinations(mixed, 'queue')).toEqual([waits]);
-		expect(tabDestinations(mixed, 'sent')).toEqual([sent, broke]);
-		expect(tabDestinations(mixed, 'drafts')).toHaveLength(3);
-		const dismissed = { ...mixed, failure_dismissed_at: '2026-12-20T10:00:00Z' };
-		expect(tabDestinations(dismissed, 'sent')).toEqual([sent]);
-		expect(tabDate(post, 'queue')).toBe('2026-12-22T15:00:00Z');
-		expect(tabDate(post, 'sent')).toBe('2026-12-20T09:01:00Z');
-		expect(tabDate({ ...post, status: 'failed', renditions: [broke, waits] }, 'queue')).toBe(
-			'2026-12-22T15:00:00Z'
-		);
-		const later = {
-			status: 'scheduled',
-			scheduled_at: '2026-12-21T09:00:00Z',
-			renditions: [{ status: 'scheduled' }]
-		};
-		expect(sortPosts([post, later], 'oldest', (item) => tabDate(item, 'queue'))).toEqual([
-			later,
-			post
-		]);
-	});
-
-	it("dates a post on a channel's own page by that channel", () => {
-		const post = {
-			status: 'scheduled',
-			scheduled_at: '2026-12-20T09:00:00Z',
-			renditions: [
-				{ id: 'x', status: 'scheduled' },
-				{ id: 'ig', status: 'scheduled', schedule_override: '2026-12-22T15:00:00Z' }
-			]
-		};
-		expect(tabDate(post, 'queue')).toBe('2026-12-20T09:00:00Z');
-		expect(tabDate(post, 'queue', (channel) => channel.id === 'ig')).toBe('2026-12-22T15:00:00Z');
-	});
-
 	it('marks a channel the person posts themselves only while it waits for them', () => {
 		expect(postedByPerson({ status: 'scheduled', delivery_mode: 'reminder' })).toBe(true);
 		expect(postedByPerson({ status: 'scheduled', delivery_mode: 'automatic' })).toBe(false);
@@ -144,6 +96,11 @@ describe('post views', () => {
 		];
 		expect(sortPosts(posts, 'newest').map((post) => post.id)).toEqual(['c', 'b', 'a']);
 		expect(sortPosts(posts, 'oldest').map((post) => post.id)).toEqual(['a', 'b', 'c']);
+		const made = [
+			{ ...posts[0], created_at: '2026-12-01T00:00:00Z' },
+			{ ...posts[1], created_at: '2026-11-01T00:00:00Z' }
+		];
+		expect(sortPosts(made, 'created').map((post) => post.id)).toEqual(['b', 'c']);
 	});
 
 	it('keeps posts of today, this week or this month in the viewer zone', () => {
@@ -173,10 +130,5 @@ describe('post views', () => {
 		expect(platformChannels(accounts, 'instagram', null)).toEqual(['ig1', 'ig2']);
 		expect(platformChannels(accounts, 'instagram', ['yt', 'ig2'])).toEqual(['ig2']);
 		expect(platformChannels(accounts, 'tiktok', null)).toEqual([]);
-	});
-
-	it('shortens an id for its chip', () => {
-		expect(shortId('15a5b192-0133-4ee7-8f29-558c782b41b7')).toBe('15a5b19…');
-		expect(shortId('abc')).toBe('abc');
 	});
 });

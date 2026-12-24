@@ -30,7 +30,7 @@ export type AppRouteFamily =
 
 const appRouteFamilies = {
 	root: ['/'],
-	publications: ['/publications', '/calendar'],
+	publications: ['/publications', '/calendar', '/queues'],
 	review: ['/review'],
 	communications: ['/inbox', '/community'],
 	ideate: ['/create'],

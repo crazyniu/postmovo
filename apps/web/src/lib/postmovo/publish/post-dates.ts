@@ -1,0 +1,32 @@
+// The Posts page's dates, in the time zone it shows and the person's clock.
+import { getLocaleTag } from '#lib/i18n.ts';
+import { timeLocale } from '../preferences/personal.svelte.ts';
+
+export interface PostDates {
+	/** "Dec 23, 2026". */
+	day: (at: string | undefined) => string;
+	/** "10:52 PM". */
+	time: (at: string | undefined) => string;
+	/** "Dec 23, 10:52 PM GMT+8". */
+	moment: (at: string | undefined) => string;
+}
+
+export function createPostDates(timeZone: string): PostDates {
+	const day = new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'medium', timeZone });
+	const time = new Intl.DateTimeFormat(timeLocale(), {
+		hour: 'numeric',
+		minute: '2-digit',
+		timeZone
+	});
+	const moment = new Intl.DateTimeFormat(timeLocale(), {
+		month: 'short',
+		day: 'numeric',
+		hour: 'numeric',
+		minute: '2-digit',
+		timeZoneName: 'shortOffset',
+		timeZone
+	});
+	const write = (format: Intl.DateTimeFormat) => (at: string | undefined) =>
+		at ? format.format(new Date(at)) : '';
+	return { day: write(day), time: write(time), moment: write(moment) };
+}
