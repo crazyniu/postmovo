@@ -1,6 +1,7 @@
 /* oxlint-disable anti-slop/no-chained-type-assertions, anti-slop/require-safety-comment-for-type-assertion -- The composer host is a large interface; these tests supply the exact fields image fitting reads, and the API client fixtures the declared prepare-image contract. */
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { client } from '#lib/api/client.ts';
+import { attachments } from '#lib/postmovo/composer/attachment.ts';
 import { ComposerMedia } from './media.svelte';
 
 type Host = ConstructorParameters<typeof ComposerMedia>[0];
@@ -103,14 +104,15 @@ it('fits an oversized image for its account once, without user interaction', asy
 
 it('does not retry a failed fit until the media or limits change', async () => {
 	post.mockResolvedValue({
-		error: { detail: 'too large' },
-		response: new Response()
+		error: { status: 422, detail: 'Animated images cannot be fitted without losing frames' },
+		response: new Response(null, { status: 422 })
 	} as never);
 	const { host, media, resolvedCapabilities } = setup();
 
 	await media.autoFitNext();
-	expect(host.error).toContain('too large');
-	expect(host.error).toMatch(/^.+: too large$/);
+	expect(host.error).toBe(
+		'Bluesky: Could not fit this image within the network’s limits. Animated images cannot be fitted without losing frames'
+	);
 	expect(media.nextAutoFit()).toBeNull();
 	await media.autoFitNext();
 	expect(post).toHaveBeenCalledTimes(1);
@@ -211,6 +213,16 @@ it('shows a chosen file in its post at once and keeps the same picture when it i
 	await vi.waitFor(() => expect(host.posts[0].mediaIds).toEqual(['cat']));
 	expect(media.pasteMediaUploads).toEqual([]);
 	expect(media.localPreviews.get('cat')).toBe(upload.previewURL);
+});
+
+it('shows an iPhone photo from the server, because most browsers cannot open the file', async () => {
+	const { host, media, uploads } = emptyComposer(['p1']);
+	expect(media.addFiles([new File(['x'], 'cat.HEIC')])).toBe(true);
+	expect(attachments(media, [], media.pasteMediaUploads)).toMatchObject([{ src: '', local: '' }]);
+
+	uploads[0](storedPicture);
+	await vi.waitFor(() => expect(host.posts[0].mediaIds).toEqual(['cat']));
+	expect(attachments(media, ['cat'], [])[0].src).toContain('/media/cat');
 });
 
 it('gives a dropped file to the post under the pointer, not also to the window behind it', () => {

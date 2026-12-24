@@ -69,3 +69,13 @@ func channelsOf(plan postmovoplans.Plan, quantities map[int]int) int {
 	}
 	return channels
 }
+
+// MonthlyPrice is what the channels cost a month at the monthly rates, in US
+// dollars.
+func MonthlyPrice(plan postmovoplans.Plan, channels int) int {
+	total := 0
+	for tier, quantity := range tierQuantities(plan, channels) {
+		total += quantity * planRates[plan][tier].Monthly
+	}
+	return total
+}

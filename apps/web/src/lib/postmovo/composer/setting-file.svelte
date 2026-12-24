@@ -12,12 +12,14 @@
 		label: string;
 		/** The stored file's id. */
 		value: string;
+		/** Says that a file from before is there; its name is not known. */
+		added: string;
 		accept: string;
 		onChoose: (file: File) => void | Promise<void>;
 		onRemove: () => void;
 	}
 
-	let { id, label, value, accept, onChoose, onRemove }: Props = $props();
+	let { id, label, value, added, accept, onChoose, onRemove }: Props = $props();
 
 	let name = $state('');
 	let uploading = $state(false);
@@ -42,7 +44,7 @@
 
 <div class="mt-1 flex min-h-[var(--theme-control-height)] items-center gap-2">
 	{#if value && !uploading}
-		<TruncatedText as="p" text={name || m.compose_uploaded_media()} class="min-w-0 text-sm" />
+		<TruncatedText as="p" text={name || added} class="min-w-0 text-sm" />
 	{/if}
 	<FileUploadButton
 		{id}

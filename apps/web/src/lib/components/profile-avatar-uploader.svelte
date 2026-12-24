@@ -12,6 +12,8 @@
 		parseAvatarUploadErrorDetail,
 		parseAvatarUploadResponse
 	} from '#lib/avatar-upload-response.ts';
+	import { heicToJpeg, isHeicFile } from '#lib/media/heic.ts';
+	import { MEDIA_IMAGE_MAX_BYTES } from '#lib/media-input.ts';
 	import { formatBytes } from '#lib/video/constraints.ts';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -32,6 +34,7 @@
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let file = $state.raw<File | null>(null);
 	let previewURL = $state('');
+	let opening = $state(false);
 	let zoom = $state(1);
 	let horizontal = $state(0);
 	let vertical = $state(0);
@@ -61,15 +64,28 @@
 
 	function chooseFile(): void {
 		const selected = fileInput?.files?.[0];
-		if (selected) setFile(selected);
+		if (selected) void setFile(selected);
 		if (fileInput) fileInput.value = '';
 	}
 
-	function setFile(candidate: File): void {
-		error = validate(candidate);
+	async function setFile(chosen: File): Promise<void> {
+		error = validate(chosen);
 		if (error) {
 			onError?.(error);
 			return;
+		}
+		let candidate = chosen;
+		if (isHeicFile(chosen)) {
+			opening = true;
+			try {
+				candidate = await heicToJpeg(chosen);
+			} catch {
+				error = m.media_heic_conversion_failed();
+				return;
+			} finally {
+				opening = false;
+			}
+			if (!mounted || !open) return;
 		}
 		clearFile();
 		file = candidate;
@@ -82,8 +98,16 @@
 
 	function validate(candidate: File): string {
 		if (candidate.size <= 0) return m.avatar_upload_empty();
-		if (candidate.size > 4 * 1024 * 1024) return m.avatar_upload_too_large();
-		if (!candidate.type.startsWith('image/')) return m.avatar_upload_type();
+		if (!candidate.type.startsWith('image/') && !isHeicFile(candidate)) {
+			return m.avatar_upload_type();
+		}
+		// A GIF is saved as it is. Every other picture is cropped to a small one first.
+		if (candidate.type === 'image/gif' && candidate.size > 4 * 1024 * 1024) {
+			return m.avatar_upload_too_large();
+		}
+		if (candidate.size > MEDIA_IMAGE_MAX_BYTES) {
+			return m.media_upload_file_too_large({ name: candidate.name });
+		}
 		return '';
 	}
 
@@ -243,7 +267,7 @@
 
 		<div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
 			{#if mode === 'camera'}
-				<CameraCapture onCapture={setFile} />
+				<CameraCapture onCapture={(photo) => void setFile(photo)} />
 			{:else if file && previewURL}
 				<div class="grid gap-5 sm:grid-cols-[15rem_minmax(0,1fr)] sm:items-start">
 					<div class="mx-auto size-60 overflow-hidden rounded-full bg-muted ring-1 ring-border">
@@ -298,11 +322,15 @@
 				<button
 					type="button"
 					class="flex min-h-52 w-full flex-col items-center justify-center rounded-xl border border-dashed bg-muted/15 px-5 text-center hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring"
+					disabled={opening}
 					onclick={() => fileInput?.click()}
 				>
 					<span
 						class="mb-3 flex size-11 items-center justify-center rounded-lg bg-background ring-1 ring-border"
-						><ThemeIcon role="image" class="size-5 text-primary" /></span
+						>{#if opening}<ProtectedIcon
+								icon="loading"
+								class="size-5 animate-spin text-primary motion-reduce:animate-none"
+							/>{:else}<ThemeIcon role="image" class="size-5 text-primary" />{/if}</span
 					>
 					<span class="font-medium">{m.avatar_upload_title()}</span>
 					<span class="mt-1 text-sm text-muted-foreground">{m.avatar_upload_limits()}</span>
@@ -311,7 +339,7 @@
 			<Input
 				bind:ref={fileInput}
 				type="file"
-				accept="image/png,image/jpeg,image/gif,image/webp"
+				accept="image/png,image/jpeg,image/gif,image/webp,.heic,.heif"
 				class="sr-only"
 				onchange={chooseFile}
 			/>

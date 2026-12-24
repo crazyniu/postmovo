@@ -32,6 +32,8 @@
   ],
   // Secrets are set with `wrangler secret bulk`; see docs/development/cloudflare-deployment.md.
   "vars": {
+    // The instance has 1 GiB. Below this limit Go frees decoded pictures before the memory runs out.
+    "GOMEMLIMIT": "700MiB",
     "OPENPOST_PORT": "8080",
     "OPENPOST_APP_URL": "https://app.postmovo.com",
     "OPENPOST_PUBLIC_URL": "https://app.postmovo.com",

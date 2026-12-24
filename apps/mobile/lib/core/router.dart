@@ -24,72 +24,116 @@ import '../features/posts/post_page.dart';
 import '../features/posts/posts_page.dart';
 import '../features/start/email_page.dart';
 import '../features/start/first_channel_page.dart';
-import '../features/start/launch_page.dart';
 import '../features/start/welcome_page.dart';
 import '../models/post.dart';
 import '../ui/shell.dart';
 import '../ui/tokens.dart';
 import 'session.dart';
 
-/// Pages from the side: the old page moves a third of the way and dims a little.
-class SidePage<T> extends CustomTransitionPage<T> {
-  SidePage({required super.child, super.key, super.name})
-    : super(
-        transitionDuration: Motion.push,
-        reverseTransitionDuration: Motion.pop,
-        transitionsBuilder: (context, incoming, outgoing, child) {
-          if (context.calm) return FadeTransition(opacity: incoming, child: child);
-          final turn = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
-          final come = CurvedAnimation(
-            parent: incoming,
-            curve: Motion.glide,
-            reverseCurve: Motion.glide.flipped,
-          );
-          final go = CurvedAnimation(
-            parent: outgoing,
-            curve: Motion.glide,
-            reverseCurve: Motion.glide.flipped,
-          );
-          return SlideTransition(
-            position: Tween(begin: Offset.zero, end: Offset(-.3 * turn, 0)).animate(go),
-            child: SlideTransition(
-              position: Tween(begin: Offset(turn, 0), end: Offset.zero).animate(come),
-              child: child,
-            ),
-          );
-        },
-      );
+/// How a page comes: from the side for the next step, from below for a piece of work of its own
+/// (writing, the account, the plans), or fading in.
+enum Way { side, up, fade }
+
+class WayPage<T> extends Page<T> {
+  const WayPage(this.way, {super.key, required this.child});
+
+  final Way way;
+  final Widget child;
+
+  @override
+  Route<T> createRoute(BuildContext context) => _WayRoute(this);
 }
 
-/// Whole pages from below: writing, the account, the plans.
-class RisingPage<T> extends CustomTransitionPage<T> {
-  RisingPage({required super.child, super.key, super.name})
-    : super(
-        fullscreenDialog: true,
-        transitionDuration: Motion.sheet,
-        reverseTransitionDuration: Motion.pop,
-        transitionsBuilder: (context, incoming, _, child) => context.calm
-            ? FadeTransition(opacity: incoming, child: child)
-            : SlideTransition(
-                position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
-                  CurvedAnimation(
-                    parent: incoming,
-                    curve: Motion.glide,
-                    reverseCurve: Motion.glide.flipped,
-                  ),
-                ),
-                child: child,
-              ),
-      );
-}
+class _WayRoute<T> extends PageRoute<T> {
+  _WayRoute(WayPage<T> page) : super(settings: page, fullscreenDialog: page.way == Way.up);
 
-class FadePage<T> extends CustomTransitionPage<T> {
-  FadePage({required super.child, super.key, super.name})
-    : super(
-        transitionDuration: const Duration(milliseconds: 350),
-        transitionsBuilder: (_, incoming, _, child) =>
-            FadeTransition(opacity: incoming, child: child),
+  WayPage<T> get _page => settings as WayPage<T>;
+
+  // Kept for the life of the page: one that is turned back halfway goes on from where it is.
+  CurvedAnimation? _come, _go;
+
+  @override
+  void dispose() {
+    _come?.dispose();
+    _go?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  Duration get transitionDuration => switch (_page.way) {
+    Way.side => Motion.push,
+    Way.up => Motion.sheet,
+    Way.fade => const Duration(milliseconds: 350),
+  };
+
+  @override
+  Duration get reverseTransitionDuration => Motion.pop;
+
+  /// This page makes way only for one from the side; one from below covers it where it lies.
+  @override
+  bool canTransitionTo(TransitionRoute<dynamic> next) =>
+      next is _WayRoute && next._page.way == Way.side;
+
+  @override
+  Widget buildPage(BuildContext context, Animation<double> _, Animation<double> _) =>
+      Semantics(scopesRoute: true, explicitChildNodes: true, child: _page.child);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> incoming,
+    Animation<double> outgoing,
+    Widget child,
+  ) {
+    if (context.calm || _page.way == Way.fade) {
+      return FadeTransition(
+        opacity: incoming,
+        child: context.calm ? child : _aside(context, outgoing, child),
       );
+    }
+    return SlideTransition(
+      position: (_come ??= _glide(incoming)).drive(
+        Tween(
+          begin: _page.way == Way.up ? const Offset(0, 1) : Offset(_turn(context), 0),
+          end: Offset.zero,
+        ),
+      ),
+      child: _aside(context, outgoing, child),
+    );
+  }
+
+  /// The old page moves a third of the way and dims a little.
+  Widget _aside(BuildContext context, Animation<double> outgoing, Widget child) {
+    final go = _go ??= _glide(outgoing);
+    return SlideTransition(
+      position: go.drive(Tween(begin: Offset.zero, end: Offset(-.3 * _turn(context), 0))),
+      child: DecoratedBoxTransition(
+        position: DecorationPosition.foreground,
+        decoration: go.drive(
+          DecorationTween(
+            begin: const BoxDecoration(color: Color(0x00170D38)),
+            end: const BoxDecoration(color: Color(0x1F170D38)),
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
+
+  static double _turn(BuildContext context) =>
+      Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+
+  static CurvedAnimation _glide(Animation<double> of) =>
+      CurvedAnimation(parent: of, curve: Motion.glide, reverseCurve: Motion.glide.flipped);
 }
 
 GoRoute side(
@@ -99,7 +143,8 @@ GoRoute side(
 }) => GoRoute(
   path: path,
   parentNavigatorKey: rootKey,
-  pageBuilder: (context, state) => SidePage(key: state.pageKey, child: build(context, state)),
+  pageBuilder: (context, state) =>
+      WayPage(Way.side, key: state.pageKey, child: build(context, state)),
   routes: routes,
 );
 
@@ -110,26 +155,17 @@ GoRoute rising(
 }) => GoRoute(
   path: path,
   parentNavigatorKey: rootKey,
-  pageBuilder: (context, state) => RisingPage(key: state.pageKey, child: build(context, state)),
+  pageBuilder: (context, state) =>
+      WayPage(Way.up, key: state.pageKey, child: build(context, state)),
   routes: routes,
 );
 
 final rootKey = GlobalKey<NavigatorState>();
 
-/// The plane has flown in; until then the launch page stays.
-class LaunchNotifier extends Notifier<bool> {
-  @override
-  bool build() => false;
-  void done() => state = true;
-}
-
-final launchedProvider = NotifierProvider<LaunchNotifier, bool>(LaunchNotifier.new);
-
 final routerProvider = Provider<GoRouter>((ref) {
   final changed = ValueNotifier(0);
   ref
     ..listen(sessionProvider.select((s) => s.state), (_, _) => changed.value++)
-    ..listen(launchedProvider, (_, _) => changed.value++)
     ..onDispose(changed.dispose);
   final router = GoRouter(
     navigatorKey: rootKey,
@@ -137,7 +173,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: changed,
     redirect: (context, state) {
       final session = ref.read(sessionProvider).state, at = state.matchedLocation;
-      if (!ref.read(launchedProvider) || session == SessionState.starting) {
+      if (session == SessionState.starting) {
         return at == '/launch' ? null : '/launch';
       }
       final outside = at.startsWith('/welcome') || at == '/launch';
@@ -147,11 +183,17 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/launch',
-        pageBuilder: (_, state) => FadePage(key: state.pageKey, child: const LaunchPage()),
+        // Only the ground: the launch curtain lies over it.
+        pageBuilder: (_, state) => WayPage(
+          Way.fade,
+          key: state.pageKey,
+          child: const ColoredBox(color: Palette.launch),
+        ),
       ),
       GoRoute(
         path: '/welcome',
-        pageBuilder: (_, state) => FadePage(key: state.pageKey, child: const WelcomePage()),
+        pageBuilder: (_, state) =>
+            WayPage(Way.fade, key: state.pageKey, child: const WelcomePage()),
         routes: [
           side('email', (_, _) => const EmailPage()),
           side('join', (_, _) => const EmailPage(join: true)),
@@ -195,7 +237,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       rising('/plans/trial-ended', (_, _) => const TrialEndedPage()),
       rising('/plans/done', (_, s) => PlanDonePage(network: s.extra as String?)),
       StatefulShellRoute(
-        pageBuilder: (_, state, shell) => FadePage(key: state.pageKey, child: shell),
+        pageBuilder: (_, state, shell) => WayPage(Way.fade, key: state.pageKey, child: shell),
         navigatorContainerBuilder: (_, shell, children) => Shell(shell: shell, pages: children),
         builder: null,
         branches: [

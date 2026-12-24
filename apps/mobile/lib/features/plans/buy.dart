@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,38 +8,69 @@ import '../../core/days.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../account/account_data.dart';
 import '../posts/posts_data.dart';
 import 'plans_data.dart';
+import 'store.dart';
 
-/// The store of this phone, by its own name.
-String get storeName => defaultTargetPlatform == TargetPlatform.iOS ? 'App Store' : 'Google Play';
-
-/// The same store in the server's words.
-String get storeKey => defaultTargetPlatform == TargetPlatform.iOS ? 'app_store' : 'google_play';
-
-/// Buys [order] in the phone's store. False when nothing was bought.
+/// Buys [order] in the phone's store and says how it went. True when the plan runs.
 Future<bool> buy(BuildContext context, WidgetRef ref, Order order) async {
-  say(context, context.t.storeClosed(storeName), bad: true);
+  final deal = await ref.read(cashierProvider).buy(order);
+  if (!context.mounted) return false;
+  if (deal == Deal.on) return true;
+  if (deal == Deal.later) {
+    final plan = ref.read(planProvider).value, line = plan == null ? null : nextLine(context, plan);
+    if (line != null) {
+      say(context, line);
+      context.pop();
+    }
+    return false;
+  }
+  _tell(context, deal, ref.read(planProvider).value);
   return false;
 }
 
 /// Asks the store for what this person bought before, on this phone or another.
 Future<void> restore(BuildContext context, WidgetRef ref) async {
-  ref.invalidate(planProvider);
   try {
-    final plan = await ref.read(planProvider.future);
-    if (context.mounted) {
-      say(
-        context,
-        plan.subscribed ? context.t.planFound(planName(plan.name)) : context.t.nothingToRestore,
-      );
-    }
+    final deal = await ref.read(cashierProvider).restore();
+    if (context.mounted) _tell(context, deal, ref.read(planProvider).value);
   } on ApiError catch (e) {
     if (context.mounted) say(context, troubleText(context, e), bad: true);
   }
+}
+
+/// The smaller plan that waits, and from when.
+String? nextLine(BuildContext context, Plan plan) => switch (plan.next) {
+  null => null,
+  (:final order, :final at) => context.t.nextPlan(
+    order.name,
+    context.t.channelCount(order.channels),
+    context.dayMonth(at),
+  ),
+};
+
+void _tell(BuildContext context, Deal deal, Plan? plan) {
+  final t = context.t;
+  final (text, bad) = switch (deal) {
+    Deal.on || Deal.later || Deal.found => (t.planFound(planName(plan?.name ?? '')), false),
+    Deal.confirming => (t.buyConfirming(storeName), false),
+    Deal.pending => (t.buyPending(storeName), false),
+    Deal.canceled => (t.buyCanceled, false),
+    Deal.nothing => (t.nothingToRestore, false),
+    Deal.closed => (t.storeSoon(storeName), false),
+    Deal.elsewhere => (t.buyElsewhere(storeName), true),
+    Deal.otherStore => (t.buyOtherStore, true),
+    Deal.otherAccount => (t.buyOtherAccount(storeName), true),
+    Deal.twice => (storeKey == 'app_store' ? t.buyTwiceApple : t.buyTwiceGoogle, true),
+    Deal.test => (t.buyTest, true),
+    Deal.notAllowed => (t.ownerBuys, true),
+    Deal.failed => (t.buyFailed(storeName), true),
+  };
+  say(context, text, bad: bad);
 }
 
 /// Starts the trial. The person asks for it; it never starts by itself.
@@ -92,22 +122,25 @@ class _TrialState extends ConsumerState<_Trial> {
     final c = context.c, t = context.t, end = DateTime.now().add(Duration(days: widget.days));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: risen([
         const SizedBox(height: 14),
         Row(
           spacing: 6,
           children: [
             for (var i = 0; i < widget.days; i++)
               Expanded(
-                child: Container(
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: i == 0
-                        ? c.brand
-                        : i == widget.days - 1
-                        ? c.trail
-                        : c.soft,
-                    borderRadius: BorderRadius.circular(4),
+                child: Rise.pop(
+                  order: i ~/ 2,
+                  child: Container(
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: i == 0
+                          ? c.brand
+                          : i == widget.days - 1
+                          ? c.trail
+                          : c.soft,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                 ),
               ),
@@ -141,7 +174,7 @@ class _TrialState extends ConsumerState<_Trial> {
         BigButton(t.trialStart(widget.days), busy: _busy, onTap: _start),
         const SizedBox(height: 4),
         BigButton(t.notNow, kind: Kind.ghost, onTap: () => Navigator.of(context).pop()),
-      ],
+      ]),
     );
   }
 }
@@ -155,18 +188,21 @@ class Gains extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      for (final line in lines)
+      for (final (i, line) in lines.indexed)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             spacing: 10,
             children: [
-              Container(
-                width: 24,
-                height: 24,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: context.c.soft),
-                child: PmIcon('check', size: 14, color: context.c.brandText),
+              Rise.pop(
+                order: 5 + i * 2,
+                child: Container(
+                  width: 24,
+                  height: 24,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: context.c.soft),
+                  child: PmIcon('check', size: 14, color: context.c.brandText),
+                ),
               ),
               Expanded(child: Text(line, style: Ty.body.on(context.c.ink))),
             ],
@@ -208,7 +244,7 @@ class _OneMore extends ConsumerWidget {
     final paidOnly = !plan.full;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: risen([
         const SizedBox(height: 18),
         Center(
           child: MarkTrail(
@@ -253,7 +289,7 @@ class _OneMore extends ConsumerWidget {
               onTap: () => Navigator.of(context).pop('swap'),
             ),
         ],
-      ],
+      ]),
     );
   }
 }

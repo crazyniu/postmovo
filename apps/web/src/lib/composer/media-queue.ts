@@ -2,6 +2,7 @@ import {
 	MEDIA_IMAGE_MAX_BYTES,
 	MEDIA_VIDEO_MAX_BYTES,
 	inferredMediaMime,
+	isVideoMediaFile,
 	selectMediaInputFiles,
 	type MediaInputSelection
 } from '#lib/media-input.ts';
@@ -38,7 +39,6 @@ export interface ClipboardFileItem {
 }
 
 interface InternalPasteMediaUploadItem<Result> extends PasteMediaUploadItem {
-	generation: number;
 	controller: AbortController | null;
 	completion: { status: 'pending' } | { status: 'complete'; result: Result };
 }
@@ -50,7 +50,8 @@ interface PasteMediaUploadQueueOptions<Result> {
 		signal: AbortSignal;
 		onProgress: (progress: Omit<VideoPreparationProgress, 'message'>) => void;
 	}) => Promise<Result>;
-	onComplete: (item: PasteMediaUploadItem, result: Result) => void | Promise<void>;
+	/** Takes a stored file into its post, in the order the files were chosen. */
+	onComplete: (item: PasteMediaUploadItem, result: Result) => void;
 	onChange: (items: PasteMediaUploadItem[]) => void;
 	errorMessage: (cause: unknown) => string;
 	createPreviewURL?: (file: File) => string;
@@ -116,9 +117,7 @@ export class ComposerSessionMediaQueue<Result> {
 			'createPreviewURL' | 'revokePreviewURL' | 'createID' | 'maxConcurrentUploads'
 		>;
 	#items: InternalPasteMediaUploadItem<Result>[] = [];
-	#generation = 0;
-	readonly #activeTargets = new Set<string>();
-	#activeUploadCount = 0;
+	readonly #running = new Set<InternalPasteMediaUploadItem<Result>>();
 	readonly #maxConcurrentUploads: number;
 
 	constructor(options: PasteMediaUploadQueueOptions<Result>) {
@@ -141,7 +140,6 @@ export class ComposerSessionMediaQueue<Result> {
 			stage: 'uploading',
 			progress: null,
 			error: '',
-			generation: this.#generation,
 			controller: null,
 			completion: { status: 'pending' }
 		}));
@@ -153,7 +151,7 @@ export class ComposerSessionMediaQueue<Result> {
 	}
 
 	retry(id: string): void {
-		const item = this.#find(id);
+		const item = this.#items.find((candidate) => candidate.id === id);
 		if (item?.status !== 'failed') return;
 		item.status = 'queued';
 		item.progress = null;
@@ -163,72 +161,36 @@ export class ComposerSessionMediaQueue<Result> {
 	}
 
 	remove(id: string): void {
-		const item = this.#find(id);
-		if (!item) return;
-		this.#remove(item);
-		this.#emit();
-		this.#schedule();
+		this.discardWhere((item) => item.id === id);
 	}
 
 	discardWhere(predicate: (item: PasteMediaUploadItem) => boolean): void {
 		const removed = this.#items.filter((item) => predicate(this.#publicItem(item)));
 		if (removed.length === 0) return;
-		const removedIDs = new Set(removed.map((item) => item.id));
-		this.#items = this.#items.filter((item) => !removedIDs.has(item.id));
-		for (const item of removed) {
-			item.controller?.abort();
-			this.#revoke(item.previewURL);
-		}
+		for (const item of removed) this.#remove(item);
+		this.#handOver();
 		this.#emit();
 		this.#schedule();
 	}
 
 	reset(): void {
-		this.#generation += 1;
-		const removed = this.#items;
-		this.#items = [];
-		for (const item of removed) {
-			item.controller?.abort();
-			this.#revoke(item.previewURL);
-		}
-		this.#emit();
-		this.#schedule();
-	}
-
-	#find(id: string): InternalPasteMediaUploadItem<Result> | undefined {
-		return this.#items.find((item) => item.id === id);
-	}
-
-	#isLive(item: InternalPasteMediaUploadItem<Result>): boolean {
-		return item.generation === this.#generation && this.#find(item.id) === item;
+		this.discardWhere(() => true);
 	}
 
 	#schedule(): void {
-		while (this.#activeUploadCount < this.#maxConcurrentUploads) {
-			const item = this.#items.find((candidate) => {
-				if (candidate.generation !== this.#generation || candidate.status !== 'queued') {
-					return false;
-				}
-				const targetKey = pasteMediaTargetKey(candidate.target);
-				const firstForTarget = this.#items.find(
-					(other) =>
-						other.generation === candidate.generation &&
-						pasteMediaTargetKey(other.target) === targetKey
-				);
-				return (
-					firstForTarget === candidate &&
-					!this.#activeTargets.has(`${candidate.generation}\u0000${targetKey}`)
-				);
-			});
+		while (this.#running.size < this.#maxConcurrentUploads) {
+			// Preparing a video keeps the computer busy, so videos take turns.
+			const videoRunning = [...this.#running].some(({ file }) => isVideoMediaFile(file));
+			const item = this.#items.find(
+				({ status, file }) => status === 'queued' && !(videoRunning && isVideoMediaFile(file))
+			);
 			if (!item) return;
-			const lockKey = `${item.generation}\u0000${pasteMediaTargetKey(item.target)}`;
-			this.#activeTargets.add(lockKey);
-			this.#activeUploadCount += 1;
-			void this.#process(item, lockKey);
+			this.#running.add(item);
+			void this.#process(item);
 		}
 	}
 
-	async #process(item: InternalPasteMediaUploadItem<Result>, lockKey: string): Promise<void> {
+	async #process(item: InternalPasteMediaUploadItem<Result>): Promise<void> {
 		const controller = new AbortController();
 		item.controller = controller;
 		item.status = 'uploading';
@@ -237,42 +199,56 @@ export class ComposerSessionMediaQueue<Result> {
 		item.error = '';
 		this.#emit();
 		try {
-			let result: Result;
 			if (item.completion.status === 'pending') {
-				result = await this.#options.upload({
+				const result = await this.#options.upload({
 					file: item.file,
 					target: item.target,
 					signal: controller.signal,
 					onProgress: ({ stage, fraction, indeterminate }) => {
-						if (!this.#isLive(item) || item.status !== 'uploading') return;
+						if (!this.#items.includes(item) || item.status !== 'uploading') return;
 						item.stage = stage;
 						item.progress = indeterminate ? null : Math.max(0, Math.min(1, fraction));
 						this.#emit();
 					}
 				});
 				item.completion = { status: 'complete', result };
-			} else {
-				result = item.completion.result;
 			}
-			if (!this.#isLive(item) || controller.signal.aborted) return;
-			const outcome = this.#options.onComplete(this.#publicItem(item), result);
-			// Without a pause the stored file takes the upload's place in one step.
-			if (outcome instanceof Promise) await outcome;
-			if (!this.#isLive(item)) return;
-			this.#remove(item);
-			this.#emit();
+			// It may still wait for a file chosen before it.
+			item.progress = 1;
 		} catch (cause) {
-			if (!this.#isLive(item)) return;
-			item.controller = null;
-			item.status = 'failed';
-			item.error = this.#options.errorMessage(cause);
-			item.progress = null;
-			this.#emit();
-		} finally {
-			this.#activeTargets.delete(lockKey);
-			this.#activeUploadCount = Math.max(0, this.#activeUploadCount - 1);
-			this.#schedule();
+			this.#fail(item, cause);
 		}
+		this.#running.delete(item);
+		if (this.#items.includes(item)) {
+			this.#handOver();
+			this.#emit();
+		}
+		this.#schedule();
+	}
+
+	/** Stored files join their post in the order they were chosen. A failed one holds up nobody. */
+	#handOver(): void {
+		const waiting = new Set<string>();
+		for (const item of [...this.#items]) {
+			const target = pasteMediaTargetKey(item.target);
+			if (item.status === 'failed' || waiting.has(target)) continue;
+			if (item.completion.status === 'pending') {
+				waiting.add(target);
+				continue;
+			}
+			try {
+				this.#options.onComplete(this.#publicItem(item), item.completion.result);
+				this.#remove(item);
+			} catch (cause) {
+				this.#fail(item, cause);
+			}
+		}
+	}
+
+	#fail(item: InternalPasteMediaUploadItem<Result>, cause: unknown): void {
+		item.status = 'failed';
+		item.error = this.#options.errorMessage(cause);
+		item.progress = null;
 	}
 
 	#remove(item: InternalPasteMediaUploadItem<Result>): void {

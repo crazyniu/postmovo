@@ -6,6 +6,7 @@ const markdownNetworks = new Set<string>([
   "hashnode",
   "lemmy",
   "listmonk",
+  "peertube",
   "piefed",
   "reddit",
   "whop",

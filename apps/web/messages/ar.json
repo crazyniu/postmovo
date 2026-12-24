@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "تم الإرسال",
 	"publication_delivery_awaiting_user": "أكمل النشر في TikTok",
 	"publication_delivery_provider_scheduled": "تمت الجدولة على الشبكة",
-	"publication_delivery_live": "منشور مباشرة",
 	"publication_delivery_rejected": "مرفوض",
 	"publication_delivery_ambiguous": "جارٍ التحقّق",
 	"publication_delivery_manual_resolution": "مطلوب مراجعة يدوية",
@@ -1112,7 +1111,7 @@
 	"avatar_upload_title": "اختيار صورة الملف الشخصي",
 	"avatar_upload_description": "ارفع صورة أو التقط واحدة، ثم اضبط القص المربع قبل الحفظ.",
 	"avatar_upload_choose_another": "اختيار صورة أخرى",
-	"avatar_upload_limits": "PNG أو JPEG أو GIF أو WebP · حتى 4 MB",
+	"avatar_upload_limits": "PNG، JPEG، HEIC، WebP، GIF",
 	"avatar_upload_preview": "معاينة صورة الملف الشخصي",
 	"common_horizontal_position": "الموضع الأفقي",
 	"common_vertical_position": "الموضع العمودي",
@@ -1159,6 +1158,7 @@
 	"stock_results_shown": "عرض {count} من النتائج",
 	"common_load_more": "تحميل المزيد",
 	"media_svg_conversion_failed": "تعذّر تحويل ملف SVG هذا إلى PNG. صدّره بصيغة PNG وحاول مرة أخرى.",
+	"media_heic_conversion_failed": "تعذّر تحويل صورة HEIC هذه إلى JPEG. صدّرها بصيغة JPEG وحاول مرة أخرى.",
 	"media_add_alt_text": "إضافة نص بديل",
 	"prompts_all_categories": "كل الفئات",
 	"settings_groups_label": "أقسام الإعدادات",
@@ -3277,5 +3277,6 @@
 	"publication_history_retried": "جارٍ النشر مرة أخرى",
 	"publication_history_comment_done": "تم تنفيذ الإجراء على التعليق",
 	"publication_history_comment_failed": "تعذّر تنفيذ الإجراء على التعليق",
-	"publication_history_archived": "تمت أرشفة المنشور"
+	"publication_history_archived": "تمت أرشفة المنشور",
+	"postmovo_caption_file_added": "تمت إضافة ملف الترجمة"
 }

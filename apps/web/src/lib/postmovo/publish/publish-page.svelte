@@ -48,7 +48,6 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { formatSocialAccountName } from '#lib/utils.ts';
 	import { channelNeedsReconnect, queuePausesQueryOptions } from '#lib/postmovo/shell.ts';
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
 	import { connectDialog } from '#lib/postmovo/channels/connect-dialog.svelte.ts';
@@ -109,6 +108,7 @@
 	import type { CalendarGroup } from './calendar.ts';
 	import PublishViewSwitch from './publish-view-switch.svelte';
 	import { channelSelection, channelSelectionParams } from './channel-filter.ts';
+	import { channelName, renditionChannel } from './channel-name.ts';
 	import { inChannels } from './calendar.ts';
 	import { postMatchesSearch, searchWords } from './post-search.ts';
 	import { postName } from './post-title.ts';
@@ -195,6 +195,8 @@
 	const pickedChannels = $derived(channelSelection(page.url));
 	const channels = $derived(platformChannels(accounts, platform, pickedChannels));
 	const platforms = $derived(platformsOf(accounts));
+	const channelOf = (rendition: Rendition) =>
+		renditionChannel(rendition, accountByID.get(rendition.social_account_id));
 	function needsReconnectByID(accountID: string): boolean {
 		const account = accountByID.get(accountID);
 		return account !== undefined && channelNeedsReconnect(account);
@@ -447,9 +449,8 @@
 			})
 			.map((rendition) => ({
 				id: rendition.social_account_id,
-				name: renditionChannelName(rendition),
 				platform: rendition.platform,
-				avatarUrl: accountByID.get(rendition.social_account_id)?.account_avatar_url ?? undefined
+				...channelOf(rendition)
 			}));
 		const failedOne = renditions.find((rendition) => rendition.status === 'failed');
 		let state = publication.status;
@@ -547,16 +548,6 @@
 			: ''
 	);
 
-	function channelName(account: SocialAccount | undefined, platform = '') {
-		return (
-			formatSocialAccountName(account?.account_username, account?.platform ?? platform) ||
-			account?.slug ||
-			platform
-		);
-	}
-	function renditionChannelName(rendition: Rendition) {
-		return channelName(accountByID.get(rendition.social_account_id), rendition.platform);
-	}
 	function postHref(publication: Publication) {
 		return resolveAppPath(`/publications/${encodeURIComponent(publication.id)}`);
 	}
@@ -965,7 +956,7 @@
 			entries = withNetworkDeleteEntry(entries, {
 				...entry,
 				id: `delete-from-network:${rendition.id}`,
-				label: out.length > 1 ? `${renditionChannelName(rendition)} · ${entry.label}` : entry.label
+				label: out.length > 1 ? `${channelOf(rendition).name} · ${entry.label}` : entry.label
 			});
 		}
 		return entries;
@@ -1116,8 +1107,8 @@
 
 <!-- One open time, for every channel that is free then. -->
 {#snippet freeTime(time: FreeTime)}
-	{@const free = time.accountIds.map((id) => accountByID.get(id))}
-	{@const names = free.map((account) => channelName(account)).join(', ')}
+	{@const free = time.accountIds.flatMap((id) => accountByID.get(id) ?? [])}
+	{@const names = free.map(channelName).join(', ')}
 	<a
 		href={resolveAppPath(
 			newPostHref({ at: time.at, accountId: time.accountIds.join(',') }, workspaceZone)
@@ -1150,9 +1141,9 @@
 		{#if recovery === 'reconcile'}
 			<p class="mt-2 text-xs text-muted-foreground">
 				<span class="font-medium text-foreground"
-					>{m.postmovo_publish_checking({ platform: rendition.platform })}</span
+					>{m.postmovo_publish_checking({ platform: getPlatformName(rendition.platform) })}</span
 				>
-				{m.postmovo_publish_checking_hint({ platform: rendition.platform })}
+				{m.postmovo_publish_checking_hint({ platform: getPlatformName(rendition.platform) })}
 			</p>
 		{:else if canEdit}
 			<div class="mt-2 flex flex-wrap gap-2">
@@ -1484,7 +1475,7 @@
 						<PostFilterMenu
 							accounts={channelAccount ? [] : accounts}
 							channels={pickedChannels}
-							channelName={(account) => channelName(account)}
+							{channelName}
 							onchannels={selectChannels}
 							tags={tagList}
 							tagIds={tagFilter}
@@ -1615,7 +1606,6 @@
 			tagsOf={(publication) => tagsFor(postTags.get(publication.id), tagList)}
 			{canEdit}
 			{accountByID}
-			{channelName}
 			{formatTime}
 			onNewPost={startSlotPost}
 			onOpenPost={(item) => openPost(item.publication)}
@@ -1643,7 +1633,6 @@
 	workspaceId={openWorkspaceId}
 	{timeZone}
 	{accountByID}
-	{channelName}
 	{formatDateTime}
 	tags={drawerRow ? tagsFor(postTags.get(drawerRow.publication.id), tagList) : []}
 	numbers={sentNumbers}
@@ -1676,7 +1665,7 @@
 	bind:open={networkDialogOpen}
 	publication={networkTarget?.publication ?? null}
 	rendition={networkTarget?.rendition ?? null}
-	channelName={networkTarget ? renditionChannelName(networkTarget.rendition) : ''}
+	channelName={networkTarget ? channelOf(networkTarget.rendition).name : ''}
 	when={networkTarget
 		? formatDateTime(renditionSentTime(networkTarget.publication, networkTarget.rendition))
 		: ''}

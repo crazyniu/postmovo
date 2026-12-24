@@ -16,6 +16,7 @@ import (
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/postmovobilling"
 	"github.com/openpost/backend/internal/services/postmovoplans"
+	"github.com/openpost/backend/internal/services/postmovostores"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 )
 
@@ -32,6 +33,8 @@ type PlansHandler struct {
 	plans *postmovoplans.Service
 	// billing sells the plans. It is nothing until Paddle is set up.
 	billing *postmovobilling.Service
+	// stores checks what was bought in the phone app.
+	stores *postmovostores.Service
 }
 
 // NewPlansHandler takes the instance's entitlement service: plans are on when
@@ -44,6 +47,12 @@ func NewPlansHandler(db *bun.DB, auth middleware.Authenticator, entitlement enti
 // WithBilling lets customers buy the plans.
 func (h *PlansHandler) WithBilling(billing *postmovobilling.Service) *PlansHandler {
 	h.billing = billing
+	return h
+}
+
+// WithPhoneStores lets customers buy the plans in the phone app.
+func (h *PlansHandler) WithPhoneStores(stores *postmovostores.Service) *PlansHandler {
+	h.stores = stores
 	return h
 }
 
@@ -87,6 +96,10 @@ type PlanBody struct {
 	BillingEmail      string     `json:"billing_email,omitempty" doc:"Where invoices go; the organization owner's address until one is set. Only for callers who can manage the plan."`
 
 	Subscription *PlanSubscription `json:"subscription,omitempty" doc:"The subscription that pays for the plan. Absent on Free, in the trial and on a plan set by an instance admin."`
+
+	// PhoneStores is for the phone app only. Its type is open so that nothing of
+	// it reaches the public API description.
+	PhoneStores any `json:"phone_stores,omitempty" hidden:"true"`
 }
 
 type PlanOutput struct {
@@ -116,6 +129,7 @@ type SetWorkspacePlanInput struct {
 
 func (h *PlansHandler) RegisterRoutes(api huma.API) {
 	h.registerCheckoutRoutes(api)
+	h.registerStoreRoutes(api)
 	huma.Register(api, huma.Operation{
 		OperationID: "get-workspace-plan", Method: http.MethodGet, Path: "/workspaces/{id}/plan",
 		Summary:     "Get the organization's plan",
@@ -283,6 +297,9 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 	}
 	if subscription := standing.Subscription; subscription.Live() {
 		body.Subscription = &PlanSubscription{Store: string(subscription.Store), Status: subscription.Status, RenewsAt: planTime(subscription.RenewsAt), EndsAt: planTime(subscription.EndsAt)}
+	}
+	if body.PhoneStores, err = h.phoneStores(ctx, standing, body.CanManage); err != nil {
+		return nil, huma.Error500InternalServerError("failed to load the store subscription")
 	}
 	if standing.TrialActive {
 		endsAt := standing.TrialEndsAt

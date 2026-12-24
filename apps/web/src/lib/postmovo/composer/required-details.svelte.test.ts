@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import '../../../routes/layout.css';
 import type { SocialAccount } from '#lib/api/client.ts';
@@ -170,4 +170,55 @@ it('groups details per channel, opens the ones to fill and names options in word
 	await expect.element(screen.getByRole('option', { name: 'Post directly' })).toBeVisible();
 	await expect.element(screen.getByRole('option', { name: 'Send to TikTok inbox' })).toBeVisible();
 	expect(screen.getByText('DIRECT_POST').elements()).toHaveLength(0);
+});
+
+it('searches a list that lives on the network and keeps the name of the choice', async () => {
+	const community = 'https://remote.example/c/makers';
+	const onChange = vi.fn();
+	const onOptionSearch = vi.fn();
+	const [field] = linkFormat.setting_groups?.[0]?.settings ?? [];
+	const lemmyPost: typeof linkFormat = {
+		...linkFormat,
+		provider: 'lemmy',
+		setting_groups: [
+			{
+				key: 'content',
+				settings: [
+					{
+						...field!,
+						key: 'community',
+						label: 'Community',
+						type: 'select',
+						control: 'remote_picker',
+						options_source: 'lemmy_communities'
+					}
+				]
+			}
+		]
+	};
+	const found = { value: community, label: '!makers@remote.example — Makers' };
+	const props = {
+		accounts: [{ ...threads, platform: 'lemmy' }],
+		resolvedByAccount: { threads: lemmyPost },
+		valuesByAccount: { threads: {} },
+		optionGroupsByAccount: { threads: { lemmy_communities: [found] } },
+		onChange,
+		onOptionSearch,
+		onAddMedia: () => {}
+	};
+	const screen = await render(RequiredDetails, props);
+	await screen.getByRole('combobox', { name: /^Community ·/ }).click();
+	await screen.getByPlaceholder('Search options').fill('makers');
+	await expect.poll(() => onOptionSearch.mock.calls.at(-1)?.[2]).toBe('makers');
+	await screen.getByRole('option', { name: /Makers/ }).click();
+	expect(onChange).toHaveBeenCalledWith(props.accounts[0], 'community', community);
+
+	// The list goes back to the communities one follows, without this one.
+	await screen.rerender({
+		valuesByAccount: { threads: { community } },
+		optionGroupsByAccount: { threads: { lemmy_communities: [] } }
+	});
+	await expect
+		.element(screen.getByRole('combobox', { name: /^Community ·/ }))
+		.toHaveTextContent('!makers@remote.example — Makers');
 });

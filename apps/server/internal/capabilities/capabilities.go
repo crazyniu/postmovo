@@ -3068,7 +3068,7 @@ func fediverseStatusSettings(pollUnavailableReason, pollHelp string) []SettingDe
 		{Key: "visibility", Label: "Visibility", Type: "select", Options: []string{"public", "unlisted", "private", "direct"}},
 		{Key: "spoiler_text", Label: "Content warning", Type: "text"},
 		{Key: "sensitive", Label: "Sensitive media", Type: "boolean"},
-		{Key: "language", Label: "Language", Type: "tags", Control: "language", Help: "BCP 47 language tag."},
+		{Key: "language", Label: "Language", Type: "tags", Control: "language"},
 		{Key: "poll_options", Label: "Poll", Type: "textarea", Control: "poll", Scope: SettingScopeSegment, MediaShapes: []string{MediaShapeText}, Constraints: SettingConstraint{MinItems: 2, MaxItems: 4}, Conflicts: []SettingCondition{{Key: "media", Operator: "present"}}, UnavailableReason: pollUnavailableReason, Help: pollHelp},
 		{Key: "poll_expires_in_seconds", Label: "Poll duration", Type: "number", Scope: SettingScopeSegment, Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
 		{Key: "poll_multiple", Label: "Allow multiple choices", Type: "boolean", Scope: SettingScopeSegment, Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
@@ -3093,7 +3093,7 @@ func peertubeSettings() []SettingDefinition {
 		{Key: "title", Label: "Title", Type: "text", MediaShapes: []string{MediaShapeVideo}, Required: true},
 		{Key: "description", Label: "Description", Type: "textarea", MediaShapes: []string{MediaShapeVideo}},
 		{Key: "privacy", Label: "Privacy", Type: "select", Default: "public", Options: []string{"public", "unlisted", "private", "internal"}},
-		{Key: "language", Label: "Language", Type: "tags", Control: "language", Help: "ISO 639 language code."},
+		{Key: "language", Label: "Language", Type: "tags", Control: "language"},
 		{Key: "category", Label: "Category", Type: "select", Control: "remote_picker", OptionsSource: "peertube_categories"},
 		{Key: "licence", Label: "Licence", Type: "select", Control: "remote_picker", OptionsSource: "peertube_licences"},
 		{Key: "tags", Label: "Tags", Type: "tags", Help: "Up to 5 tags, 2-30 characters each."},
@@ -3102,7 +3102,8 @@ func peertubeSettings() []SettingDefinition {
 		{Key: "comments_policy", Label: "Comments", Type: "select", Default: "enabled", Options: []string{"enabled", "disabled", "requires_approval"}},
 		{Key: "download_enabled", Label: "Allow downloads", Type: "boolean"},
 		{Key: "support", Label: "Support text", Type: "text"},
-		{Key: "caption_language", Label: "Caption language", Type: "tags", Control: "language", MediaShapes: []string{MediaShapeVideo}},
+		{Key: "caption_media_id", Label: "Caption file", Type: "media", Control: "captions_file", MediaShapes: []string{MediaShapeVideo}},
+		{Key: "caption_language", Label: "Caption language", Type: "text", Control: "language", MediaShapes: []string{MediaShapeVideo}, Required: true, Dependencies: []SettingCondition{{Key: "caption_media_id", Operator: "present"}}},
 	}
 }
 
@@ -3272,7 +3273,7 @@ func youtubeSettings() []SettingDefinition {
 		{Key: "playlist_id", Label: "Playlist", Type: "select", Control: "remote_picker", OptionsSource: "youtube_playlists"},
 		{Key: "thumbnail_media_id", Label: "Thumbnail", Type: "media", Control: "media_picker"},
 		{Key: "caption_media_id", Label: "Caption file", Type: "media", Control: "captions_file"},
-		{Key: "caption_language", Label: "Caption language", Type: "text", Control: "language", Dependencies: []SettingCondition{{Key: "caption_media_id", Operator: "present"}}},
+		{Key: "caption_language", Label: "Caption language", Type: "text", Control: "language", Required: true, Dependencies: []SettingCondition{{Key: "caption_media_id", Operator: "present"}}},
 		{Key: "publish_at", Label: "YouTube publish time", Type: "text", PostOnly: true, Constraints: SettingConstraint{DateTime: true}, Dependencies: []SettingCondition{{Key: "privacy", Operator: "equals", Value: "private"}}, Help: "RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts."},
 		{Key: "license", Label: "License", Type: "select", Default: "youtube", Options: []string{"youtube", "creativeCommon"}},
 		{Key: "embeddable", Label: "Allow embedding", Type: "boolean", Default: true},

@@ -79,6 +79,11 @@ export function isMediaMimeAllowed(file: MediaFileType, accept: string[]): boole
 	});
 }
 
+/** What a file dialog offers. Not every system counts iPhone photos among `image/*`. */
+export function fileDialogTypes(accept: string[]): string {
+	return [...accept, ...(accept.includes('image/*') ? ['.heic', '.heif'] : [])].join(',');
+}
+
 /**
  * Validation for a single file: empty check, MIME allowlist (with filename
  * inference), then the video-aware size limit. Returns null when the file

@@ -9,6 +9,7 @@ import '../../core/api.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import 'welcome_page.dart';
@@ -111,26 +112,29 @@ class _EmailPageState extends ConsumerState<EmailPage> {
           padding: const EdgeInsets.only(bottom: 4),
           child: Text(join ? t.joinTitle : t.emailTitle, style: Ty.title.on(c.ink)),
         ),
-        AutofillGroup(
-          child: Column(
-            spacing: 12,
-            children: [
-              Field(
-                label: t.email,
-                controller: _email,
-                autofocus: true,
-                next: true,
-                keyboard: TextInputType.emailAddress,
-                autofill: const [AutofillHints.email],
-              ),
-              Field(
-                label: join ? t.newPassword : t.password,
-                controller: _password,
-                secret: true,
-                autofill: [join ? AutofillHints.newPassword : AutofillHints.password],
-                onDone: _send,
-              ),
-            ],
+        Shake(
+          wrong: _wrong != null,
+          child: AutofillGroup(
+            child: Column(
+              spacing: 12,
+              children: [
+                Field(
+                  label: t.email,
+                  controller: _email,
+                  autofocus: true,
+                  next: true,
+                  keyboard: TextInputType.emailAddress,
+                  autofill: const [AutofillHints.email],
+                ),
+                Field(
+                  label: join ? t.newPassword : t.password,
+                  controller: _password,
+                  secret: true,
+                  autofill: [join ? AutofillHints.newPassword : AutofillHints.password],
+                  onDone: _send,
+                ),
+              ],
+            ),
           ),
         ),
         AnimatedSize(
@@ -272,15 +276,18 @@ class _CodePageState extends ConsumerState<CodePage> {
               : t.checkMailText(widget.request.email),
           style: Ty.body.on(c.ink2),
         ),
-        Field(
-          label: _recovery ? t.recoveryCode : t.code,
-          controller: _code,
-          autofocus: true,
-          keyboard: _recovery ? TextInputType.text : TextInputType.number,
-          autofill: const [AutofillHints.oneTimeCode],
-          onDone: _send,
+        Shake(
+          wrong: _wrong != null,
+          child: Field(
+            label: _recovery ? t.recoveryCode : t.code,
+            controller: _code,
+            autofocus: true,
+            keyboard: _recovery ? TextInputType.text : TextInputType.number,
+            autofill: const [AutofillHints.oneTimeCode],
+            onDone: _send,
+          ),
         ),
-        if (_wrong != null) Text(_wrong!, style: Ty.sub.on(c.bad)),
+        Reveal(child: _wrong == null ? null : Text(_wrong!, style: Ty.sub.on(c.bad))),
         if (_second)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -346,6 +353,7 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
   Widget build(BuildContext context) {
     final c = context.c, t = context.t;
     return PmPage(
+      show: _sent,
       bar: const NavBar(),
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       gap: 12,

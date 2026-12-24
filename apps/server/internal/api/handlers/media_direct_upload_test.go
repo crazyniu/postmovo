@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"sync"
 	"testing"
 	"time"
 
@@ -41,6 +42,7 @@ type mediaDirectUploadTestServer struct {
 }
 
 type fakeDirectUploadStorage struct {
+	saving    sync.Mutex
 	objects   map[string][]byte
 	deleted   []string
 	lastInput mediastore.DirectUploadInput
@@ -60,11 +62,15 @@ func (s *fakeDirectUploadStorage) Save(_ context.Context, id string, reader io.R
 	if err != nil {
 		return "", err
 	}
+	s.saving.Lock()
+	defer s.saving.Unlock()
 	s.objects[id] = data
 	return id, nil
 }
 
 func (s *fakeDirectUploadStorage) Delete(_ context.Context, id string) error {
+	s.saving.Lock()
+	defer s.saving.Unlock()
 	delete(s.objects, id)
 	s.deleted = append(s.deleted, id)
 	return nil

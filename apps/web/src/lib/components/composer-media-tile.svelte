@@ -49,6 +49,7 @@
 			shape === 'wide' && 'aspect-[2/1]'
 		]}
 		aria-label={file.video ? m.preview_video_play() : m.compose_image_preview()}
+		disabled={!file.src}
 		onclick={(event) => onPreview(event.currentTarget)}
 	>
 		<MediaStill

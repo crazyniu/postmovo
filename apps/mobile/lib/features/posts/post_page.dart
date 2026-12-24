@@ -15,6 +15,7 @@ import '../../models/people.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
@@ -252,6 +253,7 @@ class _PostPageState extends ConsumerState<PostPage> {
     _watch(post);
     final t = context.t, writes = ref.watch(canWriteProvider);
     return PmPage(
+      show: post.state,
       bar: NavBar(
         end: post.state == PostState.sending || !writes
             ? null
@@ -359,15 +361,21 @@ class _PostPageState extends ConsumerState<PostPage> {
               _ => t.isNext,
             },
             subColor: o.isFailed ? c.bad : null,
-            end: switch (o.status) {
-              'published' => _Mark('check', t.stateLive, c.ok),
-              'failed' => PmIcon('triangle-alert', size: 20, color: c.bad),
-              'publishing' => SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(strokeWidth: 2.5, color: c.brandText),
+            end: Swap(
+              from: .5,
+              child: KeyedSubtree(
+                key: ValueKey(o.status),
+                child: switch (o.status) {
+                  'published' => _Mark('check', t.stateLive, c.ok),
+                  'failed' => PmIcon('triangle-alert', size: 20, color: c.bad),
+                  'publishing' => SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2.5, color: c.brandText),
+                  ),
+                  _ => PmIcon('clock', size: 20, color: c.ink3),
+                },
               ),
-              _ => PmIcon('clock', size: 20, color: c.ink3),
-            },
+            ),
           ),
       ]),
     ];
@@ -382,7 +390,8 @@ class _PostPageState extends ConsumerState<PostPage> {
       Row(
         spacing: 14,
         children: [
-          if (post.cover != null) Cover(post.cover!, size: 88, radius: 20),
+          if (post.cover != null)
+            CoverFlight(post.id, child: Cover(post.cover!, size: 88, radius: 20)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -532,7 +541,8 @@ class _PostPageState extends ConsumerState<PostPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 14,
         children: [
-          if (post.cover != null) Cover(post.cover!, size: 100, radius: 20),
+          if (post.cover != null)
+            CoverFlight(post.id, child: Cover(post.cover!, size: 100, radius: 20)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -566,7 +576,11 @@ class _PostPageState extends ConsumerState<PostPage> {
                         children: [
                           FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(count.format(value), style: Ty.numS.on(c.ink)),
+                            child: CountUp(
+                              value.toDouble(),
+                              builder: (_, now) =>
+                                  Text(count.format(now.round()), style: Ty.numS.on(c.ink)),
+                            ),
                           ),
                           Text(name, style: Ty.sub.on(c.ink3)),
                         ],
@@ -710,11 +724,14 @@ class _HeroState extends State<_Hero> {
             child: PageView(
               onPageChanged: (i) => setState(() => _at = i),
               children: [
-                for (final m in media)
+                for (final (i, m) in media.indexed)
                   Stack(
                     fit: StackFit.expand,
                     children: [
-                      Picture(m.thumb),
+                      if (i == 0)
+                        CoverFlight(widget.post.id, child: Picture(m.thumb, radius: 28))
+                      else
+                        Picture(m.thumb),
                       if (m.isVideo)
                         Center(
                           child: Container(
@@ -748,6 +765,7 @@ class _HeroState extends State<_Hero> {
                 children: [
                   PmIcon(video ? 'play' : 'image', size: 14, color: const Color(0xFFFFFFFF)),
                   Text(
+                    key: ValueKey(_at),
                     media.length > 1
                         ? '${_at + 1} / ${media.length}'
                         : (video ? context.t.oneVideo : context.t.onePhoto),

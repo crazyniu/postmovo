@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "Przesłany",
 	"publication_delivery_awaiting_user": "Dokończ publikację w aplikacji TikTok",
 	"publication_delivery_provider_scheduled": "Zaplanowano na platformie",
-	"publication_delivery_live": "Widoczny",
 	"publication_delivery_rejected": "Odrzucony",
 	"publication_delivery_ambiguous": "Sprawdzanie",
 	"publication_delivery_manual_resolution": "Wymagana ręczna weryfikacja",
@@ -1112,7 +1111,7 @@
 	"avatar_upload_title": "Wybierz zdjęcie profilowe",
 	"avatar_upload_description": "Prześlij obraz lub zrób zdjęcie, a następnie przed zapisaniem dopasuj kwadratowe kadrowanie.",
 	"avatar_upload_choose_another": "Wybierz inny obraz",
-	"avatar_upload_limits": "PNG, JPEG, GIF lub WebP · do 4 MB",
+	"avatar_upload_limits": "PNG, JPEG, HEIC, WebP, GIF",
 	"avatar_upload_preview": "Podgląd zdjęcia profilowego",
 	"common_horizontal_position": "Położenie w poziomie",
 	"common_vertical_position": "Położenie w pionie",
@@ -1159,6 +1158,7 @@
 	"stock_results_shown": "Wyświetlane wyniki: {count}",
 	"common_load_more": "Wczytaj więcej",
 	"media_svg_conversion_failed": "Nie udało się przekonwertować tego pliku SVG na PNG. Wyeksportuj go jako PNG i spróbuj ponownie.",
+	"media_heic_conversion_failed": "Nie udało się przekonwertować tego zdjęcia HEIC na JPEG. Wyeksportuj je jako JPEG i spróbuj ponownie.",
 	"media_add_alt_text": "Dodaj tekst alternatywny",
 	"prompts_all_categories": "Wszystkie kategorie",
 	"settings_groups_label": "Sekcje ustawień",
@@ -3277,5 +3277,6 @@
 	"publication_history_retried": "Ponowna publikacja",
 	"publication_history_comment_done": "Wykonano działanie na komentarzu",
 	"publication_history_comment_failed": "Działanie na komentarzu nie powiodło się",
-	"publication_history_archived": "Zarchiwizowano post"
+	"publication_history_archived": "Zarchiwizowano post",
+	"postmovo_caption_file_added": "Dodano plik z napisami"
 }

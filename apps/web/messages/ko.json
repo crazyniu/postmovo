@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "제출됨",
 	"publication_delivery_awaiting_user": "TikTok에서 게시를 완료하세요",
 	"publication_delivery_provider_scheduled": "플랫폼에서 예약됨",
-	"publication_delivery_live": "게시됨",
 	"publication_delivery_rejected": "거부됨",
 	"publication_delivery_ambiguous": "확인 중",
 	"publication_delivery_manual_resolution": "수동 검토 필요",
@@ -1112,7 +1111,7 @@
 	"avatar_upload_title": "프로필 사진 선택",
 	"avatar_upload_description": "이미지를 업로드하거나 사진을 찍은 뒤 정사각형 자르기를 조정하고 저장하세요.",
 	"avatar_upload_choose_another": "다른 이미지 선택",
-	"avatar_upload_limits": "PNG, JPEG, GIF 또는 WebP · 최대 4 MB",
+	"avatar_upload_limits": "PNG, JPEG, HEIC, WebP, GIF",
 	"avatar_upload_preview": "프로필 사진 미리보기",
 	"common_horizontal_position": "가로 위치",
 	"common_vertical_position": "세로 위치",
@@ -1159,6 +1158,7 @@
 	"stock_results_shown": "{count}개 결과 표시",
 	"common_load_more": "더 불러오기",
 	"media_svg_conversion_failed": "이 SVG를 PNG로 변환하지 못했습니다. PNG로 내보낸 뒤 다시 시도하세요.",
+	"media_heic_conversion_failed": "이 HEIC 사진을 JPEG로 변환하지 못했습니다. JPEG로 내보낸 뒤 다시 시도하세요.",
 	"media_add_alt_text": "대체 텍스트 추가",
 	"prompts_all_categories": "모든 카테고리",
 	"settings_groups_label": "설정 섹션",
@@ -3277,5 +3277,6 @@
 	"publication_history_retried": "다시 게시하는 중",
 	"publication_history_comment_done": "댓글 작업 완료",
 	"publication_history_comment_failed": "댓글 작업 실패",
-	"publication_history_archived": "게시물 보관됨"
+	"publication_history_archived": "게시물 보관됨",
+	"postmovo_caption_file_added": "자막 파일을 추가했습니다"
 }

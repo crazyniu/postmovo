@@ -54,6 +54,7 @@ func (h *PostBuilderHandler) RegisterRoutes(api huma.API) {
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 429, 502, 503},
 	}, h.shorten)
+	h.registerAppWriting(api)
 }
 
 func (h *PostBuilderHandler) shorten(ctx context.Context, input *ShortenPostInput) (*ShortenPostOutput, error) {

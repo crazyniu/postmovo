@@ -39,6 +39,7 @@
 	import Segmented from '../segmented.svelte';
 	import { refreshPublishViews, rescheduleVariant, unplanDraft } from './api.ts';
 	import type { ChannelSelection } from './channel-filter.ts';
+	import { renditionChannel } from './channel-name.ts';
 	import type { Tag } from '../tags/tags.ts';
 	import CalendarCard from './calendar-card.svelte';
 	import CalendarDayDrawer from './calendar-day-drawer.svelte';
@@ -79,7 +80,6 @@
 		tagsOf,
 		canEdit,
 		accountByID,
-		channelName,
 		formatTime,
 		onNewPost,
 		onOpenPost,
@@ -101,7 +101,6 @@
 		tagsOf: (publication: Publication) => Tag[];
 		canEdit: boolean;
 		accountByID: Map<string, SocialAccount>;
-		channelName: (account: SocialAccount | undefined, platform?: string) => string;
 		formatTime: (at: string) => string;
 		onNewPost: (event: MouseEvent) => void;
 		/** Opens a post's details. */
@@ -535,8 +534,8 @@
 		drawerOpen = true;
 	}
 	function namesOf(item: CalendarGroup) {
-		return item.renditions.map((rendition) =>
-			channelName(accountByID.get(rendition.social_account_id), rendition.platform)
+		return item.renditions.map(
+			(rendition) => renditionChannel(rendition, accountByID.get(rendition.social_account_id)).name
 		);
 	}
 	const stateLabels = {
@@ -711,7 +710,6 @@
 				draggingId={draggingDraft?.id ?? ''}
 				busyId={moving}
 				{accountByID}
-				{channelName}
 				{tagsOf}
 				hrefOf={draftHref}
 				onPlan={onPlanDraft}

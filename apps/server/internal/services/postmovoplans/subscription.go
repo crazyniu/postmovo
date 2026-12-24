@@ -41,6 +41,9 @@ type Subscription struct {
 	RenewsAt   time.Time
 	// EndsAt is set while a cancellation waits for the end of the period.
 	EndsAt time.Time
+	// Replaces is the id of the same store's subscription this one took over
+	// from. Google Play gives every change of plan a new id.
+	Replaces string
 }
 
 // subscriptionOf reads the stored subscription, whose id stands in the column
@@ -117,16 +120,8 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		if err := tx.NewSelect().Model(&row).WherePK().For("UPDATE").Scan(ctx); err != nil {
 			return fmt.Errorf("locking organization plan: %w", err)
 		}
-		stored := subscriptionOf(row)
-		switch {
-		case stored.Store == subscription.Store && stored.ID == subscription.ID:
-			if row.SubscriptionUpdatedAt.After(subscription.UpdatedAt) {
-				return nil
-			}
-		case stored.ID != "" && !subscription.Live():
-			return nil
-		case stored.Live():
-			return ErrOtherSubscription
+		if news, err := subscription.follows(subscriptionOf(row), row.SubscriptionUpdatedAt); err != nil || !news {
+			return err
 		}
 		_, err := tx.NewUpdate().Model((*models.OrganizationPlan)(nil)).
 			Set("plan = ?, channels = ?, billing_cycle = ?", string(plan), channels, cycle).
@@ -141,6 +136,37 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		}
 		return nil
 	})
+}
+
+// follows reports whether the subscription takes the place of the stored one,
+// which was last read at the given time.
+func (s Subscription) follows(stored Subscription, read time.Time) (bool, error) {
+	switch {
+	case stored.Store == s.Store && stored.ID == s.ID:
+		return !read.After(s.UpdatedAt), nil
+	case stored.ID != "" && !s.Live():
+		return false, nil
+	case s.Replaces != "" && stored.Store == s.Store && stored.ID == s.Replaces:
+		return true, nil
+	case stored.Live():
+		return false, ErrOtherSubscription
+	}
+	return true, nil
+}
+
+// ReleaseSubscription puts the organization on Free because its phone store
+// subscription now pays for another organization.
+func (s *Service) ReleaseSubscription(ctx context.Context, organizationID string, store Store, subscriptionID string) error {
+	_, err := s.db.NewUpdate().Model((*models.OrganizationPlan)(nil)).
+		Set("plan = ?, channels = 0", string(Free)).
+		Set("subscription_store = '', store_subscription_id = '', subscription_status = ''").
+		Set("subscription_updated_at = NULL, renews_at = NULL, ends_at = NULL, updated_at = ?", s.now()).
+		Where("organization_id = ? AND subscription_store = ? AND store_subscription_id = ?", organizationID, string(store), subscriptionID).
+		Exec(ctx)
+	if err != nil {
+		return fmt.Errorf("releasing organization subscription: %w", err)
+	}
+	return nil
 }
 
 // RenewingSubscription reports whether Paddle will charge the organization

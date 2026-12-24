@@ -755,3 +755,38 @@ it.each([
 		await screen.getByRole('button', { name: 'Done', exact: true }).click();
 	}
 );
+
+it('says that a caption file is there and removes it together with its language', async () => {
+	const onChange = vi.fn();
+	const screen = await render(DestinationSettingsDialog, {
+		props: {
+			open: true,
+			inline: true,
+			account: youtubeAccount,
+			settings: [
+				setting('caption_media_id', 'Caption file', { type: 'media', control: 'captions_file' }),
+				setting('caption_language', 'Caption language', {
+					control: 'language',
+					required: true,
+					dependencies: [{ key: 'caption_media_id', operator: 'present' }]
+				})
+			],
+			values: { caption_media_id: 'captions', caption_language: 'de' },
+			onChange,
+			onFileChange: vi.fn()
+		}
+	});
+	await expect.element(screen.getByText('Caption file added')).toBeVisible();
+	await expect
+		.element(screen.getByRole('combobox', { name: 'Caption language' }))
+		.toHaveTextContent('German');
+	await screen.getByRole('button', { name: 'Remove: Caption file' }).click();
+	expect(onChange.mock.calls).toEqual([
+		['caption_media_id', ''],
+		['caption_language', '']
+	]);
+	await screen.rerender({ values: {} });
+	const picker = screen.getByLabelText('Upload: Caption file', { exact: true });
+	await expect.element(picker).toHaveAttribute('accept', '.srt,.vtt');
+	expect(screen.getByRole('combobox', { name: 'Caption language' }).elements()).toHaveLength(0);
+});

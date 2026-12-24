@@ -64,7 +64,7 @@ func (h *MediaHandler) prepareImage(ctx context.Context, userID, mediaID string,
 	resolve := capabilities.ResolveInput{RequestedOutputProfile: input.OutputProfile, Settings: input.Settings, Segments: []capabilities.ResolveSegment{{Media: []capabilities.MediaItem{{ID: original.ID, MimeType: original.MimeType, Size: original.Size, Width: original.Width, Height: original.Height}}}}}
 	resolved := h.capabilityResolver.resolveAccountCapability(ctx, account, "", "", resolve)
 	if !imagePreparationFormatAllowed(account.Platform, input.OutputProfile, resolved) {
-		return nil, huma.Error422UnprocessableEntity("This destination format does not accept images")
+		return nil, huma.Error422UnprocessableEntity("This post format does not accept images")
 	}
 	content, err := h.readImageForPreparation(ctx, original)
 	if err != nil {
@@ -75,7 +75,7 @@ func (h *MediaHandler) prepareImage(ctx context.Context, userID, mediaID string,
 		if errors.Is(err, imageprepare.ErrAnimated) {
 			return nil, huma.Error422UnprocessableEntity("Animated images cannot be fitted without losing frames")
 		}
-		return nil, huma.Error422UnprocessableEntity("Could not fit this image within destination limits")
+		return nil, huma.Error422UnprocessableEntity("Choose another image or edit it first")
 	}
 	altText := original.AltText
 	if input.AltText != nil {

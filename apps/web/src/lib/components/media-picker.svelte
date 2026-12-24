@@ -260,13 +260,16 @@
 	}
 
 	async function handleUploaded(results: MediaUploadResult[]): Promise<void> {
-		await queryClient.invalidateQueries({ queryKey: mediaQueryKeys.lists(workspaceId) });
-		await Promise.all([loadMedia(), loadTags()]);
+		const libraryRefresh = queryClient.invalidateQueries({
+			queryKey: mediaQueryKeys.lists(workspaceId)
+		});
 		const uploadedIDs = results.map((item) => item.id).filter(Boolean);
 		selectedIDs = multiple
 			? [...new Set([...selectedIDs, ...uploadedIDs])].slice(0, maxSelection)
 			: uploadedIDs.slice(0, 1);
 		if (!autoConfirmUploads) {
+			await libraryRefresh;
+			await Promise.all([loadMedia(), loadTags()]);
 			return;
 		}
 		const confirmed = await onConfirm(

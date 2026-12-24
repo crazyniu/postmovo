@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/people.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../posts/post_card.dart';
@@ -62,37 +63,43 @@ class _PreviewPageState extends State<PreviewPage> {
             ),
           ),
           Expanded(
-            child: PageView(
-              controller: _pages,
-              onPageChanged: (i) => setState(() => _at = i),
-              children: [
-                for (final ch in channels)
-                  ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      20,
-                      14,
-                      20,
-                      24 + MediaQuery.paddingOf(context).bottom,
-                    ),
-                    children: [
-                      _Look(post: widget.post, channel: ch),
-                      const SizedBox(height: 18),
-                      Text(
-                        channels.length > 1
-                            ? context.t.previewSwipe(
-                                channels
-                                    .where((o) => o.id != ch.id)
-                                    .map((o) => networkName(o.platform))
-                                    .toSet()
-                                    .join(', '),
-                              )
-                            : context.t.previewNote,
-                        textAlign: TextAlign.center,
-                        style: Ty.sub.on(context.c.ink3),
+            child: Stage(
+              child: PageView(
+                controller: _pages,
+                onPageChanged: (i) => setState(() => _at = i),
+                children: [
+                  for (final ch in channels)
+                    ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        14,
+                        20,
+                        24 + MediaQuery.paddingOf(context).bottom,
                       ),
-                    ],
-                  ),
-              ],
+                      children: [
+                        Rise(
+                          dy: 28,
+                          from: .96,
+                          child: _Look(post: widget.post, channel: ch),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          channels.length > 1
+                              ? context.t.previewSwipe(
+                                  channels
+                                      .where((o) => o.id != ch.id)
+                                      .map((o) => networkName(o.platform))
+                                      .toSet()
+                                      .join(', '),
+                                )
+                              : context.t.previewNote,
+                          textAlign: TextAlign.center,
+                          style: Ty.sub.on(context.c.ink3),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
         ],
@@ -185,9 +192,9 @@ class _Acts extends StatelessWidget {
     child: Row(
       spacing: 14,
       children: [
-        PmIcon('heart', size: 24),
-        PmIcon('message-circle', size: 24),
-        PmIcon('send', size: 24),
+        Rise.pop(order: 4, child: PmIcon('heart', size: 24)),
+        Rise.pop(order: 5, child: PmIcon('message-circle', size: 24)),
+        Rise.pop(order: 6, child: PmIcon('send', size: 24)),
       ],
     ),
   );
@@ -273,9 +280,9 @@ class _Tall extends StatelessWidget {
               child: Column(
                 spacing: 20,
                 children: [
-                  PmIcon('heart', size: 28, color: white),
-                  PmIcon('message-circle', size: 28, color: white),
-                  PmIcon('share', size: 26, color: white),
+                  Rise.pop(order: 4, child: PmIcon('heart', size: 28, color: white)),
+                  Rise.pop(order: 5, child: PmIcon('message-circle', size: 28, color: white)),
+                  Rise.pop(order: 6, child: PmIcon('share', size: 26, color: white)),
                 ],
               ),
             ),

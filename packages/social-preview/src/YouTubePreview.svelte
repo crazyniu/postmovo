@@ -11,6 +11,7 @@
   import PreviewActions from "./PreviewActions.svelte";
   import PreviewAvatar from "./PreviewAvatar.svelte";
   import RichText from "./RichText.svelte";
+  import MarkdownText from "./MarkdownText.svelte";
   import PreviewMedia from "./PreviewMedia.svelte";
   import VerticalPreview from "./VerticalPreview.svelte";
   const t = previewLabels();
@@ -95,7 +96,7 @@
 
     <div class="description">
       {#if platform !== "peertube"}<strong>{t().zeroViews} · {model.createdAtLabel ?? t().now}</strong>{/if}
-      {#if editing()?.text}{@render editing()!.text(primary)}{:else}<p dir="auto"><RichText text={description} {platform} mentions={description === primary.text ? primary.mentions : undefined} /></p>{/if}
+      {#if editing()?.text}{@render editing()!.text(primary)}{:else if platform === "peertube"}<div class="words"><MarkdownText text={description} {platform} mentions={description === primary.text ? primary.mentions : undefined} /></div>{:else}<p dir="auto"><RichText text={description} {platform} mentions={description === primary.text ? primary.mentions : undefined} /></p>{/if}
       {#if platform !== "peertube"}<span class="more" aria-hidden="true">…{t().moreLower}</span>{/if}
     </div>
 

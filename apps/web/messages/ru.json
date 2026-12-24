@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "Отправлено",
 	"publication_delivery_awaiting_user": "Завершите публикацию в TikTok",
 	"publication_delivery_provider_scheduled": "Запланировано в соцсети",
-	"publication_delivery_live": "Опубликовано",
 	"publication_delivery_rejected": "Отклонено",
 	"publication_delivery_ambiguous": "Проверка",
 	"publication_delivery_manual_resolution": "Нужна ручная проверка",
@@ -1112,7 +1111,7 @@
 	"avatar_upload_title": "Выберите фото профиля",
 	"avatar_upload_description": "Загрузите изображение или сделайте фото, затем настройте квадратное кадрирование перед сохранением.",
 	"avatar_upload_choose_another": "Выбрать другое изображение",
-	"avatar_upload_limits": "PNG, JPEG, GIF или WebP · до 4 МБ",
+	"avatar_upload_limits": "PNG, JPEG, HEIC, WebP, GIF",
 	"avatar_upload_preview": "Предпросмотр фото профиля",
 	"common_horizontal_position": "Положение по горизонтали",
 	"common_vertical_position": "Положение по вертикали",
@@ -1159,6 +1158,7 @@
 	"stock_results_shown": "Показано результатов: {count}",
 	"common_load_more": "Загрузить ещё",
 	"media_svg_conversion_failed": "Не удалось преобразовать этот SVG в PNG. Экспортируйте его в PNG и попробуйте ещё раз.",
+	"media_heic_conversion_failed": "Не удалось преобразовать это фото HEIC в JPEG. Экспортируйте его в JPEG и попробуйте ещё раз.",
 	"media_add_alt_text": "Добавить альтернативный текст",
 	"prompts_all_categories": "Все категории",
 	"settings_groups_label": "Разделы настроек",
@@ -3277,5 +3277,6 @@
 	"publication_history_retried": "Повторная публикация",
 	"publication_history_comment_done": "Действие с комментарием выполнено",
 	"publication_history_comment_failed": "Не удалось выполнить действие с комментарием",
-	"publication_history_archived": "Пост перемещён в архив"
+	"publication_history_archived": "Пост перемещён в архив",
+	"postmovo_caption_file_added": "Файл субтитров добавлен"
 }

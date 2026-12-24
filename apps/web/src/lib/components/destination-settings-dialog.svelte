@@ -13,7 +13,7 @@
 	import DestinationOptionCombobox from './destination-option-combobox.svelte';
 	import SocialAccountIdentity from './social-account-identity.svelte';
 	import { destinationPlatformName } from './account-presentation';
-	import { formatSocialAccountName } from '#lib/utils.ts';
+	import { formatSocialAccountName, getPlatformKey } from '#lib/utils.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { onDestroy } from 'svelte';
@@ -25,6 +25,7 @@
 	import type { ComposerSettingValue } from '#lib/components/compose/modes.ts';
 	import { requiredFieldIsMissing } from './compose/required-destination-fields';
 	import { coverSettingKeys } from '#lib/postmovo/composer/cover.ts';
+	import LanguagePicker from '#lib/postmovo/composer/language-picker.svelte';
 	import { choiceLabel } from '#lib/postmovo/composer/option-labels.ts';
 	import SettingFile from '#lib/postmovo/composer/setting-file.svelte';
 	import { settingLabel, staticAudienceLabel } from '#lib/setting-label.ts';
@@ -257,7 +258,9 @@
 		const query = searchBySetting[setting.key]?.trim().toLocaleLowerCase() ?? '';
 		const options = optionGroups[setting.options_source] ?? [];
 		if (!query) return options;
-		return options.filter((option) => option.label.toLocaleLowerCase().includes(query));
+		return options.filter((option) =>
+			`${option.label} ${option.value}`.toLocaleLowerCase().includes(query)
+		);
 	}
 
 	function groupLabel(group: SettingGroup): string {
@@ -291,6 +294,17 @@
 
 	function parentAllows(setting: SettingDefinition): boolean {
 		return !setting.parent || booleanOn(setting.parent);
+	}
+
+	function acceptsFor(setting: SettingDefinition): string {
+		const configured = setting.constraints?.accept ?? [];
+		if (configured.length > 0) return configured.join(',');
+		return setting.control === 'captions_file' ? '.srt,.vtt' : '';
+	}
+
+	function removeFile(setting: SettingDefinition): void {
+		onChange(setting.key, '');
+		if (setting.control === 'captions_file') onChange('caption_language', '');
 	}
 
 	/** A title is read as one line, so it gets the whole row. */
@@ -863,15 +877,20 @@
 										</label>
 									{/each}
 								</div>
-							{:else if control === 'language' && setting.key === 'language'}
-								<Input
-									id="destination-setting-{setting.key}"
-									class="mt-1"
-									value={valueAsString(setting.key)}
-									placeholder="en"
-									oninput={(event) => onChange(setting.key, event.currentTarget.value)}
-								/>
-							{:else if ['tags', 'language', 'user_picker', 'media_tags'].includes(control)}
+							{:else if control === 'language'}
+								<div class="mt-1">
+									<LanguagePicker
+										id="destination-setting-{setting.key}"
+										label={settingLabel(setting)}
+										platform={account ? getPlatformKey(account.platform) : ''}
+										value={valueAsString(setting.key) || String(setting.default ?? '')}
+										limit={setting.key === 'languages' ? 3 : 1}
+										required={setting.required}
+										disabled={Boolean(setting.unavailable_reason)}
+										onChange={(value) => onChange(setting.key, value)}
+									/>
+								</div>
+							{:else if ['tags', 'user_picker', 'media_tags'].includes(control)}
 								<TagInput
 									id="destination-setting-{setting.key}"
 									value={valueAsString(setting.key)}
@@ -883,9 +902,12 @@
 									id="destination-setting-{setting.key}"
 									label={settingLabel(setting)}
 									value={valueAsString(setting.key)}
-									accept={(setting.constraints?.accept ?? []).join(',')}
+									added={control === 'captions_file'
+										? m.postmovo_caption_file_added()
+										: m.compose_uploaded_media()}
+									accept={acceptsFor(setting)}
 									onChoose={(file) => onFileChange(setting, file)}
-									onRemove={() => onChange(setting.key, '')}
+									onRemove={() => removeFile(setting)}
 								/>
 							{:else if setting.type === 'textarea' || control === 'follow_up'}
 								<Textarea

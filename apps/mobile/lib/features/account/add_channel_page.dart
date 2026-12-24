@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/people.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../plans/buy.dart';
@@ -88,16 +89,20 @@ class _AddChannelPageState extends ConsumerState<AddChannelPage> {
                   lead: NetworkMark(n.platform, size: 38),
                   title: networkName(n.platform),
                   sub: closed ? t.partOfPlans : _kind(context, n.platform),
-                  end: _busy == n.platform
-                      ? SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: c.brand),
-                        )
-                      : PmIcon(
-                          closed ? 'lock' : 'plus',
-                          size: 20,
-                          color: closed ? c.ink3 : c.brandText,
-                        ),
+                  end: Swap(
+                    from: .4,
+                    child: _busy == n.platform
+                        ? SizedBox.square(
+                            key: const ValueKey(true),
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: c.brand),
+                          )
+                        : PmIcon(
+                            closed ? 'lock' : 'plus',
+                            size: 20,
+                            color: closed ? c.ink3 : c.brandText,
+                          ),
+                  ),
                   onTap: _busy == null ? () => _connect(n) : null,
                 );
               }(),
@@ -191,12 +196,14 @@ class _SignInAgainPageState extends ConsumerState<SignInAgainPage> {
       children: [
         const SizedBox(height: 40),
         Center(
-          child: Avatar(
-            url: channel.avatar,
-            name: channel.name,
-            platform: channel.platform,
-            size: 96,
-            ring: c.bg,
+          child: Rise.pop(
+            child: Avatar(
+              url: channel.avatar,
+              name: channel.name,
+              platform: channel.platform,
+              size: 96,
+              ring: c.bg,
+            ),
           ),
         ),
         Text(channel.name, textAlign: TextAlign.center, style: Ty.sub.on(c.ink3)),

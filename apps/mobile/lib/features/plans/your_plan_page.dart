@@ -7,12 +7,14 @@ import '../../core/days.dart';
 import '../../models/people.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../account/account_data.dart';
 import '../posts/posts_data.dart';
 import 'buy.dart';
 import 'plans_data.dart';
+import 'store.dart';
 
 /// Where the store keeps its subscriptions: payment, receipts and the way out.
 Future<void> openStore(String? store) => launchUrl(
@@ -169,11 +171,13 @@ class _PlanHead extends ConsumerWidget {
     const white = Color(0xFFFFFFFF);
     final t = context.t, order = plan.order;
     final channels = ref.watch(channelsProvider).value ?? const <Channel>[];
-    final line = plan.ends != null
-        ? t.endsOn(context.dayMonth(plan.ends!))
-        : plan.pastDue || plan.renews == null
-        ? ''
-        : t.renewsOn(context.dayMonth(plan.renews!));
+    final line =
+        nextLine(context, plan) ??
+        (plan.ends != null
+            ? t.endsOn(context.dayMonth(plan.ends!))
+            : plan.pastDue || plan.renews == null
+            ? ''
+            : t.renewsOn(context.dayMonth(plan.renews!)));
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -191,8 +195,12 @@ class _PlanHead extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(planName(plan.name), style: Ty.title.on(white)),
-                    if (line.isNotEmpty) Text(line, style: Ty.sub.on(white.withValues(alpha: .82))),
+                    Words(plan.name, child: Text(planName(plan.name), style: Ty.title.on(white))),
+                    if (line.isNotEmpty)
+                      Words(
+                        line,
+                        child: Text(line, style: Ty.sub.on(white.withValues(alpha: .82))),
+                      ),
                   ],
                 ),
               ),
@@ -200,7 +208,11 @@ class _PlanHead extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(usd(order.price), style: Ty.numS.on(white)),
+                    Words(
+                      order.price,
+                      align: AlignmentDirectional.centerEnd,
+                      child: Text(usd(order.price), style: Ty.numS.on(white)),
+                    ),
                     Text(
                       order.yearly ? t.perYear : t.perMonth,
                       style: Ty.cap.on(white.withValues(alpha: .82)),
@@ -264,12 +276,14 @@ class PaymentFailedPage extends ConsumerWidget {
         const SizedBox(height: 16),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Container(
-            width: 84,
-            height: 84,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: c.warnSoft),
-            child: PmIcon('credit-card', size: 38, color: c.warn),
+          child: Rise.pop(
+            child: Container(
+              width: 84,
+              height: 84,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: c.warnSoft),
+              child: PmIcon('credit-card', size: 38, color: c.warn),
+            ),
           ),
         ),
         Semantics(header: true, child: Text(t.paymentFailed, style: Ty.large.on(c.ink))),
@@ -333,14 +347,17 @@ class TrialEndedPage extends ConsumerWidget {
           style: Ty.body.on(c.ink2),
         ),
         RowCard(inset: 0, [
-          for (final ch in sorted)
+          for (final (i, ch) in sorted.indexed)
             Opacity(
               opacity: locked.contains(ch.id) ? .6 : 1,
               child: PmRow(
                 lead: Avatar(url: ch.avatar, name: ch.name, platform: ch.platform, size: 42),
                 title: ch.name,
                 end: locked.contains(ch.id)
-                    ? PmIcon('lock', size: 18, color: c.ink2)
+                    ? Rise.pop(
+                        order: i + 3,
+                        child: PmIcon('lock', size: 18, color: c.ink2),
+                      )
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         spacing: 5,

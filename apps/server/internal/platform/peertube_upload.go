@@ -606,7 +606,7 @@ func (p *PeerTubeAdapter) finalizePeerTubeCaption(ctx context.Context, accessTok
 		if err := checkUploadWrite(ctx, req); err != nil {
 			return err
 		}
-		language := textutil.FirstNonEmpty(settingString(req.Settings, "caption_language"), "en")
+		language := textutil.FirstNonEmpty(settingString(req.Settings, "caption_language"), settingString(req.Settings, "language"), "en")
 		if err := p.uploadPeerTubeCaption(ctx, accessToken, uuid, language, caption, req); err != nil {
 			return err
 		}

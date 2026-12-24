@@ -200,7 +200,8 @@ class _Look extends StatelessWidget {
       child: Column(
         spacing: 8,
         children: [
-          Container(
+          AnimatedContainer(
+            duration: Motion.tab,
             height: 84,
             width: double.infinity,
             padding: const EdgeInsets.all(10),

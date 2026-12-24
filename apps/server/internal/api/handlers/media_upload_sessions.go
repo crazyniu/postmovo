@@ -372,7 +372,8 @@ func (h *MediaHandler) completeDirectMediaUpload(ctx context.Context, userID, wo
 		return result, huma.Error400BadRequest(err.Error())
 	}
 
-	if err := validateMediaImageContent(detectedMediaMimeType(inspection.Prefix, media.MimeType), validationContent); err != nil {
+	inspection.Image, err = measureMediaImage(ctx, detectedMediaMimeType(inspection.Prefix, media.MimeType), validationContent)
+	if err != nil {
 		h.discardInvalidDirectUpload(ctx, &media)
 		return result, huma.Error400BadRequest(err.Error())
 	}
@@ -438,10 +439,6 @@ func (h *MediaHandler) inspectStoredDirectUpload(ctx context.Context, media *mod
 	return inspection, err
 }
 
-// errDirectUploadImageDimensions marks an image whose bytes decode without
-// usable dimensions. Such an upload is discarded instead of becoming ready.
-var errDirectUploadImageDimensions = errors.New("uploaded image dimensions could not be determined")
-
 func (h *MediaHandler) recoverDirectUploadFinalization(
 	ctx context.Context,
 	workspaceID string,
@@ -450,10 +447,6 @@ func (h *MediaHandler) recoverDirectUploadFinalization(
 	inspectedContent []byte,
 	err error,
 ) (MediaUploadResult, error) {
-	if errors.Is(err, errDirectUploadImageDimensions) {
-		h.discardInvalidDirectUpload(ctx, &media)
-		return MediaUploadResult{}, huma.Error400BadRequest(err.Error())
-	}
 	if duplicate, deduped := h.resolveDirectUploadDeduplication(ctx, workspaceID, fileHash, media, inspectedContent); deduped {
 		return duplicate, nil
 	}
@@ -690,7 +683,7 @@ func directUploadVerificationError(err error, sizeLimit int64) error {
 	case mediauploadverify.CodeTooLarge:
 		return huma.Error400BadRequest(mediaUploadSizeError(sizeLimit))
 	default:
-		return huma.Error400BadRequest("uploaded media size does not match upload session")
+		return huma.Error400BadRequest("The file did not arrive complete. Upload it again.")
 	}
 }
 
@@ -717,44 +710,24 @@ func (h *MediaHandler) findDuplicateMedia(ctx context.Context, workspaceID, file
 	return existing, true, nil
 }
 
-// directUploadImageMetadata measures an uploaded image. A ready image with
-// zero dimensions cannot be used in a Bluesky gallery, so such an upload is
-// never finalized as publishable.
-func (h *MediaHandler) directUploadImageMetadata(ctx context.Context, mediaID, mimeType string, content []byte) (int, int, Thumbnails, error) {
-	if !strings.HasPrefix(mimeType, "image/") {
-		return 0, 0, Thumbnails{}, nil
-	}
-	width, height, thumbnails, err := h.processImage(ctx, content, mediaID, mimeType)
-	if err != nil {
-		width, height = h.getImageDimensions(content)
-	}
-	if width <= 0 || height <= 0 {
-		return 0, 0, thumbnails, errDirectUploadImageDimensions
-	}
-	return width, height, thumbnails, nil
-}
-
 func (h *MediaHandler) finalizeDirectMediaUploadRecord(ctx context.Context, media models.MediaAttachment, inspection mediaUploadInspection) (models.MediaAttachment, error) {
 	mimeType := detectedMediaMimeType(inspection.Prefix, media.MimeType)
-	width, height, thumbnails, err := h.directUploadImageMetadata(ctx, media.ID, mimeType, inspection.Content)
-	if err != nil {
-		return media, err
-	}
+	media.MimeType = mimeType
+	publicURL := h.verifyPublicURL(ctx, media)
 	thumbsJSON := ""
-	if encoded, err := json.Marshal(thumbnails); err == nil {
+	if encoded, err := json.Marshal(h.persistThumbnails(ctx, media.ID, inspection.Image)); err == nil {
 		thumbsJSON = string(encoded)
 	}
 
-	media.MimeType = mimeType
 	media.ProcessingStatus = mediaReadyStatus
 	media.ProcessingProgress = 100
 	media.Size = inspection.Size
 	media.FileHash = inspection.FileHash
-	media.Width = width
-	media.Height = height
+	media.Width = inspection.Image.width
+	media.Height = inspection.Image.height
 	media.ThumbnailsJSON = thumbsJSON
 	media.DominantType = dominantMediaType(mimeType)
-	media.AspectRatio = mediaAspectRatio(width, height)
+	media.AspectRatio = mediaAspectRatio(media.Width, media.Height)
 	media.AnalysisStatus = mediaanalysis.AnalysisStatusReady
 	if mediaanalysis.IsTimeBased(mimeType) && h.video != nil {
 		media.ProcessingStatus = mediaProcessingStatus
@@ -762,8 +735,8 @@ func (h *MediaHandler) finalizeDirectMediaUploadRecord(ctx context.Context, medi
 		media.AnalysisStatus = mediaanalysis.AnalysisStatusPending
 		media.AnalysisError = ""
 	}
-	h.applyPublicURLVerification(ctx, &media)
-	err = h.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+	applyPublicMediaResult(&media, publicURL())
+	err := h.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
 		// Take the same workspace lock as reservation and insert before the CAS.
 		if err := lockWorkspaceRow(ctx, tx, media.WorkspaceID); err != nil {
 			return err
@@ -834,7 +807,7 @@ func (h *MediaHandler) uploadMediaSessionContent(c echo.Context) error {
 		return writeProblem(c, http.StatusBadRequest, "", mediaUploadSizeError(sizeLimit))
 	}
 	if contentLength := c.Request().ContentLength; contentLength >= 0 && contentLength != media.Size {
-		return writeProblem(c, http.StatusBadRequest, "", "uploaded media size does not match upload session")
+		return writeProblem(c, http.StatusBadRequest, "", "The file did not arrive complete. Upload it again.")
 	}
 	ctx := c.Request().Context()
 	claimResult, err := h.db.NewUpdate().
@@ -893,7 +866,7 @@ func (h *MediaHandler) uploadMediaSessionContent(c echo.Context) error {
 		if cleanupErr := cleanupFailedUpload(); cleanupErr != nil {
 			log.Printf("failed to roll back media upload session %s: %v", media.ID, cleanupErr)
 		}
-		return writeProblem(c, http.StatusBadRequest, "", "uploaded media size does not match upload session")
+		return writeProblem(c, http.StatusBadRequest, "", "The file did not arrive complete. Upload it again.")
 	}
 	updateResult, err := h.db.NewUpdate().
 		Model(&media).

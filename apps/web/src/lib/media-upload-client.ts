@@ -2,9 +2,9 @@ import { UserFacingError } from '#lib/errors.ts';
 import type { components } from '#lib/api/types.js';
 import type { VideoPreparationProgress } from '#lib/video/types.ts';
 import type { StockMediaProvenance } from '#lib/stock-media.ts';
+import { heicToJpeg, isHeicFile } from '#lib/media/heic.ts';
 import { isSVGFile, rasterizeSVGToPNG } from '#lib/media/svg-rasterize.ts';
 import { m } from '#lib/paraglide/messages.js';
-import { queryMediaStorage } from '#lib/query/media.ts';
 
 export type MediaUploadResult = components['schemas']['MediaUploadResult'];
 
@@ -44,10 +44,6 @@ interface UploadProblem {
 	detail?: string;
 	error?: string;
 	title?: string;
-}
-
-interface StorageCapabilityResponse {
-	direct_upload_supported?: boolean;
 }
 
 type UploadJSONValue = null | string | number | boolean | UploadJSONValue[] | UploadJSONObject;
@@ -110,6 +106,15 @@ export async function uploadMediaFile({
 			throw new UserFacingError(m.media_svg_conversion_failed());
 		}
 	}
+	if (isHeicFile(file)) {
+		onProgress?.({ stage: 'uploading', fraction: 0, message: '', indeterminate: true });
+		try {
+			uploadFile = await heicToJpeg(file, signal);
+		} catch {
+			signal?.throwIfAborted();
+			throw new UserFacingError(m.media_heic_conversion_failed());
+		}
+	}
 	if (prepareVideo && (file.type.startsWith('video/') || looksLikeVideo(file.name))) {
 		const { prepareVideoForUpload } = await import('#lib/video/prepare.ts');
 		const prepared = await prepareVideoForUpload(file, onProgress, signal);
@@ -121,9 +126,7 @@ export async function uploadMediaFile({
 		parentMediaId,
 		stockProvenance
 	};
-	if (!(await mediaStorageSupportsDirectUploads(workspaceId, signal))) {
-		return uploadViaFormPost(workspaceId, uploadFile, altText, metadata, onProgress, signal);
-	}
+	signal?.throwIfAborted();
 	try {
 		return await uploadViaDirectSession(
 			workspaceId,
@@ -174,12 +177,6 @@ export async function withUploadRetry<T>(fn: () => Promise<T>, signal?: AbortSig
 		}
 	}
 	throw lastError;
-}
-
-export function directUploadSupportedFromStorageResponse(
-	value: StorageCapabilityResponse
-): boolean {
-	return value.direct_upload_supported !== false;
 }
 
 export function directUploadHeadersForBrowser(headers: Record<string, string>): Headers {
@@ -234,18 +231,6 @@ export function normalizedUploadErrorMessage(
 		// Invalid JSON is an invalid problem response, not useful user-facing copy.
 	}
 	return fallbackWithStatus;
-}
-
-async function mediaStorageSupportsDirectUploads(
-	workspaceId: string,
-	signal?: AbortSignal
-): Promise<boolean> {
-	try {
-		return directUploadSupportedFromStorageResponse(await queryMediaStorage(workspaceId, signal));
-	} catch {
-		if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
-		return true;
-	}
 }
 
 async function uploadViaDirectSession(

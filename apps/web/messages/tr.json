@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "Gönderildi",
 	"publication_delivery_awaiting_user": "TikTok’ta yayınlamayı tamamlayın",
 	"publication_delivery_provider_scheduled": "Ağda zamanlandı",
-	"publication_delivery_live": "Canlı",
 	"publication_delivery_rejected": "Reddedildi",
 	"publication_delivery_ambiguous": "Kontrol ediliyor",
 	"publication_delivery_manual_resolution": "Manuel inceleme gerekli",
@@ -1112,7 +1111,7 @@
 	"avatar_upload_title": "Profil fotoğrafı seç",
 	"avatar_upload_description": "Bir görsel yükle veya fotoğraf çek, sonra kaydetmeden önce kare kırpmayı ayarla.",
 	"avatar_upload_choose_another": "Başka görsel seç",
-	"avatar_upload_limits": "PNG, JPEG, GIF veya WebP · 4 MB'ye kadar",
+	"avatar_upload_limits": "PNG, JPEG, HEIC, WebP, GIF",
 	"avatar_upload_preview": "Profil fotoğrafı önizlemesi",
 	"common_horizontal_position": "Yatay konum",
 	"common_vertical_position": "Dikey konum",
@@ -1159,6 +1158,7 @@
 	"stock_results_shown": "{count} sonuç gösteriliyor",
 	"common_load_more": "Daha fazla yükle",
 	"media_svg_conversion_failed": "Bu SVG PNG'ye dönüştürülemedi. PNG olarak dışa aktarıp tekrar dene.",
+	"media_heic_conversion_failed": "Bu HEIC fotoğrafı JPEG'e dönüştürülemedi. JPEG olarak dışa aktarıp tekrar dene.",
 	"media_add_alt_text": "Alternatif metin ekle",
 	"prompts_all_categories": "Tüm kategoriler",
 	"settings_groups_label": "Ayar bölümleri",
@@ -3277,5 +3277,6 @@
 	"publication_history_retried": "Yeniden yayınlanıyor",
 	"publication_history_comment_done": "Yorum işlemi tamamlandı",
 	"publication_history_comment_failed": "Yorum işlemi başarısız oldu",
-	"publication_history_archived": "Gönderi arşivlendi"
+	"publication_history_archived": "Gönderi arşivlendi",
+	"postmovo_caption_file_added": "Altyazı dosyası eklendi"
 }

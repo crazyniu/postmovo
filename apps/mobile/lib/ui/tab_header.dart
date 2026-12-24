@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/session.dart';
 import 'controls.dart';
 import 'marks.dart';
+import 'motion.dart';
 import 'tokens.dart';
 
 /// The head of a tab: its name, a line below, and the way to the account.
@@ -28,9 +29,12 @@ class TabHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.c;
-    final name = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(title, style: Ty.large.on(c.ink)),
+    final name = Words(
+      title,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(title, style: Ty.large.on(c.ink)),
+      ),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),

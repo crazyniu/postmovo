@@ -10,6 +10,7 @@ import '../../core/api.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import 'account_data.dart';
@@ -345,7 +346,7 @@ class _FormState extends ConsumerState<_Form> {
         secret = _fields.any((f) => f.$2 == 'password') || _platform == 'discord';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: risen([
         SheetTitle(
           t.connectTo(networkName(_platform)),
           sub: _hint,
@@ -367,12 +368,18 @@ class _FormState extends ConsumerState<_Form> {
           ),
           const SizedBox(height: 10),
         ],
-        if (_wrong != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-            child: Text(_wrong!, style: Ty.sub.on(c.bad)),
-          ),
-        BigButton(t.connect, busy: _busy, onTap: _ready ? _send : null),
+        Reveal(
+          child: _wrong == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+                  child: Text(_wrong!, style: Ty.sub.on(c.bad)),
+                ),
+        ),
+        Shake(
+          wrong: _wrong != null && !_busy,
+          child: BigButton(t.connect, busy: _busy, onTap: _ready ? _send : null),
+        ),
         if (_platform == 'discord' && widget.network.modes.contains('bot'))
           BigButton(t.discordBot, kind: Kind.ghost, onTap: _busy ? null : _browse),
         if (secret)
@@ -387,7 +394,7 @@ class _FormState extends ConsumerState<_Form> {
               ],
             ),
           ),
-      ],
+      ]),
     );
   }
 }
@@ -459,7 +466,7 @@ class _TelegramState extends ConsumerState<_Telegram> {
         launchUrl(Uri.parse('https://t.me/$bot?$how'), mode: LaunchMode.externalApplication);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: risen([
         SheetTitle(t.connectTo('Telegram'), end: const NetworkMark('telegram', size: 38)),
         Text(t.telegramAdd('@$bot'), style: Ty.bodyM.on(c.ink)),
         const SizedBox(height: 10),
@@ -524,7 +531,7 @@ class _TelegramState extends ConsumerState<_Telegram> {
           const SizedBox(height: 10),
           BigButton(t.tryAgain, onTap: _ask),
         ],
-      ],
+      ]),
     );
   }
 }

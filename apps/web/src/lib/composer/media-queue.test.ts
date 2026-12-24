@@ -96,80 +96,79 @@ describe('files for a post', () => {
 });
 
 describe('ComposerSessionMediaQueue', () => {
-	it('promotes files for one target in original clipboard order', async () => {
-		const attempts: Array<{
-			file: File;
-			request: ReturnType<typeof deferred<{ id: string }>>;
-		}> = [];
-		const completed: string[] = [];
-		const queue = new ComposerSessionMediaQueue<{ id: string }>({
+	/** A queue whose uploads wait until the test ends them, by file name. */
+	function heldQueue() {
+		const requests = new Map<string, Deferred<string>>();
+		const attached: string[] = [];
+		const state = { items: new Array<PasteMediaUploadItem>() };
+		let id = 0;
+		const queue = new ComposerSessionMediaQueue<string>({
 			upload: ({ file }) => {
-				const request = deferred<{ id: string }>();
-				attempts.push({ file, request });
+				const request = deferred<string>();
+				requests.set(file.name, request);
 				return request.promise;
 			},
-			onComplete: (item, result) => {
-				completed.push(`${item.file.name}:${result.id}`);
-			},
-			onChange: () => {},
-			errorMessage: () => 'failed',
+			onComplete: (_, result) => attached.push(result),
+			onChange: (items) => (state.items = items),
+			errorMessage: () => 'offline',
 			createPreviewURL: (file) => `preview:${file.name}`,
 			revokePreviewURL: () => {},
-			createID: (() => {
-				let id = 0;
-				return () => `upload-${++id}`;
-			})()
+			createID: () => `upload-${++id}`
 		});
+		const finish = async (name: string) => {
+			requests.get(name)!.resolve(name);
+			await settle();
+		};
+		return { queue, requests, attached, state, finish };
+	}
+	const pictures = (...names: string[]) => names.map((name) => fakeFile(name, 'image/png'));
 
-		queue.enqueue(
-			[fakeFile('first.png', 'image/png'), fakeFile('second.png', 'image/png')],
-			target
-		);
-		expect(attempts.map((attempt) => attempt.file.name)).toEqual(['first.png']);
+	it('uploads three files at once and attaches them in the order they were chosen', async () => {
+		const { queue, requests, attached, finish } = heldQueue();
+		queue.enqueue(pictures('1.png', '2.png', '3.png', '4.png'), target);
+		expect([...requests.keys()]).toEqual(['1.png', '2.png', '3.png']);
 
-		attempts[0].request.resolve({ id: 'media-1' });
-		await settle();
-		expect(completed).toEqual(['first.png:media-1']);
-		expect(attempts.map((attempt) => attempt.file.name)).toEqual(['first.png', 'second.png']);
-
-		attempts[1].request.resolve({ id: 'media-2' });
-		await settle();
-		expect(completed).toEqual(['first.png:media-1', 'second.png:media-2']);
+		await finish('2.png');
+		expect(attached).toEqual([]);
+		expect([...requests.keys()]).toHaveLength(4);
+		await finish('1.png');
+		expect(attached).toEqual(['1.png', '2.png']);
+		await finish('4.png');
+		await finish('3.png');
+		expect(attached).toEqual(['1.png', '2.png', '3.png', '4.png']);
 	});
 
-	it('keeps a failed item for retry before advancing the target queue', async () => {
-		const attempts: string[] = [];
-		let nextID = 0;
-		let latest: PasteMediaUploadItem[] = [];
-		const completed: string[] = [];
-		const queue = new ComposerSessionMediaQueue<{ id: string }>({
-			upload: async ({ file }) => {
-				attempts.push(file.name);
-				if (attempts.length === 1) throw new Error('offline');
-				return { id: `media-${file.name}` };
-			},
-			onComplete: (item) => {
-				completed.push(item.file.name);
-			},
-			onChange: (items) => (latest = items),
-			errorMessage: (cause) => (cause instanceof Error ? cause.message : 'failed'),
-			createPreviewURL: (file) => `preview:${file.name}`,
-			revokePreviewURL: () => {},
-			createID: () => `upload-${++nextID}`
-		});
+	it('lets finished files in when the one before them is taken away', async () => {
+		const { queue, attached, state, finish } = heldQueue();
+		const [first] = queue.enqueue(pictures('slow.png', 'done.png'), target);
+		await finish('done.png');
+		expect(attached).toEqual([]);
+		queue.remove(first);
+		expect(attached).toEqual(['done.png']);
+		expect(state.items).toEqual([]);
+	});
 
-		queue.enqueue([fakeFile('retry.png', 'image/png'), fakeFile('next.png', 'image/png')], target);
-		await settle();
-		expect(latest.map((item) => item.status)).toEqual(['failed', 'queued']);
-		expect(latest[0].error).toBe('offline');
-		expect(attempts).toEqual(['retry.png']);
-		expect(completed).toEqual([]);
+	it('prepares one video at a time, with pictures beside it', async () => {
+		const { queue, requests, finish } = heldQueue();
+		const videos = ['a.mp4', 'b.mp4'].map((name) => fakeFile(name, 'video/mp4'));
+		queue.enqueue([...videos, ...pictures('c.png')], target);
+		expect([...requests.keys()]).toEqual(['a.mp4', 'c.png']);
+		await finish('a.mp4');
+		expect([...requests.keys()]).toEqual(['a.mp4', 'c.png', 'b.mp4']);
+	});
 
-		queue.retry(latest[0].id);
-		await settle();
-		expect(attempts).toEqual(['retry.png', 'retry.png', 'next.png']);
-		expect(completed).toEqual(['retry.png', 'next.png']);
-		expect(latest).toEqual([]);
+	it('attaches the other files when one fails, and the failed one after a retry', async () => {
+		const { queue, requests, attached, state, finish } = heldQueue();
+		queue.enqueue(pictures('retry.png', 'next.png'), target);
+		requests.get('retry.png')!.reject(new Error('offline'));
+		await finish('next.png');
+		expect(attached).toEqual(['next.png']);
+		expect(state.items).toMatchObject([{ status: 'failed', error: 'offline' }]);
+
+		queue.retry(state.items[0].id);
+		await finish('retry.png');
+		expect(attached).toEqual(['next.png', 'retry.png']);
+		expect(state.items).toEqual([]);
 	});
 
 	it('retries promotion with the uploaded result instead of uploading the file twice', async () => {
@@ -255,7 +254,7 @@ describe('ComposerSessionMediaQueue', () => {
 		expect(events.slice(-3)).toEqual(['media-1', '0 uploading', 'next turn']);
 	});
 
-	it('revokes previews and ignores a late completion from a stale generation', async () => {
+	it('revokes previews and ignores a late completion after a reset', async () => {
 		const request = deferred<{ id: string }>();
 		const completed: string[] = [];
 		const revoked: string[] = [];

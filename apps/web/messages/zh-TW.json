@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "已提交",
 	"publication_delivery_awaiting_user": "在 TikTok 中完成發佈",
 	"publication_delivery_provider_scheduled": "已在平台上排程",
-	"publication_delivery_live": "已發佈",
 	"publication_delivery_rejected": "已拒絕",
 	"publication_delivery_ambiguous": "正在核對",
 	"publication_delivery_manual_resolution": "需要人工審核",
@@ -1112,7 +1111,7 @@
 	"avatar_upload_title": "選取個人檔案圖片",
 	"avatar_upload_description": "上傳圖片或拍照，儲存前調整方形裁切範圍。",
 	"avatar_upload_choose_another": "選取其他圖片",
-	"avatar_upload_limits": "PNG、JPEG、GIF 或 WebP · 上限 4 MB",
+	"avatar_upload_limits": "PNG、JPEG、HEIC、WebP、GIF",
 	"avatar_upload_preview": "個人檔案圖片預覽",
 	"common_horizontal_position": "水平位置",
 	"common_vertical_position": "垂直位置",
@@ -1159,6 +1158,7 @@
 	"stock_results_shown": "顯示 {count} 個結果",
 	"common_load_more": "載入更多",
 	"media_svg_conversion_failed": "無法將這個 SVG 轉換成 PNG。請先匯出成 PNG 後再試一次。",
+	"media_heic_conversion_failed": "無法將這張 HEIC 照片轉換成 JPEG。請先匯出成 JPEG 後再試一次。",
 	"media_add_alt_text": "新增替代文字",
 	"prompts_all_categories": "所有分類",
 	"settings_groups_label": "設定區段",
@@ -3277,5 +3277,6 @@
 	"publication_history_retried": "正在重新發佈",
 	"publication_history_comment_done": "留言操作已完成",
 	"publication_history_comment_failed": "留言操作失敗",
-	"publication_history_archived": "已封存貼文"
+	"publication_history_archived": "已封存貼文",
+	"postmovo_caption_file_added": "已新增字幕檔"
 }

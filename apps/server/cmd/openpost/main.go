@@ -75,6 +75,7 @@ import (
 	"github.com/openpost/backend/internal/services/postmovobilling"
 	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
+	"github.com/openpost/backend/internal/services/postmovostores"
 	"github.com/openpost/backend/internal/services/providerinbox"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
@@ -696,6 +697,18 @@ func main() {
 	engagementService.SetFeatureGate(features)
 
 	linkConfig.StopSharedIssuance = cfg.LinkStopIssuance
+	// PostMovo fork: the plans, when this instance has them, and the phone stores
+	// that sell them beside Paddle.
+	sellablePlans, _ := entitlementService.(*postmovoplans.Service)
+	phoneStores, err := postmovostores.NewService(db, sellablePlans, postmovostores.Config{
+		AppStoreIssuerID: cfg.PostmovoStores.AppStoreIssuerID, AppStoreKeyID: cfg.PostmovoStores.AppStoreKeyID,
+		AppStorePrivateKey: cfg.PostmovoStores.AppStorePrivateKey, PlayServiceAccount: cfg.PostmovoStores.GooglePlayServiceAccount,
+		PlayPushAccount: cfg.PostmovoStores.GooglePlayPushAccount, PlayPushAudience: cfg.PublicURL + postmovostores.PushPath,
+		TestOrganizations: cfg.PostmovoStores.TestOrganizations,
+	})
+	if err != nil {
+		log.Printf("A phone store does not sell plans: %v", err)
+	}
 	var worker *queue.BackgroundWorker
 	var laneWorkers inboxWorkers
 	var discordPresenceService *discordpresence.Service
@@ -725,6 +738,7 @@ func main() {
 			WorkspaceWebhooks: workspacewebhooks.New(db, tokenEncryptor).WithNotifications(notificationService),
 			PostDeletes:       postDeleteService,
 			AccountDeletions:  accountdeletion.NewService(db, storage, tokenEncryptor),
+			PhoneStores:       phoneStores,
 		}
 		// Each lane claims its registered job kinds one at a time, so scheduled
 		// posts and inbox replies never wait behind builds, probes or sweeps.
@@ -748,6 +762,9 @@ func main() {
 		}
 		if err := accountdeletion.Schedule(context.Background(), db); err != nil {
 			fatalf("failed to schedule requested account deletions: %v", err)
+		}
+		if err := postmovostores.Schedule(context.Background(), db); err != nil {
+			fatalf("failed to schedule store subscription checks: %v", err)
 		}
 		if err := trackedlinks.Schedule(context.Background(), db); err != nil {
 			fatalf("failed to schedule link analytics: %v", err)
@@ -784,8 +801,7 @@ func main() {
 		mediaHandler.RegisterLegacyRoutes(e)
 		profileHandler.RegisterLegacyRoutes(e)
 		// PostMovo fork: customers buy the plans through Paddle once its keys
-		// are set. The entitlement service is the plan service only then.
-		sellablePlans, _ := entitlementService.(*postmovoplans.Service)
+		// are set.
 		planBilling, err := postmovobilling.NewService(sellablePlans, postmovobilling.Config{
 			APIKey: cfg.PaddleAPIKey, APIBaseURL: cfg.PaddleAPIBaseURL, Environment: cfg.PaddleEnvironment,
 			ClientToken: cfg.PaddleClientToken, WebhookSecret: cfg.PaddleWebhookSecret,
@@ -793,7 +809,7 @@ func main() {
 		if err != nil {
 			log.Printf("Paid plans are not on sale: %v", err)
 		}
-		plansHandler := handlers.NewPlansHandler(db, authenticator, entitlementService).WithBilling(planBilling)
+		plansHandler := handlers.NewPlansHandler(db, authenticator, entitlementService).WithBilling(planBilling).WithPhoneStores(phoneStores)
 		plansHandler.RegisterWebhook(e)
 		invitationDeliveryService := workspaceteam.NewService(db, entitlementService, notificationService)
 		handlers.NewEmailDeliveryWebhookHandler(invitationDeliveryService, cfg.EmailDeliveryWebhookSecret).RegisterRoutes(e)

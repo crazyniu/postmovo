@@ -10,6 +10,7 @@
 	import {
 		MEDIA_IMAGE_MAX_BYTES,
 		MEDIA_VIDEO_MAX_BYTES,
+		fileDialogTypes,
 		isVideoMediaFile as isVideoFile,
 		mediaFileSignature,
 		mediaInputRejection,
@@ -17,6 +18,7 @@
 		type MediaInputRejectionReason,
 		type MediaInputRules
 	} from '#lib/media-input.ts';
+	import { isHeicFile } from '#lib/media/heic.ts';
 	import { formatBytes } from '#lib/video/constraints.ts';
 	import { videoPreparationErrorMessage } from '#lib/video/errors.ts';
 	import { uploadStageLabel } from '#lib/video/stage-label.ts';
@@ -72,7 +74,8 @@
 	let dragging = $state(false);
 	let busy = $state(false);
 	let error = $state('');
-	let currentController: AbortController | null = null;
+	/** Running uploads by queue item, each cancelled on its own. */
+	const uploads = new Map<string, AbortController>();
 
 	const readyCount = $derived(queue.filter((item) => item.status === 'ready').length);
 	const pending = $derived(
@@ -97,7 +100,7 @@
 			}
 		});
 		return () => {
-			currentController?.abort();
+			for (const upload of uploads.values()) upload.abort();
 			for (const item of queue) revokePreview(item.previewURL);
 		};
 	}
@@ -187,7 +190,9 @@
 			id: crypto.randomUUID(),
 			file,
 			previewURL:
-				file.type.startsWith('image/') || isVideoFile(file) ? URL.createObjectURL(file) : '',
+				isVideoFile(file) || (file.type.startsWith('image/') && !isHeicFile(file))
+					? URL.createObjectURL(file)
+					: '',
 			status,
 			progress: 0,
 			progressIndeterminate: false,
@@ -248,25 +253,35 @@
 		if (busy || !workspaceId) return;
 		busy = true;
 		error = '';
-		const completed: MediaUploadResult[] = [];
+		const completed = new Map<string, MediaUploadResult>();
 		const attempted = new Set<string>();
-		try {
+		const uploadNext = async (videos: boolean): Promise<void> => {
 			// Files added while a run is going join it.
 			for (;;) {
-				const item = queue.find((entry) => entry.status === 'ready' && !attempted.has(entry.id));
-				if (!item) break;
+				const item = queue.find(
+					(entry) =>
+						entry.status === 'ready' &&
+						!attempted.has(entry.id) &&
+						(videos || !isVideoFile(entry.file))
+				);
+				if (!item) return;
 				attempted.add(item.id);
 				const result = await uploadOne(item);
-				if (result) completed.push(result);
+				if (result) completed.set(item.id, result);
 			}
-			if (completed.length > 0) {
-				await onUploaded(completed, {
+		};
+		try {
+			// Three files at a time, but one video: preparing it keeps the computer busy.
+			await Promise.all([uploadNext(true), uploadNext(false), uploadNext(false)]);
+			// The order of the files is the order of the pictures in the post.
+			const results = queue.flatMap((item) => completed.get(item.id) ?? []);
+			if (results.length > 0) {
+				await onUploaded(results, {
 					allSucceeded: queue.length > 0 && queue.every((item) => item.status === 'success')
 				});
 			}
 		} finally {
 			busy = false;
-			currentController = null;
 		}
 	}
 
@@ -278,7 +293,8 @@
 			stage: 'uploading',
 			error: ''
 		});
-		currentController = new AbortController();
+		const controller = new AbortController();
+		uploads.set(item.id, controller);
 		try {
 			const result = await uploadMediaFile({
 				workspaceId,
@@ -286,7 +302,7 @@
 				source: item.source,
 				tagId,
 				stockProvenance: item.provenance,
-				signal: currentController.signal,
+				signal: controller.signal,
 				onProgress: (progress) => updateProgress(item.id, progress)
 			});
 			updateItem(item.id, {
@@ -311,6 +327,8 @@
 				error: videoPreparationErrorMessage(cause, m.media_picker_upload_failed())
 			});
 			return null;
+		} finally {
+			uploads.delete(item.id);
 		}
 	}
 
@@ -328,7 +346,6 @@
 			} else error = queue.find((candidate) => candidate.id === item.id)?.error || '';
 		} finally {
 			busy = false;
-			currentController = null;
 		}
 	}
 
@@ -346,7 +363,6 @@
 			} else error = queue.find((candidate) => candidate.id === item.id)?.error || '';
 		} finally {
 			busy = false;
-			currentController = null;
 		}
 	}
 
@@ -399,8 +415,8 @@
 		queue = queue.filter((item) => item.status !== 'success');
 	}
 
-	function cancelCurrent(): void {
-		currentController?.abort();
+	function cancelUpload(id: string): void {
+		uploads.get(id)?.abort();
 	}
 
 	function uploadStage({ file, stage }: Pick<QueueItem, 'file' | 'stage'>): string {
@@ -458,7 +474,7 @@
 			bind:ref={fileInput}
 			type="file"
 			multiple={maxFiles > 1}
-			accept={accept.join(',')}
+			accept={fileDialogTypes(accept)}
 			class="sr-only"
 			onchange={handleFileInput}
 		/>
@@ -555,7 +571,7 @@
 									<Button
 										variant="ghost"
 										size="icon-sm"
-										onclick={cancelCurrent}
+										onclick={() => cancelUpload(item.id)}
 										aria-label={m.video_upload_cancel()}
 									>
 										<ThemeIcon role="close" />

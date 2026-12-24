@@ -18,6 +18,7 @@
 	import MediaThumbnail from '#lib/components/media-thumbnail.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
+	import { fileDialogTypes } from '#lib/media-input.ts';
 	import { uploadMediaFile } from '#lib/media-upload-client.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { mediaQueryAPI } from '#lib/query/media.ts';
@@ -282,7 +283,7 @@
 				<Input
 					bind:ref={fileInput}
 					type="file"
-					accept="image/*,video/*"
+					accept={fileDialogTypes(['image/*', 'video/*'])}
 					multiple
 					class="hidden"
 					onchange={() => attach(fileInput?.files ?? null)}

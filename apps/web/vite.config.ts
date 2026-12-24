@@ -165,6 +165,8 @@ export default defineConfig(({ command, isSsrBuild }) => {
 				: { output: { codeSplitting: { groups: messages.groups } } }
 		},
 		optimizeDeps: {
+			// One finished file of two megabytes, loaded for iPhone photos only.
+			exclude: ['libheif-js'],
 			include: [
 				'@lucide/svelte/icons/maximize',
 				'@lucide/svelte/icons/minimize',

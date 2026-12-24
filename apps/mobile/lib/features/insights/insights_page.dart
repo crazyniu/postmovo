@@ -11,6 +11,7 @@ import '../../core/days.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/shell.dart';
 import '../../ui/tab_header.dart';
@@ -138,37 +139,45 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                       title: t.noNumbers,
                       text: t.noNumbersText,
                     )
-                  else ...[
-                    _Views(data, key: ValueKey(_range)),
-                    const SizedBox(height: 10),
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 10,
-                        children: [
-                          _Stat(t.reactions, data.reactions.value, percent: data.reactions.percent),
-                          _Stat(t.postsOut, data.posts),
-                          _Stat(
-                            t.followers,
-                            data.followers.value,
-                            known: data.followers.known,
-                            gain: data.followers.delta,
+                  else
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: risen([
+                        _Views(data, key: ValueKey(_range)),
+                        const SizedBox(height: 10),
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 10,
+                            children: [
+                              _Stat(
+                                t.reactions,
+                                data.reactions.value,
+                                percent: data.reactions.percent,
+                              ),
+                              _Stat(t.postsOut, data.posts),
+                              _Stat(
+                                t.followers,
+                                data.followers.value,
+                                known: data.followers.known,
+                                gain: data.followers.delta,
+                              ),
+                            ],
                           ),
+                        ),
+                        if (data.channels.length > 1) ...[
+                          const SizedBox(height: 10),
+                          _Channels(data.channels),
                         ],
-                      ),
+                        if (data.best != null) ...[const SizedBox(height: 10), _Best(data.best!)],
+                        const SizedBox(height: 18),
+                        Text(
+                          t.moreOnWeb,
+                          textAlign: TextAlign.center,
+                          style: Ty.cap.on(context.c.ink3),
+                        ),
+                      ]),
                     ),
-                    if (data.channels.length > 1) ...[
-                      const SizedBox(height: 10),
-                      _Channels(data.channels),
-                    ],
-                    if (data.best != null) ...[const SizedBox(height: 10), _Best(data.best!)],
-                    const SizedBox(height: 18),
-                    Text(
-                      t.moreOnWeb,
-                      textAlign: TextAlign.center,
-                      style: Ty.cap.on(context.c.ink3),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -361,14 +370,16 @@ class _Line extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       )
       ..restore();
-    final dot = touched ?? (drawn == 1 ? values.length - 1 : null);
+    // The point at the end swells in when the line has arrived.
+    final dot = touched ?? (drawn > .8 ? values.length - 1 : null);
     if (dot == null) return;
+    final swell = touched != null ? 1.0 : Motion.spring.transform((drawn - .8) / .2);
     if (touched != null) {
       canvas.drawLine(Offset(at(dot).dx, 0), Offset(at(dot).dx, h), grid..color = c.ink3);
     }
     canvas
-      ..drawCircle(at(dot), 7, Paint()..color = c.card)
-      ..drawCircle(at(dot), 4.5, Paint()..color = c.brandText);
+      ..drawCircle(at(dot), 7 * swell, Paint()..color = c.card)
+      ..drawCircle(at(dot), 4.5 * swell, Paint()..color = c.brandText);
   }
 
   @override
@@ -395,7 +406,13 @@ class _Stat extends StatelessWidget {
           children: [
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(known ? context.compact(value) : '–', style: Ty.numS.on(c.ink)),
+              child: known
+                  ? CountUp(
+                      value.toDouble(),
+                      builder: (context, now) =>
+                          Text(context.compact(now.round()), style: Ty.numS.on(c.ink)),
+                    )
+                  : Text('–', style: Ty.numS.on(c.ink)),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
