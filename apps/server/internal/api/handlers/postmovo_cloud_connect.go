@@ -92,7 +92,7 @@ func (h *OAuthHandler) saveCloudChannels(
 	for _, channel := range channels {
 		inputs = append(inputs, account_saver.SaveAccountInput{
 			Actor: workspaceActor(ctx, session.userID), UserID: session.userID, WorkspaceID: session.workspaceID,
-			PlatformName: network, AccountID: channel.AccountID, AccountUsername: channel.AccountUsername,
+			PlatformName: network, AccountID: channel.AccountID, AccountUsername: channel.AccountUsername, DisplayName: channel.DisplayName,
 			AccountAvatarURL: channel.AccountAvatarURL, InstanceURL: channel.InstanceURL,
 			Token: channel.Token, CapabilityState: channel.CapabilityState,
 			Grant: authorizationGrantInput(adapter, channel.AccountID),

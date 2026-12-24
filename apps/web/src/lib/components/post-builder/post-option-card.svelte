@@ -4,7 +4,7 @@
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import type { PublicationPostOption } from '#lib/post-builder/client.ts';
 	import { getAuthenticatedMediaByID } from '#lib/media-url.ts';
-	import { formatSocialAccountName } from '#lib/utils.ts';
+	import { socialAccountName } from '#lib/utils.ts';
 	import ComposerPreview from '#lib/components/composer-preview.svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import { Textarea } from '@openpost/ui/components/textarea';
@@ -39,9 +39,7 @@
 		createPreviewModel({
 			platform: normalizePreviewPlatform(account?.platform ?? ''),
 			identity: {
-				displayName: account
-					? formatSocialAccountName(account.account_username, account.platform, account.alias ?? '')
-					: '',
+				displayName: account ? socialAccountName(account) : '',
 				handle: account?.account_username ?? '',
 				avatarUrl: account?.account_avatar_url
 			},

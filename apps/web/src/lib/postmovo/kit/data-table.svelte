@@ -1,0 +1,133 @@
+<script lang="ts" generics="Row">
+	// The table of every list page: a checkbox to choose rows, the columns, and
+	// a "…" menu. Clicking a row opens it; its first cell holds a button that
+	// does the same for the keyboard.
+	import { Checkbox } from '@openpost/ui/components/checkbox';
+	import * as Table from '@openpost/ui/components/table';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { MoreAction } from './actions.ts';
+	import MoreMenu from './more-menu.svelte';
+	import type { TableColumn } from './table.ts';
+
+	let {
+		label,
+		rows,
+		columns,
+		rowId,
+		rowName,
+		selected = $bindable([]),
+		selectable = false,
+		onopen,
+		actions,
+		muted,
+		density = 'default',
+		empty = '',
+		testId,
+		rowTestId
+	}: {
+		/** What the table lists, for screen readers. */
+		label: string;
+		rows: readonly Row[];
+		columns: readonly TableColumn<Row>[];
+		rowId: (row: Row) => string;
+		rowName: (row: Row) => string;
+		selected?: string[];
+		selectable?: boolean;
+		onopen?: (row: Row) => void;
+		actions?: (row: Row) => readonly MoreAction[];
+		/** A row that needs something first is shown quieter. */
+		muted?: (row: Row) => boolean;
+		density?: 'default' | 'compact';
+		/** Shown instead of rows when a filter leaves none. */
+		empty?: string;
+		testId?: string;
+		rowTestId?: string;
+	} = $props();
+
+	const shownIds = $derived(rows.map(rowId));
+	const chosenHere = $derived(shownIds.filter((id) => selected.includes(id)));
+	const everyRow = $derived(shownIds.length > 0 && chosenHere.length === shownIds.length);
+	const width = $derived(columns.length + (selectable ? 1 : 0) + (actions ? 1 : 0));
+
+	function selectAll(on: boolean) {
+		const others = selected.filter((id) => !shownIds.includes(id));
+		selected = on ? [...others, ...shownIds] : others;
+	}
+	function select(id: string, on: boolean) {
+		selected = on ? [...selected, id] : selected.filter((existing) => existing !== id);
+	}
+	// A click on a control inside the row belongs to that control.
+	function open(event: MouseEvent, row: Row) {
+		if (event.defaultPrevented || !(event.target instanceof Element)) return;
+		if (event.target.closest('button, a, input, label, [role="menuitem"]')) return;
+		onopen?.(row);
+	}
+</script>
+
+<Table.Frame {density} data-testid={testId}>
+	<Table.Root aria-label={label}>
+		<Table.Header>
+			<Table.Row>
+				{#if selectable}
+					<Table.Head class="w-px">
+						<Checkbox
+							checked={everyRow}
+							indeterminate={!everyRow && chosenHere.length > 0}
+							disabled={rows.length === 0}
+							onCheckedChange={(on) => selectAll(on === true)}
+							aria-label={m.common_select_all()}
+						/>
+					</Table.Head>
+				{/if}
+				{#each columns as column (column.id)}
+					<Table.Head class={[column.fill && 'w-full', column.end && 'text-end']}
+						>{column.label}</Table.Head
+					>
+				{/each}
+				{#if actions}
+					<Table.Head class="w-px"><span class="sr-only">{m.common_actions()}</span></Table.Head>
+				{/if}
+			</Table.Row>
+		</Table.Header>
+		<Table.Body>
+			{#each rows as row (rowId(row))}
+				{@const id = rowId(row)}
+				<Table.Row
+					data-testid={rowTestId}
+					data-clickable={onopen ? '' : undefined}
+					data-muted={muted?.(row) ? '' : undefined}
+					data-state={selected.includes(id) ? 'selected' : undefined}
+					onclick={onopen ? (event) => open(event, row) : undefined}
+				>
+					{#if selectable}
+						<Table.Cell class="w-px">
+							<Checkbox
+								checked={selected.includes(id)}
+								onCheckedChange={(on) => select(id, on === true)}
+								aria-label={rowName(row)}
+							/>
+						</Table.Cell>
+					{/if}
+					{#each columns as column (column.id)}
+						<Table.Cell
+							class={[column.fill && 'w-full max-w-0', column.end && 'text-end tabular-nums']}
+						>
+							{@render column.cell(row)}
+						</Table.Cell>
+					{/each}
+					{#if actions}
+						<Table.Cell class="w-px text-end"><MoreMenu actions={actions(row)} /></Table.Cell>
+					{/if}
+				</Table.Row>
+			{:else}
+				{#if empty}
+					<Table.Row>
+						<Table.Cell colspan={width} class="text-center text-muted-foreground"
+							>{empty}</Table.Cell
+						>
+					</Table.Row>
+				{/if}
+			{/each}
+		</Table.Body>
+	</Table.Root>
+</Table.Frame>

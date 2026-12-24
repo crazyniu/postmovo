@@ -277,6 +277,7 @@ func (p *PeerTubeAdapter) SelectAccount(ctx context.Context, token *TokenResult,
 			return &SelectedAccount{
 				AccountID:       option.ID,
 				AccountUsername: textutil.FirstNonEmpty(option.DisplayName, option.Username),
+				DisplayName:     option.DisplayName,
 				InstanceURL:     p.instanceURL,
 				Token:           token,
 				CapabilityState: map[string]string{"fediverse_software": "peertube", "peertube_channel": option.ID},

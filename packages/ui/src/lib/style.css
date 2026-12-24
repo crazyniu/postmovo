@@ -1,5 +1,6 @@
 @import "./tokens.css";
 @import "tw-animate-css";
+@import "./page-parts.css";
 @source './components';
 @custom-variant dark (&:is(.dark *));
 /* Follow the nearest dir attribute so left-to-right editor regions stay unmirrored. */

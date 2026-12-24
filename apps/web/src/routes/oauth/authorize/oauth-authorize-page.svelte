@@ -29,7 +29,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { apiProblem, errorStatus, toUserMessage, UserFacingError } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { cn } from '#lib/utils.ts';
+	import { cn, socialAccountName } from '#lib/utils.ts';
 
 	interface AuthorizationAuthState {
 		user: { id: string; email?: string } | null;
@@ -644,12 +644,12 @@
 												onCheckedChange={() => toggleAccount(workspace.id, account.id)}
 											/>
 											<SocialAccountAvatar
-												name={account.account_username || account.platform}
+												name={socialAccountName(account)}
 												platform={account.platform}
 												avatarUrl={account.account_avatar_url}
 												size="sm"
 											/>
-											<span>{account.account_username || account.platform}</span>
+											<span>{socialAccountName(account)}</span>
 											<span class="text-muted-foreground">{account.platform}</span>
 										</Label>
 									{/each}

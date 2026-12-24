@@ -341,6 +341,7 @@ func (i *InstagramAdapter) SelectAccount(ctx context.Context, token *TokenResult
 		return &SelectedAccount{
 			AccountID:        ig.ID,
 			AccountUsername:  textutil.FirstNonEmpty(ig.Username, ig.Name, page.Name),
+			DisplayName:      textutil.FirstNonEmpty(ig.Name, ig.Username, page.Name),
 			AccountAvatarURL: textutil.FirstNonEmpty(ig.ProfilePictureURL, page.Picture.Data.URL),
 			Token:            &pageToken,
 			CapabilityState: map[string]string{

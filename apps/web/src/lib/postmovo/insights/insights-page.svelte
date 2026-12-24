@@ -39,7 +39,7 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { formatSocialAccountName, getPlatformName } from '#lib/utils.ts';
+	import { formatSocialAccountName, getPlatformName, socialAccountName } from '#lib/utils.ts';
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
 	import FirstChannel from '#lib/postmovo/channels/first-channel.svelte';
 	import { tagsQueryOptions } from '#lib/postmovo/tags/api.ts';
@@ -98,8 +98,16 @@
 	const performance = $derived(overview?.performance ?? []);
 	const toAnswer = $derived(inboxUnreadTotal(unreadQuery.data));
 
-	function accountLabel(account: { username: string; platform: string } | undefined) {
-		return account ? formatSocialAccountName(account.username, account.platform) : '';
+	// The report knows accounts by their username; the list has their names.
+	function accountLabel(
+		account: { username: string; platform: string; id?: string; account_id?: string } | undefined
+	) {
+		if (!account) return '';
+		const id = account.id ?? account.account_id;
+		const listed = channelsQuery.data?.find((item) => item.id === id);
+		return listed
+			? socialAccountName(listed)
+			: formatSocialAccountName(account.username, account.platform);
 	}
 
 	// Ranges and the channel live in the URL, so a reload keeps the view.

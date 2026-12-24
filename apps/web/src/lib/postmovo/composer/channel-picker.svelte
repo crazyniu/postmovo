@@ -17,6 +17,7 @@
 	import { matchingChannels } from './channel-search.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
+	import { socialAccountName } from '#lib/utils.ts';
 
 	interface Props {
 		workspaceId: string;
@@ -91,7 +92,7 @@
 			data-testid="composer-channel"
 		>
 			<SocialAccountAvatar
-				name={account.account_username || account.slug}
+				name={socialAccountName(account)}
 				platform={account.platform}
 				avatarUrl={account.account_avatar_url}
 			/>
@@ -168,7 +169,7 @@
 							class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-navigation-hover has-focus-visible:ring-2 has-focus-visible:ring-ring"
 						>
 							<SocialAccountAvatar
-								name={account.account_username || account.slug}
+								name={socialAccountName(account)}
 								platform={account.platform}
 								avatarUrl={account.account_avatar_url}
 								size="sm"

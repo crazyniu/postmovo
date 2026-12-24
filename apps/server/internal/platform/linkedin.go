@@ -337,6 +337,7 @@ func (l *LinkedInAdapter) SelectAccount(ctx context.Context, token *TokenResult,
 		return &SelectedAccount{
 			AccountID:        authorURN,
 			AccountUsername:  textutil.FirstNonEmpty(option.Username, option.DisplayName),
+			DisplayName:      option.DisplayName,
 			AccountAvatarURL: option.AvatarURL,
 			Token:            token,
 			CapabilityState: map[string]string{

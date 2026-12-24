@@ -1,11 +1,11 @@
 // PostMovo fork: how the queue names a channel. A post remembers the name and
 // picture of its channel, so both stay after the channel is disconnected.
 import type { SocialAccount } from '#lib/api/client.ts';
-import { formatSocialAccountName, getPlatformName } from '#lib/utils.ts';
+import { formatSocialAccountName, getPlatformName, socialAccountName } from '#lib/utils.ts';
 import type { Rendition } from './queue.ts';
 
 type NamedAccount = Pick<SocialAccount, 'platform' | 'account_username' | 'slug'> &
-	Partial<Pick<SocialAccount, 'alias' | 'account_avatar_url'>>;
+	Partial<Pick<SocialAccount, 'alias' | 'display_name' | 'account_avatar_url'>>;
 
 interface NamedChannel {
 	name: string;
@@ -13,11 +13,7 @@ interface NamedChannel {
 }
 
 export function channelName(account: NamedAccount): string {
-	return (
-		formatSocialAccountName(account.account_username, account.platform, account.alias) ||
-		account.slug ||
-		getPlatformName(account.platform)
-	);
+	return socialAccountName(account);
 }
 
 export function renditionChannel(
@@ -28,7 +24,7 @@ export function renditionChannel(
 		return { name: channelName(account), avatarUrl: account.account_avatar_url || undefined };
 	}
 	const kept = rendition.account;
-	// The kept name is the customer's own one, or the handle with an @ in front.
+	// The kept name is the customer's or the network's own one, or the handle with an @ in front.
 	const ownName = kept && !kept.display_name.startsWith('@') ? kept.display_name : '';
 	const handle = formatSocialAccountName(kept?.username, rendition.platform);
 	return {

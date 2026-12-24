@@ -213,7 +213,7 @@ func (d *DiscordBotAdapter) SelectAccount(ctx context.Context, token *TokenResul
 		// This non-secret installation reference lets account-scoped option reads
 		// recover the selected guild while provider mutations use botToken.
 		return &SelectedAccount{
-			AccountID: guild.ID, AccountUsername: guild.Name,
+			AccountID: guild.ID, AccountUsername: guild.Name, DisplayName: guild.Name,
 			AccountAvatarURL: discordGuildIconURL(guild.ID, guild.Icon),
 			Token: &TokenResult{
 				AccessToken: discordGuildCredentialPrefix + guild.ID,

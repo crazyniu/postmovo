@@ -70,6 +70,7 @@ type SocialSetAccountResponse struct {
 	SocialAccountID        string         `json:"social_account_id"`
 	Platform               string         `json:"platform"`
 	AccountUsername        string         `json:"account_username,omitempty"`
+	DisplayName            string         `json:"display_name,omitempty"`
 	AccountAvatarURL       string         `json:"account_avatar_url,omitempty"`
 	DisplayOrder           int            `json:"display_order"`
 	DefaultOutputProfile   string         `json:"default_output_profile,omitempty"`
@@ -135,6 +136,7 @@ type socialSetAccountRow struct {
 	SocialAccountID            string `bun:"social_account_id"`
 	Platform                   string `bun:"platform"`
 	AccountUsername            string `bun:"account_username"`
+	DisplayName                string `bun:"display_name"`
 	AccountAvatarURL           string `bun:"account_avatar_url"`
 	DisplayOrder               int    `bun:"display_order"`
 	DefaultOutputProfile       string `bun:"default_output_profile"`
@@ -628,7 +630,7 @@ func loadSocialSetResponses(ctx context.Context, db bun.IDB, sets []models.Socia
 	var rows []socialSetAccountRow
 	if err := db.NewSelect().TableExpr("social_set_accounts AS membership").
 		ColumnExpr("membership.social_set_id, membership.social_account_id, membership.display_order, membership.default_output_profile, membership.default_settings_json, membership.default_segment_settings_json").
-		ColumnExpr("account.platform, account.account_username, account.account_avatar_url").
+		ColumnExpr("account.platform, account.account_username, account.display_name, account.account_avatar_url").
 		Join("JOIN social_accounts AS account ON account.id = membership.social_account_id").
 		Where("membership.social_set_id IN (?)", bun.List(ids)).
 		Where("account.is_active = ?", true).
@@ -648,7 +650,7 @@ func loadSocialSetResponses(ctx context.Context, db bun.IDB, sets []models.Socia
 		}
 		bySet[row.SocialSetID] = append(bySet[row.SocialSetID], SocialSetAccountResponse{
 			SocialAccountID: row.SocialAccountID, Platform: row.Platform,
-			AccountUsername: row.AccountUsername, AccountAvatarURL: row.AccountAvatarURL,
+			AccountUsername: row.AccountUsername, DisplayName: row.DisplayName, AccountAvatarURL: row.AccountAvatarURL,
 			DisplayOrder: row.DisplayOrder, DefaultOutputProfile: row.DefaultOutputProfile,
 			DefaultSettings: defaultSettings, DefaultSegmentSettings: defaultSegmentSettings,
 		})

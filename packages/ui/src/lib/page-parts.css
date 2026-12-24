@@ -1,0 +1,201 @@
+/*
+ * PostMovo fork: the parts every page is put together from: a toolbar, a table, a drawer and a
+ * panel. Pages use the components (`components/toolbar`, `table`, `drawer`, `panel`) and set no
+ * look of their own. Sizes and colours are theme variables, so another theme changes them here
+ * and in `themes/look`, not in the pages.
+ */
+@layer utilities {
+  /* What stands on a list page: the toolbar, the table, a note. */
+  [data-slot="page-stack"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: var(--theme-page-gutter);
+  }
+
+  /* Toolbar: one row of controls; the search takes the room that is left. */
+  [data-slot="page-toolbar"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--theme-control-gap);
+    min-height: var(--theme-control-height);
+  }
+  [data-slot="page-toolbar-fill"] {
+    min-width: 0;
+    flex: 1 1 14rem;
+  }
+
+  /* Table: a square card with a quiet uppercase head. */
+  [data-slot="table-frame"] {
+    overflow: hidden;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  [data-slot="table-frame"] [data-slot="table"] {
+    font-size: var(--theme-type-body-size);
+  }
+  [data-slot="table-frame"] [data-slot="table-header"] {
+    background: var(--background);
+  }
+  [data-slot="table-frame"] [data-slot="table-head"] {
+    height: var(--theme-table-head-height);
+    color: var(--muted-foreground);
+    font-size: var(--theme-type-metadata-size);
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+  [data-slot="table-frame"] :is([data-slot="table-head"], [data-slot="table-cell"]) {
+    padding-inline: calc(var(--theme-page-gutter) * 0.75);
+  }
+  [data-slot="table-frame"] :is([data-slot="table-head"], [data-slot="table-cell"]):first-child {
+    padding-inline-start: calc(var(--theme-page-gutter) + 0.25rem);
+  }
+  [data-slot="table-frame"] :is([data-slot="table-head"], [data-slot="table-cell"]):last-child {
+    padding-inline-end: var(--theme-page-gutter);
+  }
+  [data-slot="table-frame"] [data-slot="table-body"] [data-slot="table-row"] {
+    height: var(--theme-table-row-height);
+  }
+  [data-slot="table-frame"][data-density="compact"]
+    [data-slot="table-body"]
+    [data-slot="table-row"] {
+    height: var(--theme-table-head-height);
+  }
+  [data-slot="table-frame"] [data-slot="table-row"][data-clickable] {
+    cursor: pointer;
+  }
+  [data-slot="table-frame"] [data-slot="table-row"][data-muted] [data-quiet] {
+    color: var(--muted-foreground);
+  }
+  [data-slot="table-frame"] [data-slot="table-row"][data-muted] [data-quiet] [data-slot="avatar"] {
+    filter: grayscale(1);
+    opacity: 0.7;
+  }
+  [data-slot="table-frame"] [data-slot="table-body"] [data-slot="table-row"]:last-child {
+    border-bottom: 0;
+  }
+
+  /* Panel: a titled box of rows, in drawers and on Settings. */
+  [data-slot="panel"] {
+    overflow: hidden;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  [data-slot="panel-title"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2rem;
+    padding-inline: var(--theme-panel-padding);
+    border-bottom: var(--theme-border-width) var(--theme-border-style) var(--border);
+    background: var(--background);
+    color: var(--muted-foreground);
+    font-size: var(--theme-type-metadata-size);
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+  [data-slot="panel-body"] {
+    padding: var(--theme-panel-padding);
+  }
+  [data-slot="panel-row"] {
+    display: flex;
+    align-items: center;
+    gap: var(--theme-control-gap);
+    min-height: var(--theme-control-height);
+  }
+  [data-slot="panel-row-label"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: calc(var(--theme-control-gap) * 0.75);
+    min-width: 7rem;
+    color: var(--muted-foreground);
+  }
+
+  /* Choice list: one row per thing that can be ticked or picked. */
+  [data-slot="choice-list"] {
+    display: grid;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+  }
+  [data-slot="choice-list"][data-plain] {
+    border-width: 0;
+  }
+  [data-slot="choice-list"][data-plain] [data-slot="choice"] {
+    min-height: calc(var(--theme-table-row-height) - 0.5rem);
+    padding-block: 0;
+    padding-inline: var(--theme-panel-padding);
+  }
+  [data-slot="choice"] {
+    display: flex;
+    align-items: center;
+    gap: var(--theme-page-gutter);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--theme-table-row-height);
+    padding: var(--theme-panel-padding) var(--theme-page-gutter);
+    text-align: start;
+    transition: background-color 120ms;
+  }
+  [data-slot="choice"]:is(label, button):not(:disabled) {
+    cursor: pointer;
+  }
+  [data-slot="choice"]:is(label, button):not(:disabled):hover {
+    background: var(--navigation-hover);
+  }
+  [data-slot="choice"] + [data-slot="choice"],
+  li + li > [data-slot="choice"] {
+    border-top: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="choice"]:is(:disabled, [data-disabled]) {
+    color: var(--muted-foreground);
+  }
+
+  /* Drawer: a sheet at the end of the window, one of three widths. */
+  [data-slot="sheet-content"][data-drawer] {
+    width: 100%;
+    max-width: var(--theme-drawer-width);
+    background: var(--card);
+    color: var(--card-foreground);
+    font-size: var(--theme-type-body-size);
+  }
+  [data-slot="sheet-content"][data-drawer="wide"] {
+    max-width: var(--theme-drawer-wide-width);
+  }
+  [data-slot="sheet-content"][data-drawer="full"] {
+    max-width: min(var(--theme-drawer-full-width), calc(100vw - 3rem));
+  }
+  [data-slot="drawer-header"] {
+    display: grid;
+    flex: none;
+    gap: var(--theme-control-gap);
+    padding: var(--theme-page-gutter);
+    border-bottom: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="drawer-body"] {
+    display: grid;
+    flex: 1 1 0%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: var(--theme-page-gutter);
+    min-height: 0;
+    padding: var(--theme-page-gutter);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-slot="drawer-footer"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--theme-control-gap);
+    padding: var(--theme-page-gutter);
+    border-top: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+}

@@ -76,7 +76,8 @@ export function utf8MentionsToPreviewRanges(
 }
 
 export interface ComposerPreviewInput {
-	account: Pick<SocialAccount, 'platform' | 'account_username' | 'slug' | 'account_avatar_url'>;
+	account: Pick<SocialAccount, 'platform' | 'account_username' | 'slug' | 'account_avatar_url'> &
+		Partial<Pick<SocialAccount, 'display_name'>>;
 	mode: ComposerModeKey;
 	segments: ComposerPreviewSegment[];
 	media?: ComposerPreviewMedia[];
@@ -267,7 +268,10 @@ export function buildComposerPreview(input: ComposerPreviewInput): PreviewModel 
 				? 'thread'
 				: format,
 		identity: {
-			displayName: input.account.account_username || getPlatformName(input.account.platform),
+			displayName:
+				input.account.display_name ||
+				input.account.account_username ||
+				getPlatformName(input.account.platform),
 			handle: input.account.account_username || input.account.slug || platform,
 			avatarUrl: input.account.account_avatar_url || undefined
 		},

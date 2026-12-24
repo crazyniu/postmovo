@@ -306,6 +306,7 @@ func (h *OAuthHandler) collectAccountSaveInputs(ctx context.Context, pending *mo
 			WorkspaceID:           pending.WorkspaceID,
 			AccountID:             selected.AccountID,
 			AccountUsername:       selected.AccountUsername,
+			DisplayName:           selected.DisplayName,
 			AccountAvatarURL:      selected.AccountAvatarURL,
 			ProfileFetchedAt:      time.Now().UTC(),
 			InstanceURL:           selectedAccountInstanceURL(pending.Platform, selected.InstanceURL, pending.InstanceURL),

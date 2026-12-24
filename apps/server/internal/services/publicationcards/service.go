@@ -29,6 +29,7 @@ import (
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/textcards"
+	"github.com/openpost/backend/internal/textutil"
 	"github.com/uptrace/bun"
 	_ "golang.org/x/image/webp" // Decode connected-account avatars.
 )
@@ -103,7 +104,7 @@ func (s *Service) Mutation(ctx context.Context) (context.Context, func()) {
 func Identity(account models.SocialAccount) textcards.Identity {
 	name := strings.TrimSpace(account.Alias)
 	if name == "" {
-		name = account.AccountUsername
+		name = textutil.FirstNonEmpty(account.DisplayName, account.AccountUsername)
 	}
 	if name == "" {
 		name = account.Slug

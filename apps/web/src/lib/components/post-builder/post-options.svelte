@@ -3,7 +3,7 @@
 	import type { PublicationPostOption } from '#lib/post-builder/client.ts';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import PostOptionCard from './post-option-card.svelte';
-	import { formatSocialAccountLabel } from '#lib/utils.ts';
+	import { formatAccountPlatformLabel, getPlatformName, socialAccountName } from '#lib/utils.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	let {
 		resultsElement = $bindable(),
@@ -46,10 +46,9 @@
 		<AppSelect
 			value={account?.id}
 			options={accounts.map((item) => {
-				const base = formatSocialAccountLabel(
-					item.account_username,
-					item.platform,
-					item.alias ?? ''
+				const base = formatAccountPlatformLabel(
+					socialAccountName(item),
+					getPlatformName(item.platform)
 				);
 				return {
 					value: item.id,

@@ -8,6 +8,7 @@
 	import PlatformTile from '#lib/postmovo/platform-tile.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { ChannelFormat } from './channel-formats.ts';
+	import { socialAccountName } from '#lib/utils.ts';
 
 	interface Props {
 		formats: readonly ChannelFormat[];
@@ -27,7 +28,7 @@
 			<li class="flex min-h-8 min-w-0 items-center gap-2 text-sm">
 				<PlatformTile platform={account.platform} glyph={11} class="size-5 rounded" />
 				{#if twice(account.platform)}
-					<span class="max-w-32 truncate text-muted-foreground">{account.account_username}</span>
+					<span class="max-w-32 truncate text-muted-foreground">{socialAccountName(account)}</span>
 				{/if}
 				{#if options.length > 1}
 					<AppSelect

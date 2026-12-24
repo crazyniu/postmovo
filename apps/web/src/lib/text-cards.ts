@@ -32,12 +32,14 @@ export interface TextCardIdentity {
 
 export function textCardIdentityForAccount(account: {
 	alias?: string | null;
+	display_name?: string | null;
 	account_username?: string | null;
 	slug?: string | null;
 	account_avatar_url?: string | null;
 }): TextCardIdentity {
 	const username = account.account_username ?? '';
-	const name = (account.alias ?? '').trim() || username || account.slug || '';
+	const name =
+		(account.alias ?? '').trim() || account.display_name || username || account.slug || '';
 	return { name, handle: username, avatar: account.account_avatar_url ?? '' };
 }
 
