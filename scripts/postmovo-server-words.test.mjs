@@ -18,6 +18,7 @@ const languages = readdirSync(lists).map((file) => [
   file,
   JSON.parse(readFileSync(join(lists, file), "utf8")),
 ]);
+const every = Object.keys(new Map(languages).get("zh.json"));
 
 // Go puts a network's name in place of "the provider", and joins some sentences from parts.
 function onTheServer(sentence) {
@@ -41,7 +42,6 @@ describe("the server's sentences", () => {
   // A new sentence gets its Chinese words at once. The other languages show it in
   // English until the texts are final and are translated together.
   it.each(languages)("%s knows its sentences and uses only their values", (file, words) => {
-    const every = Object.keys(languages.at(-1)[1]);
     const mine = Object.keys(words);
     if (file.startsWith("zh")) expect(mine).toEqual(every);
     expect(mine.filter((sentence) => !every.includes(sentence))).toEqual([]);

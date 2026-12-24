@@ -9279,7 +9279,7 @@
 						"type": "string"
 					},
 					"can_manage": {
-						"description": "Whether the caller may claim the trial",
+						"description": "Whether the caller may change the plan",
 						"type": "boolean"
 					},
 					"checkout_available": {
@@ -9311,18 +9311,18 @@
 						"type": "integer"
 					},
 					"paid_channels": {
-						"description": "Channels a paid plan pays for",
+						"description": "Channels a plan with a price connects; 0 without one",
 						"format": "int64",
 						"type": "integer"
 					},
 					"plan": {
-						"description": "The plan in effect; team during the trial",
-						"enum": ["free", "essentials", "team"],
+						"description": "The plan in effect. With none, nothing is published until the organization picks a plan.",
+						"enum": ["none", "free", "essentials", "team", "agency"],
 						"type": "string"
 					},
 					"subscription": {
 						"$ref": "#/components/schemas/PlanSubscription",
-						"description": "The subscription that pays for the plan. Absent on Free, in the trial and on a plan set by an instance admin."
+						"description": "The subscription that pays for the plan, also during its free trial. Absent without one and on a plan set by an instance admin."
 					},
 					"trial": {
 						"$ref": "#/components/schemas/PlanTrial"
@@ -9419,9 +9419,13 @@
 					"transaction_id": {
 						"description": "Paddle transaction the browser opens",
 						"type": "string"
+					},
+					"trial": {
+						"description": "Nothing is charged today: the free trial comes first and the card is charged when it ends",
+						"type": "boolean"
 					}
 				},
-				"required": ["transaction_id", "email"],
+				"required": ["transaction_id", "email", "trial"],
 				"type": "object"
 			},
 			"PlanInvoice": {
@@ -9487,7 +9491,17 @@
 						"format": "int64",
 						"type": "integer"
 					},
+					"storage_bytes": {
+						"description": "Media the organization keeps. Absent when unlimited.",
+						"format": "int64",
+						"type": "integer"
+					},
 					"users": {
+						"description": "Absent when unlimited",
+						"format": "int64",
+						"type": "integer"
+					},
+					"workspaces": {
 						"description": "Absent when unlimited",
 						"format": "int64",
 						"type": "integer"
@@ -9532,19 +9546,12 @@
 						"enum": ["monthly", "yearly"],
 						"type": "string"
 					},
-					"channels": {
-						"description": "Channels the plan pays for",
-						"format": "int64",
-						"maximum": 1000,
-						"minimum": 1,
-						"type": "integer"
-					},
 					"plan": {
-						"enum": ["essentials", "team"],
+						"enum": ["essentials", "team", "agency"],
 						"type": "string"
 					}
 				},
-				"required": ["plan", "channels", "billing_cycle"],
+				"required": ["plan", "billing_cycle"],
 				"type": "object"
 			},
 			"PlanScratchpadInputBody": {
@@ -9603,19 +9610,24 @@
 				"additionalProperties": false,
 				"properties": {
 					"active": {
+						"description": "A trial is running. With a subscription, the plan is charged when it ends.",
 						"type": "boolean"
 					},
 					"available": {
-						"description": "The trial was never claimed and the organization is on Free",
+						"description": "The organization can start its free trial: with the first plan it buys, or without one where plans are not on sale yet",
 						"type": "boolean"
 					},
 					"days": {
-						"description": "How long a claimed trial runs",
+						"description": "How long the trial runs",
 						"format": "int64",
 						"type": "integer"
 					},
 					"ends_at": {
 						"format": "date-time",
+						"type": "string"
+					},
+					"used_channel": {
+						"description": "A connected channel that already had a free trial in another organization, which is why there is none here",
 						"type": "string"
 					}
 				},
@@ -14554,14 +14566,14 @@
 						"type": "string"
 					},
 					"channels": {
-						"description": "Channels the paid plan covers",
+						"description": "Channels to grant beside the plan's own; the larger number counts",
 						"format": "int64",
 						"maximum": 1000,
 						"minimum": 0,
 						"type": "integer"
 					},
 					"plan": {
-						"enum": ["free", "essentials", "team"],
+						"enum": ["free", "essentials", "team", "agency"],
 						"type": "string"
 					},
 					"reset_trial": {
@@ -42838,7 +42850,7 @@
 				"tags": ["Workspaces"]
 			},
 			"put": {
-				"description": "Instance admins only: stores the plan the organization pays for and how many channels it covers, and can reset the trial.",
+				"description": "Instance admins only: gives the organization a plan and, when it needs more, a larger number of channels, and can reset the trial.",
 				"operationId": "set-workspace-plan",
 				"parameters": [
 					{
@@ -43032,7 +43044,7 @@
 		},
 		"/workspaces/{id}/plan/cancel": {
 			"post": {
-				"description": "The plan stays until the paid period ends, then the organization is on Free.",
+				"description": "The plan stays until the paid period or the free trial ends. Nothing is charged afterwards.",
 				"operationId": "cancel-plan",
 				"parameters": [
 					{
@@ -43286,7 +43298,7 @@
 		},
 		"/workspaces/{id}/plan/change/preview": {
 			"post": {
-				"description": "What moving the subscription to another plan, channel count or billing cycle costs now and at each renewal.",
+				"description": "What moving the subscription to another plan or billing cycle costs now and at each renewal. In the free trial nothing is due before it ends.",
 				"operationId": "preview-plan-change",
 				"parameters": [
 					{
@@ -43418,7 +43430,7 @@
 		},
 		"/workspaces/{id}/plan/checkout": {
 			"post": {
-				"description": "Prepares the payment of the organization's first subscription and returns the Paddle transaction to open in the browser.",
+				"description": "Prepares the payment of the organization's first subscription, which starts with the free trial when it still has one, and returns the Paddle transaction to open in the browser.",
 				"operationId": "start-plan-checkout",
 				"parameters": [
 					{
@@ -44184,7 +44196,7 @@
 		},
 		"/workspaces/{id}/plan/trial": {
 			"post": {
-				"description": "Starts the organization's free trial. It runs once, on the Free plan, and needs workspace admin access.",
+				"description": "Starts the organization's free trial where plans are not on sale yet. It runs once, on the Free plan, and needs workspace admin access. Once plans are on sale, the trial starts with the checkout.",
 				"operationId": "claim-plan-trial",
 				"parameters": [
 					{
@@ -44260,7 +44272,7 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Start the 14-day Team trial",
+				"summary": "Start the Team trial without a card",
 				"tags": ["Workspaces"]
 			}
 		},

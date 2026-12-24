@@ -4632,7 +4632,7 @@ export interface paths {
         get: operations["get-workspace-plan"];
         /**
          * Set the organization's paid plan
-         * @description Instance admins only: stores the plan the organization pays for and how many channels it covers, and can reset the trial.
+         * @description Instance admins only: gives the organization a plan and, when it needs more, a larger number of channels, and can reset the trial.
          */
         put: operations["set-workspace-plan"];
         post?: never;
@@ -4673,7 +4673,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel the subscription
-         * @description The plan stays until the paid period ends, then the organization is on Free.
+         * @description The plan stays until the paid period or the free trial ends. Nothing is charged afterwards.
          */
         post: operations["cancel-plan"];
         delete?: never;
@@ -4713,7 +4713,7 @@ export interface paths {
         put?: never;
         /**
          * Preview changing the plan
-         * @description What moving the subscription to another plan, channel count or billing cycle costs now and at each renewal.
+         * @description What moving the subscription to another plan or billing cycle costs now and at each renewal. In the free trial nothing is due before it ends.
          */
         post: operations["preview-plan-change"];
         delete?: never;
@@ -4733,7 +4733,7 @@ export interface paths {
         put?: never;
         /**
          * Start buying a plan
-         * @description Prepares the payment of the organization's first subscription and returns the Paddle transaction to open in the browser.
+         * @description Prepares the payment of the organization's first subscription, which starts with the free trial when it still has one, and returns the Paddle transaction to open in the browser.
          */
         post: operations["start-plan-checkout"];
         delete?: never;
@@ -4852,8 +4852,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Start the 14-day Team trial
-         * @description Starts the organization's free trial. It runs once, on the Free plan, and needs workspace admin access.
+         * Start the Team trial without a card
+         * @description Starts the organization's free trial where plans are not on sale yet. It runs once, on the Free plan, and needs workspace admin access. Once plans are on sale, the trial starts with the checkout.
          */
         post: operations["claim-plan-trial"];
         delete?: never;
@@ -9158,7 +9158,7 @@ export interface components {
             billing_cycle: "monthly" | "yearly";
             /** @description Where invoices go; the organization owner's address until one is set. Only for callers who can manage the plan. */
             billing_email?: string;
-            /** @description Whether the caller may claim the trial */
+            /** @description Whether the caller may change the plan */
             can_manage: boolean;
             /** @description Whether paid plans can be bought here */
             checkout_available: boolean;
@@ -9179,15 +9179,15 @@ export interface components {
             members: number;
             /**
              * Format: int64
-             * @description Channels a paid plan pays for
+             * @description Channels a plan with a price connects; 0 without one
              */
             paid_channels: number;
             /**
-             * @description The plan in effect; team during the trial
+             * @description The plan in effect. With none, nothing is published until the organization picks a plan.
              * @enum {string}
              */
-            plan: "free" | "essentials" | "team";
-            /** @description The subscription that pays for the plan. Absent on Free, in the trial and on a plan set by an instance admin. */
+            plan: "none" | "free" | "essentials" | "team" | "agency";
+            /** @description The subscription that pays for the plan, also during its free trial. Absent without one and on a plan set by an instance admin. */
             subscription?: components["schemas"]["PlanSubscription"];
             trial: components["schemas"]["PlanTrial"];
         };
@@ -9241,6 +9241,8 @@ export interface components {
             email: string;
             /** @description Paddle transaction the browser opens */
             transaction_id: string;
+            /** @description Nothing is charged today: the free trial comes first and the card is charged when it ends */
+            trial: boolean;
         };
         PlanInvoice: {
             /** Format: date-time */
@@ -9290,9 +9292,19 @@ export interface components {
             scheduled_threads?: number;
             /**
              * Format: int64
+             * @description Media the organization keeps. Absent when unlimited.
+             */
+            storage_bytes?: number;
+            /**
+             * Format: int64
              * @description Absent when unlimited
              */
             users?: number;
+            /**
+             * Format: int64
+             * @description Absent when unlimited
+             */
+            workspaces?: number;
             /** @description Whether the plan connects X channels */
             x: boolean;
         };
@@ -9315,13 +9327,8 @@ export interface components {
             readonly $schema?: string;
             /** @enum {string} */
             billing_cycle: "monthly" | "yearly";
-            /**
-             * Format: int64
-             * @description Channels the plan pays for
-             */
-            channels: number;
             /** @enum {string} */
-            plan: "essentials" | "team";
+            plan: "essentials" | "team" | "agency";
         };
         PlanScratchpadInputBody: {
             /**
@@ -9353,16 +9360,19 @@ export interface components {
             store: "paddle" | "app_store" | "google_play";
         };
         PlanTrial: {
+            /** @description A trial is running. With a subscription, the plan is charged when it ends. */
             active: boolean;
-            /** @description The trial was never claimed and the organization is on Free */
+            /** @description The organization can start its free trial: with the first plan it buys, or without one where plans are not on sale yet */
             available: boolean;
             /**
              * Format: int64
-             * @description How long a claimed trial runs
+             * @description How long the trial runs
              */
             days: number;
             /** Format: date-time */
             ends_at?: string;
+            /** @description A connected channel that already had a free trial in another organization, which is why there is none here */
+            used_channel?: string;
         };
         PlatformTreatment: {
             format: string;
@@ -11522,11 +11532,11 @@ export interface components {
             billing_cycle?: "monthly" | "yearly";
             /**
              * Format: int64
-             * @description Channels the paid plan covers
+             * @description Channels to grant beside the plan's own; the larger number counts
              */
             channels?: number;
             /** @enum {string} */
-            plan: "free" | "essentials" | "team";
+            plan: "free" | "essentials" | "team" | "agency";
             /** @description Let the organization claim the trial again, ending one that is running */
             reset_trial?: boolean;
         };
