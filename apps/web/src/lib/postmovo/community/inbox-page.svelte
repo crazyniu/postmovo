@@ -204,18 +204,21 @@
 		align="start"
 		testId="inbox-show"
 	/>
+	<span class="flex-1"></span>
+	{#if filter.active}<SaveViewButton />{/if}
 	{#if canEdit && items.some(isUnanswered)}
 		<Button
-			variant="ghost"
+			variant="outline"
+			size="icon"
 			disabled={replying.busy}
+			aria-label={m.postmovo_community_answer_all()}
+			title={m.postmovo_community_answer_all()}
 			onclick={() => void replying.answerAll(kind, filter.channel)}
 			data-testid="community-answer-all"
 		>
-			<ThemeIcon role="check" class="size-4" />{m.postmovo_community_answer_all()}
+			<ThemeIcon role="check" class="size-4" />
 		</Button>
 	{/if}
-	<span class="flex-1"></span>
-	{#if filter.active}<SaveViewButton />{/if}
 	<FilterMenu groups={filterGroups} testId="inbox-filter" />
 	<ApiButton page="inbox" compact />
 {/snippet}
