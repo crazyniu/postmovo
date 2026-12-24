@@ -4,6 +4,7 @@
 	// comments waiting for a reply, how to use PostMovo from an agent, and a few
 	// templates. Without a channel it is Get started alone.
 	import { onDestroy } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { Sprout } from '@lucide/svelte';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import {
@@ -30,7 +31,12 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
-	import { channelFreeSlotsQueryOptions, loadWholeQueue } from '#lib/postmovo/publish/api.ts';
+	import {
+		channelFreeSlotsQueryOptions,
+		loadWholeQueue,
+		refreshPublishViews
+	} from '#lib/postmovo/publish/api.ts';
+	import { followGoingOut, tellFailed } from '#lib/postmovo/publish/follow-going-out.svelte.ts';
 	import PostThumbnail from '#lib/postmovo/publish/post-thumbnail.svelte';
 	import { excerptText, renditionTitle } from '#lib/postmovo/publish/post-title.ts';
 	import {
@@ -99,7 +105,15 @@
 	}));
 	const scorecard = $derived(scorecardQuery.data);
 
+	const postHref = (id: string) => resolveAppPath(`/publications/${encodeURIComponent(id)}`);
 	const scheduled = $derived((scheduledQuery.data?.pages ?? []).flatMap((result) => result.items));
+	followGoingOut(
+		() => scheduled,
+		(publication, failed) => {
+			refreshPublishViews(publication.workspace_id);
+			if (failed) tellFailed(publication, () => void goto(postHref(publication.id)));
+		}
+	);
 	// Get started only asks whether anything was ever published, and only when
 	// nothing is scheduled.
 	const publishedQuery = createInfiniteQuery(() => ({
@@ -350,7 +364,7 @@
 							{#if entry.kind === 'post'}
 								{@const account = accountByID.get(entry.rendition.social_account_id)}
 								<a
-									href={resolveAppPath(`/publications/${encodeURIComponent(entry.publication.id)}`)}
+									href={postHref(entry.publication.id)}
 									class="flex items-center gap-3 rounded-md border p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 								>
 									<SocialAccountAvatar

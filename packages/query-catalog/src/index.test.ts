@@ -47,6 +47,7 @@ describe("OpenPost query catalogue", () => {
     const published = activityPublicationsQueryOptions(api, "workspace-1", "published", {
       limit: 40,
     });
+    const drafts = activityPublicationsQueryOptions(api, "workspace-1", "draft", { limit: 40 });
     const failedJobs = failedJobsQueryOptions(api, "workspace-1", { limit: 50 });
 
     expect(scheduled).toMatchObject({
@@ -57,10 +58,12 @@ describe("OpenPost query catalogue", () => {
       staleTime: liveQueryStaleTime,
       refetchOnWindowFocus: true,
     });
+    // A post that went out leaves the queue and joins this list.
     expect(published).toMatchObject({
       staleTime: queryStaleTime,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
     });
+    expect(drafts).toMatchObject({ refetchOnWindowFocus: false });
   });
 
   it("retries one transient failure and never retries client or cancelled requests", () => {

@@ -24,6 +24,8 @@
 	import { Button } from '@openpost/ui/components/button';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
+	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
+	import { followGoingOut } from '#lib/postmovo/publish/follow-going-out.svelte.ts';
 	import PostRecord from '#lib/postmovo/publish/post-record.svelte';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 	import { composerPrefs } from '#lib/postmovo/composer/composer-prefs.svelte.ts';
@@ -95,6 +97,16 @@
 			publication?.status === 'publishing' ||
 			publication?.status === 'failed' ||
 			publication?.renditions?.some((rendition) => rendition.delivery !== undefined)
+	);
+
+	// PostMovo fork: a post that is going out shows the outcome by itself. One open
+	// in the editor stays as it was opened.
+	followGoingOut(
+		() => (publication && readOnlyPublication ? [publication] : []),
+		(stored) => {
+			if (stored.id === publication?.id) publication = stored;
+			refreshPublishViews(stored.workspace_id);
+		}
 	);
 
 	const accountsQuery = createQuery(() => ({

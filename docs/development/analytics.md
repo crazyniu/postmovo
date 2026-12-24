@@ -45,7 +45,7 @@ Account checks start on a daily cadence. `postmovo_read_times.go` owns when a po
 
 Reading ends after a year. X ends after a week, once a day, because every read is paid for. Pinterest answers for 90 days and stories for one day; both are never asked after that, not even by hand, because a failed read would replace their last numbers. YouTube never ends: its numbers must be deleted when they are not renewed (`dataretention.YouTubeCacheAge`).
 
-A sweep looks at every post of the first week and takes at most 100 older ones that are due per Workspace, those that waited longest first. Repeated unchanged results stretch the pause up to 8×, but never beyond 20 days, so YouTube's numbers do not expire between two reads. Stored backoff and `Retry-After` apply to scheduled and manual refresh alike.
+A sweep looks at every post of the first week and takes at most 100 older ones that are due per Workspace, those that waited longest first. Unchanged results double the pause once (X: up to 8×, because every read is paid for). A channel and a post in its first week are still read at least once a day, and the pause never exceeds 20 days, so YouTube's numbers do not expire between two reads. Stored backoff and `Retry-After` apply to scheduled and manual refresh alike.
 
 An explicit Workspace refresh collects published renditions of any age through the permission, readiness, deduplication, and rate-limit gates. A refresh of one post leaves out networks asked within the last five minutes, and X until its next turn.
 

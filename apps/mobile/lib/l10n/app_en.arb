@@ -366,9 +366,7 @@
   "impressions": "Impressions",
   "likes": "Likes",
   "comments": "Comments",
-  "replies": "Replies",
   "shares": "Shares",
-  "reposts": "Reposts",
   "saves": "Saves",
   "viewsByChannel": "Views by channel",
   "likesByChannel": "Likes by channel",
@@ -397,7 +395,43 @@
     }
   },
   "shareLink": "Share the link",
-  "numbersLater": "The networks send the first numbers after about a day.",
+  "numbersLater": "The first numbers arrive within an hour.",
+  "impressionsByChannel": "Impressions by channel",
+  "numbersNever": "{network} gives no numbers for posts.",
+  "@numbersNever": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "numbersNone": "No numbers from the network yet.",
+  "numbersNotPublic": "{network} gives numbers only for posts everyone can see.",
+  "@numbersNotPublic": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "numbersSignIn": "Sign in to {name} again to see its numbers.",
+  "@numbersSignIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "numbersByYou": "You posted this one yourself, so we can’t read its numbers.",
+  "numbersRetry": "We couldn’t read the numbers just now. We’ll try again.",
+  "notThereAnyMore": "No longer on {network}",
+  "@notThereAnyMore": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
   "numbersFrom": "Numbers from {time}",
   "@numbersFrom": {
     "placeholders": {

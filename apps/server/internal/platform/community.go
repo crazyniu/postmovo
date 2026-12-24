@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -156,7 +157,7 @@ func ValidateCommunityPost(provider, communityRef, title string) error {
 	}
 	_, host, ok := ParseCommunityRef(communityRef)
 	if !ok || (host == "" && strings.Contains(communityRef, "@")) {
-		return fmt.Errorf("%s community %q is not a valid community address (use !name@host or paste the community URL)", provider, communityRef)
+		return communityRefusal(communityUnknownCode)
 	}
 	if strings.TrimSpace(title) == "" {
 		return fmt.Errorf("%s posts require a title written for that community", provider)
@@ -238,41 +239,36 @@ type communityResolveResponse[T any] struct {
 	Community *T `json:"community"`
 }
 
-func resolveCommunity[T any](ctx context.Context, provider, instanceURL, path, token, ref, label string, identity func(T) CommunityIdentity) (CommunityIdentity, error) {
-	queryAddress, err := communityResolveQuery(provider, ref)
-	if err != nil {
-		return CommunityIdentity{}, err
-	}
-	resolved, err := communityJSONGet[communityResolveResponse[T]](
-		ctx, instanceURL, path, url.Values{"q": {queryAddress}}, token, label,
-	)
-	if err != nil {
-		return CommunityIdentity{}, err
-	}
-	if resolved.Community == nil {
-		return CommunityIdentity{}, fmt.Errorf("%s community %q was not found on this instance", provider, ref)
-	}
-	return identity(*resolved.Community), nil
-}
-
-func communityResolveQuery(provider, ref string) (string, error) {
+// resolveCommunity finds a community the way a person names it. Its answer
+// says whether the account may post there.
+func resolveCommunity[T any](ctx context.Context, provider, instanceURL, api, token, ref string, identity func(T) CommunityIdentity) (CommunityIdentity, error) {
 	name, host, ok := ParseCommunityRef(ref)
 	if !ok {
-		return "", fmt.Errorf("%s community %q is not a valid community address", provider, ref)
+		return CommunityIdentity{}, communityRefusal(communityUnknownCode)
 	}
-	if host != "" {
-		return CommunityDisplayRef(name, host), nil
+	address := CommunityDisplayRef(name, textutil.FirstNonEmpty(host, homeHost(instanceURL)))
+	resolved, err := communityJSONGet[communityResolveResponse[T]](
+		ctx, instanceURL, api+"/resolve_object", url.Values{"q": {address}}, token, provider+" community resolution",
+	)
+	var refused *HTTPError
+	missing := errors.As(err, &refused) && (refused.StatusCode == http.StatusBadRequest || refused.StatusCode == http.StatusNotFound)
+	if missing || (err == nil && resolved.Community == nil) {
+		return CommunityIdentity{}, communityNotFound(ctx, instanceURL, api, token)
 	}
-	if !strings.Contains(ref, "://") {
-		return "!" + name, nil
+	if err != nil {
+		return CommunityIdentity{}, err
 	}
-	return ref, nil
+	communities, err := openToModerators(ctx, instanceURL, api, token, identity(*resolved.Community))
+	if err != nil {
+		return CommunityIdentity{}, err
+	}
+	return communities[0], nil
 }
 
 // searchCommunities serves the community picker: before anything is typed the
 // communities the account follows, else those of its own server; a pasted
 // address as it is; and otherwise a search. Communities that only take posts
-// from moderators are left out.
+// from moderators are left out, unless the account is one.
 func searchCommunities[T any](ctx context.Context, provider, instanceURL, api, token string, input PublishingOptionsInput, identity func(T) CommunityIdentity) (PublishingOptionsPage, error) {
 	search := strings.TrimSpace(input.Search)
 	limit := input.Limit
@@ -280,7 +276,7 @@ func searchCommunities[T any](ctx context.Context, provider, instanceURL, api, t
 		limit = 25
 	}
 	if _, host, ok := ParseCommunityRef(search); ok && host != "" {
-		community, err := resolveCommunity(ctx, provider, instanceURL, api+"/resolve_object", token, search, provider+" community resolution", identity)
+		community, err := resolveCommunity(ctx, provider, instanceURL, api, token, search, identity)
 		if err == nil {
 			return communityOptions(community), nil
 		}
@@ -300,6 +296,10 @@ func searchCommunities[T any](ctx context.Context, provider, instanceURL, api, t
 		communities := make([]CommunityIdentity, 0, len(response.Communities))
 		for _, view := range response.Communities {
 			communities = append(communities, identity(view))
+		}
+		communities, err = openToModerators(ctx, instanceURL, api, token, communities...)
+		if err != nil {
+			return PublishingOptionsPage{}, err
 		}
 		if page := communityOptions(communities...); len(page.Options) > 0 {
 			return page, nil

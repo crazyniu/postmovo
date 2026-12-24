@@ -8,6 +8,9 @@ import (
 	"github.com/openpost/cli/internal/config"
 )
 
+// createsProfile marks a command that may name a profile that does not exist yet.
+const createsProfile = "creates-profile"
+
 // NewRoot exposes version in `postmovo version` and `--help`.
 func NewRoot(version string) *cobra.Command {
 	api.SetVersion(version)
@@ -22,6 +25,8 @@ func NewRoot(version string) *cobra.Command {
 		SilenceErrors: true,
 		Version:       version,
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+			// Signing in is how a named profile comes into being.
+			flags.NewProfile = cmd.Annotations[createsProfile] != ""
 			cfg, err := config.Load(flags)
 			if err != nil {
 				return err

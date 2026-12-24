@@ -66,7 +66,7 @@
 	import { offNetworkStatus } from './network-deletion.ts';
 	import PostCover from './post-cover.svelte';
 	import { postCover } from './post-cover.ts';
-	import { postName } from './post-title.ts';
+	import { postName, shortName } from './post-title.ts';
 	import { dayInZone, newPostHref, timeInZone, type Publication, type Rendition } from './queue.ts';
 
 	let {
@@ -430,7 +430,7 @@
 			const date = formatMoment(at);
 			showToast(
 				m.calendar_rescheduled({
-					title: shortTitle(title),
+					title: shortName(title),
 					date
 				}),
 				'success',
@@ -448,7 +448,6 @@
 		}
 	}
 
-	const shortTitle = (title: string) => (title.length > 40 ? `${title.slice(0, 40)}…` : title);
 	// A draft from the list takes a day and time and stays a draft.
 	async function plan(draft: Publication, at: string) {
 		moving = draft.id;
@@ -468,7 +467,7 @@
 			if (!saved) return;
 			refreshPublishViews(draft.workspace_id);
 			const date = formatMoment(at);
-			showToast(m.calendar_draft_planned({ title: shortTitle(title), date }), 'success', {
+			showToast(m.calendar_draft_planned({ title: shortName(title), date }), 'success', {
 				actionLabel: m.common_undo(),
 				onAction: () => void unplan(saved, true)
 			});

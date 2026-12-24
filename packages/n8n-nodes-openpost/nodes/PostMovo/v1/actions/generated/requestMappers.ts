@@ -1603,9 +1603,9 @@ export const generatedActionRequestMappers = [
     effect: "query",
     fields: [
       {
-        apiName: "job_id",
-        body: true,
-        location: "body",
+        apiName: "id",
+        body: false,
+        location: "path",
         name: "jobId",
       },
     ],

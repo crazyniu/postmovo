@@ -241,6 +241,8 @@ var providerFailureOverrides = map[string]providerFailureOverride{
 		kind:    KindPermission,
 		action:  ActionEdit,
 	},
+	"community_unknown":                           {message: "The provider does not know this community. Choose another one, then publish again."},
+	"community_moderators_only":                   {message: "Only moderators can post in this community. Choose another one, then publish again."},
 	"slack:not_in_channel":                        {message: slackChannelLostMessage},
 	"slack:channel_not_found":                     {message: slackChannelLostMessage},
 	"slack:is_archived":                           {message: "This Slack channel is archived. Restore it in Slack, then publish again."},

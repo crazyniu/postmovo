@@ -240,6 +240,7 @@ func (tm *TokenManager) refreshGrant(ctx context.Context, account *models.Social
 			log.Printf("[TokenManager] Failed to refresh grant %s for %s: %v", grant.ID, account.Platform, err)
 			if isTransientRefreshError(err) {
 				tm.releaseTransientRefreshLease(ctx, grant.ID, grant.WorkspaceID, owner)
+				tm.renewLater(ctx, grant)
 			} else {
 				tm.releaseRefreshLease(ctx, grant.ID, grant.WorkspaceID, owner, "provider_refresh_failed")
 			}

@@ -60,6 +60,7 @@
 		loadWholeQueue,
 		refreshPublishViews
 	} from './api.ts';
+	import { followGoingOut, tellFailed } from './follow-going-out.svelte.ts';
 	import { tagAssignmentsQueryOptions, tagsQueryOptions } from '../tags/api.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import TimeZoneMenu from './time-zone-menu.svelte';
@@ -111,7 +112,7 @@
 	import { channelName, renditionChannel } from './channel-name.ts';
 	import { inChannels } from './calendar.ts';
 	import { postMatchesSearch, searchWords } from './post-search.ts';
-	import { postName } from './post-title.ts';
+	import { postName, shortName } from './post-title.ts';
 	import ListSearch from '#lib/components/list-search.svelte';
 	import {
 		createdWith,
@@ -238,6 +239,14 @@
 	function total(query: BucketQuery) {
 		return query.data?.pages[0]?.total ?? 0;
 	}
+	followGoingOut(
+		() => [...items(scheduledQuery), ...items(failedQuery)],
+		(publication, failed) => {
+			refreshPublishViews(publication.workspace_id);
+			if (failed && !(drawerOpen && drawerPost?.id === publication.id))
+				tellFailed(publication, () => openPost(publication));
+		}
+	);
 
 	// PostMovo: Buffer's Pause queue.
 	const pausesQuery = createQuery(() => queuePausesQueryOptions(openWorkspaceId));
@@ -510,12 +519,18 @@
 	const rows = $derived(tabPosts.map((publication) => toRow(publication, tab)));
 
 	// A filtered Sent is counted once all of it is read.
-	const tabCounts = $derived<Record<PublishTab, number | undefined>>({
-		queue: filtering ? queued.length : total(scheduledQuery),
-		drafts: filtering ? drafts.length : total(draftQuery),
-		approvals: waitingApproval.length,
-		sent: !filtering ? total(publishedQuery) : publishedQuery.hasNextPage ? undefined : sent.length
+	const tabCounts = $derived<Record<PublishTab, number | null | undefined>>({
+		queue: known(scheduledQuery, filtering ? queued.length : total(scheduledQuery)),
+		drafts: known(draftQuery, filtering ? drafts.length : total(draftQuery)),
+		approvals: known(draftQuery, waitingApproval.length),
+		sent: known(
+			publishedQuery,
+			!filtering ? total(publishedQuery) : publishedQuery.hasNextPage ? undefined : sent.length
+		)
 	});
+	function known(query: BucketQuery, count: number | undefined) {
+		return query.isPending ? null : count;
+	}
 	const tabs: { id: PublishTab; label: () => string }[] = [
 		{ id: 'queue', label: m.postmovo_publish_queue },
 		{ id: 'drafts', label: m.common_drafts },
@@ -1055,7 +1070,7 @@
 	function menuLabel(publication: Publication) {
 		const title = postName(publication) || m.common_untitled_post();
 		return m.publication_menu_actions_for({
-			title: title.length > 40 ? `${title.slice(0, 40).trim()}…` : title
+			title: shortName(title)
 		});
 	}
 </script>

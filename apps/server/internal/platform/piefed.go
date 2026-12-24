@@ -115,7 +115,7 @@ func (p *PieFedAdapter) GetProfile(ctx context.Context, accessToken string) (*Us
 		return nil, err
 	}
 	if site.MyUser == nil {
-		return nil, fmt.Errorf("piefed profile is unavailable")
+		return nil, errSignedOut()
 	}
 	person := site.MyUser.LocalUserView.Person
 	avatar := ""
@@ -181,7 +181,7 @@ func piefedCommunityIdentity(view piefedCommunityView) CommunityIdentity {
 // resolveCommunity resolves a user-supplied community reference through the
 // connected instance.
 func (p *PieFedAdapter) resolveCommunity(ctx context.Context, jwt, ref string) (CommunityIdentity, error) {
-	return resolveCommunity(ctx, providerPieFed, p.instanceURL, "/api/alpha/resolve_object", jwt, ref, "piefed community resolution", piefedCommunityIdentity)
+	return resolveCommunity(ctx, providerPieFed, p.instanceURL, "/api/alpha", jwt, ref, piefedCommunityIdentity)
 }
 
 // SearchPublishingOptions serves the composer's community and language
@@ -207,7 +207,7 @@ func (p *PieFedAdapter) ValidatePublishingTarget(ctx context.Context, accessToke
 		return err
 	}
 	if identity.PostingRestrictedToMods {
-		return fmt.Errorf("community %s restricts posting to moderators", CommunityDisplayRef(identity.Name, identity.Host))
+		return communityRefusal(communityModeratorsOnlyCode)
 	}
 	return nil
 }
@@ -233,7 +233,7 @@ func (p *PieFedAdapter) Publish(ctx context.Context, accessToken, _ string, req 
 		return PublishResult{}, err
 	}
 	if identity.PostingRestrictedToMods {
-		return PublishResult{}, fmt.Errorf("community %s restricts posting to moderators", CommunityDisplayRef(identity.Name, identity.Host))
+		return PublishResult{}, communityRefusal(communityModeratorsOnlyCode)
 	}
 	communityID, err := strconv.ParseInt(identity.LocalID, 10, 64)
 	if err != nil {

@@ -6,7 +6,11 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
-	import { analyticsOverviewQueryOptions, analyticsQueryKeys } from '@openpost/query-catalog';
+	import {
+		analyticsOverviewQueryOptions,
+		analyticsQueryKeys,
+		workspaceAccountsQueryOptions
+	} from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
@@ -29,6 +33,7 @@
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
+	import { queryAPI } from '#lib/query/api.ts';
 	import { queryClient } from '#lib/query/client.ts';
 	import { inboxUnreadQueryOptions, inboxUnreadTotal } from '#lib/query/inbox.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
@@ -152,9 +157,18 @@
 		);
 	}
 
+	// Before the report is back, the sidebar's channels name the chosen one.
+	const channelsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
 	const channelOptions = $derived([
 		{ value: '', label: m.postmovo_publish_all_channels() },
-		...accounts.map((account) => ({ value: account.id, label: accountLabel(account) }))
+		...(overview
+			? accounts
+			: (channelsQuery.data ?? []).map((account) => ({
+					id: account.id,
+					username: account.account_username,
+					platform: account.platform
+				}))
+		).map((account) => ({ value: account.id, label: accountLabel(account) }))
 	]);
 
 	// A day of a chart, written YYYY-MM-DD.

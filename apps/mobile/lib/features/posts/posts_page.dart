@@ -41,18 +41,18 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // The Now line walks on; posts on their way are looked up more often.
-    _minute = Timer.periodic(const Duration(seconds: 30), (_) {
+    // The Now line walks on, and posts on their way are looked up until each channel is done.
+    _minute = Timer.periodic(const Duration(seconds: 5), (tick) {
       if (!mounted || !TickerMode.valuesOf(context).enabled) return;
       final posts = ref.read(monthPostsProvider(_day.month1)).value ?? const [];
-      final now = DateTime.now();
-      if (posts.any(
-        (p) =>
-            p.state == PostState.sending || (p.state == PostState.planned && p.at!.isBefore(now)),
-      )) {
+      final now = DateTime.now(), slow = tick.tick % 6 == 0;
+      final due = posts.where((p) => p.state == PostState.planned && p.at!.isBefore(now));
+      if (posts.any((p) => p.status == 'publishing') ||
+          due.any((p) => p.goesOut && now.difference(p.at!).inMinutes < 5) ||
+          slow && (due.isNotEmpty || posts.any((p) => p.state == PostState.sending))) {
         postsChanged(ref);
       }
-      setState(() {});
+      if (slow) setState(() {});
     });
   }
 

@@ -3,7 +3,11 @@ import type { DeliveryOutcome } from './composer-host';
 
 const FIRST_WAIT_MS = 2_000;
 const LONGEST_WAIT_MS = 15_000;
-const STOP_AFTER_MS = 10 * 60_000;
+// A network can take most of an hour to check a video: after ten minutes one look
+// a minute is enough.
+const OFTEN_FOR_MS = 10 * 60_000;
+const LATER_WAIT_MS = 60_000;
+const STOP_AFTER_MS = 60 * 60_000;
 
 function pause(ms: number, signal: AbortSignal): Promise<void> {
 	return new Promise((resolve) => {
@@ -37,7 +41,7 @@ export async function followDelivery(input: {
 		await pause(wait, input.signal);
 		if (input.signal.aborted) return;
 		waited += wait;
-		wait = Math.min(wait * 1.5, LONGEST_WAIT_MS);
+		wait = waited < OFTEN_FOR_MS ? Math.min(wait * 1.5, LONGEST_WAIT_MS) : LATER_WAIT_MS;
 		let stored: DeliveryOutcome[];
 		try {
 			stored = await input.read(input.signal);

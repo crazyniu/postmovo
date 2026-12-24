@@ -394,7 +394,8 @@ func contentFromFlags(content, file string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return strings.TrimSuffix(strings.TrimSuffix(string(data), "\n"), "\r"), nil
+	text := strings.ReplaceAll(string(plainText(data)), "\r\n", "\n")
+	return strings.TrimSuffix(text, "\n"), nil
 }
 
 func parseScheduleFlag(cmd *cobra.Command, client *api.Client, workspaceID, raw, workspaceTZ string) (*time.Time, string, error) {

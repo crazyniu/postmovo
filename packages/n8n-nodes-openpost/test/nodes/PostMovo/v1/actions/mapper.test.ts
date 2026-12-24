@@ -44,7 +44,7 @@ describe("PostMovo request mapper", () => {
       content_profile: "default",
       creation_preset: "post",
       social_account_ids: ["acct-1", "acct-2"],
-      media: [{ id: "media-1" }],
+      media: [{ media_id: "media-1" }],
       goal: "announce",
     });
   });
