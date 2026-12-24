@@ -1,16 +1,18 @@
 <script lang="ts">
+	// Adds files from the device, the camera or, where one is set up, a picture
+	// service. Closing never drops a running upload without asking.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { stockProvidersQueryOptions } from '@openpost/query-catalog';
 	import { mediaQueryAPI } from '#lib/query/media.ts';
-	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
-	import * as Tabs from '@openpost/ui/components/tabs';
+	import * as Drawer from '@openpost/ui/components/drawer';
+	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import type { MediaUploadResult } from '#lib/media-upload-client.ts';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
-	// PostMovo fork: stock media is an admin-only area until a provider is set up.
-	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
+	import Segmented, { type SegmentedOption } from '../segmented.svelte';
+	// Stock media is an admin-only area until a provider is set up.
+	import { featureVisibilityQueryOptions } from '../shell.ts';
 
 	type SourceMode = 'device' | 'camera' | 'stock';
 
@@ -49,15 +51,21 @@
 		stockOpen && (stockProviders.isError || (stockProviders.data?.providers?.length ?? 0) > 0)
 	);
 
-	function initialize(): void {
-		source = 'device';
-	}
+	const sources = $derived<SegmentedOption<SourceMode>[]>([
+		{ value: 'device', label: m.media_upload_device(), icon: 'upload' },
+		{ value: 'camera', label: m.common_camera(), icon: 'camera' },
+		...(canUseStock
+			? [{ value: 'stock' as const, label: m.stock_media(), icon: 'image' as const }]
+			: [])
+	]);
+	$effect.pre(() => {
+		if (open) source = 'device';
+	});
 
 	/** Closing never silently drops queued or running uploads: it asks first. */
 	function requestOpen(nextOpen: boolean): void {
 		if (nextOpen) {
 			open = true;
-			initialize();
 			return;
 		}
 		const pending = panel?.pendingCount() ?? 0;
@@ -82,76 +90,51 @@
 	}
 </script>
 
-<Dialog.Root bind:open={() => open, requestOpen}>
-	<Dialog.Content
-		mobileLayout="fullscreen"
-		class="flex flex-col gap-0 overflow-hidden p-0 sm:max-h-[min(760px,calc(100dvh-2rem))] sm:max-w-2xl"
-	>
-		<div class="contents" {@attach initialize}></div>
-		<Dialog.Header class="shrink-0 border-b px-5 py-4 pe-14">
-			<Dialog.Title>{m.media_upload_title()}</Dialog.Title>
-		</Dialog.Header>
-
-		<div class="flex shrink-0 items-center gap-2 px-5 pt-2">
-			<Tabs.Root
-				value={source}
-				onValueChange={(next) => (source = next as SourceMode)}
-				class="min-w-0 flex-1 overflow-x-auto"
-			>
-				<Tabs.List class="w-full" aria-label={m.media_source()}>
-					<Tabs.Trigger value="device">
-						<ThemeIcon role="upload" />
-						{m.media_upload_device()}
-					</Tabs.Trigger>
-					<Tabs.Trigger value="camera">
-						<ThemeIcon role="camera" />
-						{m.common_camera()}
-					</Tabs.Trigger>
-					{#if canUseStock}
-						<Tabs.Trigger value="stock">
-							<ThemeIcon role="image" />
-							{m.stock_media()}
-						</Tabs.Trigger>
-					{/if}
-				</Tabs.List>
-			</Tabs.Root>
-		</div>
-
-		{#if discardCount > 0}
-			<div
-				class="flex shrink-0 flex-wrap items-center gap-2 border-b bg-muted/40 px-4 py-3"
-				role="alertdialog"
-				aria-labelledby="media-upload-discard"
-			>
-				<p id="media-upload-discard" class="min-w-0 flex-1 text-sm font-medium">
-					{discardCount === 1
+<Drawer.Root bind:open={() => open, requestOpen}>
+	<!-- Search results of a picture service need the room. -->
+	<Drawer.Content size={source === 'stock' ? 'wide' : 'default'} data-testid="media-upload">
+		<Drawer.Header title={m.media_upload_title()} />
+		<Drawer.Body>
+			{#if discardCount > 0}
+				<InlineNotice
+					tone="warning"
+					message={discardCount === 1
 						? m.media_upload_discard_one()
 						: m.media_upload_discard_many({ count: discardCount })}
-				</p>
-				<Button variant="outline" size="sm" onclick={() => (discardCount = 0)}>
-					{m.media_upload_keep()}
-				</Button>
-				<Button variant="destructive" size="sm" onclick={close}>
-					{m.media_upload_discard_action()}
-				</Button>
-			</div>
-		{/if}
-
-		<div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
+				>
+					{#snippet actions()}
+						<Button variant="outline" size="sm" onclick={() => (discardCount = 0)}
+							>{m.media_upload_keep()}</Button
+						>
+						<Button variant="destructive" size="sm" onclick={close}
+							>{m.media_upload_discard_action()}</Button
+						>
+					{/snippet}
+				</InlineNotice>
+			{/if}
+			<Segmented
+				value={source}
+				options={sources}
+				label={m.media_source()}
+				onchange={(next) => (source = next)}
+				optionTestid="media-upload-from"
+			/>
 			{#key source}
 				{#await import('#lib/components/media-acquisition-panel.svelte')}
-					<p class="text-sm text-muted-foreground" role="status">{m.common_loading()}</p>
+					<Skeleton class="h-52 w-full" />
 				{:then module}
-					<module.default
-						bind:this={panel}
-						mode={source}
-						{workspaceId}
-						{maxFiles}
-						{tagId}
-						{initialFiles}
-						{onInitialFilesConsumed}
-						onUploaded={completeUpload}
-					/>
+					<div>
+						<module.default
+							bind:this={panel}
+							mode={source}
+							{workspaceId}
+							{maxFiles}
+							{tagId}
+							{initialFiles}
+							{onInitialFilesConsumed}
+							onUploaded={completeUpload}
+						/>
+					</div>
 				{:catch}
 					<InlineNotice tone="error" message={m.media_picker_load_failed()}>
 						{#snippet actions()}
@@ -162,6 +145,6 @@
 					</InlineNotice>
 				{/await}
 			{/key}
-		</div>
-	</Dialog.Content>
-</Dialog.Root>
+		</Drawer.Body>
+	</Drawer.Content>
+</Drawer.Root>

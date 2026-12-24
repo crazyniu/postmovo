@@ -12,12 +12,21 @@
 
 	let {
 		groups,
+		more,
 		align = 'end',
 		testId = 'page-filter'
-	}: { groups: readonly FilterGroup[]; align?: 'start' | 'end'; testId?: string } = $props();
+	}: {
+		groups: readonly FilterGroup[];
+		/** Filters that need fields of their own, opened from the end of the menu. */
+		more?: { label: string; on: boolean; run: () => void; clear: () => void };
+		align?: 'start' | 'end';
+		testId?: string;
+	} = $props();
 
 	const shown = $derived(groups.filter((group) => group.options.length > 0));
-	const active = $derived(shown.filter((group) => group.chosen.length > 0).length);
+	const active = $derived(
+		shown.filter((group) => group.chosen.length > 0).length + (more?.on ? 1 : 0)
+	);
 
 	function toggle(group: FilterGroup, value: string, on: boolean) {
 		group.onchange(
@@ -26,6 +35,7 @@
 	}
 	function clear() {
 		for (const group of shown) if (group.chosen.length) group.onchange([]);
+		if (more?.on) more.clear();
 	}
 </script>
 
@@ -90,6 +100,12 @@
 					</DropdownMenu.Portal>
 				</DropdownMenu.Sub>
 			{/each}
+			{#if more}
+				<DropdownMenu.Item onSelect={more.run} data-testid={`${testId}-more`}>
+					<span class="flex-1">{more.label}</span>
+					{#if more.on}<ThemeIcon role="check" class="size-4 text-muted-foreground" />{/if}
+				</DropdownMenu.Item>
+			{/if}
 			{#if active}
 				<DropdownMenu.Separator />
 				<DropdownMenu.Item onSelect={clear}>{m.common_clear_filters()}</DropdownMenu.Item>

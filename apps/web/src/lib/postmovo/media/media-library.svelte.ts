@@ -25,7 +25,7 @@ export type MediaLifecycleView = 'library' | 'temporary' | 'trash';
 export type MediaLayout = 'grid' | 'list';
 export type MediaSort = 'newest' | 'oldest' | 'name' | 'size' | 'recently_used';
 
-/** Filters set in the More filters dialog. Tags and favorites have their own controls. */
+/** Filters beside the tags and favorites, which have their own controls. */
 export interface MediaAdvancedFilters {
 	usage: 'all' | 'unused';
 	mediaType: string;
@@ -56,7 +56,7 @@ export interface MediaDiscoverySnapshot extends MediaDiscovery {
 	workspaceID: string;
 }
 
-const MEDIA_PAGE_SIZE = 40;
+export const MEDIA_PAGE_SIZE = 40;
 const SEARCH_DEBOUNCE_MS = 200;
 
 export function defaultAdvancedFilters(): MediaAdvancedFilters {
@@ -89,21 +89,15 @@ function defaultMediaDiscovery(): MediaDiscovery {
 	};
 }
 
-/** How many More filters values differ from their defaults. */
-function advancedFilterCount(filters: MediaAdvancedFilters): number {
-	const defaults = defaultAdvancedFilters();
-	return [
-		filters.usage !== defaults.usage,
-		filters.mediaType !== defaults.mediaType,
-		filters.source !== defaults.source,
-		filters.aspect !== defaults.aspect,
-		filters.minWidth !== defaults.minWidth,
-		filters.minHeight !== defaults.minHeight,
-		filters.maxWidth !== defaults.maxWidth,
-		filters.maxHeight !== defaults.maxHeight,
-		filters.dateFrom !== defaults.dateFrom,
-		filters.dateTo !== defaults.dateTo
-	].filter(Boolean).length;
+export type MediaMeasures = Pick<
+	MediaAdvancedFilters,
+	'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight' | 'dateFrom' | 'dateTo'
+>;
+
+/** The typed limits of size and date, which the filter menu keeps in a drawer. */
+export function measuresOf(filters: MediaMeasures): MediaMeasures {
+	const { minWidth, minHeight, maxWidth, maxHeight, dateFrom, dateTo } = filters;
+	return { minWidth, minHeight, maxWidth, maxHeight, dateFrom, dateTo };
 }
 
 export class MediaLibrary {
@@ -128,11 +122,7 @@ export class MediaLibrary {
 		void this.viewKey;
 		return new SvelteSet<string>();
 	});
-	selecting = $derived.by(() => {
-		void this.scopeKey;
-		void this.viewKey;
-		return false;
-	});
+	readonly selecting = $derived(this.selection.size > 0);
 	/** Anchor for Shift-click range selection. */
 	#rangeAnchor = '';
 
@@ -182,14 +172,21 @@ export class MediaLibrary {
 				(this.tagsQuery.isPending && !this.tagsQuery.isError))
 	);
 
-	readonly advancedCount = $derived(advancedFilterCount(this.discovery));
-	readonly activeFilterCount = $derived(
-		this.advancedCount +
-			(this.discovery.favoritesOnly && this.discovery.lifecycleView === 'library' ? 1 : 0) +
-			this.discovery.tagIDs.length +
-			(this.discovery.untagged ? 1 : 0)
+	/** How many limits of size and date are set. */
+	readonly measureCount = $derived(
+		Object.values(measuresOf(this.discovery)).filter(Boolean).length
 	);
-	readonly filtered = $derived(this.activeFilterCount > 0 || Boolean(this.discovery.appliedSearch));
+	readonly filtered = $derived.by(() => {
+		const d = this.discovery;
+		return (
+			this.measureCount > 0 ||
+			[d.usage, d.mediaType, d.source, d.aspect].some((choice) => choice !== 'all') ||
+			(d.favoritesOnly && d.lifecycleView === 'library') ||
+			d.tagIDs.length > 0 ||
+			d.untagged ||
+			Boolean(d.appliedSearch)
+		);
+	});
 
 	readonly allSelected = $derived(
 		this.items.length > 0 && this.items.every((item) => this.selection.has(item.id))
@@ -269,26 +266,6 @@ export class MediaLibrary {
 		this.update({ searchInput: '', appliedSearch: '' });
 	}
 
-	setLifecycle(view: string): void {
-		if (view !== 'library' && view !== 'temporary' && view !== 'trash') return;
-		this.update({ lifecycleView: view });
-	}
-
-	toggleTag(tagID: string): void {
-		const tagIDs = this.discovery.tagIDs.includes(tagID)
-			? this.discovery.tagIDs.filter((id) => id !== tagID)
-			: [...this.discovery.tagIDs, tagID];
-		this.update({ tagIDs, untagged: false });
-	}
-
-	setTagFilter(tagIDs: string[], untagged: boolean): void {
-		this.update({ tagIDs, untagged });
-	}
-
-	setAdvanced(filters: MediaAdvancedFilters): void {
-		this.update(filters);
-	}
-
 	resetFilters(): void {
 		clearTimeout(this.#searchTimer);
 		const { lifecycleView, sort, layout } = this.discovery;
@@ -324,19 +301,19 @@ export class MediaLibrary {
 		return true;
 	}
 
-	startSelecting(): void {
-		this.selecting = true;
+	clearSelection(): void {
+		this.selection.clear();
+		this.#rangeAnchor = '';
 	}
 
-	stopSelecting(): void {
-		this.selection.clear();
-		this.selecting = false;
-		this.#rangeAnchor = '';
+	/** Replaces the choice, as the checkboxes of the table do. */
+	select(ids: readonly string[]): void {
+		for (const id of this.selection) if (!ids.includes(id)) this.selection.delete(id);
+		for (const id of ids) this.selection.add(id);
 	}
 
 	/** Toggles one item; with `range`, selects every item between the anchor and this one. */
 	toggleSelected(mediaID: string, range = false): void {
-		this.selecting = true;
 		const anchorIndex = this.items.findIndex((item) => item.id === this.#rangeAnchor);
 		const index = this.items.findIndex((item) => item.id === mediaID);
 		if (range && anchorIndex >= 0 && index >= 0) {
