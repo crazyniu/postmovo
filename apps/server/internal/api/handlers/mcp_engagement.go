@@ -139,20 +139,17 @@ func (h *MCPHandler) moderateComment(ctx context.Context, userID, operation stri
 				if err != nil {
 					return nil, mcpIdempotencyError(err, "failed to queue provider comment action")
 				}
-				return map[string]any{
-					"content":           []mcpContent{{Type: "text", Text: message}},
-					"structuredContent": map[string]any{"message": message, "job_id": replay.Value},
-				}, nil
+				return h.mcpCommentResult(message, replay.Value), nil
 			}
 			queuedID, err := engagementservice.QueueProviderCommentAction(ctx, h.db, h.featureGate, engagementservice.ProviderCommentActionInput{
 				Actor:       workspaceActor(ctx, userID),
 				WorkspaceID: publication.WorkspaceID, PublicationID: publication.ID,
 				RenditionID: rendition.ID, SocialAccountID: account.ID,
 				ProviderCommentID: ref.ProviderCommentID, Action: action,
-				Message: input.Body,
+				Message: input.Body, Notifications: h.notifications,
 			})
 			if err != nil {
-				return nil, &mcpError{Code: -32603, Message: "failed to queue provider comment action"}
+				return nil, mcpCommentActionError(err)
 			}
 			request.JobID = queuedID
 			if result, err := idempotency.Execute(ctx, h.db, request, func(txCtx context.Context, tx bun.Tx) (string, error) {
@@ -168,10 +165,7 @@ func (h *MCPHandler) moderateComment(ctx context.Context, userID, operation stri
 			} else if result.Replayed && result.Value != "" {
 				queuedID = result.Value
 			}
-			return map[string]any{
-				"content":           []mcpContent{{Type: "text", Text: message}},
-				"structuredContent": map[string]any{"message": message, "job_id": queuedID},
-			}, nil
+			return h.mcpCommentResult(message, queuedID), nil
 		}
 	}
 	jobID, err := engagementservice.QueueProviderCommentAction(ctx, h.db, h.featureGate, engagementservice.ProviderCommentActionInput{
@@ -179,15 +173,19 @@ func (h *MCPHandler) moderateComment(ctx context.Context, userID, operation stri
 		WorkspaceID: publication.WorkspaceID, PublicationID: publication.ID,
 		RenditionID: rendition.ID, SocialAccountID: account.ID,
 		ProviderCommentID: ref.ProviderCommentID, Action: action,
-		Message: input.Body,
+		Message: input.Body, Notifications: h.notifications,
 	})
 	if err != nil {
-		return nil, &mcpError{Code: -32603, Message: "failed to queue provider comment action"}
+		return nil, mcpCommentActionError(err)
 	}
-	return map[string]any{
-		"content":           []mcpContent{{Type: "text", Text: message}},
-		"structuredContent": map[string]any{"message": message, "job_id": jobID},
-	}, nil
+	return h.mcpCommentResult(message, jobID), nil
+}
+
+func mcpCommentActionError(err error) *mcpError {
+	if refused := youTubeRefusal(err); refused != nil {
+		return mcpErrorFromProblem(refused)
+	}
+	return &mcpError{Code: -32603, Message: "failed to queue provider comment action"}
 }
 
 func (h *MCPHandler) loadMCPCommentContext(ctx context.Context, userID, renditionID string) (*models.Rendition, *models.Publication, *models.SocialAccount, *mcpError) {

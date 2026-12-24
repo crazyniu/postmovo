@@ -10,14 +10,15 @@ import (
 )
 
 // waitsForPerson reports whether a due destination is not sent now: its channel
-// is paused, or a person posts it, who is reminded here (PostMovo).
+// is paused, a person posts it themselves and is reminded here, or a YouTube
+// video waits for their approval (PostMovo).
 func (s *Service) waitsForPerson(ctx context.Context, publication *models.Publication, rendition *models.Rendition, receipt *models.PublicationAuthorization) (bool, error) {
 	held, err := s.heldByPausedQueue(ctx, rendition, receipt)
 	if err != nil || held {
 		return held, err
 	}
 	if !rendition.ByPerson() {
-		return false, nil
+		return s.waitsForApproval(ctx, publication, rendition, receipt)
 	}
 	// It stays scheduled until they say it is out.
 	return true, s.remindPerson(ctx, publication, rendition, receipt)

@@ -57,6 +57,9 @@ type mcpPublicationStatus struct {
 	ErrorKind            string `json:"error_kind,omitempty"`
 	ErrorAction          string `json:"error_action,omitempty"`
 	ErrorMessage         string `json:"error_message,omitempty"`
+	// PostMovo: a YouTube video that waits for the user (package youtubepolicy).
+	AwaitingApproval bool   `json:"awaiting_approval,omitempty"`
+	ApprovalURL      string `json:"approval_url,omitempty"`
 }
 
 // mcpPublicationStatusFromResponse renders the list summary for one
@@ -71,6 +74,7 @@ func mcpPublicationStatusFromResponse(publication PublicationResponse) mcpPublic
 		UpdatedAt: publication.UpdatedAt, RenditionCount: len(publication.Renditions),
 	}
 	for _, rendition := range publication.Renditions {
+		status.AwaitingApproval = status.AwaitingApproval || rendition.AwaitingApproval
 		if rendition.Status != models.RenditionStatusFailed {
 			continue
 		}
@@ -932,6 +936,8 @@ func (h *MCPHandler) mcpPostResult(ctx context.Context, userID, publicationID, m
 			},
 		}, nil
 	}
+	status := mcpPublicationStatusFromResponse(publication)
+	message = h.withVideoApproval(message, &status)
 	if mcpPostDetail(args) == "full" {
 		return map[string]any{
 			"content": []mcpContent{{Type: "text", Text: message}},
@@ -941,7 +947,7 @@ func (h *MCPHandler) mcpPostResult(ctx context.Context, userID, publicationID, m
 			},
 		}, nil
 	}
-	return mcpPublicationActionResult(message, jobID, mcpPublicationStatusFromResponse(publication)), nil
+	return mcpPublicationActionResult(message, jobID, status), nil
 }
 
 func (h *MCPHandler) listPublicationEvents(ctx context.Context, userID string, args map[string]any) (any, *mcpError) {

@@ -25,6 +25,11 @@ type EngagementItem struct {
 	ReplyBody     string    `bun:"reply_body,notnull,default:''" json:"reply_body,omitempty" doc:"Text of the Workspace's own answer to this comment"`
 	bun.BaseModel `bun:"table:engagement_items"`
 
+	// PostMovo: what a program answers on YouTube waits here for a person
+	// (package youtubepolicy).
+	PreparedReply   string `bun:"prepared_reply,notnull,default:''" json:"prepared_reply,omitempty" doc:"Answer that an AI app, the API or an automation wrote for this YouTube comment. It goes out when a person sends it in PostMovo."`
+	PreparedReplyBy string `bun:"prepared_reply_by,notnull,default:''" json:"prepared_reply_by,omitempty" doc:"Name of the app that wrote prepared_reply, if it has one"`
+
 	ID                   string                 `bun:",pk" json:"id"`
 	WorkspaceID          string                 `bun:"workspace_id,notnull" json:"workspace_id"`
 	RenditionID          string                 `bun:"rendition_id,nullzero" json:"rendition_id,omitempty"`

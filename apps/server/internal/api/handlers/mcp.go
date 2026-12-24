@@ -23,6 +23,7 @@ import (
 	engagementservice "github.com/openpost/backend/internal/services/engagement"
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/mediastore"
+	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/openpost/backend/internal/services/ratelimit"
@@ -209,6 +210,7 @@ type MCPHandler struct {
 	serverVersion    string
 	featureGate      engagementservice.FeatureGate
 	engagement       *engagementservice.Service
+	notifications    *notifications.Service
 	trackedLinks     *trackedLinkHandler
 	toolMode         mcpToolMode
 }
@@ -351,8 +353,15 @@ func (h *MCPHandler) SetFeatureGate(g engagementservice.FeatureGate) {
 	h.featureGate = g
 }
 
+// SetNotificationService lets posts and replies that wait for the person tell
+// them so (PostMovo).
+func (h *MCPHandler) SetNotificationService(service *notifications.Service) {
+	h.notifications = service
+}
+
 func (h *MCPHandler) publicationHandler() *PublicationHandler {
 	handler := NewPublicationHandler(h.db, nil, h.entitlement)
+	handler.SetNotificationService(h.notifications)
 	handler.SetTextCardStorage(h.mediaStorage)
 	if h.usage != nil {
 		handler.SetUsage(h.usage)
@@ -730,7 +739,7 @@ func contextWithMCPPrincipal(ctx context.Context, principal *middleware.Principa
 		return ctx
 	}
 	// Whatever credential it holds, an AI app is a program outside PostMovo.
-	ctx = youtubepolicy.WithOutside(ctx)
+	ctx = youtubepolicy.WithOutside(ctx, principal.ClientName)
 	ctx = context.WithValue(ctx, middleware.UserIDKey, principal.UserID)
 	ctx = context.WithValue(ctx, middleware.EmailKey, principal.Email)
 	if principal.WorkspaceID != "" {

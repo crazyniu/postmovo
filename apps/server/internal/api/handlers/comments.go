@@ -16,6 +16,7 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	servicecrypto "github.com/openpost/backend/internal/services/crypto"
 	engagementservice "github.com/openpost/backend/internal/services/engagement"
+	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/uptrace/bun"
 )
@@ -39,6 +40,8 @@ type CommentHandler struct {
 	encryptor   *servicecrypto.TokenEncryptor
 	tokenSource AccessTokenSource
 	featureGate CommentFeatureGate
+
+	notifications *notifications.Service
 }
 
 func NewCommentHandler(db *bun.DB, authenticator middleware.Authenticator, providers map[string]platform.Adapter, encryptor *servicecrypto.TokenEncryptor) *CommentHandler {
@@ -47,6 +50,12 @@ func NewCommentHandler(db *bun.DB, authenticator middleware.Authenticator, provi
 
 func (h *CommentHandler) SetFeatureGate(g CommentFeatureGate) {
 	h.featureGate = g
+}
+
+// SetNotificationService tells people about YouTube replies that wait for them
+// (PostMovo).
+func (h *CommentHandler) SetNotificationService(service *notifications.Service) {
+	h.notifications = service
 }
 
 func (h *CommentHandler) SetProvider(name string, adapter platform.Adapter) {
@@ -102,8 +111,9 @@ type CommentListOutput struct {
 
 type CommentActionOutput struct {
 	Body struct {
-		Message string `json:"message"`
-		ID      string `json:"id,omitempty"`
+		Message          string `json:"message"`
+		ID               string `json:"id,omitempty"`
+		AwaitingApproval bool   `json:"awaiting_approval,omitempty" doc:"True for a YouTube reply that goes out only once a person sends it in PostMovo"`
 	}
 }
 
@@ -200,10 +210,10 @@ func (h *CommentHandler) replyToComment(api huma.API) {
 			WorkspaceID: publication.WorkspaceID, PublicationID: publication.ID,
 			RenditionID: rendition.ID, SocialAccountID: account.ID,
 			ProviderCommentID: ref.ProviderCommentID, Action: "reply",
-			Message: input.Body.Body,
+			Message: input.Body.Body, Notifications: h.notifications,
 		})
 		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to queue comment reply")
+			return nil, commentActionError(err, "failed to queue comment reply")
 		}
 		return commentActionMessage("comment reply queued", jobID), nil
 	})
@@ -246,7 +256,7 @@ func (h *CommentHandler) hideComment(api huma.API) {
 			ProviderCommentID: ref.ProviderCommentID, Action: "hide",
 		})
 		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to queue comment hide")
+			return nil, commentActionError(err, "failed to queue comment hide")
 		}
 		return commentActionMessage("comment hide queued", jobID), nil
 	})
@@ -289,7 +299,7 @@ func (h *CommentHandler) deleteComment(api huma.API) {
 			ProviderCommentID: ref.ProviderCommentID, Action: "delete",
 		})
 		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to queue comment delete")
+			return nil, commentActionError(err, "failed to queue comment delete")
 		}
 		return commentActionMessage("comment delete queued", jobID), nil
 	})
@@ -369,7 +379,18 @@ func commentActionMessage(message, id string) *CommentActionOutput {
 	out := &CommentActionOutput{}
 	out.Body.Message = message
 	out.Body.ID = id
+	// PostMovo: without a job, the reply waits for a person.
+	if id == "" {
+		out.Body.Message, out.Body.AwaitingApproval = "The YouTube reply waits under its comment until a person sends it in PostMovo.", true
+	}
 	return out
+}
+
+func commentActionError(err error, fallback string) error {
+	if refused := youTubeRefusal(err); refused != nil {
+		return refused
+	}
+	return huma.Error500InternalServerError(fallback)
 }
 
 func commentProviderError(action string, err error) error {

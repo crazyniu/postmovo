@@ -436,7 +436,7 @@ func withHumaPrincipal(ctx huma.Context, principal *Principal) huma.Context {
 		}
 	}
 	if principal.outside() {
-		ctx = huma.WithContext(ctx, youtubepolicy.WithOutside(ctx.Context()))
+		ctx = huma.WithContext(ctx, youtubepolicy.WithOutside(ctx.Context(), principal.ClientName))
 	}
 	return ctx
 }
@@ -663,7 +663,7 @@ func AttachPrincipal(c echo.Context, principal *Principal) {
 		requestCtx = context.WithValue(requestCtx, DelegatedScopesKey, principal.DelegatedScopes)
 	}
 	if principal.outside() {
-		requestCtx = youtubepolicy.WithOutside(requestCtx)
+		requestCtx = youtubepolicy.WithOutside(requestCtx, principal.ClientName)
 	}
 	c.SetRequest(c.Request().WithContext(requestCtx))
 }

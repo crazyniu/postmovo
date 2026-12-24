@@ -10,6 +10,7 @@ package youtubepolicy
 
 import (
 	"context"
+	"errors"
 	"strings"
 )
 
@@ -25,6 +26,15 @@ type refusal string
 
 func (r refusal) Error() string { return string(r) }
 
+// Refusal returns the answer for the program if err is one of these refusals.
+func Refusal(err error) (string, bool) {
+	var answer refusal
+	if !errors.As(err, &answer) {
+		return "", false
+	}
+	return string(answer), true
+}
+
 const (
 	// ErrPersonApproves refuses an approval that no person gave.
 	ErrPersonApproves refusal = "Only a person signed in to PostMovo can approve a YouTube video."
@@ -39,15 +49,22 @@ const (
 type outsideKey struct{}
 
 // WithOutside marks a request that a program made with a key or token, not
-// the person with their own sign-in.
-func WithOutside(ctx context.Context) context.Context {
-	return context.WithValue(ctx, outsideKey{}, true)
+// the person with their own sign-in. program is what it calls itself, if it
+// does.
+func WithOutside(ctx context.Context, program string) context.Context {
+	return context.WithValue(ctx, outsideKey{}, strings.TrimSpace(program))
 }
 
 // Outside reports whether a program outside PostMovo made the request.
 func Outside(ctx context.Context) bool {
-	outside, _ := ctx.Value(outsideKey{}).(bool)
+	_, outside := ctx.Value(outsideKey{}).(string)
 	return outside
+}
+
+// Program returns the name of the program that made the request.
+func Program(ctx context.Context) string {
+	name, _ := ctx.Value(outsideKey{}).(string)
+	return name
 }
 
 // IsYouTube reports whether a stored platform name is YouTube.

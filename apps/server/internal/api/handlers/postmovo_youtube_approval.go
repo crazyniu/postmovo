@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"context"
-	"database/sql"
+	"errors"
 	"net/http"
 	"slices"
 	"time"
@@ -191,6 +191,20 @@ func (h *PublicationHandler) askToApproveVideos(ctx context.Context, tx bun.Tx, 
 		}
 	}
 	return nil
+}
+
+// youTubeRefusal answers a program that asked for something a person does
+// themselves on YouTube. It is nil for every other error.
+func youTubeRefusal(err error) error {
+	answer, refused := youtubepolicy.Refusal(err)
+	switch {
+	case !refused:
+		return nil
+	case errors.Is(err, youtubepolicy.ErrNoStoredComment):
+		return huma.Error409Conflict(answer)
+	default:
+		return huma.Error403Forbidden(answer)
+	}
 }
 
 // requirePersonToDeleteFromYouTube keeps deleting a published video with the

@@ -56,6 +56,8 @@ type SetEngagementStateInput struct {
 		Read        *bool    `json:"read,omitempty"`
 		Archived    *bool    `json:"archived,omitempty"`
 		FollowUp    *bool    `json:"follow_up,omitempty" doc:"Flag or clear follow-up for the Workspace, independently of read and archive state"`
+
+		DiscardReply bool `json:"discard_reply,omitempty" doc:"Throw away prepared_reply of these comments"`
 	}
 }
 
@@ -208,10 +210,10 @@ func (h *EngagementHandler) setEngagementState(ctx context.Context, input *SetEn
 	if h.engagement == nil {
 		return nil, huma.Error503ServiceUnavailable("engagement service is unavailable")
 	}
-	if input.Body.Read == nil && input.Body.Archived == nil && input.Body.FollowUp == nil {
+	if input.Body.Read == nil && input.Body.Archived == nil && input.Body.FollowUp == nil && !input.Body.DiscardReply {
 		return nil, huma.Error400BadRequest("read, archived or follow_up is required")
 	}
-	change := engagement.StateChange{Read: input.Body.Read, Archived: input.Body.Archived, FollowUp: input.Body.FollowUp}
+	change := engagement.StateChange{Read: input.Body.Read, Archived: input.Body.Archived, FollowUp: input.Body.FollowUp, DiscardReply: input.Body.DiscardReply}
 	if err := h.engagement.SetEngagementState(ctx, engagementActor(ctx), input.Body.WorkspaceID, input.Body.IDs, change); err != nil {
 		return nil, engagementHTTPError(err, "failed to update engagement")
 	}
@@ -219,9 +221,13 @@ func (h *EngagementHandler) setEngagementState(ctx context.Context, input *SetEn
 }
 
 type EngagementActionOutput struct {
-	Body struct {
-		JobID string `json:"job_id"`
-	}
+	Body EngagementActionOutputBody
+}
+
+// EngagementActionOutputBody answers a queued action.
+type EngagementActionOutputBody struct {
+	JobID            string `json:"job_id"`
+	AwaitingApproval bool   `json:"awaiting_approval,omitempty" doc:"True for a YouTube reply that goes out only once a person sends it in PostMovo. There is no job then."`
 }
 
 func (h *EngagementHandler) queueEngagementAction(ctx context.Context, input *EngagementActionInput) (*EngagementActionOutput, error) {
@@ -241,14 +247,15 @@ func (h *EngagementHandler) queueEngagementAction(ctx context.Context, input *En
 		if errors.Is(err, engagement.ErrOperationConflict) || errors.Is(err, engagement.ErrReviewReplyBusy) {
 			return nil, huma.Error409Conflict(err.Error())
 		}
+		if refused := youTubeRefusal(err); refused != nil {
+			return nil, refused
+		}
 		if errors.Is(err, engagement.ErrAccessDenied) || errors.Is(err, engagement.ErrNotFound) {
 			return nil, engagementHTTPError(err, "failed to queue engagement action")
 		}
 		return nil, huma.Error400BadRequest(err.Error())
 	}
-	out := &EngagementActionOutput{}
-	out.Body.JobID = jobID
-	return out, nil
+	return &EngagementActionOutput{Body: EngagementActionOutputBody{JobID: jobID, AwaitingApproval: jobID == ""}}, nil
 }
 
 func (h *EngagementHandler) refreshEngagement(ctx context.Context, input *RefreshCapabilitiesInput) (*RefreshCapabilityOutput, error) {

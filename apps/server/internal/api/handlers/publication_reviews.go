@@ -19,6 +19,7 @@ import (
 	"github.com/openpost/backend/internal/services/publicationauth"
 	"github.com/openpost/backend/internal/services/publicationtracking"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -211,6 +212,12 @@ func (h *PublicationHandler) decidePublicationReviewTx(ctx context.Context, tx b
 		}
 		if !same {
 			return PublicationReviewResponse{}, false, errReviewSuperseded
+		}
+		// PostMovo: a person who approves a post approves its YouTube video.
+		if !youtubepolicy.Outside(ctx) {
+			if err := publicationauth.ApproveUpload(ctx, tx, post.ID, "", userID); err != nil {
+				return PublicationReviewResponse{}, false, err
+			}
 		}
 	}
 	review.Decision = input.Decision

@@ -109,8 +109,8 @@ func (h *RelayHandler) describe(ctx context.Context, input *RelayChannelInput) (
 	if err != nil {
 		return nil, err
 	}
-	if err := refuseYouTubeData(ctx, account.Platform); err != nil {
-		return nil, err
+	if youtubepolicy.IsYouTube(account.Platform) {
+		return nil, huma.Error403Forbidden("YouTube works only with a Google app of your own. Set one up on your server.")
 	}
 	picture := account.AccountAvatarURL
 	if accountavatar.IsCached(picture) {

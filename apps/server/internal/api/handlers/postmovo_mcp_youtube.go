@@ -1,40 +1,55 @@
 package handlers
 
-import (
-	"context"
-	"net/url"
-	"strings"
+import "net/url"
 
-	"github.com/openpost/backend/internal/youtubepolicy"
-)
-
-// PostMovo: AI apps prepare YouTube drafts and the person approves every
-// upload in PostMovo. Package youtubepolicy explains the rule.
+// PostMovo: what an AI app does on YouTube waits for the user (package
+// youtubepolicy). Its answers say so and link to where the user approves it.
 
 const (
-	mcpYouTubeInstructions = " You can prepare YouTube drafts, but only the user can schedule or publish them, in PostMovo. YouTube comments, numbers and channel details are not available here."
-	mcpYouTubeSendRule     = " Refused for a post that goes to YouTube: the user approves every YouTube upload in PostMovo."
-	mcpYouTubeDraftRule    = " Make YouTube a post of its own: it stays a draft until the user schedules or publishes it in PostMovo."
+	mcpYouTubeInstructions = " YouTube works like the other networks, except that the user approves every video and every comment reply in PostMovo before it goes out. An answer with awaiting_approval names the link: show it to the user."
+	mcpYouTubeVideoRule    = " A YouTube video goes out once the user has approved it in PostMovo."
+	mcpYouTubeReplyRule    = " A YouTube reply goes out once the user sends it in PostMovo."
 )
 
-// refuseYouTubePost gives a dry run the answer the real call would get.
-func (h *MCPHandler) refuseYouTubePost(ctx context.Context, publicationID string) *mcpError {
-	err := h.publicationHandler().requirePersonToSend(ctx, publicationID)
-	if err == nil {
-		return nil
+// inApp ends a sentence with where the user does it in the web app, if the
+// server knows its own address.
+func (h *MCPHandler) inApp(sentence, path string) string {
+	if h.publicURL == "" {
+		return sentence + "."
 	}
-	categorizePublicationError(&err)
-	return publicationMutationMCPError(err, "failed to validate post")
+	return sentence + ": " + h.publicURL + path
 }
 
-// linkYouTubePost tells the AI app where the user approves the upload.
-func (h *MCPHandler) linkYouTubePost(toolErr *mcpError, args map[string]any) *mcpError {
-	origin := strings.TrimRight(strings.TrimSpace(h.publicURL), "/")
-	postID, _ := args["post_id"].(string)
-	if origin == "" || strings.TrimSpace(postID) == "" || !strings.Contains(toolErr.Message, youtubepolicy.ErrPersonRequired.Error()) {
-		return toolErr
+// withVideoApproval completes the answer about a post whose YouTube video
+// waits for the user.
+func (h *MCPHandler) withVideoApproval(message string, status *mcpPublicationStatus) string {
+	if !status.AwaitingApproval {
+		return message
 	}
-	linked := *toolErr
-	linked.Message += " The post is here: " + origin + "/publications/" + url.PathEscape(strings.TrimSpace(postID))
-	return &linked
+	path := "/publications?publication=" + url.QueryEscape(status.ID)
+	if h.publicURL != "" {
+		status.ApprovalURL = h.publicURL + path
+	}
+	return h.inApp(message+". The YouTube video waits until the user approves it in PostMovo", path)
+}
+
+// replyWaits is the answer about a YouTube reply that the user sends
+// themselves. itemID is the comment in Community, if it is known.
+func (h *MCPHandler) replyWaits(itemID string) string {
+	path := "/community"
+	if itemID != "" {
+		path += "?item=" + url.QueryEscape(itemID)
+	}
+	return h.inApp("The YouTube reply waits under its comment until the user sends it in PostMovo", path)
+}
+
+// mcpCommentResult answers a comment action. Without a job, the reply waits
+// for the user.
+func (h *MCPHandler) mcpCommentResult(message, jobID string) map[string]any {
+	result := map[string]any{"message": message, "job_id": jobID}
+	if jobID == "" {
+		message = h.replyWaits("")
+		result["message"], result["awaiting_approval"] = message, true
+	}
+	return map[string]any{"content": []mcpContent{{Type: "text", Text: message}}, "structuredContent": result}
 }

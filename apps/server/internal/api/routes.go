@@ -259,6 +259,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	commentHandler := handlers.NewCommentHandler(deps.DB, deps.Authenticator, deps.Providers, deps.TokenEncryptor)
 	providerRegistrars = append(providerRegistrars, commentHandler.SetProvider)
 	commentHandler.SetTokenSource(deps.TokenSource)
+	commentHandler.SetNotificationService(deps.NotificationService)
 	commentHandler.RegisterRoutes(api)
 	analyticsHandler := handlers.NewAnalyticsHandler(deps.DB, deps.Authenticator, deps.AnalyticsService)
 	analyticsHandler.RegisterRoutes(api)

@@ -186,6 +186,8 @@ type ProviderCommentActionInput struct {
 	ProviderCommentID string
 	Action            string
 	Message           string
+	// Notifications tells the person about a reply that waits for them.
+	Notifications *notifications.Service
 }
 
 func (s *Service) handleSweep(ctx context.Context) error {
@@ -704,6 +706,7 @@ func reconcileOwnEngagementComment(
 			Set("replied_at = COALESCE(replied_at, ?)", repliedAt).
 			Set("read_at = CASE WHEN replied_at IS NULL THEN COALESCE(read_at, ?) ELSE read_at END", repliedAt).
 			Set("reply_body = CASE WHEN reply_body = '' THEN ? ELSE reply_body END", boundedText(comment.Text, 10000)).
+			Set("prepared_reply = CASE WHEN replied_at IS NULL THEN '' ELSE prepared_reply END").
 			Where("social_account_id = ? AND remote_id = ?", account.ID, comment.ParentID).
 			Where("(replied_at IS NULL OR reply_body = '')").Exec(ctx); err != nil {
 			return err
@@ -938,7 +941,8 @@ func validateEngagementAction(item models.EngagementItem, action, message string
 // QueueProviderCommentAction moves the publication comment endpoints onto the
 // same durable, one-attempt provider-write path as stored Engagement actions.
 // The opaque provider comment ID and reply body stay in the application job
-// payload; provider_write_attempts stores only their digest.
+// payload; provider_write_attempts stores only their digest. There is no job
+// when a program's reply waits for a person (PostMovo).
 //
 //nolint:gocyclo // Validation and the fenced ownership query intentionally stay at this transport-independent boundary.
 func QueueProviderCommentAction(ctx context.Context, db *bun.DB, gate FeatureGate, input ProviderCommentActionInput) (string, error) {
@@ -1008,6 +1012,10 @@ func QueueProviderCommentAction(ctx context.Context, db *bun.DB, gate FeatureGat
 		}
 		if ownerCount != 1 {
 			return fmt.Errorf("provider comment action target does not belong to the publication workspace")
+		}
+		if left, err := leaveProviderAction(txCtx, tx, input); left || err != nil {
+			jobID = ""
+			return err
 		}
 		return enqueueProviderCommentJob(txCtx, tx, jobID, string(payload))
 	}); err != nil {
@@ -1715,6 +1723,8 @@ type StateChange struct {
 	Read     *bool
 	Archived *bool
 	FollowUp *bool
+	// DiscardReply throws away the answer a program prepared (PostMovo).
+	DiscardReply bool
 }
 
 func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspaceID string, ids []string, change StateChange) error {
@@ -1758,6 +1768,9 @@ func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspace
 			} else {
 				query = query.Set("follow_up_at = NULL")
 			}
+		}
+		if change.DiscardReply {
+			query = withoutPreparedReply(query)
 		}
 		var changed []string
 		if err = query.Returning("id").Scan(txCtx, &changed); err != nil {
