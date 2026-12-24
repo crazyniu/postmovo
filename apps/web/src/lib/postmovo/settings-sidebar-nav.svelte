@@ -46,9 +46,10 @@
 	</Sidebar.MenuItem>
 </Sidebar.Menu>
 <nav aria-label={m.settings_groups_label()} class="contents">
-	{#each groups as group (group.id)}
-		<Sidebar.Group class="p-0">
-			<Sidebar.GroupLabel class="font-medium text-muted-foreground"
+	{#each groups as group, index (group.id)}
+		<Sidebar.Group class={['p-0', index > 0 && 'mt-3']}>
+			<Sidebar.GroupLabel
+				class="font-medium text-muted-foreground group-data-[collapsible=icon]:hidden"
 				>{group.label}</Sidebar.GroupLabel
 			>
 			<Sidebar.Menu class="gap-0.5">

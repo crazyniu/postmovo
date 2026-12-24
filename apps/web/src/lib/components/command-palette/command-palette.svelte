@@ -52,13 +52,20 @@
 	}
 </script>
 
+{#snippet key(text: string)}
+	<kbd
+		class="inline-grid h-5 min-w-5 place-items-center border px-1 font-sans text-xs text-muted-foreground"
+		>{text}</kbd
+	>
+{/snippet}
+
 {#snippet row(item: CommandPaletteItem, valuePrefix: string, context: string | undefined)}
 	<Command.Item
 		value={`${valuePrefix}${item.id}`}
 		keywords={searchTerms(item)}
 		disabled={item.disabled}
 		onSelect={() => run(item)}
-		class="min-h-10 gap-3 [@media(pointer:coarse)]:min-h-11"
+		class="[@media(pointer:coarse)]:min-h-11"
 		data-testid="command-palette-item"
 		data-command-id={item.id}
 	>
@@ -71,7 +78,7 @@
 			<span class="flex min-w-0 items-baseline gap-2">
 				<span class="min-w-0 truncate">{item.label}</span>
 				{#if context}
-					<span class="max-w-[45%] shrink-0 truncate text-xs text-muted-foreground">{context}</span>
+					<span class="max-w-[45%] shrink-0 truncate text-muted-foreground">{context}</span>
 				{/if}
 			</span>
 			{#if item.disabled && item.reason}
@@ -79,8 +86,8 @@
 			{/if}
 		</span>
 		{#if item.shortcut}
-			<Command.Shortcut class="text-xs tracking-normal"
-				>{formatShortcut(item.shortcut)}</Command.Shortcut
+			<Command.Shortcut class="tracking-normal"
+				>{@render key(formatShortcut(item.shortcut))}</Command.Shortcut
 			>
 		{/if}
 	</Command.Item>
@@ -90,8 +97,8 @@
 	<Dialog.Content
 		showCloseButton={false}
 		onOpenAutoFocus={focusSearch}
-		overlayProps={{ class: 'bg-black/40 motion-reduce:animate-none' }}
-		class="top-[max(1rem,12dvh)] w-[min(36rem,calc(100vw-1rem))] max-w-none translate-y-0 gap-0 overflow-hidden bg-popover p-0 shadow-xl motion-reduce:animate-none sm:w-[min(36rem,calc(100vw-2rem))] sm:max-w-none"
+		overlayProps={{ class: 'bg-background/70 backdrop-blur-sm motion-reduce:animate-none' }}
+		class="top-[max(1rem,15dvh)] w-[min(42rem,calc(100vw-1rem))] max-w-none translate-y-0 gap-0 overflow-hidden bg-popover p-0 shadow-md motion-reduce:animate-none sm:w-[min(42rem,calc(100vw-2rem))] sm:max-w-none"
 		data-testid="command-palette"
 	>
 		<Dialog.Title class="sr-only">{m.command_palette_title()}</Dialog.Title>
@@ -101,14 +108,15 @@
 				bind:value={commandPalette.query}
 				bind:ref={input}
 				placeholder={m.command_palette_placeholder()}
-				class="text-sm"
 				aria-controls={listId}
 				data-testid="command-palette-input"
-			/>
+			>
+				{#snippet trailing()}{@render key(formatShortcut('mod+k'))}{/snippet}
+			</Command.Input>
 			<Command.List
 				id={listId}
 				aria-label={m.command_palette_title()}
-				class="max-h-[min(26rem,calc(100dvh-10rem))] px-1 pb-1"
+				class="max-h-[min(24rem,calc(100dvh-12rem))] [&_[data-slot=command-group]+[data-slot=command-group]]:border-t"
 			>
 				<Command.Empty class="py-8 text-sm text-muted-foreground">
 					{m.command_palette_empty()}
@@ -128,6 +136,17 @@
 					</Command.Group>
 				{/each}
 			</Command.List>
+			<div
+				class="flex h-9 shrink-0 items-center gap-3 border-t px-3 text-xs font-medium text-muted-foreground [@media(pointer:coarse)]:hidden"
+				aria-hidden="true"
+			>
+				<span class="flex items-center gap-1.5">{@render key('↵')}{m.postmovo_mail_open()}</span>
+				<span class="flex items-center gap-1.5"
+					>{@render key('↑')}{@render key('↓')}{m.command_palette_move()}</span
+				>
+				<span class="ms-auto flex items-center gap-1.5">{@render key('esc')}{m.common_close()}</span
+				>
+			</div>
 		</Command.Root>
 	</Dialog.Content>
 </Dialog.Root>

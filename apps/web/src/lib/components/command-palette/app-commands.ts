@@ -14,6 +14,7 @@ import type {
 	CommandProvider
 } from './palette-store.svelte';
 
+import { connectDialog } from '#lib/postmovo/channels/connect-dialog.svelte.ts';
 import { postmovoCommands } from '#lib/postmovo/commands.ts';
 
 export interface AppCommandContext {
@@ -148,7 +149,17 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 						label: m.common_new_post(),
 						icon: 'compose',
 						run: newPost
-					}
+					},
+					...(workspace?.can_connect
+						? [
+								{
+									id: 'create:channel',
+									label: m.postmovo_sidebar_connect_channel(),
+									icon: 'link',
+									run: () => connectDialog.show()
+								} satisfies CommandPaletteItem
+							]
+						: [])
 				]
 			: [];
 
@@ -194,12 +205,12 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 		];
 
 		const groups: CommandPaletteGroup[] = [
+			{ id: 'create', heading: m.common_actions(), items: create },
 			{
 				id: 'navigation',
 				heading: m.command_palette_group_navigation(),
 				items: navigation
 			},
-			{ id: 'create', heading: m.common_create(), items: create },
 			{ id: 'workspace', heading: m.settings_workspace(), items: workspaces },
 			{
 				id: 'preferences',
