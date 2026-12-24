@@ -391,7 +391,6 @@ func TestReviewOnlyClientIsRefusedEveryUnlistedOperation(t *testing.T) {
 var reviewOnlySweepReachable = map[string]string{
 	"approve-publication-reviews":       "decides the caller's own reviews; any other post answers unavailable",
 	"batch-delete-media":                "answers 200 with every id in failed_ids; nothing is deleted",
-	"confirm-batch-schedule":            "answers 200 with a per-post access failure; nothing is scheduled",
 	"delete-profile-avatar":             "the caller's own account, sessions or credentials; no workspace content",
 	"get-account-deletion-impact":       "the caller's own account, sessions or credentials; no workspace content",
 	"get-plan-checkout-config":          "Paddle's public browser token and environment; public, no workspace content",
