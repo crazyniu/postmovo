@@ -22,6 +22,8 @@
 		oidcProvidersQueryOptions
 	} from '@openpost/query-catalog';
 	import { authQueryAPI } from '#lib/query/auth.ts';
+	import { personalProviders } from '#lib/postmovo/auth/personal-providers.ts';
+	import { rememberArrival } from '#lib/postmovo/sign-up-origin.ts';
 	import {
 		invitationTokenFromRedirect,
 		loadInvitationPreview,
@@ -50,8 +52,9 @@
 	);
 
 	const needsMfa = $derived(mfaToken.length > 0);
-	// PostMovo: sign-in offers Google and email only.
-	const visibleProviders = $derived(oidcProviders.filter((provider) => provider.id === 'google'));
+	// PostMovo: sign-in offers Google, Apple and email.
+	const visibleProviders = $derived(personalProviders(oidcProviders));
+	rememberArrival(page.url, document.referrer);
 
 	let invitation = $state.raw<InvitationPreview | null>(null);
 

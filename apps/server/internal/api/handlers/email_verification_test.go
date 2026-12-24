@@ -4,11 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
 	"github.com/labstack/echo/v4"
+	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/auth"
 	"github.com/openpost/backend/internal/services/emailverification"
 	"github.com/openpost/backend/internal/services/passwordmail"
@@ -51,9 +54,12 @@ func TestEmailRegistrationRequiresCodeBeforeIssuingSession(t *testing.T) {
 	handler.ConfirmEmailVerification(api)
 	handler.ResendEmailVerification(api)
 
-	register := jsonRequest(t, e, http.MethodPost, "/api/v1/auth/register", map[string]any{
-		"email": "new-user@example.com", "username": "new-user", "password": "password-1234",
-	}, "")
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/v1/auth/register", strings.NewReader(
+		`{"email":"new-user@example.com","username":"new-user","password":"password-1234","origin":{"source":"newsletter","campaign":"`+strings.Repeat("launch", 100)+`"}}`))
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("CF-IPCountry", "TW")
+	register := httptest.NewRecorder()
+	e.ServeHTTP(register, request)
 	require.Equal(t, http.StatusOK, register.Code, register.Body.String())
 	var pending AuthOutput
 	require.NoError(t, json.Unmarshal(register.Body.Bytes(), &pending.Body))
@@ -62,6 +68,9 @@ func TestEmailRegistrationRequiresCodeBeforeIssuingSession(t *testing.T) {
 	require.Equal(t, "sent", pending.Body.EmailDeliveryStatus)
 	require.Empty(t, pending.Body.Token)
 	require.Len(t, sender.verificationMessages, 1)
+	var origin models.UserSignUp
+	require.NoError(t, db.NewSelect().Model(&origin).Scan(t.Context()))
+	require.Equal(t, []string{"web", "email", "newsletter", "TW"}, []string{origin.Surface, origin.Method, *origin.Source, origin.Country})
 
 	login := jsonRequest(t, e, http.MethodPost, "/api/v1/auth/login", map[string]any{
 		"email": "new-user@example.com", "password": "password-1234",

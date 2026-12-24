@@ -9559,11 +9559,16 @@
 						"type": "string"
 					},
 					"status": {
-						"description": "Paddle's subscription status, such as active or past_due",
+						"description": "The subscription's status, such as active or past_due",
+						"type": "string"
+					},
+					"store": {
+						"description": "Who collects for the plan. A plan bought in the phone app is changed and canceled in that phone's store.",
+						"enum": ["paddle", "app_store", "google_play"],
 						"type": "string"
 					}
 				},
-				"required": ["status"],
+				"required": ["store", "status"],
 				"type": "object"
 			},
 			"PlanTrial": {
@@ -12072,6 +12077,10 @@
 						"description": "Pending workspace invitation token for this email; lets the invitee register while public registration is closed",
 						"maxLength": 256,
 						"type": "string"
+					},
+					"origin": {
+						"$ref": "#/components/schemas/SignUpOrigin",
+						"description": "What brought the person to the sign-up page. Kept once, for statistics."
 					},
 					"password": {
 						"description": "User password (min 12 characters)",
@@ -14868,6 +14877,32 @@
 					}
 				},
 				"required": ["parts"],
+				"type": "object"
+			},
+			"SignUpOrigin": {
+				"additionalProperties": false,
+				"properties": {
+					"campaign": {
+						"description": "Campaign name, such as utm_campaign",
+						"type": "string"
+					},
+					"landing_page": {
+						"description": "Path of the first page of the website the person opened",
+						"type": "string"
+					},
+					"medium": {
+						"description": "Campaign medium, such as utm_medium",
+						"type": "string"
+					},
+					"referrer": {
+						"description": "Host of the site the person came from",
+						"type": "string"
+					},
+					"source": {
+						"description": "Campaign source, such as utm_source",
+						"type": "string"
+					}
+				},
 				"type": "object"
 			},
 			"SignedMediaUploadPart": {

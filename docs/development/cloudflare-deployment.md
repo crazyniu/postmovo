@@ -5,7 +5,7 @@ PostMovo runs only on Cloudflare and Supabase. Do not run it as a service on the
 - **App and API:** one Cloudflare Container (`deploy/cloudflare/app/`) runs the server with its web and worker roles. The Worker in front serves `app.postmovo.com`, `api.postmovo.com` (the HTTP API, see [API address](api-tokens.md#the-apis-own-host)), `mcp.postmovo.com` (the MCP endpoint, see [MCP](mcp.md#the-endpoints-own-host)) and `go.postmovo.com`, sets the client address and checks the container every minute. The container never sleeps, because scheduled posts need the worker.
 - **Database:** Supabase PostgreSQL 17 through the **session** pooler (port 5432). The transaction pooler (6543) breaks `LISTEN/NOTIFY` and session locks. The session pool size must stay above the server's 20 connections; it is set to 35. The Data API is off and `anon` and `authenticated` have no table privileges: keep both that way.
 - **Media:** the private R2 bucket `postmovo-media`. Its CORS rule allows uploads from `https://app.postmovo.com`.
-- **Google sign-in:** Supabase Auth.
+- **Google and Apple sign-in:** Supabase Auth. See [Sign in with Apple](#sign-in-with-apple).
 - **Public site:** the Cloudflare Pages project `postmovo` serves marketing and docs at `postmovo.com`.
 
 ## Deploy
@@ -30,5 +30,17 @@ Set these on the Worker with `wrangler secret bulk`. Every variable or secret na
 Mail goes out through Cloudflare Email Sending for `postmovo.com`: `OPENPOST_EMAIL_PROVIDER=cloudflare`, `OPENPOST_EMAIL_FROM`, `OPENPOST_CLOUDFLARE_EMAIL_ACCOUNT_ID`, `OPENPOST_CLOUDFLARE_EMAIL_API_TOKEN` (an account token that can only send mail) and `OPENPOST_EMAIL_VERIFICATION_REQUIRED=true`. Change the first four together: the server refuses to start with only some of them.
 
 A changed variable or secret starts a new Worker version. The Worker compares its settings with those the running server started with once a minute and restarts the server when they differ, so a new value works within about two minutes.
+
+## Sign in with Apple
+
+The website and the phone app must use the same Apple developer team: Apple then gives the app the same person ID, so an account made on the phone opens on the web with the same button. The button shows only while `OPENPOST_AUTH_SUPABASE_APPLE=true`.
+
+1. At Apple, enable Sign in with Apple on the app's bundle ID, create a Services ID below it with the return address `https://<project>.supabase.co/auth/v1/callback`, and create a Sign in with Apple key.
+2. In Supabase, enable the Apple provider. Client IDs: the Services ID first, then the bundle ID. The secret is a token signed with the key. Apple accepts it for **six months at most**: make a new one before it ends, or the button stops working on the web.
+3. In Supabase, allow the redirect address `https://app.postmovo.com/api/v1/auth/oidc/apple/callback**`.
+4. At Apple, under Sign in with Apple for Email Communication, register `postmovo.com` and the sender address. Without it, mail to people who hide their address is refused.
+5. Set `OPENPOST_AUTH_SUPABASE_APPLE=true` on the Worker.
+
+A person who hides their address and presses Apple on the sign-in page without an account gets a message, not a second, empty account. The sign-up page creates one.
 
 Keep `OPENPOST_ENCRYPTION_KEY` when moving data: stored channel tokens cannot be read without it.

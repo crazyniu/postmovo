@@ -15,7 +15,7 @@
 
 <section class="section-pad">
 	<article class="reading-shell prose dark:prose-invert">
-		<p><strong>Effective date:</strong> December 23, 2026</p>
+		<p><strong>Effective date:</strong> December 24, 2026</p>
 		<h2>Who operates PostMovo</h2>
 		<p>
 			PostMovo is the operator and data controller for
@@ -31,6 +31,12 @@
 				<strong>Accounts and workspaces.</strong> We use your email, account details, session records,
 				workspace settings and roles to sign you in, manage access and protect the service. Cookies or
 				browser storage maintain sign-in and preferences.
+			</li>
+			<li>
+				<strong>How you signed up.</strong> With a new account we keep whether you signed up on the web
+				or in a phone app, how you sign in, your country, and the site or campaign that brought you, so
+				we know which of our work helps people find us. If your browser sends Do Not Track or Global Privacy
+				Control, we do not keep the site or campaign.
 			</li>
 			<li>
 				<strong>Connected social accounts.</strong> When you authorize a connection, we process the account,
@@ -126,10 +132,10 @@
 		<h2>Sharing, retention and your choices</h2>
 		<p>
 			We send data necessary for requested actions to the social networks you select. Cloudflare
-			runs, delivers and protects the service, Supabase hosts the database, and Google Analytics counts
-			visits as described above. Social networks handle data under their own policies. Providers and networks may process data in different
-			countries. We may disclose data where required by law or as permitted to address a security
-			incident.
+			runs, delivers and protects the service, Supabase hosts the database, and Google Analytics
+			counts visits as described above. Social networks handle data under their own policies.
+			Providers and networks may process data in different countries. We may disclose data where
+			required by law or as permitted to address a security incident.
 		</p>
 		<p>
 			We retain information as needed to provide the service, resolve support and publishing issues,

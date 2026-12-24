@@ -298,3 +298,56 @@ func TestChangeCancelAndKeep(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, standing.Subscription.EndsAt.IsZero())
 }
+
+func TestAPlanBoughtInThePhoneAppIsNotSoldAgain(t *testing.T) {
+	t.Parallel()
+	service, plans, fake, db := newSellingInstance(t)
+	ctx := t.Context()
+	bought := postmovoplans.Subscription{
+		Store: postmovoplans.StoreAppStore, ID: "2000000123", Status: "active",
+		UpdatedAt: time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC), RenewsAt: time.Date(2027, 1, 24, 10, 0, 0, 0, time.UTC),
+	}
+	require.NoError(t, plans.ApplySubscription(ctx, "org-1", bought, postmovoplans.Essentials, 4, "monthly"))
+	order := Order{Plan: postmovoplans.Team, Channels: 4, Cycle: "monthly"}
+
+	refusal := (*CustomerError)(nil)
+	_, err := service.StartCheckout(ctx, "org-1", order)
+	require.ErrorAs(t, err, &refusal)
+	require.Contains(t, refusal.Message, "iPhone app")
+	require.NotContains(t, fake.requests, "POST /transactions")
+	for name, change := range map[string]func() error{
+		"change": func() error { return service.ChangePlan(ctx, "org-1", order) },
+		"cancel": func() error { return service.Cancel(ctx, "org-1") },
+	} {
+		refusal = nil
+		require.ErrorAs(t, change(), &refusal, name)
+		require.Contains(t, refusal.Message, "App Store", name)
+	}
+	invoices, err := service.Invoices(ctx, "org-1")
+	require.NoError(t, err)
+	require.Empty(t, invoices)
+
+	// A web checkout that was already open is paid too: it ends at once.
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-24T10:05:00Z", item("team", "monthly", 0, 1))
+	require.NoError(t, service.Sync(ctx, "sub_1"))
+	require.Equal(t, map[string]any{"effective_from": "immediately"}, fake.requests["POST /subscriptions/sub_1/cancel"])
+	standing, err := plans.Standing(ctx, "org-1")
+	require.NoError(t, err)
+	require.Equal(t, postmovoplans.Essentials, standing.Plan)
+	require.Equal(t, "2000000123", standing.Subscription.ID)
+	renewing, err := postmovoplans.RenewingSubscription(ctx, db, "org-1")
+	require.NoError(t, err)
+	require.False(t, renewing, "the person cancels it at Apple; the account can be deleted before")
+
+	// Once it has ended, the web sells again.
+	bought.Status, bought.UpdatedAt = "expired", bought.UpdatedAt.Add(time.Hour)
+	require.NoError(t, plans.ApplySubscription(ctx, "org-1", bought, postmovoplans.Essentials, 4, "monthly"))
+	_, err = service.StartCheckout(ctx, "org-1", order)
+	require.NoError(t, err)
+	fake.subscriptions["sub_2"] = subscription("sub_2", "active", "2026-12-24T12:00:00Z", item("team", "monthly", 0, 4))
+	require.NoError(t, service.Sync(ctx, "sub_2"))
+	standing, err = plans.Standing(ctx, "org-1")
+	require.NoError(t, err)
+	require.Equal(t, postmovoplans.Team, standing.Plan)
+	require.Equal(t, postmovoplans.StorePaddle, standing.Subscription.Store)
+}

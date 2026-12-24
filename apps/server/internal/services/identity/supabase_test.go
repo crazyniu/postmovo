@@ -11,6 +11,7 @@ import (
 
 	"github.com/openpost/backend/internal/models"
 	servicecrypto "github.com/openpost/backend/internal/services/crypto"
+	"github.com/openpost/backend/internal/services/signups"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -51,6 +52,9 @@ func newSupabaseTestService(t *testing.T) (*Service, *bun.DB, *fakeSupabase) {
 		FirstParty: []EnvironmentProviderConfig{{
 			ID: GoogleProviderID, Source: "first_party", Issuer: "https://accounts.google.com",
 			ClientID: "supabase", Name: "Google", JITEnabled: true,
+		}, {
+			ID: AppleProviderID, Source: "first_party", Issuer: "https://appleid.apple.com",
+			ClientID: "supabase", Name: "Apple", JITEnabled: true,
 		}},
 	})
 	require.NoError(t, service.SyncEnvironmentProvider(context.Background()))
@@ -82,7 +86,7 @@ func TestSupabaseGoogleLoginKeepsTheAccountLinkedByDirectGoogleSignIn(t *testing
 	ctx := context.Background()
 	existing, err := service.createJITUser(ctx, models.IdentityProvider{
 		ID: GoogleProviderID, Source: "environment", Issuer: "https://accounts.google.com", JITEnabled: true,
-	}, VerifiedIdentity{Subject: "google-account-1", Email: "person@example.com", EmailVerified: true, Name: "Before"})
+	}, VerifiedIdentity{Subject: "google-account-1", Email: "person@example.com", EmailVerified: true, Name: "Before"}, signups.Origin{})
 	require.NoError(t, err)
 
 	result, state := beginSupabase(t, service, fake, BeginInput{Intent: models.OIDCIntentLogin})
@@ -152,4 +156,46 @@ func TestSupabaseGoogleConfirmsASensitiveActionForTheLinkedAccountOnly(t *testin
 	result, state = beginSupabase(t, service, fake, confirm)
 	_, err = service.Complete(ctx, GoogleProviderID, state, "supabase-code", result.BrowserBinding)
 	require.ErrorIs(t, err, ErrIdentityCollision)
+}
+
+func TestSupabaseAppleMakesAnAccountOnceAndNeverBySurprise(t *testing.T) {
+	t.Parallel()
+	service, db, fake := newSupabaseTestService(t)
+	ctx := context.Background()
+	fake.identities = `{"provider":"apple","identity_data":{"sub":"001234.apple.5678","email":"x7k2@privaterelay.appleid.com","email_verified":true}}`
+	signIn := func(intent string, origin signups.Origin) (*Completion, error) {
+		t.Helper()
+		begun, err := service.Begin(ctx, BeginInput{ProviderID: AppleProviderID, Intent: intent, Origin: origin})
+		require.NoError(t, err)
+		authorize, err := url.Parse(begun.AuthorizationURL)
+		require.NoError(t, err)
+		require.Equal(t, "apple", authorize.Query().Get("provider"))
+		require.False(t, authorize.Query().Has("prompt"), "Apple does not know Google's prompt")
+		fake.challenge = authorize.Query().Get("code_challenge")
+		redirect, err := url.Parse(authorize.Query().Get("redirect_to"))
+		require.NoError(t, err)
+		return service.Complete(ctx, AppleProviderID, redirect.Query().Get("state"), "supabase-code", begun.BrowserBinding)
+	}
+
+	// Signing in with a hidden address must not make a second, empty account.
+	_, err := signIn(models.OIDCIntentLogin, signups.Origin{})
+	require.ErrorIs(t, err, ErrHiddenEmailUnknown)
+	people, err := db.NewSelect().Model((*models.User)(nil)).Count(ctx)
+	require.NoError(t, err)
+	require.Zero(t, people)
+
+	made, err := signIn(models.OIDCIntentSignup, signups.Origin{Reported: true, Referrer: "www.google.com", Country: "TW"})
+	require.NoError(t, err)
+	require.True(t, made.NewUser)
+	var row models.UserSignUp
+	require.NoError(t, db.NewSelect().Model(&row).Where("user_id = ?", made.User.ID).Scan(ctx))
+	require.Equal(t, []string{"web", "apple", "google", "TW"}, []string{row.Surface, row.Method, *row.Source, row.Country})
+
+	// The same Apple Account opens the same PostMovo account from then on.
+	again, err := signIn(models.OIDCIntentLogin, signups.Origin{Reported: true, Referrer: "bing.com"})
+	require.NoError(t, err)
+	require.False(t, again.NewUser)
+	require.Equal(t, made.User.ID, again.User.ID)
+	require.NoError(t, db.NewSelect().Model(&row).Where("user_id = ?", made.User.ID).Scan(ctx))
+	require.Equal(t, "google", *row.Source, "a later visit changes nothing")
 }

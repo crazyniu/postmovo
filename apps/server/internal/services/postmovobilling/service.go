@@ -208,6 +208,9 @@ func (s *Service) StartCheckout(ctx context.Context, organizationID string, orde
 	if err != nil {
 		return "", err
 	}
+	if err := boughtInTheApp(standing.Subscription); err != nil {
+		return "", err
+	}
 	if standing.Subscription.Live() {
 		return "", refuse(http.StatusConflict, "You already have a subscription. Change it under Settings › Billing.")
 	}
@@ -346,7 +349,24 @@ func (s *Service) live(ctx context.Context, organizationID string) (postmovoplan
 	if !standing.Subscription.Live() {
 		return postmovoplans.Standing{}, refuse(http.StatusConflict, "There is no subscription to change.")
 	}
+	if err := boughtInTheApp(standing.Subscription); err != nil {
+		return postmovoplans.Standing{}, err
+	}
 	return standing, nil
+}
+
+// boughtInTheApp refuses to sell or change a plan that a phone store already
+// collects for: the person would pay twice, and Paddle cannot touch it.
+func boughtInTheApp(subscription postmovoplans.Subscription) error {
+	switch {
+	case !subscription.Live():
+		return nil
+	case subscription.Store == postmovoplans.StoreAppStore:
+		return refuse(http.StatusConflict, "This plan was bought in the iPhone app. Change or cancel it in the App Store.")
+	case subscription.Store == postmovoplans.StoreGooglePlay:
+		return refuse(http.StatusConflict, "This plan was bought in the Android app. Change or cancel it in Google Play.")
+	}
+	return nil
 }
 
 // Cancel ends the subscription when the paid period does.
@@ -431,7 +451,7 @@ type Invoice struct {
 // Invoices lists the latest payments of the organization's subscription.
 func (s *Service) Invoices(ctx context.Context, organizationID string) ([]Invoice, error) {
 	standing, err := s.plans.Standing(ctx, organizationID)
-	if err != nil || standing.Subscription.ID == "" {
+	if err != nil || standing.Subscription.ID == "" || standing.Subscription.SoldByPhoneStore() {
 		return nil, err
 	}
 	pages, err := s.paddle.ListTransactions(ctx, &paddle.ListTransactionsRequest{
@@ -536,7 +556,7 @@ func (s *Service) apply(ctx context.Context, subscription *paddle.Subscription) 
 		return nil
 	}
 	state := postmovoplans.Subscription{
-		ID: subscription.ID, CustomerID: subscription.CustomerID, Status: string(subscription.Status),
+		Store: postmovoplans.StorePaddle, ID: subscription.ID, CustomerID: subscription.CustomerID, Status: string(subscription.Status),
 		UpdatedAt: parseTime(&subscription.UpdatedAt), RenewsAt: parseTime(subscription.NextBilledAt),
 	}
 	if change := subscription.ScheduledChange; change != nil && change.Action == paddle.ScheduledChangeActionCancel {
@@ -546,8 +566,8 @@ func (s *Service) apply(ctx context.Context, subscription *paddle.Subscription) 
 	if !errors.Is(err, postmovoplans.ErrOtherSubscription) {
 		return err
 	}
-	// Paid twice, from two open checkouts. The first one stays; its payment
-	// has to be refunded in Paddle by hand.
+	// Paid twice, from two open checkouts or here and in the phone app. The
+	// first one stays; this payment has to be refunded in Paddle by hand.
 	slog.ErrorContext(ctx, "second Paddle subscription canceled, refund its payment", "subscription", subscription.ID, "organization", organizationID)
 	if _, err := s.paddle.CancelSubscription(ctx, &paddle.CancelSubscriptionRequest{SubscriptionID: subscription.ID, EffectiveFrom: paddle.PtrTo(paddle.EffectiveFromImmediately)}); err != nil {
 		return paddleError("canceling second Paddle subscription", err)

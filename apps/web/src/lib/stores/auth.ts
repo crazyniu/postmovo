@@ -22,6 +22,7 @@ import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 import { ApiProblem, apiProblem, toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
+import type { SignUpOrigin } from '#lib/postmovo/sign-up-origin.ts';
 
 interface AuthState {
 	user: User | null;
@@ -56,6 +57,7 @@ interface RegisterInput {
 	password: string;
 	acceptedLegal: boolean;
 	invitationToken?: string;
+	origin?: SignUpOrigin;
 }
 
 interface UserProjectionToken {
@@ -372,7 +374,14 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 				releaseAction();
 			}
 		},
-		async register({ email, username, password, acceptedLegal, invitationToken }: RegisterInput) {
+		async register({
+			email,
+			username,
+			password,
+			acceptedLegal,
+			invitationToken,
+			origin
+		}: RegisterInput) {
 			const actionGeneration = beginAuthAction();
 			const releaseAction = await acquireAuthActionTurn(actionGeneration);
 			if (!releaseAction) return { success: false };
@@ -383,7 +392,8 @@ export function createAuthStore(dependencyOverrides: Partial<AuthStoreDependenci
 						username: username || undefined,
 						password,
 						accepted_legal: acceptedLegal,
-						invitation_token: invitationToken
+						invitation_token: invitationToken,
+						origin
 					}
 				});
 				if (await discardSupersededSession(actionGeneration, data?.user)) {

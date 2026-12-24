@@ -15,6 +15,7 @@
 	import { channelCount, planBillingLine } from './billing.ts';
 	import CancelSubscriptionDialog from './cancel-subscription-dialog.svelte';
 	import { MAX_CHANNELS } from './checkout.ts';
+	import PhoneStoreNotice from './phone-store-notice.svelte';
 	import PlanCard from './plan-card.svelte';
 	import { planDialog } from './plan-dialog-state.svelte.ts';
 	import { planFeatures } from './plan-features.ts';
@@ -183,6 +184,9 @@
 	{#if plan.loaded && !plan.enabled}
 		<InlineNotice tone="info" message={m.postmovo_plan_no_limits()} />
 	{/if}
+	{#if plan.phoneStore}
+		<PhoneStoreNotice store={plan.phoneStore} />
+	{/if}
 	{#if plan.trialAvailable}
 		<section
 			class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-4"
@@ -287,22 +291,26 @@
 				testid="plan-{paid.id}"
 			>
 				{#snippet action()}
-					<Button
-						variant={paid.id === featured ? 'outline' : 'focal'}
-						class={[
-							'min-h-10 w-full [@media(pointer:coarse)]:min-h-11',
-							paid.id === featured &&
-								'border-transparent bg-white text-[#3b0f8f] hover:bg-white/90 hover:text-[#3b0f8f]'
-						]
-							.filter(Boolean)
-							.join(' ')}
-						disabled={!plan.loaded ||
-							!plan.canManage ||
-							isCurrentOrder(paid.id) ||
-							(current && plan.paid && !plan.subscribed)}
-						onclick={() => choose(paid.id)}
-						data-testid="plan-upgrade-{paid.id}">{actionLabel(paid.id)}</Button
-					>
+					<!-- A phone's store sold the plan, so nothing is for sale here. -->
+					{#if current || !plan.phoneStore}
+						<Button
+							variant={paid.id === featured ? 'outline' : 'focal'}
+							class={[
+								'min-h-10 w-full [@media(pointer:coarse)]:min-h-11',
+								paid.id === featured &&
+									'border-transparent bg-white text-[#3b0f8f] hover:bg-white/90 hover:text-[#3b0f8f]'
+							]
+								.filter(Boolean)
+								.join(' ')}
+							disabled={!plan.loaded ||
+								!plan.canManage ||
+								Boolean(plan.phoneStore) ||
+								isCurrentOrder(paid.id) ||
+								(current && plan.paid && !plan.subscribed)}
+							onclick={() => choose(paid.id)}
+							data-testid="plan-upgrade-{paid.id}">{actionLabel(paid.id)}</Button
+						>
+					{/if}
 				{/snippet}
 			</PlanCard>
 		{/each}

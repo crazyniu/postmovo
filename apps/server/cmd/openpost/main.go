@@ -259,6 +259,11 @@ func main() {
 	if googleClientID != "" {
 		googleIssuer = "https://accounts.google.com"
 	}
+	appleIssuer, appleClientID := "", ""
+	if cfg.SupabaseAuthApple {
+		// Supabase holds the Apple keys too.
+		appleIssuer, appleClientID = "https://appleid.apple.com", "supabase"
+	}
 	firstPartyIdentityProviders := []identity.EnvironmentProviderConfig{{
 		ID:           identity.GoogleProviderID,
 		Source:       "first_party",
@@ -268,6 +273,14 @@ func main() {
 		Name:         "Google",
 		Scopes:       []string{"openid", "profile", "email"},
 		JITEnabled:   true,
+	}, {
+		ID:         identity.AppleProviderID,
+		Source:     "first_party",
+		Issuer:     appleIssuer,
+		ClientID:   appleClientID,
+		Name:       "Apple",
+		Scopes:     []string{"name", "email"},
+		JITEnabled: true,
 	}}
 	identityService := identity.NewService(db, tokenEncryptor, identity.Config{
 		PublicURL:                    cfg.PublicURL,

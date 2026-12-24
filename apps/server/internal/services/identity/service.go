@@ -25,6 +25,7 @@ import (
 	"github.com/openpost/backend/internal/netguard"
 	"github.com/openpost/backend/internal/services/credentialguard"
 	servicecrypto "github.com/openpost/backend/internal/services/crypto"
+	"github.com/openpost/backend/internal/services/signups"
 	"github.com/openpost/backend/internal/usernames"
 	"github.com/uptrace/bun"
 	"golang.org/x/oauth2"
@@ -33,6 +34,7 @@ import (
 const (
 	EnvironmentProviderID = "instance"
 	GoogleProviderID      = "google"
+	AppleProviderID       = "apple"
 	AuthRequestTTL        = 10 * time.Minute
 	ReauthGrantTTL        = 5 * time.Minute
 	defaultAssuranceAge   = 12 * time.Hour
@@ -60,6 +62,9 @@ var (
 	ErrIdentityNotFound      = errors.New("linked identity not found")
 	ErrPasskeyNotFound       = errors.New("passkey not found")
 	ErrFinalCredential       = errors.New("credential is the final usable sign-in method")
+	// ErrHiddenEmailUnknown means a first sign-in with a private relay address:
+	// the person may have an account under their real one.
+	ErrHiddenEmailUnknown = errors.New("no account uses this identity and its email is hidden")
 )
 
 type EnvironmentProviderConfig struct {
@@ -120,6 +125,8 @@ type BeginInput struct {
 	ReauthAction   string
 	ReturnPath     string
 	BrowserBinding string
+	// Origin is recorded when the sign-in makes a new account.
+	Origin signups.Origin
 }
 
 type BeginResult struct {
@@ -428,6 +435,7 @@ func (s *Service) newAuthRequest(
 		Intent:             intent,
 		ReauthAction:       strings.TrimSpace(input.ReauthAction),
 		ReturnPath:         SafeReturnPath(input.ReturnPath),
+		SignUpOrigin:       input.Origin.Encode(),
 		ExpiresAt:          now.Add(AuthRequestTTL),
 		CreatedAt:          now,
 	}
@@ -678,17 +686,16 @@ func (s *Service) resolveUnlinkedIdentity(
 		return user, false, err
 	case models.OIDCIntentReauth:
 		return nil, false, ErrIdentityCollision
-	case models.OIDCIntentLogin:
+	case models.OIDCIntentLogin, models.OIDCIntentSignup:
 		if !provider.JITEnabled {
 			return nil, false, ErrJITDisabled
 		}
-		user, err := s.createJITUser(ctx, provider, verified)
-		return user, err == nil, err
-	case models.OIDCIntentSignup:
-		if !provider.JITEnabled {
-			return nil, false, ErrJITDisabled
+		// Someone who signs in, not up, expects their account. A hidden address
+		// cannot be matched to one, so a second, empty account would be made.
+		if request.Intent == models.OIDCIntentLogin && strings.HasSuffix(verified.Email, appleRelaySuffix) {
+			return nil, false, ErrHiddenEmailUnknown
 		}
-		user, err := s.createJITUser(ctx, provider, verified)
+		user, err := s.createJITUser(ctx, provider, verified, signups.Decode(request.SignUpOrigin))
 		return user, err == nil, err
 	default:
 		return nil, false, ErrInvalidAuthRequest
@@ -731,6 +738,7 @@ func (s *Service) createJITUser(
 	ctx context.Context,
 	provider models.IdentityProvider,
 	verified VerifiedIdentity,
+	origin signups.Origin,
 ) (*models.User, error) {
 	if err := s.ensureJITEmailAvailable(ctx, verified.Email); err != nil {
 		return nil, err
@@ -740,7 +748,14 @@ func (s *Service) createJITUser(
 		return nil, err
 	}
 	err = s.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
-		return s.insertJITUser(txCtx, tx, provider, user, linkedIdentity)
+		if err := s.insertJITUser(txCtx, tx, provider, user, linkedIdentity); err != nil {
+			return err
+		}
+		method := signups.MethodSSO
+		if provider.Source == "first_party" {
+			method = provider.ID
+		}
+		return signups.Record(txCtx, tx, user.ID, method, origin, user.CreatedAt)
 	})
 	if err != nil {
 		return nil, err
