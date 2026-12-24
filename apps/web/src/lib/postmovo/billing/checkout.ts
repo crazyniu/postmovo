@@ -173,9 +173,13 @@ export async function openLink(load: () => Promise<string>): Promise<void> {
 }
 
 const invoicesKey = (workspaceId: string) => ['postmovo', 'plan-invoices', workspaceId] as const;
+// Paddle numbers an invoice a few seconds after the payment, and only then lists it.
+const INVOICE_WAIT = 5000;
 
 function refreshInvoices(workspaceId: string) {
-	return queryClient.invalidateQueries({ queryKey: invoicesKey(workspaceId) });
+	const ask = () => queryClient.invalidateQueries({ queryKey: invoicesKey(workspaceId) });
+	setTimeout(() => void ask(), INVOICE_WAIT);
+	return ask();
 }
 
 export function invoicesQueryOptions(workspaceId: string) {
