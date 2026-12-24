@@ -1,3 +1,4 @@
+import { apiProblem, toUserMessage } from '#lib/errors.ts';
 import {
 	type ResolvedAccountCapabilityWithReadiness,
 	type DestinationOption
@@ -244,7 +245,7 @@ export class ComposerCapabilityResolver {
 				}
 			});
 			if (resolveError) {
-				throw new Error(resolveError.detail || m.compose_load_capabilities_failed());
+				throw apiProblem({ error: resolveError });
 			}
 			await loadCatalogWords();
 			if (
@@ -294,8 +295,10 @@ export class ComposerCapabilityResolver {
 		} catch (resolveError) {
 			if (abortController.signal.aborted) return;
 			if (requestSequence !== this.capabilityResolveRequestSequence) return;
-			this.capabilityResolveError =
-				resolveError instanceof Error ? resolveError.message : m.compose_load_capabilities_failed();
+			this.capabilityResolveError = toUserMessage(
+				resolveError,
+				m.compose_load_capabilities_failed()
+			);
 		} finally {
 			if (this.capabilityResolveAbortController === abortController) {
 				this.capabilityResolveAbortController = null;
@@ -473,10 +476,7 @@ export class ComposerCapabilityResolver {
 			if (!current) return;
 			this.destinationOptionsErrors = {
 				...this.destinationOptionsErrors,
-				[account.id]:
-					optionsError instanceof Error
-						? optionsError.message
-						: m.compose_load_provider_options_failed()
+				[account.id]: toUserMessage(optionsError, m.compose_load_provider_options_failed())
 			};
 		} finally {
 			if (requestWorkspaceId === this.host.selectedWorkspaceId) {

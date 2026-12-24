@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toUserMessage } from '#lib/errors.ts';
 	import { goto } from '$app/navigation';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { onMount } from 'svelte';
@@ -23,7 +24,6 @@
 
 	type Selection = components['schemas']['AccountSelectionResponse'];
 	type SelectionOption = components['schemas']['AccountSelectionOption'];
-	type ErrorModel = components['schemas']['ErrorModel'];
 	type CallbackState = 'loading' | 'selection' | 'error';
 
 	let { navigate = goto }: { navigate?: typeof goto } = $props();
@@ -102,7 +102,7 @@
 			});
 
 			if (apiError) {
-				showError(errorMessage(apiError, m.accounts_callback_selection_expired()));
+				showError(toUserMessage(apiError, m.accounts_callback_selection_expired()));
 				return;
 			}
 
@@ -117,11 +117,7 @@
 			selectedIds = [];
 			viewState = 'selection';
 		} catch (requestError) {
-			const message =
-				requestError instanceof Error && requestError.message.trim()
-					? `${m.accounts_callback_selection_load_failed()} ${requestError.message}`
-					: m.accounts_callback_selection_load_failed();
-			showError(message);
+			showError(toUserMessage(requestError, m.accounts_callback_selection_load_failed()));
 		} finally {
 			loadingSelection = false;
 		}
@@ -162,10 +158,6 @@
 		} finally {
 			submitting = false;
 		}
-	}
-
-	function errorMessage(apiError: ErrorModel, fallback: string) {
-		return apiError.detail || apiError.title || fallback;
 	}
 
 	function goToAccounts() {

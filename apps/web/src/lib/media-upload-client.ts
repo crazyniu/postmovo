@@ -1,3 +1,4 @@
+import { UserFacingError } from '#lib/errors.ts';
 import type { components } from '#lib/api/types.js';
 import type { VideoPreparationProgress } from '#lib/video/types.ts';
 import type { StockMediaProvenance } from '#lib/stock-media.ts';
@@ -70,13 +71,23 @@ const COMPLETE_PENDING_DEFAULT_DELAY_MS = 2000;
 const COMPLETE_PENDING_TIMEOUT_MS = 20 * 60 * 1000;
 
 export class UploadRequestError extends Error {
-	status: number;
+	readonly status: number;
+	/** The server's explanation, read by `toUserMessage`. */
+	readonly detail: string;
 
-	constructor(message: string, status: number) {
-		super(message);
+	constructor(message: string, status: number, options?: ErrorOptions) {
+		super(message, options);
 		this.name = 'UploadRequestError';
 		this.status = status;
+		this.detail = message;
 	}
+}
+
+// `toUserMessage` knows this browser error as a lost connection.
+function uploadConnectionLost(): UploadRequestError {
+	return new UploadRequestError('Network error while uploading media', 0, {
+		cause: new TypeError('Failed to fetch')
+	});
 }
 
 export async function uploadMediaFile({
@@ -96,7 +107,7 @@ export async function uploadMediaFile({
 		try {
 			uploadFile = await rasterizeSVGToPNG(file);
 		} catch {
-			throw new Error(m.media_svg_conversion_failed());
+			throw new UserFacingError(m.media_svg_conversion_failed());
 		}
 	}
 	if (prepareVideo && (file.type.startsWith('video/') || looksLikeVideo(file.name))) {
@@ -212,7 +223,8 @@ export function normalizedUploadErrorMessage(
 	if (!trimmed) return fallbackWithStatus;
 	const looksLikeJSON =
 		(contentType ?? '').toLowerCase().includes('json') || trimmed.startsWith('{');
-	if (!looksLikeJSON) return trimmed;
+	// A proxy's HTML page is no explanation.
+	if (!looksLikeJSON) return trimmed.startsWith('<') ? fallbackWithStatus : trimmed;
 	try {
 		const problem = parseUploadProblem(JSON.parse(trimmed));
 		for (const value of [problem.detail, problem.error, problem.title]) {
@@ -892,7 +904,7 @@ function putBlobWithProgress(
 		};
 		xhr.onerror = () => {
 			cleanup();
-			reject(new UploadRequestError('Network error while uploading media', 0));
+			reject(uploadConnectionLost());
 		};
 		xhr.onabort = () => {
 			cleanup();
@@ -948,7 +960,7 @@ function uploadFormWithProgress(
 		};
 		xhr.onerror = () => {
 			cleanup();
-			reject(new UploadRequestError('Network error while uploading media', 0));
+			reject(uploadConnectionLost());
 		};
 		xhr.onabort = () => {
 			cleanup();

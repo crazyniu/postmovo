@@ -1,3 +1,4 @@
+import { toUserMessage, UserFacingError } from '#lib/errors.ts';
 import { z } from 'zod';
 import type { PostItem, VariantPost } from './draft-utils';
 import {
@@ -396,8 +397,7 @@ export class ComposerAIBuilder {
 				: result.opportunities;
 		} catch (cause) {
 			if (cause instanceof DOMException && cause.name === 'AbortError') return;
-			this.postBuilderError =
-				cause instanceof Error && cause.message ? cause.message : m.compose_ai_find_ideas_failed();
+			this.postBuilderError = toUserMessage(cause, m.compose_ai_find_ideas_failed());
 		} finally {
 			if (this.aiRequestController === controller) {
 				if (this.aiOpportunitySlowTimer) clearTimeout(this.aiOpportunitySlowTimer);
@@ -436,8 +436,7 @@ export class ComposerAIBuilder {
 			this.aiObjective = selectedAngle?.objective ?? '';
 		} catch (cause) {
 			if (cause instanceof DOMException && cause.name === 'AbortError') return;
-			this.postBuilderError =
-				cause instanceof Error && cause.message ? cause.message : m.compose_ai_plan_angles_failed();
+			this.postBuilderError = toUserMessage(cause, m.compose_ai_plan_angles_failed());
 		} finally {
 			this.buildingPost = false;
 		}
@@ -479,7 +478,7 @@ export class ComposerAIBuilder {
 				(targetID && targetID !== this.host.publicationId) ||
 				this.composerAISnapshot() !== baseline
 			) {
-				throw new Error(m.compose_ai_progress_conflict());
+				throw new UserFacingError(m.compose_ai_progress_conflict());
 			}
 			this.aiPendingResult = option;
 			this.aiOptionMedia = media;
@@ -579,8 +578,7 @@ export class ComposerAIBuilder {
 			this.aiBuildCreateRejected = true;
 			this.aiBuildPublicationID = '';
 			this.aiActiveBuild = null;
-			this.postBuilderError =
-				cause instanceof Error && cause.message ? cause.message : m.compose_ai_build_failed();
+			this.postBuilderError = toUserMessage(cause, m.compose_ai_build_failed());
 			soundPreferences.play('error');
 		}
 	};
@@ -592,10 +590,7 @@ export class ComposerAIBuilder {
 				await this.handlePublicationBuildState(await getPublicationBuild(id));
 			} catch (cause) {
 				this.buildingPost = false;
-				this.postBuilderError =
-					cause instanceof Error && cause.message
-						? cause.message
-						: m.compose_ai_check_build_failed();
+				this.postBuilderError = toUserMessage(cause, m.compose_ai_check_build_failed());
 			}
 		}, 1200);
 	};
@@ -798,8 +793,7 @@ export class ComposerAIBuilder {
 		try {
 			await this.handlePublicationBuildState(await cancelPublicationBuild(this.aiActiveBuild.id));
 		} catch (cause) {
-			this.postBuilderError =
-				cause instanceof Error ? cause.message : m.compose_ai_cancel_build_failed();
+			this.postBuilderError = toUserMessage(cause, m.compose_ai_cancel_build_failed());
 		} finally {
 			this.aiCancelling = false;
 		}
@@ -813,7 +807,7 @@ export class ComposerAIBuilder {
 			await this.handlePublicationBuildState(await retryPublicationBuild(this.aiActiveBuild.id));
 		} catch (cause) {
 			this.buildingPost = false;
-			this.postBuilderError = cause instanceof Error ? cause.message : m.compose_ai_build_failed();
+			this.postBuilderError = toUserMessage(cause, m.compose_ai_build_failed());
 		}
 	};
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { untrack } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
@@ -140,7 +141,7 @@
 				params: { path: { id: review.publication_id, review_id: review.id } },
 				body: { expected_epoch: review.epoch, decision, feedback: text }
 			});
-			if (result.error) throw new Error(result.error.detail || m.review_failed());
+			if (result.error) throw apiProblem(result);
 			if (current()) {
 				removed = new Set([...removed, review.id]);
 				showToast(
@@ -149,7 +150,7 @@
 				);
 			}
 		} catch (cause) {
-			if (current()) error = cause instanceof Error ? cause.message : m.review_failed();
+			if (current()) error = toUserMessage(cause, m.review_failed());
 		} finally {
 			if (current()) busy = false;
 		}
@@ -169,7 +170,7 @@
 			const result = await client.POST('/publication-reviews/approvals', {
 				body: { workspace_id: workspace, items: chunk }
 			});
-			if (result.error) throw new Error(result.error.detail || m.review_failed());
+			if (result.error) throw apiProblem(result);
 			return result.data?.results ?? [];
 		});
 		if (current()) {
@@ -270,7 +271,7 @@
 		{:else if inbox.error}
 			<InlineNotice
 				tone="error"
-				message={inbox.error instanceof Error ? inbox.error.message : m.review_inbox_load_failed()}
+				message={toUserMessage(inbox.error, m.review_inbox_load_failed())}
 			/>
 			<div>
 				<Button variant="outline" onclick={() => void inbox.refetch()}>{m.common_retry()}</Button>

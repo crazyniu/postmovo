@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiProblem } from '#lib/errors.ts';
 	import ReauthDeleteDialog, {
 		type ReauthDeletePreviewSummary
 	} from '#lib/components/reauth-delete-dialog.svelte';
@@ -73,7 +74,7 @@
 			params: { path: { id: targetWorkspaceID } }
 		});
 		if (previewResult.error || !previewResult.data) {
-			throw new Error(previewResult.error?.detail ?? m.workspace_delete_preview_failed());
+			throw apiProblem(previewResult);
 		}
 		if (!isCurrent()) return { blockers: [], expectedConfirm: '' };
 		deletionPreview = previewResult.data;

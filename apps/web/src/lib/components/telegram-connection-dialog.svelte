@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: two steps instead of a chat ID nobody knows. The dialog
 	// watches the command and closes once the channel is connected.
+	import { toUserMessage } from '#lib/errors.ts';
 	import { onMount } from 'svelte';
 	import { client } from '#lib/api/client.ts';
 	import type { components } from '#lib/api/types.js';
@@ -56,13 +57,13 @@
 			});
 			if (disposed) return;
 			if (failure || !data) {
-				error = failure?.detail || m.accounts_connect_failed();
+				error = toUserMessage(failure, m.accounts_connect_failed());
 				return;
 			}
 			command = data;
 			watch(data);
-		} catch {
-			if (!disposed) error = m.accounts_connect_failed();
+		} catch (cause) {
+			if (!disposed) error = toUserMessage(cause, m.accounts_connect_failed());
 		}
 	}
 

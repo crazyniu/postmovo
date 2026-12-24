@@ -1,7 +1,7 @@
 import { m } from '#lib/paraglide/messages.js';
 import { browser } from '$app/env';
 import { client } from '#lib/api/client.ts';
-import { apiProblem, toUserMessage, UserFacingError, type ApiProblem } from '#lib/errors.ts';
+import { type ApiProblem, apiProblem, toUserMessage, UserFacingError } from '#lib/errors.ts';
 import { getPasskeyAssertion } from '#lib/auth/webauthn.ts';
 import { authQueryKeys } from '@openpost/query-catalog';
 import { queryClient } from '#lib/query/client.ts';
@@ -154,7 +154,7 @@ async function startOIDCReauth(
 	callerIsCurrent: () => boolean
 ): Promise<void> {
 	const identity = auth.captureIdentity();
-	if (!identity) throw new Error(m.reauth_sign_in_to_verify());
+	if (!identity) throw new UserFacingError(m.reauth_sign_in_to_verify());
 	const requestSequence = ++oidcReauthRequestSequence;
 	const returnPath = `${window.location.pathname}${window.location.search}`;
 	const isCurrentRequest = () =>
@@ -187,7 +187,7 @@ export async function startOIDCIdentityLink(
 	callerIsCurrent: () => boolean = () => true
 ): Promise<void> {
 	const identity = auth.captureIdentity();
-	if (!identity) throw new Error(m.reauth_sign_in_to_link());
+	if (!identity) throw new UserFacingError(m.reauth_sign_in_to_link());
 	const requestSequence = ++oidcIdentityLinkRequestSequence;
 	const returnPath = `${window.location.pathname}${window.location.search}`;
 	const isCurrentRequest = () =>
@@ -238,5 +238,5 @@ export async function acquireReauthGrant(
 		await startOIDCReauth(action, options.providerID, callerIsCurrent);
 		return null;
 	}
-	throw new Error(m.reauth_no_method());
+	throw new UserFacingError(m.reauth_no_method());
 }

@@ -1,3 +1,4 @@
+import { apiProblem } from '#lib/errors.ts';
 import { client } from '#lib/api/client.ts';
 import { m } from '#lib/paraglide/messages.js';
 import type { TextCardImage } from '#lib/text-cards.ts';
@@ -13,6 +14,6 @@ export async function renderShareCard(
 		body: { social_account_id: socialAccountId, text },
 		signal
 	});
-	if (error || !data) throw new Error(error?.detail || m.postmovo_insights_share_image_failed());
+	if (error || !data) throw apiProblem({ error });
 	return data;
 }

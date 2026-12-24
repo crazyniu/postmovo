@@ -1,7 +1,7 @@
 import { browser as runningInBrowser } from '$app/env';
 import { client, type Workspace } from '#lib/api/client.ts';
 import { m } from '#lib/paraglide/messages.js';
-import { errorStatus, UserFacingError } from '#lib/errors.ts';
+import { errorStatus, toUserMessage, UserFacingError } from '#lib/errors.ts';
 import {
 	appBootstrapQueryOptions,
 	authQueryKeys,
@@ -249,10 +249,7 @@ export class WorkspaceContext {
 		} catch (e) {
 			console.error('Failed to load workspaces:', e);
 			if (e instanceof WorkspaceContextError) throw e;
-			throw new WorkspaceContextError(
-				'load-workspaces',
-				e instanceof Error && e.message ? e.message : m.workspace_load_failed()
-			);
+			throw new WorkspaceContextError('load-workspaces', m.workspace_load_failed(), { cause: e });
 		}
 	}
 
@@ -482,8 +479,7 @@ export class WorkspaceContext {
 			) {
 				return;
 			}
-			const message =
-				e instanceof Error && e.message ? e.message : m.settings_workspace_load_failed();
+			const message = toUserMessage(e, m.settings_workspace_load_failed());
 			if (e instanceof OpenPostQueryError && (e.status === 403 || e.status === 404)) {
 				queryClient.removeQueries({
 					queryKey: openPostWorkspaceKey(workspaceID)
@@ -578,11 +574,9 @@ export class WorkspaceContext {
 			});
 			if (stateEpoch !== this.stateEpoch) return;
 			if (error) {
-				throw new WorkspaceContextError(
-					'save-settings',
-					error.detail || m.workspace_settings_save_failed(),
-					{ cause: error }
-				);
+				throw new WorkspaceContextError('save-settings', m.workspace_settings_save_failed(), {
+					cause: error
+				});
 			}
 			const projectSave = canProjectSave();
 			const cachedSettings = queryClient.getQueryData<LoadedWorkspaceSettings>(settingsKey);
@@ -689,11 +683,9 @@ export class WorkspaceContext {
 					cause: error
 				});
 			}
-			throw new WorkspaceContextError(
-				'delete-workspace',
-				error.detail || m.workspace_delete_failed(),
-				{ cause: error }
-			);
+			throw new WorkspaceContextError('delete-workspace', m.workspace_delete_failed(), {
+				cause: error
+			});
 		}
 		this.workspaces = this.workspaces.filter((workspace) => workspace.id !== workspaceID);
 		this.syncWorkspaceListCache();

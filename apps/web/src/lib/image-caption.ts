@@ -1,3 +1,4 @@
+import { apiProblem } from '#lib/errors.ts';
 import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 
@@ -47,7 +48,7 @@ export async function generateImageAltText(
 		return null;
 	}
 	if (error || !data) {
-		throw new Error(error?.detail ?? 'PostMovo could not generate image alt text.');
+		throw apiProblem({ error, response });
 	}
 	return data;
 }

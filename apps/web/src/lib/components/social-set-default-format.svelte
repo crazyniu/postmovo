@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiProblem } from '#lib/errors.ts';
 	import { client } from '#lib/api/client.ts';
 	import { loadWorkspaceSocialSets } from '#lib/api/performance-cache.ts';
 	import type { components } from '#lib/api/types.js';
@@ -83,7 +84,7 @@
 					)
 				}
 			});
-			if (error) throw new Error(error.detail);
+			if (error) throw apiProblem({ error });
 			sets = await loadWorkspaceSocialSets(workspaceId, true);
 			savedFor = key;
 		} catch {

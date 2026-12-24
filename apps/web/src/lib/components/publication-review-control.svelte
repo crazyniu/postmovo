@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { onDestroy } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import {
@@ -122,7 +123,7 @@
 				: await queryAPI.getPublication(workspaceId, publicationId, new AbortController().signal);
 			if (current()) post = next;
 		} catch (cause) {
-			if (current()) error = cause instanceof Error ? cause.message : m.review_failed();
+			if (current()) error = toUserMessage(cause, m.review_failed());
 		} finally {
 			if (current()) busy = false;
 		}
@@ -149,7 +150,7 @@
 				params: { path: { id: target.id } },
 				body: { expected_revision: target.revision, reviewer_id: reviewerId, note }
 			});
-			if (result.error) throw new Error(result.error.detail || m.review_failed());
+			if (result.error) throw apiProblem(result);
 			await reconcile(target.id, current);
 			if (!current()) return;
 			const approver = clients.find((member) => member.user_id === reviewerId);
@@ -160,7 +161,7 @@
 				'success'
 			);
 		} catch (cause) {
-			if (current()) error = cause instanceof Error ? cause.message : m.review_failed();
+			if (current()) error = toUserMessage(cause, m.review_failed());
 		} finally {
 			if (current()) busy = false;
 		}
@@ -177,10 +178,10 @@
 				params: { path: { id: target.id, review_id: request.id } },
 				body: { expected_epoch: request.epoch, decision, feedback }
 			});
-			if (result.error) throw new Error(result.error.detail || m.review_failed());
+			if (result.error) throw apiProblem(result);
 			await reconcile(target.id, current);
 		} catch (cause) {
-			if (current()) error = cause instanceof Error ? cause.message : m.review_failed();
+			if (current()) error = toUserMessage(cause, m.review_failed());
 		} finally {
 			if (current()) busy = false;
 		}
