@@ -34,16 +34,16 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 
 ## Where PostMovo's code is
 
-| Area           | Web                                                                                       | Server                                                                  |
-| -------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Pages, sidebar | `apps/web/src/lib/postmovo/<area>/`, mounted by thin files in `routes/`                   | `internal/api/handlers/postmovo_*.go`                                   |
-| Feature areas  | `lib/postmovo/shell.ts`, `settings-areas.ts`                                              | `internal/config/postmovo_features.go`: what this instance cannot serve |
+| Area           | Web                                                                                       | Server                                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Pages, sidebar | `apps/web/src/lib/postmovo/<area>/`, mounted by thin files in `routes/`                   | `internal/api/handlers/postmovo_*.go`                                                                                      |
+| Feature areas  | `lib/postmovo/shell.ts`, `settings-areas.ts`                                              | `internal/config/postmovo_features.go`: what this instance cannot serve                                                    |
 | Plans          | `lib/postmovo/billing/`                                                                   | `services/postmovoplans` (limits), `services/postmovobilling` (Paddle), `services/postmovostores` (App Store, Google Play) |
-| Webhooks       | `lib/postmovo/webhooks/`                                                                  | `services/workspacewebhooks`                                            |
-| Feeds          | `lib/postmovo/feeds/`                                                                     | `services/postmovofeeds`                                                |
-| Public site    | `apps/marketing/src/routes/_postmovo/`; its languages in `_postmovo/i18n/`                | none                                                                    |
-| Phone app      | `apps/mobile/` (Flutter), one codebase for iPhone and Android                             | hidden operations in `postmovo_app_*.go`                                |
-| Public docs    | `apps/docs/content/docs/`; hidden routes in `packages/social-images/src/postmovo-docs.js` | none                                                                    |
+| Webhooks       | `lib/postmovo/webhooks/`                                                                  | `services/workspacewebhooks`                                                                                               |
+| Feeds          | `lib/postmovo/feeds/`                                                                     | `services/postmovofeeds`                                                                                                   |
+| Public site    | `apps/marketing/src/routes/_postmovo/`; its languages in `_postmovo/i18n/`                | none                                                                                                                       |
+| Phone app      | `apps/mobile/` (Flutter), one codebase for iPhone and Android                             | hidden operations in `postmovo_app_*.go`                                                                                   |
+| Public docs    | `apps/docs/content/docs/`; hidden routes in `packages/social-images/src/postmovo-docs.js` | none                                                                                                                       |
 
 ## Facts to know before changing something
 
@@ -87,6 +87,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 - The composer opens as a dialog over the current page through a shallow navigation. Inside it, use `composerPlace()` instead of `page.url` and `page.params`.
 - `apps/web/message-chunks.ts` groups message modules only. Grouping components made two chunks import each other and left the app blank.
 - `apps/web/message-locales.ts` keeps English in the app's own files and loads any other language as one file before the first render. It stops the build when Paraglide writes its modules differently.
+- Mails and notices use the web app’s messages, in the language somebody last used the app in (`users.language`). Name a message in Go with `words.Say("key")`, then run `bun scripts/generate-server-wording.mjs`.
 - `scripts/postmovo-first-load.mjs` limits how many files a page may load; CI checks the sign-in page.
 
 **Public site and docs**

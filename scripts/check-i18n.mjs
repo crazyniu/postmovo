@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { serverMessageKeys } from "./generate-server-wording.mjs";
 import { referencedMessageKeys } from "./i18n-source-usage.mjs";
 import { readCatalogs, translationCoverage } from "./translation-coverage.mjs";
 
@@ -52,6 +53,8 @@ const usedKeys = new Set();
 for (const sourcePath of await sourceFiles(path.join(root, "apps/web", "src"))) {
   for (const key of referencedMessageKeys(await readFile(sourcePath, "utf8"))) usedKeys.add(key);
 }
+// PostMovo fork: the server's mails and notices say messages of the web app too.
+for (const key of await serverMessageKeys(root)) usedKeys.add(key);
 const unusedKeys = [...referenceKeys].filter((key) => !key.startsWith("$") && !usedKeys.has(key));
 if (unusedKeys.length > 0) {
   failed = true;

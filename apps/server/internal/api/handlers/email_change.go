@@ -13,7 +13,11 @@ import (
 	"github.com/openpost/backend/internal/services/emailchange"
 	"github.com/openpost/backend/internal/services/passwordmail"
 	"github.com/openpost/backend/internal/services/ratelimit"
+	"github.com/openpost/backend/internal/wording"
 )
+
+// supportAddress is where somebody writes whose sign-in was changed without them.
+const supportAddress = "support@postmovo.com"
 
 const reauthActionEmailChange = "identity.email.change"
 
@@ -268,11 +272,14 @@ func (h *EmailChangeHandler) cancel(ctx context.Context, input *EmailChangeChall
 }
 
 func (h *EmailChangeHandler) sendCode(ctx context.Context, pending *emailchange.Pending) error {
+	words := wording.In(middleware.ReaderLanguage(ctx))
 	return h.sender.SendIdentityEmail(ctx, passwordmail.IdentityMessage{
+		Language:       words.Language(),
 		Recipient:      pending.Challenge.NewEmail,
-		Title:          "Confirm your PostMovo sign-in email",
+		Title:          words.Say("postmovo_mail_change_confirm"),
 		Code:           pending.Code,
-		Body:           "The code expires in 15 minutes. Your current sign-in email stays active until you confirm it.",
+		Body:           words.Say("postmovo_mail_change_confirm_body"),
+		ActionLabel:    words.Say("postmovo_mail_open_security"),
 		ActionURL:      h.settingsURL(),
 		IdempotencyKey: "email-change-code:" + pending.Challenge.ID + ":" + pending.Challenge.CodeHash,
 	})
@@ -282,16 +289,19 @@ func (h *EmailChangeHandler) notifyOldAddress(ctx context.Context, oldEmail, new
 	if h.sender == nil || strings.TrimSpace(oldEmail) == "" {
 		return
 	}
-	title := "PostMovo sign-in email change requested"
-	body := "A request was made to change your PostMovo sign-in email to " + newEmail + ". Your current address remains active until the new address is confirmed."
+	words := wording.In(middleware.ReaderLanguage(ctx))
+	title := words.Say("postmovo_mail_change_requested")
+	body := words.Say("postmovo_mail_change_requested_body", "email", newEmail)
 	if state == "completed" {
-		title = "Your PostMovo sign-in email changed"
-		body = "Your PostMovo sign-in email was changed to " + newEmail + ". If you did not make this change, contact your server administrator now."
+		title = words.Say("postmovo_mail_changed")
+		body = words.Say("postmovo_mail_changed_body", "email", newEmail, "support", supportAddress)
 	}
 	if err := h.sender.SendIdentityEmail(ctx, passwordmail.IdentityMessage{
+		Language:       words.Language(),
 		Recipient:      oldEmail,
 		Title:          title,
 		Body:           body,
+		ActionLabel:    words.Say("postmovo_mail_open_security"),
 		ActionURL:      h.settingsURL(),
 		IdempotencyKey: "email-change-" + state + ":" + challengeID,
 	}); err != nil {
@@ -303,10 +313,13 @@ func (h *EmailChangeHandler) notifyCompletion(ctx context.Context, newEmail, cha
 	if h.sender == nil {
 		return
 	}
+	words := wording.In(middleware.ReaderLanguage(ctx))
 	if err := h.sender.SendIdentityEmail(ctx, passwordmail.IdentityMessage{
+		Language:       words.Language(),
 		Recipient:      newEmail,
-		Title:          "Your PostMovo sign-in email changed",
-		Body:           "This address is now your PostMovo sign-in email. Any other active browser sessions were signed out, and unused password-reset links were invalidated.",
+		Title:          words.Say("postmovo_mail_changed"),
+		Body:           words.Say("postmovo_mail_changed_new_body"),
+		ActionLabel:    words.Say("postmovo_mail_open_security"),
 		ActionURL:      h.settingsURL(),
 		IdempotencyKey: "email-change-completed-new:" + challengeID,
 	}); err != nil {

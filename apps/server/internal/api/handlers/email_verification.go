@@ -129,6 +129,7 @@ func (h *AuthHandler) pendingEmailVerificationResponse(
 	status := "sent"
 	if pending.Code != "" {
 		err := h.emailSender.SendEmailVerification(ctx, passwordmail.VerificationMessage{
+			Language:       middleware.ReaderLanguage(ctx),
 			Recipient:      pending.Email,
 			Code:           pending.Code,
 			ExpiresAt:      pending.Challenge.ExpiresAt,

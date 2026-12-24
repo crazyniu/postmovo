@@ -125,6 +125,22 @@ func TestPhoneFollowsWhoeverSignedInLast(t *testing.T) {
 	require.Equal(t, "session-2", devices[0].SessionID)
 }
 
+func TestThePhonesLanguageIsKeptForMailsUntilTheWebAppNamesOne(t *testing.T) {
+	db, service, _ := pushTestService(t)
+	language := func() string {
+		var user models.User
+		require.NoError(t, db.NewSelect().Model(&user).Where("id = 'user-1'").Scan(t.Context()))
+		return user.Language
+	}
+	savePhone(t, service, "session-1", "phone-1", "tlh")
+	require.Empty(t, language())
+	savePhone(t, service, "session-1", "phone-1", "zh-Hant")
+	require.Equal(t, "zh-TW", language())
+	setLanguage(t, db, "de")
+	savePhone(t, service, "session-1", "phone-1", "zh-Hant")
+	require.Equal(t, "de", language())
+}
+
 func TestFreeSlotsAreToldOnceInTheWorkspacesEvening(t *testing.T) {
 	db := notificationsTestDB(t)
 	service := NewService(db)

@@ -7,6 +7,8 @@ import (
 
 // WorkspaceInvitationMessage contains the reviewed facts for one access email.
 type WorkspaceInvitationMessage struct {
+	// Language is the reader's; an unknown one gets English.
+	Language       string
 	Recipient      string
 	WorkspaceName  string
 	InviterName    string
