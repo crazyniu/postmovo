@@ -86,7 +86,7 @@
 				>{shown?.video ? m.preview_video_preview() : m.compose_image_preview()}</Dialog.Title
 			>
 		</Dialog.Header>
-		<div class={items.length > 1 && 'grid h-[70dvh] content-center'}>
+		<div class={[items.length > 1 && 'grid h-[70dvh] content-center']}>
 			{#if shown && broken === shown.src}
 				<p class="py-16 text-center text-sm text-muted-foreground" role="alert">
 					{shown.video ? m.preview_video_error() : m.error_reason_not_found()}
