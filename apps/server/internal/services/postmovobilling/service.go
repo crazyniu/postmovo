@@ -472,14 +472,16 @@ type Invoice struct {
 	Paid     bool
 }
 
-// Invoices lists the latest payments of the organization's subscription.
+// Invoices lists the organization's latest payments, also those of a
+// subscription that has ended. Somebody who pays for several organizations is
+// one customer to Paddle, so each payment names its own.
 func (s *Service) Invoices(ctx context.Context, organizationID string) ([]Invoice, error) {
 	standing, err := s.plans.Standing(ctx, organizationID)
-	if err != nil || standing.Subscription.ID == "" || standing.Subscription.SoldByPhoneStore() {
+	if err != nil || standing.Subscription.CustomerID == "" {
 		return nil, err
 	}
 	pages, err := s.paddle.ListTransactions(ctx, &paddle.ListTransactionsRequest{
-		SubscriptionID: []string{standing.Subscription.ID}, Status: []string{"billed", "paid", "completed", "past_due"},
+		CustomerID: []string{standing.Subscription.CustomerID}, Status: []string{"billed", "paid", "completed", "past_due"},
 		OrderBy: paddle.PtrTo("billed_at[DESC]"), PerPage: paddle.PtrTo(maxInvoices),
 	})
 	if err != nil {
@@ -487,7 +489,7 @@ func (s *Service) Invoices(ctx context.Context, organizationID string) ([]Invoic
 	}
 	var invoices []Invoice
 	err = pages.Iter(ctx, func(transaction *paddle.Transaction) (bool, error) {
-		if transaction.InvoiceNumber != nil && *transaction.InvoiceNumber != "" {
+		if text(transaction.CustomData, organizationField) == organizationID && transaction.InvoiceNumber != nil && *transaction.InvoiceNumber != "" {
 			invoices = append(invoices, Invoice{
 				ID: transaction.ID, Number: *transaction.InvoiceNumber, BilledAt: parseTime(transaction.BilledAt),
 				Total: amount(transaction.Details.Totals.Total), Currency: string(transaction.CurrencyCode),
@@ -504,15 +506,11 @@ func (s *Service) Invoices(ctx context.Context, organizationID string) ([]Invoic
 
 // InvoiceURL returns a short-lived link to an invoice's PDF.
 func (s *Service) InvoiceURL(ctx context.Context, organizationID, transactionID string) (string, error) {
-	standing, err := s.plans.Standing(ctx, organizationID)
-	if err != nil {
-		return "", err
-	}
 	transaction, err := s.transaction(ctx, transactionID)
 	if err != nil {
 		return "", err
 	}
-	if transaction.SubscriptionID == nil || standing.Subscription.ID == "" || *transaction.SubscriptionID != standing.Subscription.ID {
+	if text(transaction.CustomData, organizationField) != organizationID {
 		return "", refuse(http.StatusNotFound, "Invoice not found.")
 	}
 	invoice, err := s.paddle.GetTransactionInvoice(ctx, &paddle.GetTransactionInvoiceRequest{TransactionID: transactionID})

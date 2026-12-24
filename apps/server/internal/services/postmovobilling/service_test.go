@@ -10,6 +10,7 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -47,7 +48,7 @@ func listed(entries ...any) map[string]any {
 
 func transaction(id, status, key string) map[string]any {
 	return map[string]any{
-		"id": id, "status": status, "subscription_id": "sub_1", "custom_data": map[string]any{"organization_id": "org-1"}, "items": []any{item(key)},
+		"id": id, "status": status, "subscription_id": "sub_1", "customer_id": "ctm_1", "custom_data": map[string]any{"organization_id": "org-1"}, "items": []any{item(key)},
 	}
 }
 
@@ -84,7 +85,13 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "POST /transactions":
 		reply(http.StatusCreated, map[string]any{"data": map[string]any{"id": "txn_new", "status": "draft"}})
 	case "GET /transactions":
-		reply(http.StatusOK, listed(f.charges...))
+		query := r.URL.Query()
+		reply(http.StatusOK, listed(slices.DeleteFunc(slices.Clone(f.charges), func(entry any) bool {
+			payment := entry.(map[string]any)
+			return slices.ContainsFunc([]string{"customer_id", "subscription_id"}, func(field string) bool {
+				return query.Has(field) && query.Get(field) != payment[field]
+			})
+		})...))
 	case "POST /subscriptions/{id}/charge/preview":
 		reply(http.StatusOK, map[string]any{"data": map[string]any{"currency_code": "USD", "immediate_transaction": map[string]any{
 			"details": map[string]any{"totals": map[string]any{"subtotal": "1000", "tax": "50", "grand_total": "1050"}},
@@ -109,6 +116,8 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(http.StatusCreated, map[string]any{"data": subscription})
 	case "GET /transactions/{id}":
 		reply(http.StatusOK, map[string]any{"data": f.transactions[r.PathValue("id")]})
+	case "GET /transactions/{id}/invoice":
+		reply(http.StatusOK, map[string]any{"data": map[string]any{"url": "https://invoices.example/" + r.PathValue("id")}})
 	case "GET /subscriptions/{id}":
 		if r.URL.Query().Get("include") == "next_transaction" && subscription["scheduled_change"] == nil {
 			subscription = maps.Clone(subscription)
@@ -185,7 +194,7 @@ func newSellingInstance(t *testing.T) (*Service, *postmovoplans.Service, *fakePa
 	fake := &fakePaddle{t: t, subscriptions: map[string]map[string]any{}, transactions: map[string]map[string]any{}, requests: map[string]map[string]any{}}
 	mux := http.NewServeMux()
 	for _, pattern := range []string{
-		"GET /prices", "POST /transactions", "GET /transactions", "GET /transactions/{id}", "GET /subscriptions/{id}",
+		"GET /prices", "POST /transactions", "GET /transactions", "GET /transactions/{id}", "GET /transactions/{id}/invoice", "GET /subscriptions/{id}",
 		"PATCH /subscriptions/{id}", "POST /subscriptions/{id}/cancel", "POST /subscriptions/{id}/activate",
 		"POST /subscriptions/{id}/charge", "POST /subscriptions/{id}/charge/preview",
 	} {
@@ -432,6 +441,49 @@ func TestAPlanBoughtInThePhoneAppIsNotSoldAgain(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, postmovoplans.Team, standing.Plan)
 	require.Equal(t, postmovoplans.StorePaddle, standing.Subscription.Store)
+}
+
+func TestInvoicesStayWhenASubscriptionEnds(t *testing.T) {
+	t.Parallel()
+	service, _, fake, _ := newSellingInstance(t)
+	ctx := t.Context()
+	bill := func(id, subscriptionID, organizationID, number string) {
+		payment := transaction(id, "completed", "team:monthly")
+		payment["subscription_id"], payment["custom_data"] = subscriptionID, map[string]any{"organization_id": organizationID}
+		payment["billed_at"], payment["currency_code"] = "2026-12-24T10:00:00Z", "USD"
+		payment["details"] = map[string]any{"totals": map[string]any{"total": "4095"}}
+		if number != "" {
+			payment["invoice_number"] = number
+		}
+		fake.transactions[id] = payment
+		fake.charges = append([]any{payment}, fake.charges...)
+	}
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T10:00:00Z", item("team:monthly"))
+	require.NoError(t, service.Sync(ctx, "sub_1"))
+	bill("txn_1", "sub_1", "org-1", "10-1")
+	fake.subscriptions["sub_1"] = subscription("sub_1", "canceled", "2026-12-23T11:00:00Z", item("team:monthly"))
+	require.NoError(t, service.Sync(ctx, "sub_1"))
+	fake.subscriptions["sub_2"] = subscription("sub_2", "active", "2026-12-23T12:00:00Z", item("team:monthly"))
+	require.NoError(t, service.Sync(ctx, "sub_2"))
+	bill("txn_2", "sub_2", "org-1", "10-2")
+	bill("txn_3", "sub_3", "org-2", "10-3")
+	bill("txn_4", "sub_2", "org-1", "")
+
+	invoices, err := service.Invoices(ctx, "org-1")
+	require.NoError(t, err)
+	numbers := make([]string, 0, len(invoices))
+	for _, invoice := range invoices {
+		numbers = append(numbers, invoice.Number)
+	}
+	require.Equal(t, []string{"10-2", "10-1"}, numbers, "not the one the same person pays for another organization")
+	require.EqualValues(t, 4095, invoices[0].Total)
+
+	url, err := service.InvoiceURL(ctx, "org-1", "txn_1")
+	require.NoError(t, err)
+	require.Equal(t, "https://invoices.example/txn_1", url)
+	refusal := (*CustomerError)(nil)
+	_, err = service.InvoiceURL(ctx, "org-1", "txn_3")
+	require.ErrorAs(t, err, &refusal)
 }
 
 func TestAPackOfXPostsWithALinkIsPaidAndAddedOnce(t *testing.T) {
