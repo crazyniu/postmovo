@@ -32,6 +32,11 @@ android {
         versionName = flutter.versionName
     }
 
+    lint {
+        // Lint of a release build stops on Java 17 at the plugins' own sources (List.removeLast).
+        checkReleaseBuilds = false
+    }
+
     signingConfigs {
         if (upload.isNotEmpty()) {
             create("upload") {

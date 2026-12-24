@@ -194,6 +194,7 @@
   "removePhoto": "移除",
   "plannedFor": "已排到 {time}",
   "plannedText": "{n, plural, other{{day}，{n} 个渠道。发布后我们会告诉你。}}",
+  "plannedTurn": "{day}。到时候会提醒你，内容都备好了。",
   "writeAnother": "再写一条",
   "previewSwipe": "左右滑动查看 {networks}",
   "previewNote": "与实际显示接近，平台可能会截短长文字。",
@@ -756,5 +757,7 @@
   "partAdd": "再加一段",
   "partRemove": "删掉这一段",
   "partRemoved": "这一段已删掉。",
-  "partsShared": "这条分成了几段，请在“全部渠道”里修改。"
+  "partsShared": "这条分成了几段，请在“全部渠道”里修改。",
+  "emailTaken": "这个邮箱已经有账号了，直接登录吧。",
+  "kindSlack": "工作区频道"
 }

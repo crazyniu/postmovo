@@ -16,13 +16,19 @@ class Person {
     id: j['id'] as String,
     name: [
       j['display_name'],
-      j['username'],
+      _ownName(j['username'] as String? ?? '', j['id'] as String),
       j['email'],
     ].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => ''),
     email: j['email'] as String? ?? '',
     avatar: j['avatar_url'] as String? ?? '',
     hasPassword: j['password_usable'] == true,
   );
+}
+
+/// A username the server made ends with the first signs of the account's ID, which say nobody.
+String _ownName(String username, String id) {
+  final end = '-${id.replaceAll('-', '').substring(0, 6)}';
+  return username.endsWith(end) ? username.substring(0, username.length - end.length) : username;
 }
 
 class Workspace {

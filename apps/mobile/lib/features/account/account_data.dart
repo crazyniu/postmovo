@@ -148,7 +148,7 @@ const _bestKnown = [
   'threads',
   'pinterest',
   'bluesky', //
-  'mastodon', 'discord', 'telegram', 'googlebusiness', 'wordpress', 'tumblr', 'twitch',
+  'mastodon', 'discord', 'telegram', 'slack', 'googlebusiness', 'wordpress', 'tumblr', 'twitch',
 ];
 
 final networksProvider = FutureProvider<List<Network>>((ref) async {
@@ -160,10 +160,11 @@ final networksProvider = FutureProvider<List<Network>>((ref) async {
     -1 => _bestKnown.length,
     final i => i,
   };
+  // Mastodon and Pixelfed come once more for every server known here; the person names the server.
+  final seen = <Object?>{'devnull'};
   final open = [
     for (final row in rows)
-      if (row['configured'] == true && !const {'slack', 'devnull'}.contains(row['platform']))
-        Network(row),
+      if (row['configured'] == true && seen.add(row['platform'])) Network(row),
   ];
   // List.sort may swap equals; the place in the answer keeps them in order.
   final order = {for (final (i, n) in open.indexed) n: i};

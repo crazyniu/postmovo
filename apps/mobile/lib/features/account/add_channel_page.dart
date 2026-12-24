@@ -132,6 +132,7 @@ class _AddChannelPageState extends ConsumerState<AddChannelPage> {
       'mastodon' => t.kindMastodon,
       'discord' => t.kindDiscord,
       'telegram' => t.kindTelegram,
+      'slack' => t.kindSlack,
       'googlebusiness' => t.kindGoogle,
       'wordpress' => t.kindWordpress,
       'devto' || 'hashnode' => t.kindArticles,

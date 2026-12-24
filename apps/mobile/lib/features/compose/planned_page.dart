@@ -104,7 +104,9 @@ class _PlannedPageState extends ConsumerState<PlannedPage> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        t.plannedText(post.outlets.length, context.dayWord(widget.at)),
+                        post.outlets.every((o) => o.byPerson)
+                            ? t.plannedTurn(context.dayWord(widget.at))
+                            : t.plannedText(post.outlets.length, context.dayWord(widget.at)),
                         style: Ty.body.on(white.withValues(alpha: .8)),
                       ),
                       const SizedBox(height: 16),

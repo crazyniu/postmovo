@@ -479,6 +479,14 @@
       }
     }
   },
+  "plannedTurn": "{day}. We’ll remind you, with everything ready to post.",
+  "@plannedTurn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "writeAnother": "Write another",
   "previewSwipe": "Swipe to see {networks}",
   "@previewSwipe": {
@@ -2041,5 +2049,7 @@
   "partAdd": "Add another part",
   "partRemove": "Remove this part",
   "partRemoved": "Part removed.",
-  "partsShared": "Written in several parts. Change them under Everywhere."
+  "partsShared": "Written in several parts. Change them under Everywhere.",
+  "emailTaken": "This email already has an account. Sign in instead.",
+  "kindSlack": "Workspace channels"
 }
