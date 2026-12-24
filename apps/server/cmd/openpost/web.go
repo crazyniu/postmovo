@@ -283,6 +283,11 @@ func (h spaRequestHandler) serve(c echo.Context) error {
 func (h spaRequestHandler) servePath(c echo.Context, reqPath, relPath string) error {
 	htmlFile := relPath + ".html"
 	if _, err := fs.Stat(h.webFS, htmlFile); err == nil {
+		if strings.HasSuffix(reqPath, "/") {
+			// An emitted page names its files relative to its own address: a trailing slash leaves it blank.
+			target := url.URL{Path: "/" + relPath, RawQuery: c.Request().URL.RawQuery}
+			return c.Redirect(http.StatusFound, target.String())
+		}
 		data, _ := fs.ReadFile(h.webFS, htmlFile)
 		return h.writeHTMLStatusResponse(c, data)
 	}
@@ -319,11 +324,6 @@ func (h spaRequestHandler) writeHTMLStatusResponse(c echo.Context, data []byte) 
 }
 
 func (h spaRequestHandler) writeFallback(c echo.Context, requestPath string) error {
-	if strings.HasSuffix(requestPath, "/") && h.routes.matches(requestPath) {
-		// The page names its files relative to its own address, so a trailing slash leaves it blank.
-		target := url.URL{Path: path.Clean("/" + requestPath), RawQuery: c.Request().URL.RawQuery}
-		return c.Redirect(http.StatusFound, target.String())
-	}
 	indexData, _ := fs.ReadFile(h.webFS, "index.html")
 	status := http.StatusNotFound
 	if h.routes.matches(requestPath) {
