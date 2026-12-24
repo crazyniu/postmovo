@@ -159,6 +159,9 @@ func (h *PublicationHandler) replaceAllPublicationRenditions(
 	if err := preserveRenditionMentionInputs(ctx, tx, publication.ID, renditionInputs, accounts); err != nil {
 		return err
 	}
+	if err := keepDeliveryModes(ctx, tx, publication.ID, renditionInputs, accounts); err != nil {
+		return err
+	}
 	if err := h.defaultNewTextCardDestinations(ctx, tx, publication.ID, renditionInputs, accounts); err != nil {
 		return err
 	}
@@ -279,6 +282,9 @@ func (h *PublicationHandler) upsertRenditionsTx(
 	}
 	if len(renditions) > 0 {
 		if err := preserveRenditionMentionInputs(ctx, tx, publication.ID, renditions, accountMap); err != nil {
+			return PublicationResponse{}, err
+		}
+		if err := keepDeliveryModes(ctx, tx, publication.ID, renditions, accountMap); err != nil {
 			return PublicationResponse{}, err
 		}
 		positions, err := renditionUpsertPositionsTx(ctx, tx, publication.ID, renditions, accountMap)
@@ -640,6 +646,9 @@ func (h *PublicationHandler) insertRenditions(
 			return huma.Error400BadRequest("A destination account is selected more than once. Remove the duplicate.")
 		}
 		seenTargets[identity] = struct{}{}
+		if err := requireDeliveryMode(input.DeliveryMode); err != nil {
+			return err
+		}
 		if assigned, exists := positions[identity]; exists {
 			position = assigned
 		}
@@ -681,6 +690,8 @@ func (h *PublicationHandler) insertRenditions(
 			Description:     effectiveDescription,
 			SettingsJSON:    mustJSON(input.Settings),
 			Status:          status,
+			DeliveryMode:    input.DeliveryMode,
+			RemindAt:        input.RemindAt,
 			CreatedAt:       now,
 			UpdatedAt:       now,
 		}

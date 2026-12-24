@@ -227,6 +227,11 @@ func (s *Service) HandlePublishPublicationJob(ctx context.Context, jobPayload st
 			outcome.state = errors.Join(outcome.state, err)
 			continue
 		}
+		// PostMovo: the person posts this one; it waits until they say it is out.
+		if rendition.ByPerson() {
+			outcome.state = errors.Join(outcome.state, s.remindPerson(ctx, publication, rendition, receiptByRendition[rendition.ID]))
+			continue
+		}
 		wasRetry := rendition.Status == models.RenditionStatusFailed
 		if wasRetry {
 			s.recordPublicationLifecycleEvent(ctx, publication.WorkspaceID, publication.ID, rendition.ID, lifecycle.EventRetried, lifecycle.StatusStarted, "retrying failed rendition", map[string]any{

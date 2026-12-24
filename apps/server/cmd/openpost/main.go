@@ -75,6 +75,7 @@ import (
 	"github.com/openpost/backend/internal/services/postmovobilling"
 	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
+	"github.com/openpost/backend/internal/services/postmovopush"
 	"github.com/openpost/backend/internal/services/postmovostores"
 	"github.com/openpost/backend/internal/services/providerinbox"
 	"github.com/openpost/backend/internal/services/providerreadiness"
@@ -525,9 +526,16 @@ func main() {
 	if telegramConnectionService != nil {
 		analyticsService.SetExternalSource(capabilities.ProviderTelegram, telegramConnectionService)
 	}
-	notificationService := notifications.NewService(db, notifications.Options{
+	notificationOptions := notifications.Options{
 		EmailDelivery: authMailSender, Encryptor: tokenEncryptor, PublicURL: cfg.PublicURL,
-	})
+	}
+	if pushSender, err := postmovopush.New(cfg.PostmovoPushServiceAccount); err != nil {
+		log.Printf("Push notifications are off: %v", err)
+	} else if pushSender != nil {
+		notificationOptions.Push = pushSender
+	}
+	notificationService := notifications.NewService(db, notificationOptions)
+	notificationService.SetFreeSlotCounter(handlers.FreeSlotCounter(db))
 	tokenManager.SetNotifications(notificationService)
 	accountPreflightService := accountpreflightservice.NewService(db, tokenManager, notificationService)
 	publishSvc.SetNotificationService(notificationService)

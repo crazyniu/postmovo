@@ -212,7 +212,7 @@ func (s *Service) finalizePublicationTx(ctx context.Context, tx bun.Tx, publicat
 	if err := tx.NewSelect().Model(&renditions).Where("publication_id = ?", publication.ID).Scan(ctx); err != nil {
 		return "", fmt.Errorf("load renditions for publication %s: %w", publication.ID, err)
 	}
-	status := publicationStatusFor(renditions)
+	status := StatusFor(renditions)
 	if _, err := tx.NewUpdate().Model((*models.Publication)(nil)).
 		Set("status = ?", status).
 		Where("id = ?", publication.ID).
@@ -239,7 +239,8 @@ func (s *Service) cleanupPublishedTemporaryMedia(ctx context.Context, publicatio
 	}
 }
 
-func publicationStatusFor(renditions []models.Rendition) string {
+// StatusFor is the state a post has through its destinations.
+func StatusFor(renditions []models.Rendition) string {
 	hasFailed, hasPublishing, allPublished := false, false, len(renditions) > 0
 	for _, rendition := range renditions {
 		switch rendition.Status {

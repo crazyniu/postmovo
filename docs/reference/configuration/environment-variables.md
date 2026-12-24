@@ -110,6 +110,7 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `POSTMOVO_TIKTOK_DIRECT_POST_IN_REVIEW` | No | `false` | `true` keeps TikTok Direct Post to the review workspaces; everyone else sends to the TikTok inbox. |
 | `POSTMOVO_MCP_URL` | No | empty | Host of its own for the MCP endpoint. See [CORS and URLs](cors-and-urls.md#postmovo_mcp_url). |
 | `POSTMOVO_API_URL` | No | empty | Host of its own for the HTTP API. See [CORS and URLs](cors-and-urls.md#postmovo_api_url). |
+| `POSTMOVO_PUSH_SERVICE_ACCOUNT` | No | empty | JSON key of the Google service account that sends pushes to the phone app through Firebase Cloud Messaging. Empty turns pushes off; the app then plans the reminders on the phone. |
 | `OPENPOST_CLIENT_REVIEWS_ENABLED` | No | `false` | Admits new approval requests. Existing ones are enforced either way. |
 | `OPENPOST_PADDLE_API_KEY` | To sell plans | empty | Server-only Paddle API key. It creates checkouts, changes and cancels subscriptions and reads invoices. |
 | `OPENPOST_PADDLE_ENVIRONMENT` | To sell plans | empty | `sandbox` or `production`. The prefixes of the API key and the client token must match it. |

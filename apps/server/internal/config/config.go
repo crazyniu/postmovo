@@ -47,6 +47,7 @@ type Config struct {
 	PostmovoMCPURL, PostmovoAPIURL           string
 	PostmovoNetworkReview                    PostmovoNetworkReview
 	PostmovoStores                           PostmovoStores
+	PostmovoPushServiceAccount               string `json:"-"`
 	LinkSharedHost, LinkCNAME, LinkCountryDB string
 	LinkStopIssuance                         bool
 	FrontendURL                              string
@@ -370,6 +371,7 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	cfg.PostmovoAPIURL = loadPostmovoHost(PostmovoAPIURLEnv)
 	cfg.PostmovoNetworkReview = loadPostmovoNetworkReview()
 	cfg.PostmovoStores = loadPostmovoStores()
+	cfg.PostmovoPushServiceAccount = getEnvDefault(PostmovoPushServiceAccountEnv, "")
 	cfg.TrustedProxyCIDRs = nil
 	for _, cidr := range strings.Split(getEnvDefault("OPENPOST_TRUSTED_PROXY_CIDRS", ""), ",") {
 		if cidr = strings.TrimSpace(cidr); cidr != "" {

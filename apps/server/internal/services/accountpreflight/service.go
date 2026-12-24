@@ -132,7 +132,7 @@ func (s *Service) upcomingDestinations(start, end time.Time) *bun.SelectQuery {
 		Join("JOIN publications AS publication ON publication.id = rendition.publication_id").
 		Join("JOIN social_accounts AS account ON account.id = rendition.social_account_id AND account.workspace_id = publication.workspace_id").
 		Where("account.publishing_connection_id IS NULL").
-		Where("rendition.status = ?", models.RenditionStatusScheduled).
+		Where("rendition.status = ? AND rendition.delivery_mode = ?", models.RenditionStatusScheduled, models.DeliveryAutomatic).
 		Where("publication.status = ?", models.PublicationStatusScheduled).
 		Where(upcomingRunAt+" > ?", start).
 		Where(upcomingRunAt+" <= ?", end).
