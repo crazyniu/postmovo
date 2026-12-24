@@ -5,14 +5,19 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	let {
+		id,
 		label,
+		ariaLabel,
 		accept,
 		busy = false,
 		disabled = false,
 		class: className = '',
 		onfile
 	}: {
+		id?: string;
 		label: string;
+		/** Says what the file is for where the label alone does not. */
+		ariaLabel?: string;
 		accept: string;
 		busy?: boolean;
 		disabled?: boolean;
@@ -38,7 +43,9 @@
 	{/if}
 	{label}
 	<Input
+		{id}
 		type="file"
+		aria-label={ariaLabel}
 		class="sr-only !size-px !min-h-0 !min-w-0 !p-0"
 		{accept}
 		disabled={disabled || busy}

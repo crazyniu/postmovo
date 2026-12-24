@@ -1,4 +1,5 @@
 import { toUserMessage, UserFacingError } from '#lib/errors.ts';
+import { videoPreparationErrorMessage } from '#lib/video/errors.ts';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import {
 	type PasteMediaUploadItem,
@@ -6,9 +7,9 @@ import {
 	firstFailedPasteMediaUpload,
 	type PasteMediaUploadTarget,
 	pasteMediaTargetKey,
-	type PastedImageRejectionReason,
 	availablePasteMediaSlots,
-	selectPastedImageFiles
+	pastedMediaFiles,
+	selectComposerFiles
 } from '#lib/composer/media-queue.ts';
 import { type MediaUploadResult, uploadMediaFile } from '#lib/media-upload-client.ts';
 import {
@@ -16,6 +17,7 @@ import {
 	fitStoredImage,
 	worthOptimizing
 } from '#lib/media/image-preparation.ts';
+import { isHeicFile } from '#lib/media/heic.ts';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	generateImageAltText,
@@ -34,7 +36,13 @@ import { captureQueryMutationSession } from '#lib/query/authorization-boundary.t
 import { type SocialAccount } from '#lib/api/client.ts';
 import { fittedImageSettings } from './image-settings';
 import { destinationAccountLabel } from '../account-presentation';
-import { mediaFileSignature } from '#lib/media-input.ts';
+import {
+	isVideoMediaFile,
+	mediaFileSignature,
+	type MediaInputRejectionReason
+} from '#lib/media-input.ts';
+import { readLocalVideo, type LocalVideo } from '#lib/video/local-video.ts';
+import type { components } from '#lib/api/types.js';
 import { uniqueIssueMessages } from './validation';
 import { parseComposerSettingOptionalString } from './modes';
 import type { ComposerHost } from './composer-host';
@@ -61,9 +69,6 @@ type MediaHost = Pick<
 	| 'variants'
 	| 'activeVariantAccountId'
 	| 'composerMediaLimit'
-	| 'mediaPickerOpen'
-	| 'mediaPickerPostIndex'
-	| 'mediaPickerInitialFiles'
 	| 'settingsForAccount'
 	| 'getVariantContent'
 	| 'getVariantMediaIds'
@@ -82,15 +87,30 @@ type MediaHost = Pick<
  */
 export class ComposerMedia {
 	private readonly host: MediaHost;
+	private readonly uploadFile: typeof uploadMediaFile;
 
-	isDraggingFile = $state(false);
+	/** The post that would take the files being dragged. */
+	dropPostIndex = $state<number | null>(null);
 
 	mediaAltTexts = $state<Map<string, string>>(new Map());
 
 	mediaPreviewMetadata = new SvelteMap<
 		string,
-		{ aspectRatio?: number; poster?: string; width?: number; height?: number }
+		{
+			aspectRatio?: number;
+			poster?: string;
+			width?: number;
+			height?: number;
+			durationMs?: number;
+			fileName?: string;
+		}
 	>();
+
+	/** Chosen files keep showing their own picture after the upload, so nothing flickers. */
+	readonly localPreviews = new SvelteMap<string, string>();
+
+	/** What the browser read from a video that is still uploading, by upload. */
+	readonly localVideos = new SvelteMap<string, LocalVideo>();
 
 	mediaMimeTypes = $state<Map<string, string>>(new Map());
 
@@ -163,12 +183,12 @@ export class ComposerMedia {
 
 	readonly pasteMediaUploadQueue = new ComposerSessionMediaQueue<MediaUploadResult>({
 		upload: async ({ file, target, signal, onProgress }) => {
-			const uploaded = await uploadMediaFile({
+			const uploaded = await this.uploadFile({
 				workspaceId: target.workspaceId,
 				file,
 				source: 'upload',
 				signal,
-				onProgress: (progress) => onProgress(progress.fraction)
+				onProgress
 			});
 			if (!worthOptimizing(uploaded.mime_type, uploaded.size || file.size)) return uploaded;
 			try {
@@ -180,8 +200,11 @@ export class ComposerMedia {
 			}
 		},
 		onComplete: (upload, result) => this.completePastedMediaUpload(upload, result),
-		onChange: (items) => (this.pasteMediaUploads = items),
-		errorMessage: (cause) => toUserMessage(cause, m.compose_upload_failed()),
+		onChange: (items) => this.uploadsChanged(items),
+		errorMessage: (cause) => videoPreparationErrorMessage(cause, m.compose_upload_failed()),
+		revokePreviewURL: (url) => {
+			if (![...this.localPreviews.values()].includes(url)) URL.revokeObjectURL(url);
+		},
 		maxConcurrentUploads: 3
 	});
 
@@ -225,13 +248,12 @@ export class ComposerMedia {
 		})
 	);
 
+	isVideo = (mediaId: string): boolean =>
+		this.mediaMimeTypes.get(mediaId)?.startsWith('video/') ?? false;
+
 	pasteMediaUploadBlocker = (): string => {
 		if (this.pasteMediaUploads.length === 0) return '';
-		const failedUpload = firstFailedPasteMediaUpload(this.pasteMediaUploads);
-		return (
-			failedUpload?.error ||
-			m.media_uploaded_progress({ done: 0, total: this.pasteMediaUploads.length })
-		);
+		return this.pasteMediaUploadIssue() || m.tip_wait_for_uploads();
 	};
 
 	pasteMediaUploadIssue = (): string => {
@@ -268,11 +290,15 @@ export class ComposerMedia {
 					media.mime_type?.startsWith('image/') && (media.width ?? 0) > 0 && (media.height ?? 0) > 0
 						? media.width! / media.height!
 						: undefined;
+				// What the browser read stays until the server has measured the file itself.
+				const known = this.mediaPreviewMetadata.get(media.id);
 				this.mediaPreviewMetadata.set(media.id, {
 					aspectRatio: ratio,
-					width: media.width,
-					height: media.height,
-					poster: media.poster_thumbnail_url || undefined
+					width: media.width || known?.width,
+					height: media.height || known?.height,
+					durationMs: media.duration_ms || known?.durationMs,
+					fileName: media.original_filename || known?.fileName,
+					poster: media.poster_thumbnail_url || known?.poster
 				});
 				if (media.mime_type) {
 					nextMimeTypes.set(media.id, media.mime_type);
@@ -390,10 +416,7 @@ export class ComposerMedia {
 		return this.pasteMediaFeedback.messages;
 	};
 
-	private pastedImageRejectionMessage = (
-		reason: PastedImageRejectionReason,
-		file: File
-	): string => {
+	private fileRejectionMessage = (reason: MediaInputRejectionReason, file: File): string => {
 		switch (reason) {
 			case 'empty':
 				return m.media_upload_empty_file({ name: file.name });
@@ -443,11 +466,53 @@ export class ComposerMedia {
 		this.host.scheduleCapabilityResolve();
 	};
 
+	private uploadsChanged = (items: PasteMediaUploadItem[]) => {
+		this.pasteMediaUploads = items;
+		for (const id of [...this.localVideos.keys()]) {
+			if (items.some((item) => item.id === id)) continue;
+			this.localVideos.delete(id);
+			this.host.scheduleCapabilityResolve();
+		}
+	};
+
+	private readUploadingVideo = async (id: string) => {
+		const upload = this.pasteMediaUploads.find((item) => item.id === id);
+		if (!upload || !isVideoMediaFile(upload.file)) return;
+		const video = await readLocalVideo(upload.previewURL);
+		if (!video || !this.pasteMediaUploads.some((item) => item.id === id)) return;
+		this.localVideos.set(id, video);
+		this.host.scheduleCapabilityResolve();
+	};
+
+	/** Videos still uploading to a post, so its formats, limits and settings show right away. */
+	uploadingVideosFor = (
+		postKey: string,
+		variantAccountId: string | null
+	): components['schemas']['ResolveCapabilityMediaInput'][] =>
+		this.pasteMediaUploads.flatMap(({ id, file, target }) => {
+			const video = this.localVideos.get(id);
+			if (!video || target.postKey !== postKey || target.variantAccountId !== variantAccountId)
+				return [];
+			return [
+				{
+					media_id: id,
+					upload: {
+						mime_type: 'video/mp4',
+						// Any other file is converted first, which changes its size.
+						size: file.type === 'video/mp4' ? file.size : undefined,
+						width: video.width,
+						height: video.height,
+						duration_ms: video.durationMs
+					}
+				}
+			];
+		});
+
 	private completePastedMediaUpload = (
 		upload: PasteMediaUploadItem,
 		result: MediaUploadResult
-	): boolean => {
-		if (!this.pasteMediaTargetIsCurrent(upload.target)) return false;
+	): void => {
+		if (!this.pasteMediaTargetIsCurrent(upload.target)) return;
 		const currentMediaIds = this.mediaIdsForPasteTarget(upload.target);
 		if (!currentMediaIds.includes(result.id)) {
 			const nextMediaIds = this.host.mergeMediaIds(currentMediaIds, [result.id]);
@@ -459,6 +524,15 @@ export class ComposerMedia {
 			this.setPasteTargetMediaIds(upload.target, nextMediaIds);
 		}
 
+		this.releaseLocalPreviews([result.id]);
+		if (!isHeicFile(upload.file)) this.localPreviews.set(result.id, upload.previewURL);
+		void this.hydrateMediaMetadata(upload.target.workspaceId, [result.id], true);
+		const video = this.localVideos.get(upload.id);
+		this.mediaPreviewMetadata.set(result.id, {
+			...video,
+			fileName: result.original_filename || upload.file.name,
+			poster: result.poster_thumbnail_url || undefined
+		});
 		if (result.parent_media_id && ['image_optimization', 'image_fit'].includes(result.source ?? ''))
 			this.imagePreparationSources.set(result.id, result.parent_media_id);
 		if (result.source === 'image_optimization') this.losslessPreparedImageIds.add(result.id);
@@ -483,7 +557,6 @@ export class ComposerMedia {
 				'')
 			: (post?.content ?? '');
 		void this.generateMissingMediaAltText([result.id], postContext);
-		return true;
 	};
 
 	prepareNewImageIds = async (ids: string[], workspaceId: string): Promise<string[] | null> => {
@@ -911,68 +984,34 @@ export class ComposerMedia {
 		this.imagePreparationNotice = '';
 	};
 
-	private queueMediaFiles = (
-		files: FileList | File[],
-		targetPostIndex = this.host.activePostIndex
-	): void => {
-		if (!this.host.selectedWorkspaceId || this.host.isSubmitting) return;
-		const targetPost = this.host.posts[targetPostIndex];
-		if (
-			!targetPost ||
-			this.host.getEditorMediaIdsForPost(targetPost).length >= this.host.composerMediaLimit
-		)
-			return;
-		const pasteTarget = this.pasteMediaTargetForPost(targetPost);
-		if (pasteTarget && this.pasteMediaUploadsForTarget(pasteTarget).length > 0) return;
-		this.host.mediaPickerPostIndex = targetPostIndex;
-		this.host.mediaPickerInitialFiles = Array.from(files).slice(
-			0,
-			Math.max(
-				0,
-				this.host.composerMediaLimit - this.host.getEditorMediaIdsForPost(targetPost).length
-			)
-		);
-		this.host.mediaPickerOpen = true;
-	};
-
-	handlePaste = (e: ClipboardEvent, postIndex: number = this.host.activePostIndex) => {
-		const items = e.clipboardData?.items;
+	/** Uploads files in place, in the post that is being written. False when none could be added. */
+	addFiles = (files: File[], postIndex: number = this.host.activePostIndex): boolean => {
 		const post = this.host.posts[postIndex];
-		if (!items || !post || !this.host.selectedWorkspaceId || this.host.isSubmitting) {
-			return;
-		}
-
-		const target = this.pasteMediaTargetForPost(post);
-		if (!target) return;
-		const targetUploads = this.pasteMediaUploadsForTarget(target);
-		const capacity = availablePasteMediaSlots(
-			this.mediaIdsForPasteTarget(target).length,
-			targetUploads.length,
-			this.host.composerMediaLimit
+		const target = post ? this.pasteMediaTargetForPost(post) : null;
+		if (!target || this.host.isSubmitting || files.length === 0) return false;
+		const targetKey = pasteMediaTargetKey(target);
+		const uploads = this.pasteMediaUploadsForTarget(target);
+		const { accepted, rejected } = selectComposerFiles(
+			files,
+			availablePasteMediaSlots(
+				this.mediaIdsForPasteTarget(target).length,
+				uploads.length,
+				this.host.composerMediaLimit
+			),
+			uploads.map((upload) => mediaFileSignature(upload.file))
 		);
-		const selection = selectPastedImageFiles(
-			Array.from(items),
-			capacity,
-			targetUploads.map((upload) => mediaFileSignature(upload.file))
-		);
-		if (selection.hasImageFiles && selection.rejected.length > 0) {
+		if (rejected.length > 0) {
 			this.pasteMediaFeedback = {
-				targetKey: pasteMediaTargetKey(target),
+				targetKey,
 				messages: uniqueIssueMessages(
-					selection.rejected.map(({ file, reason }) =>
-						this.pastedImageRejectionMessage(reason, file)
-					)
+					rejected.map(({ file, reason }) => this.fileRejectionMessage(reason, file))
 				)
 			};
-		} else if (
-			selection.hasImageFiles &&
-			this.pasteMediaFeedback?.targetKey === pasteMediaTargetKey(target)
-		) {
+		} else if (this.pasteMediaFeedback?.targetKey === targetKey) {
 			this.pasteMediaFeedback = null;
 		}
-		if (selection.accepted.length === 0) return;
+		if (accepted.length === 0) return false;
 
-		e.preventDefault();
 		this.host.error = '';
 		this.pasteMediaAnnouncement = '';
 		if (target.variantAccountId) {
@@ -980,26 +1019,34 @@ export class ComposerMedia {
 				...this.mediaIdsForPasteTarget(target)
 			]);
 		}
-		this.pasteMediaUploadQueue.enqueue(selection.accepted, target);
+		const uploadIds = this.pasteMediaUploadQueue.enqueue(accepted, target);
+		for (const id of uploadIds) void this.readUploadingVideo(id);
+		return true;
 	};
 
-	handleDragOver = (e: DragEvent) => {
+	handlePaste = (e: ClipboardEvent, postIndex: number = this.host.activePostIndex) => {
+		const files = pastedMediaFiles(Array.from(e.clipboardData?.items ?? []));
+		if (this.addFiles(files, postIndex)) e.preventDefault();
+	};
+
+	// The whole window takes files while the composer is open; a dialog above it,
+	// or the post under the pointer, handles them first.
+	handleDragOver = (e: DragEvent, postIndex: number = this.host.activePostIndex) => {
+		if (e.defaultPrevented || !e.dataTransfer?.types.includes('Files')) return;
 		e.preventDefault();
-		this.isDraggingFile = true;
+		this.dropPostIndex = postIndex;
 	};
 
 	handleDragLeave = (e: DragEvent) => {
-		e.preventDefault();
-		this.isDraggingFile = false;
+		if (!e.relatedTarget) this.dropPostIndex = null;
 	};
 
 	handleDrop = (e: DragEvent, postIndex: number = this.host.activePostIndex) => {
+		this.dropPostIndex = null;
+		const files = Array.from(e.dataTransfer?.files ?? []);
+		if (e.defaultPrevented || files.length === 0) return;
 		e.preventDefault();
-		this.isDraggingFile = false;
-		const files = e.dataTransfer?.files;
-		if (files && files.length > 0) {
-			this.queueMediaFiles(files, postIndex);
-		}
+		this.addFiles(files, postIndex);
 	};
 
 	removeMedia = (postIndex: number, mediaIndex: number) => {
@@ -1044,6 +1091,7 @@ export class ComposerMedia {
 			const newSizes = new SvelteMap(this.mediaSizes);
 			newSizes.delete(mediaId);
 			this.mediaSizes = newSizes;
+			this.releaseLocalPreviews([mediaId]);
 		}
 		this.host.validationIssues = [];
 		this.host.scheduleAutoSave();
@@ -1161,6 +1209,14 @@ export class ComposerMedia {
 		this.host.scheduleAutoSave();
 	};
 
+	private releaseLocalPreviews = (mediaIds: string[]) => {
+		for (const id of mediaIds) {
+			const url = this.localPreviews.get(id);
+			if (url) URL.revokeObjectURL(url);
+			this.localPreviews.delete(id);
+		}
+	};
+
 	/** Forgets type, size, preview, alt-text metadata and the preparation notice when the composer clears its media. */
 	clearMetadata = () => {
 		this.imagePreparationNotice = '';
@@ -1168,6 +1224,7 @@ export class ComposerMedia {
 		this.mediaMimeTypes = new Map();
 		this.mediaPreviewMetadata.clear();
 		this.mediaSizes = new Map();
+		this.releaseLocalPreviews([...this.localPreviews.keys()]);
 	};
 
 	/** Cancels image preparation that belongs to an earlier Workspace, request, or view. */
@@ -1186,10 +1243,12 @@ export class ComposerMedia {
 		this.captionRequests.clear();
 		this.pendingCaptionResults.clear();
 		this.captionPostContexts.clear();
+		this.releaseLocalPreviews([...this.localPreviews.keys()]);
 	};
 
-	constructor(host: MediaHost) {
+	constructor(host: MediaHost, uploadFile = uploadMediaFile) {
 		this.host = host;
+		this.uploadFile = uploadFile;
 		$effect(() => {
 			if (
 				this.pendingImagePreparationContext !== null &&

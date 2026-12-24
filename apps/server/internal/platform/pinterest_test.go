@@ -312,3 +312,20 @@ func TestPinterestPinCreateReportsLostBoardPermission(t *testing.T) {
 		})
 	}
 }
+
+func TestPinterestVideoPinCover(t *testing.T) {
+	payload := func(cover string) (map[string]any, error) {
+		return pinterestVideoPinPayload(&PublishRequest{
+			Content: "Launch", PlatformMediaIDs: []string{"123456"}, Media: []MediaItem{{MimeType: "video/mp4"}},
+			Settings: map[string]interface{}{"board_id": "1", "cover_media_id": cover},
+		})
+	}
+	chosen, err := payload("https://media.example/cover.jpg")
+	require.NoError(t, err)
+	require.Equal(t, map[string]any{"source_type": "video_id", "media_id": "123456", "cover_image_url": "https://media.example/cover.jpg"}, chosen["media_source"])
+	frame, err := payload("")
+	require.NoError(t, err)
+	require.Equal(t, map[string]any{"source_type": "video_id", "media_id": "123456", "cover_image_key_frame_time": 1}, frame["media_source"])
+	_, err = payload("http://media.example/cover.jpg")
+	require.ErrorContains(t, err, "public HTTPS cover image")
+}

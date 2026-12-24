@@ -1142,7 +1142,16 @@ func pinterestPinURL(pinID string) string {
 	return "https://www.pinterest.com/pin/" + pinID + "/"
 }
 
-func pinterestVideoPinPayload(req *PublishRequest) (map[string]any, error) {
+// pinterestDefaultCoverSecond is the frame a video Pin shows when the author
+// chose no cover; the very first frame is often black. PinMediaSourceVideoID:
+// "Keyframe timestamp for cover image (seconds). If entered time exceeds video
+// duration, the last frame is used." Verified 2026-12-24:
+// https://github.com/pinterest/api-description/blob/main/v5/openapi.yaml
+const pinterestDefaultCoverSecond = 1
+
+// pinterestVideoSource names the uploaded video and its cover: the author's
+// picture, or an early frame of the video.
+func pinterestVideoSource(req *PublishRequest) (map[string]any, error) {
 	if len(req.Media) != 1 || len(req.PlatformMediaIDs) != 1 || strings.ToLower(strings.TrimSpace(req.Media[0].MimeType)) != "video/mp4" {
 		return nil, fmt.Errorf("pinterest video Pins require exactly one uploaded MP4 video")
 	}
@@ -1150,9 +1159,21 @@ func pinterestVideoPinPayload(req *PublishRequest) (map[string]any, error) {
 	if !pinterestProviderID.MatchString(mediaID) {
 		return nil, fmt.Errorf("pinterest video Pin requires a valid uploaded media id")
 	}
-	coverURL := settingString(req.Settings, "cover_media_id")
-	if !pinterestSafeHTTPSURL(coverURL) {
+	source := map[string]any{"source_type": "video_id", "media_id": mediaID}
+	if coverURL := settingString(req.Settings, "cover_media_id"); coverURL == "" {
+		source["cover_image_key_frame_time"] = pinterestDefaultCoverSecond
+	} else if pinterestSafeHTTPSURL(coverURL) {
+		source["cover_image_url"] = coverURL
+	} else {
 		return nil, fmt.Errorf("pinterest video Pin requires a public HTTPS cover image")
+	}
+	return source, nil
+}
+
+func pinterestVideoPinPayload(req *PublishRequest) (map[string]any, error) {
+	source, err := pinterestVideoSource(req)
+	if err != nil {
+		return nil, err
 	}
 	title := textutil.FirstNonEmpty(settingString(req.Settings, "pin_title"), req.Title)
 	description := textutil.FirstNonEmpty(strings.TrimSpace(req.Description), strings.TrimSpace(req.Content))
@@ -1167,13 +1188,9 @@ func pinterestVideoPinPayload(req *PublishRequest) (map[string]any, error) {
 		return nil, fmt.Errorf("pinterest Pin alt text supports at most 500 characters")
 	}
 	payload := map[string]any{
-		"board_id":    settingString(req.Settings, "board_id"),
-		"description": description,
-		"media_source": map[string]any{
-			"source_type":     "video_id",
-			"media_id":        mediaID,
-			"cover_image_url": coverURL,
-		},
+		"board_id":     settingString(req.Settings, "board_id"),
+		"description":  description,
+		"media_source": source,
 	}
 	if title != "" {
 		payload["title"] = title

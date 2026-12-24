@@ -233,7 +233,7 @@ func validateDynamicVideoConstraints(rendition models.Rendition, segment Renditi
 	if limit, ok := dynamicInt(constraints["max_video_duration_seconds"]); ok && limit > 0 {
 		for _, media := range segment.Media {
 			if strings.HasPrefix(strings.ToLower(media.MimeType), "video/") && media.DurationMS > int64(limit)*1000 {
-				appendIssue("dynamic_video_duration", fmt.Sprintf("Video must be %d seconds or less for this account.", limit))
+				appendIssue("dynamic_video_duration", capabilities.VideoTooLongMessage(media.DurationMS, limit))
 				break
 			}
 		}

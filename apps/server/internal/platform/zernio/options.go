@@ -9,6 +9,7 @@ import (
 
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/providerlimits"
 	"github.com/openpost/backend/internal/settingx"
 	"github.com/openpost/backend/internal/textutil"
 )
@@ -121,7 +122,7 @@ func pinterestOptions(settings map[string]any) map[string]any {
 func youtubeOptions(req *platform.PublishRequest) map[string]any {
 	settings := req.Settings
 	return map[string]any{
-		"title":                  textutil.FirstNonEmpty(settingx.String(settings, "title"), req.Title),
+		"title":                  textutil.FirstNonEmpty(settingx.String(settings, "title"), req.Title, providerlimits.YouTubeTitleFromText(req.Content)),
 		"visibility":             settingx.String(settings, "privacy"),
 		"madeForKids":            settingx.Bool(settings, "self_declared_made_for_kids"),
 		"containsSyntheticMedia": settingx.Bool(settings, "contains_synthetic_media"),

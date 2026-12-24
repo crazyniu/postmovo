@@ -301,6 +301,7 @@ func TestResolveSingleLandscapeVideoPicksVideoFormat(t *testing.T) {
 		ProviderInstagram: "instagram.reel",
 		ProviderTelegram:  "telegram.video",
 		ProviderYouTube:   "youtube.video",
+		ProviderFacebook:  "facebook.video",
 	} {
 		resolved := Resolve(provider, ResolveInput{Intent: IntentPost, Segments: []ResolveSegment{{ID: "segment", Body: "Launch", Media: []MediaItem{video}}}})
 		if resolved.OutputProfile != want {
@@ -312,6 +313,56 @@ func TestResolveSingleLandscapeVideoPicksVideoFormat(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Nobody has to choose between Reel and video: the length decides, and each
+// network's own limit applies to the format it gets.
+func TestVerticalVideoLengthDecidesFormatAndLimit(t *testing.T) {
+	for _, tc := range []struct {
+		provider string
+		seconds  int64
+		want     string
+		tooLong  bool
+	}{
+		{ProviderFacebook, 90, "facebook.reel", false},
+		{ProviderFacebook, 91, "facebook.video", false},
+		{ProviderYouTube, 180, "youtube.short", false},
+		{ProviderYouTube, 181, "youtube.video", false},
+		{ProviderInstagram, 900, "instagram.reel", false},
+		{ProviderInstagram, 901, "instagram.reel", true},
+		{ProviderThreads, 300, "threads.video", false},
+		{ProviderThreads, 301, "threads.video", true},
+	} {
+		video := MediaItem{ID: "video", MimeType: "video/mp4", Width: 1080, Height: 1920, DurationMS: tc.seconds * 1000, PublicURLReady: true}
+		resolved := Resolve(tc.provider, ResolveInput{Segments: []ResolveSegment{{ID: "segment", Body: "Launch", Media: []MediaItem{video}}}})
+		if resolved.OutputProfile != tc.want {
+			t.Errorf("%s, %d s: resolved %s, want %s", tc.provider, tc.seconds, resolved.OutputProfile, tc.want)
+		}
+		tooLong := slices.ContainsFunc(resolved.Issues, func(issue ValidationIssue) bool { return issue.Code == "media_duration" })
+		if tooLong != tc.tooLong {
+			t.Errorf("%s, %d s: too long = %v, want %v", tc.provider, tc.seconds, tooLong, tc.tooLong)
+		}
+	}
+}
+
+func TestVideoTooLongMessageReadsLikeAPlayer(t *testing.T) {
+	require.Equal(t, "This video is 12:42 long. The limit is 10:00.", VideoTooLongMessage(762_000, 600))
+	require.Equal(t, "This video is 1:31 long. The limit is 1:30.", VideoTooLongMessage(90_400, 90))
+	require.Equal(t, "This video is 1:00:05 long. The limit is 15:00.", VideoTooLongMessage(3_605_000, 900))
+}
+
+func TestYouTubeTakesAMissingTitleFromTheText(t *testing.T) {
+	video := []MediaItem{{ID: "video", MimeType: "video/mp4", Width: 1080, Height: 1920, DurationMS: 24_000}}
+	settings := map[string]any{"privacy": "public", "category_id": "22"}
+	requireNoIssueCode(t, Validate(ProviderYouTube, models.ContentProfileShortVideo, "\nOpening day <3\nCome by", "", "", video, settings), "title_required")
+	requireNoIssueCode(t, Validate(ProviderYouTube, models.ContentProfileShortVideo, strings.Repeat("orchard ", 40), "", "", video, settings), "setting_too_long")
+	requireIssueCode(t, Validate(ProviderYouTube, models.ContentProfileShortVideo, " \n", "", "", video, settings), "title_required")
+	requireIssueCode(t, Validate(ProviderYouTube, models.ContentProfileShortVideo, "Text", "a < b", "", video, settings), "title_invalid")
+}
+
+func TestFacebookKeepsPostsThatStoredTheRetiredFeedSetting(t *testing.T) {
+	video := []MediaItem{{ID: "video", MimeType: "video/mp4", Width: 1080, Height: 1920, DurationMS: 24_000, PublicURLReady: true}}
+	require.Empty(t, Validate(ProviderFacebook, models.ContentProfileShortVideo, "Launch", "", "", video, map[string]any{"share_to_feed": false}))
 }
 
 func TestTextOnlyFormatExplainsUnsupportedMedia(t *testing.T) {

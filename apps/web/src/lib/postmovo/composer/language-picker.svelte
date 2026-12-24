@@ -68,7 +68,7 @@
 	{id}
 	value={limit === 1 ? chosen[0] || (required ? '' : NONE) : ''}
 	{label}
-	placeholder={m.compose_choose_setting({ setting: label })}
+	placeholder={m.preview_choose_one()}
 	searchPlaceholder={m.compose_search_options()}
 	emptyLabel=""
 	loadingLabel={m.compose_loading_provider_options()}

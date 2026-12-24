@@ -12,6 +12,19 @@ const (
 	InstagramCaptionMaxCharacters = 2200
 )
 
+// Video limits of Meta's IG User Media reference, "Reel Specifications"
+// ("Duration: 15 mins maximum, 3 seconds minimum", "File size: 300MB maximum")
+// and "Story Video Specifications" ("Duration: 60 seconds maximum",
+// "File size: 100MB maximum"). Any shape from 0.01:1 to 10:1 is accepted; 9:16
+// fills the screen. Verified 2026-12-24:
+// https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media
+const (
+	InstagramReelMaxDurationSeconds       = 15 * 60
+	InstagramReelMaxBytes                 = 300 * 1024 * 1024
+	InstagramStoryVideoMaxDurationSeconds = 60
+	InstagramStoryVideoMaxBytes           = 100 * 1024 * 1024
+)
+
 // InstagramAltTextMaxCharacters is the alt_text maximum Meta documents for
 // image containers. Verified 2026-10-31 against Meta's IG User Media
 // reference ("Alternative text, up to 1000 character, for an image. Only

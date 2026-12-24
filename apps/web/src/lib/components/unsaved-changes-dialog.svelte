@@ -21,7 +21,9 @@
 	<Dialog.Content showCloseButton={false} class="sm:max-w-md" data-testid="unsaved-changes-dialog">
 		<Dialog.Header>
 			<Dialog.Title>
-				{request?.blocking ? m.unsaved_changes_wait_title() : m.unsaved_changes_title()}
+				{request?.blocking
+					? m.unsaved_changes_wait_title()
+					: (request?.labels?.title ?? m.unsaved_changes_title())}
 			</Dialog.Title>
 			<Dialog.Description>{request?.message}</Dialog.Description>
 		</Dialog.Header>
@@ -32,10 +34,10 @@
 				</Button>
 			{:else}
 				<Button variant="outline" class="w-full sm:w-auto" onclick={() => changes.answer(false)}>
-					{m.common_keep_editing()}
+					{request?.labels?.keep ?? m.common_keep_editing()}
 				</Button>
 				<Button variant="destructive" class="w-full sm:w-auto" onclick={() => changes.answer(true)}>
-					{m.unsaved_changes_discard()}
+					{request?.labels?.discard ?? m.unsaved_changes_discard()}
 				</Button>
 			{/if}
 		</Dialog.Footer>

@@ -126,8 +126,17 @@ func (h *CapabilityResolverHandler) SetProvider(name string, adapter platform.Ad
 }
 
 type ResolveCapabilityMediaInput struct {
-	MediaID string `json:"media_id" doc:"Media attachment ID"`
-	AltText string `json:"alt_text,omitempty" doc:"Destination alt-text override"`
+	MediaID string                        `json:"media_id" doc:"Media attachment ID, or the client's own ID for a file that is still uploading"`
+	AltText string                        `json:"alt_text,omitempty" doc:"Destination alt-text override"`
+	Upload  *ResolveCapabilityUploadInput `json:"upload,omitempty" doc:"Describes a file that is still uploading, so its format, limits and settings are known before it is stored"`
+}
+
+type ResolveCapabilityUploadInput struct {
+	MimeType   string `json:"mime_type" minLength:"1" doc:"MIME type the stored file will have"`
+	Size       int64  `json:"size,omitempty" minimum:"0" doc:"File size in bytes, when known"`
+	Width      int    `json:"width" minimum:"1" doc:"Width in pixels"`
+	Height     int    `json:"height" minimum:"1" doc:"Height in pixels"`
+	DurationMS int64  `json:"duration_ms,omitempty" minimum:"0" doc:"Video duration in milliseconds"`
 }
 
 type ResolveCapabilitySegmentInput struct {
@@ -522,7 +531,9 @@ func (h *CapabilityResolverHandler) resolveSegments(
 	mediaIDs := []string{}
 	for _, segment := range inputs {
 		for _, media := range segment.Media {
-			mediaIDs = append(mediaIDs, media.MediaID)
+			if media.Upload == nil {
+				mediaIDs = append(mediaIDs, media.MediaID)
+			}
 		}
 	}
 	mediaByID := map[string]models.MediaAttachment{}
@@ -559,6 +570,20 @@ func (h *CapabilityResolverHandler) resolveSegments(
 			URL:         input.URL,
 		}
 		for _, mediaInput := range input.Media {
+			if upload := mediaInput.Upload; upload != nil {
+				// Its public address is checked once the file is stored.
+				segment.Media = append(segment.Media, capabilities.MediaItem{
+					ID:             mediaInput.MediaID,
+					MimeType:       upload.MimeType,
+					Size:           upload.Size,
+					Width:          upload.Width,
+					Height:         upload.Height,
+					DurationMS:     upload.DurationMS,
+					AltText:        mediaInput.AltText,
+					PublicURLReady: true,
+				})
+				continue
+			}
 			media := mediaByID[mediaInput.MediaID]
 			segment.Media = append(segment.Media, capabilities.MediaItem{
 				ID:              media.ID,

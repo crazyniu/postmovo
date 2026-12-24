@@ -35,6 +35,8 @@ import type {
 
 export interface ComposerPreviewMedia {
 	id: string;
+	/** The file on this device, for media that is still uploading or was just stored. */
+	src?: string;
 	mimeType?: string;
 	altText?: string;
 	poster?: string;
@@ -340,7 +342,7 @@ function previewMedia(item: ComposerPreviewMedia, context: MediaPreviewContext):
 			: mimeType === 'application/pdf'
 				? 'document'
 				: 'image',
-		src: getAuthenticatedMediaByID(item.id),
+		src: item.src ?? getAuthenticatedMediaByID(item.id),
 		alt: item.altText,
 		poster: cover.poster || (cover.previewFrameSeconds === undefined ? item.poster : undefined),
 		previewFrameSeconds: cover.previewFrameSeconds,

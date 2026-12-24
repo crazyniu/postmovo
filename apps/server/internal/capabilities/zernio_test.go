@@ -25,7 +25,8 @@ func TestZernioInstagramFeedLimits(t *testing.T) {
 		compatible bool
 		wantOutput string
 	}{
-		{"private photo needs format choice", "", []MediaItem{photo}, nil, false, "instagram.feed"},
+		{"photo without a chosen format", "", []MediaItem{photo}, nil, true, "instagram.feed"},
+		{"video without a chosen format", "", []MediaItem{video}, nil, true, "instagram.reel"},
 		{"private feed photo", "instagram.feed", []MediaItem{photo}, nil, true, "instagram.feed"},
 		{"private story photo", "instagram.story", []MediaItem{photo}, nil, true, "instagram.story"},
 		{"private story video", "instagram.story", []MediaItem{video}, nil, true, "instagram.story"},
@@ -72,18 +73,16 @@ func TestZernioNetworkFormats(t *testing.T) {
 				require.True(t, resolved.Compatible, "%s %+v", resolved.Profile, resolved.Issues)
 				require.Equal(t, network, resolved.Provider)
 				require.False(t, resolved.RequiresPublicMedia)
-				require.False(t, resolved.FormatSelectionRequired)
 			}
 		})
 	}
 	t.Run("facebook", func(t *testing.T) {
 		text := ResolveZernio("facebook", ResolveInput{Segments: []ResolveSegment{{Body: "Orchard"}}})
 		require.True(t, text.Compatible, "%+v", text.Issues)
-		require.False(t, text.FormatSelectionRequired)
 
-		ambiguousPhoto := ResolveZernio("facebook", ResolveInput{Segments: []ResolveSegment{{Body: "Orchard", Media: []MediaItem{photo}}}})
-		require.False(t, ambiguousPhoto.Compatible)
-		require.True(t, ambiguousPhoto.FormatSelectionRequired)
+		onePhoto := ResolveZernio("facebook", ResolveInput{Segments: []ResolveSegment{{Body: "Orchard", Media: []MediaItem{photo}}}})
+		require.True(t, onePhoto.Compatible, "%+v", onePhoto.Issues)
+		require.Equal(t, "facebook.photo", onePhoto.OutputProfile)
 
 		for _, tc := range []struct {
 			output string
@@ -207,7 +206,6 @@ func TestZernioTikTokPhotoLimitsAndSettings(t *testing.T) {
 	r := ResolveZernio(ProviderTikTok, ResolveInput{Settings: baseSettings(), Segments: []ResolveSegment{{Body: "Orchard", Media: thirtyFive}}})
 	require.True(t, r.Compatible, "%+v", r.Issues)
 	require.Equal(t, "tiktok.photo", r.OutputProfile)
-	require.False(t, r.FormatSelectionRequired)
 
 	thirtySix := make([]MediaItem, 36)
 	for i := range thirtySix {

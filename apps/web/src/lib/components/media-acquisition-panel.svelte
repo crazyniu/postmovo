@@ -21,6 +21,7 @@
 	import { isHeicFile } from '#lib/media/heic.ts';
 	import { formatBytes } from '#lib/video/constraints.ts';
 	import { videoPreparationErrorMessage } from '#lib/video/errors.ts';
+	import { uploadStageLabel } from '#lib/video/stage-label.ts';
 	import type { VideoPreparationProgress, VideoPreparationStage } from '#lib/video/types.ts';
 	import type { StockAsset } from '#lib/stock-media.ts';
 	import type { StockMediaProvenance } from '#lib/stock-media.ts';
@@ -418,23 +419,8 @@
 		uploads.get(id)?.abort();
 	}
 
-	function uploadStage(item: Pick<QueueItem, 'file' | 'stage'>): string {
-		switch (item.stage) {
-			case 'ready':
-				return m.media_upload_ready();
-			case 'inspecting':
-				return m.video_upload_inspecting();
-			case 'remuxing':
-				return m.video_upload_remuxing();
-			case 'compressing':
-				return m.video_upload_compressing();
-			case 'uploading':
-				return isVideoFile(item.file) ? m.video_upload_uploading() : m.common_uploading();
-			case 'finalizing':
-				return m.video_upload_finalizing();
-			case 'processing':
-				return m.video_upload_processing();
-		}
+	function uploadStage({ file, stage }: Pick<QueueItem, 'file' | 'stage'>): string {
+		return stage === 'ready' ? m.media_upload_ready() : uploadStageLabel(stage, isVideoFile(file));
 	}
 
 	function revokePreview(url: string): void {

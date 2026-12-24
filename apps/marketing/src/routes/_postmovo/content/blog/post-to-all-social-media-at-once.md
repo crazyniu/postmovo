@@ -33,11 +33,11 @@ One text and one picture can go to all networks if they respect the smallest lim
 | ----------------------- | ------ | -------------------- | ----------------- |
 | X                       | 280    | 4                    | Up to 20 minutes  |
 | Bluesky                 | 300    | 10                   | Up to 10 minutes  |
-| Threads                 | 500    | 20                   | Up to 3 minutes   |
+| Threads                 | 500    | 20                   | Up to 5 minutes   |
 | Mastodon                | 500    | 4                    | Up to 99 MB       |
 | Google Business Profile | 1,500  | 1                    | None              |
 | Discord                 | 2,000  | 10                   | Up to 10 MB       |
-| Instagram               | 2,200  | 20                   | Up to 3 minutes   |
+| Instagram               | 2,200  | 20                   | Up to 15 minutes  |
 | TikTok                  | 2,200  | 35                   | Up to 10 minutes  |
 | LinkedIn                | 3,000  | 20                   | Up to 30 minutes  |
 | Telegram                | 4,096  | 10                   | Yes               |

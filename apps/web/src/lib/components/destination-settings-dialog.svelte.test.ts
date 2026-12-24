@@ -780,13 +780,13 @@ it('says that a caption file is there and removes it together with its language'
 	await expect
 		.element(screen.getByRole('combobox', { name: 'Caption language' }))
 		.toHaveTextContent('German');
-	await screen.getByRole('button', { name: 'Remove Caption file' }).click();
+	await screen.getByRole('button', { name: 'Remove: Caption file' }).click();
 	expect(onChange.mock.calls).toEqual([
 		['caption_media_id', ''],
 		['caption_language', '']
 	]);
 	await screen.rerender({ values: {} });
-	const picker = screen.getByLabelText('Caption file', { exact: true });
+	const picker = screen.getByLabelText('Upload: Caption file', { exact: true });
 	await expect.element(picker).toHaveAttribute('accept', '.srt,.vtt');
 	expect(screen.getByRole('combobox', { name: 'Caption language' }).elements()).toHaveLength(0);
 });

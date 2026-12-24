@@ -8,7 +8,8 @@ import {
 import type { components } from '#lib/api/types.js';
 import {
 	activeRequiredDestinationFields,
-	requiredFieldIsMissing
+	requiredFieldIsMissing,
+	withoutFilledFields
 } from './required-destination-fields';
 import {
 	composerDestinationSettings,
@@ -163,7 +164,6 @@ describe('required provider settings', () => {
 			available_formats: [],
 			capability_revision: 'test',
 			compatible: false,
-			format_selection_required: false,
 			immediate_readiness: healthyReadiness(),
 			intents: [],
 			issues: [],
@@ -241,6 +241,41 @@ describe('required provider settings', () => {
 			expect(requiredFieldIsMissing(setting, { rights_confirmed: false })).toBe(true);
 			expect(requiredFieldIsMissing(setting, { rights_confirmed: true })).toBe(false);
 		});
+	});
+
+	it('drops the report of a missing field once its default fills it', () => {
+		const select = (key: string) =>
+			({
+				key,
+				label: key,
+				message_key: key,
+				group: 'content',
+				control: 'select',
+				type: 'select',
+				scope: 'destination',
+				required: true
+			}) satisfies SettingDefinition;
+		const issue = (code: string, field: string) => ({
+			code,
+			field,
+			message: code,
+			fallback_message: code,
+			provider: 'youtube',
+			severity: 'error'
+		});
+		const answer = {
+			...capability([select('privacy'), select('playlist')]),
+			issues: [
+				issue('setting_required', 'privacy'),
+				issue('setting_required', 'playlist'),
+				issue('video_too_long', 'media')
+			]
+		};
+		const kept = withoutFilledFields(answer, { privacy: 'public', playlist: '' }).issues;
+		expect(kept?.map(({ code, field }) => `${code} ${field}`)).toEqual([
+			'setting_required playlist',
+			'video_too_long media'
+		]);
 	});
 });
 

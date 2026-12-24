@@ -29,6 +29,17 @@ describe('UnsavedChangesContext', () => {
 		expect(discard).not.toHaveBeenCalled();
 	});
 
+	it('asks about work that is not an edit in its own words', async () => {
+		const labels = { title: 'Stop 1 upload?', keep: 'Keep uploading', discard: 'Stop' };
+		const changes = new UnsavedChangesContext();
+		changes.set('uploads', true, 'The draft stays.', { labels });
+
+		const answer = changes.confirmDiscard();
+		expect(changes.request).toEqual({ message: 'The draft stays.', blocking: false, labels });
+		changes.answer(false);
+		await expect(answer).resolves.toBe(false);
+	});
+
 	it('runs discard handlers before resolving a confirmed discard', async () => {
 		const discard = vi.fn();
 		const changes = new UnsavedChangesContext();

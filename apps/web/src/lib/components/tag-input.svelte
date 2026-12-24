@@ -9,10 +9,11 @@
 	interface Props {
 		id: string;
 		value?: string;
+		placeholder?: string;
 		onChange: (value: string) => void;
 	}
 
-	let { id, value = '', onChange }: Props = $props();
+	let { id, value = '', placeholder = m.compose_tags_placeholder(), onChange }: Props = $props();
 	let draft = $state('');
 	let isComposing = $state(false);
 	let armedTag = $state('');
@@ -100,7 +101,7 @@
 </script>
 
 <div
-	class="mt-1 flex min-h-11 flex-wrap items-center gap-1.5 rounded-xl border border-input bg-background px-2 py-1.5 transition-[border-color,box-shadow] duration-100 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+	class="mt-1 flex min-h-[var(--theme-control-height)] flex-wrap items-center gap-1.5 rounded-md border border-field-border bg-field px-2 py-0.5 transition-[border-color,box-shadow] duration-100 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
 >
 	{#each tags as tag, index (tag)}
 		<span
@@ -128,7 +129,7 @@
 		{id}
 		class="h-11 min-w-28 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 sm:h-7"
 		bind:value={draft}
-		placeholder={m.compose_tags_placeholder()}
+		{placeholder}
 		oncompositionstart={() => (isComposing = true)}
 		oncompositionend={() => (isComposing = false)}
 		oninput={() => (armedTag = '')}

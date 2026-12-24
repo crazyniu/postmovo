@@ -41,7 +41,6 @@
 		onChange: (account: SocialAccount, key: string, value: ComposerSettingValue) => void;
 		/** Searches a list that lives on the network. */
 		onOptionSearch?: (account: SocialAccount, setting: SettingDefinition, search: string) => void;
-		onFormatChange: (account: SocialAccount, outputProfile: string) => void;
 		onAddMedia: () => void;
 		mediaActionDisabled?: boolean;
 		/** Accounts whose link URL the post's link choice supplies. */
@@ -57,7 +56,6 @@
 		optionsLoadingAccountIds,
 		onChange,
 		onOptionSearch,
-		onFormatChange,
 		onAddMedia,
 		mediaActionDisabled = false,
 		linkedAccountIds
@@ -80,7 +78,7 @@
 		)
 	);
 
-	// What one channel still needs: a format, its own fields, media.
+	// What one channel still needs: its own fields, media.
 	const groups = $derived(
 		accounts
 			.map((account) => {
@@ -89,17 +87,13 @@
 				const settings = requiredFields
 					.filter((field) => field.accountId === account.id)
 					.map((field) => field.setting);
-				const formats = capability?.format_selection_required
-					? (capability.available_formats ?? []).filter((format) => format.compatible)
-					: undefined;
 				const media = (capability?.issues ?? []).some((issue) => issue.code === 'media_required');
 				const missing =
 					settings.filter((setting) => requiredFieldIsMissing(setting, values)).length +
-					(formats ? 1 : 0) +
 					(media ? 1 : 0);
-				return { account, settings, formats, media, missing };
+				return { account, settings, media, missing };
 			})
-			.filter((group) => group.settings.length > 0 || group.formats || group.media)
+			.filter((group) => group.settings.length > 0 || group.media)
 	);
 
 	// A channel opens by itself when it first shows with something to fill;
@@ -217,31 +211,6 @@
 							id="required-details-{account.id}"
 							class="grid gap-3 px-3 pt-1 pb-4 sm:grid-cols-2 sm:px-4"
 						>
-							{#if group.formats}
-								<div class="min-w-0">
-									<label
-										class="mb-1 block text-xs font-medium text-muted-foreground"
-										for="required-format-{account.id}"
-									>
-										{m.video_editor_format()}
-										<span class="text-destructive" aria-hidden="true">*</span>
-									</label>
-									<AppSelect
-										value=""
-										options={group.formats.map((format) => ({
-											value: format.output_profile,
-											label: format.label
-										}))}
-										placeholder={m.common_choose_a_format()}
-										ariaLabel={m.compose_format_for_account({
-											account: destinationAccountLabel(account)
-										})}
-										class="h-11 w-full"
-										onValueChange={(value) => onFormatChange(account, value)}
-									/>
-								</div>
-							{/if}
-
 							{#each group.settings as setting (setting.key)}
 								{@const missing = requiredFieldIsMissing(
 									setting,
@@ -251,7 +220,7 @@
 								<div class={['min-w-0', setting.type === 'textarea' ? 'sm:col-span-2' : '']}>
 									{#if setting.type === 'boolean'}
 										<label
-											class="flex min-h-11 items-center gap-3 rounded-md border bg-background px-3 py-2 text-sm sm:mt-5"
+											class="flex min-h-[var(--theme-control-height)] items-center gap-3 rounded-md border bg-background px-3 py-1.5 text-sm sm:mt-5"
 										>
 											<Checkbox
 												checked={valuesByAccount[account.id]?.[setting.key] === true}
@@ -283,9 +252,8 @@
 											<AppSelect
 												value={valueAsString(account.id, setting.key)}
 												options={optionsFor(account.id, setting)}
-												placeholder={m.compose_choose_value({ field: label })}
+												placeholder={m.preview_choose_one()}
 												ariaLabel={`${label} · ${destinationAccountLabel(account)}`}
-												class="h-11 w-full"
 												onValueChange={(value) => onChange(account, setting.key, value)}
 											/>
 										{:else if setting.control === 'remote_picker'}
@@ -293,7 +261,7 @@
 												id="required-{account.id}-{setting.key}"
 												value={valueAsString(account.id, setting.key)}
 												label={`${label} · ${destinationAccountLabel(account)}`}
-												placeholder={m.compose_choose_value({ field: label })}
+												placeholder={m.preview_choose_one()}
 												searchPlaceholder={m.compose_search_options()}
 												emptyLabel={m.compose_no_provider_options({ setting: label })}
 												loadingLabel={m.compose_loading_provider_options()}
@@ -327,7 +295,6 @@
 														? 'url'
 														: 'text'}
 												value={valueAsString(account.id, setting.key)}
-												class="h-11 w-full"
 												aria-invalid={missing && left.has(`${account.id}:${setting.key}`)}
 												onblur={() => left.add(`${account.id}:${setting.key}`)}
 												oninput={(event) =>

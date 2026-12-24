@@ -12964,8 +12964,12 @@
 						"type": "string"
 					},
 					"media_id": {
-						"description": "Media attachment ID",
+						"description": "Media attachment ID, or the client's own ID for a file that is still uploading",
 						"type": "string"
+					},
+					"upload": {
+						"$ref": "#/components/schemas/ResolveCapabilityUploadInput",
+						"description": "Describes a file that is still uploading, so its format, limits and settings are known before it is stored"
 					}
 				},
 				"required": ["media_id"],
@@ -13008,6 +13012,42 @@
 					}
 				},
 				"required": ["id"],
+				"type": "object"
+			},
+			"ResolveCapabilityUploadInput": {
+				"additionalProperties": false,
+				"properties": {
+					"duration_ms": {
+						"description": "Video duration in milliseconds",
+						"format": "int64",
+						"minimum": 0,
+						"type": "integer"
+					},
+					"height": {
+						"description": "Height in pixels",
+						"format": "int64",
+						"minimum": 1,
+						"type": "integer"
+					},
+					"mime_type": {
+						"description": "MIME type the stored file will have",
+						"minLength": 1,
+						"type": "string"
+					},
+					"size": {
+						"description": "File size in bytes, when known",
+						"format": "int64",
+						"minimum": 0,
+						"type": "integer"
+					},
+					"width": {
+						"description": "Width in pixels",
+						"format": "int64",
+						"minimum": 1,
+						"type": "integer"
+					}
+				},
+				"required": ["mime_type", "width", "height"],
 				"type": "object"
 			},
 			"ResolveSocialSetSettingsInputBody": {
@@ -13121,9 +13161,6 @@
 					"expires_at": {
 						"type": "string"
 					},
-					"format_selection_required": {
-						"type": "boolean"
-					},
 					"immediate_readiness": {
 						"$ref": "#/components/schemas/Decision"
 					},
@@ -13229,7 +13266,6 @@
 					"immediate_readiness",
 					"scheduled_readiness",
 					"compatible",
-					"format_selection_required",
 					"segment_strategy",
 					"available_formats",
 					"active_constraints",

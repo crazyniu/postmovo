@@ -1,63 +1,53 @@
 <script lang="ts">
-	import type { MediaUploadResult } from '#lib/media-upload-client.ts';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import type { PasteMediaUploadItem } from '#lib/composer/media-queue.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { getAuthenticatedMediaByID } from '#lib/media-url.ts';
+	import { attachments } from '#lib/postmovo/composer/attachment.ts';
+	import VideoAttachment from '#lib/postmovo/composer/video-attachment.svelte';
+	import type { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
+	import type { ComposerMedia } from './compose/media.svelte.ts';
 	import ComposerMediaTile from './composer-media-tile.svelte';
-	import PasteUploadList from './paste-upload-list.svelte';
-	import {
-		ComposerSessionMediaQueue,
-		type PasteMediaUploadItem
-	} from '#lib/composer/media-queue.ts';
 
 	interface Props {
+		media: ComposerMedia;
 		mediaIds: string[];
-		mediaCount: number;
+		uploads: PasteMediaUploadItem[];
 		altTexts: Map<string, string>;
 		altTextMaxLength?: number;
-		captioningIds: Set<string>;
-		failedCaptionIds: Set<string>;
-		editingAltMediaId?: string | null;
-		pendingUploads: PasteMediaUploadItem[];
-		queue: ComposerSessionMediaQueue<MediaUploadResult>;
-		isVideoMedia: (mediaId: string) => boolean;
-		onRemoveMedia: (mediaIndex: number) => void;
-		onAltText: (mediaId: string, alt: string) => void;
-		onRetryCaption: (mediaId: string) => void;
+		/** The cover of the post's video, where it can be chosen. */
+		cover?: VideoCover;
+		onRemove: (mediaIndex: number) => void;
 	}
 
-	let {
-		mediaIds,
-		mediaCount,
-		altTexts,
-		altTextMaxLength,
-		captioningIds,
-		failedCaptionIds,
-		editingAltMediaId = $bindable(null),
-		pendingUploads,
-		queue,
-		isVideoMedia,
-		onRemoveMedia,
-		onAltText,
-		onRetryCaption
-	}: Props = $props();
+	let { media, mediaIds, uploads, altTexts, altTextMaxLength, cover, onRemove }: Props = $props();
+
+	const files = $derived(attachments(media, mediaIds, uploads));
+	const video = $derived(files.length === 1 && files[0].video ? files[0] : null);
 
 	let selected = $state('');
 	let opener: HTMLButtonElement | undefined;
 	let zoomed = $state(false);
-	const images = $derived(mediaIds.filter((id) => !isVideoMedia(id)));
-	const position = $derived(images.indexOf(selected));
-	function show(id: string) {
-		selected = id;
+	const position = $derived(files.findIndex((file) => file.key === selected));
+	const shown = $derived(files[position]);
+	function show(key: string, button?: HTMLButtonElement) {
+		selected = key;
 		zoomed = false;
+		if (button) opener = button;
 	}
 	function step(delta: number) {
-		show(images[(position + delta + images.length) % images.length]);
+		show(files[(position + delta + files.length) % files.length].key);
+	}
+	function remove(index: number) {
+		const upload = files[index].upload;
+		if (upload) media.pasteMediaUploadQueue.remove(upload.id);
+		else onRemove(index);
 	}
 	function handleKey(event: KeyboardEvent) {
-		if (images.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+		if (files.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+		// The player uses the same keys to seek.
+		if (event.target instanceof HTMLVideoElement) return;
 		event.preventDefault();
 		const rtl =
 			event.currentTarget instanceof HTMLElement &&
@@ -66,35 +56,36 @@
 	}
 </script>
 
-{#if mediaCount > 0}
-	<div class="mb-3 {mediaCount === 1 ? '' : 'grid grid-cols-2 gap-1.5'}">
-		{#each mediaIds as mediaId, mi (mediaId)}
-			<ComposerMediaTile
-				{mediaId}
-				onPreview={(button) => {
-					opener = button;
-					show(mediaId);
-				}}
-				mediaIndex={mi}
-				{mediaCount}
-				isFirstOfThree={mediaCount === 3 && mi === 0}
-				{altTexts}
-				{altTextMaxLength}
-				{captioningIds}
-				{failedCaptionIds}
-				editing={editingAltMediaId === mediaId}
-				{isVideoMedia}
-				{onRemoveMedia}
-				{onAltText}
-				{onRetryCaption}
-				onToggleAlt={() => {
-					editingAltMediaId = editingAltMediaId === mediaId ? null : mediaId;
-				}}
-				onDoneAlt={() => (editingAltMediaId = null)}
-			/>
-		{/each}
-		<PasteUploadList uploads={pendingUploads} {mediaCount} baseCount={mediaIds.length} {queue} />
-	</div>
+{#if files.length > 0}
+	{#if video}
+		<VideoAttachment
+			{media}
+			file={video}
+			{altTexts}
+			{altTextMaxLength}
+			{cover}
+			onPlay={(button) => show(video.key, button)}
+			onRemove={() => remove(0)}
+		/>
+	{:else}
+		<div class="mb-3 {files.length === 1 ? '' : 'grid grid-cols-2 gap-1.5'}">
+			{#each files as file, index (file.key)}
+				<ComposerMediaTile
+					{media}
+					{file}
+					shape={files.length === 1
+						? 'single'
+						: files.length === 3 && index === 0
+							? 'wide'
+							: 'cell'}
+					{altTexts}
+					{altTextMaxLength}
+					onPreview={(button) => show(file.key, button)}
+					onRemove={() => remove(index)}
+				/>
+			{/each}
+		</div>
+	{/if}
 
 	<Dialog.Root
 		open={position >= 0}
@@ -113,9 +104,20 @@
 			}}
 		>
 			<Dialog.Header class="flex min-h-8 justify-center">
-				<Dialog.Title class="pe-10 text-sm">{m.compose_image_preview()}</Dialog.Title>
+				<Dialog.Title class="pe-10 text-sm"
+					>{shown?.video ? m.preview_video_preview() : m.compose_image_preview()}</Dialog.Title
+				>
 			</Dialog.Header>
-			{#if position >= 0}
+			{#if shown?.video}
+				<!-- svelte-ignore a11y_media_has_caption -->
+				<video
+					src={shown.src}
+					class="mx-auto max-h-[70dvh] max-w-full rounded-md bg-black"
+					controls
+					autoplay
+					playsinline
+				></video>
+			{:else if shown}
 				<div class="max-h-[70dvh] overflow-auto rounded-md bg-muted/30">
 					<button
 						type="button"
@@ -126,33 +128,33 @@
 						onclick={() => (zoomed = !zoomed)}
 					>
 						<img
-							src={getAuthenticatedMediaByID(selected)}
-							alt={altTexts.get(selected) ?? ''}
+							src={shown.src}
+							alt={altTexts.get(shown.mediaId) ?? ''}
 							class={zoomed
 								? 'mx-auto max-w-none'
 								: 'mx-auto max-h-[70dvh] max-w-full object-contain'}
 						/>
 					</button>
 				</div>
-				{#if images.length > 1}
-					<div class="flex items-center justify-center gap-3">
-						<Button
-							size="icon"
-							variant="ghost"
-							aria-label={m.media_previous_item()}
-							onclick={() => step(-1)}><ThemeIcon role="chevron-left" /></Button
-						>
-						<span class="text-sm tabular-nums" aria-live="polite"
-							>{position + 1} / {images.length}</span
-						>
-						<Button
-							size="icon"
-							variant="ghost"
-							aria-label={m.media_next_item()}
-							onclick={() => step(1)}><ThemeIcon role="chevron-right" /></Button
-						>
-					</div>
-				{/if}
+			{/if}
+			{#if files.length > 1}
+				<div class="flex items-center justify-center gap-3">
+					<Button
+						size="icon"
+						variant="ghost"
+						aria-label={m.media_previous_item()}
+						onclick={() => step(-1)}><ThemeIcon role="chevron-left" /></Button
+					>
+					<span class="text-sm tabular-nums" aria-live="polite"
+						>{position + 1} / {files.length}</span
+					>
+					<Button
+						size="icon"
+						variant="ghost"
+						aria-label={m.media_next_item()}
+						onclick={() => step(1)}><ThemeIcon role="chevron-right" /></Button
+					>
+				</div>
 			{/if}
 		</Dialog.Content>
 	</Dialog.Root>

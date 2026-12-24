@@ -10849,8 +10849,10 @@ export interface components {
         ResolveCapabilityMediaInput: {
             /** @description Destination alt-text override */
             alt_text?: string;
-            /** @description Media attachment ID */
+            /** @description Media attachment ID, or the client's own ID for a file that is still uploading */
             media_id: string;
+            /** @description Describes a file that is still uploading, so its format, limits and settings are known before it is stored */
+            upload?: components["schemas"]["ResolveCapabilityUploadInput"];
         };
         ResolveCapabilitySegmentInput: {
             /** @description Canonical segment body */
@@ -10869,6 +10871,30 @@ export interface components {
             title?: string;
             /** @description Canonical segment URL */
             url?: string;
+        };
+        ResolveCapabilityUploadInput: {
+            /**
+             * Format: int64
+             * @description Video duration in milliseconds
+             */
+            duration_ms?: number;
+            /**
+             * Format: int64
+             * @description Height in pixels
+             */
+            height: number;
+            /** @description MIME type the stored file will have */
+            mime_type: string;
+            /**
+             * Format: int64
+             * @description File size in bytes, when known
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Width in pixels
+             */
+            width: number;
         };
         ResolveSocialSetSettingsInputBody: {
             /**
@@ -10916,7 +10942,6 @@ export interface components {
                 [key: string]: components["schemas"]["Option"][] | null;
             };
             expires_at?: string;
-            format_selection_required: boolean;
             immediate_readiness: components["schemas"]["Decision"];
             intents: string[] | null;
             issues: components["schemas"]["ValidationIssue"][] | null;

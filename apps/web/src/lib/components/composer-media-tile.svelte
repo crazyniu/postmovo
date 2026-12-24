@@ -1,125 +1,106 @@
 <script lang="ts">
-	import { getAuthenticatedMediaByID, getAuthenticatedMediaURL } from '#lib/media-url.ts';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { Button } from '@openpost/ui/components/button';
+	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { formatVideoDuration } from '#lib/media-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { Attachment } from '#lib/postmovo/composer/attachment.ts';
+	import MediaStill from '#lib/postmovo/composer/media-still.svelte';
+	import UploadProgress from '#lib/postmovo/composer/upload-progress.svelte';
+	import type { ComposerMedia } from './compose/media.svelte.ts';
 	import ComposerMediaActions from './composer-media-actions.svelte';
 
 	interface Props {
-		mediaId: string;
-		mediaIndex: number;
-		mediaCount: number;
-		isFirstOfThree: boolean;
+		media: ComposerMedia;
+		file: Attachment;
+		/** The only file, a cell of the grid, or the wide cell of three. */
+		shape: 'single' | 'cell' | 'wide';
 		altTexts: Map<string, string>;
 		altTextMaxLength?: number;
-		captioningIds: Set<string>;
-		failedCaptionIds: Set<string>;
-		editing: boolean;
 		onPreview: (button: HTMLButtonElement) => void;
-		isVideoMedia: (mediaId: string) => boolean;
-		onRemoveMedia: (mediaIndex: number) => void;
-		onAltText: (mediaId: string, alt: string) => void;
-		onToggleAlt: () => void;
-		onRetryCaption: (mediaId: string) => void;
-		onDoneAlt: () => void;
+		onRemove: () => void;
 	}
 
-	let {
-		mediaId,
-		mediaIndex,
-		mediaCount,
-		isFirstOfThree,
-		altTexts,
-		altTextMaxLength,
-		captioningIds,
-		failedCaptionIds,
-		editing,
-		onPreview,
-		isVideoMedia,
-		onRemoveMedia,
-		onAltText,
-		onToggleAlt,
-		onRetryCaption,
-		onDoneAlt
-	}: Props = $props();
+	let { media, file, shape, altTexts, altTextMaxLength, onPreview, onRemove }: Props = $props();
 
-	const originalURL = $derived(getAuthenticatedMediaByID(mediaId));
-	const thumbURL = $derived(getAuthenticatedMediaURL(`/media/${mediaId}/thumb/md`));
-	const posterURL = $derived(getAuthenticatedMediaURL(`/media/${mediaId}/poster`));
-	// The composer tile is large, so the 400px thumbnail tier blurs once the
-	// image is stretched across the editor column. Show the authored original
-	// and keep the thumbnail only as a fallback for originals that fail.
-	let showingThumbnail = $state(false);
-	let missing = $state(false);
-
-	function handleImageError(): void {
-		if (!showingThumbnail) {
-			showingThumbnail = true;
-			return;
-		}
-		missing = true;
-	}
+	const mediaId = $derived(file.mediaId);
+	const upload = $derived(file.upload);
+	const durationMs = $derived(
+		(upload ? media.localVideos.get(upload.id) : media.mediaPreviewMetadata.get(mediaId))
+			?.durationMs
+	);
 </script>
 
 <div
 	tabindex="-1"
-	data-composer-media-id={mediaId}
-	class="relative min-w-0 self-start rounded-lg focus-visible:outline-ring {isFirstOfThree
-		? 'col-span-2'
-		: ''}"
+	data-composer-media-id={mediaId || undefined}
+	data-testid={upload ? 'composer-paste-upload' : undefined}
+	data-status={upload?.status}
+	class={[
+		'relative min-w-0 self-start rounded-lg focus-visible:outline-ring',
+		shape === 'wide' && 'col-span-2'
+	]}
 >
-	{#if missing}
-		<div
-			class="{mediaCount === 1
-				? 'aspect-video'
-				: 'aspect-square'} flex w-full items-center justify-center bg-muted"
-			role="presentation"
-		>
-			<ThemeIcon role="image" class="size-8 text-muted-foreground/40" />
+	<button
+		type="button"
+		class={[
+			'relative flex w-full items-center justify-center overflow-hidden rounded-lg bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+			!file.video && 'cursor-zoom-in',
+			shape === 'cell' && 'aspect-square',
+			shape === 'wide' && 'aspect-[2/1]'
+		]}
+		aria-label={file.video ? m.preview_video_play() : m.compose_image_preview()}
+		disabled={!file.src}
+		onclick={(event) => onPreview(event.currentTarget)}
+	>
+		<MediaStill
+			{mediaId}
+			local={file.local}
+			video={file.video}
+			alt={altTexts.get(mediaId) ?? ''}
+			class={shape === 'single'
+				? 'h-auto max-h-[min(48dvh,28rem)] max-w-full object-contain'
+				: 'size-full object-contain'}
+		/>
+		{#if file.video}
+			<span
+				class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
+				aria-hidden="true"><ProtectedIcon icon="play" class="size-7 fill-current" /></span
+			>
+			{#if durationMs}
+				<span
+					class="pointer-events-none absolute start-2 bottom-2 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white tabular-nums"
+					>{formatVideoDuration(durationMs)}</span
+				>
+			{/if}
+		{/if}
+	</button>
+	{#if upload}
+		<div class="flex items-start gap-1 pt-1">
+			<div class="min-w-0 flex-1 py-1.5">
+				<UploadProgress {upload} onRetry={() => media.pasteMediaUploadQueue.retry(upload.id)} />
+			</div>
+			<Button
+				variant="ghost"
+				size="icon-sm"
+				class="text-muted-foreground"
+				aria-label={m.media_upload_remove({ name: upload.file.name })}
+				onclick={onRemove}><ThemeIcon role="close" class="size-4" /></Button
+			>
 		</div>
-	{:else if isVideoMedia(mediaId)}
-		<video
-			src={originalURL}
-			poster={posterURL}
-			class="{mediaCount === 1
-				? 'aspect-video'
-				: 'aspect-square'} w-full rounded-lg bg-muted/40 object-contain"
-			controls
-			muted
-			playsinline
-			preload="metadata"
-			onerror={() => (missing = true)}
-		></video>
 	{:else}
-		<button
-			type="button"
-			class={[
-				'flex w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-lg bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-				mediaCount > 1 && (isFirstOfThree ? 'aspect-[2/1]' : 'aspect-square')
-			]}
-			aria-label={m.compose_image_preview()}
-			onclick={(event) => onPreview(event.currentTarget)}
-		>
-			<img
-				src={showingThumbnail ? thumbURL : originalURL}
-				alt={altTexts.get(mediaId) || ''}
-				class={mediaCount === 1
-					? 'h-auto max-h-[min(48dvh,28rem)] max-w-full object-contain'
-					: 'size-full object-contain'}
-				onerror={handleImageError}
-			/>
-		</button>
+		<ComposerMediaActions
+			{mediaId}
+			{altTexts}
+			{altTextMaxLength}
+			captioningIds={media.captioningMediaIds}
+			failedCaptionIds={media.failedCaptionMediaIds}
+			editing={media.editingAltMediaId === mediaId}
+			onAltText={media.setMediaAltText}
+			onRetryCaption={media.retryMediaAltText}
+			onToggleAlt={() =>
+				(media.editingAltMediaId = media.editingAltMediaId === mediaId ? null : mediaId)}
+			onDoneAlt={() => (media.editingAltMediaId = null)}
+			{onRemove}
+		/>
 	{/if}
-	<ComposerMediaActions
-		{mediaId}
-		{altTexts}
-		{altTextMaxLength}
-		{captioningIds}
-		{failedCaptionIds}
-		{editing}
-		{onAltText}
-		{onToggleAlt}
-		{onRetryCaption}
-		{onDoneAlt}
-		onRemove={() => onRemoveMedia(mediaIndex)}
-	/>
 </div>

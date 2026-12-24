@@ -43,6 +43,24 @@ func (a xCapabilityResolverAdapter) ResolveAccountPublishingCapabilities(context
 	return a.result, nil
 }
 
+func TestResolveJudgesAFileThatIsStillUploading(t *testing.T) {
+	segments, err := (&CapabilityResolverHandler{}).resolveSegments(t.Context(), "workspace", []ResolveCapabilitySegmentInput{{
+		ID:      "post",
+		Content: "Opening day",
+		Media: []ResolveCapabilityMediaInput{{
+			MediaID: "upload-1",
+			Upload:  &ResolveCapabilityUploadInput{MimeType: "video/mp4", Width: 1080, Height: 1920, DurationMS: 1_000_000},
+		}},
+	}})
+	require.NoError(t, err)
+
+	reel := capabilities.Resolve(capabilities.ProviderInstagram, capabilities.ResolveInput{Segments: segments})
+	require.Equal(t, "instagram.reel", reel.OutputProfile)
+	require.Len(t, reel.Issues, 1)
+	require.Equal(t, "media_duration", reel.Issues[0].Code)
+	require.Equal(t, "upload-1", reel.Issues[0].MediaID)
+}
+
 func TestAccountCapabilityTTLAndExpiry(t *testing.T) {
 	t.Parallel()
 	require.Equal(t, 5*time.Minute, accountCapabilityTTL(capabilities.ProviderTikTok))
