@@ -319,6 +319,11 @@ func (h spaRequestHandler) writeHTMLStatusResponse(c echo.Context, data []byte) 
 }
 
 func (h spaRequestHandler) writeFallback(c echo.Context, requestPath string) error {
+	if strings.HasSuffix(requestPath, "/") && h.routes.matches(requestPath) {
+		// The page names its files relative to its own address, so a trailing slash leaves it blank.
+		target := url.URL{Path: path.Clean("/" + requestPath), RawQuery: c.Request().URL.RawQuery}
+		return c.Redirect(http.StatusFound, target.String())
+	}
 	indexData, _ := fs.ReadFile(h.webFS, "index.html")
 	status := http.StatusNotFound
 	if h.routes.matches(requestPath) {
