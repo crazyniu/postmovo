@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import Mail from '@lucide/svelte/icons/mail';
 	import Play from '@lucide/svelte/icons/play';
 	import Plug from '@lucide/svelte/icons/plug';
@@ -40,7 +41,11 @@
 
 	const t = $derived(messages().home);
 	const links = $derived(messages().shell.nav.resources);
+	const allChannels = $derived(messages().shell.nav.integrations.allChannels);
 	const counts = { count: channelList.length, live: openChannels.length, free: freeChannels };
+
+	// Two rows of thirteen tiles; the last one opens the list of all channels.
+	const channelsShown = 25;
 
 	// On wide screens the channel tiles stand left and right of the headline, each on a wire from
 	// PostMovo's tile below it, and a post runs out along every wire at once. Narrower screens show
@@ -304,7 +309,7 @@
 			<div class="pm-home-channels" use:reveal>
 				<h2 id="pm-channels-title">{t.channels.title}</h2>
 				<ul use:play>
-					{#each channelList as channel, index (channel.slug)}
+					{#each channelList.slice(0, channelsShown) as channel, index (channel.slug)}
 						<li style:--i={index}>
 							<a href={localize(`/channels/${channel.slug}`)} title={channelName(channel)}
 								><ChannelTile platform={channel.slug} size={46} /><span class="sr-only"
@@ -313,6 +318,12 @@
 							>
 						</li>
 					{/each}
+					<li style:--i={channelsShown}>
+						<a href={localize('/channels')} title={allChannels}
+							><span class="pm-tile pm-home-channels-all"><Ellipsis aria-hidden="true" /></span
+							><span class="sr-only">{allChannels}</span></a
+						>
+					</li>
 				</ul>
 			</div>
 		</div>
@@ -899,11 +910,12 @@
 		letter-spacing: -0.02em;
 	}
 	.pm-home-channels ul {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: repeat(13, minmax(0, 46px));
 		gap: 12px;
-		/* Thirteen tiles of 46 pixels to a row, so the networks fill two even rows. */
-		max-width: 742px;
+		/* Thirteen tiles of 46 pixels to a row; on narrower screens the tiles shrink instead. */
+		width: 742px;
+		max-width: 100%;
 	}
 	.pm-home-channels a {
 		display: block;
@@ -912,7 +924,17 @@
 	}
 	/* The network pointed at grows inside its own square and the others step back. */
 	.pm-home-channels a :global(.pm-tile) {
+		width: 100% !important;
+		height: auto !important;
+		aspect-ratio: 1;
 		transition: scale 0.4s var(--pm-ease);
+	}
+	.pm-home-channels-all {
+		background: rgb(255 255 255 / 0.1);
+	}
+	.pm-home-channels-all :global(svg) {
+		width: 52%;
+		height: 52%;
 	}
 	@media (hover: hover) {
 		.pm-home-channels ul:hover a:not(:hover) {
@@ -1498,15 +1520,12 @@
 			padding: 22px 20px;
 		}
 		.pm-home-channels ul {
-			display: grid;
 			grid-template-columns: repeat(6, minmax(0, 1fr));
 			gap: 10px;
-			width: 100%;
 		}
-		.pm-home-channels a :global(.pm-tile) {
-			width: 100% !important;
-			height: auto !important;
-			aspect-ratio: 1;
+		/* Two rows of six here. */
+		.pm-home-channels li:nth-child(n + 12):not(:last-child) {
+			display: none;
 		}
 		.pm-home-assistant dl div {
 			flex-direction: column;
