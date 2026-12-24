@@ -9,7 +9,9 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
+	import { numberLabels, shortNumber } from './number-labels.ts';
 	import { postCover } from './post-cover.ts';
+	import { cardKeys, type PostNumbers } from './post-numbers.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import type { PostChannel } from './post-views.ts';
 	import { postText, postVideo, type Publication } from './queue.ts';
@@ -24,6 +26,7 @@
 		warning = '',
 		error = '',
 		tags = [],
+		numbers,
 		onopen,
 		menu
 	}: {
@@ -38,6 +41,8 @@
 		warning?: string;
 		error?: string;
 		tags?: readonly Tag[];
+		/** What a sent post reached; omit to leave the line out. */
+		numbers?: PostNumbers;
 		onopen: () => void;
 		menu?: Snippet;
 	} = $props();
@@ -109,12 +114,26 @@
 		{/if}
 		<span dir="auto" class="line-clamp-3 min-w-0 flex-1 text-sm leading-5 break-words">{text}</span>
 	</button>
-	<!-- The state sits beside the time, so a long one never squeezes the channel's name. -->
-	<div class="mt-auto flex min-w-0 items-center justify-between gap-2">
-		<p class="min-w-0 truncate text-xs text-muted-foreground">
-			{when}{#if note}{` · ${note}`}{/if}
-		</p>
-		<Badge {tone} class="shrink-0">{status}</Badge>
+	<div class="mt-auto flex min-w-0 flex-col gap-3">
+		{#if numbers}
+			<ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="post-grid-numbers">
+				{#each cardKeys(numbers) as key (key)}
+					{@const Icon = numberLabels[key].icon}
+					<li class="flex items-center gap-1.5 tabular-nums">
+						<Icon class="size-4 text-muted-foreground" aria-hidden="true" />
+						<span class="sr-only">{numberLabels[key].label()}</span>
+						{shortNumber(numbers, key)}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<!-- The state sits beside the time, so a long one never squeezes the channel's name. -->
+		<div class="flex min-w-0 items-center justify-between gap-2">
+			<p class="min-w-0 truncate text-xs text-muted-foreground">
+				{when}{#if note}{` · ${note}`}{/if}
+			</p>
+			<Badge {tone} class="shrink-0">{status}</Badge>
+		</div>
 	</div>
 	{#if error}
 		<p class="line-clamp-2 text-xs text-destructive">{error}</p>

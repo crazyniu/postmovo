@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cardKeys, reportedKeys } from './post-numbers.ts';
 import {
 	inDateRange,
 	platformChannels,
@@ -161,6 +162,14 @@ describe('post views', () => {
 		]);
 		expect(sumNumbers(['r1', 'r2', 'r3'], numbers)).toEqual({ views: 390, reach: 280, likes: 0 });
 		expect(sumNumbers(['r3'], numbers)).toEqual({});
+	});
+
+	it('lists reported numbers only, and a card falls back to impressions', () => {
+		expect(reportedKeys({ comments: 0, views: 12, engagement: 3 })).toEqual(['views', 'comments']);
+		expect(reportedKeys({})).toEqual([]);
+		expect(cardKeys({ views: 1, impressions: 2 })[0]).toBe('views');
+		expect(cardKeys({ impressions: 2 })[0]).toBe('impressions');
+		expect(cardKeys({})).toEqual(['views', 'likes', 'comments', 'shares']);
 	});
 
 	it('shortens an id for its chip', () => {

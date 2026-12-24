@@ -25,3 +25,12 @@ export function viewZoneKey(workspaceId: string): string {
 export function viewTimeZone(stored: string | null, workspaceZone: string): string {
 	return stored && known(stored) ? stored : workspaceZone;
 }
+
+/**
+ * The first of `others` whose clock reads differently from `zone`'s at that
+ * moment, or nothing: Taipei and Shanghai need no second line.
+ */
+export function zoneElsewhere(at: string, zone: string, others: readonly string[]): string {
+	const clock = (timeZone: string) => new Date(at).toLocaleString('sv', { timeZone });
+	return others.find((other) => known(other) && clock(other) !== clock(zone)) ?? '';
+}

@@ -100,7 +100,7 @@
 		offNetworkStatus,
 		withNetworkDeleteEntry
 	} from './network-deletion.ts';
-	import { numbersByRendition } from './post-numbers.ts';
+	import { numbersByRendition, reportedKeys } from './post-numbers.ts';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { isConfinedApprover } from '#lib/app-navigation.ts';
@@ -416,6 +416,15 @@
 			sentNumbers
 		);
 	}
+	// A card keeps the line's place while the numbers are read, and leaves it out
+	// for a post no network reported on.
+	const numbersReading = $derived(numbersQuery.isPending || numbersQuery.hasNextPage);
+	function cardNumbers(publication: Publication) {
+		if (tab !== 'sent' || !publication.renditions?.some((item) => item.status === 'published'))
+			return undefined;
+		const numbers = numbersOf(publication);
+		return numbersReading || reportedKeys(numbers).length ? numbers : undefined;
+	}
 
 	// One row or card per post, with what its chip and warning lines say. A tab
 	// speaks only of the channels it lists and the page shows, a calendar entry of
@@ -720,6 +729,14 @@
 	function openPost(publication: Publication) {
 		drawerPost = publication;
 		drawerOpen = true;
+	}
+	// The details step through the listed posts without closing.
+	const drawerIndex = $derived(
+		view === 'list' ? rows.findIndex((row) => row.publication.id === drawerPost?.id) : -1
+	);
+	function drawerStep(offset: number) {
+		const row = drawerIndex < 0 ? undefined : rows[drawerIndex + offset];
+		return row && (() => openPost(row.publication));
 	}
 
 	// The table's ticked posts, for deleting several at once.
@@ -1389,6 +1406,7 @@
 					warning={row.warning}
 					error={row.error}
 					tags={tagsFor(postTags.get(row.publication.id), tagList)}
+					numbers={cardNumbers(row.publication)}
 					onopen={() => openPost(row.publication)}
 				>
 					{#snippet menu()}{@render postMenu(row.publication)}{/snippet}
@@ -1628,6 +1646,9 @@
 	{channelName}
 	{formatDateTime}
 	tags={drawerRow ? tagsFor(postTags.get(drawerRow.publication.id), tagList) : []}
+	numbers={sentNumbers}
+	previous={drawerStep(-1)}
+	next={drawerStep(1)}
 	destination={destinationActions}
 	footer={drawerActions}
 />

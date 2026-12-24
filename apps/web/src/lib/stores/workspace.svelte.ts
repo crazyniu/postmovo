@@ -516,6 +516,18 @@ export class WorkspaceContext {
 		}
 	}
 
+	/** Read the settings again, as after a change made in another tab. */
+	async refreshSettings() {
+		const workspaceID = this.currentWorkspace?.id;
+		if (!workspaceID) return;
+		await queryClient.invalidateQueries({
+			queryKey: openPostBootstrapQueryKeys.workspaceSettings(workspaceID),
+			exact: true,
+			refetchType: 'none'
+		});
+		await this.loadSettings(workspaceID);
+	}
+
 	private applyWorkspaceSettings(workspaceID: string, data: LoadedWorkspaceSettings) {
 		const currentWorkspace = this.currentWorkspace;
 		if (!currentWorkspace || currentWorkspace.id !== workspaceID) return;
