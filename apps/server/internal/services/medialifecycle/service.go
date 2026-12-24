@@ -52,6 +52,9 @@ type Service struct {
 type protectionSnapshot struct {
 	referenced map[string]struct{}
 	organized  map[string]struct{}
+	// Originals of copies that are still there: "Use original" needs them, so they are
+	// never cleared away on their own. A person may delete them all the same.
+	copied     map[string]struct{}
 	legacyJSON []jsonReferenceRow
 }
 
@@ -268,7 +271,7 @@ func trashTemporaryMedia(
 		if item.RetentionClass != RetentionTemporary || item.IsFavorite || !item.TrashedAt.IsZero() {
 			continue
 		}
-		if snapshot.isOrganized(item.ID) || snapshot.isReferenced(item.ID) {
+		if snapshot.isOrganized(item.ID) || snapshot.isReferenced(item.ID) || snapshot.hasCopies(item.ID) {
 			continue
 		}
 		eligible = append(eligible, item.ID)
@@ -585,7 +588,8 @@ func shouldTrashLifecycleMedia(item models.MediaAttachment, snapshot *protection
 	return item.TrashedAt.IsZero() &&
 		item.RetentionClass == RetentionTemporary &&
 		!snapshot.isOrganized(item.ID) &&
-		!snapshot.isReferenced(item.ID)
+		!snapshot.isReferenced(item.ID) &&
+		!snapshot.hasCopies(item.ID)
 }
 
 func loadMediaForUpdate(ctx context.Context, tx bun.Tx, workspaceID string, ids []string) ([]models.MediaAttachment, error) {
@@ -609,6 +613,7 @@ func loadProtectionSnapshot(ctx context.Context, tx bun.Tx, workspaceID string, 
 	snapshot := &protectionSnapshot{
 		referenced: make(map[string]struct{}, len(candidateIDs)),
 		organized:  make(map[string]struct{}, len(candidateIDs)),
+		copied:     make(map[string]struct{}, len(candidateIDs)),
 	}
 	if len(candidateIDs) == 0 {
 		return snapshot, nil
@@ -712,10 +717,10 @@ func (snapshot *protectionSnapshot) loadNormalized(
 			WHERE project.workspace_id = (SELECT workspace_id FROM batch_scope)
 
 			UNION
-			SELECT 'reference', child.parent_media_id
+			SELECT 'copied', child.parent_media_id
 			FROM media_attachments child
 			JOIN candidate_media candidate ON candidate.media_id = child.parent_media_id
-			WHERE child.workspace_id = (SELECT workspace_id FROM batch_scope) AND child.parent_media_id <> ''
+			WHERE child.workspace_id = (SELECT workspace_id FROM batch_scope) AND child.trashed_at IS NULL
 			UNION
 			SELECT 'reference', asset.media_id
 			FROM publication_assets asset
@@ -770,6 +775,8 @@ func (snapshot *protectionSnapshot) loadNormalized(
 			snapshot.organized[row.MediaID] = struct{}{}
 		case "reference":
 			snapshot.referenced[row.MediaID] = struct{}{}
+		case "copied":
+			snapshot.copied[row.MediaID] = struct{}{}
 		default:
 			return fmt.Errorf("load normalized media protection set: unknown kind %q", row.Kind)
 		}
@@ -899,6 +906,11 @@ func lifecycleStatusProtected(status string) bool {
 
 func (snapshot *protectionSnapshot) isReferenced(mediaID string) bool {
 	_, ok := snapshot.referenced[mediaID]
+	return ok
+}
+
+func (snapshot *protectionSnapshot) hasCopies(mediaID string) bool {
+	_, ok := snapshot.copied[mediaID]
 	return ok
 }
 

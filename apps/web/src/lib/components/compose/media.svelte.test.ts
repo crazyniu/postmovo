@@ -2,6 +2,7 @@
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { client } from '#lib/api/client.ts';
 import { attachments } from '#lib/postmovo/composer/attachment.ts';
+import { queryClient } from '#lib/query/client.ts';
 import { ComposerMedia } from './media.svelte';
 
 type Host = ConstructorParameters<typeof ComposerMedia>[0];
@@ -260,4 +261,19 @@ it('describes a video for its own post and channel while it uploads', () => {
 
 	media.pasteMediaUploadQueue.remove(id);
 	expect(media.localVideos.size).toBe(0);
+});
+
+it('keeps the copy and says why when its original was deleted', async () => {
+	// What the server says about a file in the Trash.
+	vi.spyOn(queryClient, 'query').mockResolvedValue({ media: [{ id: 'deleted', url: '' }] });
+	const { host, media } = setup();
+	host.activeVariantAccountId = null as never;
+	host.posts = [{ key: 'p1', mediaIds: ['small'] }];
+	media.imagePreparationSources.set('small', 'deleted');
+
+	await media.restoreOriginalImage('small');
+
+	expect(host.posts[0].mediaIds).toEqual(['small']);
+	expect(host.error).toBe('The file or item no longer exists.');
+	expect(media.imagePreparationSources.has('small')).toBe(false);
 });

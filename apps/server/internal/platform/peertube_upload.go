@@ -653,9 +653,6 @@ func (p *PeerTubeAdapter) uploadPeerTubeThumbnail(ctx context.Context, accessTok
 func (p *PeerTubeAdapter) uploadPeerTubeCaption(ctx context.Context, accessToken, uuid, language string, caption []byte, req UploadMediaRequest) error {
 	var buf bytes.Buffer
 	writer := multipart.NewWriter(&buf)
-	if err := writer.WriteField("language", language); err != nil {
-		return fmt.Errorf("building peertube caption upload: %w", err)
-	}
 	part, err := writer.CreateFormFile("captionfile", textutil.FirstNonEmpty(req.CaptionFilename, "captions.vtt"))
 	if err != nil {
 		return fmt.Errorf("building peertube caption upload: %w", err)
@@ -668,7 +665,8 @@ func (p *PeerTubeAdapter) uploadPeerTubeCaption(ctx context.Context, accessToken
 	}
 	headers := peertubeAuthHeaders(accessToken)
 	headers[headerContentType] = writer.FormDataContentType()
-	resp, err := peertubeRawRequest(ctx, http.MethodPost, p.instanceURL+"/api/v1/videos/"+url.PathEscape(uuid)+"/captions", headers, &buf)
+	endpoint := p.instanceURL + "/api/v1/videos/" + url.PathEscape(uuid) + "/captions/" + url.PathEscape(language)
+	resp, err := peertubeRawRequest(ctx, http.MethodPut, endpoint, headers, &buf)
 	if err != nil {
 		return err
 	}
