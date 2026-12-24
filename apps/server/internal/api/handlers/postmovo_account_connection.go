@@ -78,10 +78,7 @@ func knownTime(value time.Time) *time.Time {
 
 // grantedPermissions splits what networks send with spaces or commas.
 func grantedPermissions(values ...string) []string {
-	permissions := []string{}
-	for _, value := range values {
-		permissions = append(permissions, strings.FieldsFunc(value, func(r rune) bool { return r == ',' || r == ' ' })...)
-	}
+	permissions := strings.FieldsFunc(strings.Join(values, " "), func(r rune) bool { return r == ',' || r == ' ' })
 	slices.Sort(permissions)
 	return slices.Compact(permissions)
 }
