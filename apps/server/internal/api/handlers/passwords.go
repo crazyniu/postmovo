@@ -235,6 +235,7 @@ func (h *AuthHandler) RequestPasswordReset(api huma.API) {
 
 		resetURL := h.publicURL + "/reset-password#token=" + url.QueryEscape(rawToken)
 		if err := h.passwordResetSender.SendPasswordReset(ctx, passwordmail.ResetMessage{
+			Language:       writeTo(ctx, &user),
 			Recipient:      user.Email,
 			ResetURL:       resetURL,
 			ExpiresAt:      reset.ExpiresAt,

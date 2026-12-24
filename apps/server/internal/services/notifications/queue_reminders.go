@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/wording"
 	"github.com/uptrace/bun"
 )
 
@@ -343,19 +345,23 @@ func (s *Service) enqueueQueueReminderEmail(
 	if err := db.NewSelect().Model(&workspace).Column("name", "timezone").Where("id = ?", subscription.WorkspaceID).Scan(ctx); err != nil {
 		return err
 	}
-	title := "Your PostMovo queue is empty"
-	body := fmt.Sprintf("%s has no posts left in its publishing queue. Schedule the next post to keep publishing.", workspace.Name)
+	language, err := readerLanguage(ctx, db, subscription.UserID)
+	if err != nil {
+		return err
+	}
+	words := wording.In(language)
+	title := words.Say("postmovo_mail_queue_empty")
+	body := words.Say("postmovo_mail_queue_empty_body", "workspace", workspace.Name)
 	if kind == QueueReminderLowRunway {
 		daysLeft := 0
 		if snapshot.PendingCount > 0 {
 			daysLeft = max(0, int(math.Ceil(snapshot.LatestRunAt.Sub(s.now()).Hours()/24)))
 		}
-		dayLabel := "days"
+		title = words.Say("postmovo_mail_queue_days", "count", strconv.Itoa(daysLeft))
 		if daysLeft == 1 {
-			dayLabel = "day"
+			title = words.Say("postmovo_mail_queue_day")
 		}
-		title = fmt.Sprintf("Your PostMovo queue has %d %s left", daysLeft, dayLabel)
-		body = fmt.Sprintf("%s has %d days or less of scheduled posts left.", workspace.Name, subscription.RunwayDays)
+		body = words.Say("postmovo_mail_queue_low_body", "workspace", workspace.Name, "days", strconv.Itoa(subscription.RunwayDays))
 	}
 	if deliveryID == "" {
 		deliveryID = uuid.NewString()
@@ -363,7 +369,7 @@ func (s *Service) enqueueQueueReminderEmail(
 	payload, err := json.Marshal(emailDeliveryJob{
 		DeliveryID: deliveryID, Classification: EmailClassificationQueueReminder,
 		UserID: subscription.UserID, WorkspaceID: subscription.WorkspaceID, WorkspaceScopeKnown: true,
-		Type: string(kind), Title: title, Body: body, Href: "/calendar",
+		Type: string(kind), Title: title, Body: body, ActionLabel: words.Say("postmovo_notice_open_calendar"), Href: "/calendar",
 		QueueRunwayDays: subscription.RunwayDays,
 	})
 	if err != nil {
@@ -424,8 +430,8 @@ func (s *Service) handleQueueReminderEmail(ctx context.Context, job emailDeliver
 	if err != nil || muted {
 		return err
 	}
-	var email string
-	err = s.db.NewSelect().Model((*models.User)(nil)).Column("email").Where("id = ?", subscription.UserID).Scan(ctx, &email)
+	var reader models.User
+	err = s.db.NewSelect().Model(&reader).Column("email", "language").Where("id = ?", subscription.UserID).Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}
@@ -441,8 +447,8 @@ func (s *Service) handleQueueReminderEmail(ctx context.Context, job emailDeliver
 		preferencesURL = s.publicURL + "/settings?tab=notifications"
 	}
 	return s.email.DeliverNotificationEmail(ctx, EmailMessage{
-		Recipient: strings.TrimSpace(email), Title: job.Title, Body: job.Body,
-		ActionURL: actionURL, PreferencesURL: preferencesURL,
+		Language: reader.Language, Recipient: strings.TrimSpace(reader.Email), Title: job.Title, Body: job.Body,
+		ActionLabel: job.ActionLabel, ActionURL: actionURL, PreferencesURL: preferencesURL,
 		IdempotencyKey: "queue-reminder-" + job.DeliveryID,
 	})
 }

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/transactionalmail"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/wording"
 	"github.com/uptrace/bun"
 )
 
@@ -129,6 +131,7 @@ type createInput struct {
 	Type          string
 	Title         string
 	Body          string
+	ActionLabel   string
 	Href          string
 	DedupKey      string
 	Payload       map[string]any
@@ -142,10 +145,12 @@ type WorkspaceInvitationEmailInput struct {
 	Recipient     string
 	WorkspaceName string
 	InviterName   string
-	Role          string
-	ExpiresAt     time.Time
-	RawToken      string
-	DeliveryKey   string
+	// InviterLanguage serves someone whose own language is not known yet.
+	InviterLanguage string
+	Role            string
+	ExpiresAt       time.Time
+	RawToken        string
+	DeliveryKey     string
 }
 
 type EmailDelivery struct {
@@ -174,9 +179,12 @@ type NotificationPage struct {
 // EmailMessage is rendered notification content accepted by a delivery
 // adapter. Password reset and identity email use separate capabilities.
 type EmailMessage struct {
+	// Language is the reader's; an unknown one gets English.
+	Language       string
 	Recipient      string
 	Title          string
 	Body           string
+	ActionLabel    string
 	ActionURL      string
 	PreferencesURL string
 	IdempotencyKey string
@@ -435,6 +443,9 @@ func (s *Service) createWithDB(ctx context.Context, db bun.IDB, input createInpu
 	if !deliverEmail {
 		return nil
 	}
+	if input, err = inReadersWords(ctx, db, input); err != nil {
+		return err
+	}
 	if preference.EmailFrequency == EmailFrequencyDaily && !policy.definition.Transactional {
 		return s.enqueueDigestItemWithDB(ctx, db, input)
 	}
@@ -542,6 +553,8 @@ type emailDeliveryJob struct {
 	Type                string    `json:"type,omitempty"`
 	Title               string    `json:"title,omitempty"`
 	Body                string    `json:"body,omitempty"`
+	ActionLabel         string    `json:"action_label,omitempty"`
+	Language            string    `json:"language,omitempty"`
 	Href                string    `json:"href,omitempty"`
 	Recipient           string    `json:"recipient,omitempty"`
 	WorkspaceName       string    `json:"workspace_name,omitempty"`
@@ -588,10 +601,14 @@ func (s *Service) enqueueWorkspaceInvitation(ctx context.Context, db bun.IDB, in
 	if err != nil {
 		return EmailDelivery{Status: EmailDeliveryFailed}, fmt.Errorf("encrypt workspace invitation acceptance URL: %w", err)
 	}
+	language, err := invitedLanguage(ctx, db, input)
+	if err != nil {
+		return EmailDelivery{Status: EmailDeliveryFailed}, err
+	}
 	jobID := uuid.NewSHA1(uuid.NameSpaceOID, []byte("workspace-invitation\x00"+input.DeliveryKey)).String()
 	payload, err := json.Marshal(emailDeliveryJob{
 		DeliveryID: jobID, InvitationID: strings.TrimSpace(input.InvitationID), Classification: EmailClassificationTransactional,
-		Recipient: strings.TrimSpace(input.Recipient), WorkspaceName: strings.TrimSpace(input.WorkspaceName),
+		Language: language, Recipient: strings.TrimSpace(input.Recipient), WorkspaceName: strings.TrimSpace(input.WorkspaceName),
 		InviterName: strings.TrimSpace(input.InviterName), Role: strings.TrimSpace(input.Role),
 		AcceptURLEnc: acceptURLEnc, ExpiresAt: input.ExpiresAt,
 	})
@@ -705,6 +722,7 @@ func (s *Service) enqueueEmailWithDB(ctx context.Context, db bun.IDB, input crea
 		Type:                input.Type,
 		Title:               strings.TrimSpace(input.Title),
 		Body:                strings.TrimSpace(input.Body),
+		ActionLabel:         input.ActionLabel,
 		Href:                href,
 	})
 	if err != nil {
@@ -830,9 +848,9 @@ func (s *Service) handleImmediateEmail(ctx context.Context, job emailDeliveryJob
 	if !deliver {
 		return nil
 	}
-	var email string
-	err = s.db.NewSelect().Model((*models.User)(nil)).
-		Column("email").Where("id = ?", job.UserID).Scan(ctx, &email)
+	var reader models.User
+	err = s.db.NewSelect().Model(&reader).
+		Column("email", "language").Where("id = ?", job.UserID).Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}
@@ -848,9 +866,11 @@ func (s *Service) handleImmediateEmail(ctx context.Context, job emailDeliveryJob
 		preferencesURL = s.publicURL + "/settings?tab=notifications"
 	}
 	err = s.email.DeliverNotificationEmail(ctx, EmailMessage{
-		Recipient:      email,
+		Language:       reader.Language,
+		Recipient:      reader.Email,
 		Title:          job.Title,
 		Body:           job.Body,
+		ActionLabel:    job.ActionLabel,
 		ActionURL:      actionURL,
 		PreferencesURL: preferencesURL,
 		IdempotencyKey: "notification-" + job.DeliveryID,
@@ -886,19 +906,20 @@ func (s *Service) handleDailyDigestEmail(ctx context.Context, job emailDeliveryJ
 	if err != nil || total == 0 {
 		return err
 	}
-	var email string
-	if err := s.db.NewSelect().Model((*models.User)(nil)).Column("email").Where("id = ?", job.UserID).Scan(ctx, &email); errors.Is(err, sql.ErrNoRows) {
+	var reader models.User
+	if err := s.db.NewSelect().Model(&reader).Column("email", "language").Where("id = ?", job.UserID).Scan(ctx); errors.Is(err, sql.ErrNoRows) {
 		return nil
 	} else if err != nil {
 		return fmt.Errorf("load notification digest recipient: %w", err)
 	}
-	body := renderDailyDigestBody(items, total, s.publicURL)
+	words := wording.In(reader.Language)
+	body := renderDailyDigestBody(words, items, total, s.publicURL)
 	preferencesURL := ""
 	if s.publicURL != "" {
 		preferencesURL = s.publicURL + "/settings?tab=notifications"
 	}
 	if err := s.email.DeliverNotificationEmail(ctx, EmailMessage{
-		Recipient: email, Title: "Your daily PostMovo digest", Body: body,
+		Language: reader.Language, Recipient: reader.Email, Title: words.Say("postmovo_mail_digest"), Body: body,
 		PreferencesURL: preferencesURL, IdempotencyKey: "notification-digest-" + job.DeliveryID,
 	}); err != nil {
 		return err
@@ -994,7 +1015,7 @@ func (s *Service) discardMutedDigestItems(ctx context.Context, userID, deliveryI
 	return err
 }
 
-func renderDailyDigestBody(items []models.UserNotificationDigestItem, total int, publicURL string) string {
+func renderDailyDigestBody(words wording.Words, items []models.UserNotificationDigestItem, total int, publicURL string) string {
 	const maxBodyRunes = 1900
 	var builder strings.Builder
 	for index, item := range items {
@@ -1016,12 +1037,7 @@ func renderDailyDigestBody(items []models.UserNotificationDigestItem, total int,
 	}
 	shown := strings.Count(builder.String(), "\n") + 1
 	if total > shown {
-		remaining := total - shown
-		if remaining == 1 {
-			builder.WriteString("\n1 more notification is included in this digest.")
-		} else {
-			fmt.Fprintf(&builder, "\n%d more notifications are included in this digest.", remaining)
-		}
+		builder.WriteString("\n" + words.Say("postmovo_mail_digest_more", "count", strconv.Itoa(total-shown)))
 	}
 	return builder.String()
 }
@@ -1043,7 +1059,7 @@ func (s *Service) handleWorkspaceInvitationEmail(ctx context.Context, job emailD
 		return errors.New("workspace invitation acceptance URL could not be decrypted")
 	}
 	err = s.email.DeliverWorkspaceInvitationEmail(ctx, transactionalmail.WorkspaceInvitationMessage{
-		Recipient: job.Recipient, WorkspaceName: job.WorkspaceName, InviterName: job.InviterName,
+		Language: job.Language, Recipient: job.Recipient, WorkspaceName: job.WorkspaceName, InviterName: job.InviterName,
 		Role: job.Role, AcceptURL: acceptURL, ExpiresAt: job.ExpiresAt,
 		IdempotencyKey: "notification-" + job.DeliveryID,
 	})

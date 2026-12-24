@@ -1205,7 +1205,7 @@ func (s *Service) finishInvitationDelivery(ctx context.Context, invitation *mode
 		var workspace models.Workspace
 		var inviter models.User
 		workspaceErr := tx.NewSelect().Model(&workspace).Column("id", "name").Where("id = ?", invitation.WorkspaceID).Scan(txCtx)
-		inviterErr := tx.NewSelect().Model(&inviter).Column("id", "email", "display_name").Where("id = ?", invitation.InvitedByUserID).Scan(txCtx)
+		inviterErr := tx.NewSelect().Model(&inviter).Column("id", "email", "display_name", "language").Where("id = ?", invitation.InvitedByUserID).Scan(txCtx)
 		if workspaceErr != nil || inviterErr != nil {
 			status = notifications.EmailDeliveryFailed
 		} else {
@@ -1217,15 +1217,16 @@ func (s *Service) finishInvitationDelivery(ctx context.Context, invitation *mode
 				return fmt.Errorf("start workspace invitation email enqueue: %w", err)
 			}
 			delivery, err := s.notifications.EnqueueWorkspaceInvitationTx(txCtx, tx, notifications.WorkspaceInvitationEmailInput{
-				InvitationID:  invitation.ID,
-				WorkspaceID:   workspace.ID,
-				Recipient:     invitation.Email,
-				WorkspaceName: workspace.Name,
-				InviterName:   inviterName,
-				Role:          invitation.Role,
-				ExpiresAt:     invitation.ExpiresAt,
-				RawToken:      rawToken,
-				DeliveryKey:   invitation.ID + ":" + invitation.TokenHash,
+				InvitationID:    invitation.ID,
+				WorkspaceID:     workspace.ID,
+				Recipient:       invitation.Email,
+				WorkspaceName:   workspace.Name,
+				InviterName:     inviterName,
+				InviterLanguage: inviter.Language,
+				Role:            invitation.Role,
+				ExpiresAt:       invitation.ExpiresAt,
+				RawToken:        rawToken,
+				DeliveryKey:     invitation.ID + ":" + invitation.TokenHash,
 			})
 			status, jobID = delivery.Status, delivery.JobID
 			if err != nil {

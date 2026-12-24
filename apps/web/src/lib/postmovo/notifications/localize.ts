@@ -1,7 +1,8 @@
-// PostMovo fork: the server writes notifications in OpenPost's words and
-// points them at OpenPost's pages. This rewrites the ones PostMovo shows
-// differently, where the list is read, so the bell, the Notifications page and
-// their actions agree. Email keeps the server's text.
+// PostMovo fork: the server stores notifications in OpenPost's English words
+// and points them at OpenPost's pages. This says them in the reader's language
+// and points them at PostMovo's pages, where the list is read, so the bell, the
+// Notifications page and their actions agree. The mails about the same events
+// use the same messages (postmovo_notice.go).
 import type { components } from '#lib/api/types.js';
 import { getLocaleTag } from '#lib/i18n.ts';
 import { m } from '#lib/paraglide/messages.js';
@@ -16,6 +17,19 @@ interface Facts {
 	author_name?: string;
 	successful_destinations?: string[] | null;
 	failed_destinations?: string[] | null;
+	state?: string;
+	review_ids?: string[] | null;
+	actor_name?: string;
+	count?: string;
+	text?: string;
+	url?: string;
+	workspace_name?: string;
+}
+
+interface Words {
+	title: string;
+	body: string;
+	action: string;
 }
 
 interface Rewrite {
@@ -136,6 +150,15 @@ const rewrites = new Map<string, Rewrite>([
 		}
 	],
 	[
+		'New review',
+		{
+			title: m.postmovo_notice_business_review,
+			body: m.postmovo_notice_business_review_body,
+			action: m.postmovo_notification_open_community,
+			href: communityHref
+		}
+	],
+	[
 		'Reply failed',
 		{
 			title: m.postmovo_notification_reply_failed_title,
@@ -172,18 +195,118 @@ const rewrittenTypes = new Set([
 	'reply_failed'
 ]);
 
-export function localizeNotification(notification: Notification): Notification {
-	if (!rewrittenTypes.has(notification.type)) return notification;
-	const rewrite = rewrites.get(notification.title);
-	if (!rewrite) return notification;
-	const href = rewrite.href(notification.href);
+function reviewWords({ state, review_ids: reviews, actor_name: name }: Facts): Words | undefined {
+	const count = reviews?.length ?? 1;
+	if (state === 'pending') {
+		return count > 1
+			? {
+					title: m.postmovo_notice_reviews({ count }),
+					body: m.postmovo_notice_reviews_body(),
+					action: m.postmovo_notice_review_open()
+				}
+			: {
+					title: m.postmovo_notice_review(),
+					body: m.postmovo_notice_review_body(),
+					action: m.postmovo_notice_review_open()
+				};
+	}
+	if (state === 'changes_requested') {
+		return {
+			title: m.review_changes_requested(),
+			body: m.postmovo_notice_changes_body(),
+			action: m.workspace_activation_view_publication()
+		};
+	}
+	if (state !== 'approved') return undefined;
+	if (count > 1) {
+		return {
+			title: m.postmovo_notice_approved_many({ count }),
+			body: name ? m.postmovo_notice_approved_by({ name }) : m.postmovo_notice_approved_many_body(),
+			action: m.postmovo_notice_posts_open()
+		};
+	}
+	return {
+		title: m.postmovo_notice_approved(),
+		body: m.postmovo_notice_approved_body(),
+		action: m.workspace_activation_view_publication()
+	};
+}
+
+/** Events told by their type and facts alone; they open the server's page. */
+const wordsByType = new Map<string, (facts: Facts) => Words | undefined>([
+	['post_review', reviewWords],
+	[
+		'free_slots',
+		({ count }) =>
+			count
+				? {
+						title:
+							count === '1'
+								? m.postmovo_notice_free_slot()
+								: m.postmovo_notice_free_slots({ count }),
+						body: m.postmovo_notice_free_slots_body(),
+						action: m.postmovo_notice_open_calendar()
+					}
+				: undefined
+	],
+	[
+		'post_reminder',
+		({ provider, text }) =>
+			provider
+				? {
+						title: m.postmovo_notice_turn({ network: getPlatformName(provider) }),
+						body: text ?? '',
+						action: m.common_open_post()
+					}
+				: undefined
+	],
+	[
+		'webhook_failing',
+		({ url }) =>
+			url && URL.canParse(url)
+				? {
+						title: m.notifications_event_webhook_failing(),
+						body: m.postmovo_notice_webhook_body({ host: new URL(url).host }),
+						action: m.postmovo_notice_webhook_open()
+					}
+				: undefined
+	],
+	[
+		'workspace_invite',
+		({ workspace_name: workspace }) =>
+			workspace
+				? {
+						title: m.common_workspace_invitation(),
+						body: m.postmovo_notice_invited({ workspace }),
+						action: m.postmovo_notice_invite_open()
+					}
+				: undefined
+	]
+]);
+
+function said(notification: Notification, words: Words, href: string): Notification {
 	return {
 		...notification,
-		title: rewrite.title(),
-		body: rewrite.body(readFacts(notification)),
+		title: words.title,
+		body: words.body,
 		href,
 		actions: (notification.actions ?? []).map((action) =>
-			action.href === notification.href ? { ...action, label: rewrite.action(), href } : action
+			action.href === notification.href ? { ...action, label: words.action, href } : action
 		)
 	};
+}
+
+export function localizeNotification(notification: Notification): Notification {
+	const facts = readFacts(notification);
+	const words = wordsByType.get(notification.type)?.(facts);
+	if (words) return said(notification, words, notification.href);
+	const rewrite = rewrittenTypes.has(notification.type)
+		? rewrites.get(notification.title)
+		: undefined;
+	if (!rewrite) return notification;
+	return said(
+		notification,
+		{ title: rewrite.title(), body: rewrite.body(facts), action: rewrite.action() },
+		rewrite.href(notification.href)
+	);
 }

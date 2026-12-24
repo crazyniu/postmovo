@@ -73,7 +73,7 @@ func TestDigestKeepsItsLinesAndHidesOnlyTheAppsOwnAddresses(t *testing.T) {
 func TestApproverInvitationIncludesRoleAndAcceptanceLink(t *testing.T) {
 	content, err := workspaceInvitationContent(transactionalmail.WorkspaceInvitationMessage{WorkspaceName: "Agency client", InviterName: "Agency", Role: "approver", ExpiresAt: time.Now().Add(time.Hour), AcceptURL: "https://openpost.test/invite/example"})
 	require.NoError(t, err)
-	require.Contains(t, content.Text, "Role: Approver")
+	require.Contains(t, content.Text, "Your role: Approver")
 	require.Contains(t, content.html(""), "https://openpost.test/invite/example")
 }
 

@@ -20,6 +20,8 @@ import (
 const defaultTimeout = 15 * time.Second
 
 type ResetMessage struct {
+	// Language is the reader's; an unknown one gets English. The same holds below.
+	Language       string
 	Recipient      string
 	ResetURL       string
 	ExpiresAt      time.Time
@@ -27,6 +29,7 @@ type ResetMessage struct {
 }
 
 type VerificationMessage struct {
+	Language       string
 	Recipient      string
 	Code           string
 	ExpiresAt      time.Time
@@ -34,9 +37,11 @@ type VerificationMessage struct {
 }
 
 type IdentityMessage struct {
+	Language       string
 	Recipient      string
 	Title          string
 	Body           string
+	ActionLabel    string
 	ActionURL      string
 	PreferencesURL string
 	IdempotencyKey string
@@ -45,9 +50,11 @@ type IdentityMessage struct {
 }
 
 type notificationMessage struct {
+	Language       string
 	Recipient      string
 	Title          string
 	Body           string
+	ActionLabel    string
 	ActionURL      string
 	PreferencesURL string
 	IdempotencyKey string
@@ -57,8 +64,8 @@ type notificationMessage struct {
 
 func deliveredNotification(message notifications.EmailMessage) notificationMessage {
 	return notificationMessage{
-		Recipient: message.Recipient, Title: message.Title, Body: message.Body,
-		ActionURL: message.ActionURL, PreferencesURL: message.PreferencesURL, IdempotencyKey: message.IdempotencyKey,
+		Language: message.Language, Recipient: message.Recipient, Title: message.Title, Body: message.Body,
+		ActionLabel: message.ActionLabel, ActionURL: message.ActionURL, PreferencesURL: message.PreferencesURL, IdempotencyKey: message.IdempotencyKey,
 	}
 }
 
@@ -162,10 +169,11 @@ func (s *SMTPSender) SendPasswordReset(ctx context.Context, message ResetMessage
 	if err != nil {
 		return fmt.Errorf("invalid password reset recipient: %w", err)
 	}
-	if strings.TrimSpace(message.ResetURL) == "" {
-		return errors.New("password reset URL is required")
+	content, err := resetContent(message)
+	if err != nil {
+		return err
 	}
-	return s.send(ctx, recipient, buildResetEmail(s.from, recipient, message))
+	return s.send(ctx, recipient, buildTextEmail(s.from, recipient, content))
 }
 
 func (s *SMTPSender) SendEmailVerification(ctx context.Context, message VerificationMessage) error {
@@ -173,10 +181,11 @@ func (s *SMTPSender) SendEmailVerification(ctx context.Context, message Verifica
 	if err != nil {
 		return fmt.Errorf("invalid email verification recipient: %w", err)
 	}
-	if !verificationCodePattern.MatchString(strings.TrimSpace(message.Code)) {
-		return errors.New("email verification code must contain six digits")
+	content, err := verificationContent(message)
+	if err != nil {
+		return err
 	}
-	return s.send(ctx, recipient, buildVerificationEmail(s.from, recipient, message))
+	return s.send(ctx, recipient, buildTextEmail(s.from, recipient, content))
 }
 
 func (s *SMTPSender) SendIdentityEmail(ctx context.Context, message IdentityMessage) error {
@@ -303,36 +312,6 @@ func (s *SMTPSender) connect(ctx context.Context) (*smtp.Client, net.Conn, error
 		}
 	}
 	return client, conn, nil
-}
-
-func buildResetEmail(from, recipient *mail.Address, message ResetMessage) []byte {
-	expires := mailTime(message.ExpiresAt)
-	body := "A password reset was requested for your PostMovo account.\r\n\r\n" +
-		"Open this link to choose a new password:\r\n" + message.ResetURL + "\r\n\r\n" +
-		"This single-use link expires on " + expires + ".\r\n" +
-		"If you did not request this change, you can ignore this email.\r\n"
-
-	return []byte(fmt.Sprintf(
-		"Date: %s\r\nFrom: %s\r\nTo: %s\r\nSubject: Reset your PostMovo password\r\n"+
-			"MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n"+
-			"Content-Transfer-Encoding: 8bit\r\n\r\n%s",
-		time.Now().UTC().Format(time.RFC1123Z), from.String(), recipient.String(), body,
-	))
-}
-
-func buildVerificationEmail(from, recipient *mail.Address, message VerificationMessage) []byte {
-	expires := mailTime(message.ExpiresAt)
-	body := "Use this code to verify your PostMovo email address:\r\n\r\n" +
-		strings.TrimSpace(message.Code) + "\r\n\r\n" +
-		"This code expires on " + expires + ".\r\n" +
-		"If you did not create a PostMovo account, you can ignore this email.\r\n"
-
-	return []byte(fmt.Sprintf(
-		"Date: %s\r\nFrom: %s\r\nTo: %s\r\nSubject: Verify your PostMovo email\r\n"+
-			"MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n"+
-			"Content-Transfer-Encoding: 8bit\r\n\r\n%s",
-		time.Now().UTC().Format(time.RFC1123Z), from.String(), recipient.String(), body,
-	))
 }
 
 func buildTextEmail(from, recipient *mail.Address, content messageContent) []byte {
