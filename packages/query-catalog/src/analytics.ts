@@ -1,7 +1,7 @@
 import type { components } from "@openpost/api-contract";
 import type { InfiniteData, QueryFunctionContext } from "@tanstack/query-core";
 import { openPostWorkspaceKey } from "./keys";
-import { openPostQueryPolicy, queryStaleTime } from "./policies";
+import { openPostQueryPolicy, queryStaleTime, refetchOldOnWindowFocus } from "./policies";
 
 export type AnalyticsOverview = components["schemas"]["Overview"];
 export type PublicationAnalytics = components["schemas"]["PostNumbers"];
@@ -59,6 +59,7 @@ export function analyticsOverviewQueryOptions(
   const queryKey = analyticsQueryKeys.overview(workspaceId, normalized);
   return {
     ...openPostQueryPolicy(queryStaleTime),
+    refetchOnWindowFocus: refetchOldOnWindowFocus,
     queryKey,
     enabled: Boolean(workspaceId),
     initialPageParam: "",
@@ -80,6 +81,7 @@ export function publicationAnalyticsQueryOptions(
   const queryKey = analyticsQueryKeys.publication(workspaceId, publicationId);
   return {
     ...openPostQueryPolicy(queryStaleTime),
+    refetchOnWindowFocus: refetchOldOnWindowFocus,
     queryKey,
     enabled: Boolean(workspaceId && publicationId),
     queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>

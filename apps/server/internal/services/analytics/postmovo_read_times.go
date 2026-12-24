@@ -113,6 +113,24 @@ func contentCadence(rendition models.Rendition, age time.Duration) time.Duration
 	return pause
 }
 
+// restingPause is the pause after numbers that stayed the same `streak` times.
+// It doubles only once: days can pass before anybody finds a small channel's
+// video. A channel and a post in its first week are read at least once a day,
+// and nothing so rarely that its numbers outlive the time they may be kept.
+func restingPause(network string, pause time.Duration, streak int) time.Duration {
+	switch {
+	case streak == 0:
+		return pause
+	case network == "x":
+		// Every read is paid for.
+		return min(pause<<min(streak, 3), longestPause)
+	case pause <= day:
+		return min(2*pause, day)
+	default:
+		return min(2*pause, longestPause)
+	}
+}
+
 // listLaterRenditions finds the posts older than a week whose numbers are due.
 func (s *Service) listLaterRenditions(ctx context.Context, workspaceID string, accounts []models.SocialAccount, now time.Time) ([]models.Rendition, error) {
 	readable := make([]string, 0, len(accounts))

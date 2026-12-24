@@ -36,6 +36,27 @@ func TestContentCadenceSlowsDownAndEndsPerNetwork(t *testing.T) {
 	}
 }
 
+func TestNumbersThatStayTheSameAreStillReadInTime(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		network     string
+		pause, want time.Duration
+		streak      int
+	}{
+		"changed":                      {"youtube", 12 * time.Hour, 12 * time.Hour, 0},
+		"nobody saw a new video yet":   {"youtube", time.Hour, 2 * time.Hour, 5},
+		"a video of two days":          {"youtube", 12 * time.Hour, day, 5},
+		"a post in its first week":     {"threads", day, day, 5},
+		"a post in its first month":    {"threads", 3 * day, 6 * day, 5},
+		"an old video within the rule": {"youtube", 14 * day, longestPause, 5},
+		"X, where every read is paid":  {"x", day, 8 * day, 5},
+	} {
+		t.Run(name, func(t *testing.T) {
+			require.Equal(t, test.want, restingPause(test.network, test.pause, test.streak))
+		})
+	}
+}
+
 func TestLaterPostsAreReadWhenTheirTurnComes(t *testing.T) {
 	t.Parallel()
 	db := newAnalyticsTestDB(t)

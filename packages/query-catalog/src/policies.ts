@@ -26,6 +26,13 @@ export const openPostQueryDefaults = {
   },
 };
 
+/** Numbers change over hours: coming back to the window reads those older than five minutes again. */
+export function refetchOldOnWindowFocus(query: {
+  readonly state: { readonly dataUpdatedAt: number };
+}) {
+  return Date.now() - query.state.dataUpdatedAt >= stableQueryStaleTime;
+}
+
 export function openPostQueryPolicy(staleTime = queryStaleTime) {
   return {
     ...openPostQueryDefaults.queries,

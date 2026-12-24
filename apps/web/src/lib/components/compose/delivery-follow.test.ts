@@ -53,6 +53,25 @@ describe('followDelivery', () => {
 		expect(onChange).toHaveBeenCalledExactlyOnceWith([outcome('a', 'published')]);
 	});
 
+	it('still finds the outcome of a video its network checks for half an hour', async () => {
+		const start = Date.now();
+		const read = vi.fn(async () => [
+			outcome('a', Date.now() - start < 30 * 60_000 ? 'publishing' : 'published')
+		]);
+		const seen: string[] = [];
+		const done = followDelivery({
+			outcomes: [outcome('a', 'publishing')],
+			read,
+			onChange: ([first]) => seen.push(first.status),
+			signal: new AbortController().signal
+		});
+		await vi.runAllTimersAsync();
+		await done;
+		expect(seen.at(-1)).toBe('published');
+		// Often at first, then once a minute.
+		expect(read.mock.calls.length).toBeLessThan(70);
+	});
+
 	it('stops when the author moves on', async () => {
 		const read = vi.fn(async () => [outcome('a', 'published')]);
 		const controller = new AbortController();

@@ -79,7 +79,8 @@ export function activityPublicationsQueryOptions(
     ...openPostQueryPolicy(
       bucket === "scheduled" || bucket === "failed" ? liveQueryStaleTime : queryStaleTime,
     ),
-    refetchOnWindowFocus: bucket === "scheduled" || bucket === "failed",
+    // A post leaves one list for another: coming back to the window reads them together.
+    refetchOnWindowFocus: bucket !== "draft",
     queryKey,
     enabled: Boolean(workspaceId),
     queryFn: async ({ client, signal }: QueryFunctionContext<typeof queryKey>) => {
@@ -121,7 +122,8 @@ export function activityPublicationsInfiniteQueryOptions(
     ...openPostQueryPolicy(
       bucket === "scheduled" || bucket === "failed" ? liveQueryStaleTime : queryStaleTime,
     ),
-    refetchOnWindowFocus: bucket === "scheduled" || bucket === "failed",
+    // A post leaves one list for another: coming back to the window reads them together.
+    refetchOnWindowFocus: bucket !== "draft",
     queryKey,
     enabled: Boolean(workspaceId),
     initialPageParam: "",

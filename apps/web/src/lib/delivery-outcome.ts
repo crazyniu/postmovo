@@ -35,6 +35,12 @@ export function deliveryOutcomeBucket(rendition: DeliveryOutcomeInput): Delivery
 	return 'pending';
 }
 
+/** The channel did not get the post and somebody has to do something about it. */
+export function needsAttention(rendition: DeliveryOutcomeInput): boolean {
+	const bucket = deliveryOutcomeBucket(rendition);
+	return bucket === 'failed' || bucket === 'manual';
+}
+
 export function deliveryOutcomeSummary(renditions: DeliveryOutcomeInput[]) {
 	const counts = {
 		succeeded: 0,

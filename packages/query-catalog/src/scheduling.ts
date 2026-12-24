@@ -104,6 +104,7 @@ export function schedulingPublicationsQueryOptions(
   const queryKey = schedulingQueryKeys.publications(workspaceId, normalized);
   return {
     ...openPostQueryPolicy(queryStaleTime),
+    refetchOnWindowFocus: true,
     queryKey,
     enabled: Boolean(workspaceId),
     queryFn: async ({ client, signal }: QueryFunctionContext<typeof queryKey>) => {
