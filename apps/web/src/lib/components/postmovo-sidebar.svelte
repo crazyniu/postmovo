@@ -17,6 +17,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import AccountMenu from '#lib/postmovo/account/account-menu.svelte';
 	import { workspaceInitials } from '#lib/postmovo/account/workspace-initials.ts';
+	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
 	import PlanDialog from '#lib/postmovo/billing/plan-dialog.svelte';
 	import {
 		bottomEntries,
@@ -253,5 +254,6 @@
 </Sidebar.Root>
 
 <CreateWorkspaceDialog bind:open={createWorkspaceOpen} />
-<!-- Settings pages open the plans too, so the dialog lives outside the navigation. -->
-<PlanDialog />
+<!-- Settings pages open the plans too, so the dialog lives outside the navigation.
+     Mounted anew for each opening, it lies above the dialog it was opened from. -->
+{#key planDialog.openings}<PlanDialog />{/key}

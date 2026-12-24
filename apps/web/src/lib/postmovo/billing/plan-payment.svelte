@@ -25,6 +25,7 @@
 		startCheckout,
 		type PlanOrder
 	} from './checkout.ts';
+	import { planDialog } from './plan-dialog-state.svelte.ts';
 	import PlanOrderPanel from './plan-order-panel.svelte';
 	import { createPlanStanding, planName } from './plan-standing.svelte.ts';
 	import { paidPlans, planPrice, renewalDate, trialEnd, type BillingCycle } from './plans.ts';
@@ -175,21 +176,30 @@
 			return;
 		}
 		step = 'confirming';
-		// Goes on when the dialog is closed meanwhile: the plan then shows by itself.
+		// Goes on when the dialog is closed meanwhile: the plan then shows by itself,
+		// and what waited for it goes out.
+		planDialog.confirming = true;
+		const running = await planRuns();
+		planDialog.confirming = false;
+		if (running) {
+			step = 'done';
+			if (started >= 0) void celebrate();
+			return;
+		}
+		failure = m.checkout_confirmation_delayed();
+		step = 'failed';
+	}
+
+	async function planRuns(): Promise<boolean> {
 		for (let attempt = 0; attempt < CONFIRM_ATTEMPTS; attempt++) {
 			try {
-				if (await confirmCheckout(workspaceId, transactionId)) {
-					step = 'done';
-					if (started >= 0) void celebrate();
-					return;
-				}
+				if (await confirmCheckout(workspaceId, transactionId)) return true;
 			} catch {
 				// Paid is paid: keep asking, the plan starts by itself in any case.
 			}
 			await new Promise((resolve) => setTimeout(resolve, CONFIRM_WAIT));
 		}
-		failure = m.checkout_confirmation_delayed();
-		step = 'failed';
+		return false;
 	}
 
 	function switchCycle(next: BillingCycle) {

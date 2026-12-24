@@ -5,6 +5,7 @@ import {
 	isSessionUnauthorized,
 	settleQueryUnauthorized
 } from '#lib/query/authorization-boundary.ts';
+import { withPlanChoice } from '#lib/postmovo/billing/plan-gate.ts';
 
 // Re-export schema types for convenience
 export type User = components['schemas']['UserProfile'];
@@ -51,9 +52,10 @@ function withQueryAuthorizationSettlement<TMethod extends SettledResponseMethod>
 function settleClientMethods(raw: APIClient): APIClientMethods {
 	return {
 		GET: withQueryAuthorizationSettlement(raw.GET.bind(raw)),
-		POST: withQueryAuthorizationSettlement(raw.POST.bind(raw)),
-		PUT: withQueryAuthorizationSettlement(raw.PUT.bind(raw)),
-		PATCH: withQueryAuthorizationSettlement(raw.PATCH.bind(raw)),
+		// PostMovo fork: what only lacks a plan opens the plans, then goes out by itself.
+		POST: withQueryAuthorizationSettlement(withPlanChoice(raw.POST.bind(raw))),
+		PUT: withQueryAuthorizationSettlement(withPlanChoice(raw.PUT.bind(raw))),
+		PATCH: withQueryAuthorizationSettlement(withPlanChoice(raw.PATCH.bind(raw))),
 		DELETE: withQueryAuthorizationSettlement(raw.DELETE.bind(raw))
 	};
 }

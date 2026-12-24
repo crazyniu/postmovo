@@ -47,6 +47,17 @@ func TestNothingGoesOutWithoutAPlan(t *testing.T) {
 	tool := mcpCallToolResult(t, test.srv, "no-plan", mcpToolPublishPubNow, map[string]any{"post_id": test.postID, "expected_revision": test.post().Revision, "confirm": true})
 	require.Contains(t, fmt.Sprint(tool), problemPlanRequired)
 
+	// A whole selection is refused at once, not post by post.
+	for action, body := range map[string]map[string]any{
+		"preview": {"publication_ids": []string{test.postID}, "start_date": "2030-01-01", "end_date": "2030-01-31", "hour": 9, "minute": 0, "interval_days": 1, "use_slots": false},
+		"confirm": {"batch_id": "batch-without-a-plan", "items": []map[string]any{{"publication_id": test.postID, "expected_revision": test.post().Revision, "scheduled_at": "2030-01-01T09:00:00Z", "preserved": false}}},
+	} {
+		body["workspace_id"] = "ws-1"
+		response := jsonRequest(t, test.api, http.MethodPost, "/api/v1/publications/batch-schedule/"+action, body, personToken)
+		require.Equal(t, http.StatusPaymentRequired, response.Code, response.Body.String())
+		require.Contains(t, response.Body.String(), `"code":"plan_required"`)
+	}
+
 	// A post that failed while there was a plan is not sent again without one.
 	fail := func(status string) {
 		t.Helper()

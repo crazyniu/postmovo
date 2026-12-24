@@ -100,7 +100,9 @@
 
 <div class="grid gap-6" data-testid="plans-panel">
 	<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-		<p class="min-w-0 text-sm font-medium" data-testid="plan-status">{plan.statusLine}</p>
+		<p class="min-w-0 text-sm font-medium" data-testid="plan-status">
+			{planDialog.waiting ? m.postmovo_plan_ready_to_send() : plan.statusLine}
+		</p>
 		<Segmented
 			value={cycle}
 			options={[

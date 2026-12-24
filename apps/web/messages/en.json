@@ -3352,6 +3352,7 @@
 	"postmovo_notice_prepared_open": "Look at the reply",
 	"postmovo_plan_none": "No plan yet",
 	"postmovo_plan_needed": "Choose a plan to publish and schedule your posts.",
+	"postmovo_plan_ready_to_send": "It’s ready. Choose a plan and it goes out by itself.",
 	"postmovo_plan_choose": "Choose a plan",
 	"postmovo_plan_feature_networks": "Every network, X included",
 	"postmovo_plan_feature_x_posts": "{count} posts a month on X",

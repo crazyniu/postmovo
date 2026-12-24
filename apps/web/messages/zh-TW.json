@@ -3352,6 +3352,7 @@
 	"postmovo_notice_prepared_open": "查看回覆",
 	"postmovo_plan_none": "尚未選擇方案",
 	"postmovo_plan_needed": "選擇方案後即可發布和排程貼文。",
+	"postmovo_plan_ready_to_send": "內容已準備好，選好方案就會自動發出。",
 	"postmovo_plan_choose": "選擇方案",
 	"postmovo_plan_feature_networks": "所有平台，包括 X",
 	"postmovo_plan_feature_x_posts": "X 每月 {count} 篇貼文",
