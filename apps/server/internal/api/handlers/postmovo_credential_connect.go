@@ -72,6 +72,20 @@ type ConnectCredentialsInput struct {
 
 type ConnectCredentialsOutput struct{ Body AccountConnectionResponse }
 
+// Huma may include rejected credentials or malformed request bodies in
+// validation details. Suppress those details only on credential routes.
+type credentialAPI struct{ huma.API }
+
+func (api credentialAPI) Transform(ctx huma.Context, status string, body any) (any, error) {
+	switch problem := body.(type) {
+	case *ErrorModel:
+		problem.Errors = nil
+	case *huma.ErrorModel:
+		problem.Errors = nil
+	}
+	return api.API.Transform(ctx, status, body)
+}
+
 func (h *OAuthHandler) RegisterCredentialConnect(api huma.API) {
 	api = credentialAPI{api}
 	huma.Register(api, huma.Operation{

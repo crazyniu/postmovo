@@ -1,9 +1,9 @@
 <script lang="ts">
-	// PostMovo fork: a post's details in a side drawer, as Zernio's: what was
-	// written, the numbers once it is out, how it stands on each channel, and
-	// each channel's own settings. It opens over the Posts page from any view
-	// and over Insights, so the list stays where it was. Opening it asks no
-	// network for anything; its refresh button does.
+	// PostMovo fork: a post's details in a side drawer: what was written, the
+	// numbers once it is out, how it stands on each channel, and each channel's
+	// own settings. It opens over the Posts page from any view and over
+	// Insights, so the list stays where it was. Opening it asks no network for
+	// anything; its refresh button does.
 	import type { Snippet } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { capabilityCatalogQueryOptions } from '@openpost/query-catalog';
@@ -15,6 +15,7 @@
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { triesAgain } from '#lib/delivery-outcome.ts';
 	import { publicationStatusLabel } from '#lib/publication-status.ts';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { settingLabel } from '#lib/setting-label.ts';
@@ -266,14 +267,19 @@
 												)}{#if when(rendition)}{` · ${when(rendition)}`}{/if}
 											</p>
 										</div>
-										<Badge tone={handedOver(rendition) ? 'warning' : postTone(rendition.status)}
+										<Badge
+											tone={handedOver(rendition)
+												? 'warning'
+												: postTone(triesAgain(rendition) ? 'retrying' : rendition.status)}
 											>{handedOver(rendition)
 												? m.postmovo_publish_finish_in({
 														platform: getPlatformName(rendition.platform)
 													})
 												: postedByPerson(rendition)
 													? m.postmovo_publish_by_you()
-													: publicationStatusLabel(rendition.status)}</Badge
+													: publicationStatusLabel(
+															triesAgain(rendition) ? 'retrying' : rendition.status
+														)}</Badge
 										>
 									</div>
 									{#if handedOver(rendition)}
@@ -289,7 +295,12 @@
 										</p>
 									{/if}
 									{#if rendition.status === 'failed' && rendition.error_message}
-										<p class="mt-2 text-xs text-destructive">
+										<p
+											class={[
+												'mt-2 text-xs',
+												triesAgain(rendition) ? 'text-muted-foreground' : 'text-destructive'
+											]}
+										>
 											{serverWords(rendition.error_message)}
 										</p>
 									{/if}

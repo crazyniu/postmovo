@@ -86,3 +86,23 @@ func TestCommentReceivedFiresOncePerComment(t *testing.T) {
 	require.Contains(t, (*got)[0].body, `"comment_id":"c-1"`)
 	require.Contains(t, (*got)[0].body, `"text":"Love it"`)
 }
+
+func TestAFailedTryIsNoEventWhileAnotherFollows(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	service, db, server, got := newTestService(t, http.StatusNoContent)
+	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.failed"})
+	require.NoError(t, err)
+
+	for _, try := range []struct{ id, metadata string }{{"try-1", `{"retryable":true}`}, {"try-3", `{"retryable":false}`}} {
+		require.NoError(t, EnqueueEvent(ctx, db, models.PublicationLifecycleEvent{
+			ID: try.id, WorkspaceID: "ws-1", PublicationID: "post-1", RenditionID: "v-1",
+			Type: "failed", Status: "failed", Message: "The network is busy.", MetadataJSON: try.metadata,
+		}))
+	}
+
+	require.Len(t, runJobs(t, db, service), 1)
+	require.Len(t, *got, 1)
+	require.Contains(t, (*got)[0].body, `"id":"try-3"`)
+	require.Contains(t, (*got)[0].body, `"message":"The network is busy."`)
+}

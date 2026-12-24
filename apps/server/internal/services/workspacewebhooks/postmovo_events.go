@@ -92,3 +92,12 @@ func EnqueueCommentReceived(ctx context.Context, db bun.IDB, publicationID strin
 	}
 	return enqueueToSubscribers(ctx, db, item.WorkspaceID, eventID, "comment.received", string(payload), at)
 }
+
+// anotherTryFollows reports whether PostMovo publishes a failed post again by
+// itself. Subscribers hear of the failure once no try follows it.
+func anotherTryFollows(data json.RawMessage) bool {
+	var failure struct {
+		Retryable bool `json:"retryable"`
+	}
+	return json.Unmarshal(data, &failure) == nil && failure.Retryable
+}

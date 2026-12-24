@@ -1,6 +1,6 @@
 <script lang="ts">
 	// PostMovo fork: the Posts page. Buffer's Queue, Drafts, Approvals and Sent
-	// tabs over upstream's publication lists, shown as Zernio's posts page: a
+	// tabs over upstream's publication lists, shown as a
 	// grid of cards, a table with each post's numbers, or the calendar, under
 	// one toolbar of filters. A click on a post opens its details in a drawer.
 	import { goto } from '$app/navigation';
@@ -37,6 +37,7 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
+	import { triesAgain } from '#lib/delivery-outcome.ts';
 	import { publicationStatusLabel } from '#lib/publication-status.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import {
@@ -450,9 +451,11 @@
 				platform: rendition.platform,
 				...channelOf(rendition)
 			}));
-		const failedOne = renditions.find((rendition) => rendition.status === 'failed');
+		const failures = renditions.filter((rendition) => rendition.status === 'failed');
+		const failedOne = failures.find((rendition) => !triesAgain(rendition)) ?? failures[0];
+		const retrying = Boolean(failedOne && triesAgain(failedOne));
 		let state = publication.status;
-		if (failedOne) state = 'failed';
+		if (failedOne) state = retrying ? 'retrying' : 'failed';
 		else if (split) {
 			const shared = renditions[0]?.status;
 			if (
@@ -483,14 +486,16 @@
 						: off || publicationStatusLabel(state),
 			tone: waiting || handed ? 'warning' : off ? 'neutral' : postTone(state),
 			at: list ? tabDate(publication, list, inChannel) : postDate(publication),
-			error: serverWords(failedOne?.error_message ?? ''),
-			warning: !queuedHere
-				? ''
-				: renditions.some((rendition) => needsReconnectByID(rendition.social_account_id))
-					? m.postmovo_publish_reconnect_warning()
-					: renditions.some((rendition) => pausedChannels.has(rendition.social_account_id))
-						? m.postmovo_queue_paused_chip()
-						: ''
+			error: retrying ? '' : serverWords(failedOne?.error_message ?? ''),
+			warning: retrying
+				? serverWords(failedOne?.error_message ?? '')
+				: !queuedHere
+					? ''
+					: renditions.some((rendition) => needsReconnectByID(rendition.social_account_id))
+						? m.postmovo_publish_reconnect_warning()
+						: renditions.some((rendition) => pausedChannels.has(rendition.social_account_id))
+							? m.postmovo_queue_paused_chip()
+							: ''
 		};
 	}
 	const tabPosts = $derived(
@@ -1146,7 +1151,7 @@
 				>
 				{m.postmovo_publish_checking_hint({ platform: getPlatformName(rendition.platform) })}
 			</p>
-		{:else if canEdit}
+		{:else if canEdit && !triesAgain(rendition)}
 			<div class="mt-2 flex flex-wrap gap-2">
 				{#if recovery === 'retry' && needsEdit(rendition)}
 					<Button size="sm" onclick={() => void editAndRetry(publication)}

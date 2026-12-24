@@ -54,11 +54,9 @@ type contentSegmentFingerprint struct {
 }
 
 type settingsFingerprint struct {
-	PublishingConnectionID string                `json:"publishing_connection_id,omitempty"`
-	BackendAccountID       string                `json:"backend_account_id,omitempty"`
-	Version                int                   `json:"version"`
-	Destination            json.RawMessage       `json:"destination"`
-	Segments               []segmentSettingsHash `json:"segments"`
+	Version     int                   `json:"version"`
+	Destination json.RawMessage       `json:"destination"`
+	Segments    []segmentSettingsHash `json:"segments"`
 }
 
 type segmentSettingsHash struct {
@@ -295,9 +293,6 @@ func (inputs *snapshotInputs) snapshot(renditionID string) (Snapshot, error) {
 	if err != nil {
 		return Snapshot{}, err
 	}
-	// Pin the route, but permit credential rotation for the same destination.
-	settings.PublishingConnectionID = account.PublishingConnectionID
-	settings.BackendAccountID = account.BackendAccountID
 	settingsHash, err := hashCanonical("publication-settings-v1", settings)
 	if err != nil {
 		return Snapshot{}, err

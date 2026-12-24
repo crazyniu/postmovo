@@ -76,7 +76,6 @@ var errLastGrantDestination = errors.New("last active oauth grant destination")
 
 type OAuthHandler struct {
 	networkReview                config.PostmovoNetworkReview
-	zernio                       config.ZernioKey
 	db                           *bun.DB
 	crypto                       *crypto.TokenEncryptor
 	providers                    map[string]platform.Adapter
@@ -248,10 +247,6 @@ type MastodonServerInfo struct {
 }
 
 type ProviderInfo struct {
-	ZernioManage              bool                                  `json:"zernio_manage,omitempty" doc:"May manage this workspace's Zernio key and network permissions."`
-	ZernioServerKey           bool                                  `json:"zernio_server_key,omitempty" doc:"This workspace can use a server-managed Zernio key."`
-	ZernioAvailable           bool                                  `json:"zernio_available,omitempty" doc:"The signed-in workspace member may connect this network through Zernio."`
-	ZernioConfigured          bool                                  `json:"zernio_configured,omitempty" doc:"This workspace has configured a Zernio API key."`
 	Platform                  string                                `json:"platform" doc:"Provider key"`
 	DisplayName               string                                `json:"display_name" doc:"Human-readable provider name"`
 	AuthMode                  string                                `json:"auth_mode" doc:"Primary connection method retained for compatibility"`
@@ -332,7 +327,6 @@ type ListAccountsInput struct {
 }
 
 type AccountResponse struct {
-	PublishingBackend      string     `json:"publishing_backend,omitempty" doc:"Publishing backend when the account uses an external service."`
 	ID                     string     `json:"id" doc:"Account ID"`
 	Alias                  string     `json:"alias,omitempty" doc:"Internal account label. Does not change the provider identity."`
 	Slug                   string     `json:"slug" doc:"User-editable account slug for CLI selectors"`

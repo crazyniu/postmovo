@@ -64,13 +64,9 @@
 		[getPlatformName(channel.platform), connectedAccountKind(channel)].filter(Boolean).join(' · ');
 	// A sign-in shared with other channels stays; otherwise disconnecting removes it.
 	const sharesSignIn = (channel: SocialAccount) => (channel.grant_destination_count ?? 0) > 1;
-	// Zernio holds the sign-in of its channels, so there is none here to remove.
-	const usesZernio = (channel: SocialAccount) => channel.publishing_backend === 'zernio';
-	const canDisconnect = (channel: SocialAccount) =>
-		usesZernio(channel) ? workspace?.role === 'admin' : workspace?.can_edit === true;
+	const canDisconnect = $derived(workspace?.can_edit === true);
 	function removalDescription(channel: SocialAccount) {
 		const account = channelName(channel);
-		if (usesZernio(channel)) return m.accounts_zernio_disconnect_body({ account });
 		if (sharesSignIn(channel))
 			return m.accounts_disconnect_destination_body({
 				count: channel.grant_destination_count ?? 0,
@@ -86,10 +82,9 @@
 		const channel = removing;
 		if (!channel) return { ok: false };
 		const path = { params: { path: { account_id: channel.id } } };
-		const result =
-			usesZernio(channel) || sharesSignIn(channel)
-				? await client.DELETE('/accounts/{account_id}', path)
-				: await client.DELETE('/accounts/{account_id}/grant', path);
+		const result = sharesSignIn(channel)
+			? await client.DELETE('/accounts/{account_id}', path)
+			: await client.DELETE('/accounts/{account_id}/grant', path);
 		if (result.error) {
 			return {
 				ok: false,
@@ -183,7 +178,7 @@
 				kind={channelKind(channel)}
 				paused={pausedChannels.has(channel.id)}
 				{canConnect}
-				canDisconnect={canDisconnect(channel)}
+				{canDisconnect}
 				onrefresh={() => connectDialog.show(channel.platform)}
 				onpause={() => {
 					pausing = channel;

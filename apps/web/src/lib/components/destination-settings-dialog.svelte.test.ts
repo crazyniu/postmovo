@@ -69,44 +69,24 @@ async function userEventEscape(): Promise<void> {
 }
 
 describe('DestinationSettingsDialog', () => {
-	it('requires an explicit TikTok confirmation and sends the selected Zernio audience unchanged', async () => {
+	it('names TikTok audiences in words and sends the chosen value unchanged', async () => {
 		const onChange = vi.fn();
 		const screen = await render(DestinationSettingsDialog, {
 			props: {
 				open: true,
-				account: { ...xAccount, platform: 'tiktok', publishing_backend: 'zernio' },
+				account: { ...xAccount, platform: 'tiktok' },
 				settings: [
 					setting('privacy_level', 'Who can view this post', {
 						control: 'select',
 						type: 'select',
 						required: true,
 						options: ['PUBLIC_TO_EVERYONE', 'SELF_ONLY']
-					}),
-					setting('content_preview_confirmed', 'I previewed this post', {
-						control: 'boolean',
-						type: 'boolean',
-						required: true
-					}),
-					setting('express_consent_given', 'I agree to publish this post to TikTok', {
-						control: 'boolean',
-						type: 'boolean',
-						required: true
 					})
 				],
-				values: {
-					privacy_level: 'PUBLIC_TO_EVERYONE',
-					content_preview_confirmed: true,
-					express_consent_given: false
-				},
+				values: { privacy_level: 'PUBLIC_TO_EVERYONE' },
 				onChange
 			}
 		});
-		await screen.getByRole('button', { name: 'Done' }).click();
-		await expect
-			.element(screen.getByRole('alert'))
-			.toHaveTextContent(/I agree to publish this post/);
-		await screen.getByRole('checkbox', { name: /I agree to publish this post/ }).click();
-		expect(onChange).toHaveBeenCalledWith('express_consent_given', true);
 		await screen.getByRole('button', { name: 'Who can view this post' }).click();
 		await screen.getByRole('option', { name: 'Only me' }).click();
 		expect(onChange).toHaveBeenCalledWith('privacy_level', 'SELF_ONLY');

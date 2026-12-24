@@ -29,20 +29,12 @@ function accountSoftwareName(account: SocialAccount): string {
 	return getPlatformName(software);
 }
 
-export function destinationPlatformName(
-	account: Pick<SocialAccount, 'platform' | 'publishing_backend'>
-): string {
-	const platform = getPlatformName(account.platform);
-	return account.publishing_backend === 'zernio'
-		? m.accounts_zernio_platform({ platform })
-		: platform;
+export function destinationPlatformName(account: Pick<SocialAccount, 'platform'>): string {
+	return getPlatformName(account.platform);
 }
 
 export function destinationAccountLabel(
-	account: Pick<
-		SocialAccount,
-		'account_username' | 'platform' | 'slug' | 'account_id' | 'publishing_backend'
-	>
+	account: Pick<SocialAccount, 'account_username' | 'platform' | 'slug' | 'account_id'>
 ): string {
 	return formatAccountPlatformLabel(
 		formatSocialAccountName(account.account_username, account.platform) ||
@@ -54,7 +46,6 @@ export function destinationAccountLabel(
 }
 
 function accountPlatformName(account: SocialAccount, entries: ProviderEntry[]): string {
-	if (account.publishing_backend === 'zernio') return destinationPlatformName(account);
 	const softwareName = accountSoftwareName(account);
 	if (softwareName) return softwareName;
 	const provider = entries.find((entry) => entry.platform === account.platform);
@@ -167,21 +158,13 @@ export function providerReadinessMessage(provider: ProviderEntry): string {
 	return readinessStateMessage(providerReadiness(provider).state, providerTitle(provider));
 }
 
-export function providerHasNativeConnection(provider: ProviderEntry): boolean {
+export function providerCanConnect(provider: ProviderEntry): boolean {
 	return (
-		provider.auth_mode !== 'zernio' &&
-		provider.status !== 'planned' &&
-		provider.configured &&
-		providerReadiness(provider).canProceed
+		provider.status !== 'planned' && provider.configured && providerReadiness(provider).canProceed
 	);
 }
 
-export function providerCanConnect(provider: ProviderEntry): boolean {
-	return provider.zernio_available === true || providerHasNativeConnection(provider);
-}
-
 export function providerNeedsAdminSetup(provider: ProviderEntry): boolean {
-	if (provider.zernio_available) return false;
 	if (provider.status === 'planned') return true;
 	const action = providerReadiness(provider).action;
 	return action === 'configure' || action === 'contact_admin';

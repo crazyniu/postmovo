@@ -3,7 +3,6 @@ package api
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -12,7 +11,6 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
 	"github.com/labstack/echo/v4"
@@ -205,20 +203,13 @@ func runReviewOnlySweep(t *testing.T) map[string]sweepResult {
 	insert(&models.MediaAttachment{ID: "media-1", WorkspaceID: "ws-1", FilePath: "media-1.png", MimeType: "image/png", FileHash: "media-1"})
 	insert(&models.PublicationAsset{PublicationID: "draft-1", MediaID: "media-1"})
 
-	// Give the client a real target and a pending sign-in from its own session.
+	// Give the client a real target.
 	// Missing revisions, invalid dates and expired state fail before authorization.
 	note, err := scratchpad.New(db).Create(ctx, workspaceaccess.ActorFacts{UserID: "user-1"}, scratchpad.ScratchpadInput{
 		WorkspaceID: "ws-1", Text: "Private launch notes",
 	})
 	require.NoError(t, err)
-	const state = "239b9359-97be-49f4-a64a-6c8c7707b302"
-	insert(&models.AuthChallenge{
-		ID:   fmt.Sprintf("%x", sha256.Sum256([]byte("session-1\x00"+state))),
-		Type: "zernio_connect", UserID: "client-1", CreatedAt: time.Now(), ExpiresAt: time.Now().Add(time.Hour),
-		Payload: `{"Workspace":"ws-1","Network":"linkedin","RemoteID":"pending-1"}`,
-	})
 	bodies := map[string]any{
-		"complete-zernio":        map[string]string{"state": state},
 		"update-scratchpad-item": scratchpad.ScratchpadInput{WorkspaceID: note.WorkspaceID, Text: "Client edit", ExpectedRevision: note.Revision},
 		"plan-scratchpad": map[string]any{"workspace_id": note.WorkspaceID, "items": []scratchpad.ScratchpadPlanChange{
 			{ID: note.ID, ExpectedRevision: note.Revision, PlannedDate: "2031-01-01"},

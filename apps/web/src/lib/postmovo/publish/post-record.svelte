@@ -8,6 +8,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { components } from '#lib/api/types.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { triesAgain } from '#lib/delivery-outcome.ts';
 	import { publicationStatusLabel, publicationStatusTone } from '#lib/publication-status.ts';
 	import { commentsHref } from '../community/comments-href.ts';
 	import { renditionChannel } from './channel-name.ts';
@@ -49,6 +50,10 @@
 	// The log is long and rarely needed: it loads when first opened.
 	let historyOpen = $state(false);
 	const renditions = $derived(publication.renditions ?? []);
+	const failures = $derived(renditions.filter((rendition) => rendition.status === 'failed'));
+	const status = $derived(
+		failures.length > 0 && failures.every(triesAgain) ? 'retrying' : publication.status
+	);
 	const title = $derived(sharedTitle(publication));
 	const sent = $derived(
 		showNumbers ? renditions.filter((rendition) => rendition.status === 'published') : []
@@ -98,9 +103,7 @@
 
 		<section class="rounded-xl border bg-card p-4 sm:p-5" data-testid="post-record-summary">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-				<Badge tone={publicationStatusTone(publication.status)}
-					>{publicationStatusLabel(publication.status)}</Badge
-				>
+				<Badge tone={publicationStatusTone(status)}>{publicationStatusLabel(status)}</Badge>
 				<span>{when}</span>
 			</div>
 			<div class="mt-3 space-y-4">

@@ -24,7 +24,6 @@ type viewRow struct {
 	RenditionID        string    `bun:"rendition_id"`
 	Platform           string    `bun:"platform"`
 	CapabilityState    string    `bun:"capability_state_json"`
-	ConnectionID       string    `bun:"publishing_connection_id"`
 	AccountScopes      string    `bun:"account_scopes"`
 	GrantScopes        string    `bun:"grant_scopes"`
 	DeletionState      string    `bun:"deletion_state"`
@@ -52,7 +51,6 @@ func LoadViews(ctx context.Context, db bun.IDB, publicationIDs []string) (map[st
 		Join("LEFT JOIN network_post_deletions AS d ON d.rendition_id = r.id").
 		Join("LEFT JOIN analytics_sync_states AS st ON st.id = 'rendition:' || r.id").
 		ColumnExpr("r.id AS rendition_id, sa.platform, sa.capability_state_json").
-		ColumnExpr("COALESCE(sa.publishing_connection_id, '') AS publishing_connection_id").
 		ColumnExpr("sa.granted_scopes AS account_scopes, COALESCE(g.granted_scopes, '') AS grant_scopes").
 		ColumnExpr("EXISTS (SELECT 1 FROM jobs AS j WHERE j.id = d.job_id AND j.status IN (?)) AS deletion_running", bun.List(runningJobStatuses)).
 		ColumnExpr("COALESCE(d.state, '') AS deletion_state, COALESCE(d.error_code, '') AS deletion_error_code").
@@ -71,7 +69,7 @@ func LoadViews(ctx context.Context, db bun.IDB, publicationIDs []string) (map[st
 			scopes = row.GrantScopes
 		}
 		view := View{
-			Support: platform.PostDeleteSupportFor(row.Platform, row.CapabilityState, row.ConnectionID, scopes),
+			Support: platform.PostDeleteSupportFor(row.Platform, row.CapabilityState, scopes),
 		}
 		switch {
 		case row.DeletionState == StateDeleted:

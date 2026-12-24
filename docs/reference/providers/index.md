@@ -40,21 +40,6 @@ OpenPost loads the effective registry at startup. Restart OpenPost after you cha
 
 If connection or publishing fails, use [Provider Troubleshooting](troubleshooting.md) to collect diagnostics and map common OAuth, permission, media URL, and publishing errors to the right fix.
 
-## Publishing through Zernio
-
-You need a [Zernio account](https://zernio.com) to create a key.
-
-The tables on this page describe direct connections. On Hosted and self-hosted instances, an instance admin can configure [one Zernio key](../configuration/environment-variables.md#zernio-publishing), a profile and allowed networks for a workspace they administer. Members with connection rights choose **Continue with Zernio** and authorize the destination in their browser. The OpenPost server verifies the sign-in with Zernio. The account keeps its network name and reports `publishing_backend: "zernio"`. Each destination uses the matching connection for delivery. OpenPost records success after Zernio confirms that destination.
-
-- Facebook Pages, Threads, LinkedIn, X, Google Business and Discord support text or a single JPEG or PNG. Existing Bluesky and Telegram connections have the same limits. Use direct connections for new Bluesky and Telegram accounts.
-- Instagram and Pinterest require one image. Pinterest also requires a board ID.
-- YouTube and TikTok require one MP4 and an explicit audience or visibility choice.
-- Slack supports channel text through Zernio or a direct bot connection.
-- Existing Snapchat connections support Saved Story photos and Spotlight videos on eligible Public Profiles. Snap currently blocks new Zernio connections.
-- WhatsApp Business cannot be connected. Accounts connected earlier stay listed and can be disconnected.
-
-OpenPost uploads files directly. Analytics, comments and reviews are opt-in per account. See [Zernio setup and format limits](https://postmovo.com/docs/self-hosting/integrations/zernio).
-
 ## Support matrix
 
 What the code can publish. The network's own review and the account type may allow less.

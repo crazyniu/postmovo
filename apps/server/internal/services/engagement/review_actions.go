@@ -248,7 +248,7 @@ func (s *Service) reviewActionAuthority(ctx context.Context, item models.Engagem
 		return activityAuthority{}, nil, fmt.Errorf("review reply permission is missing")
 	}
 	reviews, ok := adapter.(platform.ReviewAdapter)
-	if !ok || (s.tokenSource == nil && authority.Account.PublishingConnectionID == "") {
+	if !ok || s.tokenSource == nil {
 		return activityAuthority{}, nil, fmt.Errorf("review replies are unavailable")
 	}
 

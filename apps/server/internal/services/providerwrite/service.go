@@ -349,7 +349,7 @@ func (s *Service) keepLateExternalURL(ctx context.Context, attempt *models.Provi
 //nolint:gocyclo // Every provider outcome remains visible in this durable state-machine boundary.
 func (s *Service) sendPrepared(ctx context.Context, attempt *models.ProviderWriteAttempt, send SendFunc) (platform.PublishResult, error) {
 	control := &Control{service: s, attempt: attempt, ctx: ctx}
-	result, sendErr := send(platform.WithWriteKey(ctx, attempt.IdempotencyKey), control)
+	result, sendErr := send(ctx, control)
 	current, loadErr := s.loadAttempt(context.WithoutCancel(ctx), attempt.ID)
 	if loadErr != nil {
 		return platform.PublishResult{}, loadErr

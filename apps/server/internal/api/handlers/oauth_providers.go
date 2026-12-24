@@ -4,16 +4,13 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"slices"
 	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/capabilities"
-	"github.com/openpost/backend/internal/config"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/providerreadiness"
-	"github.com/openpost/backend/internal/services/publishingconnections"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/textutil"
 )
@@ -152,11 +149,6 @@ func (h *OAuthHandler) fediverseCapabilityState(ctx context.Context, platformNam
 	return state
 }
 
-func (h *OAuthHandler) RegisterPublishingConnections(api huma.API, key config.ZernioKey) {
-	h.zernio = key
-	h.RegisterZernio(api)
-}
-
 func (h *OAuthHandler) ListProviders(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "list-account-providers",
@@ -170,11 +162,6 @@ func (h *OAuthHandler) ListProviders(api huma.API) {
 		if input.WorkspaceID != "" {
 			if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelRead); err != nil {
 				return nil, err
-			}
-			var err error
-			infos, err = h.withPublishingConnections(ctx, input.WorkspaceID, infos)
-			if err != nil {
-				return nil, huma.Error500InternalServerError("failed to read publishing connections")
 			}
 		}
 		infos = h.closeNetworksInReview(infos, input.WorkspaceID)
@@ -397,37 +384,4 @@ func configuredCompatServers(providers map[string]platform.Adapter, provider str
 		})
 	}
 	return servers
-}
-
-func (h *OAuthHandler) withPublishingConnections(ctx context.Context, workspace string, infos []ProviderInfo) ([]ProviderInfo, error) {
-	actor := workspaceActor(ctx, middleware.GetUserID(ctx))
-	service := publishingconnections.Service{DB: h.db, ServerKey: h.zernio}
-	enabled, err := service.ConnectionOptions(ctx, actor, workspace)
-	if err != nil {
-		return nil, err
-	}
-	manage := publishingconnections.AuthorizeManagement(ctx, h.db, actor, workspace) == nil
-	var configured bool
-	if manage {
-		configured, err = publishingconnections.Configured(ctx, h.db, workspace)
-		if err != nil {
-			return nil, err
-		}
-	}
-	for _, network := range enabled {
-		if !slices.ContainsFunc(infos, func(i ProviderInfo) bool { return i.Platform == network }) {
-			infos = append(infos, ProviderInfo{Platform: network, DisplayName: capabilities.ProviderDisplayName(network), AuthMode: "zernio", Status: providerStatusAvailable, Configured: true, Readiness: providerreadiness.Decision{State: providerreadiness.EffectiveStateHealthy, Connectable: true}})
-		}
-	}
-	for i := range infos {
-		info := &infos[i]
-		if !capabilities.SupportsZernio(info.Platform) {
-			continue
-		}
-		info.ZernioAvailable = slices.Contains(enabled, info.Platform)
-		info.ZernioManage = manage
-		info.ZernioServerKey = manage && h.zernio.ForWorkspace(workspace) != ""
-		info.ZernioConfigured = manage && configured
-	}
-	return infos, nil
 }

@@ -145,11 +145,7 @@ func (h *ProviderReadinessHandler) buildProviderReadiness(
 		if accountReadiness.Analytics != nil {
 			item.Accounts = append(item.Accounts, accountReadiness)
 		}
-		catalog := capabilities.All()
-		if account.PublishingConnectionID != "" {
-			catalog = capabilities.ZernioCatalog(provider)
-		}
-		for _, capability := range catalog {
+		for _, capability := range capabilities.All() {
 			if capability.Provider != provider {
 				continue
 			}

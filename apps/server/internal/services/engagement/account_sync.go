@@ -40,10 +40,6 @@ func (s *Service) SetActivityProvider(name string, adapter platform.AccountActiv
 }
 
 func (s *Service) activityAdapter(account models.SocialAccount) platform.AccountActivityAdapter {
-	if account.PublishingConnectionID != "" {
-		adapter, _ := s.ConnectionFeatures.For(account).(platform.AccountActivityAdapter)
-		return adapter
-	}
 	if account.Platform == "x" {
 		return nil
 	}
@@ -65,7 +61,7 @@ func activityFeed(adapter platform.AccountActivityAdapter, feed string) (platfor
 
 func (s *Service) refreshAccountActivity(ctx context.Context, workspaceID string, force bool) (int, error) {
 	s.providersMu.RLock()
-	configured := len(s.activityProviders) > 0 || s.ConnectionFeatures != nil
+	configured := len(s.activityProviders) > 0
 	s.providersMu.RUnlock()
 	if !configured {
 		return 0, nil

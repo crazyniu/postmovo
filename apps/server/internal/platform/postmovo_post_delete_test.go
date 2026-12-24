@@ -152,24 +152,23 @@ func TestYouTubeDeletesTheVideo(t *testing.T) {
 
 func TestPostDeleteSupportFollowsNetworkConnectionAndGrant(t *testing.T) {
 	cases := []struct {
-		name, provider, state, connection, scopes string
-		want                                      PostDeleteSupport
+		name, provider, state, scopes string
+		want                          PostDeleteSupport
 	}{
-		{"facebook page", "facebook", "{}", "", "pages_show_list pages_manage_posts", PostDeleteSupport{Supported: true}},
-		{"grant without listed scopes", "youtube", "{}", "", "", PostDeleteSupport{Supported: true}},
-		{"instagram before the delete permission", "instagram", "{}", "", "instagram_basic instagram_content_publish", PostDeleteSupport{Supported: true, ReconnectRequired: true}},
-		{"instagram with it", "instagram", "{}", "", "instagram_basic,instagram_manage_contents", PostDeleteSupport{Supported: true}},
-		{"instagram login", "instagram", `{"connection_type":"instagram_login"}`, "", "instagram_business_basic", PostDeleteSupport{Reason: "Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app."}},
-		{"bluesky app password", "bluesky", "{}", "", "", PostDeleteSupport{Supported: true}},
-		{"mastodon", "mastodon", "{}", "", "read write", PostDeleteSupport{Supported: true}},
-		{"telegram bot", "telegram", `{"connection_mode":"bot"}`, "", "", PostDeleteSupport{Supported: true}},
-		{"tiktok", "tiktok", "{}", "", "video.publish", PostDeleteSupport{Reason: "TikTok doesn't let apps delete posts. Delete it in the TikTok app."}},
-		{"external publishing connection", "facebook", "{}", "conn-1", "", PostDeleteSupport{Reason: "PostMovo can't delete posts on this connection. Delete it in the Facebook app."}},
-		{"network without delete yet", "x", "{}", "", "tweet.write", PostDeleteSupport{Reason: "PostMovo can't delete X posts yet. Delete it in the X app."}},
+		{"facebook page", "facebook", "{}", "pages_show_list pages_manage_posts", PostDeleteSupport{Supported: true}},
+		{"grant without listed scopes", "youtube", "{}", "", PostDeleteSupport{Supported: true}},
+		{"instagram before the delete permission", "instagram", "{}", "instagram_basic instagram_content_publish", PostDeleteSupport{Supported: true, ReconnectRequired: true}},
+		{"instagram with it", "instagram", "{}", "instagram_basic,instagram_manage_contents", PostDeleteSupport{Supported: true}},
+		{"instagram login", "instagram", `{"connection_type":"instagram_login"}`, "instagram_business_basic", PostDeleteSupport{Reason: "Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app."}},
+		{"bluesky app password", "bluesky", "{}", "", PostDeleteSupport{Supported: true}},
+		{"mastodon", "mastodon", "{}", "read write", PostDeleteSupport{Supported: true}},
+		{"telegram bot", "telegram", `{"connection_mode":"bot"}`, "", PostDeleteSupport{Supported: true}},
+		{"tiktok", "tiktok", "{}", "video.publish", PostDeleteSupport{Reason: "TikTok doesn't let apps delete posts. Delete it in the TikTok app."}},
+		{"network without delete yet", "x", "{}", "tweet.write", PostDeleteSupport{Reason: "PostMovo can't delete X posts yet. Delete it in the X app."}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			require.Equal(t, tc.want, PostDeleteSupportFor(tc.provider, tc.state, tc.connection, tc.scopes))
+			require.Equal(t, tc.want, PostDeleteSupportFor(tc.provider, tc.state, tc.scopes))
 		})
 	}
 }

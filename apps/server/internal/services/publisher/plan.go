@@ -91,10 +91,6 @@ func (s *Service) nativeProvider(account *models.SocialAccount) (platform.Publis
 }
 
 func publisherRenditionCapability(account *models.SocialAccount, rendition *models.Rendition) capabilities.Capability {
-	if account.PublishingConnectionID != "" {
-		capability, _ := capabilities.ZernioCapability(account.Platform, rendition.Profile, rendition.OutputProfile)
-		return capability
-	}
 	if capability, found := capabilities.FindOutput(account.Platform, rendition.OutputProfile); found {
 		return capability
 	}
@@ -157,22 +153,11 @@ func (s *Service) resolveDeliveryTarget(
 		return nil, err
 	}
 	var err error
-	if account.PublishingConnectionID != "" {
-		if s.connectionPublisher == nil || rendition.Platform != account.Platform {
-			return nil, fmt.Errorf("publishing connection is unavailable")
-		}
-		target.providerKey = account.PublishingBackend
-		target.provider, err = s.connectionPublisher(ctx, *account)
-		if err != nil {
-			return nil, &credentialError{operation: "publishing connection", cause: err}
-		}
-	} else {
-		if target.provider, target.providerKey, err = s.nativeProvider(account); err != nil {
-			return nil, err
-		}
-		_, usesInstanceCredential := target.provider.(platform.InstanceCredentialPublisher)
-		target.refreshable = !usesInstanceCredential
+	if target.provider, target.providerKey, err = s.nativeProvider(account); err != nil {
+		return nil, err
 	}
+	_, usesInstanceCredential := target.provider.(platform.InstanceCredentialPublisher)
+	target.refreshable = !usesInstanceCredential
 	if target.refreshable {
 		if target.token, err = s.tm.GetValidAccessToken(ctx, account.ID); err != nil {
 			return nil, &credentialError{operation: "auth error", cause: err}
@@ -210,13 +195,6 @@ func (s *Service) buildDeliveryPlan(
 	}
 	if err := s.prepareSegments(ctx, plan, rows); err != nil {
 		return nil, err
-	}
-	if plan.account.PublishingConnectionID != "" && len(plan.segments) != 1 {
-		// Zernio sends a thread as one request, never as a reply chain.
-		_, threads := plan.provider.(platform.ThreadPublisher)
-		if len(plan.segments) == 0 || plan.readiness.capability.Profile != models.ContentProfileThread || !threads {
-			return nil, fmt.Errorf("expected one post segment for this Zernio format")
-		}
 	}
 	for i := range plan.segments {
 		segment := &plan.segments[i]
@@ -333,7 +311,7 @@ func (s *Service) resolveSegmentText(
 		settings[field], destination[field] = caption, caption
 	}
 	delete(settings, posttext.NativeSettingsKey)
-	if projection != nil && (account.PublishingConnectionID == "" || len(projection.Spans) > 0) {
+	if projection != nil {
 		settings[posttext.NativeSettingsKey] = projection
 	}
 	merged, err := normalizedSettings(mergePublisherSettings(destination, settings))
@@ -470,19 +448,6 @@ func (s *Service) validatePreparedSegment(ctx context.Context, plan *deliveryPla
 
 func (s *Service) prepareOutputSettings(ctx context.Context, plan *deliveryPlan, segment *preparedSegment) error {
 	account := plan.account
-	if account.PublishingConnectionID != "" {
-		if issues := capabilities.ZernioSettingsIssues(plan.readiness.capability, segment.settings); len(issues) != 0 {
-			return fmt.Errorf("publishing settings: %s", issues[0].Message)
-		}
-		// Shared authorship metadata (e.g. attachment requirements) is
-		// evaluated above and is never part of a remote post.
-		delete(segment.settings, "attachment_requirement")
-		delete(segment.settings, "text_card")
-		// No Zernio output consumes per-file settings. Validation already
-		// checked authored options. Ignore null resets and thumbnail metadata.
-		segment.mediaSettings = nil
-		return nil
-	}
 	segment.settings = capabilities.NormalizeSegmentOutputSettings(account.Platform, plan.rendition.OutputProfile, plan.rendition.Profile, capabilityMedia(segment.media), plan.destinationMedia, segment.settings)
 	for i := range segment.mediaSettings {
 		if i < len(segment.media) {

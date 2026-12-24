@@ -45,19 +45,18 @@ var (
 )
 
 type PublicationHandler struct {
-	preflight              *publicationpreflight.Service
-	ConnectionCapabilities ConnectionCapabilityResolver
-	notifications          *notifications.Service
-	db                     *bun.DB
-	auth                   middleware.Authenticator
-	entitlement            entitlements.Service
-	usage                  *usage.Service
-	providers              map[string]platform.Adapter
-	providersMu            sync.RWMutex
-	tokenSource            AccessTokenSource
-	publicMedia            *publicurl.MediaVerifier
-	readiness              *providerreadiness.Service
-	textCards              *publicationcards.Service
+	preflight     *publicationpreflight.Service
+	notifications *notifications.Service
+	db            *bun.DB
+	auth          middleware.Authenticator
+	entitlement   entitlements.Service
+	usage         *usage.Service
+	providers     map[string]platform.Adapter
+	providersMu   sync.RWMutex
+	tokenSource   AccessTokenSource
+	publicMedia   *publicurl.MediaVerifier
+	readiness     *providerreadiness.Service
+	textCards     *publicationcards.Service
 	// beforeQueueTransaction is a deterministic concurrency seam for tests.
 	// Production constructors leave it nil.
 	beforeQueueTransaction func(context.Context) error

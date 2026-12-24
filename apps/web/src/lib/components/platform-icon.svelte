@@ -26,7 +26,6 @@
 	import pinterest from '../../../../../assets/logos/pinterest.svg?raw';
 	import whatsapp from '../../../../../assets/logos/whatsapp.svg?raw';
 	import slack from '../../../../../assets/logos/slack.svg?raw';
-	import snapchat from '../../../../../assets/logos/snapchat.svg?raw';
 	import telegram from '../../../../../assets/logos/telegram.svg?raw';
 	import { getPlatformKey } from '#lib/utils.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -66,7 +65,6 @@
 		['pinterest', pinterest],
 		['whatsapp', whatsapp],
 		['slack', slack],
-		['snapchat', snapchat],
 		['telegram', telegram]
 	]);
 	const platformKey = $derived(getPlatformKey(platform));

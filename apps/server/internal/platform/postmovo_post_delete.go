@@ -62,12 +62,9 @@ var postDeleteScopes = map[string][]string{
 }
 
 // PostDeleteSupportFor resolves delete support from stored account state.
-func PostDeleteSupportFor(provider, capabilityStateJSON, publishingConnectionID, grantedScopes string) PostDeleteSupport {
+func PostDeleteSupportFor(provider, capabilityStateJSON, grantedScopes string) PostDeleteSupport {
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	name := providerDisplayName(provider)
-	if publishingConnectionID != "" {
-		return PostDeleteSupport{Reason: "PostMovo can't delete posts on this connection. Delete it in the " + name + " app."}
-	}
 	required, ok := postDeleteScopes[provider]
 	if !ok {
 		if provider == providerTikTok {

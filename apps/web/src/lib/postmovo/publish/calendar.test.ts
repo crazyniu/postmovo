@@ -149,6 +149,10 @@ describe('Publish calendar', () => {
 		expect(states({ ...post, failure_dismissed_at: '2026-12-15T10:00:00Z' })).toEqual([
 			'published'
 		]);
+		// PostMovo publishes it again by itself: it still waits.
+		const [sent, broke] = post.renditions;
+		const again = { ...post, renditions: [sent, { ...broke, error_retryable: true }] };
+		expect(states(again).toSorted()).toEqual(['published', 'queued']);
 	});
 
 	it('turns a day, hour and quarter into the instant in the workspace time zone', () => {

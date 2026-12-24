@@ -11,7 +11,7 @@ const repo = (path: string) =>
 const cell = (value: string | undefined) => (value && value !== '-' ? Number(value) : undefined);
 const formats = repo('apps/docs/content/docs/guides/media-limits.mdx')
 	.split('\n')
-	.filter((line) => line.startsWith('|') && !line.includes('via Zernio'))
+	.filter((line) => line.startsWith('|'))
 	.map((line) =>
 		line
 			.split('|')

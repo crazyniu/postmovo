@@ -1,6 +1,6 @@
-// PostMovo fork: the Posts page's grid and table views and their toolbar,
-// laid out as Zernio's posts page: one row or card per post, a platform
-// select, a sort select and a filter menu over the Publish tabs.
+// PostMovo fork: the Posts page's grid and table views and their toolbar:
+// one row or card per post, a platform select, a sort select and a filter
+// menu over the Publish tabs.
 import { dayInZone, renditionTime, type PublishTab } from './queue.ts';
 import type { ChannelSelection } from './channel-filter.ts';
 
@@ -35,6 +35,7 @@ export function postTone(status: string): PostTone {
 			return 'success';
 		case 'failed':
 			return 'destructive';
+		case 'retrying':
 		case 'scheduled':
 		case 'publishing':
 		case 'ready':

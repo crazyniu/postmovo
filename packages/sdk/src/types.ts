@@ -425,7 +425,6 @@ export interface PostEvent {
 /** A connected social account. */
 export interface SocialAccount {
   id: string;
-  publishing_backend?: string;
   platform: string;
   slug?: string;
   account_id?: string;

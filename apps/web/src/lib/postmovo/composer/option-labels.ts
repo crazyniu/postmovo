@@ -7,10 +7,10 @@ import { catalogWords } from './catalog-words.svelte.ts';
 const known = new Map<string, () => string>([
 	['content_posting_method:DIRECT_POST', m.postmovo_option_post_directly],
 	['content_posting_method:UPLOAD', m.postmovo_option_send_to_inbox],
-	['privacy_level:PUBLIC_TO_EVERYONE', m.accounts_zernio_audience_everyone],
-	['privacy_level:MUTUAL_FOLLOW_FRIENDS', m.accounts_zernio_audience_friends],
+	['privacy_level:PUBLIC_TO_EVERYONE', m.compose_audience_everyone],
+	['privacy_level:MUTUAL_FOLLOW_FRIENDS', m.compose_audience_friends],
 	['privacy_level:FOLLOWER_OF_CREATOR', m.analytics_summary_followers],
-	['privacy_level:SELF_ONLY', m.accounts_zernio_audience_self],
+	['privacy_level:SELF_ONLY', m.compose_audience_self],
 	['privacy:public', m.preview_public],
 	['privacy:unlisted', m.postmovo_privacy_unlisted],
 	['privacy:private', m.postmovo_privacy_private],

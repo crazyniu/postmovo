@@ -25,7 +25,7 @@ func (err *targetError) DeliveryFailure() deliveryfailure.Failure { return err.f
 func retryLater(cause *SafeError) error {
 	return &targetError{SafeError: cause, failure: deliveryfailure.Failure{
 		Kind: deliveryfailure.KindNetwork, Code: cause.SafeCode(), Retryable: true, Action: deliveryfailure.ActionRetry,
-		Message: "PostMovo could not reach this Telegram chat and will try again by itself.",
+		Message: "This Telegram chat could not be reached. PostMovo will try again.",
 	}}
 }
 

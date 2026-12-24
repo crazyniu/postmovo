@@ -3,6 +3,7 @@ export type DeliveryOutcomeBucket = 'succeeded' | 'handed' | 'pending' | 'failed
 
 export type DeliveryOutcomeInput = {
 	status: string;
+	error_retryable?: boolean;
 	delivery?: {
 		state?: string | null;
 		recovery_action?: string | null;
@@ -11,7 +12,13 @@ export type DeliveryOutcomeInput = {
 
 export type DeliveryOutcomeCounts = Record<DeliveryOutcomeBucket, number>;
 
+/** PostMovo publishes this failed channel again by itself, so it has not ended yet. */
+export function triesAgain(rendition: { status?: string; error_retryable?: boolean }): boolean {
+	return rendition.status === 'failed' && rendition.error_retryable === true;
+}
+
 export function deliveryOutcomeBucket(rendition: DeliveryOutcomeInput): DeliveryOutcomeBucket {
+	if (triesAgain(rendition)) return 'pending';
 	const state = rendition.delivery?.state || rendition.status;
 	if (state === 'live' || state === 'published' || state === 'success') return 'succeeded';
 	if (state === 'awaiting_user') return 'handed';
