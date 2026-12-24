@@ -62,9 +62,10 @@ func TestRetryEligibilityFollowsTheDeliveryProjection(t *testing.T) {
 
 	retryable, err := lifecycle.RetryableFailedRenditions(ctx, db, "post")
 	require.NoError(t, err)
-	require.Len(t, retryable, 2)
+	require.Len(t, retryable, 3)
 	require.Equal(t, "idempotent", retryable[0].ID, "authored order")
 	require.Equal(t, "safe", retryable[1].ID)
+	require.Equal(t, "unrecorded", retryable[2].ID, "nothing was sent")
 
 	byID := map[string]models.Rendition{}
 	for _, rendition := range renditions {
@@ -75,8 +76,9 @@ func TestRetryEligibilityFollowsTheDeliveryProjection(t *testing.T) {
 	require.Equal(t, "attempt-safe", inspected.CurrentAttemptID)
 	_, err = lifecycle.RetryableDelivery(ctx, db, byID["ambiguous"])
 	require.ErrorIs(t, err, lifecycle.ErrRetryNeedsRecovery)
-	_, err = lifecycle.RetryableDelivery(ctx, db, byID["unrecorded"])
-	require.ErrorIs(t, err, lifecycle.ErrRetryNoSafeOutcome)
+	unsent, err := lifecycle.RetryableDelivery(ctx, db, byID["unrecorded"])
+	require.NoError(t, err)
+	require.Empty(t, unsent.CurrentAttemptID)
 	_, err = lifecycle.RetryableDelivery(ctx, db, byID["published"])
 	require.ErrorIs(t, err, lifecycle.ErrRetryNotFailed)
 

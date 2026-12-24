@@ -12,26 +12,24 @@ import (
 )
 
 // Retry eligibility is one rule for REST, MCP and CLI: a failed
-// destination is resent only when its delivery projection records a
-// rejection the provider says is safe to repeat.
+// destination is resent when nothing was sent, or when its delivery
+// projection records a rejection the provider says is safe to repeat.
 var (
 	ErrRetryNotFailed      = errors.New("only a failed destination can be retried")
 	ErrRetryNeedsRecovery  = errors.New("this delivery outcome must be reconciled or resolved manually before another send")
-	ErrRetryNoSafeOutcome  = errors.New("this destination has no confirmed safe delivery outcome to retry")
 	ErrRetryOutcomeChanged = errors.New("the delivery outcome changed; review it before another send")
 )
 
 // retryDecision applies the rule to a destination and its delivery
-// projection, which is nil when none was recorded.
+// projection. Every provider write records a delivery before it reaches the
+// network, so a destination without one was stopped before anything was sent:
+// by an ended sign-in, the plan, a network out of reach or a setting the
+// network does not know. The check that stopped it runs again on the retry.
 func retryDecision(rendition models.Rendition, delivery *models.ProviderDelivery) error {
 	switch {
 	case rendition.Status != models.RenditionStatusFailed:
 		return ErrRetryNotFailed
-	case failedBeforeSending(rendition, delivery):
-		return nil
-	case delivery == nil:
-		return ErrRetryNoSafeOutcome
-	case providerwrite.DeliveryRecoveryAction(*delivery) != providerwrite.RecoveryRetry:
+	case delivery != nil && providerwrite.DeliveryRecoveryAction(*delivery) != providerwrite.RecoveryRetry:
 		return ErrRetryNeedsRecovery
 	}
 	return nil
@@ -61,7 +59,7 @@ func RetryableDelivery(ctx context.Context, db bun.IDB, rendition models.Renditi
 // must still be the same safe rejection the caller inspected.
 func RequireUnchangedRetry(ctx context.Context, db bun.IDB, rendition models.Rendition, inspected models.ProviderDelivery) error {
 	current, err := RetryableDelivery(ctx, db, rendition)
-	if errors.Is(err, ErrRetryNeedsRecovery) || errors.Is(err, ErrRetryNoSafeOutcome) ||
+	if errors.Is(err, ErrRetryNeedsRecovery) ||
 		(err == nil && current.CurrentAttemptID != inspected.CurrentAttemptID) {
 		return ErrRetryOutcomeChanged
 	}

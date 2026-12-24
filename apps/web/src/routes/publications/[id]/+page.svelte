@@ -13,6 +13,7 @@
 	import { writeClipboardText } from '#lib/clipboard.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { buildDeliveryReport } from '#lib/delivery-report.ts';
+	import { unsentPart } from '#lib/delivery-presentation.ts';
 	import { formatSocialAccountName } from '#lib/utils.ts';
 	import { goto } from '$app/navigation';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -24,6 +25,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
+	import { reconnectAction, refreshSignedOut } from '#lib/postmovo/channels/reconnect.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
 	import { followGoingOut } from '#lib/postmovo/publish/follow-going-out.svelte.ts';
 	import PostRecord from '#lib/postmovo/publish/post-record.svelte';
@@ -74,7 +76,7 @@
 	let removeDialogOpen = $state(false);
 	let pendingRemoval = $state.raw<Publication | null>(null);
 	let copyError = $state('');
-	let copyRequestKey = '';
+	let copyRequest = { of: '', key: '' };
 	let recoveryRequestSequence = 0;
 	let copyRequestSequence = 0;
 	const operationScope = new PublicationOperationScope<AuthIdentityToken | undefined>();
@@ -106,6 +108,7 @@
 		(stored) => {
 			if (stored.id === publication?.id) publication = stored;
 			refreshPublishViews(stored.workspace_id);
+			refreshSignedOut(stored.workspace_id, stored.renditions ?? []);
 		}
 	);
 
@@ -383,7 +386,8 @@
 		}
 	}
 
-	async function copyAsDraft() {
+	/** Copies the whole post, or what is left to send when `failedID` names a failed channel. */
+	async function copyAsDraft(failedID = '') {
 		const currentPublication = publication;
 		if (!currentPublication || copying) return;
 		const operation = captureDetailOperation(
@@ -394,12 +398,13 @@
 		copying = true;
 		copyError = '';
 		// Reuse this key after an ambiguous response so a retry cannot create a second draft.
-		copyRequestKey ||= crypto.randomUUID();
+		if (!copyRequest.key || copyRequest.of !== failedID)
+			copyRequest = { of: failedID, key: crypto.randomUUID() };
 		try {
-			const outcome = await duplicatePublicationAsDraft(currentPublication, {
-				idempotencyKey: copyRequestKey,
-				isCurrent: () => actorIsCurrent(operation)
-			});
+			const outcome = await duplicatePublicationAsDraft(
+				failedID ? unsentPart(currentPublication, failedID) : currentPublication,
+				{ idempotencyKey: copyRequest.key, isCurrent: () => actorIsCurrent(operation) }
+			);
 			if (outcome.status === 'failed') {
 				if (copyViewIsCurrent(operation, requestSequence)) copyError = outcome.message;
 				return;
@@ -460,7 +465,7 @@
 			recoveryFailed = false;
 			copying = false;
 			copyError = '';
-			copyRequestKey = '';
+			copyRequest = { of: '', key: '' };
 			requestedPublicationKey = requestKey;
 			loadPublication(publicationId, publicationWorkspaceId);
 		}
@@ -506,7 +511,7 @@
 					);
 					return rendition && renditionLabel(rendition);
 				}}
-				onreuse={canEdit ? copyAsDraft : undefined}
+				onreuse={canEdit ? () => void copyAsDraft() : undefined}
 				reusing={copying}
 			/>
 		{/key}
@@ -595,6 +600,7 @@
 						retrying={retryingRenditionID === rendition.id}
 						onRetry={canEdit ? retryRendition : undefined}
 						onEdit={canEdit ? copyAsDraft : undefined}
+						onReconnect={reconnectAction(renditionAccount(rendition))}
 						onManualResolution={canEdit ? reviewDestination : undefined}
 					/>
 				{/snippet}
@@ -630,7 +636,7 @@
 					)}
 				onDeleted={() => void handleSuccess()}
 				onOpenVersionHistory={() => (historyOpen = true)}
-				onCopyAsDraft={publication.status === 'scheduled' ? copyAsDraft : undefined}
+				onCopyAsDraft={publication.status === 'scheduled' ? () => void copyAsDraft() : undefined}
 				copyingDraft={copying}
 			/>
 			<Sheet.Root bind:open={historyOpen}>

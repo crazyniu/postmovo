@@ -261,7 +261,7 @@ Create a post, adjust each network's variant, and schedule or publish it.
 
 ### create_post
 
-**Create post.** Create a format-first post draft when one source needs provider-specific outputs, such as a YouTube title and TikTok caption. Returns the post ID, profile, state, schedule, and variant count. The optional scheduled_at value only stores a desired time and never enqueues the post; call schedule_post after create_post to validate and enqueue, or publish_post_now to queue immediately. Make YouTube a post of its own: it stays a draft until the user schedules or publishes it in PostMovo.
+**Create post.** Create a format-first post draft when one source needs provider-specific outputs, such as a YouTube title and TikTok caption. Returns the post ID, profile, state, schedule, and variant count. The optional scheduled_at value only stores a desired time and never enqueues the post; call schedule_post after create_post to validate and enqueue, or publish_post_now to queue immediately.
 
 Access: Full.
 
@@ -389,7 +389,7 @@ Access: Read.
 
 ### add_post_to_queue
 
-**Add post to queue.** Schedule a draft in its channels' queues: each destination gets its channel's next free posting slot. Use this when the user wants to queue a post rather than pick an exact time. Returns the scheduled post and its publishing job ID. Refused for a post that goes to YouTube: the user approves every YouTube upload in PostMovo.
+**Add post to queue.** Schedule a draft in its channels' queues: each destination gets its channel's next free posting slot. Use this when the user wants to queue a post rather than pick an exact time. Returns the scheduled post and its publishing job ID.
 
 Access: Full, reaches a network.
 
@@ -421,7 +421,7 @@ Access: Full.
 
 ### schedule_post
 
-**Schedule post.** Validate and enqueue a post after its future scheduled_at value is set. Returns the scheduled post state and durable publishing job ID. Refused for a post that goes to YouTube: the user approves every YouTube upload in PostMovo.
+**Schedule post.** Validate and enqueue a post after its future scheduled_at value is set. Returns the scheduled post state and durable publishing job ID.
 
 Access: Full, reaches a network.
 
@@ -449,7 +449,7 @@ Access: Full, reaches a network.
 
 ### publish_post_now
 
-**Publish post now.** Validate and queue a post when it should publish as soon as a worker is available. Returns the queued post state and durable publishing job ID. This action is irreversible once a worker picks it up; repeat the call with confirm=true to proceed. Refused for a post that goes to YouTube: the user approves every YouTube upload in PostMovo.
+**Publish post now.** Validate and queue a post when it should publish as soon as a worker is available. Returns the queued post state and durable publishing job ID. This action is irreversible once a worker picks it up; repeat the call with confirm=true to proceed.
 
 Access: Full, reaches a network.
 
@@ -480,13 +480,13 @@ Access: Full.
 
 Follow what happened after publishing, retry what failed, and read metrics.
 
-| Tool                                              | Access                  | What it does                                                                             |
-| ------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------- |
-| [`list_post_events`](#list_post_events)           | Read                    | Inspect post history when diagnosing delivery, retry, or moderation state.               |
-| [`retry_failed_variants`](#retry_failed_variants) | Full, reaches a network | Queue one retry batch for the remaining safely retryable failed destination variants.    |
-| [`retry_variant`](#retry_variant)                 | Full, reaches a network | Queue a retry for one failed destination variant with a confirmed safe delivery outcome. |
-| [`reply_to_variant`](#reply_to_variant)           | Full, reaches a network | Queue a reply to an already published provider variant, either now or at a future time.  |
-| [`get_post_metrics`](#get_post_metrics)           | Read                    | Read stored analytics for a post when performance per destination is needed.             |
+| Tool                                              | Access                  | What it does                                                                                    |
+| ------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| [`list_post_events`](#list_post_events)           | Read                    | Inspect post history when diagnosing delivery, retry, or moderation state.                      |
+| [`retry_failed_variants`](#retry_failed_variants) | Full, reaches a network | Queue one retry batch for the remaining safely retryable failed destination variants.           |
+| [`retry_variant`](#retry_variant)                 | Full, reaches a network | Queue a retry for one failed destination variant, unless the network may already have the post. |
+| [`reply_to_variant`](#reply_to_variant)           | Full, reaches a network | Queue a reply to an already published provider variant, either now or at a future time.         |
+| [`get_post_metrics`](#get_post_metrics)           | Read                    | Read stored analytics for a post when performance per destination is needed.                    |
 
 ### list_post_events
 
@@ -502,7 +502,7 @@ Access: Read.
 
 ### retry_failed_variants
 
-**Retry failed variants.** Queue one retry batch for the remaining safely retryable failed destination variants. Returns the post state and durable retry job ID. Refused for a post that goes to YouTube: the user approves every YouTube upload in PostMovo.
+**Retry failed variants.** Queue one retry batch for the remaining safely retryable failed destination variants. Returns the post state and durable retry job ID.
 
 Access: Full, reaches a network.
 
@@ -516,7 +516,7 @@ Access: Full, reaches a network.
 
 ### retry_variant
 
-**Retry variant.** Queue a retry for one failed destination variant with a confirmed safe delivery outcome. Returns the post state and durable retry job ID. Refused for a post that goes to YouTube: the user approves every YouTube upload in PostMovo.
+**Retry variant.** Queue a retry for one failed destination variant, unless the network may already have the post. Returns the post state and durable retry job ID.
 
 Access: Full, reaches a network.
 

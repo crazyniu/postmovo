@@ -481,7 +481,7 @@ func mcpRetryVariantTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolRetryOne,
 		"title":       "Retry variant",
-		"description": "Queue a retry for one failed destination variant with a confirmed safe delivery outcome. Returns the post state and durable retry job ID.",
+		"description": "Queue a retry for one failed destination variant, unless the network may already have the post. Returns the post state and durable retry job ID.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{

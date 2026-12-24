@@ -8,13 +8,13 @@ import type {
 import { NodeConnectionTypes, NodeOperationError } from "n8n-workflow";
 
 import { generatedDescriptionProperties } from "./descriptions/generated/descriptions";
+import { runName } from "./actions/idempotency";
 import {
   buildPostMovoRequest,
   extractResult,
   findRequestMapper,
   nextCursorFromHeaders,
   normalizeNodeValue,
-  idempotencyKey,
   resultTotal,
 } from "./actions/mapper";
 import { toPostMovoNodeError } from "./errors";
@@ -70,7 +70,7 @@ export class PostMovoV1 implements INodeType {
     const items = this.getInputData();
     const credentials = await this.getCredentials<{ baseUrl: string }>("postMovoApi");
     const baseUrl = normalizePostMovoBaseUrl(credentials.baseUrl);
-    const executionId = this.getExecutionId();
+    const run = runName(this);
     const output: INodeExecutionData[] = [];
 
     for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1) {
@@ -78,17 +78,11 @@ export class PostMovoV1 implements INodeType {
       const operation = String(this.getNodeParameter("operation", itemIndex));
       try {
         if (resource === "media" && operation === "uploadBinary") {
-          const key = idempotencyKey(
-            this.getNodeParameter("idempotencyKey", itemIndex, ""),
-            executionId,
-            "media.uploadBinary",
-            itemIndex,
-          );
           const result = await uploadBinaryMedia(this, {
             baseUrl,
             itemIndex,
-            executionId,
-            idempotencyKey: key,
+            run,
+            idempotencyKey: optionalString(this.getNodeParameter("idempotencyKey", itemIndex, "")),
             workspaceId: String(
               normalizeNodeValue(this.getNodeParameter("workspaceId", itemIndex)),
             ),
@@ -118,7 +112,7 @@ export class PostMovoV1 implements INodeType {
             baseUrl,
             mapper,
             itemIndex,
-            executionId,
+            run,
             cursor,
             offset,
             parameters: {

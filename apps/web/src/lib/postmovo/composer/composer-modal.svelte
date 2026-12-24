@@ -65,13 +65,19 @@
 			return page.shallow?.params ?? {};
 		},
 		close,
-		startOver
+		startOver,
+		openPost
 	});
 
 	function startOver() {
 		// The next target names the kind: an edited post gives way to a new one.
 		mode = { kind: 'new' };
 		open(resolveAppPath('/'), true);
+	}
+
+	function openPost(id: string) {
+		mode = { kind: 'edit', id };
+		open(resolveAppPath(`/publications/${encodeURIComponent(id)}`), true);
 	}
 
 	function open(href: string, replace: boolean) {
