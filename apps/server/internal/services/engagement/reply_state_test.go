@@ -18,10 +18,10 @@ func (expiredTokens) GetValidAccessToken(context.Context, string) (string, error
 	return "", errors.New("the channel needs to be reconnected")
 }
 
-func replyTestItem(t *testing.T, s *Service, id string) models.EngagementItem {
+func repliedComment(t *testing.T, s *Service) models.EngagementItem {
 	t.Helper()
 	var item models.EngagementItem
-	require.NoError(t, s.db.NewSelect().Model(&item).Where("id = ?", id).Scan(t.Context()))
+	require.NoError(t, s.db.NewSelect().Model(&item).Where("id = 'c'").Scan(t.Context()))
 	return item
 }
 
@@ -29,7 +29,7 @@ func runReply(t *testing.T, s *Service, message, operation string) error {
 	t.Helper()
 	jobID, err := s.QueueEngagementActionReceipt(t.Context(), Actor{UserID: "u"}, "c", "reply", message, operation)
 	require.NoError(t, err)
-	require.False(t, replyTestItem(t, s, "c").ReadAt.IsZero(), "a queued reply answers the comment")
+	require.False(t, repliedComment(t, s).ReadAt.IsZero(), "a queued reply answers the comment")
 	var job models.Job
 	require.NoError(t, s.db.NewSelect().Model(&job).Where("id = ?", jobID).Scan(t.Context()))
 	return s.HandleJob(t.Context(), job.Type, job.Payload)
@@ -44,13 +44,13 @@ func TestReplyThatCannotBeSentWaitsForAnAnswerAgain(t *testing.T) {
 		count, err := s.db.NewSelect().Model((*models.UserNotification)(nil)).
 			Where("user_id = 'u' AND type = ?", notifications.TypeReplyFailed).Count(t.Context())
 		require.NoError(t, err)
-		return int64(count)
+		return count
 	}
 
 	s.tokenSource = expiredTokens{}
 	for attempt, operation := range []string{"first", "second"} {
 		require.ErrorContains(t, runReply(t, s, "Thanks", operation), "reconnected")
-		item := replyTestItem(t, s, "c")
+		item := repliedComment(t, s)
 		require.True(t, item.ReadAt.IsZero(), "nobody answered this comment")
 		require.True(t, item.RepliedAt.IsZero())
 		require.Empty(t, item.ReplyBody)
@@ -59,7 +59,7 @@ func TestReplyThatCannotBeSentWaitsForAnAnswerAgain(t *testing.T) {
 
 	s.tokenSource = moderationTokens{}
 	require.NoError(t, runReply(t, s, "Thanks again", "third"))
-	item := replyTestItem(t, s, "c")
+	item := repliedComment(t, s)
 	require.False(t, item.ReadAt.IsZero())
 	require.False(t, item.RepliedAt.IsZero())
 	require.Equal(t, "Thanks again", item.ReplyBody)
@@ -83,7 +83,7 @@ func TestAnswerWrittenOnTheNetworkIsShownAndDatedOnce(t *testing.T) {
 	}
 
 	require.NoError(t, s.persistEngagementComments(t.Context(), rendition, account, publication, comments, now))
-	item := replyTestItem(t, s, "c")
+	item := repliedComment(t, s)
 	require.Equal(t, "Answered in the network's app", item.ReplyBody)
 	require.WithinDuration(t, answered, item.RepliedAt, 0)
 	require.False(t, item.ReadAt.IsZero(), "an answered comment stops waiting")
@@ -92,7 +92,7 @@ func TestAnswerWrittenOnTheNetworkIsShownAndDatedOnce(t *testing.T) {
 	unread := false
 	require.NoError(t, s.SetEngagementState(t.Context(), Actor{UserID: "u"}, "w", []string{"c"}, StateChange{Read: &unread}))
 	require.NoError(t, s.persistEngagementComments(t.Context(), rendition, account, publication, comments, now.Add(time.Hour)))
-	item = replyTestItem(t, s, "c")
+	item = repliedComment(t, s)
 	require.True(t, item.ReadAt.IsZero())
 	require.WithinDuration(t, answered, item.RepliedAt, 0)
 	require.Equal(t, "Answered in the network's app", item.ReplyBody)

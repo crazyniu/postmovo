@@ -212,16 +212,21 @@ func (w *WordPressAdapter) Publish(ctx context.Context, token, _ string, req *Pu
 	if err != nil {
 		return PublishResult{}, err
 	}
-	prepared := PublishResult{ProviderState: "create_post", RetrySafety: PublishRetryNever}
-	if err := req.BeginWrite(prepared); err != nil {
-		return PublishResult{}, err
-	}
+	// Tags and the picture's description can be set again without harm, so
+	// they come before the write that must happen only once.
 	if names := tagList(req.Settings); len(names) > 0 {
 		tags, err := w.tagIDs(ctx, token, names)
 		if err != nil {
-			return prepared, err
+			return PublishResult{}, err
 		}
 		payload["tags"] = tags
+	}
+	if err := w.describeFeaturedImage(ctx, token, payload["featured_media"], req.MediaAltTexts); err != nil {
+		return PublishResult{}, err
+	}
+	prepared := PublishResult{ProviderState: "create_post", RetrySafety: PublishRetryNever}
+	if err := req.BeginWrite(prepared); err != nil {
+		return PublishResult{}, err
 	}
 	var post struct {
 		ID   int64  `json:"id"`
@@ -238,6 +243,25 @@ func (w *WordPressAdapter) Publish(ctx context.Context, token, _ string, req *Pu
 		result.ExternalURL = post.Link
 	}
 	return result, req.Checkpoint(result)
+}
+
+// describeFeaturedImage writes the alt text of the featured image, always the
+// post's first picture, to the media library: themes read it from there. A
+// site that refuses the change still gets its post.
+func (w *WordPressAdapter) describeFeaturedImage(ctx context.Context, token string, featured any, altTexts []string) error {
+	mediaID, ok := featured.(int64)
+	if !ok || len(altTexts) == 0 || strings.TrimSpace(altTexts[0]) == "" {
+		return nil
+	}
+	err := w.call(ctx, token, http.MethodPost, "/media/"+strconv.FormatInt(mediaID, 10), map[string]string{"alt_text": strings.TrimSpace(altTexts[0])}, nil)
+	if err == nil {
+		return nil
+	}
+	var refused *HTTPError
+	if errors.As(err, &refused) && (refused.StatusCode == http.StatusForbidden || refused.StatusCode == http.StatusNotFound) {
+		return nil
+	}
+	return fmt.Errorf("WordPress picture description: %w", err)
 }
 
 func wordpressMediaBlock(id int64, source, alt string, video bool) string {

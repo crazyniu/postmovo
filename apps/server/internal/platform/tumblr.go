@@ -130,11 +130,27 @@ func tumblrLinks(text string) []map[string]any {
 	spans := tumblrLink.FindAllStringIndex(text, -1)
 	links := make([]map[string]any, 0, len(spans))
 	for _, span := range spans {
-		address := strings.TrimRight(text[span[0]:span[1]], ".,!?;:)'")
+		address := trimAddress(text[span[0]:span[1]])
 		start := utf8.RuneCountInString(text[:span[0]])
 		links = append(links, map[string]any{"type": "link", "url": address, "start": start, "end": start + utf8.RuneCountInString(address)})
 	}
 	return links
+}
+
+// trimAddress drops the punctuation that follows a web address in a sentence.
+// A closing bracket stays when the address itself opened it.
+func trimAddress(address string) string {
+	for address != "" {
+		last := address[len(address)-1]
+		if last == ')' && strings.Count(address, "(") >= strings.Count(address, ")") {
+			return address
+		}
+		if !strings.ContainsRune(".,!?;:)'", rune(last)) {
+			return address
+		}
+		address = address[:len(address)-1]
+	}
+	return address
 }
 
 func tumblrMediaBlock(index int, item UploadMediaRequest, alt string) map[string]any {
@@ -254,7 +270,7 @@ func streamMultipart(ctx context.Context, endpoint string, headers map[string]st
 		_ = writer.CloseWithError(err)
 	}()
 	defer func() { _ = reader.Close() }()
-	return DoRequestNoRedirect(ctx, http.MethodPost, endpoint, reader, headers)
+	return doUploadNoRedirect(ctx, http.MethodPost, endpoint, reader, headers)
 }
 
 func writeFormPart(form *multipart.Writer, field, filename, mimeType string, content io.Reader) error {

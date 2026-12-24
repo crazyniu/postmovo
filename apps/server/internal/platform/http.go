@@ -61,6 +61,27 @@ func sanitizeTransportError(err error) *TransportError {
 	return &TransportError{Kind: TransportFailureConnection}
 }
 
+// IsNetworkError reports a request that got no answer from the network, so
+// the same request may work later. A request PostMovo canceled is not one.
+func IsNetworkError(err error) bool {
+	var transportErr *TransportError
+	if errors.As(err, &transportErr) {
+		return transportErr.Kind != TransportFailureCanceled
+	}
+	var networkErr net.Error
+	return errors.As(err, &networkErr) || errors.Is(err, context.DeadlineExceeded)
+}
+
+// IsCanceledRequest reports a request PostMovo itself broke off, for example
+// while shutting down. It says nothing about the credential it carried.
+func IsCanceledRequest(err error) bool {
+	var transportErr *TransportError
+	if errors.As(err, &transportErr) {
+		return transportErr.Kind == TransportFailureCanceled
+	}
+	return errors.Is(err, context.Canceled)
+}
+
 func newDefaultHTTPClient() *http.Client {
 	policy := netguard.URLPolicy{Label: "provider URL", AllowedSchemes: []string{"https", "http"}, AllowCustomPorts: true}
 	transport := netguard.NewTransport(policy)
@@ -111,6 +132,20 @@ func DoRequest(ctx context.Context, method, url string, body io.Reader, headers 
 // must never receive the original request implicitly.
 func DoRequestNoRedirect(ctx context.Context, method, url string, body io.Reader, headers map[string]string) ([]byte, error) {
 	client := *httpClient
+	client.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
+	return doRequestWithClient(ctx, &client, method, url, body, headers)
+}
+
+// mediaUploadTimeout bounds one request that carries a whole media file, which
+// a slow line can't finish within the time of an ordinary request.
+const mediaUploadTimeout = 10 * time.Minute
+
+// doUploadNoRedirect is DoRequestNoRedirect for a request that carries media.
+func doUploadNoRedirect(ctx context.Context, method, url string, body io.Reader, headers map[string]string) ([]byte, error) {
+	client := *httpClient
+	client.Timeout = mediaUploadTimeout
 	client.CheckRedirect = func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}

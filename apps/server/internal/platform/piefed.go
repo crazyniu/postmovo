@@ -251,36 +251,37 @@ func (p *PieFedAdapter) Publish(ctx context.Context, accessToken, _ string, req 
 	if err := ValidateCommunityPost("piefed", communityRef, title); err != nil {
 		return PublishResult{}, err
 	}
-	prepared := PublishResult{ProviderState: "resolve_community", RetrySafety: PublishRetryNever}
-	if err := req.BeginWrite(prepared); err != nil {
-		return PublishResult{}, err
-	}
 	identity, err := p.resolveCommunity(ctx, accessToken, communityRef)
 	if err != nil {
-		return prepared, err
+		return PublishResult{}, err
 	}
 	if identity.PostingRestrictedToMods {
-		return prepared, fmt.Errorf("community %s restricts posting to moderators", CommunityDisplayRef(identity.Name, identity.Host))
+		return PublishResult{}, fmt.Errorf("community %s restricts posting to moderators", CommunityDisplayRef(identity.Name, identity.Host))
 	}
 	communityID, err := strconv.ParseInt(identity.LocalID, 10, 64)
 	if err != nil {
-		return prepared, fmt.Errorf("piefed community identity is invalid")
+		return PublishResult{}, fmt.Errorf("piefed community identity is invalid")
 	}
 	payload := map[string]any{
 		"title":        title,
 		"community_id": communityID,
 	}
-	if body := communityBody(req.Content, req.Settings); body != "" {
+	body, address, _ := communityPost(req)
+	if body != "" {
 		payload["body"] = body
 	}
-	if link := textutil.FirstNonEmpty(settingString(req.Settings, CommunitySettingURL), firstCommunityMediaURL(req)); link != "" {
-		payload["url"] = link
+	if address != "" {
+		payload["url"] = address
 	}
 	if settingBool(req.Settings, CommunitySettingNSFW) {
 		payload["nsfw"] = true
 	}
 	if languageID := settingInt(req.Settings, CommunitySettingLanguageID); languageID > 0 {
 		payload["language_id"] = languageID
+	}
+	prepared := PublishResult{ProviderState: "create_post", RetrySafety: PublishRetryNever}
+	if err := req.BeginWrite(prepared); err != nil {
+		return PublishResult{}, err
 	}
 	response, err := communityJSONPost[struct {
 		PostView struct {

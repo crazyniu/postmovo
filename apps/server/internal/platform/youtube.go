@@ -28,7 +28,6 @@ const (
 	youtubeUploadBaseURL       = "https://www.googleapis.com/upload/youtube/v3"
 	youtubeTitleMaxRunes       = 100
 	youtubeDataAPIMetricSource = "youtube_data_api"
-	youtubeUploadTimeout       = 10 * time.Minute
 	// YouTube documents a finite but unspecified session lifetime. Stop
 	// automatic writes before the provider may forget the reconciliation URI.
 	youtubeResumableSessionLifetime = 6 * 24 * time.Hour
@@ -1315,7 +1314,7 @@ func doYouTubeRequest(ctx context.Context, method, endpoint string, body io.Read
 
 func doYouTubeUploadRequest(ctx context.Context, method, endpoint string, body io.Reader, headers map[string]string) (*youtubeHTTPResponse, error) {
 	client := *httpClient
-	client.Timeout = youtubeUploadTimeout
+	client.Timeout = mediaUploadTimeout
 	return doYouTubeRequestWithClient(ctx, &client, method, endpoint, body, headers)
 }
 

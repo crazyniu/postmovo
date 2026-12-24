@@ -93,12 +93,18 @@ func (k *KickAdapter) Publish(ctx context.Context, token, accountID string, req 
 		}
 		var response struct {
 			Data struct {
-				IsSent    bool   `json:"is_sent"`
+				IsSent    *bool  `json:"is_sent"`
 				MessageID string `json:"message_id"`
 			} `json:"data"`
 		}
-		if json.Unmarshal(body, &response) != nil || !response.Data.IsSent || response.Data.MessageID == "" {
-			return "", errors.New("kick did not show the message in chat")
+		if json.Unmarshal(body, &response) != nil || response.Data.IsSent == nil {
+			return "", errors.New("kick returned no chat message")
+		}
+		if !*response.Data.IsSent {
+			return "", fmt.Errorf("kick did not show the message in chat: %w", &HTTPError{StatusCode: http.StatusUnprocessableEntity, Code: "kick:message_dropped"})
+		}
+		if response.Data.MessageID == "" {
+			return "", errors.New("kick returned no chat message")
 		}
 		return response.Data.MessageID, nil
 	})

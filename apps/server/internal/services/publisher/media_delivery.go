@@ -252,10 +252,7 @@ func (s *Service) recordRenditionMediaUploadFailure(
 		state.RetryClassification = platform.MediaRetryReconcile
 	case state.OpaqueState != "":
 		state.RetryClassification = platform.MediaRetrySafeResume
-	case isExpiredTokenError(uploadErr), deliveryfailure.Classify(uploadErr).Code == "youtube:daily_upload_quota_exceeded":
-		// The provider rejected the request before accepting media: an expired
-		// credential is refreshed and retried, and a quota rejection keeps a later
-		// explicit attempt possible while the publication policy stops retries.
+	case isExpiredTokenError(uploadErr), mediaNeverAccepted(deliveryfailure.Classify(uploadErr)):
 		state.RetryClassification = platform.MediaRetrySafeResume
 	default:
 		state.RetryClassification = platform.MediaRetryTerminal
@@ -264,6 +261,14 @@ func (s *Service) recordRenditionMediaUploadFailure(
 		log.Printf("[Publisher] Failed to checkpoint resumable media error for rendition %s media %s: %v", target.rendition.ID, mediaID, saveErr)
 	}
 	return uploadErr
+}
+
+// mediaNeverAccepted reports a failure before the provider took any media: no
+// connection, a busy provider, a credential to renew, or a used-up quota. The
+// file itself is fine, so a later attempt may upload it.
+func mediaNeverAccepted(failure deliveryfailure.Failure) bool {
+	return failure.Retryable || failure.Action == deliveryfailure.ActionReconnect ||
+		failure.Code == "youtube:daily_upload_quota_exceeded"
 }
 
 type redactedMediaError struct {

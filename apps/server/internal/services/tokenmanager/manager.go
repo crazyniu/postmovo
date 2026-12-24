@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"net"
 	"sort"
 	"strconv"
 	"strings"
@@ -534,15 +533,11 @@ func (tm *TokenManager) notifyGrant(ctx context.Context, grantID string) {
 }
 
 func isTransientRefreshError(err error) bool {
-	if errors.Is(err, context.DeadlineExceeded) {
-		return true
-	}
 	var providerErr *platform.HTTPError
 	if errors.As(err, &providerErr) {
 		return providerErr.StatusCode == 429 || providerErr.StatusCode >= 500
 	}
-	var networkErr net.Error
-	return errors.As(err, &networkErr) && networkErr.Timeout()
+	return platform.IsNetworkError(err) || platform.IsCanceledRequest(err)
 }
 
 func normalizedScopes(token *platform.TokenResult) string {

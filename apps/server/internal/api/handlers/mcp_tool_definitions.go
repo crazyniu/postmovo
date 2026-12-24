@@ -1026,7 +1026,9 @@ func mcpToolOutputSchema(toolName string) map[string]any {
 	case mcpToolInboxState:
 		return mcpStructuredOutputSchema(map[string]any{"updated": map[string]any{"type": "boolean"}}, "updated")
 	case mcpToolInboxRead:
-		return mcpStructuredOutputSchema(map[string]any{"updated_count": map[string]any{"type": "integer"}}, "updated_count")
+		return mcpStructuredOutputSchema(map[string]any{
+			"ids": map[string]any{"type": "array", "items": map[string]any{"type": "string"}}, "updated_count": map[string]any{"type": "integer"},
+		}, "ids", "updated_count")
 	case mcpToolInboxAction:
 		return mcpStructuredOutputSchema(map[string]any{"job_id": map[string]any{"type": "string"}}, "job_id")
 	case mcpToolLinkList:

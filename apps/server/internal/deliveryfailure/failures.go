@@ -1,10 +1,8 @@
 package deliveryfailure
 
 import (
-	"context"
 	"errors"
 	"math"
-	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -81,7 +79,8 @@ func Classify(err error) Failure {
 	if providerwrite.IsAmbiguous(err) {
 		return classifyAmbiguousWrite(err)
 	}
-	if retryClass, ok := platform.MediaRetryClassificationForError(err); ok {
+	// Without a verdict on the media the failure is classified by its cause.
+	if retryClass, ok := platform.MediaRetryClassificationForError(err); ok && retryClass != platform.MediaRetryNone {
 		return classifyMediaUploadFailure(err, retryClass)
 	}
 	// A typed provider response outranks message heuristics: a rejected
@@ -99,21 +98,16 @@ func Classify(err error) Failure {
 	if errors.As(err, &statusErr) && statusErr.GetStatus() == http.StatusPaymentRequired {
 		return failureForKind(KindBillingRequired, "", http.StatusPaymentRequired, 0)
 	}
-	if isNetworkFailure(err) {
+	if platform.IsNetworkError(err) {
 		return failureForKind(KindNetwork, "", 0, 0)
 	}
 	return classifyFailureMessage(lower)
 }
 
-func isNetworkFailure(err error) bool {
-	var networkErr net.Error
-	return errors.As(err, &networkErr) || errors.Is(err, context.DeadlineExceeded)
-}
-
 // classifyCredentialFailure keeps a transient token-endpoint failure retryable.
 // Every other failure to obtain a credential requires reconnecting the account.
 func classifyCredentialFailure(cause error) Failure {
-	if isNetworkFailure(cause) || errors.Is(cause, context.Canceled) {
+	if platform.IsNetworkError(cause) || platform.IsCanceledRequest(cause) {
 		return failureForKind(KindNetwork, "", 0, 0)
 	}
 	if failure, ok := classifyProviderHTTPFailure(cause); ok &&
