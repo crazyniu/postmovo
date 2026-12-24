@@ -383,6 +383,8 @@ func TestSocialAccountJSONProjectionMatchesOpenAPI(t *testing.T) {
 		"account_username": "@rodrigo",
 		"account_kind": "person",
 		"account_avatar_url": "https://example.com/avatar.png",
+		"display_name": "Rodrigo",
+		"connected_at": "2026-07-01T09:00:00Z",
 		"alias": "Main",
 		"instance_url": "",
 		"is_active": true,

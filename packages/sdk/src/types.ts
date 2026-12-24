@@ -432,6 +432,9 @@ export interface SocialAccount {
   account_id?: string;
   account_username?: string;
   account_avatar_url?: string;
+  /** The account's name as its network shows it. */
+  display_name?: string;
+  connected_at?: string;
   account_kind?: string;
   alias?: string;
   instance_url?: string;
@@ -449,12 +452,6 @@ export interface SocialAccount {
    * reads fail the build instead of compiling against `undefined`.
    */
   username?: never;
-  /**
-   * @deprecated The wire format never sends `display_name`; use
-   * `account_username` or `alias`. Kept as `never` for one release so stale
-   * reads fail the build instead of compiling against `undefined`.
-   */
-  display_name?: never;
   /**
    * @deprecated The wire format never sends `status`; AccountResponse
    * carries `is_active`. Kept as `never` for one release so stale reads fail
