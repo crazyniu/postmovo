@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
@@ -146,4 +147,14 @@ func freeSlotsForChannel(ctx context.Context, h *PostingScheduleHandler, workspa
 	}
 	sort.Slice(free, func(i, j int) bool { return free[i].Before(free[j]) })
 	return free, nil
+}
+
+// FreeSlotCounter counts a workspace's free posting slots for its evening
+// reminder.
+func FreeSlotCounter(db *bun.DB) func(ctx context.Context, workspaceID string, from, to time.Time) (int, error) {
+	schedules := &PostingScheduleHandler{db: db}
+	return func(ctx context.Context, workspaceID string, from, to time.Time) (int, error) {
+		slots, err := schedules.channelFreeSlots(ctx, workspaceID, from, to, from)
+		return len(slots), err
+	}
 }

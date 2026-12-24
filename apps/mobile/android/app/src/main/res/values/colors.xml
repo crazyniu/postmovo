@@ -3,4 +3,11 @@
     <color name="brand">#612BD3</color>
     <color name="launch">#612BD3</color>
     <color name="ground">#F6F5FA</color>
+    <color name="widget_ground">#FFFFFF</color>
+    <color name="widget_ink">#17122B</color>
+    <color name="widget_ink2">#5F5876</color>
+    <color name="widget_ink3">#6B657F</color>
+    <color name="widget_brand">#612BD3</color>
+    <color name="widget_soft">#EEE7FC</color>
+    <color name="widget_mark">#612BD3</color>
 </resources>

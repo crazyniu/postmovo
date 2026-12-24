@@ -94,7 +94,11 @@ class _NoteRow extends StatelessWidget {
       _Mood.bad => (c.bad, c.badSoft),
       _Mood.plain => (c.brandText, c.soft),
     };
-    final open = look.path == null ? null : () => context.push(look.path!);
+    final open = switch (look.path) {
+      null => null,
+      '/posts' => () => context.go('/posts'),
+      final path => () => context.push(path),
+    };
     return Press(
       onTap: open,
       child: Padding(
@@ -174,6 +178,25 @@ _Look _look(BuildContext context, Note n) {
   final held = label.isEmpty && network.isEmpty
       ? ''
       : t.noteSignedOutText(label.isEmpty ? network : label);
+  if (n.type == 'post_reminder' && n.postId != null) {
+    return _Look(
+      'bell',
+      _Mood.plain,
+      t.noteTurn(network),
+      t.noteTurnText,
+      path: '/ready/${n.postId}?channel=${n.channelId}',
+      key: t.getReady,
+    );
+  }
+  if (n.type == 'free_slots') {
+    return _Look(
+      'calendar-days',
+      _Mood.plain,
+      t.noteSlots((f['count'] as num?)?.toInt() ?? 1),
+      t.noteSlotsText,
+      path: '/posts',
+    );
+  }
   return switch (n.title) {
     'Publication completed' => _Look(
       'check',

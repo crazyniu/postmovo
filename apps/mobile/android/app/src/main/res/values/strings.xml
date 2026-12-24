@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today">Today</string>
+    <string name="widget_today_text">Your next posts and free slots</string>
+    <string name="widget_new">New post</string>
+    <string name="widget_new_text">Start a post or save an idea</string>
+    <string name="widget_idea">Save an idea</string>
+    <string name="widget_photo">From a photo</string>
+</resources>

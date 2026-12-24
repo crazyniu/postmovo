@@ -23,6 +23,14 @@ const notificationPresentation = {
 		label: m.notifications_event_account_needs_attention,
 		icon: { kind: 'theme', role: 'user' }
 	},
+	post_reminder: {
+		label: m.notifications_event_post_reminder,
+		icon: { kind: 'theme', role: 'notification' }
+	},
+	free_slots: {
+		label: m.notifications_event_free_slots,
+		icon: { kind: 'theme', role: 'notification' }
+	},
 	new_engagement: {
 		label: m.notifications_event_new_engagement,
 		icon: { kind: 'theme', role: 'feedback' }

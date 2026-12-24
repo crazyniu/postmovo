@@ -285,7 +285,8 @@ func (s *Service) listAnalyticsRenditions(ctx context.Context, workspaceID strin
 		Join("JOIN publications AS publication ON publication.id = rendition.publication_id").
 		Where("publication.workspace_id = ?", workspaceID).
 		Where("publication.status = ?", models.PublicationStatusPublished).
-		Where("rendition.status = ?", models.RenditionStatusPublished)
+		Where("rendition.status = ?", models.RenditionStatusPublished).
+		Where("rendition.delivery_mode = ?", models.DeliveryAutomatic)
 	// Background collection keeps its existing bounded cadence. An explicit
 	// Workspace refresh can collect older published content through the same
 	// permission, provider-readiness, deduplication, and rate-limit gates.
@@ -439,7 +440,7 @@ func (s *Service) syncAccount(ctx context.Context, accountID string) error {
 //nolint:gocyclo // Sync keeps feature, readiness, scope, identity, and provider failure gates before one read.
 func (s *Service) syncRendition(ctx context.Context, renditionID string) error {
 	var rendition models.Rendition
-	if err := s.db.NewSelect().Model(&rendition).Where("id = ? AND status = ?", renditionID, models.RenditionStatusPublished).Scan(ctx); err != nil {
+	if err := s.db.NewSelect().Model(&rendition).Where("id = ? AND status = ? AND delivery_mode = ?", renditionID, models.RenditionStatusPublished, models.DeliveryAutomatic).Scan(ctx); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
 		}

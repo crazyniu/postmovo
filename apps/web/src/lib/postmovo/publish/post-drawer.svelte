@@ -47,7 +47,7 @@
 		type NumberKey,
 		type PostNumbers
 	} from './post-numbers.ts';
-	import { handedOver, postTone, sumNumbers, type PostRow } from './post-views.ts';
+	import { handedOver, postedByPerson, postTone, sumNumbers, type PostRow } from './post-views.ts';
 	import {
 		dayInZone,
 		postText,
@@ -453,7 +453,9 @@
 												? m.postmovo_publish_finish_in({
 														platform: getPlatformName(rendition.platform)
 													})
-												: publicationStatusLabel(rendition.status)}</Badge
+												: postedByPerson(rendition)
+													? m.postmovo_publish_by_you()
+													: publicationStatusLabel(rendition.status)}</Badge
 										>
 									</div>
 									{#if handedOver(rendition)}
@@ -461,6 +463,11 @@
 											{m.postmovo_publish_finish_help({
 												platform: getPlatformName(rendition.platform)
 											})}
+										</p>
+									{/if}
+									{#if postedByPerson(rendition)}
+										<p class="mt-2 text-xs text-muted-foreground">
+											{m.postmovo_publish_by_you_help()}
 										</p>
 									{/if}
 									{#if rendition.status === 'failed' && rendition.error_message}

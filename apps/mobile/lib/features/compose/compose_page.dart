@@ -277,7 +277,10 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       postsChanged(ref);
       ref.invalidate(draftsProvider);
       if (at == null) {
-        context.pushReplacement('/post/${post.id}');
+        final mine = post.channels.where((id) => post.version(id).byPerson).firstOrNull;
+        final router = GoRouter.of(context), id = post.id;
+        router.pushReplacement('/post/$id');
+        if (mine != null) unawaited(router.push('/ready/$id?channel=$mine'));
       } else {
         await Navigator.of(context).pushReplacement(
           PageRouteBuilder<void>(
@@ -876,7 +879,10 @@ class _ChannelRow extends StatelessWidget {
                     child: () {
                       final on = post.channels.contains(ch.id);
                       final trouble =
-                          on && (post.fits[ch.id]?.errors.isNotEmpty ?? false) && !post.empty;
+                          on &&
+                          !post.version(ch.id).byPerson &&
+                          (post.fits[ch.id]?.errors.isNotEmpty ?? false) &&
+                          !post.empty;
                       return AnimatedContainer(
                         duration: Motion.tab,
                         width: 56,
@@ -1295,7 +1301,8 @@ class _Issues extends ConsumerWidget {
     final rows = <(Channel, Json)>[
       if (!post.empty)
         for (final ch in chosen)
-          for (final issue in post.fits[ch.id]?.errors ?? const <Json>[]) (ch, issue),
+          if (!post.version(ch.id).byPerson)
+            for (final issue in post.fits[ch.id]?.errors ?? const <Json>[]) (ch, issue),
     ];
     return Reveal(
       child: rows.isEmpty

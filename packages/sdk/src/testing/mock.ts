@@ -42,6 +42,7 @@ function mockRendition(postId: string, accountId: string, index: number): PostVa
     title: "",
     description: "",
     settings: {},
+    delivery_mode: "automatic",
     status: "draft",
   };
 }

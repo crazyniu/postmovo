@@ -44,6 +44,10 @@ const (
 	// PostMovo fork: asking the phone stores about subscriptions that should
 	// have changed, in case a notification was lost.
 	TypePostmovoStoreCheck = "postmovo_store_check"
+	// PostMovo fork: one notification sent to one phone.
+	TypePostmovoPush = "postmovo_push"
+	// PostMovo fork: a later reminder of a post the person posts themselves.
+	TypePostmovoPostReminder = "postmovo_post_reminder"
 )
 
 // ExecutionKind selects the injected implementation for a registered Job.
@@ -220,6 +224,8 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		Type: TypePostmovoStoreCheck, DefaultMaxAttempts: 3, Recurrence: 5 * time.Minute,
 		Execution: ExecutePostmovoStoreCheck, Failure: FailureDefault, Recovery: RecoveryRequeue,
 	},
+	TypePostmovoPush:         definition(TypePostmovoPush, 5, ExecuteNotification, FailureDefault, RecoveryRequeue),
+	TypePostmovoPostReminder: definition(TypePostmovoPostReminder, 5, ExecuteNotification, FailureDefault, RecoveryRequeue),
 	TypePostmovoPostDelete: providerWriteDefinition(TypePostmovoPostDelete, ExecutePostmovoPostDelete,
 		"Deleting the post from its network failed. PostMovo did not retry because the network may already have deleted it."),
 })
@@ -237,6 +243,7 @@ var (
 		TypeProviderInboxDrain: 2 * time.Minute,
 		TypeEngagementAction:   2 * time.Minute,
 		TypePostmovoPostDelete: 2 * time.Minute,
+		TypePostmovoPush:       time.Minute,
 	}
 	lanes = map[string]Lane{
 		TypePublishPublication: LanePublish,

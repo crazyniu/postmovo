@@ -34,6 +34,10 @@ var topicCatalogue = []topicPolicy{
 	newOptionalTopic(TypePostPublished, "publishing", inAppOptIn, EmailFrequencyOff, materializePublicationOutcome),
 	newOptionalTopic(TypePublishFailed, "publishing", inAppRequired, EmailFrequencyImmediate, materializePublicationOutcome),
 	newOptionalTopic(TypeAccountNeedsAttention, "publishing", inAppRequired, EmailFrequencyOff, materializeAccountAttentionOutcome),
+	// PostMovo: a post the person posts themselves is due.
+	newOptionalTopic(TypePostReminder, "publishing", inAppRequired, EmailFrequencyOff, materializePostReminderOutcome),
+	// PostMovo: tomorrow still has room.
+	newOptionalTopic(TypeFreeSlots, "publishing", inAppOptIn, EmailFrequencyOff, materializeFreeSlotsOutcome),
 	newOptionalTopic(TypeNewEngagement, "conversations", inAppDefaultOn, EmailFrequencyOff, materializeEngagementOutcome),
 	newOptionalTopic(TypeReplyFailed, "conversations", inAppRequired, EmailFrequencyImmediate, materializeReplyFailedOutcome),
 	// PostMovo fork: a workspace webhook endpoint that keeps failing.

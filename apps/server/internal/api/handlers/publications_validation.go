@@ -84,6 +84,10 @@ func (h *PublicationHandler) validateDynamicPublicationCapabilities(ctx context.
 	var issues []capabilities.ValidationIssue
 	for i := range snapshot.destinations {
 		destination := &snapshot.destinations[i]
+		// PostMovo: no network limits apply through the API when a person posts it.
+		if destination.rendition.ByPerson() {
+			continue
+		}
 		if destination.account.ID == "" || (destination.account.PublishingConnectionID != "" && destination.account.Platform != capabilities.ProviderTikTok) {
 			continue
 		}
@@ -352,6 +356,7 @@ func validatePublicationSnapshot(snapshot publicationValidationSnapshot) []capab
 	issues := []capabilities.ValidationIssue{}
 	for i := range snapshot.destinations {
 		destination := &snapshot.destinations[i]
+		first := len(issues)
 		rendition, account, segments := destination.rendition, destination.account, destination.segments
 		segmentMedia, destinationMedia := renditionSegmentMedia(segments, destination.media)
 		for segmentIndex, segment := range segments {
@@ -385,7 +390,7 @@ func validatePublicationSnapshot(snapshot publicationValidationSnapshot) []capab
 				issues = append(issues, mediaIssues...)
 			}
 		}
-		if account.ID != "" {
+		if account.ID != "" && !rendition.ByPerson() {
 			if issue := discordChannelIssue(account, rendition.Profile, rendition.OutputProfile, destination.settings); issue != nil {
 				issue.ScopeID = rendition.ID
 				issues = append(issues, *issue)
@@ -397,6 +402,9 @@ func validatePublicationSnapshot(snapshot publicationValidationSnapshot) []capab
 			if problem.RenditionID == rendition.ID {
 				issues = append(issues, trackedLinkIssue(rendition, "", problem.Err))
 			}
+		}
+		if rendition.ByPerson() {
+			adviseOnly(issues[first:])
 		}
 	}
 	return issues
@@ -567,6 +575,9 @@ func (h *PublicationHandler) requirePublicationReadinessWithDB(
 		return err
 	}
 	for _, rendition := range renditions {
+		if rendition.ByPerson() {
+			continue
+		}
 		if err := h.requireRenditionReadinessWithDB(ctx, db, accounts[rendition.SocialAccountID], rendition, operation, intent); err != nil {
 			return err
 		}

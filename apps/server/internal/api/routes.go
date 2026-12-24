@@ -246,6 +246,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	publications.publication.RegisterChannelQueueRoutes(api)
 	publications.publication.RegisterRescheduleRoutes(api)
 	publications.publication.RegisterQueuePauseRoutes(api)
+	publications.publication.RegisterPostByPersonRoutes(api)
 	publications.publication.RegisterNetworkDeletionRoutes(api)
 	publications.publication.RegisterShareCardRoutes(api)
 	publications.build.RegisterRoutes(api)

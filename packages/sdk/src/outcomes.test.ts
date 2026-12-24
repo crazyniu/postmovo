@@ -12,6 +12,7 @@ function rendition(overrides: Partial<PostVariant> = {}): PostVariant {
     title: "",
     description: "",
     settings: {},
+    delivery_mode: "automatic",
     status: "draft",
     ...overrides,
   };

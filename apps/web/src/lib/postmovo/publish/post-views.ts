@@ -94,6 +94,11 @@ export function handedOver(rendition: HandedOver): boolean {
 	return rendition.status === 'publishing' && rendition.delivery?.state === 'awaiting_user';
 }
 
+// The person posts this destination themselves; PostMovo only reminds them.
+export function postedByPerson(rendition: { status?: string; delivery_mode?: string }): boolean {
+	return rendition.delivery_mode === 'reminder' && rendition.status === 'scheduled';
+}
+
 // The moment a post is listed under: when it went out, when its first
 // destination goes out, or when a draft was last changed.
 export function postDate(publication: DatedPost): string {

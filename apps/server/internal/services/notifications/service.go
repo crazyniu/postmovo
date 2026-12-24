@@ -194,6 +194,8 @@ type Service struct {
 	email     EmailDeliveryPort
 	encryptor *servicecrypto.TokenEncryptor
 	publicURL string
+	push      PushPort
+	freeSlots FreeSlotCounter
 	now       func() time.Time
 	// beforeDigestPreferenceLock is a deterministic concurrency seam for tests.
 	beforeDigestPreferenceLock func()
@@ -208,6 +210,8 @@ type Options struct {
 	EmailDelivery EmailDeliveryPort
 	Encryptor     *servicecrypto.TokenEncryptor
 	PublicURL     string
+	// Push is nil on a server that cannot send pushes (PostMovo).
+	Push PushPort
 }
 
 func NewService(db *bun.DB, options ...Options) *Service {
@@ -215,6 +219,7 @@ func NewService(db *bun.DB, options ...Options) *Service {
 	if len(options) > 0 {
 		service.email = options[0].EmailDelivery
 		service.encryptor = options[0].Encryptor
+		service.push = options[0].Push
 		service.publicURL = strings.TrimRight(strings.TrimSpace(options[0].PublicURL), "/")
 	}
 	return service
@@ -517,8 +522,14 @@ func (s *Service) storeInAppNotification(ctx context.Context, db bun.IDB, input 
 	if notification.DedupKey != "" {
 		query = query.On("CONFLICT DO NOTHING")
 	}
-	_, err = query.Exec(ctx)
-	return err
+	result, err := query.Exec(ctx)
+	if err != nil {
+		return err
+	}
+	if stored, err := result.RowsAffected(); err != nil || stored == 0 {
+		return err
+	}
+	return s.enqueuePushes(ctx, db, notification)
 }
 
 type emailDeliveryJob struct {
@@ -781,8 +792,13 @@ func parseDigestTime(value string) (int, int, error) {
 }
 
 func (s *Service) HandleJob(ctx context.Context, jobType, payload string) error {
-	if jobType == jobregistry.TypeQueueReminderSweep {
-		return s.RunQueueReminderSweep(ctx)
+	switch jobType {
+	case jobregistry.TypeQueueReminderSweep:
+		return errors.Join(s.RunQueueReminderSweep(ctx), s.remindOfFreeSlots(ctx))
+	case jobregistry.TypePostmovoPush:
+		return s.handlePush(ctx, payload)
+	case jobregistry.TypePostmovoPostReminder:
+		return s.handlePostReminder(ctx, payload)
 	}
 	if jobType != JobTypeEmailDelivery {
 		return fmt.Errorf("unsupported notification job type %q", jobType)

@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"sort"
 
+	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/posttext"
 	"github.com/openpost/backend/internal/services/publicationlink"
 	"github.com/openpost/backend/internal/services/publicationpoll"
@@ -37,6 +38,7 @@ type revisionSegmentOverride struct {
 type revisionDestinationOverride struct {
 	Target                   revisionTarget
 	Profile, OutputProfile   string
+	ByPerson                 bool
 	FormatLocked             bool
 	Body, Title, Description string
 	Settings                 map[string]any
@@ -121,7 +123,7 @@ func projectRevisionDestination(projection *revisionProjection, publication Publ
 	if rendition.ScheduleOverride != "" {
 		projection.schedule.Destinations[target] = rendition.ScheduleOverride
 	}
-	variant := revisionDestinationOverride{Target: target, FormatLocked: rendition.FormatLocked, Settings: revisionSettings(rendition.Settings), Segments: make([]revisionSegmentOverride, 0, len(rendition.Segments))}
+	variant := revisionDestinationOverride{Target: target, FormatLocked: rendition.FormatLocked, ByPerson: rendition.DeliveryMode == models.DeliveryReminder, Settings: revisionSettings(rendition.Settings), Segments: make([]revisionSegmentOverride, 0, len(rendition.Segments))}
 	if variant.FormatLocked {
 		variant.Profile, variant.OutputProfile = rendition.Profile, rendition.OutputProfile
 	}
@@ -173,7 +175,7 @@ func projectRevisionMediaInputs(media []PublicationMediaInput) []revisionMedia {
 }
 
 func renditionHasAuthoredOverrides(variant revisionDestinationOverride, sourceCount int) bool {
-	if variant.FormatLocked || len(variant.Settings) > 0 || variant.Body != "" || variant.Title != "" || variant.Description != "" {
+	if variant.FormatLocked || variant.ByPerson || len(variant.Settings) > 0 || variant.Body != "" || variant.Title != "" || variant.Description != "" {
 		return true
 	}
 	for index, segment := range variant.Segments {
