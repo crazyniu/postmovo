@@ -55,10 +55,10 @@ export function safeReferrer(referrer: string): string {
 }
 
 /**
- * The app holds customers' work, so Google Analytics sees only the way in: signing in, signing up
- * and paying. Everywhere else in the app it is switched off.
+ * The app holds customers' work, so Google Analytics sees only the way in: signing in, signing up,
+ * paying and getting the phone app. Everywhere else in the app it is switched off.
  */
-const appEntryRoutes = new Set(["/login", "/register", "/onboarding", "/subscribe"]);
+const appEntryRoutes = new Set(["/login", "/register", "/onboarding", "/subscribe", "/get-app"]);
 
 export function measuredAppRoute(path: string): boolean {
   return appEntryRoutes.has(path);

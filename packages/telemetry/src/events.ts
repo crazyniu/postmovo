@@ -8,6 +8,8 @@ export interface TelemetryEventMap {
   /** A new account sees its first page. */
   "welcome opened": Record<string, never>;
   "checkout opened": { billing_period: "monthly" | "yearly"; plan_id: "essentials" | "team" };
+  /** Someone leaves for the store that has the phone app. */
+  "store opened": { store: "app_store" | "google_play" };
   "docs search used": { result_count?: number };
   "docs code copied": { language?: string };
   "docs page rated": { helpful: boolean; page: string };
@@ -20,6 +22,7 @@ const eventPropertyAllowlists: Record<TelemetryEventName, readonly string[]> = {
   "signup started": [],
   "welcome opened": [],
   "checkout opened": ["billing_period", "plan_id"],
+  "store opened": ["store"],
   "docs search used": ["result_count"],
   "docs code copied": ["language"],
   "docs page rated": ["helpful", "page"],
