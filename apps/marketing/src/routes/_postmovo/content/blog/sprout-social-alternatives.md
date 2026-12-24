@@ -42,7 +42,7 @@ The Team trial lasts 14 days and needs no card. The setup takes about ten minute
 1. Sign up, name the workspace, then open **Settings → Plans and billing** and choose **Start free trial**.
 2. Choose **+** beside **Channels** and connect two or three accounts. Open the gear beside each name and set its **Posting times**.
 3. Open **Settings → Team**, choose **Invite team member** and give the person who signs posts off the **Approver** role. PostMovo shows the invitation link once. Send it to them yourself.
-4. Choose **New**, copy in a post planned for next week and pick its time. Open the menu beside the main button and choose **Request approval**.
+4. Choose **New** and copy in a post planned for next week. Open the menu beside the main button, select **Custom time**, pick the time and choose **Request approval**.
 5. The approver opens **Approvals**, sees a preview for every channel and chooses **Approve and schedule**, or writes what to change.
 6. Check the week in **Publish → Calendar**, and move the rest of next week's posts the same way.
 
