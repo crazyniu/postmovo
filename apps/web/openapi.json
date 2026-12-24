@@ -9665,6 +9665,41 @@
 				"required": ["status", "expires_in", "interval"],
 				"type": "object"
 			},
+			"PostNumbers": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/PostNumbers.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"growth": {
+						"description": "Views or impressions so far at the end of each Workspace day",
+						"items": {
+							"$ref": "#/components/schemas/SeriesPoint"
+						},
+						"type": ["array", "null"]
+					},
+					"publication_id": {
+						"type": "string"
+					},
+					"refreshing": {
+						"description": "A network is being asked for newer numbers",
+						"type": "boolean"
+					},
+					"renditions": {
+						"description": "Every destination the post went out on, also those without numbers",
+						"items": {
+							"$ref": "#/components/schemas/ContentOverview"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["publication_id", "renditions", "growth", "refreshing"],
+				"type": "object"
+			},
 			"PostOption": {
 				"additionalProperties": false,
 				"properties": {
@@ -11956,6 +11991,10 @@
 						"examples": ["https://example.com/api/v1/schemas/RefreshAnalyticsInputBody.json"],
 						"format": "uri",
 						"readOnly": true,
+						"type": "string"
+					},
+					"publication_id": {
+						"description": "Ask only for this publication. Networks asked in the last minutes are left out.",
 						"type": "string"
 					},
 					"workspace_id": {
@@ -21235,6 +21274,96 @@
 				}
 			}
 		},
+		"/analytics/publications/{id}": {
+			"get": {
+				"description": "Returns every destination the post went out on with its numbers, or the reason they are missing, and how its views grew. It reads what PostMovo already collected and never calls a network.",
+				"operationId": "get-publication-analytics",
+				"parameters": [
+					{
+						"description": "Publication ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Publication ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Workspace ID",
+						"explode": false,
+						"in": "query",
+						"name": "workspace_id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PostNumbers"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Get the stored numbers of one post",
+				"tags": ["Analytics"],
+				"x-openpost-automation": {
+					"access": "read",
+					"effect": "query",
+					"exposure": "disabled",
+					"idempotency": "none",
+					"retry": "transient"
+				}
+			}
+		},
 		"/analytics/refresh": {
 			"post": {
 				"operationId": "refresh-analytics",
@@ -21300,7 +21429,7 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Queue analytics collection for a workspace",
+				"summary": "Queue analytics collection for a workspace or one post",
 				"tags": ["Analytics"]
 			}
 		},

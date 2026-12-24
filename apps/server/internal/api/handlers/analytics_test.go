@@ -105,6 +105,61 @@ func TestAnalyticsOverviewAllowsViewerButRefreshRequiresEditor(t *testing.T) {
 	require.Equal(t, http.StatusForbidden, refreshResponse.Code, refreshResponse.Body.String())
 }
 
+func TestPublicationAnalyticsReadsAndRefreshesOnePost(t *testing.T) {
+	t.Parallel()
+	db := newAnalyticsHandlerTestDB(t, "ws-1", "ws-2")
+	ctx := t.Context()
+	for _, row := range []any{
+		&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "user-1", Role: models.WorkspaceRoleEditor},
+		&models.SocialAccount{ID: "account-1", WorkspaceID: "ws-1", Slug: "channel", Platform: "test", AccountID: "channel", AccountUsername: "channel", AccessTokenEnc: []byte("encrypted"), IsActive: true},
+		&models.Publication{ID: "post-1", WorkspaceID: "ws-1", CreatedByID: "user-1", Status: models.PublicationStatusPublished, ActualRunAt: time.Now().UTC().Add(-time.Hour)},
+		&models.Rendition{ID: "rendition-1", PublicationID: "post-1", SocialAccountID: "account-1", Platform: "test", Status: models.RenditionStatusPublished, ExternalID: "1"},
+	} {
+		_, err := db.NewInsert().Model(row).Exec(ctx)
+		require.NoError(t, err)
+	}
+	service := analyticsservice.NewService(db, analyticsHandlerTokenSource{})
+	service.SetProvider("test", analyticsHandlerContentAdapter{})
+	service.SetFeatureGate(analyticsHandlerGate{})
+	e := echo.New()
+	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
+	NewAnalyticsHandler(db, testAuthenticator{}, service).RegisterRoutes(api)
+	send := func(method, path, body string) *httptest.ResponseRecorder {
+		request := httptest.NewRequestWithContext(ctx, method, "/api/v1/analytics"+path, bytes.NewBufferString(body))
+		request.Header.Set("Authorization", "Bearer web-token")
+		request.Header.Set("Content-Type", "application/json")
+		response := httptest.NewRecorder()
+		e.ServeHTTP(response, request)
+		return response
+	}
+
+	response := send(http.MethodGet, "/publications/post-1?workspace_id=ws-1", "")
+	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+	var numbers analyticsservice.PostNumbers
+	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &numbers))
+	require.Len(t, numbers.Renditions, 1)
+	require.Equal(t, "pending", numbers.Renditions[0].MetricAvailability)
+	require.False(t, numbers.Refreshing)
+
+	response = send(http.MethodPost, "/refresh", `{"workspace_id":"ws-1","publication_id":"post-1"}`)
+	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+	require.Contains(t, response.Body.String(), `"queued":1`)
+
+	require.Equal(t, http.StatusForbidden, send(http.MethodGet, "/publications/post-1?workspace_id=ws-2", "").Code)
+}
+
+type analyticsHandlerGate struct{}
+
+func (analyticsHandlerGate) IsEffectiveEnabled(context.Context, string, string) (bool, error) {
+	return true, nil
+}
+
+type analyticsHandlerContentAdapter struct{ analyticsHandlerAdapter }
+
+func (analyticsHandlerContentAdapter) AnalyticsSupport() platform.AnalyticsSupport {
+	return platform.AnalyticsSupport{Account: true, Content: true}
+}
+
 // Analytics reports read through retention owners, so endpoint fixtures use the
 // production schema rather than a partial table list that can bypass cleanup.
 func newAnalyticsHandlerTestDB(t *testing.T, workspaceIDs ...string) *bun.DB {

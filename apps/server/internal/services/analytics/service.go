@@ -216,6 +216,13 @@ func (s *Service) enqueueWorkspace(ctx context.Context, workspaceID string, forc
 	if err != nil {
 		return queued, err
 	}
+	if !force {
+		later, err := s.listLaterRenditions(ctx, workspaceID, accounts, now)
+		if err != nil {
+			return queued, err
+		}
+		renditions = append(renditions, later...)
+	}
 	renditionJobs, err := s.enqueueRenditionJobs(ctx, renditions, accountByID, force, now)
 	return queued + renditionJobs, err
 }
@@ -284,14 +291,14 @@ func (s *Service) listAnalyticsRenditions(ctx context.Context, workspaceID strin
 	query := s.db.NewSelect().Model(&renditions).
 		Join("JOIN publications AS publication ON publication.id = rendition.publication_id").
 		Where("publication.workspace_id = ?", workspaceID).
-		Where("publication.status = ?", models.PublicationStatusPublished).
 		Where("rendition.status = ?", models.RenditionStatusPublished).
 		Where("rendition.delivery_mode = ?", models.DeliveryAutomatic)
-	// Background collection keeps its existing bounded cadence. An explicit
-	// Workspace refresh can collect older published content through the same
-	// permission, provider-readiness, deduplication, and rate-limit gates.
+	// A sweep looks at every post of the first week; listLaterRenditions finds
+	// the older ones whose turn it is. An explicit Workspace refresh asks for
+	// all of them through the same permission, provider-readiness,
+	// deduplication, and rate-limit gates.
 	if !force {
-		query = query.Where("COALESCE(publication.actual_run_at, publication.updated_at) >= ?", now.Add(-7*24*time.Hour))
+		query = query.Where(renditionPublishedSQL+" >= ?", now.Add(-firstWeek))
 	}
 	if err := query.Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("list analytics renditions: %w", err)
@@ -337,46 +344,41 @@ func (s *Service) enqueueRenditionJob(
 	force bool,
 	now time.Time,
 ) (bool, error) {
-	if !s.isAnalyticsEnabled(ctx, account.ID) {
-		return false, s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusPermissionRequired, "feature_disabled", "Analytics is disabled for this account.")
+	if _, reason := s.contentAdapter(ctx, account); reason != nil {
+		return false, s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, reason.status, reason.code, reason.message)
 	}
-	if !s.isProviderOperationEnabled(ctx, account) {
-		return false, s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusPermissionRequired, "provider_readiness_blocked", "Provider analytics readiness is disabled.")
+	publishedAt, err := s.renditionPublishedAt(ctx, rendition)
+	if err != nil {
+		return false, err
 	}
-	adapter := s.analyticsAdapter(account)
-	if adapter == nil {
-		return false, s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusUnsupported, "analytics_not_supported", "This provider does not expose content analytics in PostMovo.")
-	}
-	support := analyticsSupportForAccount(adapter, account)
-	if !support.Content {
-		return false, s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusUnsupported, "content_analytics_not_supported", support.ContentUnavailable)
-	}
-	if missing := platform.MissingAnalyticsScopes(account.GrantedScopes, support.ContentRequiredScopes); len(missing) > 0 {
-		return false, s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusPermissionRequired, "missing_scope", missingScopeMessage(missing))
+	age := now.Sub(publishedAt)
+	if pastNetworkWindow(rendition, age) {
+		return false, nil
 	}
 	if !force {
 		due, err := s.subjectDue(ctx, subjectRendition, rendition.ID, now)
 		if err != nil {
 			return false, err
 		}
-		if !due {
-			return false, nil
-		}
-		publishedAt, err := s.renditionPublishedAt(ctx, rendition.PublicationID)
-		if err != nil {
-			return false, err
-		}
-		if providerContentCadence(rendition.Platform, now.Sub(publishedAt)) == 0 {
+		if !due || age >= readsEnd(rendition) {
 			return false, nil
 		}
 	}
+	payload, err := renditionJobPayload(rendition.ID)
+	if err != nil {
+		return false, err
+	}
+	return s.enqueue(ctx, account.WorkspaceID, JobTypeRenditionSync, payload, now)
+}
+
+func renditionJobPayload(renditionID string) (string, error) {
 	payload, err := json.Marshal(struct {
 		RenditionID string `json:"rendition_id"`
-	}{RenditionID: rendition.ID})
+	}{RenditionID: renditionID})
 	if err != nil {
-		return false, fmt.Errorf("encode analytics rendition job: %w", err)
+		return "", fmt.Errorf("encode analytics rendition job: %w", err)
 	}
-	return s.enqueue(ctx, account.WorkspaceID, JobTypeRenditionSync, string(payload), now)
+	return string(payload), nil
 }
 
 func (s *Service) syncAccount(ctx context.Context, accountID string) error {
@@ -453,11 +455,9 @@ func (s *Service) syncRendition(ctx context.Context, renditionID string) error {
 	if account.ID == "" {
 		return nil
 	}
-	if !s.isAnalyticsEnabled(ctx, account.ID) {
-		return s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusPermissionRequired, "feature_disabled", "Analytics is disabled for this account.")
-	}
-	if !s.isProviderOperationEnabled(ctx, account) {
-		return s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusPermissionRequired, "provider_readiness_blocked", "Provider analytics readiness is disabled.")
+	adapter, reason := s.contentAdapter(ctx, account)
+	if reason != nil {
+		return s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, reason.status, reason.code, reason.message)
 	}
 	if account.Platform == "x" && account.PublishingConnectionID == "" {
 		due, dueErr := s.subjectDue(ctx, subjectRendition, rendition.ID, s.now())
@@ -468,17 +468,6 @@ func (s *Service) syncRendition(ctx context.Context, renditionID string) error {
 			return nil
 		}
 	}
-	adapter := s.analyticsAdapter(account)
-	if adapter == nil {
-		return s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusUnsupported, "analytics_not_supported", "")
-	}
-	support := analyticsSupportForAccount(adapter, account)
-	if !support.Content {
-		return s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusUnsupported, "content_analytics_not_supported", support.ContentUnavailable)
-	}
-	if missing := platform.MissingAnalyticsScopes(account.GrantedScopes, support.ContentRequiredScopes); len(missing) > 0 {
-		return s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusPermissionRequired, "missing_scope", missingScopeMessage(missing))
-	}
 	externalIDs, err := s.renditionExternalIDs(ctx, rendition)
 	if err != nil {
 		return err
@@ -486,9 +475,12 @@ func (s *Service) syncRendition(ctx context.Context, renditionID string) error {
 	if len(externalIDs) == 0 {
 		return s.recordUnavailable(ctx, subjectRendition, rendition.ID, account, platform.AnalyticsStatusNotFound, "missing_external_id", "The published provider ID is missing.")
 	}
-	publishedAt, err := s.renditionPublishedAt(ctx, rendition.PublicationID)
+	publishedAt, err := s.renditionPublishedAt(ctx, rendition)
 	if err != nil {
 		return err
+	}
+	if pastNetworkWindow(rendition, s.now().Sub(publishedAt)) {
+		return nil
 	}
 	token, err := s.analyticsAccessToken(ctx, adapter, account.ID)
 	if err != nil {
@@ -525,7 +517,7 @@ func (s *Service) syncRendition(ctx context.Context, renditionID string) error {
 	if err != nil {
 		return s.recordFailure(ctx, subjectRendition, rendition.ID, account, adapter, err)
 	}
-	return s.recordSuccess(ctx, subjectRendition, rendition.ID, account, rendition.PublicationID, rendition.ID, values, metadata, providerContentCadence(account.Platform, s.now().Sub(publishedAt)))
+	return s.recordSuccess(ctx, subjectRendition, rendition.ID, account, rendition.PublicationID, rendition.ID, values, metadata, contentCadence(rendition, s.now().Sub(publishedAt)))
 }
 
 func (s *Service) resolveAndStoreContentURL(
@@ -607,7 +599,9 @@ func (s *Service) recordSuccess(
 	multiplier := 1 << min(streak, 3)
 	nextSyncAt := time.Time{}
 	if baseCadence > 0 {
-		nextSyncAt = now.Add(baseCadence * time.Duration(multiplier))
+		// A post that rests is asked for less often, but never so rarely that
+		// its numbers outlive the time they may be kept.
+		nextSyncAt = now.Add(max(baseCadence, min(baseCadence*time.Duration(multiplier), longestPause)))
 	}
 
 	return s.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
@@ -1020,36 +1014,8 @@ func (s *Service) renditionExternalIDs(ctx context.Context, rendition models.Ren
 	return result, nil
 }
 
-func (s *Service) renditionPublishedAt(ctx context.Context, publicationID string) (time.Time, error) {
-	var publication models.Publication
-	if err := s.db.NewSelect().Model(&publication).Column("actual_run_at", "updated_at").Where("id = ?", publicationID).Scan(ctx); err != nil {
-		return time.Time{}, fmt.Errorf("load analytics publication time: %w", err)
-	}
-	if !publication.ActualRunAt.IsZero() {
-		return publication.ActualRunAt, nil
-	}
-	return publication.UpdatedAt, nil
-}
-
 func stateID(subjectType, subjectID string) string {
 	return subjectType + ":" + subjectID
-}
-
-func contentCadence(age time.Duration) time.Duration {
-	switch {
-	case age < 0:
-		return time.Hour
-	case age < 6*time.Hour:
-		return time.Hour
-	case age < 24*time.Hour:
-		return 3 * time.Hour
-	case age < 72*time.Hour:
-		return 12 * time.Hour
-	case age < 7*24*time.Hour:
-		return 24 * time.Hour
-	default:
-		return 0
-	}
 }
 
 func classifyAnalyticsError(err error) (platform.AnalyticsStatus, string, time.Duration) {
@@ -1115,12 +1081,4 @@ func analyticsAdapterUsesProviderToken(adapter platform.AnalyticsAdapter) bool {
 
 func missingScopeMessage(scopes []string) string {
 	return "Reconnect this account to grant: " + strings.Join(scopes, ", ") + "."
-}
-
-func providerContentCadence(provider string, age time.Duration) time.Duration {
-	cadence := contentCadence(age)
-	if provider == "x" && cadence > 0 {
-		return accountCadence
-	}
-	return cadence
 }

@@ -25,11 +25,15 @@ func TestPostmovoSummaryAddsSharesAndWatchTime(t *testing.T) {
 			platform.MetricReportShares:       periodCount,
 			platform.MetricEstimatedWatchTime: periodMillis,
 		})
+	// An Instagram reel: lifetime watch time.
+	addPostmovoSummary(&summary,
+		platform.AnalyticsValues{platform.MetricEstimatedWatchTime: 30_000},
+		map[string]platform.AnalyticsMetricMetadata{platform.MetricEstimatedWatchTime: {Unit: platform.AnalyticsMetricUnitMilliseconds, Aggregation: platform.AnalyticsMetricAggregationLifetimeTotal}})
 	// Watch time in an unexpected unit is not mixed in.
 	addPostmovoSummary(&summary,
 		platform.AnalyticsValues{platform.MetricEstimatedWatchTime: 9},
 		map[string]platform.AnalyticsMetricMetadata{platform.MetricEstimatedWatchTime: periodCount})
 
 	require.Equal(t, MetricSummary{Value: 7, Measured: 2}, summary.Shares)
-	require.Equal(t, MetricSummary{Value: 120_000, Measured: 1}, summary.WatchTime)
+	require.Equal(t, MetricSummary{Value: 150_000, Measured: 2}, summary.WatchTime)
 }

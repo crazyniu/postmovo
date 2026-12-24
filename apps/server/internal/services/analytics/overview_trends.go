@@ -44,6 +44,7 @@ type renditionTrendRow struct {
 	MetricMetadataJSON string    `bun:"metric_metadata_json"`
 	Baseline           bool      `bun:"baseline"`
 	Day                string    `bun:"day"`
+	PublishedDay       string    `bun:"published_day"`
 	Title              string    `bun:"title"`
 	SourceText         string    `bun:"source_text"`
 	SourceContent      string    `bun:"source_content"`
@@ -77,7 +78,7 @@ WITH daily AS (
 	) AS b
 ), measured AS (
 	SELECT rendition_id, publication_id, social_account_id, platform, metrics_json, metric_metadata_json,
-		captured_at, true AS baseline, '' AS day
+		captured_at, true AS baseline, to_char((captured_at AT TIME ZONE ?tz)::date, 'YYYY-MM-DD') AS day
 	FROM baseline
 	UNION ALL
 	SELECT rendition_id, publication_id, social_account_id, platform, metrics_json, metric_metadata_json,
@@ -88,11 +89,13 @@ SELECT m.rendition_id, m.publication_id, m.social_account_id, m.platform,
 	m.metrics_json::text AS metrics_json, m.metric_metadata_json::text AS metric_metadata_json, m.baseline, m.day,
 	COALESCE(p.title, '') AS title, COALESCE(p.source_text, '') AS source_text,
 	COALESCE(p.source_content, '') AS source_content,
-	COALESCE(p.actual_run_at, p.updated_at) AS published_at,
+	d.published_at, COALESCE(to_char((d.published_at AT TIME ZONE ?tz)::date, 'YYYY-MM-DD'), '') AS published_day,
 	COALESCE(a.account_username, '') AS account_username
 FROM measured AS m
 LEFT JOIN publications AS p ON p.id = m.publication_id
+LEFT JOIN renditions AS r ON r.id = m.rendition_id
 LEFT JOIN social_accounts AS a ON a.id = m.social_account_id
+CROSS JOIN LATERAL (SELECT COALESCE(r.published_at, p.actual_run_at, p.updated_at) AS published_at) AS d
 ORDER BY m.rendition_id, m.captured_at`
 
 func (s *Service) loadDailyContentTrends(
@@ -110,18 +113,17 @@ func (s *Service) loadDailyContentTrends(
 	if err := s.db.NewRaw(renditionTrendQuery, args).Scan(ctx, &rows); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, nil, nil, fmt.Errorf("list rendition analytics trend: %w", err)
 	}
-	engagementByDate := map[string][]DailyBreakdownItem{}
-	viewsByDate := map[string][]DailyBreakdownItem{}
-	visibilityByDate := map[string][]DailyBreakdownItem{}
+	firstDay := start.In(location).Format(time.DateOnly)
+	engagement, views, visibility := newPostGains(firstDay), newPostGains(firstDay), newPostGains(firstDay)
 	for first := 0; first < len(rows); {
 		last := first + 1
 		for last < len(rows) && rows[last].RenditionID == rows[first].RenditionID {
 			last++
 		}
-		appendRenditionTrend(rows[first:last], start, engagementByDate, viewsByDate, visibilityByDate)
+		appendRenditionTrend(rows[first:last], start, engagement, views, visibility)
 		first = last
 	}
-	return orderedDailyBreakdown(engagementByDate), orderedDailyBreakdown(viewsByDate), orderedDailyBreakdown(visibilityByDate), nil
+	return engagement.points(), views.points(), visibility.points(), nil
 }
 
 // trendQueryArgs are the named arguments of the trend and follower queries.
@@ -147,13 +149,12 @@ func newTrendQueryArgs(workspaceID string, start, end time.Time, accountIDs []st
 func appendRenditionTrend(
 	history []renditionTrendRow,
 	start time.Time,
-	engagementByDate map[string][]DailyBreakdownItem,
-	viewsByDate map[string][]DailyBreakdownItem,
-	visibilityByDate map[string][]DailyBreakdownItem,
+	engagement, views, visibility *postGains,
 ) {
 	head := history[0]
-	label := textutil.FirstNonEmpty(head.Title, head.SourceText, head.SourceContent)
+	label := textutil.FirstNonEmpty(head.Title, head.SourceText, head.SourceContent, head.Username)
 	var previous *decodedAnalyticsSnapshot
+	since := head.PublishedDay
 	for _, snapshot := range history {
 		values, metadata := decodeAnalyticsMetrics(
 			snapshot.MetricsJSON,
@@ -162,12 +163,8 @@ func appendRenditionTrend(
 			snapshot.Platform,
 		)
 		current := &decodedAnalyticsSnapshot{values: values, metadata: metadata}
-		if snapshot.Baseline {
-			previous = current
-			continue
-		}
-		if previous == nil && head.PublishedAt.Before(start) {
-			previous = current
+		if snapshot.Baseline || (previous == nil && head.PublishedAt.Before(start)) {
+			previous, since = current, snapshot.Day
 			continue
 		}
 		item := DailyBreakdownItem{
@@ -183,15 +180,15 @@ func appendRenditionTrend(
 			}
 		}
 		if engagementMeasured {
-			engagementByDate[snapshot.Day] = append(engagementByDate[snapshot.Day], withTrendValue(item, engagementDelta, head.Username))
+			engagement.add(item, head.Username, engagementDelta, since, snapshot.Day)
 		}
 		if viewsDelta, measured := comparableContentMetricDelta(current.values, current.metadata, previous, platform.MetricViews); measured {
-			viewsByDate[snapshot.Day] = append(viewsByDate[snapshot.Day], withTrendValue(item, viewsDelta, head.Username))
+			views.add(item, head.Username, viewsDelta, since, snapshot.Day)
 		}
 		if delta, measured := visibilitySnapshotDelta(snapshot.Platform, current, previous); measured {
-			visibilityByDate[snapshot.Day] = append(visibilityByDate[snapshot.Day], withTrendValue(item, delta, head.Username))
+			visibility.add(item, head.Username, delta, since, snapshot.Day)
 		}
-		previous = current
+		previous, since = current, snapshot.Day
 	}
 }
 
@@ -223,14 +220,6 @@ func comparableContentMetricDelta(
 		return 0, false
 	}
 	return currentValue - previousValue, true
-}
-
-func withTrendValue(item DailyBreakdownItem, value int64, username string) DailyBreakdownItem {
-	item.Value = value
-	if item.Label == "" {
-		item.Label = username
-	}
-	return item
 }
 
 func orderedDailyBreakdown(byDate map[string][]DailyBreakdownItem) []DailyBreakdownPoint {

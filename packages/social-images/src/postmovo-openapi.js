@@ -104,7 +104,7 @@ export const postmovoReferenceGroups = [
   {
     name: "Analytics",
     description: "Post and channel results.",
-    operations: ["get-analytics-overview", "export-analytics"],
+    operations: ["get-analytics-overview", "get-publication-analytics", "export-analytics"],
   },
   {
     name: "Comments",

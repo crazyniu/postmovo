@@ -1,6 +1,6 @@
 ---
 title: Get post metrics
-description: "Read a PostMovo workspace's stored results for a period: totals with their change, and each published post's views and engagement."
+description: "Read a PostMovo workspace's stored results for a period: the totals, and each published post's views and engagement."
 icon: ChartColumn
 ---
 
@@ -59,13 +59,11 @@ Response (trimmed):
     "published": 12,
     "views": {
       "value": 4820,
-      "delta": 610,
-      "measured": true
+      "measured": 9
     },
     "engagement": {
       "value": 214,
-      "delta": -12,
-      "measured": true
+      "measured": 12
     }
   },
   "publications": [
@@ -79,7 +77,7 @@ Response (trimmed):
 }
 ```
 
-A value with `measured: false` means no connected network reported it for the period; treat it as unknown, not zero. [Post metrics](/automate/analytics) explains each field.
+`measured` is how many published posts, one per channel, reported the number. `0` means nobody did; treat it as unknown, not zero. [Post metrics](/automate/analytics) explains each field and how to read a single post.
 
 See [Get stored whole-account content analytics](/api-reference/analytics/get-analytics-overview) in the API reference.
 

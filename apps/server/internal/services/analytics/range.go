@@ -57,19 +57,17 @@ func (s *Service) overviewRange(ctx context.Context, workspaceID string, days in
 // earliestStoredAnalyticsTime bounds All time to data actually retained in this Workspace.
 func (s *Service) earliestStoredAnalyticsTime(ctx context.Context, workspaceID string, now time.Time) (time.Time, error) {
 	start := now
-	var publication models.Publication
-	err := s.db.NewSelect().Model(&publication).Column("actual_run_at", "updated_at").Where("workspace_id = ? AND status = ?", workspaceID, models.PublicationStatusPublished).OrderExpr("COALESCE(actual_run_at,updated_at) ASC").Limit(1).Scan(ctx)
+	var published time.Time
+	err := s.db.NewSelect().Model((*models.Rendition)(nil)).
+		Join("JOIN publications AS publication ON publication.id = rendition.publication_id").
+		ColumnExpr(renditionPublishedSQL+" AS published").
+		Where("publication.workspace_id = ? AND rendition.status = ?", workspaceID, models.RenditionStatusPublished).
+		OrderExpr("published ASC").Limit(1).Scan(ctx, &published)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return start, err
 	}
-	if err == nil {
-		at := publication.ActualRunAt
-		if at.IsZero() {
-			at = publication.UpdatedAt
-		}
-		if at.Before(start) {
-			start = at
-		}
+	if err == nil && published.Before(start) {
+		start = published
 	}
 	var account models.AnalyticsAccountSnapshot
 	err = s.db.NewSelect().Model(&account).Column("captured_at").Where("workspace_id = ?", workspaceID).Order("captured_at ASC").Limit(1).Scan(ctx)

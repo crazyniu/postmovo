@@ -134,6 +134,12 @@ func LegacyAnalyticsMetricMetadata(subject, metric, source string) (AnalyticsMet
 			MetricViews, MetricImpressions, MetricReach, MetricClicks:
 			meta.Aggregation = AnalyticsMetricAggregationLifetimeTotal
 			return meta, true
+		case MetricEstimatedWatchTime:
+			meta.Unit, meta.Aggregation = AnalyticsMetricUnitMilliseconds, AnalyticsMetricAggregationLifetimeTotal
+			return meta, true
+		case MetricAverageViewDuration:
+			meta.Unit, meta.Aggregation = AnalyticsMetricUnitMilliseconds, AnalyticsMetricAggregationCurrentSnapshot
+			return meta, true
 		}
 	}
 	return AnalyticsMetricMetadata{}, false

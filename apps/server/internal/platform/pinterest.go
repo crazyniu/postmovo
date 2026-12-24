@@ -31,7 +31,7 @@ const (
 	pinterestMediaPollMaxDelay           = 16 * time.Second
 	pinterestPinReconcileDelay           = 30 * time.Second
 	pinterestPinReferencePrefix          = "pin1:"
-	pinterestAnalyticsMaxWindow          = 90 * 24 * time.Hour
+	PinterestAnalyticsMaxWindow          = 90 * 24 * time.Hour
 	pinterestAnalyticsSource             = "pinterest_analytics_api"
 )
 
@@ -293,7 +293,7 @@ func pinterestAnalyticsWindow(start, end time.Time) (time.Time, time.Time, error
 	if start.IsZero() || end.IsZero() || !start.Before(end) {
 		return time.Time{}, time.Time{}, NewAnalyticsError(AnalyticsStatusFailed, "invalid_reporting_window")
 	}
-	if end.Sub(start) > pinterestAnalyticsMaxWindow {
+	if end.Sub(start) > PinterestAnalyticsMaxWindow {
 		return time.Time{}, time.Time{}, NewAnalyticsError(AnalyticsStatusFailed, "reporting_window_too_large")
 	}
 	return start, end, nil

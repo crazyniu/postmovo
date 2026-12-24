@@ -39,9 +39,19 @@ type GetAnalyticsOverviewOutput struct {
 	Body analyticsservice.Overview
 }
 
+type GetPublicationAnalyticsInput struct {
+	ID          string `path:"id" doc:"Publication ID"`
+	WorkspaceID string `query:"workspace_id" required:"true" doc:"Workspace ID"`
+}
+
+type GetPublicationAnalyticsOutput struct {
+	Body analyticsservice.PostNumbers
+}
+
 type RefreshAnalyticsInput struct {
 	Body struct {
-		WorkspaceID string `json:"workspace_id" required:"true" doc:"Workspace ID"`
+		WorkspaceID   string `json:"workspace_id" required:"true" doc:"Workspace ID"`
+		PublicationID string `json:"publication_id,omitempty" doc:"Ask only for this publication. Networks asked in the last minutes are left out."`
 	}
 }
 
@@ -90,10 +100,30 @@ func (h *AnalyticsHandler) RegisterRoutes(api huma.API) {
 	})
 
 	huma.Register(api, huma.Operation{
+		OperationID: "get-publication-analytics",
+		Method:      http.MethodGet,
+		Path:        "/analytics/publications/{id}",
+		Summary:     "Get the stored numbers of one post",
+		Description: "Returns every destination the post went out on with its numbers, or the reason they are missing, and how its views grew. It reads what PostMovo already collected and never calls a network.",
+		Tags:        []string{tagAnalytics},
+		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
+		Errors:      []int{400, 403, 500},
+	}, func(ctx context.Context, input *GetPublicationAnalyticsInput) (*GetPublicationAnalyticsOutput, error) {
+		if err := h.requireWorkspaceAccess(ctx, input.WorkspaceID, false); err != nil {
+			return nil, err
+		}
+		numbers, err := h.service.PostNumbers(ctx, input.WorkspaceID, input.ID)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("failed to load analytics")
+		}
+		return &GetPublicationAnalyticsOutput{Body: numbers}, nil
+	})
+
+	huma.Register(api, huma.Operation{
 		OperationID: "refresh-analytics",
 		Method:      http.MethodPost,
 		Path:        "/analytics/refresh",
-		Summary:     "Queue analytics collection for a workspace",
+		Summary:     "Queue analytics collection for a workspace or one post",
 		Tags:        []string{tagAnalytics},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 500},
@@ -101,7 +131,13 @@ func (h *AnalyticsHandler) RegisterRoutes(api huma.API) {
 		if err := h.requireWorkspaceAccess(ctx, input.Body.WorkspaceID, true); err != nil {
 			return nil, err
 		}
-		queued, err := h.service.RefreshWorkspace(ctx, input.Body.WorkspaceID)
+		var queued int
+		var err error
+		if input.Body.PublicationID != "" {
+			queued, err = h.service.RefreshPost(ctx, input.Body.WorkspaceID, input.Body.PublicationID)
+		} else {
+			queued, err = h.service.RefreshWorkspace(ctx, input.Body.WorkspaceID)
+		}
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to queue analytics refresh")
 		}

@@ -3,9 +3,9 @@ package analytics
 import "github.com/openpost/backend/internal/platform"
 
 // PostMovo fork: shares and watch time on Insights' summary, summed over the
-// same published outputs as views and reach. A network that reports shares as
-// a lifetime count uses that; YouTube reports them, and watch time, as totals
-// over its report period instead.
+// same published outputs as views and reach. A network that reports a lifetime
+// number uses that; YouTube reports both as totals over its report period, which
+// starts when the video went out.
 func addPostmovoSummary(
 	summary *Summary,
 	values platform.AnalyticsValues,
@@ -19,6 +19,9 @@ func addPostmovoSummary(
 		addSummaryValue(&summary.Shares, value)
 	}
 	if value, ok := metricWith(values, metadata, platform.MetricEstimatedWatchTime,
+		platform.AnalyticsMetricUnitMilliseconds, platform.AnalyticsMetricAggregationLifetimeTotal); ok {
+		addSummaryValue(&summary.WatchTime, value)
+	} else if value, ok := metricWith(values, metadata, platform.MetricEstimatedWatchTime,
 		platform.AnalyticsMetricUnitMilliseconds, platform.AnalyticsMetricAggregationReportingPeriodTotal); ok {
 		addSummaryValue(&summary.WatchTime, value)
 	}

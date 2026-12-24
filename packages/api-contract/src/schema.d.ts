@@ -587,6 +587,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/publications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the stored numbers of one post
+         * @description Returns every destination the post went out on with its numbers, or the reason they are missing, and how its views grew. It reads what PostMovo already collected and never calls a network.
+         */
+        get: operations["get-publication-analytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/refresh": {
         parameters: {
             query?: never;
@@ -596,7 +616,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Queue analytics collection for a workspace */
+        /** Queue analytics collection for a workspace or one post */
         post: operations["refresh-analytics"];
         delete?: never;
         options?: never;
@@ -9401,6 +9421,21 @@ export interface components {
             status: string;
             token?: string;
         };
+        PostNumbers: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/PostNumbers.json
+             */
+            readonly $schema?: string;
+            /** @description Views or impressions so far at the end of each Workspace day */
+            growth: components["schemas"]["SeriesPoint"][] | null;
+            publication_id: string;
+            /** @description A network is being asked for newer numbers */
+            refreshing: boolean;
+            /** @description Every destination the post went out on, also those without numbers */
+            renditions: components["schemas"]["ContentOverview"][] | null;
+        };
         PostOption: {
             canonical_text: string;
             destinations: components["schemas"]["DestinationPlan"][] | null;
@@ -10385,6 +10420,8 @@ export interface components {
              * @example https://example.com/api/v1/schemas/RefreshAnalyticsInputBody.json
              */
             readonly $schema?: string;
+            /** @description Ask only for this publication. Networks asked in the last minutes are left out. */
+            publication_id?: string;
             /** @description Workspace ID */
             workspace_id: string;
         };
@@ -15373,6 +15410,68 @@ export interface operations {
                     "application/json": string;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-publication-analytics": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description Publication ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostNumbers"];
                 };
             };
             /** @description Bad Request */
