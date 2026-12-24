@@ -78,6 +78,18 @@ func TestSpaFallbackRouting(t *testing.T) {
 		})
 	}
 
+	for address, target := range map[string]string{
+		"/calendar/":                  "/calendar",
+		"/calendar/?view=list":        "/calendar?view=list",
+		"/video-editor//evil.test/":   "/video-editor/evil.test",
+		"/video-editor/%5Cevil.test/": "/video-editor/%5Cevil.test",
+	} {
+		recorder := httptest.NewRecorder()
+		e.ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, address, nil))
+		require.Equal(t, http.StatusFound, recorder.Code, address)
+		require.Equal(t, target, recorder.Header().Get("Location"), address)
+	}
+
 	unknownGET := httptest.NewRecorder()
 	e.ServeHTTP(unknownGET, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/missing", nil))
 	unknownHEAD := httptest.NewRecorder()

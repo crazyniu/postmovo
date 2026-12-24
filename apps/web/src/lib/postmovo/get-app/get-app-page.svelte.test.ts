@@ -52,6 +52,20 @@ it('goes to the next screen when a finger swipes', async () => {
 	await expect.element(page.getByText(m.postmovo_get_app_post_title())).toBeVisible();
 });
 
+it('opens the languages above the page', async () => {
+	await render(GetAppPage, { phone: 'iphone', links, onbrowser: () => {} });
+	await page.getByRole('button', { name: m.common_language() }).click();
+	const item = page.getByRole('menuitem', { name: 'Deutsch' });
+	await expect.element(item).toBeVisible();
+	await expect
+		.poll(() => {
+			const box = item.element().getBoundingClientRect();
+			const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+			return top !== null && item.element().contains(top);
+		})
+		.toBe(true);
+});
+
 it('covers the web only on a phone whose store has the app, and leaves a refusal alone', () => {
 	expect(new AppOffer('iphone', links).covers(address('/calendar'))).toBe(true);
 	expect(new AppOffer('iphone', links).covers(address('/invite?token=t'))).toBe(false);

@@ -291,6 +291,7 @@
 <style>
 	:global(html:has(.get-app)) {
 		background: #35108a;
+		scrollbar-gutter: auto;
 	}
 
 	.get-app {
@@ -302,7 +303,8 @@
 
 		position: fixed;
 		inset: 0;
-		z-index: 60;
+		/* Below the menus, which open at 50. */
+		z-index: 40;
 		display: flex;
 		flex-direction: column;
 		overflow: hidden auto;
@@ -720,6 +722,25 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 10px;
+	}
+
+	/* A computer window that is not tall keeps the stores on the screen. */
+	@media (min-width: 1000px) and (min-height: 481px) and (max-height: 760px) {
+		h2 {
+			font-size: 2.625rem;
+		}
+		.line p {
+			margin-top: 8px;
+			font-size: 1.0625rem;
+		}
+		.scan {
+			margin-block: 4px 14px;
+		}
+		.both .store {
+			min-height: 48px;
+			padding-inline: 14px;
+			font-size: 0.9375rem;
+		}
 	}
 
 	.stopped :global(:is(*, *::before, *::after)) {
