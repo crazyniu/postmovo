@@ -9,6 +9,20 @@ import (
 	"github.com/openpost/backend/internal/models"
 )
 
+// waitsForPerson reports whether a due destination is not sent now: its channel
+// is paused, or a person posts it, who is reminded here (PostMovo).
+func (s *Service) waitsForPerson(ctx context.Context, publication *models.Publication, rendition *models.Rendition, receipt *models.PublicationAuthorization) (bool, error) {
+	held, err := s.heldByPausedQueue(ctx, rendition, receipt)
+	if err != nil || held {
+		return held, err
+	}
+	if !rendition.ByPerson() {
+		return false, nil
+	}
+	// It stays scheduled until they say it is out.
+	return true, s.remindPerson(ctx, publication, rendition, receipt)
+}
+
 // remindPerson tells the author that a destination they post themselves is due
 // (PostMovo). Nothing goes to the network, and the destination stays scheduled.
 func (s *Service) remindPerson(ctx context.Context, publication *models.Publication, rendition *models.Rendition, receipt *models.PublicationAuthorization) error {

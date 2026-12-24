@@ -41,15 +41,15 @@ func savePhone(t *testing.T, service *Service, session, installation, language s
 	}))
 }
 
-// runJobs runs the queued jobs of one kind once and clears them.
-func runJobs(t *testing.T, db *bun.DB, service *Service, kind string) int {
+// runPushJobs runs the queued push jobs once and clears them.
+func runPushJobs(t *testing.T, db *bun.DB, service *Service) int {
 	t.Helper()
 	var jobs []models.Job
-	require.NoError(t, db.NewSelect().Model(&jobs).Where("type = ?", kind).Order("created_at ASC", "id ASC").Scan(t.Context()))
+	require.NoError(t, db.NewSelect().Model(&jobs).Where("type = ?", jobregistry.TypePostmovoPush).Order("created_at ASC", "id ASC").Scan(t.Context()))
 	for _, job := range jobs {
 		require.NoError(t, service.HandleJob(t.Context(), job.Type, job.Payload))
 	}
-	_, err := db.NewDelete().Model((*models.Job)(nil)).Where("type = ?", kind).Exec(t.Context())
+	_, err := db.NewDelete().Model((*models.Job)(nil)).Where("type = ?", jobregistry.TypePostmovoPush).Exec(t.Context())
 	require.NoError(t, err)
 	return len(jobs)
 }
@@ -71,7 +71,7 @@ func TestPushSpeaksEachPhonesLanguageAndOpensThePost(t *testing.T) {
 
 	recordFailure(t, service, "delivery-1")
 	recordFailure(t, service, "delivery-1") // the same event is stored, and pushed, once
-	require.Equal(t, 2, runJobs(t, db, service, jobregistry.TypePostmovoPush))
+	require.Equal(t, 2, runPushJobs(t, db, service))
 	require.Len(t, port.sent, 2)
 	byPhone := map[string]PushMessage{}
 	for _, message := range port.sent {
@@ -90,28 +90,28 @@ func TestPushStopsForMutedReadSignedOutAndDeadPhones(t *testing.T) {
 	mute, err := service.CreateMute(t.Context(), MuteActor{UserID: "user-1"}, MuteCreate{Scope: MuteScopeAccount, EndsAt: time.Now().UTC().Add(time.Hour)})
 	require.NoError(t, err)
 	recordFailure(t, service, "muted")
-	require.Zero(t, runJobs(t, db, service, jobregistry.TypePostmovoPush))
+	require.Zero(t, runPushJobs(t, db, service))
 	_, err = db.NewDelete().Model((*models.UserNotificationMute)(nil)).Where("id = ?", mute.ID).Exec(t.Context())
 	require.NoError(t, err)
 
 	recordFailure(t, service, "read")
 	_, err = db.NewUpdate().Model((*models.UserNotification)(nil)).Set("read_at = now()").Where("user_id = 'user-1'").Exec(t.Context())
 	require.NoError(t, err)
-	require.Equal(t, 1, runJobs(t, db, service, jobregistry.TypePostmovoPush))
+	require.Equal(t, 1, runPushJobs(t, db, service))
 	require.Empty(t, port.sent)
 
 	recordFailure(t, service, "gone")
 	port.err = ErrPushDeviceGone
-	require.Equal(t, 1, runJobs(t, db, service, jobregistry.TypePostmovoPush))
+	require.Equal(t, 1, runPushJobs(t, db, service))
 	require.Len(t, port.sent, 1)
 	recordFailure(t, service, "after")
-	require.Zero(t, runJobs(t, db, service, jobregistry.TypePostmovoPush), "a dead phone is forgotten")
+	require.Zero(t, runPushJobs(t, db, service), "a dead phone is forgotten")
 
 	savePhone(t, service, "session-2", "phone-2", "en")
 	recordFailure(t, service, "signed-out")
 	_, err = db.NewUpdate().Model((*models.UserSession)(nil)).Set("revoked_at = now()").Where("id = 'session-2'").Exec(t.Context())
 	require.NoError(t, err)
-	require.Equal(t, 1, runJobs(t, db, service, jobregistry.TypePostmovoPush))
+	require.Equal(t, 1, runPushJobs(t, db, service))
 	require.Len(t, port.sent, 1, "an ended session gets nothing")
 }
 

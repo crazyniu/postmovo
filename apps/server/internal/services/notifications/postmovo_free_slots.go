@@ -77,47 +77,50 @@ func (s *Service) remindPersonOfFreeSlots(ctx context.Context, userID string, co
 		return err
 	}
 	for _, workspace := range workspaces {
-		zone, err := time.LoadLocation(normalizedQueueReminderTimezone(workspace.Timezone))
-		if err != nil {
-			zone = time.UTC
-		}
-		now := s.now().In(zone)
-		if now.Hour() < eveningFrom || now.Hour() >= eveningTo {
-			continue
-		}
-		allowed, err := authorizeQueueReminderSubscription(ctx, s.db, userID, workspace.ID)
-		if err != nil {
-			return err
-		}
-		if !allowed {
-			continue
-		}
-		count, known := counts[workspace.ID]
-		if !known {
-			tomorrow := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, zone)
-			// A slot at midnight belongs to its day; the range starts after "from".
-			count, err = s.freeSlots(ctx, workspace.ID, tomorrow.Add(-time.Second), tomorrow.AddDate(0, 0, 1).Add(-time.Second))
-			if err != nil {
-				return err
-			}
-			counts[workspace.ID] = count
-		}
-		if count == 0 {
-			continue
-		}
-		outcome, err := newOutcome(semanticOutcome{
-			recipientID: userID, workspaceID: workspace.ID, topic: TypeFreeSlots,
-			eventID: workspace.ID + ":" + now.Format(time.DateOnly),
-			payload: map[string]any{"count": strconv.Itoa(count)},
-		})
-		if err != nil {
-			return err
-		}
-		if err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
-			return s.RecordWithDB(ctx, tx, outcome)
-		}); err != nil {
+		if err := s.remindOfWorkspaceSlots(ctx, userID, workspace, counts); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// remindOfWorkspaceSlots tells one person in the evening how many of
+// tomorrow's slots in one workspace are still free.
+func (s *Service) remindOfWorkspaceSlots(ctx context.Context, userID string, workspace models.Workspace, counts map[string]int) error {
+	zone, err := time.LoadLocation(normalizedQueueReminderTimezone(workspace.Timezone))
+	if err != nil {
+		zone = time.UTC
+	}
+	now := s.now().In(zone)
+	if now.Hour() < eveningFrom || now.Hour() >= eveningTo {
+		return nil
+	}
+	allowed, err := authorizeQueueReminderSubscription(ctx, s.db, userID, workspace.ID)
+	if err != nil || !allowed {
+		return err
+	}
+	count, known := counts[workspace.ID]
+	if !known {
+		tomorrow := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, zone)
+		// A slot at midnight belongs to its day; the range starts after "from".
+		count, err = s.freeSlots(ctx, workspace.ID, tomorrow.Add(-time.Second), tomorrow.AddDate(0, 0, 1).Add(-time.Second))
+		if err != nil {
+			return err
+		}
+		counts[workspace.ID] = count
+	}
+	if count == 0 {
+		return nil
+	}
+	outcome, err := newOutcome(semanticOutcome{
+		recipientID: userID, workspaceID: workspace.ID, topic: TypeFreeSlots,
+		eventID: workspace.ID + ":" + now.Format(time.DateOnly),
+		payload: map[string]any{"count": strconv.Itoa(count)},
+	})
+	if err != nil {
+		return err
+	}
+	return s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		return s.RecordWithDB(ctx, tx, outcome)
+	})
 }

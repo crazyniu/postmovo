@@ -221,15 +221,10 @@ func (s *Service) HandlePublishPublicationJob(ctx context.Context, jobPayload st
 	var outcome publishOutcome
 	for i := range renditions {
 		rendition := &renditions[i]
-		// PostMovo: a paused channel's destination waits; a failed check
+		// PostMovo: a paused channel or a person who posts it; a failed check
 		// retries the job instead of publishing.
-		if held, err := s.heldByPausedQueue(ctx, rendition, receiptByRendition[rendition.ID]); err != nil || held {
+		if waits, err := s.waitsForPerson(ctx, publication, rendition, receiptByRendition[rendition.ID]); err != nil || waits {
 			outcome.state = errors.Join(outcome.state, err)
-			continue
-		}
-		// PostMovo: the person posts this one; it waits until they say it is out.
-		if rendition.ByPerson() {
-			outcome.state = errors.Join(outcome.state, s.remindPerson(ctx, publication, rendition, receiptByRendition[rendition.ID]))
 			continue
 		}
 		wasRetry := rendition.Status == models.RenditionStatusFailed
