@@ -307,7 +307,7 @@
 				<section
 					aria-label={column.name}
 					class={[
-						'flex max-h-full w-72 shrink-0 flex-col rounded-xl bg-muted/55 p-2 transition-shadow',
+						'flex max-h-full max-w-80 min-w-66 flex-1 flex-col rounded-xl bg-muted/55 p-2 transition-shadow',
 						drop?.column === column.id && 'ring-2 ring-ring'
 					]}
 				>

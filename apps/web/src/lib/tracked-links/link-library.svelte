@@ -223,7 +223,7 @@
 					{#snippet items()}<ObjectMenuEntries kind="dropdown" entries={pageEntries} />{/snippet}
 				</OverflowMenu>
 			{/if}
-			{#if canEdit && hasDomain}
+			{#if canEdit && hasDomain && hasLinks}
 				<Button variant="focal" onclick={() => edit()}>
 					<ThemeIcon role="add" class="size-4" />
 					{m.links_new()}
@@ -404,6 +404,7 @@
 				description={m.links_empty_body()}
 				actionLabel={canEdit ? m.links_new() : undefined}
 				onAction={() => edit()}
+				primary
 			/>
 		{/if}
 	{/if}

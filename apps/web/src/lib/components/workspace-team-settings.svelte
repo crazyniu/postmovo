@@ -46,7 +46,6 @@
 	import SettingsHeading from '#lib/postmovo/settings/settings-heading.svelte';
 	import TeamStats from '#lib/postmovo/team/team-stats.svelte';
 	import TeamPlanNotice from '#lib/postmovo/team/team-plan-notice.svelte';
-	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
 	import { memberSecurityQueryOptions } from '#lib/postmovo/team/member-security.ts';
 
 	type WorkspaceRole = 'admin' | 'editor' | 'approver' | 'viewer';
@@ -83,7 +82,7 @@
 	// PostMovo: Buffer's Invite button opens the invitation form in a dialog.
 	let inviteOpen = $state(false);
 	// PostMovo fork: teammates come with the Team plan; Invite opens the plans until then.
-	let teamLocked = $state(false);
+	let teamLocked = $state(true);
 	let search = $state('');
 	let roleFilter = $state<'all' | WorkspaceRole>('all');
 	let statusFilter = $state<TeamStatus>('all');
@@ -686,15 +685,8 @@
 	<TeamPlanNotice bind:locked={teamLocked} />
 	<SettingsHeading>
 		{#snippet actions()}
-			{#if canManage}
-				<Button
-					variant="focal"
-					data-testid="team-invite-open"
-					onclick={() => {
-						if (teamLocked) planDialog.show();
-						else inviteOpen = true;
-					}}
-				>
+			{#if canManage && !teamLocked}
+				<Button variant="focal" data-testid="team-invite-open" onclick={() => (inviteOpen = true)}>
 					<ThemeIcon role="add" class="size-4" />
 					{m.postmovo_team_invite()}
 				</Button>

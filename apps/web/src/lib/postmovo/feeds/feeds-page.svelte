@@ -200,6 +200,7 @@
 			description={m.postmovo_feeds_empty_hint()}
 			actionLabel={m.postmovo_feeds_add()}
 			onAction={openAdd}
+			primary
 		/>
 		<div class="mt-8">
 			<CuratedFeeds {followed} adding={addingCurated} onadd={(url) => void addCurated(url)} />
