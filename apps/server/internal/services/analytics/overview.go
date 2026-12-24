@@ -166,6 +166,10 @@ type Overview struct {
 	// ContentTotal is the number of published destination outputs in range.
 	// It always equals Summary.Published for the same request.
 	ContentTotal int `json:"content_total"`
+	// PostMovo fork: the page's charts and what they are compared with. Both
+	// come with the first page only.
+	Breakdown *PostBreakdown  `json:"breakdown,omitempty" doc:"The same posts by day, format and hour of publishing. Only on the first page"`
+	Previous  *PreviousPeriod `json:"previous,omitempty" doc:"The period of the same length before the range. Only on the first page, and not for all time"`
 }
 
 func (s *Service) Overview(ctx context.Context, workspaceID string, days int) (Overview, error) {
@@ -266,6 +270,11 @@ func (s *Service) OverviewWithOptions(ctx context.Context, workspaceID string, d
 	contentSummary.FollowerScope = "account_wide"
 	result.Summary = contentSummary
 
+	if options.Cursor == "" && !options.Unpaged {
+		if err := s.addPostmovoBreakdown(ctx, workspaceID, days, options, accountByID, allContent, location, &result); err != nil {
+			return Overview{}, err
+		}
+	}
 	if options.Unpaged {
 		result.Content = allContent
 		result.Publications = buildPublicationOverviews(allContent)

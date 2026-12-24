@@ -11,10 +11,7 @@ func addPostmovoSummary(
 	values platform.AnalyticsValues,
 	metadata map[string]platform.AnalyticsMetricMetadata,
 ) {
-	if value, ok := passedOn(values, metadata); ok {
-		addSummaryValue(&summary.Shares, value)
-	} else if value, ok := metricWith(values, metadata, platform.MetricReportShares,
-		platform.AnalyticsMetricUnitCount, platform.AnalyticsMetricAggregationReportingPeriodTotal); ok {
+	if value, ok := timesShared(values, metadata); ok {
 		addSummaryValue(&summary.Shares, value)
 	}
 	if value, ok := metricWith(values, metadata, platform.MetricEstimatedWatchTime,
@@ -24,6 +21,18 @@ func addPostmovoSummary(
 		platform.AnalyticsMetricUnitMilliseconds, platform.AnalyticsMetricAggregationReportingPeriodTotal); ok {
 		addSummaryValue(&summary.WatchTime, value)
 	}
+}
+
+// timesShared is how often a post was passed on, or YouTube's own count of it.
+func timesShared(
+	values platform.AnalyticsValues,
+	metadata map[string]platform.AnalyticsMetricMetadata,
+) (int64, bool) {
+	if value, ok := passedOn(values, metadata); ok {
+		return value, true
+	}
+	return metricWith(values, metadata, platform.MetricReportShares,
+		platform.AnalyticsMetricUnitCount, platform.AnalyticsMetricAggregationReportingPeriodTotal)
 }
 
 // passedOn counts how often a post was passed on. X, Bluesky, Mastodon and
