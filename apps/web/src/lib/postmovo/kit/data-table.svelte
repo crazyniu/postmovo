@@ -4,6 +4,7 @@
 	// does the same for the keyboard.
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import * as Table from '@openpost/ui/components/table';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Snippet } from 'svelte';
 	import type { MoreAction } from './actions.ts';
@@ -51,7 +52,13 @@
 	const shownIds = $derived(rows.map(rowId));
 	const chosenHere = $derived(shownIds.filter((id) => selected.includes(id)));
 	const everyRow = $derived(shownIds.length > 0 && chosenHere.length === shownIds.length);
-	const width = $derived(columns.length + (selectable ? 1 : 0) + (actions || menu ? 1 : 0));
+	const span = $derived(columns.length + (selectable ? 1 : 0) + (actions || menu ? 1 : 0));
+
+	// Next to columns with a width the filling one gets what they leave.
+	const filling = $derived(columns.some((column) => column.width) ? '' : 'w-full');
+	const sizeOf = ({ min, width }: TableColumn<Row>) =>
+		[min && `min-width: ${min}`, width && `width: ${width}`].filter(Boolean).join('; ') ||
+		undefined;
 
 	function selectAll(on: boolean) {
 		const others = selected.filter((id) => !shownIds.includes(id));
@@ -85,9 +92,17 @@
 				{/if}
 				{#each columns as column (column.id)}
 					<Table.Head
-						class={[column.fill && 'w-full', column.end && 'text-end']}
-						style={column.min ? `min-width: ${column.min}` : undefined}>{column.label}</Table.Head
+						class={[column.fill && filling, column.end && 'text-end']}
+						style={sizeOf(column)}
+						aria-sort={column.sort?.on ? 'descending' : undefined}
 					>
+						{#if column.sort}
+							<button type="button" data-on={column.sort.on || undefined} onclick={column.sort.run}>
+								{column.label}
+								{#if column.sort.on}<ThemeIcon role="arrow-down" class="size-3" />{/if}
+							</button>
+						{:else}{column.label}{/if}
+					</Table.Head>
 				{/each}
 				{#if actions || menu}
 					<Table.Head class="w-px"><span class="sr-only">{m.common_actions()}</span></Table.Head>
@@ -115,7 +130,7 @@
 					{/if}
 					{#each columns as column (column.id)}
 						<Table.Cell
-							class={[column.fill && 'w-full max-w-0', column.end && 'text-end tabular-nums']}
+							class={[column.fill && [filling, 'max-w-0'], column.end && 'text-end tabular-nums']}
 						>
 							{#if column.cell}{@render column.cell(row)}{:else}{column.text?.(row)}{/if}
 						</Table.Cell>
@@ -129,8 +144,7 @@
 			{:else}
 				{#if empty}
 					<Table.Row>
-						<Table.Cell colspan={width} class="text-center text-muted-foreground"
-							>{empty}</Table.Cell
+						<Table.Cell colspan={span} class="text-center text-muted-foreground">{empty}</Table.Cell
 						>
 					</Table.Row>
 				{/if}

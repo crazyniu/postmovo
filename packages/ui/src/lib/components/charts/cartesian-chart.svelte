@@ -5,6 +5,7 @@
 	import {
 		DIMMED,
 		estimateLabelWidth,
+		hasValue,
 		labelAnchor,
 		layoutPlot,
 		readLabel,
@@ -35,6 +36,8 @@
 		formatValue,
 		pointsAt,
 		marks,
+		legend = true,
+		xMark,
 		ariaLabel
 	}: {
 		data: readonly T[];
@@ -49,6 +52,10 @@
 		formatValue: (value: number) => string;
 		pointsAt: (index: number, context: ChartContext) => readonly ScrubPoint[];
 		marks: Snippet<[ChartContext]>;
+		/** Leave the legend out where the page names the series itself. */
+		legend?: boolean;
+		/** Stands under a mark instead of its written x label, such as a logo. */
+		xMark?: Snippet<[T]>;
 		ariaLabel: string;
 	} = $props();
 
@@ -95,7 +102,7 @@
 		series.map((entry) => ({
 			color: entry.color,
 			label: entry.label,
-			value: formatValue(readValue(datum, entry.value))
+			value: hasValue(datum, entry.value) ? formatValue(readValue(datum, entry.value)) : '–'
 		}));
 	const tableRows = $derived(
 		data.map((datum) => ({ label: readLabel(datum, x), values: rowsFor(datum) }))
@@ -268,7 +275,7 @@
 						>
 					{/each}
 					{#each data as datum, index (index)}
-						{#if xShown.has(index)}
+						{#if !xMark && xShown.has(index)}
 							<text
 								x={frame.xAt(index)}
 								y={height - 6}
@@ -305,7 +312,7 @@
 							style:opacity={scrubbing ? 1 : 0}
 							style:transform="translateX({Math.round(view.activeX)}px)"
 						/>
-						{#each series as entry, index (entry.label)}
+						{#each series as entry, index (index)}
 							{@const point = view.points.find((candidate) => candidate.seriesIndex === index)}
 							<circle
 								data-glide={view.glide}
@@ -321,6 +328,16 @@
 					</g>
 				{/if}
 			</svg>
+			{#if xMark}
+				{#each data as datum, index (index)}
+					<span
+						aria-hidden="true"
+						class="x-mark"
+						style:left="{frame.xAt(index)}px"
+						style:top="{frame.plot.bottom + 4}px">{@render xMark(datum)}</span
+					>
+				{/each}
+			{/if}
 		{/if}
 		<div
 			bind:this={readoutEl}
@@ -333,7 +350,7 @@
 			{#if view.activeRow}
 				<div class="chart-readout-label">{view.activeRow.label}</div>
 				<div class="chart-readout-rows">
-					{#each view.activeRow.values as value, index (value.label)}
+					{#each view.activeRow.values as value, index (index)}
 						<div class="chart-readout-row" class:dim={focus !== null && focus !== index}>
 							<span class="chart-swatch" style:background={value.color}></span>
 							<span class="chart-readout-name">{value.label}</span>
@@ -344,9 +361,9 @@
 			{/if}
 		</div>
 	</div>
-	{#if series.length > 1}
+	{#if legend && series.length > 1}
 		<div class="legend" role="group" aria-label={messages.chart_series()}>
-			{#each series as entry, index (entry.label)}
+			{#each series as entry, index (index)}
 				<button
 					type="button"
 					class="chart-legend-item"
@@ -378,14 +395,14 @@
 			<thead>
 				<tr>
 					<th scope="col">{messages.chart_category()}</th>
-					{#each series as entry (entry.label)}<th scope="col">{entry.label}</th>{/each}
+					{#each series as entry, index (index)}<th scope="col">{entry.label}</th>{/each}
 				</tr>
 			</thead>
 			<tbody>
 				{#each tableRows as row, index (index)}
 					<tr>
 						<th scope="row">{row.label}</th>
-						{#each row.values as value (value.label)}<td>{value.value}</td>{/each}
+						{#each row.values as value, column (column)}<td>{value.value}</td>{/each}
 					</tr>
 				{/each}
 			</tbody>
@@ -413,8 +430,13 @@
 		overflow: visible;
 		user-select: none;
 	}
+	.x-mark {
+		position: absolute;
+		translate: -50% 0;
+	}
 	.grid {
 		stroke: var(--border);
+		stroke-dasharray: 3 4;
 	}
 	.tick {
 		direction: ltr;

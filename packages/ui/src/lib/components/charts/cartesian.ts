@@ -20,6 +20,10 @@ export const readValue = <T>(datum: T, accessor: Accessor<T, number>) => {
   return typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
 };
 
+/** Whether the datum has a finite number there, for charts that leave a missing value out. */
+export const hasValue = <T>(datum: T, accessor: Accessor<T, number>): boolean =>
+  Number.isFinite(typeof accessor === "function" ? accessor(datum) : datum[accessor]);
+
 /** `Intl.NumberFormat` options or a function. */
 export type ValueFormat = Intl.NumberFormatOptions | ((value: number) => string);
 

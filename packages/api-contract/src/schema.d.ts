@@ -7610,6 +7610,18 @@ export interface components {
             updated_at: string;
             workspace_id: string;
         };
+        EngagementPace: {
+            /**
+             * Format: int64
+             * @description Hours after publishing
+             */
+            hours: number;
+            /**
+             * Format: double
+             * @description Share of today's engagement reached by then, 0 to 1
+             */
+            share: number;
+        };
         EngagementPage: {
             /**
              * Format: uri
@@ -9183,6 +9195,8 @@ export interface components {
             /** @enum {string} */
             account_growth_scope: "account_wide";
             accounts: components["schemas"]["AccountOverview"][] | null;
+            /** @description The same posts by day, format and hour of publishing. Only on the first page */
+            breakdown?: components["schemas"]["PostBreakdown"];
             content: components["schemas"]["ContentOverview"][] | null;
             content_metric_keys?: string[] | null;
             content_next_cursor?: string;
@@ -9195,6 +9209,8 @@ export interface components {
             /** Format: date-time */
             last_synced_at?: string;
             performance: components["schemas"]["AccountPerformance"][] | null;
+            /** @description The period of the same length before the range. Only on the first page, and not for all time */
+            previous?: components["schemas"]["PreviousPeriod"];
             publication_next_cursor?: string;
             /** Format: int64 */
             publication_total: number;
@@ -9581,6 +9597,61 @@ export interface components {
             status: string;
             token?: string;
         };
+        PostBreakdown: {
+            days: components["schemas"]["PostDay"][] | null;
+            formats: components["schemas"]["PostFormat"][] | null;
+            hours: components["schemas"]["PostHour"][] | null;
+            pace: components["schemas"]["EngagementPace"][] | null;
+            /**
+             * Format: int64
+             * @description How many posts Pace is measured on
+             */
+            pace_posts: number;
+        };
+        PostDay: {
+            /** @description The day the posts went out, in the Workspace timezone */
+            date: string;
+            engagement: components["schemas"]["MetricSummary"];
+            /** @description Totals of likes, comments, shares, saves, clicks, views, impressions and reach, for those the networks report */
+            metrics: {
+                [key: string]: components["schemas"]["MetricSummary"];
+            };
+            platform: string;
+            /** Format: int64 */
+            published: number;
+            rated_engagement: components["schemas"]["MetricSummary"];
+            visibility: components["schemas"]["MetricSummary"];
+        };
+        PostFormat: {
+            engagement: components["schemas"]["MetricSummary"];
+            /** @description Totals of likes, comments, shares, saves, clicks, views, impressions and reach, for those the networks report */
+            metrics: {
+                [key: string]: components["schemas"]["MetricSummary"];
+            };
+            profile: string;
+            /** Format: int64 */
+            published: number;
+            rated_engagement: components["schemas"]["MetricSummary"];
+            visibility: components["schemas"]["MetricSummary"];
+        };
+        PostHour: {
+            engagement: components["schemas"]["MetricSummary"];
+            /** Format: int64 */
+            hour: number;
+            /** @description Totals of likes, comments, shares, saves, clicks, views, impressions and reach, for those the networks report */
+            metrics: {
+                [key: string]: components["schemas"]["MetricSummary"];
+            };
+            /** Format: int64 */
+            published: number;
+            rated_engagement: components["schemas"]["MetricSummary"];
+            visibility: components["schemas"]["MetricSummary"];
+            /**
+             * Format: int64
+             * @description 0 is Sunday
+             */
+            weekday: number;
+        };
         PostNumbers: {
             /**
              * Format: uri
@@ -9841,6 +9912,13 @@ export interface components {
              */
             readonly $schema?: string;
             images: components["schemas"]["TextCardPreviewImage"][] | null;
+        };
+        PreviousPeriod: {
+            /** Format: date-time */
+            range_end: string;
+            /** Format: date-time */
+            range_start: string;
+            summary: components["schemas"]["Summary"];
         };
         Profile: {
             description: string;

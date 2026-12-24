@@ -65,6 +65,19 @@
     font-weight: 400;
     text-transform: uppercase;
   }
+  [data-slot="table-frame"] [data-slot="table-head"] > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    text-transform: inherit;
+  }
+  [data-slot="table-frame"] [data-slot="table-head"] > button:is(:hover, [data-on]) {
+    color: var(--foreground);
+  }
+  [data-slot="table-frame"] [data-slot="table-head"] > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
   [data-slot="table-frame"] :is([data-slot="table-head"], [data-slot="table-cell"]) {
     padding-inline: calc(var(--theme-page-gutter) * 0.75);
   }
@@ -911,6 +924,211 @@
     padding-block: calc(var(--theme-panel-padding) * 0.25);
     overflow-wrap: anywhere;
     user-select: all;
+  }
+
+  /* Stat strip: numbers side by side in one frame, each with its name above it. */
+  [data-slot="stat-strip"] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  [data-slot="stat"] {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 6rem;
+    padding: var(--theme-page-gutter);
+  }
+  [data-slot="stat"] + [data-slot="stat"] {
+    border-inline-start: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="stat"] > dt {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--theme-type-metadata-size);
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  [data-slot="stat"] > dd,
+  [data-slot="stat"] > dd > button {
+    display: flex;
+    align-items: center;
+    gap: var(--theme-control-gap);
+  }
+  [data-slot="stat"] > dd > button {
+    border-radius: var(--theme-radius-sm);
+  }
+  [data-slot="stat"] > dd > button:hover [data-slot="stat-value"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  [data-slot="stat"] > dd > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [data-slot="stat-value"] {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="stat-value"][data-empty] {
+    color: var(--muted-foreground);
+  }
+  [data-slot="stat"] > [data-slot="stat-note"] {
+    padding: 0 calc(var(--theme-control-gap) * 0.75);
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-sm);
+    font-size: var(--theme-type-metadata-size);
+    line-height: 1.25rem;
+  }
+
+  /* Chart grid: charts two in a row; a wide one takes the whole row. */
+  [data-slot="chart-grid"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--theme-page-gutter);
+  }
+  [data-slot="chart-card"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--theme-page-gutter);
+    min-width: 0;
+    padding: calc(var(--theme-page-gutter) * 1.25);
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  [data-slot="chart-card"][data-wide] {
+    grid-column: 1 / -1;
+  }
+  [data-slot="chart-card-head"] {
+    display: flex;
+    align-items: start;
+    gap: var(--theme-page-gutter);
+    min-height: 2.5rem;
+  }
+  [data-slot="chart-card-empty"] {
+    display: grid;
+    flex: 1;
+    place-content: center;
+    place-items: center;
+    gap: var(--theme-control-gap);
+    min-height: 15rem;
+    text-align: center;
+  }
+
+  /* Metric list: the numbers a chart can draw, each with a tick in its line's colour. */
+  [data-slot="metric-list"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--theme-page-gutter) * 2) var(--theme-page-gutter);
+    align-content: space-between;
+  }
+  [data-slot="metric"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.375rem var(--theme-control-gap);
+    align-items: center;
+    justify-items: start;
+  }
+  [data-slot="metric"] > svg {
+    justify-self: center;
+  }
+  [data-slot="metric-mark"] {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.1875rem;
+    border-radius: var(--theme-radius-pill);
+  }
+
+  /* Heat map: one hue from pale to full. */
+  [data-slot="heat-map"],
+  [data-slot="heat-legend"] {
+    --heat: var(--chart-1);
+  }
+  [data-slot="heat-map"] table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 2px;
+    font-size: var(--theme-type-metadata-size);
+  }
+  [data-slot="heat-map"] th {
+    width: 2.75rem;
+    font-weight: 400;
+    text-align: start;
+  }
+  [data-slot="heat-map"] tfoot td:first-child {
+    width: 2.75rem;
+  }
+  [data-slot="heat-map"] tbody td {
+    height: 1.625rem;
+    background: var(--muted);
+  }
+  [data-slot="heat-map"] tfoot td {
+    position: relative;
+    height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+  [data-slot="heat-map"] tfoot span {
+    position: absolute;
+    inset-block-start: 0.125rem;
+    inset-inline-start: 0;
+    white-space: nowrap;
+  }
+  [data-slot="heat-legend"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--theme-control-gap);
+    color: var(--muted-foreground);
+  }
+  [data-slot="heat-legend"] > span {
+    display: flex;
+    gap: 2px;
+  }
+  [data-slot="heat-legend"] i {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  :is([data-slot="heat-map"], [data-slot="heat-legend"]) [data-level="1"] {
+    background: color-mix(in oklab, var(--heat) 20%, var(--card));
+  }
+  :is([data-slot="heat-map"], [data-slot="heat-legend"]) [data-level="2"] {
+    background: color-mix(in oklab, var(--heat) 40%, var(--card));
+  }
+  :is([data-slot="heat-map"], [data-slot="heat-legend"]) [data-level="3"] {
+    background: color-mix(in oklab, var(--heat) 60%, var(--card));
+  }
+  :is([data-slot="heat-map"], [data-slot="heat-legend"]) [data-level="4"] {
+    background: color-mix(in oklab, var(--heat) 80%, var(--card));
+  }
+  :is([data-slot="heat-map"], [data-slot="heat-legend"]) [data-level="5"] {
+    background: var(--heat);
+  }
+
+  /* Result row: a thing, how it did, and the best of them marked. */
+  [data-slot="result-row"] {
+    display: flex;
+    align-items: center;
+    gap: var(--theme-page-gutter);
+    padding: var(--theme-control-gap) var(--theme-page-gutter);
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+  }
+  [data-slot="result-row"][data-best] {
+    border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+    background: color-mix(in oklab, var(--primary) 5%, var(--card));
   }
 
   /* Meter: how much of a limit is used. */
