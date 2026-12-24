@@ -36,6 +36,8 @@ function planQueryOptions(workspaceId: string) {
 	return {
 		enabled: Boolean(workspaceId),
 		queryKey: ['postmovo', 'plan', workspaceId] as const,
+		// Paying also happens elsewhere: on Paddle's page, on the phone, in another tab.
+		refetchOnWindowFocus: 'always' as const,
 		queryFn: async ({ signal }: { signal: AbortSignal }) => {
 			const { data } = await queryGET({
 				signal,
