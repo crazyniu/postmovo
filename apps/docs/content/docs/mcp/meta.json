@@ -7,9 +7,7 @@
     "---Chat assistants---",
     "chatgpt",
     "claude",
-    "claude-desktop",
     "grok",
-    "grok-bot",
     "perplexity",
     "mistral-vibe",
     "manus",
@@ -39,6 +37,7 @@
     "hermes",
     "---More---",
     "other-ai-tools",
+    "grok-bot",
     "...skills"
   ],
   "root": true

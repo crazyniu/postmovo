@@ -31,8 +31,6 @@ export interface AgentSetup {
 	prompts: readonly AgentPrompt[];
 	/** What goes wrong with this agent and what to do about it. */
 	fixes: readonly { problem: string; fix: string }[];
-	/** Setup guides of its other apps. */
-	moreDocs?: readonly { name: string; docs: string }[];
 }
 
 const allowAccess = 'Sign in to PostMovo, pick the workspace and choose Allow access.';
@@ -114,7 +112,6 @@ const setups = {
 	claude: {
 		needs: 'You need a Claude account or organization that allows custom connectors.',
 		snippet: { label: 'Custom connector URL', code: mcpUrl },
-		moreDocs: [{ name: 'Claude Desktop', docs: 'claude-desktop' }],
 		steps: [
 			{
 				title: 'Open the connector settings',

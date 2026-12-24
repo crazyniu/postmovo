@@ -24,7 +24,6 @@ describe('agent setups', () => {
 			const text = packed(guides.map(guide).join('\n'));
 			const codes = [setup?.snippet, ...(setup?.steps ?? []).map((step) => step.code)];
 			for (const code of codes) if (code) expect(text, slug).toContain(packed(code.code));
-			for (const more of setup?.moreDocs ?? []) expect(guide(more.docs)).toContain('PostMovo');
 		}
 	});
 
