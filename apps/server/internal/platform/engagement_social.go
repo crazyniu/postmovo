@@ -194,7 +194,7 @@ func (x *XAdapter) ListCommentPage(
 		"media.fields": {"media_key,type,url,preview_image_url,alt_text"},
 		"max_results":  {fmt.Sprintf("%d", limit)},
 	}
-	if sinceID := strings.TrimSpace(request.SinceID); sinceID != "" {
+	if sinceID := xSearchFrom(strings.TrimSpace(request.SinceID), time.Now()); sinceID != "" {
 		query.Set("since_id", sinceID)
 	}
 	if nextToken := strings.TrimSpace(request.NextToken); nextToken != "" {

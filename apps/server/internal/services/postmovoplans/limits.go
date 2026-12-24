@@ -24,8 +24,9 @@ type Limits struct {
 	// X reports whether the plan connects X channels.
 	X bool
 	// XPosts is how many posts go to X in a calendar month, without those of
-	// a pack. A free trial has TrialXPosts instead.
-	XPosts int64
+	// a pack, and XReplies how many replies are read there. A free trial has
+	// TrialXPosts and TrialXReplies instead.
+	XPosts, XReplies int64
 	// ChannelGroups reports whether the plan makes new channel groups.
 	ChannelGroups bool
 	// APIKeys and AppClients are how many of each a person keeps.
@@ -71,7 +72,7 @@ func limitsFor(plan Plan, grantedChannels int) Limits {
 	limits := planLimits[plan]
 	if sold, paid := PackageOf(plan); paid {
 		limits.Channels = max(sold.Channels, int64(grantedChannels))
-		limits.XPosts = sold.XPosts
+		limits.XPosts, limits.XReplies = sold.XPosts, sold.XReplies
 	}
 	return limits
 }

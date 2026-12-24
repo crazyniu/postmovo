@@ -124,6 +124,7 @@ const pricing: typeof en = {
 				name: '커뮤니티',
 				rows: {
 					inbox: '수신함 하나에서 댓글에 답하기',
+					xReplies: 'X에서 읽어 오는 월간 답글 수',
 					savedReplies: '저장된 답글',
 					score: '댓글 점수'
 				}

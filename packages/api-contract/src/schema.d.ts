@@ -3805,7 +3805,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List comments for a published rendition */
+        /**
+         * List comments for a published rendition
+         * @description Reads the comments from the network. X charges for every read, so there the answer holds the replies already collected for the workspace.
+         */
         get: operations["list-rendition-comments"];
         put?: never;
         post?: never;
@@ -9527,9 +9530,19 @@ export interface components {
             links_left?: number;
             /**
              * Format: date-time
-             * @description When the count begins again. Absent in the free trial.
+             * @description When both counts begin again. Absent in the free trial.
              */
             renews_at?: string;
+            /**
+             * Format: int64
+             * @description Replies the plan reads in the same time. Later ones stay on X.
+             */
+            replies_limit: number;
+            /**
+             * Format: int64
+             * @description Replies to the posts that were read into the inbox since the count began
+             */
+            replies_read: number;
             /**
              * Format: int64
              * @description Posts made since the count began. Each part of a thread and each reply is one; those of a pack are not in it.

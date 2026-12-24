@@ -1,6 +1,7 @@
 package analytics
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 	"time"
@@ -23,8 +24,9 @@ func TestContentCadenceSlowsDownAndEndsPerNetwork(t *testing.T) {
 		"first month":                  {models.Rendition{Platform: "bluesky"}, 20 * day, 3 * day},
 		"first year":                   {models.Rendition{Platform: "bluesky"}, 100 * day, 14 * day},
 		"last read of the first year":  {models.Rendition{Platform: "bluesky"}, 352 * day, 0},
-		"X is read once a day":         {models.Rendition{Platform: "x"}, time.Hour, day},
-		"X ends after a week":          {models.Rendition{Platform: "x"}, 6 * day, 0},
+		"X on its first day":           {models.Rendition{Platform: "x"}, 3 * time.Hour, day},
+		"X on its second day":          {models.Rendition{Platform: "x"}, 27 * time.Hour, 3 * day},
+		"X ends after the third time":  {models.Rendition{Platform: "x"}, 99 * time.Hour, 0},
 		"YouTube never ends":           {models.Rendition{Platform: "youtube"}, 800 * day, 14 * day},
 		"Pinterest within its 90 days": {models.Rendition{Platform: "pinterest"}, 60 * day, 14 * day},
 		"Pinterest ends with them":     {models.Rendition{Platform: "pinterest"}, 80 * day, 0},
@@ -35,6 +37,61 @@ func TestContentCadenceSlowsDownAndEndsPerNetwork(t *testing.T) {
 			require.Equal(t, test.want, contentCadence(test.rendition, test.age))
 		})
 	}
+}
+
+// noXPlan is a workspace whose plan has no posts on X.
+type noXPlan struct{}
+
+func (noXPlan) ReadsX(context.Context, string) (bool, error) { return false, nil }
+
+type noXGate struct{ alwaysEnabledGate }
+
+func (noXGate) Plans() any { return noXPlan{} }
+
+func TestNumbersOnXAreReadAsRarelyAsTheyArePaidFor(t *testing.T) {
+	t.Parallel()
+	db := newAnalyticsTestDB(t)
+	account := seedAnalyticsAccount(t, db, "")
+	now := time.Date(2026, 9, 1, 12, 0, 0, 0, time.UTC)
+	service := NewService(db, staticTokenSource{})
+	service.now = func() time.Time { return now }
+	for _, network := range []string{"x", "test"} {
+		service.SetProvider(network, &fakeAnalyticsAdapter{support: platform.AnalyticsSupport{Account: true, Content: true}})
+	}
+	queued := func(gate FeatureGate, network string, age time.Duration, force bool) (post, channel bool) {
+		t.Helper()
+		service.SetFeatureGate(gate)
+		_, err := db.NewDelete().Model((*models.Job)(nil)).Where("TRUE").Exec(t.Context())
+		require.NoError(t, err)
+		account.Platform = network
+		rendition := models.Rendition{ID: "post", Platform: network, SocialAccountID: account.ID, PublishedAt: now.Add(-age)}
+		post, err = service.enqueueRenditionJob(t.Context(), rendition, account, force, now)
+		require.NoError(t, err)
+		channel, err = service.enqueueAccountJob(t.Context(), account, force, now)
+		require.NoError(t, err)
+		return post, channel
+	}
+	for name, test := range map[string]struct {
+		gate          FeatureGate
+		network       string
+		age           time.Duration
+		force         bool
+		post, channel bool
+	}{
+		"a new post elsewhere":            {alwaysEnabledGate{}, "test", time.Hour, false, true, true},
+		"a new post on X waits":           {alwaysEnabledGate{}, "x", time.Hour, false, false, true},
+		"unless somebody asks for it":     {alwaysEnabledGate{}, "x", time.Hour, true, true, true},
+		"three hours later it is read":    {alwaysEnabledGate{}, "x", 3 * time.Hour, false, true, true},
+		"a plan without X reads nothing":  {noXGate{}, "x", 3 * time.Hour, false, false, false},
+		"also not when somebody asks":     {noXGate{}, "x", 3 * time.Hour, true, false, false},
+		"but it reads the other networks": {noXGate{}, "test", 3 * time.Hour, false, true, true},
+	} {
+		post, channel := queued(test.gate, test.network, test.age, test.force)
+		require.Equal(t, test.post, post, name)
+		require.Equal(t, test.channel, channel, name)
+	}
+	require.Equal(t, 3*day, channelCadence("x"))
+	require.Equal(t, day, channelCadence("test"))
 }
 
 func TestNumbersThatStayTheSameAreStillReadInTime(t *testing.T) {

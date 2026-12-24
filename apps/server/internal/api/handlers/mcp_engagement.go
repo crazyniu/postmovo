@@ -46,7 +46,7 @@ func (h *MCPHandler) listRenditionComments(ctx context.Context, userID string, a
 	if strings.TrimSpace(rendition.ExternalID) == "" {
 		return nil, &mcpError{Code: -32602, Message: "variant has no provider post ID"}
 	}
-	comments, err := commenter.ListComments(ctx, accessToken, account.AccountID, rendition.ExternalID)
+	comments, err := engagementservice.ListPostComments(ctx, h.db, h.featureGate, commenter, accessToken, account, rendition)
 	if err != nil {
 		if errors.Is(err, platform.ErrUnsupportedCommentAction) {
 			return nil, &mcpError{Code: -32603, Message: "provider does not support list provider comments"}

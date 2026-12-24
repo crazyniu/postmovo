@@ -89,13 +89,49 @@ func pastNetworkWindow(rendition models.Rendition, age time.Duration) bool {
 	return (isStory(rendition) || rendition.Platform == "pinterest") && age >= readsEnd(rendition)
 }
 
+// firstRead is how long after going out a post is read for the first time.
+// Every read on X is paid for: a post there is read after three hours, a day
+// later and three days after that.
+func firstRead(rendition models.Rendition) time.Duration {
+	if rendition.Platform == "x" {
+		return 3 * time.Hour
+	}
+	return 0
+}
+
+// channelCadence is the pause after reading the numbers of a channel.
+func channelCadence(network string) time.Duration {
+	if network == "x" {
+		return 3 * day
+	}
+	return accountCadence
+}
+
+// readsNetwork reports whether the numbers of an account are read. Those on X
+// are only for a plan with posts there.
+func (s *Service) readsNetwork(ctx context.Context, account models.SocialAccount) (bool, error) {
+	source, ok := s.featureGate.(interface{ Plans() any })
+	if !ok || account.Platform != "x" {
+		return true, nil
+	}
+	plans, ok := source.Plans().(interface {
+		ReadsX(ctx context.Context, workspaceID string) (bool, error)
+	})
+	if !ok {
+		return true, nil
+	}
+	return plans.ReadsX(ctx, account.WorkspaceID)
+}
+
 // contentCadence is the pause after reading a post of this age, and zero after
 // its last read.
 func contentCadence(rendition models.Rendition, age time.Duration) time.Duration {
 	pause := 14 * day
 	switch {
-	case rendition.Platform == "x":
+	case rendition.Platform == "x" && age < 12*time.Hour:
 		pause = day
+	case rendition.Platform == "x":
+		pause = 3 * day
 	case age < 6*time.Hour:
 		pause = time.Hour
 	case age < day:

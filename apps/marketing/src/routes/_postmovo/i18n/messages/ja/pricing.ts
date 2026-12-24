@@ -124,6 +124,7 @@ const pricing: typeof en = {
 				name: 'コミュニティ',
 				rows: {
 					inbox: '1つの受信トレイでコメントに返信',
+					xReplies: 'Xから読み込む返信の月間件数',
 					savedReplies: '定型返信',
 					score: 'コメントスコア'
 				}

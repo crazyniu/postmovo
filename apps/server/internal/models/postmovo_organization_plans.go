@@ -58,6 +58,16 @@ type XLinkPack struct {
 	CreatedAt      time.Time `bun:"created_at,notnull"`
 }
 
+// XReplyRead is how many new replies were read from X for an organization in a
+// day (UTC).
+type XReplyRead struct {
+	bun.BaseModel `bun:"table:x_reply_reads"`
+
+	OrganizationID string    `bun:"organization_id,pk"`
+	Day            time.Time `bun:"day,pk,type:date"`
+	Replies        int64     `bun:"replies,notnull"`
+}
+
 // APIUsageBucket counts the API requests a person's keys and AI connections
 // made in one five-minute span.
 type APIUsageBucket struct {

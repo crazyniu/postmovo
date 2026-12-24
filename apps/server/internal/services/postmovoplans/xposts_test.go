@@ -58,7 +58,7 @@ func TestPostsOnXCountByTheMonth(t *testing.T) {
 
 	test.subscribe("shop", "active", Essentials)
 	test.insert(&models.XPostUse{OperationID: "december", OrganizationID: "shop", CreatedAt: testNow.AddDate(0, -1, 0)})
-	require.Equal(t, XPosts{Limit: 100, RenewsAt: time.Date(2027, 2, 1, 0, 0, 0, 0, time.UTC), Packs: true}, test.xPosts("shop"))
+	require.Equal(t, XPosts{Limit: 100, RepliesLimit: 100, RenewsAt: time.Date(2027, 2, 1, 0, 0, 0, 0, time.UTC), Packs: true}, test.xPosts("shop"))
 	test.fillX("shop")
 	require.NoError(t, test.onX("shop", "", "last", "last", "last"), "a post that is sent again counts once")
 	require.EqualValues(t, 100, test.xPosts("shop").Used)
@@ -91,7 +91,7 @@ func TestAFreeTrialHasItsOwnPostsOnX(t *testing.T) {
 	test.plans.Sell(time.Time{})
 	test.organization("shop", testNow)
 	test.subscribe("shop", StatusTrialing, Team)
-	require.Equal(t, XPosts{Limit: 10, Packs: true}, test.xPosts("shop"))
+	require.Equal(t, XPosts{Limit: 10, RepliesLimit: 50, Packs: true}, test.xPosts("shop"))
 	test.fillX("shop")
 	require.NoError(t, test.onX("shop", "", "tenth"))
 	// The trial runs into the next month and still has the same ten.
@@ -132,7 +132,7 @@ func TestPostsWithALinkComeOutOfPacks(t *testing.T) {
 	_, err := test.plans.SetPlan(t.Context(), "ours", Agency, 0, "monthly")
 	require.NoError(t, err)
 	require.NoError(t, test.onX("ours", link, "ours"))
-	require.Equal(t, XPosts{Used: 1, Limit: 1000, RenewsAt: time.Date(2027, 2, 1, 0, 0, 0, 0, time.UTC)}, test.xPosts("ours"))
+	require.Equal(t, XPosts{Used: 1, Limit: 1000, RepliesLimit: 1000, RenewsAt: time.Date(2027, 2, 1, 0, 0, 0, 0, time.UTC)}, test.xPosts("ours"))
 }
 
 func TestAPostXDidNotTakeIsGivenBack(t *testing.T) {

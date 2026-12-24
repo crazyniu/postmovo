@@ -135,6 +135,7 @@ func (h *CommentHandler) listRenditionComments(api huma.API) {
 		Method:      http.MethodGet,
 		Path:        renditionCommentsPath,
 		Summary:     "List comments for a published rendition",
+		Description: "Reads the comments from the network. X charges for every read, so there the answer holds the replies already collected for the workspace.",
 		Tags:        []string{tagPublications},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 404, 501},
@@ -156,7 +157,7 @@ func (h *CommentHandler) listRenditionComments(api huma.API) {
 		if strings.TrimSpace(rendition.ExternalID) == "" {
 			return nil, huma.Error400BadRequest("rendition has no provider post ID")
 		}
-		comments, err := commenter.ListComments(ctx, accessToken, account.AccountID, rendition.ExternalID)
+		comments, err := engagementservice.ListPostComments(ctx, h.db, h.featureGate, commenter, accessToken, account, rendition)
 		if err != nil {
 			return nil, commentProviderError("list provider comments", err)
 		}

@@ -360,6 +360,12 @@
 						<div class="min-w-0 flex-1 basis-40">
 							<h3 class="font-medium">{m.postmovo_x_posts()}</h3>
 							<p class="mt-0.5 text-sm text-muted-foreground">{xPostsLine}</p>
+							<p class="text-sm text-muted-foreground" data-testid="billing-x-replies">
+								{m.postmovo_x_replies_read({
+									used: wholeNumber(plan.xPosts.replies_read),
+									limit: wholeNumber(plan.xPosts.replies_limit)
+								})}
+							</p>
 							{#if plan.xPosts.links_left !== undefined}
 								<p class="text-sm text-muted-foreground" data-testid="billing-x-links">
 									{m.postmovo_x_links_left({ count: wholeNumber(plan.xPosts.links_left) })}

@@ -124,6 +124,7 @@ const pricing: typeof en = {
 				name: '互动',
 				rows: {
 					inbox: '在一个收件箱里回复评论',
+					xReplies: 'X 每月读取回复数',
 					savedReplies: '快捷回复',
 					score: '评论评分'
 				}

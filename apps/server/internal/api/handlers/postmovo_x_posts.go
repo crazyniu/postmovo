@@ -103,11 +103,13 @@ func (h *PublicationHandler) xPosts(ctx context.Context, db bun.IDB, publication
 
 // PlanXPosts is what an organization has used of what it has on X.
 type PlanXPosts struct {
-	Used      int64       `json:"used" doc:"Posts made since the count began. Each part of a thread and each reply is one; those of a pack are not in it."`
-	Limit     int64       `json:"limit" doc:"Posts the plan includes: in a calendar month (UTC), or in the whole free trial"`
-	RenewsAt  *time.Time  `json:"renews_at,omitempty" doc:"When the count begins again. Absent in the free trial."`
-	LinksLeft *int64      `json:"links_left,omitempty" doc:"Posts with a link that are left. They are bought in packs and do not expire. Absent on a plan where such a post counts like any other."`
-	LinkPack  *PlanXLinks `json:"link_pack,omitempty" doc:"The pack that adds posts with a link. Absent when none can be bought."`
+	Used         int64       `json:"used" doc:"Posts made since the count began. Each part of a thread and each reply is one; those of a pack are not in it."`
+	Limit        int64       `json:"limit" doc:"Posts the plan includes: in a calendar month (UTC), or in the whole free trial"`
+	RepliesRead  int64       `json:"replies_read" doc:"Replies to the posts that were read into the inbox since the count began"`
+	RepliesLimit int64       `json:"replies_limit" doc:"Replies the plan reads in the same time. Later ones stay on X."`
+	RenewsAt     *time.Time  `json:"renews_at,omitempty" doc:"When both counts begin again. Absent in the free trial."`
+	LinksLeft    *int64      `json:"links_left,omitempty" doc:"Posts with a link that are left. They are bought in packs and do not expire. Absent on a plan where such a post counts like any other."`
+	LinkPack     *PlanXLinks `json:"link_pack,omitempty" doc:"The pack that adds posts with a link. Absent when none can be bought."`
 }
 
 type PlanXLinks struct {
@@ -123,7 +125,10 @@ func planXPosts(ctx context.Context, plans *postmovoplans.Service, standing post
 	if err != nil {
 		return nil, err
 	}
-	body := &PlanXPosts{Used: posts.Used, Limit: posts.Limit, RenewsAt: planTime(posts.RenewsAt)}
+	body := &PlanXPosts{
+		Used: posts.Used, Limit: posts.Limit, RepliesRead: posts.RepliesRead, RepliesLimit: posts.RepliesLimit,
+		RenewsAt: planTime(posts.RenewsAt),
+	}
 	if posts.Packs {
 		left := max(posts.LinksBought-posts.LinksUsed, 0)
 		body.LinksLeft = &left
