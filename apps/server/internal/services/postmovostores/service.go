@@ -14,7 +14,6 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -653,7 +652,7 @@ func (s *Service) Check(ctx context.Context) error {
 		if err == nil {
 			continue
 		}
-		slog.WarnContext(ctx, "store subscription could not be checked", "store", stored.Store, "organization", stored.OrganizationID, "error", strings.ReplaceAll(err.Error(), stored.SubscriptionID, "…"))
+		slog.WarnContext(ctx, "store subscription could not be checked", "store", stored.Store, "organization", stored.OrganizationID, "error", err)
 		if _, err := s.db.NewUpdate().Model((*row)(nil)).Set("check_at = ?", s.now().Add(checkRetry)).
 			Where("store = ? AND subscription_id = ?", stored.Store, stored.SubscriptionID).Exec(ctx); err != nil {
 			return fmt.Errorf("postponing a store check: %w", err)

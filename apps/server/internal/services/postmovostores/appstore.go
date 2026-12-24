@@ -341,6 +341,10 @@ func appleState(ref reference, status int, transaction appleTransaction, renewal
 func call(client *http.Client, request *http.Request, target any) error {
 	response, err := client.Do(request)
 	if err != nil {
+		// The address holds the purchase, which must not reach a log.
+		if failed := (*url.Error)(nil); errors.As(err, &failed) {
+			err = failed.Err
+		}
 		return err
 	}
 	defer func() { _ = response.Body.Close() }()

@@ -594,6 +594,15 @@ func TestLostNotificationsAreCaughtUp(t *testing.T) {
 	require.Zero(t, left, "ended subscriptions are left alone")
 }
 
+func TestErrorsDoNotShowThePurchase(t *testing.T) {
+	t.Parallel()
+	s := newShop(t)
+	s.service.google.url = "http://127.0.0.1:1"
+	err := s.claim(orgOne, postmovoplans.StoreGooglePlay, "secret-token")
+	require.Error(t, err)
+	require.NotContains(t, err.Error(), "secret-token")
+}
+
 func TestStoresWithoutSettingsSellNothing(t *testing.T) {
 	t.Parallel()
 	service, err := NewService(nil, postmovoplans.NewService(nil), Config{})
