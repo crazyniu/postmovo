@@ -1,7 +1,7 @@
 // PostMovo fork: the channels a post is on its way to right now. A page that
 // shows such a post waits for the outcome.
 import { deliveryOutcomeBucket } from '#lib/delivery-outcome.ts';
-import { postedByPerson } from './post-views.ts';
+import { awaitsVideoApproval, postedByPerson } from './post-views.ts';
 
 // A post due for longer is held back, by a paused queue for example.
 const dueForMs = 15 * 60_000;
@@ -11,6 +11,7 @@ type Destination = {
 	error_retryable?: boolean;
 	schedule_override?: string;
 	delivery_mode?: string;
+	awaiting_approval?: boolean;
 	delivery?: { state?: string | null; recovery_action?: string | null } | null;
 };
 type Post<D> = {
@@ -26,7 +27,11 @@ export function goingOut<D extends Destination>(post: Post<D>, now: number): D[]
 	return (post.renditions ?? []).filter((destination) => {
 		if (deliveryOutcomeBucket(destination) !== 'pending') return false;
 		if (destination.status === 'scheduled')
-			return !postedByPerson(destination) && isDue(post, destination, now);
+			return (
+				!postedByPerson(destination) &&
+				!awaitsVideoApproval(destination) &&
+				isDue(post, destination, now)
+			);
 		return destination.status === 'publishing' || destination.status === 'failed';
 	});
 }

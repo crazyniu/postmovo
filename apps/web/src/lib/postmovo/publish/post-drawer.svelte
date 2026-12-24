@@ -38,7 +38,13 @@
 	import type { PostNumbers } from './post-numbers.ts';
 	import PostSummary from './post-summary.svelte';
 	import { renditionTitle } from './post-title.ts';
-	import { handedOver, postedByPerson, postTone, type PostRow } from './post-views.ts';
+	import {
+		awaitsVideoApproval,
+		handedOver,
+		postedByPerson,
+		postTone,
+		type PostRow
+	} from './post-views.ts';
 	import {
 		postText,
 		postVideo,
@@ -268,7 +274,7 @@
 											</p>
 										</div>
 										<Badge
-											tone={handedOver(rendition)
+											tone={handedOver(rendition) || awaitsVideoApproval(rendition)
 												? 'warning'
 												: postTone(triesAgain(rendition) ? 'retrying' : rendition.status)}
 											>{handedOver(rendition)
@@ -277,9 +283,11 @@
 													})
 												: postedByPerson(rendition)
 													? m.postmovo_publish_by_you()
-													: publicationStatusLabel(
-															triesAgain(rendition) ? 'retrying' : rendition.status
-														)}</Badge
+													: awaitsVideoApproval(rendition)
+														? m.review_pending()
+														: publicationStatusLabel(
+																triesAgain(rendition) ? 'retrying' : rendition.status
+															)}</Badge
 										>
 									</div>
 									{#if handedOver(rendition)}

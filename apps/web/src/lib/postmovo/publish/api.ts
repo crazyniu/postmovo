@@ -111,6 +111,19 @@ export async function addToQueue(publication: Publication): Promise<void> {
 	refreshPublishViews(publication.workspace_id);
 }
 
+// A YouTube video that an app planned goes out once a person approved it.
+export async function approveVideo(
+	publication: Pick<Publication, 'id' | 'revision' | 'workspace_id'>,
+	accountId: string
+): Promise<void> {
+	const result = await client.POST('/publications/{id}/channels/{account_id}/approve', {
+		params: { path: { id: publication.id, account_id: accountId } },
+		body: { expected_revision: publication.revision }
+	});
+	if (result.error) throw apiProblem(result);
+	refreshPublishViews(publication.workspace_id);
+}
+
 // Calendar: a dated draft loses its day and goes back under "No date".
 export async function unplanDraft(
 	publication: Pick<Publication, 'id' | 'revision' | 'workspace_id'>

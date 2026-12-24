@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "Yorum işlemi tamamlandı",
 	"publication_history_comment_failed": "Yorum işlemi başarısız oldu",
 	"publication_history_archived": "Gönderi arşivlendi",
-	"postmovo_caption_file_added": "Altyazı dosyası eklendi"
+	"postmovo_caption_file_added": "Altyazı dosyası eklendi",
+	"postmovo_youtube_waits": "Bu videoyu bir uygulama planladı ve YouTube önce senin onayını istiyor. Onaydan sonra planlanan saatte yayınlanır.",
+	"postmovo_youtube_waits_due": "Bu videoyu bir uygulama planladı ve YouTube önce senin onayını istiyor. Planlanan saat geçtiği için onaydan sonra hemen yayınlanır.",
+	"postmovo_youtube_approve": "Videoyu onayla",
+	"postmovo_youtube_approve_now": "Onayla ve şimdi yayınla",
+	"postmovo_youtube_approved": "Onaylandı. Video planlanan saatte yayınlanacak.",
+	"postmovo_youtube_approved_now": "Onaylandı. Video şimdi yayınlanıyor.",
+	"postmovo_youtube_approve_failed": "Video onaylanamadı. Tekrar dene.",
+	"postmovo_prepared_reply": "Bu yanıtı bir uygulama yazdı. Sen gönderince yayınlanır.",
+	"postmovo_prepared_reply_by": "Bu yanıtı {app} yazdı. Sen gönderince yayınlanır.",
+	"postmovo_notice_video": "Bir YouTube videosu onayını bekliyor",
+	"postmovo_notice_video_body": "Videoya bak ve onayla. Ardından planlanan saatte yayınlanır.",
+	"postmovo_notice_video_due": "Yayın saati geldi. Onaylarsan hemen yayınlanır.",
+	"postmovo_notice_video_open": "Videoya bak",
+	"postmovo_notice_prepared": "Bir YouTube yanıtı onayını bekliyor",
+	"postmovo_notice_prepared_body": "Sen gönderene kadar Topluluk’ta yorumun altında bekler.",
+	"postmovo_notice_prepared_open": "Yanıta bak"
 }

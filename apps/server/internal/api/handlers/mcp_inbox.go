@@ -88,7 +88,7 @@ func (h *MCPHandler) callInboxTool(ctx context.Context, userID, name string, arg
 	}
 	content := []mcpContent{{Type: "text", Text: string(encoded)}}
 	if action, ok := body.(EngagementActionOutputBody); ok && action.AwaitingApproval {
-		content = append(content, mcpContent{Type: "text", Text: h.replyWaits(input.ItemID)})
+		content = append(content, mcpContent{Type: "text", Text: h.inboxReplyWaits(ctx, input.ItemID)})
 	}
 	return map[string]any{"content": content, "structuredContent": body}, nil
 }

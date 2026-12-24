@@ -67,6 +67,7 @@
 	import PostCover from './post-cover.svelte';
 	import { postCover } from './post-cover.ts';
 	import { postName, shortName } from './post-title.ts';
+	import { awaitsVideoApproval } from './post-views.ts';
 	import { dayInZone, newPostHref, timeInZone, type Publication, type Rendition } from './queue.ts';
 
 	let {
@@ -544,7 +545,9 @@
 		failed: m.activity_tab_failed
 	} satisfies Record<CalendarGroup['status'], () => string>;
 	const stateLabel = (item: CalendarGroup) =>
-		(calendarGroupGone(item) && offNetworkStatus(item.renditions)) || stateLabels[item.status]();
+		(calendarGroupGone(item) && offNetworkStatus(item.renditions)) ||
+		(item.renditions.some(awaitsVideoApproval) && m.review_pending()) ||
+		stateLabels[item.status]();
 
 	// A larger look at the post the mouse rests on. Moving on to the next post
 	// shows that one at once.

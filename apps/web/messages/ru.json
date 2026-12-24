@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "Действие с комментарием выполнено",
 	"publication_history_comment_failed": "Не удалось выполнить действие с комментарием",
 	"publication_history_archived": "Пост перемещён в архив",
-	"postmovo_caption_file_added": "Файл субтитров добавлен"
+	"postmovo_caption_file_added": "Файл субтитров добавлен",
+	"postmovo_youtube_waits": "Это видео запланировало приложение, и YouTube сначала требует вашего одобрения. После этого оно выйдет в назначенное время.",
+	"postmovo_youtube_waits_due": "Это видео запланировало приложение, и YouTube сначала требует вашего одобрения. Назначенное время прошло, поэтому после одобрения оно выйдет сразу.",
+	"postmovo_youtube_approve": "Одобрить видео",
+	"postmovo_youtube_approve_now": "Одобрить и опубликовать сейчас",
+	"postmovo_youtube_approved": "Одобрено. Видео выйдет в назначенное время.",
+	"postmovo_youtube_approved_now": "Одобрено. Видео публикуется.",
+	"postmovo_youtube_approve_failed": "Не удалось одобрить видео. Попробуйте ещё раз.",
+	"postmovo_prepared_reply": "Этот ответ написало приложение. Он уйдёт, когда вы его отправите.",
+	"postmovo_prepared_reply_by": "Этот ответ написало приложение {app}. Он уйдёт, когда вы его отправите.",
+	"postmovo_notice_video": "Видео для YouTube ждёт вашего одобрения",
+	"postmovo_notice_video_body": "Посмотрите и одобрите его. После этого оно выйдет в назначенное время.",
+	"postmovo_notice_video_due": "Назначенное время наступило. Одобрите видео, и оно выйдет сразу.",
+	"postmovo_notice_video_open": "Посмотреть видео",
+	"postmovo_notice_prepared": "Ответ на YouTube ждёт вашего одобрения",
+	"postmovo_notice_prepared_body": "Он ждёт под комментарием в разделе «Сообщество», пока вы его не отправите.",
+	"postmovo_notice_prepared_open": "Посмотреть ответ"
 }

@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "Akcia s komentárom vykonaná",
 	"publication_history_comment_failed": "Akcia s komentárom zlyhala",
 	"publication_history_archived": "Príspevok archivovaný",
-	"postmovo_caption_file_added": "Súbor s titulkami pridaný"
+	"postmovo_caption_file_added": "Súbor s titulkami pridaný",
+	"postmovo_youtube_waits": "Toto video naplánovala aplikácia a YouTube najprv vyžaduje vaše schválenie. Potom sa zverejní v naplánovanom čase.",
+	"postmovo_youtube_waits_due": "Toto video naplánovala aplikácia a YouTube najprv vyžaduje vaše schválenie. Naplánovaný čas už uplynul, takže sa potom zverejní hneď.",
+	"postmovo_youtube_approve": "Schváliť video",
+	"postmovo_youtube_approve_now": "Schváliť a zverejniť teraz",
+	"postmovo_youtube_approved": "Schválené. Video sa zverejní v naplánovanom čase.",
+	"postmovo_youtube_approved_now": "Schválené. Video sa práve zverejňuje.",
+	"postmovo_youtube_approve_failed": "Video sa nepodarilo schváliť. Skúste to znova.",
+	"postmovo_prepared_reply": "Túto odpoveď napísala aplikácia. Zverejní sa, keď ju odošlete.",
+	"postmovo_prepared_reply_by": "Túto odpoveď napísala aplikácia {app}. Zverejní sa, keď ju odošlete.",
+	"postmovo_notice_video": "Video na YouTube čaká na vaše schválenie",
+	"postmovo_notice_video_body": "Pozrite si ho a schváľte. Potom sa zverejní v naplánovanom čase.",
+	"postmovo_notice_video_due": "Nastal naplánovaný čas. Schváľte ho a hneď sa zverejní.",
+	"postmovo_notice_video_open": "Pozrieť video",
+	"postmovo_notice_prepared": "Odpoveď na YouTube čaká na vaše schválenie",
+	"postmovo_notice_prepared_body": "Čaká pod komentárom v Komunite, kým ju neodošlete.",
+	"postmovo_notice_prepared_open": "Pozrieť odpoveď"
 }

@@ -62,9 +62,16 @@ export async function markAnswered(
 	ids: readonly string[],
 	answered: boolean
 ): Promise<ActionResult> {
+	return setState(workspaceId, { ids: [...ids], read: answered });
+}
+
+async function setState(
+	workspaceId: string,
+	change: { ids: string[]; read?: boolean; discard_reply?: boolean }
+): Promise<ActionResult> {
 	try {
 		const { error, response } = await client.POST('/engagement/state', {
-			body: { workspace_id: workspaceId, ids: [...ids], read: answered }
+			body: { workspace_id: workspaceId, ...change }
 		});
 		if (error) return { ok: false, error: { ...error, status: response.status } };
 		return { ok: true };
@@ -73,6 +80,11 @@ export async function markAnswered(
 	} finally {
 		void refresh(workspaceId);
 	}
+}
+
+// Throws away the answer an app wrote for a comment.
+export async function discardPreparedReply(workspaceId: string, id: string): Promise<ActionResult> {
+	return setState(workspaceId, { ids: [id], discard_reply: true });
 }
 
 // Marks every waiting comment or mention answered, also those not loaded yet.

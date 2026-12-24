@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "Ação no comentário concluída",
 	"publication_history_comment_failed": "Falha na ação no comentário",
 	"publication_history_archived": "Post arquivado",
-	"postmovo_caption_file_added": "Ficheiro de legendas adicionado"
+	"postmovo_caption_file_added": "Ficheiro de legendas adicionado",
+	"postmovo_youtube_waits": "Uma aplicação agendou este vídeo e o YouTube pede primeiro a tua aprovação. Depois é publicado à hora marcada.",
+	"postmovo_youtube_waits_due": "Uma aplicação agendou este vídeo e o YouTube pede primeiro a tua aprovação. A hora marcada já passou, por isso é publicado logo a seguir.",
+	"postmovo_youtube_approve": "Aprovar vídeo",
+	"postmovo_youtube_approve_now": "Aprovar e publicar agora",
+	"postmovo_youtube_approved": "Aprovado. O vídeo é publicado à hora marcada.",
+	"postmovo_youtube_approved_now": "Aprovado. O vídeo é publicado agora.",
+	"postmovo_youtube_approve_failed": "Não foi possível aprovar o vídeo. Tenta novamente.",
+	"postmovo_prepared_reply": "Uma aplicação escreveu esta resposta. É publicada quando a enviares.",
+	"postmovo_prepared_reply_by": "{app} escreveu esta resposta. É publicada quando a enviares.",
+	"postmovo_notice_video": "Um vídeo do YouTube precisa da tua aprovação",
+	"postmovo_notice_video_body": "Vê-o e aprova-o. Depois é publicado à hora marcada.",
+	"postmovo_notice_video_due": "Chegou a hora marcada. Aprova-o e é publicado de imediato.",
+	"postmovo_notice_video_open": "Ver o vídeo",
+	"postmovo_notice_prepared": "Uma resposta no YouTube precisa da tua aprovação",
+	"postmovo_notice_prepared_body": "Aguarda por baixo do comentário na Comunidade até a enviares.",
+	"postmovo_notice_prepared_open": "Ver a resposta"
 }

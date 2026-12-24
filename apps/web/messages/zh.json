@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "评论操作已完成",
 	"publication_history_comment_failed": "评论操作失败",
 	"publication_history_archived": "帖子已归档",
-	"postmovo_caption_file_added": "已添加字幕文件"
+	"postmovo_caption_file_added": "已添加字幕文件",
+	"postmovo_youtube_waits": "这个视频是由应用排期的，YouTube 要求先由你批准。批准后会按时发布。",
+	"postmovo_youtube_waits_due": "这个视频是由应用排期的，YouTube 要求先由你批准。排定的时间已过，批准后会马上发布。",
+	"postmovo_youtube_approve": "批准视频",
+	"postmovo_youtube_approve_now": "批准并立即发布",
+	"postmovo_youtube_approved": "已批准，视频会按时发布。",
+	"postmovo_youtube_approved_now": "已批准，视频正在发布。",
+	"postmovo_youtube_approve_failed": "未能批准这个视频，请重试。",
+	"postmovo_prepared_reply": "这条回复是由应用写的，你点发送后才会发出。",
+	"postmovo_prepared_reply_by": "这条回复是由 {app} 写的，你点发送后才会发出。",
+	"postmovo_notice_video": "有 YouTube 视频等你批准",
+	"postmovo_notice_video_body": "看一看并批准，之后会按时发布。",
+	"postmovo_notice_video_due": "发布时间到了，批准后会马上发布。",
+	"postmovo_notice_video_open": "查看视频",
+	"postmovo_notice_prepared": "有 YouTube 回复等你确认",
+	"postmovo_notice_prepared_body": "它在互动里那条评论的下方，等你点发送。",
+	"postmovo_notice_prepared_open": "查看回复"
 }

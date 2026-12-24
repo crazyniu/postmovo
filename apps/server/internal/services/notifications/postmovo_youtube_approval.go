@@ -2,6 +2,7 @@ package notifications
 
 import (
 	"context"
+	"fmt"
 	"net/url"
 	"strings"
 	"time"
@@ -39,9 +40,37 @@ func (s *Service) AskToApproveVideo(ctx context.Context, db bun.IDB, post *model
 // AskToSendReply tells the person that a reply written for them waits under
 // its comment.
 func (s *Service) AskToSendReply(ctx context.Context, db bun.IDB, userID string, comment models.EngagementItem, version string) error {
+	path, err := CommentPath(ctx, db, comment)
+	if err != nil {
+		return err
+	}
 	return s.askForYouTube(ctx, db, comment.WorkspaceID, userID, comment.ID+":"+version, map[string]any{
 		"engagement_id": comment.ID, "account_id": comment.SocialAccountID, "state": reviewStateYouTubeReply,
+		"path": path,
 	})
+}
+
+// VideoPath is where the web app shows a video that waits, with its button.
+func VideoPath(workspaceID, publicationID string) string {
+	return "/publications?tab=approvals&open=" + url.QueryEscape(publicationID) + "&workspace_id=" + url.QueryEscape(workspaceID)
+}
+
+// CommentPath is where Community shows a comment: the post it is on, opened.
+func CommentPath(ctx context.Context, db bun.IDB, comment models.EngagementItem) (string, error) {
+	if comment.RenditionID == "" {
+		return "/community?post=" + url.QueryEscape("item:"+comment.ID), nil
+	}
+	var post models.Rendition
+	if err := db.NewSelect().Model(&post).Column("id", "publication_id").
+		Where("id = ?", comment.RenditionID).Scan(ctx); err != nil {
+		return "", fmt.Errorf("load the post of a comment: %w", err)
+	}
+	return CommentsPath(post), nil
+}
+
+// CommentsPath is where Community shows the comments on a post.
+func CommentsPath(post models.Rendition) string {
+	return "/community?post=" + url.QueryEscape(post.ID) + "&publication=" + url.QueryEscape(post.PublicationID)
 }
 
 func (s *Service) askForYouTube(ctx context.Context, db bun.IDB, workspaceID, userID, event string, payload map[string]any) error {
@@ -77,13 +106,12 @@ func materializeYouTubeApproval(value semanticOutcome) (createInput, bool) {
 			input.Title = "A YouTube video is waiting for your OK"
 			input.Body = "Its time has come. Approve it, and it goes out right away."
 		}
-		input.Href = "/publications?publication=" + url.QueryEscape(post)
+		input.Href = VideoPath(value.workspaceID, post)
 	case reviewStateYouTubeReply:
-		comment, _ := value.payload["engagement_id"].(string)
 		label = "Look at the reply"
 		input.Title = "A YouTube reply needs your OK"
 		input.Body = "It waits under the comment in Community until you send it."
-		input.Href = "/community?item=" + url.QueryEscape(comment)
+		input.Href, _ = value.payload["path"].(string)
 	default:
 		return createInput{}, false
 	}

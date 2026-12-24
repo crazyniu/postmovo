@@ -1,6 +1,11 @@
 package handlers
 
-import "net/url"
+import (
+	"context"
+
+	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/notifications"
+)
 
 // PostMovo: what an AI app does on YouTube waits for the user (package
 // youtubepolicy). Its answers say so and link to where the user approves it.
@@ -26,7 +31,7 @@ func (h *MCPHandler) withVideoApproval(message string, status *mcpPublicationSta
 	if !status.AwaitingApproval {
 		return message
 	}
-	path := "/publications?publication=" + url.QueryEscape(status.ID)
+	path := notifications.VideoPath(status.WorkspaceID, status.ID)
 	if h.publicURL != "" {
 		status.ApprovalURL = h.publicURL + path
 	}
@@ -34,21 +39,32 @@ func (h *MCPHandler) withVideoApproval(message string, status *mcpPublicationSta
 }
 
 // replyWaits is the answer about a YouTube reply that the user sends
-// themselves. itemID is the comment in Community, if it is known.
-func (h *MCPHandler) replyWaits(itemID string) string {
-	path := "/community"
-	if itemID != "" {
-		path += "?item=" + url.QueryEscape(itemID)
-	}
+// themselves.
+func (h *MCPHandler) replyWaits(path string) string {
 	return h.inApp("The YouTube reply waits under its comment until the user sends it in PostMovo", path)
 }
 
-// mcpCommentResult answers a comment action. Without a job, the reply waits
-// for the user.
-func (h *MCPHandler) mcpCommentResult(message, jobID string) map[string]any {
+// inboxReplyWaits is the same for a comment named by its ID. Without its post
+// the link opens Community itself.
+func (h *MCPHandler) inboxReplyWaits(ctx context.Context, itemID string) string {
+	var comment models.EngagementItem
+	err := h.db.NewSelect().Model(&comment).Column("id", "rendition_id").Where("id = ?", itemID).Scan(ctx)
+	if err != nil {
+		return h.replyWaits("/community")
+	}
+	path, err := notifications.CommentPath(ctx, h.db, comment)
+	if err != nil {
+		return h.replyWaits("/community")
+	}
+	return h.replyWaits(path)
+}
+
+// mcpCommentResult answers a comment action on a post. Without a job, the
+// reply waits for the user.
+func (h *MCPHandler) mcpCommentResult(message, jobID string, rendition *models.Rendition) map[string]any {
 	result := map[string]any{"message": message, "job_id": jobID}
 	if jobID == "" {
-		message = h.replyWaits("")
+		message = h.replyWaits(notifications.CommentsPath(*rendition))
 		result["message"], result["awaiting_approval"] = message, true
 	}
 	return map[string]any{"content": []mcpContent{{Type: "text", Text: message}}, "structuredContent": result}

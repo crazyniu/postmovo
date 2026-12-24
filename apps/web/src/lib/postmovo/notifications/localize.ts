@@ -18,6 +18,7 @@ interface Facts {
 	successful_destinations?: string[] | null;
 	failed_destinations?: string[] | null;
 	state?: string;
+	due?: boolean;
 	review_ids?: string[] | null;
 	actor_name?: string;
 	count?: string;
@@ -195,8 +196,27 @@ const rewrittenTypes = new Set([
 	'reply_failed'
 ]);
 
-function reviewWords({ state, review_ids: reviews, actor_name: name }: Facts): Words | undefined {
+function reviewWords({
+	state,
+	due,
+	review_ids: reviews,
+	actor_name: name
+}: Facts): Words | undefined {
 	const count = reviews?.length ?? 1;
+	if (state === 'youtube_video') {
+		return {
+			title: m.postmovo_notice_video(),
+			body: due ? m.postmovo_notice_video_due() : m.postmovo_notice_video_body(),
+			action: m.postmovo_notice_video_open()
+		};
+	}
+	if (state === 'youtube_reply') {
+		return {
+			title: m.postmovo_notice_prepared(),
+			body: m.postmovo_notice_prepared_body(),
+			action: m.postmovo_notice_prepared_open()
+		};
+	}
 	if (state === 'pending') {
 		return count > 1
 			? {

@@ -13,6 +13,7 @@
 	import { tagHex, type Tag } from '../tags/tags.ts';
 	import { calendarGroupGone, calendarGroupText, type CalendarGroup } from './calendar.ts';
 	import PostCover from './post-cover.svelte';
+	import { awaitsVideoApproval } from './post-views.ts';
 
 	let {
 		item,
@@ -45,7 +46,11 @@
 	// Deleted from its network (#108): the entry stays on its day, greyed.
 	const gone = $derived(calendarGroupGone(item));
 	const words = $derived(calendarGroupText(item) || m.common_untitled_post());
-	const settled = $derived(gone || item.status === 'published' || item.status === 'failed');
+	// A YouTube video that waits for a person's approval.
+	const waits = $derived(item.renditions.some(awaitsVideoApproval));
+	const settled = $derived(
+		gone || waits || item.status === 'published' || item.status === 'failed'
+	);
 </script>
 
 {#snippet networks(tile: string, glyph: number)}
@@ -87,6 +92,8 @@
 		<ProtectedIcon icon="success" class="size-3.5 shrink-0 text-success-foreground" />
 	{:else if item.status === 'failed'}
 		<ProtectedIcon icon="warning" class="size-3.5 shrink-0 text-destructive" />
+	{:else if waits}
+		<ProtectedIcon icon="warning" class="size-3.5 shrink-0 text-warning-foreground" />
 	{/if}
 {/snippet}
 

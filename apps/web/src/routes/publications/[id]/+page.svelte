@@ -29,6 +29,8 @@
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
 	import { followGoingOut } from '#lib/postmovo/publish/follow-going-out.svelte.ts';
 	import PostRecord from '#lib/postmovo/publish/post-record.svelte';
+	import VideoApproval from '#lib/postmovo/publish/video-approval.svelte';
+	import { awaitsVideoApproval } from '#lib/postmovo/publish/post-views.ts';
 	import { composerModal, composerPlace } from '#lib/postmovo/composer/composer-modal.ts';
 	import { composerPrefs } from '#lib/postmovo/composer/composer-prefs.svelte.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -146,6 +148,10 @@
 		const source = publication?.source_text ?? '';
 		return source ? [{ id: 'source', title: '', body: source }] : [];
 	});
+
+	const waitingVideos = $derived(
+		canEdit ? (publication?.renditions ?? []).filter(awaitsVideoApproval) : []
+	);
 
 	// Reports exist only once something was delivered, and confined clients cannot read them.
 	const resultsAvailable = $derived(
@@ -489,6 +495,11 @@
 	>
 </svelte:head>
 
+{#snippet videoApprovals(post: Publication)}
+	{#each waitingVideos as rendition (rendition.id)}
+		<VideoApproval publication={post} {rendition} />
+	{/each}
+{/snippet}
 {#snippet recordPreview()}
 	{#if publication}
 		<PublicationReviewPreview
@@ -583,6 +594,7 @@
 					{#if copyError}
 						<InlineNotice tone="error" message={copyError} />
 					{/if}
+					{@render videoApprovals(publication!)}
 				{/snippet}
 				{#snippet channel(rendition)}
 					<!-- The reconcile time is operator detail. -->
@@ -624,6 +636,9 @@
 				<div class="shrink-0 px-3 pt-2 sm:px-4">
 					<InlineNotice tone="error" message={copyError} />
 				</div>
+			{/if}
+			{#if waitingVideos.length > 0}
+				<div class="shrink-0 px-3 pt-2 sm:px-4">{@render videoApprovals(publication)}</div>
 			{/if}
 			<ComposeTextPost
 				initialPublication={publication}

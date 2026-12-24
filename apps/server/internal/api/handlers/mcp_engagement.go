@@ -139,7 +139,7 @@ func (h *MCPHandler) moderateComment(ctx context.Context, userID, operation stri
 				if err != nil {
 					return nil, mcpIdempotencyError(err, "failed to queue provider comment action")
 				}
-				return h.mcpCommentResult(message, replay.Value), nil
+				return h.mcpCommentResult(message, replay.Value, rendition), nil
 			}
 			queuedID, err := engagementservice.QueueProviderCommentAction(ctx, h.db, h.featureGate, engagementservice.ProviderCommentActionInput{
 				Actor:       workspaceActor(ctx, userID),
@@ -165,7 +165,7 @@ func (h *MCPHandler) moderateComment(ctx context.Context, userID, operation stri
 			} else if result.Replayed && result.Value != "" {
 				queuedID = result.Value
 			}
-			return h.mcpCommentResult(message, queuedID), nil
+			return h.mcpCommentResult(message, queuedID, rendition), nil
 		}
 	}
 	jobID, err := engagementservice.QueueProviderCommentAction(ctx, h.db, h.featureGate, engagementservice.ProviderCommentActionInput{
@@ -178,7 +178,7 @@ func (h *MCPHandler) moderateComment(ctx context.Context, userID, operation stri
 	if err != nil {
 		return nil, mcpCommentActionError(err)
 	}
-	return h.mcpCommentResult(message, jobID), nil
+	return h.mcpCommentResult(message, jobID, rendition), nil
 }
 
 func mcpCommentActionError(err error) *mcpError {

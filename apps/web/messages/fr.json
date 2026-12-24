@@ -3327,5 +3327,21 @@
 	"publication_history_comment_done": "Action sur le commentaire effectuée",
 	"publication_history_comment_failed": "Échec de l’action sur le commentaire",
 	"publication_history_archived": "Post archivé",
-	"postmovo_caption_file_added": "Fichier de sous-titres ajouté"
+	"postmovo_caption_file_added": "Fichier de sous-titres ajouté",
+	"postmovo_youtube_waits": "Une application a planifié cette vidéo, et YouTube demande d’abord votre approbation. Elle est ensuite publiée à l’heure prévue.",
+	"postmovo_youtube_waits_due": "Une application a planifié cette vidéo, et YouTube demande d’abord votre approbation. L’heure prévue est passée : elle est donc publiée aussitôt après.",
+	"postmovo_youtube_approve": "Approuver la vidéo",
+	"postmovo_youtube_approve_now": "Approuver et publier maintenant",
+	"postmovo_youtube_approved": "Approuvée. La vidéo sera publiée à l’heure prévue.",
+	"postmovo_youtube_approved_now": "Approuvée. La vidéo est publiée maintenant.",
+	"postmovo_youtube_approve_failed": "La vidéo n’a pas pu être approuvée. Réessayez.",
+	"postmovo_prepared_reply": "Une application a écrit cette réponse. Elle part quand vous l’envoyez.",
+	"postmovo_prepared_reply_by": "{app} a écrit cette réponse. Elle part quand vous l’envoyez.",
+	"postmovo_notice_video": "Une vidéo YouTube attend votre accord",
+	"postmovo_notice_video_body": "Regardez-la et approuvez-la. Elle est ensuite publiée à l’heure prévue.",
+	"postmovo_notice_video_due": "C’est l’heure prévue. Approuvez-la et elle est publiée aussitôt.",
+	"postmovo_notice_video_open": "Voir la vidéo",
+	"postmovo_notice_prepared": "Une réponse YouTube attend votre accord",
+	"postmovo_notice_prepared_body": "Elle attend sous son commentaire dans la Communauté jusqu’à ce que vous l’envoyiez.",
+	"postmovo_notice_prepared_open": "Voir la réponse"
 }
