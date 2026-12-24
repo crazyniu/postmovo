@@ -443,6 +443,46 @@ class _PopState extends State<Pop> with SingleTickerProviderStateMixin {
   );
 }
 
+/// Shakes its head when [wrong] appears: what was typed is not right.
+class Shake extends StatefulWidget {
+  const Shake({super.key, required this.wrong, required this.child});
+
+  final bool wrong;
+  final Widget child;
+
+  @override
+  State<Shake> createState() => _ShakeState();
+}
+
+class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
+  late final _clock = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+
+  @override
+  void didUpdateWidget(Shake old) {
+    super.didUpdateWidget(old);
+    if (widget.wrong && !old.wrong && !context.calm) _clock.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _clock,
+    builder: (_, child) {
+      final t = _clock.value;
+      return Transform.translate(
+        offset: Offset(math.sin(t * math.pi * 6) * 9 * (1 - t), 0),
+        child: child,
+      );
+    },
+    child: widget.child,
+  );
+}
+
 /// One thing takes the place of another in the same spot: a word and the turning ring, two icons.
 class Swap extends StatelessWidget {
   const Swap({super.key, required this.child, this.from = .8});
