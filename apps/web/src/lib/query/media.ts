@@ -8,7 +8,6 @@ import type {
 import {
 	mediaListQueryOptions,
 	mediaMetadataQueryOptions,
-	mediaStorageQueryOptions,
 	runWithCallerAbort
 } from '@openpost/query-catalog';
 import { client } from '#lib/api/client.ts';
@@ -71,18 +70,6 @@ export function createMediaQueryAPI(
 					const payload = (await response.json()) as MediaMetadataJSONValue;
 					return { response, data: parseMediaMetadataResponse(payload) };
 				}
-			});
-			return data;
-		},
-		async getMediaStorage(workspaceId, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.media_load_failed(),
-				request: (requestSignal) =>
-					transport.GET('/media/storage', {
-						params: { query: { workspace_id: workspaceId } },
-						signal: requestSignal
-					})
 			});
 			return data;
 		},
@@ -251,11 +238,6 @@ export async function queryLibraryMedia(
 		...item,
 		tags: item.tags ?? []
 	}));
-}
-
-export function queryMediaStorage(workspaceId: string, signal?: AbortSignal) {
-	const options = mediaStorageQueryOptions(mediaQueryAPI, workspaceId);
-	return runWithCallerAbort(signal, () => queryClient.query(options));
 }
 
 export async function queryMediaMetadata(

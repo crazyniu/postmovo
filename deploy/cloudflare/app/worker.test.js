@@ -24,8 +24,14 @@ test("a visitor cannot choose the client address or protocol the server trusts",
 
 test("only server settings reach the container", () => {
   expect(
-    serverEnvironment({ OPENPOST_PORT: "8080", POSTMOVO_PLANS: "on", APP: {}, OTHER: "x" }),
-  ).toEqual({ OPENPOST_PORT: "8080", POSTMOVO_PLANS: "on" });
+    serverEnvironment({
+      GOMEMLIMIT: "700MiB",
+      OPENPOST_PORT: "8080",
+      POSTMOVO_PLANS: "on",
+      APP: {},
+      OTHER: "x",
+    }),
+  ).toEqual({ GOMEMLIMIT: "700MiB", OPENPOST_PORT: "8080", POSTMOVO_PLANS: "on" });
 });
 
 function app(settings, startedWith) {

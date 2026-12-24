@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "Отправлено",
 	"publication_delivery_awaiting_user": "Завершите публикацию в TikTok",
 	"publication_delivery_provider_scheduled": "Запланировано в соцсети",
-	"publication_delivery_live": "Опубликовано",
 	"publication_delivery_rejected": "Отклонено",
 	"publication_delivery_ambiguous": "Проверка",
 	"publication_delivery_manual_resolution": "Нужна ручная проверка",
@@ -3285,5 +3284,6 @@
 	"publication_history_retried": "Повторная публикация",
 	"publication_history_comment_done": "Действие с комментарием выполнено",
 	"publication_history_comment_failed": "Не удалось выполнить действие с комментарием",
-	"publication_history_archived": "Пост перемещён в архив"
+	"publication_history_archived": "Пост перемещён в архив",
+	"postmovo_caption_file_added": "Файл субтитров добавлен"
 }

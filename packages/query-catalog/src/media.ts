@@ -5,7 +5,6 @@ import { capabilityStaleTime, openPostQueryPolicy, queryStaleTime } from "./poli
 
 export type MediaListResult = components["schemas"]["ListMediaOutputBody"];
 export type MediaListItem = NonNullable<MediaListResult["media"]>[number];
-export type MediaStorage = components["schemas"]["GetMediaStorageOutputBody"];
 export type MediaTagList = components["schemas"]["ListMediaTagsOutputBody"];
 export type MediaUsage = components["schemas"]["GetMediaUsageOutputBody"];
 export type StockProviderList = components["schemas"]["ListStockProvidersOutputBody"];
@@ -101,7 +100,6 @@ export interface MediaQueryAPI {
     mediaIds: readonly string[],
     signal: AbortSignal,
   ): Promise<MediaMetadataResult>;
-  getMediaStorage(workspaceId: string, signal: AbortSignal): Promise<MediaStorage>;
   listMediaTags(workspaceId: string, signal: AbortSignal): Promise<MediaTagList>;
   getMediaUsage(workspaceId: string, mediaId: string, signal: AbortSignal): Promise<MediaUsage>;
   listStockProviders(signal: AbortSignal): Promise<StockProviderList>;
@@ -118,7 +116,6 @@ export const mediaQueryKeys = {
     openPostWorkspaceKey(workspaceId, "media", "list", normalizeMediaListFilters(filters)),
   metadata: (workspaceId: string, mediaIds: readonly string[]) =>
     openPostWorkspaceKey(workspaceId, "media", "metadata", normalizeMediaMetadataIDs(mediaIds)),
-  storage: (workspaceId: string) => openPostWorkspaceKey(workspaceId, "media", "storage"),
   tags: (workspaceId: string) => openPostWorkspaceKey(workspaceId, "media", "tags"),
   usage: (workspaceId: string, mediaId: string) =>
     openPostWorkspaceKey(workspaceId, "media", "usage", mediaId),
@@ -177,20 +174,6 @@ export function mediaMetadataQueryOptions(
     enabled: Boolean(workspaceId && normalizedMediaIds.length > 0),
     queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>
       api.getMediaMetadata(workspaceId, normalizedMediaIds, signal),
-  };
-}
-
-export function mediaStorageQueryOptions(
-  api: Pick<MediaQueryAPI, "getMediaStorage">,
-  workspaceId: string,
-) {
-  const queryKey = mediaQueryKeys.storage(workspaceId);
-  return {
-    ...openPostQueryPolicy(queryStaleTime),
-    queryKey,
-    enabled: Boolean(workspaceId),
-    queryFn: ({ signal }: QueryFunctionContext<typeof queryKey>) =>
-      api.getMediaStorage(workspaceId, signal),
   };
 }
 

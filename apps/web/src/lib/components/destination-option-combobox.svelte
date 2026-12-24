@@ -4,6 +4,8 @@
 	import { Button } from '@openpost/ui/components/button';
 	import * as Command from '@openpost/ui/components/command';
 	import * as Popover from '@openpost/ui/components/popover';
+	import { m } from '#lib/paraglide/messages.js';
+	import { communityName } from '#lib/postmovo/composer/community-name.ts';
 	import { cn } from '#lib/utils.ts';
 
 	interface Option {
@@ -47,7 +49,12 @@
 	let open = $state(false);
 	let search = $state('');
 	let triggerRef = $state<HTMLButtonElement>(null!);
-	let selectedLabel = $derived(options.find((option) => option.value === value)?.label);
+	// A choice found by searching keeps its name when the list goes back to normal.
+	let picked = $state.raw<Option>();
+	let selectedLabel = $derived(
+		options.find((option) => option.value === value)?.label ??
+			(picked?.value === value ? picked.label : communityName(value))
+	);
 
 	function setOpen(next: boolean): void {
 		open = next;
@@ -63,6 +70,7 @@
 	}
 
 	function selectOption(next: string): void {
+		picked = options.find((option) => option.value === next);
 		onValueChange(next);
 		setOpen(false);
 		void tick().then(() => triggerRef.focus());
@@ -114,7 +122,7 @@
 						{loadingLabel}
 					</div>
 				{:else}
-					<Command.Empty>{emptyLabel}</Command.Empty>
+					<Command.Empty>{search.trim() ? m.stock_media_empty() : emptyLabel}</Command.Empty>
 					<Command.Group>
 						{#each options as option (option.value)}
 							<Command.Item

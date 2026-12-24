@@ -4,6 +4,14 @@ import { client } from '#lib/api/client.ts';
 import type { MediaUploadResult } from '#lib/media-upload-client.ts';
 import { m } from '#lib/paraglide/messages.js';
 
+/** Bluesky's limit, the smallest of any network: a PNG below it fits everywhere as it is. */
+const SMALLEST_IMAGE_LIMIT_BYTES = 2_000_000;
+
+/** Whether a smaller copy of a new image can spare a network its own version. */
+export function worthOptimizing(mimeType: string | undefined, bytes: number | undefined): boolean {
+	return mimeType === 'image/png' && (bytes ?? 0) > SMALLEST_IMAGE_LIMIT_BYTES;
+}
+
 export async function optimizeStoredImage(
 	mediaId: string,
 	signal?: AbortSignal

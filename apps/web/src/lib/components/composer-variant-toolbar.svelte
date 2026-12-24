@@ -14,7 +14,6 @@
 		multiAccount: boolean;
 		restorableImages?: Array<{ id: string; number: number }>;
 		restorablePending?: boolean;
-		onPreview: () => void;
 		onToggleSync: () => void;
 		onSettings: () => void;
 		onResetField: (field: 'content' | 'media') => void;
@@ -32,7 +31,6 @@
 		multiAccount,
 		restorableImages = [],
 		restorablePending = false,
-		onPreview,
 		onToggleSync,
 		onSettings,
 		onResetField,
@@ -75,16 +73,6 @@
 	<span id={syncDescriptionId} class="sr-only">
 		{contentSynced ? m.compose_unsync() : m.compose_sync_back()}
 	</span>
-	<Button
-		type="button"
-		variant="ghost"
-		size="sm"
-		class="size-11 shrink-0 p-0 md:size-9"
-		aria-label={m.compose_full_preview()}
-		onclick={() => onPreview()}
-	>
-		<ThemeIcon role="eye" class="size-4" />
-	</Button>
 	{#if hasExtraActions}
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>

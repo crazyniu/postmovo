@@ -11,7 +11,11 @@ import {
 	selectPastedImageFiles
 } from '#lib/composer/media-queue.ts';
 import { type MediaUploadResult, uploadMediaFile } from '#lib/media-upload-client.ts';
-import { optimizeStoredImage, fitStoredImage } from '#lib/media/image-preparation.ts';
+import {
+	optimizeStoredImage,
+	fitStoredImage,
+	worthOptimizing
+} from '#lib/media/image-preparation.ts';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	generateImageAltText,
@@ -166,7 +170,7 @@ export class ComposerMedia {
 				signal,
 				onProgress: (progress) => onProgress(progress.fraction)
 			});
-			if (uploaded.mime_type !== 'image/png') return uploaded;
+			if (!worthOptimizing(uploaded.mime_type, uploaded.size || file.size)) return uploaded;
 			try {
 				const optimized = await optimizeStoredImage(uploaded.id, signal);
 				return optimized ?? uploaded;
@@ -496,7 +500,7 @@ export class ComposerMedia {
 					controller.signal.aborted
 				)
 					return null;
-				if (this.mediaMimeTypes.get(id) !== 'image/png') continue;
+				if (!worthOptimizing(this.mediaMimeTypes.get(id), this.mediaSizes.get(id))) continue;
 				try {
 					const result = await optimizeStoredImage(id, controller.signal);
 					if (
@@ -519,7 +523,8 @@ export class ComposerMedia {
 					if (controller.signal.aborted) return null;
 				}
 			}
-			await this.hydrateMediaMetadata(workspaceId, prepared, true);
+			const copies = prepared.filter((id) => !ids.includes(id));
+			await this.hydrateMediaMetadata(workspaceId, copies, true);
 			return this.host.saveMutationViewIsCurrent(session, generation, workspaceId) &&
 				!controller.signal.aborted
 				? prepared

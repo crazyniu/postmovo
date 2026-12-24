@@ -17,5 +17,11 @@ func Square(source image.Image, size int) *image.NRGBA {
 	}
 	// Crop before enlarging, including sources with a one-pixel short side.
 	// Resizing a full strip first can allocate hundreds of megabytes.
-	return imaging.Resize(imaging.CropCenter(source, side, side), size, size, imaging.Lanczos)
+	square := imaging.CropCenter(source, side, side)
+	// The final filter reads every pixel of a photo several times. Averaging
+	// down to twice the size first reads each once and looks the same.
+	if side > 4*size {
+		square = imaging.Resize(square, 2*size, 2*size, imaging.Box)
+	}
+	return imaging.Resize(square, size, size, imaging.Lanczos)
 }

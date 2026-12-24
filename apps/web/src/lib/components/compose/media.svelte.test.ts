@@ -98,14 +98,15 @@ it('fits an oversized image for its account once, without user interaction', asy
 
 it('does not retry a failed fit until the media or limits change', async () => {
 	post.mockResolvedValue({
-		error: { detail: 'too large' },
-		response: new Response()
+		error: { status: 422, detail: 'Animated images cannot be fitted without losing frames' },
+		response: new Response(null, { status: 422 })
 	} as never);
 	const { host, media, resolvedCapabilities } = setup();
 
 	await media.autoFitNext();
-	expect(host.error).toContain('too large');
-	expect(host.error).toMatch(/^.+: too large$/);
+	expect(host.error).toBe(
+		'Bluesky: Could not fit this image within the network’s limits. Animated images cannot be fitted without losing frames'
+	);
 	expect(media.nextAutoFit()).toBeNull();
 	await media.autoFitNext();
 	expect(post).toHaveBeenCalledTimes(1);

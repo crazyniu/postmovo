@@ -34,6 +34,7 @@
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
 	import { addDays } from './calendar.ts';
+	import { renditionChannel } from './channel-name.ts';
 	import { offNetwork } from './network-deletion.ts';
 	import { videoFormat } from './post-details.ts';
 	import { renditionTitle, sharedTitle } from './post-title.ts';
@@ -63,7 +64,6 @@
 		workspaceId,
 		timeZone,
 		accountByID,
-		channelName,
 		formatDateTime,
 		tags = [],
 		numbers,
@@ -77,7 +77,6 @@
 		workspaceId: string;
 		timeZone: string;
 		accountByID: ReadonlyMap<string, SocialAccount>;
-		channelName: (account: SocialAccount | undefined, platform?: string) => string;
 		formatDateTime: (at: string | undefined) => string;
 		tags?: readonly Tag[];
 		/** Numbers the page already read, by rendition: shown until the post's own arrive. */
@@ -93,6 +92,8 @@
 
 	const publication = $derived(row?.publication ?? null);
 	const renditions = $derived(publication?.renditions ?? []);
+	const channelOf = (rendition: Rendition) =>
+		renditionChannel(rendition, accountByID.get(rendition.social_account_id));
 	const blocks = $derived.by(() => {
 		if (!publication) return [];
 		const segments = (publication.segments ?? []).filter(
@@ -411,22 +412,21 @@
 					</section>
 
 					<section aria-labelledby="post-drawer-platforms" data-testid="post-drawer-platforms">
-						<h3 id="post-drawer-platforms" class={heading}>{m.calendar_platform_filter()}</h3>
+						<h3 id="post-drawer-platforms" class={heading}>{m.postmovo_sidebar_channels()}</h3>
 						<ul class="divide-y rounded-xl border bg-card">
 							{#each renditions as rendition (rendition.id)}
-								{@const account = accountByID.get(rendition.social_account_id)}
-								{@const name = channelName(account, rendition.platform)}
+								{@const channel = channelOf(rendition)}
 								{@const url = postURL(rendition)}
 								<li class="p-3">
 									<div class="flex items-center gap-3">
 										<SocialAccountAvatar
-											{name}
+											name={channel.name}
 											platform={rendition.platform}
-											avatarUrl={account?.account_avatar_url}
+											avatarUrl={channel.avatarUrl}
 										/>
 										<div class="min-w-0 flex-1">
 											<p class="flex min-w-0 items-center gap-1.5 font-medium">
-												<span class="truncate">{name}</span>
+												<span class="truncate">{channel.name}</span>
 												{#if url}
 													<a
 														href={url}
@@ -481,8 +481,6 @@
 							<h3 id="post-drawer-settings" class={heading}>{m.common_settings()}</h3>
 							<div class="divide-y rounded-xl border bg-card">
 								{#each renditions as rendition (rendition.id)}
-									{@const account = accountByID.get(rendition.social_account_id)}
-									{@const name = channelName(account, rendition.platform)}
 									{@const rows = settingRows(rendition)}
 									{@const own = postText(publication, rendition)}
 									<details class="group">
@@ -499,11 +497,11 @@
 												class="size-6 shrink-0 rounded-md"
 											/>
 											<span class="font-medium">{getPlatformName(rendition.platform)}</span>
-											<span class="text-xs text-muted-foreground tabular-nums"
+											<span class="shrink-0 text-xs text-muted-foreground tabular-nums"
 												>{m.postmovo_posts_characters({ count: own.length })}</span
 											>
 											<span class="ms-auto min-w-0 truncate text-xs text-muted-foreground"
-												>{name}</span
+												>{channelOf(rendition).name}</span
 											>
 										</summary>
 										<dl class="space-y-2 border-t bg-muted/20 px-3 py-3 text-xs">

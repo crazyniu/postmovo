@@ -57,7 +57,6 @@ function open(row: PostRow<Publication>, extra: { previous?: () => void; next?: 
 			workspaceId: 'w',
 			timeZone: 'UTC',
 			accountByID: new Map(),
-			channelName: (_account, platform = '') => platform,
 			formatDateTime: (at) => at ?? '',
 			numbers,
 			...extra

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -310,18 +311,29 @@ func searchCommunities[T any](ctx context.Context, provider, instanceURL, api, t
 // communityLanguage is a language a server lets its posts be marked with.
 type communityLanguage struct {
 	ID   int64  `json:"id"`
+	Code string `json:"code"`
 	Name string `json:"name"`
 }
 
+// communityLanguageOptions lists every language of the server at once: the
+// list is short and already here. The reader's own language comes first.
 func communityLanguageOptions(languages []communityLanguage, input PublishingOptionsInput) PublishingOptionsPage {
-	options := make([]DestinationOption, 0, len(languages))
+	reader := localeLanguageCode(input.Locale)
+	search := strings.ToLower(strings.TrimSpace(input.Search))
+	page := PublishingOptionsPage{Options: make([]DestinationOption, 0, len(languages))}
 	for _, language := range languages {
 		// ID 0 means no language, which is what a post without one gets.
-		if language.ID > 0 {
-			options = append(options, DestinationOption{Value: strconv.FormatInt(language.ID, 10), Label: language.Name})
+		if language.ID <= 0 || !strings.Contains(strings.ToLower(language.Name), search) {
+			continue
 		}
+		option := DestinationOption{Value: strconv.FormatInt(language.ID, 10), Label: language.Name}
+		if reader != "" && strings.EqualFold(language.Code, reader) {
+			page.Options = slices.Insert(page.Options, 0, option)
+			continue
+		}
+		page.Options = append(page.Options, option)
 	}
-	return paginateOptions(options, input.Search, input.Cursor, input.Limit)
+	return page
 }
 
 func communityOptions(communities ...CommunityIdentity) PublishingOptionsPage {

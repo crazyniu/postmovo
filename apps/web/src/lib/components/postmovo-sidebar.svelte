@@ -217,7 +217,7 @@
 	const initials = $derived(workspaceInitials(workspace?.name));
 
 	function channelName(channel: (typeof channels)[number]) {
-		return channel.alias || channel.account_username || channel.platform;
+		return channel.alias || channel.account_username || getPlatformName(channel.platform);
 	}
 
 	function navigationHref(item: PrimaryNavigationItem) {

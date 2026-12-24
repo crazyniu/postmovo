@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "Inviato",
 	"publication_delivery_awaiting_user": "Termina la pubblicazione su TikTok",
 	"publication_delivery_provider_scheduled": "Programmato sul social network",
-	"publication_delivery_live": "Pubblicato",
 	"publication_delivery_rejected": "Rifiutato",
 	"publication_delivery_ambiguous": "Verifica in corso",
 	"publication_delivery_manual_resolution": "È richiesta la revisione manuale",
@@ -3285,5 +3284,6 @@
 	"publication_history_retried": "Nuovo tentativo di pubblicazione",
 	"publication_history_comment_done": "Azione sul commento eseguita",
 	"publication_history_comment_failed": "Azione sul commento non riuscita",
-	"publication_history_archived": "Post archiviato"
+	"publication_history_archived": "Post archiviato",
+	"postmovo_caption_file_added": "File dei sottotitoli aggiunto"
 }

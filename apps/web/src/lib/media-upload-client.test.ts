@@ -1,6 +1,4 @@
-import { mediaQueryKeys, type MediaStorage } from '@openpost/query-catalog';
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
-import { queryClient } from './query/client';
 import {
 	directUploadRequestPolicy,
 	normalizedUploadErrorMessage,
@@ -12,23 +10,10 @@ import {
 
 describe('media-upload-client', () => {
 	afterEach(() => {
-		queryClient.clear();
 		vi.unstubAllGlobals();
 	});
 
 	it('binds hash-deduplicated Project Asset uploads to their reservation', async () => {
-		queryClient.setQueryData(mediaQueryKeys.storage('workspace-1'), {
-			asset_count: 0,
-			direct_upload_supported: true,
-			internal_bytes: 0,
-			limit_bytes: 0,
-			upload_limits: {
-				brand_font_bytes: 10 * 1024 * 1024,
-				default_bytes: 50 * 1024 * 1024,
-				video_bytes: 16 * 1024 * 1024 * 1024
-			},
-			used_bytes: 0
-		} satisfies MediaStorage);
 		let capturedRequest: RequestInit | undefined;
 		const fetchMock = vi.fn((_input: RequestInfo | URL, request?: RequestInit) => {
 			capturedRequest = request;
@@ -99,19 +84,7 @@ describe('media-upload-client', () => {
 		expect(protocolRelative.headers.has('Authorization')).toBe(false);
 	});
 
-	it('stops before upload work when storage capability lookup is cancelled', async () => {
-		queryClient.setQueryData(mediaQueryKeys.storage('workspace-1'), {
-			asset_count: 0,
-			direct_upload_supported: true,
-			internal_bytes: 0,
-			limit_bytes: 0,
-			upload_limits: {
-				brand_font_bytes: 10 * 1024 * 1024,
-				default_bytes: 50 * 1024 * 1024,
-				video_bytes: 16 * 1024 * 1024 * 1024
-			},
-			used_bytes: 0
-		} satisfies MediaStorage);
+	it('sends nothing for an upload that is already cancelled', async () => {
 		const controller = new AbortController();
 		const onProgress = vi.fn();
 		const fetchMock = vi.fn(() => {
@@ -372,18 +345,9 @@ describe('S3 multipart direct upload', () => {
 			setTimeout: (fn: () => void) => setTimeout(fn, 0),
 			clearTimeout
 		});
-		queryClient.setQueryData(mediaQueryKeys.storage('ws-1'), {
-			asset_count: 0,
-			direct_upload_supported: true,
-			internal_bytes: 0,
-			limit_bytes: 0,
-			upload_limits: { brand_font_bytes: 1, default_bytes: 1e9, video_bytes: 1e9 },
-			used_bytes: 0
-		} satisfies MediaStorage);
 	});
 
 	afterEach(() => {
-		queryClient.clear();
 		vi.unstubAllGlobals();
 	});
 

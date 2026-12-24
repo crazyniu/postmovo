@@ -81,6 +81,7 @@ type mediaUploadBytesInput struct {
 
 type mediaUploadInspection struct {
 	Content  []byte
+	Image    mediaImage
 	Prefix   []byte
 	Size     int64
 	FileHash string

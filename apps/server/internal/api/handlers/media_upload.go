@@ -17,18 +17,15 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/disintegration/imaging"
-	"github.com/gen2brain/avif"
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	echoMiddleware "github.com/labstack/echo/v4/middleware"
 	"github.com/openpost/backend/internal/api/middleware"
-	"github.com/openpost/backend/internal/imageorient"
-	"github.com/openpost/backend/internal/imagethumbnail"
-	"github.com/openpost/backend/internal/mediacodec/ico"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/mediaanalysis"
@@ -450,7 +447,7 @@ func (h *MediaHandler) processStreamUpload(
 			_ = mediastore.DeleteForCleanup(ctx, h.storage, objectKey)
 			return nil, userMessageError("The image is larger than 50 MB. Upload a smaller image.")
 		}
-		if err := validateMediaImageContent(mimeType, content); err != nil {
+		if err := validateMediaImageContent(ctx, mimeType, content); err != nil {
 			_ = mediastore.DeleteForCleanup(ctx, h.storage, objectKey)
 			return nil, err
 		}
@@ -506,12 +503,16 @@ func (h *MediaHandler) processUploadBytes(ctx context.Context, input mediaUpload
 		}
 	}
 
+	var measured mediaImage
 	if input.PreparedImage != nil {
 		if input.Source != "image_fit" || !input.PreparedImage.Matches(input.Content, mimeType) {
 			return nil, errors.New("invalid image preparation receipt")
 		}
-	} else if err := validateMediaImageContent(mimeType, input.Content); err != nil {
-		return nil, err
+	} else {
+		var measureErr error
+		if measured, measureErr = measureMediaImage(ctx, mimeType, input.Content); measureErr != nil {
+			return nil, measureErr
+		}
 	}
 
 	var existing models.MediaAttachment
@@ -568,10 +569,8 @@ func (h *MediaHandler) processUploadBytes(ctx context.Context, input mediaUpload
 			width, height = input.PreparedImage.Width, input.PreparedImage.Height
 			thumbnails = h.persistPreparedThumbnails(ctx, mediaID, input.PreparedImage)
 		} else {
-			width, height, thumbnails, err = h.processImage(ctx, input.Content, mediaID, mimeType)
-			if err != nil {
-				width, height = h.getImageDimensions(input.Content)
-			}
+			width, height = measured.width, measured.height
+			thumbnails = h.persistThumbnails(ctx, mediaID, measured)
 		}
 		media.Width = width
 		media.Height = height
@@ -765,56 +764,33 @@ func (h *MediaHandler) checkQuota(ctx context.Context, workspaceID string, limit
 	return nil
 }
 
-func (h *MediaHandler) processImage(ctx context.Context, content []byte, mediaID, mimeType string) (int, int, Thumbnails, error) {
-	reader := bytes.NewReader(content)
-
-	var img image.Image
-	var err error
-
-	switch strings.ToLower(mimeType) {
-	case "image/x-icon", "image/vnd.microsoft.icon":
-		img, err = ico.Decode(content)
-	case "image/avif":
-		img, err = avif.Decode(reader)
-	case "image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp", "image/bmp":
-		// Apply EXIF orientation so dimensions and thumbnails match what
-		// viewers and provider CDNs display (camera photos store rotated pixels).
-		img, err = imaging.Decode(reader, imaging.AutoOrientation(true))
-	default:
-		return 0, 0, Thumbnails{}, errors.New("unsupported image format")
+// persistThumbnails stores the previews of an admitted image.
+func (h *MediaHandler) persistThumbnails(ctx context.Context, mediaID string, img mediaImage) Thumbnails {
+	var thumbnails Thumbnails
+	if img.md == nil {
+		return thumbnails
 	}
-
-	if err != nil {
-		return 0, 0, Thumbnails{}, err
-	}
-
-	bounds := img.Bounds()
-	width := bounds.Dx()
-	height := bounds.Dy()
-
-	thumbnails := Thumbnails{}
 	thumbFormat := imaging.JPEG
 	thumbExtension := ".jpg"
 	thumbContentType := "image/jpeg"
-	if imageHasTransparency(img) {
+	if imageHasTransparency(img.md) {
 		thumbFormat = imaging.PNG
 		thumbExtension = ".png"
 		thumbContentType = "image/png"
 	}
-
-	smThumb := imagethumbnail.Square(img, ThumbnailSizeSM)
-	smFilename := "sm_" + mediaID + thumbExtension
-	if err := h.saveThumbnail(ctx, smFilename, smThumb, thumbFormat, thumbContentType); err == nil {
-		thumbnails.SM = smFilename
+	var saves sync.WaitGroup
+	save := func(size string, preview image.Image, target *string) {
+		saves.Go(func() {
+			filename := size + "_" + mediaID + thumbExtension
+			if err := h.saveThumbnail(ctx, filename, preview, thumbFormat, thumbContentType); err == nil {
+				*target = filename
+			}
+		})
 	}
-
-	mdThumb := imagethumbnail.Square(img, ThumbnailSizeMD)
-	mdFilename := "md_" + mediaID + thumbExtension
-	if err := h.saveThumbnail(ctx, mdFilename, mdThumb, thumbFormat, thumbContentType); err == nil {
-		thumbnails.MD = mdFilename
-	}
-
-	return width, height, thumbnails, nil
+	save("sm", img.sm, &thumbnails.SM)
+	save("md", img.md, &thumbnails.MD)
+	saves.Wait()
+	return thumbnails
 }
 
 // imageHasTransparency decides whether a thumbnail needs PNG encoding. JPEG
@@ -842,12 +818,4 @@ func (h *MediaHandler) saveThumbnail(ctx context.Context, filename string, img i
 		return err
 	}
 	return nil
-}
-
-func (h *MediaHandler) getImageDimensions(content []byte) (int, int) {
-	width, height, err := imageorient.DisplaySize(content)
-	if err != nil {
-		return 0, 0
-	}
-	return width, height
 }

@@ -832,7 +832,6 @@
 	"publication_delivery_submitted": "已提交",
 	"publication_delivery_awaiting_user": "在 TikTok 中完成发布",
 	"publication_delivery_provider_scheduled": "已在平台上排期",
-	"publication_delivery_live": "已发布",
 	"publication_delivery_rejected": "已拒绝",
 	"publication_delivery_ambiguous": "正在核对",
 	"publication_delivery_manual_resolution": "需要人工检查",
@@ -3285,5 +3284,6 @@
 	"publication_history_retried": "正在重新发布",
 	"publication_history_comment_done": "评论操作已完成",
 	"publication_history_comment_failed": "评论操作失败",
-	"publication_history_archived": "帖子已归档"
+	"publication_history_archived": "帖子已归档",
+	"postmovo_caption_file_added": "已添加字幕文件"
 }

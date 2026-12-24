@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "Odoslaný",
 	"publication_delivery_awaiting_user": "Dokončite zverejnenie v TikToku",
 	"publication_delivery_provider_scheduled": "Naplánované na platforme",
-	"publication_delivery_live": "Zverejnený",
 	"publication_delivery_rejected": "Zamietnutý",
 	"publication_delivery_ambiguous": "Kontroluje sa",
 	"publication_delivery_manual_resolution": "Vyžaduje sa ručná kontrola",
@@ -3285,5 +3284,6 @@
 	"publication_history_retried": "Zverejňuje sa znova",
 	"publication_history_comment_done": "Akcia s komentárom vykonaná",
 	"publication_history_comment_failed": "Akcia s komentárom zlyhala",
-	"publication_history_archived": "Príspevok archivovaný"
+	"publication_history_archived": "Príspevok archivovaný",
+	"postmovo_caption_file_added": "Súbor s titulkami pridaný"
 }

@@ -99,6 +99,10 @@ func TestCommunityLanguagesComeWithNames(t *testing.T) {
 		page, err = adapter.SearchPublishingOptions(t.Context(), "jwt", PublishingOptionsInput{Source: name + "_languages", Search: "engl"})
 		require.NoError(t, err, name)
 		require.Equal(t, []DestinationOption{{Value: "37", Label: "English"}}, page.Options, name)
+		page, err = adapter.SearchPublishingOptions(t.Context(), "jwt", PublishingOptionsInput{Source: name + "_languages", Locale: "zh-TW", Limit: 1})
+		require.NoError(t, err, name)
+		require.Equal(t, []DestinationOption{{Value: "182", Label: "中文"}, {Value: "37", Label: "English"}}, page.Options, name)
+		require.Empty(t, page.NextCursor, name)
 	}
 }
 

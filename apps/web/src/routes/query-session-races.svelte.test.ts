@@ -57,16 +57,6 @@ describe('route mutation sessions', () => {
 				return { data: { media: [activeMedia], total: 1 } };
 			}
 			if (path === '/media/tags') return { data: { tags: [], can_edit: true } };
-			if (path === '/media/storage') {
-				return {
-					data: {
-						used_bytes: 0,
-						asset_count: 1,
-						internal_bytes: 0,
-						limit_bytes: 0
-					}
-				};
-			}
 			if (path === '/image-editor/presets') {
 				return {
 					data: {

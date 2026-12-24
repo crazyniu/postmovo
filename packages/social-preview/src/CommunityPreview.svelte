@@ -283,6 +283,7 @@
   }
   .platform-lemmy :global(.single-media),
   .platform-lemmy :global(.media-carousel) {
+    width: auto;
     margin: 0.5rem 1rem 0;
   }
   /* Lemmy action row: left-aligned bordered btn-sm controls in muted colors,
@@ -434,13 +435,15 @@
   .compact.platform-lemmy header,
   .compact.platform-lemmy h2,
   .compact.platform-lemmy .post-body,
-  .compact.platform-lemmy :global(.single-media),
-  .compact.platform-lemmy :global(.media-carousel),
   .compact.platform-lemmy :global(.preview-actions),
   .compact.platform-piefed h2,
   .compact.platform-piefed .post-body,
   .compact.platform-piefed .created-line,
   .compact.platform-piefed :global(.preview-actions) {
     padding-inline: 0.75rem;
+  }
+  .compact.platform-lemmy :global(.single-media),
+  .compact.platform-lemmy :global(.media-carousel) {
+    margin-inline: 0.75rem;
   }
 </style>
