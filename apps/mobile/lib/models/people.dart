@@ -15,7 +15,7 @@ class Person {
   factory Person.of(Json j) => Person(
     id: j['id'] as String,
     name: [
-      j['display_name'],
+      _ownName(j['display_name'] as String? ?? '', j['id'] as String),
       _ownName(j['username'] as String? ?? '', j['id'] as String),
       j['email'],
     ].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => ''),
