@@ -956,7 +956,7 @@
 			entries = withNetworkDeleteEntry(entries, {
 				...entry,
 				id: `delete-from-network:${rendition.id}`,
-				label: out.length > 1 ? `${renditionChannelName(rendition)} · ${entry.label}` : entry.label
+				label: out.length > 1 ? `${channelOf(rendition).name} · ${entry.label}` : entry.label
 			});
 		}
 		return entries;
