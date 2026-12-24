@@ -28,6 +28,7 @@ import (
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postmovofeeds"
+	"github.com/openpost/backend/internal/services/postmovoplanwatch"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
 	"github.com/openpost/backend/internal/services/postmovostores"
 	"github.com/openpost/backend/internal/services/providerinbox"
@@ -128,6 +129,7 @@ type Services struct {
 	PostDeletes        *postmovopostdelete.Service
 	AccountDeletions   *accountdeletion.Service
 	PhoneStores        *postmovostores.Service
+	PlanWatch          *postmovoplanwatch.Service
 }
 
 type jobTypeHandler interface {
@@ -195,6 +197,7 @@ func (w *BackgroundWorker) registerExecutors() {
 	add(jobregistry.ExecutePostmovoStoreCheck, true, func(ctx context.Context, _ *models.Job) error {
 		return s.PhoneStores.Check(ctx)
 	})
+	add(jobregistry.ExecutePostmovoPlans, true, byType(s.PlanWatch))
 	// Builds and suggestions always have an executor: without their runtime
 	// they fail with a retryable unavailable error instead of stalling the lane.
 	add(jobregistry.ExecutePublicationBuild, true, func(ctx context.Context, job *models.Job) error {

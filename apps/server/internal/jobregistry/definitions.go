@@ -44,6 +44,10 @@ const (
 	// PostMovo fork: asking the phone stores about subscriptions that should
 	// have changed, in case a notification was lost.
 	TypePostmovoStoreCheck = "postmovo_store_check"
+	// PostMovo fork: what follows from an organization's plan, looked at every
+	// hour for all of them and at once for one whose plan changed.
+	TypePostmovoPlanSweep   = "postmovo_plan_sweep"
+	TypePostmovoPlanChanged = "postmovo_plan_changed"
 	// PostMovo fork: one notification sent to one phone.
 	TypePostmovoPush = "postmovo_push"
 	// PostMovo fork: a later reminder of a post the person posts themselves.
@@ -78,6 +82,7 @@ const (
 	ExecutePostmovoPostDelete    ExecutionKind = "postmovo_post_delete"
 	ExecutePostmovoAccounts      ExecutionKind = "postmovo_account_deletion"
 	ExecutePostmovoStoreCheck    ExecutionKind = "postmovo_store_check"
+	ExecutePostmovoPlans         ExecutionKind = "postmovo_plans"
 )
 
 // FailurePolicy describes how the runtime interprets an execution error.
@@ -224,6 +229,11 @@ var definitions = withRuntimePolicy(map[string]Definition{
 		Type: TypePostmovoStoreCheck, DefaultMaxAttempts: 3, Recurrence: 5 * time.Minute,
 		Execution: ExecutePostmovoStoreCheck, Failure: FailureDefault, Recovery: RecoveryRequeue,
 	},
+	TypePostmovoPlanSweep: {
+		Type: TypePostmovoPlanSweep, DefaultMaxAttempts: 3, Recurrence: time.Hour,
+		Execution: ExecutePostmovoPlans, Failure: FailureDefault, Recovery: RecoveryRequeue,
+	},
+	TypePostmovoPlanChanged:  definition(TypePostmovoPlanChanged, 5, ExecutePostmovoPlans, FailureDefault, RecoveryRequeue),
 	TypePostmovoPush:         definition(TypePostmovoPush, 5, ExecuteNotification, FailureDefault, RecoveryRequeue),
 	TypePostmovoPostReminder: definition(TypePostmovoPostReminder, 5, ExecuteNotification, FailureDefault, RecoveryRequeue),
 	TypePostmovoPostDelete: providerWriteDefinition(TypePostmovoPostDelete, ExecutePostmovoPostDelete,

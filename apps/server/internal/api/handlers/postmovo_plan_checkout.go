@@ -6,7 +6,6 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -62,6 +61,13 @@ type PlanChangePreviewOutput struct {
 	}
 }
 
+type PlanCostOutput struct {
+	Body struct {
+		Currency string `json:"currency" doc:"ISO 4217 code"`
+		Total    int64  `json:"total" doc:"In the currency's smallest unit, tax included"`
+	}
+}
+
 type PlanLinkOutput struct {
 	Body struct {
 		URL string `json:"url" doc:"Short-lived link"`
@@ -114,6 +120,10 @@ func (h *PlansHandler) registerCheckoutRoutes(api huma.API) {
 		"Preview more X posts with a link", "What a pack of X posts with a link costs the organization."), h.previewXLinks)
 	huma.Register(api, operation("buy-x-links", http.MethodPost, "/workspaces/{id}/plan/x-links",
 		"Buy more X posts with a link", "Charges a pack once to the subscription's payment method, also in the free trial, and adds it. A declined payment changes nothing."), h.buyXLinks)
+	huma.Register(api, operation("preview-paid-plan", http.MethodPost, "/workspaces/{id}/plan/start/preview",
+		"Preview ending the free trial now", "What the first month or year costs the organization."), h.previewStart)
+	huma.Register(api, operation("start-paid-plan", http.MethodPost, "/workspaces/{id}/plan/start",
+		"End the free trial now", "Charges the first month or year now, so that the plan has everything a paid one has. A plan that is paid already stays as it is."), h.startPlan)
 	huma.Register(api, operation("cancel-plan", http.MethodPost, "/workspaces/{id}/plan/cancel",
 		"Cancel the subscription", "The plan stays until the paid period or the free trial ends. Nothing is charged afterwards."), h.cancelPlan)
 	huma.Register(api, operation("keep-plan", http.MethodPost, "/workspaces/{id}/plan/keep",
@@ -218,13 +228,12 @@ func (h *PlansHandler) startCheckout(ctx context.Context, input *PlanOrderInput)
 	if err != nil {
 		return nil, planLoadError(err)
 	}
-	output := &PlanCheckoutOutput{}
-	output.Body.TransactionID, output.Body.Trial = checkout.TransactionID, checkout.Trial
-	if output.Body.Email = strings.TrimSpace(standing.BillingEmail); output.Body.Email == "" {
-		if output.Body.Email, err = h.plans.OwnerEmail(ctx, organizationID); err != nil {
-			return nil, huma.Error500InternalServerError("failed to load the billing email")
-		}
+	contact, err := h.plans.Contact(ctx, organizationID, standing.BillingEmail)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to load the billing email")
 	}
+	output := &PlanCheckoutOutput{}
+	output.Body.TransactionID, output.Body.Trial, output.Body.Email = checkout.TransactionID, checkout.Trial, contact.Email
 	return output, nil
 }
 
@@ -258,6 +267,23 @@ func (h *PlansHandler) changePlan(ctx context.Context, input *PlanOrderInput) (*
 		return nil, err
 	}
 	return h.planAfter(ctx, input.ID, organizationID, h.billing.ChangePlan(ctx, organizationID, input.Body.order()))
+}
+
+func (h *PlansHandler) previewStart(ctx context.Context, input *WorkspacePlanInput) (*PlanCostOutput, error) {
+	organizationID, err := h.billingOrganization(ctx, input.ID)
+	if err != nil {
+		return nil, err
+	}
+	cost, err := h.billing.PreviewStart(ctx, organizationID)
+	return planCost(ctx, cost, err)
+}
+
+func (h *PlansHandler) startPlan(ctx context.Context, input *WorkspacePlanInput) (*PlanOutput, error) {
+	organizationID, err := h.billingOrganization(ctx, input.ID)
+	if err != nil {
+		return nil, err
+	}
+	return h.planAfter(ctx, input.ID, organizationID, h.billing.Start(ctx, organizationID))
 }
 
 func (h *PlansHandler) cancelPlan(ctx context.Context, input *WorkspacePlanInput) (*PlanOutput, error) {
@@ -309,6 +335,15 @@ func (h *PlansHandler) invoiceLink(ctx context.Context, input *PlanInvoiceInput)
 		return nil, err
 	}
 	return planLink(ctx, func() (string, error) { return h.billing.InvoiceURL(ctx, organizationID, input.TransactionID) })
+}
+
+func planCost(ctx context.Context, cost postmovobilling.Cost, err error) (*PlanCostOutput, error) {
+	if err != nil {
+		return nil, planBillingError(ctx, err)
+	}
+	output := &PlanCostOutput{}
+	output.Body.Currency, output.Body.Total = cost.Currency, cost.Total
+	return output, nil
 }
 
 func planLink(ctx context.Context, load func() (string, error)) (*PlanLinkOutput, error) {

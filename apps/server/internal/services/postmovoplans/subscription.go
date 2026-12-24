@@ -158,7 +158,10 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		if _, err := update.Exec(ctx); err != nil {
 			return fmt.Errorf("saving organization subscription: %w", err)
 		}
-		return nil
+		if row.Plan == string(plan) && subscriptionOf(row).Live() == subscription.Live() {
+			return nil
+		}
+		return planChanged(ctx, tx, organizationID)
 	})
 }
 
@@ -181,7 +184,7 @@ func (s Subscription) follows(stored Subscription, read time.Time) (bool, error)
 // ReleaseSubscription puts the organization on Free because its phone store
 // subscription now pays for another organization.
 func (s *Service) ReleaseSubscription(ctx context.Context, organizationID string, store Store, subscriptionID string) error {
-	_, err := s.db.NewUpdate().Model((*models.OrganizationPlan)(nil)).
+	released, err := s.db.NewUpdate().Model((*models.OrganizationPlan)(nil)).
 		Set("plan = ?, channels = 0", string(Free)).
 		Set("subscription_store = '', store_subscription_id = '', subscription_status = ''").
 		Set("subscription_updated_at = NULL, renews_at = NULL, ends_at = NULL, updated_at = ?", s.now()).
@@ -190,7 +193,10 @@ func (s *Service) ReleaseSubscription(ctx context.Context, organizationID string
 	if err != nil {
 		return fmt.Errorf("releasing organization subscription: %w", err)
 	}
-	return nil
+	if changed, _ := released.RowsAffected(); changed == 0 {
+		return nil
+	}
+	return planChanged(ctx, s.db, organizationID)
 }
 
 // RenewingSubscription reports whether Paddle will charge the organization

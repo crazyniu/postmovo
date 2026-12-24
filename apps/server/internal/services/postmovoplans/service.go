@@ -37,6 +37,14 @@ const (
 	Agency     Plan = "agency"
 )
 
+// Name is what customers read. It is the same in every language.
+func (p Plan) Name() string {
+	if p == "" {
+		return ""
+	}
+	return strings.ToUpper(string(p[:1])) + string(p[1:])
+}
+
 const platformX = "x"
 
 var (
@@ -246,6 +254,9 @@ func (s *Service) SetPlan(ctx context.Context, organizationID string, plan Plan,
 		Exec(ctx); err != nil {
 		return Standing{}, fmt.Errorf("saving organization plan: %w", err)
 	}
+	if err := planChanged(ctx, s.db, organizationID); err != nil {
+		return Standing{}, err
+	}
 	return s.Standing(ctx, organizationID)
 }
 
@@ -260,21 +271,6 @@ func (s *Service) SetBillingEmail(ctx context.Context, organizationID, email str
 		return fmt.Errorf("saving billing email: %w", err)
 	}
 	return nil
-}
-
-// OwnerEmail is the address of the organization's first owner, where invoices
-// go until a billing email is set.
-func (s *Service) OwnerEmail(ctx context.Context, organizationID string) (string, error) {
-	var email string
-	err := s.db.NewSelect().TableExpr("organization_members AS member").
-		Join("JOIN users AS person ON person.id = member.user_id").
-		ColumnExpr("person.email").
-		Where("member.organization_id = ? AND member.role = ?", organizationID, models.OrganizationRoleOwner).
-		OrderExpr("member.created_at ASC").Limit(1).Scan(ctx, &email)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return "", fmt.Errorf("loading organization owner: %w", err)
-	}
-	return email, nil
 }
 
 // Members counts the people in the organization.
@@ -366,35 +362,6 @@ func (s *Service) Channels(ctx context.Context, standing Standing) (connected in
 		}
 	}
 	return len(rows), locked, nil
-}
-
-// ChannelLocked reports whether the plan locks the channel.
-func (s *Service) ChannelLocked(ctx context.Context, accountID string) (bool, error) {
-	var workspaceID string
-	err := s.db.NewSelect().Model((*models.SocialAccount)(nil)).Column("workspace_id").Where("id = ?", accountID).Scan(ctx, &workspaceID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	standing, err := s.StandingOfWorkspace(ctx, workspaceID)
-	if errors.Is(err, ErrNoOrganization) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	_, locked, err := s.Channels(ctx, standing)
-	if err != nil {
-		return false, err
-	}
-	for _, id := range locked {
-		if id == accountID {
-			return true, nil
-		}
-	}
-	return false, nil
 }
 
 // Check answers upstream's limit checks from the plan: connected channels,

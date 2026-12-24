@@ -1,0 +1,123 @@
+<script lang="ts" module>
+	/** The strip's height, which the frame below it gives up. */
+	export const appStripHeight = '2.75rem';
+</script>
+
+<script lang="ts">
+	// PostMovo fork: one line above the whole app that says why posts do not go
+	// out, with the button that mends it: a payment failed, the plan has ended or
+	// a channel lost its sign-in. Closing it holds until something else breaks or
+	// the app reloads.
+	import { goto } from '$app/navigation';
+	import { TriangleAlert, X } from '@lucide/svelte';
+	import { Button } from '@openpost/ui/components/button';
+	import { createQuery } from '@tanstack/svelte-query';
+	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
+	import { resolveAppPath } from '#lib/app-path.ts';
+	import { toUserMessage } from '#lib/errors.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { queryAPI } from '#lib/query/api.ts';
+	import { showToast } from '#lib/toast.ts';
+	import { socialAccountName } from '#lib/utils.ts';
+	import { openLink, paymentMethodURL } from '../billing/checkout.ts';
+	import { planDialog } from '../billing/plan-dialog-state.svelte.ts';
+	import { createPlanStanding, planName } from '../billing/plan-standing.svelte.ts';
+	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
+	import { channelNeedsReconnect } from '../shell.ts';
+
+	interface Trouble {
+		/** What is broken. Closing the strip hides exactly these. */
+		about: string[];
+		message: string;
+		action: string;
+		mend: () => void;
+	}
+
+	let {
+		workspaceId,
+		canConnect,
+		shown = $bindable(false)
+	}: { workspaceId: string; canConnect: boolean; shown?: boolean } = $props();
+
+	const plan = createPlanStanding(() => workspaceId);
+	const accounts = createQuery(() => ({
+		...workspaceAccountsQueryOptions(queryAPI, workspaceId),
+		enabled: canConnect
+	}));
+	const signedOut = $derived(canConnect ? (accounts.data ?? []).filter(channelNeedsReconnect) : []);
+
+	async function updatePaymentMethod() {
+		try {
+			await openLink(() => paymentMethodURL(workspaceId));
+		} catch (cause) {
+			showToast(toUserMessage(cause, m.postmovo_billing_link_failed()), 'error');
+		}
+	}
+
+	function reconnect() {
+		if (signedOut.length === 1) connectDialog.show(signedOut[0].platform);
+		else void goto(resolveAppPath('/connections'));
+	}
+
+	// What stops the most comes first.
+	const troubles = $derived.by(() => {
+		const found: Trouble[] = [];
+		if (plan.canManage && plan.subscribed && plan.pastDue) {
+			found.push({
+				about: [`payment ${workspaceId}`],
+				message: m.postmovo_billing_past_due({ plan: planName(plan.plan) }),
+				action: m.common_update_payment_method(),
+				mend: updatePaymentMethod
+			});
+		}
+		if (plan.canManage && plan.ended) {
+			found.push({
+				about: [`plan ${workspaceId}`],
+				message: m.postmovo_plan_ended(),
+				action: m.postmovo_plan_choose(),
+				mend: () => planDialog.show()
+			});
+		}
+		if (signedOut.length > 0) {
+			found.push({
+				about: signedOut.map((channel) => channel.id),
+				message:
+					signedOut.length === 1
+						? m.postmovo_publish_reconnect_banner({ channel: socialAccountName(signedOut[0]) })
+						: m.postmovo_frame_reconnect_many({ count: signedOut.length }),
+				action: m.video_editor_gate_reconnect_cta(),
+				mend: reconnect
+			});
+		}
+		return found;
+	});
+	let closed = $state.raw<ReadonlySet<string>>(new Set());
+	const trouble = $derived(troubles.find(({ about }) => about.some((thing) => !closed.has(thing))));
+	$effect.pre(() => {
+		shown = trouble !== undefined;
+		return () => {
+			shown = false;
+		};
+	});
+</script>
+
+{#if trouble}
+	<div
+		role="status"
+		class="hidden shrink-0 items-center gap-2 bg-destructive/15 px-3 text-sm text-foreground md:flex"
+		style:height={appStripHeight}
+		data-testid="app-strip"
+	>
+		<TriangleAlert class="size-4 shrink-0 text-destructive" aria-hidden="true" />
+		<p class="min-w-0 flex-1 truncate">{trouble.message}</p>
+		<Button variant="outline" size="sm" onclick={trouble.mend}>{trouble.action}</Button>
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			aria-label={m.common_dismiss()}
+			onclick={() => (closed = new Set([...closed, ...trouble.about]))}
+		>
+			<X class="size-4" aria-hidden="true" />
+		</Button>
+	</div>
+{/if}

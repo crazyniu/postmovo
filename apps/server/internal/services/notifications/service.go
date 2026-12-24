@@ -180,12 +180,15 @@ type NotificationPage struct {
 // adapter. Password reset and identity email use separate capabilities.
 type EmailMessage struct {
 	// Language is the reader's; an unknown one gets English.
-	Language       string
-	Recipient      string
-	Title          string
-	Body           string
-	ActionLabel    string
-	ActionURL      string
+	Language    string
+	Recipient   string
+	Title       string
+	Body        string
+	ActionLabel string
+	ActionURL   string
+	// SecondLabel and SecondURL are a quiet link below the button (PostMovo).
+	SecondLabel    string
+	SecondURL      string
 	PreferencesURL string
 	IdempotencyKey string
 }
@@ -556,6 +559,8 @@ type emailDeliveryJob struct {
 	ActionLabel         string    `json:"action_label,omitempty"`
 	Language            string    `json:"language,omitempty"`
 	Href                string    `json:"href,omitempty"`
+	SecondLabel         string    `json:"second_label,omitempty"`
+	SecondHref          string    `json:"second_href,omitempty"`
 	Recipient           string    `json:"recipient,omitempty"`
 	WorkspaceName       string    `json:"workspace_name,omitempty"`
 	InviterName         string    `json:"inviter_name,omitempty"`
@@ -836,6 +841,9 @@ func (s *Service) HandleJob(ctx context.Context, jobType, payload string) error 
 	}
 	if job.Classification == EmailClassificationQueueReminder {
 		return s.handleQueueReminderEmail(ctx, job)
+	}
+	if job.Classification == EmailClassificationPlan {
+		return s.handlePlanMail(ctx, job)
 	}
 	return s.handleImmediateEmail(ctx, job)
 }

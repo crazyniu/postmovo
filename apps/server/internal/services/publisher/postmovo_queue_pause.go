@@ -14,6 +14,10 @@ import (
 // asks to publish right when it was confirmed.
 const shareNowWindow = 2 * time.Minute
 
+func sharedNow(receipt *models.PublicationAuthorization) bool {
+	return receipt != nil && receipt.ScheduledAt.Sub(receipt.ConfirmedAt) < shareNowWindow
+}
+
 // heldByPausedQueue reports whether a destination waits because its
 // channel's queue is paused (PostMovo, as Buffer's "Pause queue"). It stays
 // scheduled; resuming the queue gives it a new time. A post shared now after
@@ -27,7 +31,7 @@ func (s *Service) heldByPausedQueue(ctx context.Context, rendition *models.Rendi
 	if err != nil {
 		return false, err
 	}
-	if receipt != nil && receipt.ConfirmedAt.After(pause.PausedAt) && receipt.ScheduledAt.Sub(receipt.ConfirmedAt) < shareNowWindow {
+	if sharedNow(receipt) && receipt.ConfirmedAt.After(pause.PausedAt) {
 		return false, nil
 	}
 	log.Printf("[Publisher] Holding rendition %s: its channel's queue is paused", rendition.ID)

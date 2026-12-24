@@ -189,13 +189,11 @@ func (h *PlansHandler) setBillingEmail(ctx context.Context, input *SetBillingEma
 		return nil, planLoadError(err)
 	}
 	if h.billing != nil {
-		invoiceEmail := email
-		if invoiceEmail == "" {
-			if invoiceEmail, err = h.plans.OwnerEmail(ctx, organizationID); err != nil {
-				return nil, huma.Error500InternalServerError("failed to load the billing email")
-			}
+		contact, err := h.plans.Contact(ctx, organizationID, email)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("failed to load the billing email")
 		}
-		if err := h.billing.SetEmail(ctx, organizationID, invoiceEmail); err != nil {
+		if err := h.billing.SetEmail(ctx, organizationID, contact.Email); err != nil {
 			return nil, planBillingError(ctx, err)
 		}
 	}
@@ -327,12 +325,11 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 		return nil, huma.Error500InternalServerError("failed to load members")
 	}
 	if body.CanManage {
-		body.BillingEmail = standing.BillingEmail
-		if body.BillingEmail == "" {
-			if body.BillingEmail, err = h.plans.OwnerEmail(ctx, standing.OrganizationID); err != nil {
-				return nil, huma.Error500InternalServerError("failed to load the billing email")
-			}
+		contact, err := h.plans.Contact(ctx, standing.OrganizationID, standing.BillingEmail)
+		if err != nil {
+			return nil, huma.Error500InternalServerError("failed to load the billing email")
 		}
+		body.BillingEmail = contact.Email
 	}
 	return &PlanOutput{Body: body}, nil
 }

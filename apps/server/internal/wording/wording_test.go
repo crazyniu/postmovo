@@ -1,6 +1,7 @@
 package wording
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -16,14 +17,19 @@ func TestSayFillsInTheNamesInTheReadersLanguage(t *testing.T) {
 		In("en").Say("postmovo_mail_invite_body", "inviter", "{workspace}", "workspace", "Team"))
 }
 
-func TestEveryLanguageSaysEverything(t *testing.T) {
+// A new sentence gets its Chinese words at once. The other languages say it in
+// English until the texts are final and are translated together.
+func TestEveryLanguageKnowsItsSentences(t *testing.T) {
 	require.Len(t, languages, 16)
 	for language, messages := range languages {
-		for key := range languages[English] {
-			require.NotEmpty(t, messages[key], "%s has no %s", language, key)
+		for key := range messages {
+			require.NotEmpty(t, languages[English][key], "%s has %s, which nothing says", language, key)
 		}
-		require.Len(t, messages, len(languages[English]), language)
+		if strings.HasPrefix(language, "zh") {
+			require.Len(t, messages, len(languages[English]), language)
+		}
 	}
+	require.Equal(t, "Your code is 123456.", Words{language: "de"}.Say("postmovo_mail_code_sentence", "code", "123456"))
 }
 
 func TestTimeCannotBeReadAsAnotherDay(t *testing.T) {

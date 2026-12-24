@@ -139,25 +139,13 @@ func planXPosts(ctx context.Context, plans *postmovoplans.Service, standing post
 	return body, nil
 }
 
-type PlanCostOutput struct {
-	Body struct {
-		Currency string `json:"currency" doc:"ISO 4217 code"`
-		Total    int64  `json:"total" doc:"In the currency's smallest unit, tax included"`
-	}
-}
-
 func (h *PlansHandler) previewXLinks(ctx context.Context, input *WorkspacePlanInput) (*PlanCostOutput, error) {
 	organizationID, err := h.billingOrganization(ctx, input.ID)
 	if err != nil {
 		return nil, err
 	}
 	cost, err := h.billing.PreviewXLinks(ctx, organizationID)
-	if err != nil {
-		return nil, planBillingError(ctx, err)
-	}
-	output := &PlanCostOutput{}
-	output.Body.Currency, output.Body.Total = cost.Currency, cost.Total
-	return output, nil
+	return planCost(ctx, cost, err)
 }
 
 func (h *PlansHandler) buyXLinks(ctx context.Context, input *WorkspacePlanInput) (*PlanOutput, error) {

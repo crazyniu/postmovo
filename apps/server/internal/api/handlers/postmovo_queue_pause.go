@@ -72,7 +72,7 @@ func (h *PublicationHandler) RegisterQueuePauseRoutes(api huma.API) {
 		OperationID: "resume-channel-queue", Method: http.MethodPost, Path: "/accounts/{id}/queue/resume",
 		Summary:     "Resume a channel's queue",
 		Description: "Resumes the channel's queue. Posts whose time passed while it was paused move to the channel's next free posting times in their original order; later posts keep their times.",
-		Tags:        []string{tagPostingSchedules}, Middlewares: auth, Errors: []int{403, 404},
+		Tags:        []string{tagPostingSchedules}, Middlewares: auth, Errors: []int{402, 403, 404},
 	}, h.resumeChannelQueue)
 }
 
@@ -143,6 +143,9 @@ func (h *PublicationHandler) resumeChannelQueue(ctx context.Context, input *Chan
 func (h *PublicationHandler) resumeQueue(ctx context.Context, userID, accountID string) (ChannelQueueState, error) {
 	account, err := h.queueChannel(ctx, userID, accountID)
 	if err != nil {
+		return ChannelQueueState{}, err
+	}
+	if err := h.requirePaidChannel(ctx, account); err != nil {
 		return ChannelQueueState{}, err
 	}
 	if _, err := h.db.NewDelete().Model((*models.ChannelQueuePause)(nil)).Where("social_account_id = ?", account.ID).Exec(ctx); err != nil {

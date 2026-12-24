@@ -2,28 +2,57 @@ package publisher
 
 import (
 	"context"
-	"errors"
+	"log"
 	"net/http"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/disabledaccounts"
-	"github.com/openpost/backend/internal/services/postmovoplans"
 )
 
-// planChannelLock is the part of PostMovo's plan service the publisher asks.
-type planChannelLock interface {
-	RequirePublishing(ctx context.Context, db bun.IDB, workspaceID string) error
-	ChannelLocked(ctx context.Context, accountID string) (bool, error)
+// planChannels is the part of PostMovo's plan service the publisher asks: a
+// channel is paid for when its organization has a plan that does not lock it.
+type planChannels interface {
+	ChannelPaid(ctx context.Context, accountID string) (bool, error)
 }
 
-// startPlanDelivery marks the destination as publishing, unless the
-// organization has no plan or its plan locks the channel (PostMovo: channels
-// past the plan's count, X on the Free plan). A refused destination fails for
-// billing, and can be retried after an upgrade. An organization whose owner is
-// disabled posts nothing.
+func (s *Service) channelPaid(ctx context.Context, accountID string) (bool, error) {
+	plans, ok := s.quota.(planChannels)
+	if !ok {
+		return true, nil
+	}
+	return plans.ChannelPaid(ctx, accountID)
+}
+
+// waitsForPlan reports whether a planned post waits because nothing pays for
+// its channel any more. It pauses the channel's queue without a person's name,
+// so the post stays scheduled and goes on when a plan covers the channel again
+// (postmovoplanwatch) or somebody resumes the queue. A post shared now fails
+// instead, and so does one that failed before and is tried again.
+func (s *Service) waitsForPlan(ctx context.Context, workspaceID string, rendition *models.Rendition, receipt *models.PublicationAuthorization) (bool, error) {
+	if rendition.Status != models.RenditionStatusScheduled || sharedNow(receipt) {
+		return false, nil
+	}
+	paid, err := s.channelPaid(ctx, rendition.SocialAccountID)
+	if err != nil || paid {
+		return false, err
+	}
+	log.Printf("[Publisher] Holding rendition %s: no plan pays for its channel", rendition.ID)
+	return true, s.fencedTx(ctx, func(ctx context.Context, tx bun.Tx) error {
+		_, err := tx.NewInsert().Model(&models.ChannelQueuePause{
+			SocialAccountID: rendition.SocialAccountID, WorkspaceID: workspaceID, PausedAt: time.Now().UTC(),
+		}).On("CONFLICT (social_account_id) DO NOTHING").Exec(ctx)
+		return err
+	})
+}
+
+// startPlanDelivery marks the destination as publishing, unless nothing pays
+// for its channel. A refused destination fails for billing, and can be retried
+// with a plan. What the network has begun to take in is finished. An
+// organization whose owner is disabled posts nothing.
 func (s *Service) startPlanDelivery(ctx context.Context, workspaceID string, rendition *models.Rendition) error {
 	disabled, err := disabledaccounts.Workspace(ctx, s.db, workspaceID)
 	if err != nil {
@@ -32,19 +61,12 @@ func (s *Service) startPlanDelivery(ctx context.Context, workspaceID string, ren
 	if disabled {
 		return disabledaccounts.Error{}
 	}
-	if plans, ok := s.quota.(planChannelLock); ok {
-		err := plans.RequirePublishing(ctx, s.db, workspaceID)
-		if refusal := (*postmovoplans.PlanRequiredError)(nil); errors.As(err, &refusal) {
-			return huma.NewError(http.StatusPaymentRequired, "a plan is needed to publish")
-		}
+	if rendition.Status != models.RenditionStatusPublishing {
+		paid, err := s.channelPaid(ctx, rendition.SocialAccountID)
 		if err != nil {
 			return err
 		}
-		locked, err := plans.ChannelLocked(ctx, rendition.SocialAccountID)
-		if err != nil {
-			return err
-		}
-		if locked {
+		if !paid {
 			return huma.NewError(http.StatusPaymentRequired, "this channel is locked on the current plan")
 		}
 	}

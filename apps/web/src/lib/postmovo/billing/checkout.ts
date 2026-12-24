@@ -17,6 +17,7 @@ export interface PlanOrder {
 }
 
 export type PlanChange = components['schemas']['PlanChangePreviewOutputBody'];
+export type PlanCost = components['schemas']['PlanCostOutputBody'];
 export type PlanInvoice = components['schemas']['PlanInvoice'];
 type Problem = Parameters<typeof apiProblem>[0];
 
@@ -102,6 +103,29 @@ export async function buyXLinks(workspaceId: string): Promise<boolean> {
 	);
 	await refreshInvoices(workspaceId);
 	return xLinksLeft(workspaceId) > before;
+}
+
+/** What ending the free trial now costs, tax included. */
+export function startCostQueryOptions(workspaceId: string) {
+	return {
+		queryKey: ['postmovo', 'plan-start-cost', workspaceId] as const,
+		queryFn: async ({ signal }: { signal: AbortSignal }) =>
+			answer(
+				await client.POST('/workspaces/{id}/plan/start/preview', {
+					...inWorkspace(workspaceId),
+					signal
+				})
+			)
+	};
+}
+
+/** Ends the free trial: the first month or year is paid now. */
+export async function startPlan(workspaceId: string): Promise<void> {
+	storePlan(
+		workspaceId,
+		answer(await client.POST('/workspaces/{id}/plan/start', inWorkspace(workspaceId)))
+	);
+	await refreshInvoices(workspaceId);
 }
 
 export async function cancelPlan(workspaceId: string): Promise<void> {
