@@ -2,10 +2,7 @@
 	// Analytics: what went out and what it got, over the chosen days, networks
 	// and accounts. Every number comes from one read of what was collected.
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
-	import {
-		analyticsOverviewQueryOptions,
-		workspaceAccountsQueryOptions
-	} from '@openpost/query-catalog';
+	import { analyticsOverviewQueryOptions } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -16,11 +13,9 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
-	import { queryAPI } from '#lib/query/api.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { formatSocialAccountName, socialAccountName } from '#lib/utils.ts';
 	import ApiButton from '../api/api-button.svelte';
-	import { channelGroupsQueryOptions } from '../channel-groups/api.ts';
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import FirstChannel from '../channels/first-channel.svelte';
 	import PageNote from '../kit/page-note.svelte';
@@ -28,12 +23,10 @@
 	import type { Stat } from '../kit/stats.ts';
 	import { dayInZone } from '../publish/queue.ts';
 	import { tagsQueryOptions } from '../tags/api.ts';
-	import { changeSince } from './breakdown.ts';
 	import EngagementCard from './engagement-card.svelte';
-	import { createInsightsFilter } from './insights-filter.svelte.ts';
 	import InsightsToolbar from './insights-toolbar.svelte';
 	import { engagementRate, postListSize, rangeDays } from './insights.ts';
-	import { changeText, compact, longDay, rangeWord, rateText, signed } from './metrics.ts';
+	import { compact, dateRange, longDay, movedSince, rateText, signed } from './metrics.ts';
 	import PlatformCards from './platform-cards.svelte';
 	import PlatformTable from './platform-table.svelte';
 	import PostDetails from './post-details.svelte';
@@ -42,31 +35,17 @@
 	import { reportMarkdown } from './report-markdown.ts';
 	import { accountStats, headlines, reportContent, shareLines } from './report.ts';
 	import ResultCards from './result-cards.svelte';
+	import { createInsightsScope } from './scope.svelte.ts';
 	import ShareSummary from './share-summary.svelte';
 	import SyncNote from './sync-note.svelte';
 	import TimingCards from './timing-cards.svelte';
 
-	const workspace = $derived(workspaceCtx.currentWorkspace);
-	const workspaceId = $derived(workspace?.id ?? '');
-	const canEdit = $derived(Boolean(workspace?.can_edit));
-	const timeZone = $derived(workspaceCtx.settings.timezone || 'UTC');
-
-	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
-	const connected = $derived(accountsQuery.data ?? []);
-	const groupsQuery = createQuery(() => ({
-		...channelGroupsQueryOptions(workspaceId),
-		enabled: workspaceId !== '' && canEdit
-	}));
-	const groups = $derived(groupsQuery.data ?? []);
+	const scope = createInsightsScope();
+	const { filter } = scope;
+	const { workspace, workspaceId, canEdit, timeZone, accounts: connected } = $derived(scope);
 	const tagsQuery = createQuery(() => tagsQueryOptions(workspaceId));
 	const tags = $derived(tagsQuery.data ?? []);
 
-	const filter = createInsightsFilter(() => ({ accounts: connected, groups, timeZone }));
-	// Networks and groups are read as their accounts, so those come first.
-	const choicesKnown = $derived(
-		(!filter.platforms.length || accountsQuery.isSuccess) &&
-			(!filter.groups.length || groupsQuery.isSuccess)
-	);
 	const filters = $derived({
 		...filter.range,
 		accountIds: filter.accountIds,
@@ -78,7 +57,7 @@
 			sort: 'engagement',
 			limit: postListSize
 		});
-		return { ...options, enabled: options.enabled && choicesKnown };
+		return { ...options, enabled: options.enabled && scope.ready };
 	});
 	const overview = $derived(overviewQuery.data?.pages[0]);
 	const accounts = $derived(overview?.accounts ?? []);
@@ -95,34 +74,17 @@
 	}
 
 	const days = $derived(rangeDays(overview?.range_start, overview?.range_end, timeZone));
-	const dates = (range: { start: string; end: string } | null) =>
-		range ? m.analytics_range_dates({ from: longDay(range.start), to: longDay(range.end) }) : '';
-	const rangeName = $derived(
-		filter.selection.range === 'custom'
-			? dates({ start: filter.selection.from, end: filter.selection.to })
-			: rangeWord(filter.selection.range)
-	);
 	const formatDay = (at: string) => longDay(dayInZone(at, timeZone));
 
 	const previous = $derived(overview?.previous);
 	const previousDates = $derived(
-		dates(rangeDays(previous?.range_start, previous?.range_end, timeZone))
+		dateRange(rangeDays(previous?.range_start, previous?.range_end, timeZone))
 	);
-	/** How a number moved since the period before, with that period's in the tooltip. */
-	function moved(
+	const moved = (
 		now: number | null,
 		before: number | null | undefined,
 		write: (value: number) => string
-	): Stat['change'] {
-		if (!now || before === undefined || !previousDates) return undefined;
-		const change = changeSince(now, before);
-		if (change === null) return { text: m.sidebar_new(), tone: 'success' };
-		return {
-			text: changeText(change),
-			tone: change > 0 ? 'success' : change < 0 ? 'destructive' : 'neutral',
-			title: m.postmovo_analytics_before({ range: previousDates, value: write(before ?? 0) })
-		};
-	}
+	) => movedSince({ now, before }, previousDates, write);
 	const best = $derived((overview?.highlights ?? []).find((post) => post.engagement > 0));
 	const stats = $derived.by((): Stat[] => {
 		if (!summary) return [];
@@ -215,12 +177,16 @@
 			overview,
 			kpis,
 			posts: overview?.content ?? [],
-			subtitle: [dates(days), chosenNames, tagNames && m.postmovo_report_tags({ tags: tagNames })]
+			subtitle: [
+				dateRange(days),
+				chosenNames,
+				tagNames && m.postmovo_report_tags({ tags: tagNames })
+			]
 				.filter(Boolean)
 				.join(' · '),
 			compared: previousDates
-				? m.postmovo_insights_compared({ range: dates(days), previous: previousDates })
-				: dates(days),
+				? m.postmovo_insights_compared({ range: dateRange(days), previous: previousDates })
+				: dateRange(days),
 			accountName,
 			formatDay
 		})
@@ -263,11 +229,11 @@
 		{#if !quiet}
 			<InsightsToolbar
 				{filter}
-				{rangeName}
+				rangeName={scope.rangeName}
 				{days}
 				today={() => dayInZone(new Date(), timeZone)}
 				accounts={connected}
-				{groups}
+				groups={scope.groups}
 				{tags}
 			>
 				{#if overview}<SyncNote {workspaceId} {overview} canRefresh={canEdit} />{/if}
@@ -303,7 +269,7 @@
 					</DropdownMenu.Root>
 					<ShareSummary
 						accountId={filter.accountIds[0] ?? accounts[0]?.id ?? ''}
-						heading={m.postmovo_insights_share_heading({ range: dates(days) })}
+						heading={m.postmovo_insights_share_heading({ range: dateRange(days) })}
 						lines={shareLines(kpis)}
 						{canEdit}
 					/>
@@ -337,7 +303,7 @@
 				<PageNote>
 					<span class="font-medium text-foreground">{m.postmovo_insights_whole_channel()}</span>
 					{#if whole.start && whole.end}
-						{dates({
+						{dateRange({
 							start: dayInZone(whole.start, timeZone),
 							end: dayInZone(whole.end, timeZone)
 						})}
@@ -348,11 +314,11 @@
 				<StatStrip stats={whole.stats} testId="insights-whole" />
 			{/if}
 			<div data-slot="chart-grid">
-				<PlatformCards days={posted} range={days} {rangeName} />
+				<PlatformCards days={posted} range={days} rangeName={scope.rangeName} />
 				<EngagementCard
 					days={posted}
 					range={days}
-					{rangeName}
+					rangeName={scope.rangeName}
 					watchTime={overview.summary.watch_time.measured > 0
 						? overview.summary.watch_time.value
 						: undefined}
@@ -392,7 +358,7 @@
 <ReportExportDialog
 	bind:open={reportOpen}
 	{workspaceId}
-	defaultName={`${workspace?.name ?? m.common_analytics()} · ${dates(days)}`}
+	defaultName={`${workspace?.name ?? m.common_analytics()} · ${dateRange(days)}`}
 	{filename}
 	content={report}
 	showPerformance={(overview?.performance ?? []).length > 0}
@@ -403,7 +369,7 @@
 	days={filter.range.days}
 	from={filter.range.from}
 	to={filter.range.to}
-	rangeLabel={dates(days)}
+	rangeLabel={dateRange(days)}
 	accountIds={filter.accountIds}
 	tagIds={filter.tags}
 	{timeZone}

@@ -21,7 +21,7 @@
 		today,
 		accounts,
 		groups,
-		tags,
+		tags = [],
 		children
 	}: {
 		filter: InsightsFilter;
@@ -30,7 +30,8 @@
 		today: () => string;
 		accounts: readonly SocialAccount[];
 		groups: readonly ChannelGroup[];
-		tags: readonly Tag[];
+		/** Left out where tags do not narrow the numbers. */
+		tags?: readonly Tag[];
 		/** What stands after the filters. */
 		children?: Snippet;
 	} = $props();

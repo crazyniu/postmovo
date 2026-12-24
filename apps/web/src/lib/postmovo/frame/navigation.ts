@@ -5,6 +5,7 @@ import {
 	AtSign,
 	BadgeCheck,
 	ChartColumn,
+	ChartLine,
 	Files,
 	House,
 	Image,
@@ -97,7 +98,16 @@ export const mainEntries: readonly FrameEntry[] = [
 			}
 		]
 	},
-	{ id: 'analytics', href: '/insights', icon: ChartColumn, label: m.common_analytics },
+	{
+		id: 'analytics',
+		href: '/insights',
+		icon: ChartColumn,
+		label: m.common_analytics,
+		pages: [
+			{ id: 'posting', href: '/insights', icon: ChartLine, label: m.postmovo_analytics_posting },
+			{ id: 'inbox', href: '/insights/inbox', icon: MessageCircle, label: m.common_inbox }
+		]
+	},
 	{
 		id: 'inbox',
 		href: '/community',

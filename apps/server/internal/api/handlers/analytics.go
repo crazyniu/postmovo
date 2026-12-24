@@ -64,6 +64,7 @@ type RefreshAnalyticsOutput struct {
 
 func (h *AnalyticsHandler) RegisterRoutes(api huma.API) {
 	h.registerExportRoute(api)
+	h.registerInboxRoute(api)
 
 	huma.Register(api, huma.Operation{
 		OperationID: "get-analytics-overview",

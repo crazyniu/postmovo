@@ -28,7 +28,7 @@ const savedViewLimit = 25
 
 // savedViewPages are the pages a view can point at: Posts (list and
 // calendar), Create, Inbox (comments and mentions) and Analytics.
-var savedViewPages = []string{"/publications", "/calendar", "/create", "/community", "/community/mentions", "/insights"}
+var savedViewPages = []string{"/publications", "/calendar", "/create", "/community", "/community/mentions", "/insights", "/insights/inbox"}
 
 // SavedViewsHandler serves a person's saved views.
 type SavedViewsHandler struct {

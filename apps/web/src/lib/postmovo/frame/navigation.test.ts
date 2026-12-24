@@ -52,6 +52,7 @@ describe('the sidebar', () => {
 		const inbox = frameEntryOf('/community/mentions');
 		expect(framePageOf(inbox, '/community/mentions')?.id).toBe('mentions');
 		expect(framePageOf(inbox, '/community')?.id).toBe('comments');
+		expect(framePageOf(frameEntryOf('/insights/inbox'), '/insights/inbox')?.id).toBe('inbox');
 		expect(framePages(frameEntryOf('/media'), editor)).toEqual([]);
 	});
 

@@ -87,7 +87,8 @@ const dayNumber = (day: string) => Math.round(Date.parse(`${day}T00:00:00Z`) / d
 const dayOf = (number: number) => new Date(number * dayMs).toISOString().slice(0, 10);
 
 export type StepLength = 'day' | 'week' | 'month';
-export type Step = { start: string; total: Group; days: PostDay[] };
+type DaysOf<Day> = { start: string; days: Day[] };
+export type Step = DaysOf<PostDay> & { total: Group };
 
 /** How long a step of a range is, so a chart has about four to sixteen of them. */
 export function stepLength(range: { start: string; end: string }): StepLength {
@@ -96,12 +97,12 @@ export function stepLength(range: { start: string; end: string }): StepLength {
 	return days <= 112 ? 'week' : 'month';
 }
 
-/** The range in steps from its first day on, the empty ones too. */
-export function overTime(
-	days: readonly PostDay[],
+/** The range in steps from its first day on, each with its days, the empty ones too. */
+export function inSteps<Day extends { date: string }>(
+	days: readonly Day[],
 	range: { start: string; end: string },
 	length: StepLength = stepLength(range)
-): Step[] {
+): DaysOf<Day>[] {
 	const first = dayNumber(range.start);
 	const last = dayNumber(range.end);
 	const starts: string[] = [];
@@ -114,13 +115,21 @@ export function overTime(
 	} else {
 		for (let day = first; day <= last; day += length === 'week' ? 7 : 1) starts.push(dayOf(day));
 	}
-	const steps = starts.map((start): Pick<Step, 'start' | 'days'> => ({ start, days: [] }));
+	const steps = starts.map((start): DaysOf<Day> => ({ start, days: [] }));
 	for (const day of days) {
-		// A post of the first evening can stand before a range that starts at a time of day.
+		// What came on the first evening can stand before a range that starts at a time of day.
 		const step = steps.findLast((candidate) => candidate.start <= day.date) ?? steps[0];
 		step?.days.push(day);
 	}
-	return steps.map((step) => ({ ...step, total: together(step.days) }));
+	return steps;
+}
+
+export function overTime(
+	days: readonly PostDay[],
+	range: { start: string; end: string },
+	length?: StepLength
+): Step[] {
+	return inSteps(days, range, length).map((step) => ({ ...step, total: together(step.days) }));
 }
 
 /** Engagement for each post of an hour of the week. */
