@@ -30,8 +30,9 @@ describe('approvedWords', () => {
 		expect(approvedWords({ scheduled_at: ahead })).toMatch(/^Approved\. It goes out on .*Dec 25/);
 	});
 	it('says why the post stays a draft', () => {
-		expect(approvedWords({ problem: 'Pick a time in the future.' })).toBe(
-			'Approved, but not scheduled. Pick a time in the future.'
+		// Other tests load word lists into the same process, so this is a sentence in none of them.
+		expect(approvedWords({ problem: 'The moon is in the way.' })).toBe(
+			'Approved, but not scheduled. The moon is in the way.'
 		);
 	});
 });
