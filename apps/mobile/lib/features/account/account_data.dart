@@ -139,8 +139,7 @@ final networksProvider = FutureProvider<List<Network>>((ref) async {
   };
   final open = [
     for (final row in rows)
-      if (row['configured'] == true && !const {'slack', 'devnull'}.contains(row['platform']))
-        Network(row),
+      if (row['configured'] == true && row['platform'] != 'devnull') Network(row),
   ];
   // List.sort may swap equals; the place in the answer keeps them in order.
   final order = {for (final (i, n) in open.indexed) n: i};
