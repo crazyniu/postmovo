@@ -368,8 +368,8 @@ class _PostPageState extends ConsumerState<PostPage> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(t.goingOut, style: Ty.title.on(c.ink)),
-          Text(t.goingOutText, style: Ty.sub.on(c.ink3)),
+          Text(post.triesAgain ? t.tryingAgain : t.goingOut, style: Ty.title.on(c.ink)),
+          Text(post.triesAgain ? t.tryingAgainText : t.goingOutText, style: Ty.sub.on(c.ink3)),
         ],
       ),
       RowCard(inset: 55, [
@@ -378,6 +378,7 @@ class _PostPageState extends ConsumerState<PostPage> {
             lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
             title: o.name,
             sub: switch (o.status) {
+              'failed' when o.triesAgain => o.error ?? t.tryingAgain,
               'published' => t.liveSince(context.clock(o.at ?? DateTime.now())),
               'failed' => o.error ?? t.stateFailed,
               'publishing' => t.sendingNow,
@@ -389,6 +390,7 @@ class _PostPageState extends ConsumerState<PostPage> {
               child: KeyedSubtree(
                 key: ValueKey(o.status),
                 child: switch (o.status) {
+                  'failed' when o.triesAgain => PmIcon('refresh-cw', size: 20, color: c.brandText),
                   'published' => _Mark('check', t.stateLive, c.ok),
                   'failed' => PmIcon('triangle-alert', size: 20, color: c.bad),
                   'publishing' => SizedBox.square(
@@ -407,6 +409,7 @@ class _PostPageState extends ConsumerState<PostPage> {
   List<Widget> _failed(Post post) {
     final c = context.c, t = context.t;
     final bad = post.outlets.where((o) => o.isFailed).toList(),
+        waiting = post.outlets.where((o) => o.triesAgain).toList(),
         good = post.outlets.where((o) => o.isLive).toList();
     final partly = post.state == PostState.partly;
     return [
@@ -438,6 +441,16 @@ class _PostPageState extends ConsumerState<PostPage> {
       ),
       for (final o in bad) _failure(post, o, only: bad.length == 1),
       if (bad.length > 1 && ref.watch(canWriteProvider)) Center(child: _skip(post, t.skipFailed)),
+      if (waiting.isNotEmpty)
+        RowCard(inset: 55, [
+          for (final o in waiting)
+            PmRow(
+              lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
+              title: o.name,
+              sub: networkName(o.platform),
+              end: _Mark('refresh-cw', t.tryingAgain, c.brandText),
+            ),
+        ]),
       if (good.isNotEmpty) _liveCard(good, null),
       if (post.text.isNotEmpty) ...[
         Text(t.whatWeSent, style: Ty.subS.on(c.ink2)),
@@ -464,7 +477,10 @@ class _PostPageState extends ConsumerState<PostPage> {
         .where((ch) => ch.id == o.channelId)
         .firstOrNull;
     final signIn =
-        (channel?.signedOut ?? false) || o.errorKind == 'auth' || o.errorKind == 'reconnect';
+        (channel?.signedOut ?? false) ||
+        o.errorAction == 'reconnect' ||
+        o.errorKind == 'auth' ||
+        o.errorKind == 'reconnect';
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -503,7 +519,7 @@ class _PostPageState extends ConsumerState<PostPage> {
                     kind: Kind.primary,
                     onTap: () => context.push('/channels/${o.channelId}/sign-in'),
                   )
-                else if (o.retryable)
+                else if (o.errorAction == 'retry')
                   SmallButton(
                     t.tryAgain,
                     kind: Kind.primary,

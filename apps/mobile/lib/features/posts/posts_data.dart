@@ -82,7 +82,7 @@ final failedPostsProvider = FutureProvider<List<Post>>((ref) async {
     'activity_bucket': 'failed',
     'limit': 20,
   });
-  return rows.map(Post.of).where((p) => !p.dismissed).toList();
+  return rows.map(Post.of).where((p) => !p.dismissed && p.state != PostState.sending).toList();
 });
 
 /// Unfinished posts without a time, newest first.

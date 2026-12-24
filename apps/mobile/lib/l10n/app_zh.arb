@@ -127,6 +127,8 @@
   "chosen": "已选",
   "goingOut": "正在发出",
   "goingOutText": "需要几秒，视频会久一些。",
+  "tryingAgain": "正在重试",
+  "tryingAgainText": "不用管它。如果最后没发成，我们会告诉你。",
   "liveSince": "{time} 已发布",
   "sendingNow": "正在发出",
   "isNext": "排队中",

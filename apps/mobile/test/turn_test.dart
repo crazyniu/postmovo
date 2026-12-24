@@ -44,4 +44,35 @@ void main() {
     final moved = post(const Duration(hours: 1), later: const Duration(hours: -2));
     expect(moved.timeOf(moved.turns.single), moved.plannedAt);
   });
+
+  test('a failed channel counts as failed only once PostMovo stops trying', () {
+    Post failed({required bool again, String other = 'published'}) => Post.of({
+      'id': 'post-1',
+      'workspace_id': 'space-1',
+      'status': 'failed',
+      'segments': const <Map<String, dynamic>>[],
+      'renditions': [
+        {
+          'id': 'r-1',
+          'social_account_id': 'peertube-1',
+          'platform': 'peertube',
+          'status': 'failed',
+          'error_retryable': again,
+          'error_action': 'retry',
+        },
+        {
+          'id': 'r-2',
+          'social_account_id': 'bluesky-1',
+          'platform': 'bluesky',
+          'status': other,
+          if (other == 'failed') 'error_action': 'edit',
+        },
+      ],
+    });
+
+    expect(failed(again: true).state, PostState.sending);
+    expect(failed(again: true, other: 'failed').state, PostState.failed);
+    expect(failed(again: false).state, PostState.partly);
+    expect(failed(again: true).outlets.first.isFailed, isFalse);
+  });
 }
