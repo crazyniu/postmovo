@@ -17,6 +17,13 @@ export function redirectAlias(alias: keyof typeof routeAliases, url: URL): never
 	redirect(308, resolveAppPath(`${routeAliases[alias]}${url.search}`));
 }
 
+/** An account's schedule opens beside the Queues list; its page of its own is gone. */
+export function redirectChannel(id: string, url: URL): never {
+	const query = new URLSearchParams(url.search);
+	query.set('channel', id);
+	redirect(308, resolveAppPath(`/queues?${query.toString()}`));
+}
+
 /**
  * PostMovo fork: a section that left Settings for a page of its own keeps its
  * old address, which mails, the CLI and bookmarks still use. The rest of the

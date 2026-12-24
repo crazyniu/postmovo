@@ -215,7 +215,7 @@
 			id: 'schedule',
 			label: m.settings_posting_schedule(),
 			icon: 'calendar',
-			run: () => void goto(resolveAppPath(`/channels/${encodeURIComponent(account.id)}`))
+			run: () => void goto(resolveAppPath(`/queues?channel=${encodeURIComponent(account.id)}`))
 		});
 		if (canEdit)
 			actions.push(

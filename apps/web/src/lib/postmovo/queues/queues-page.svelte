@@ -2,6 +2,7 @@
 	// Every account's queue: its posting times, its next free one, what waits
 	// in it, and whether it runs. "Configure" opens the times of one account.
 	import { createQuery } from '@tanstack/svelte-query';
+	import { page } from '$app/state';
 	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
@@ -28,6 +29,7 @@
 	import { channelFreeSlotsQueryOptions } from '../publish/api.ts';
 	import { createPostDates } from '../publish/post-dates.ts';
 	import { channelQueueCountsQueryOptions, queuePausesQueryOptions } from '../shell.ts';
+	import QueueDrawer from './queue-drawer.svelte';
 	import QueueTimes from './queue-times.svelte';
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
@@ -101,8 +103,22 @@
 		{ value: 'paused', label: m.postmovo_queue_paused_chip() }
 	] satisfies PickOption<typeof standing>[];
 
-	const scheduleHref = (account: SocialAccount) =>
-		resolveAppPath(`/channels/${encodeURIComponent(account.id)}`);
+	// The open account; a link from another page names it in the address.
+	let openId = $state('');
+	let drawerOpen = $state(false);
+	const opened = $derived(accounts.find((account) => account.id === openId));
+	let linkedId = '';
+	$effect(() => {
+		const id = page.url.searchParams.get('channel') ?? '';
+		if (!id || id === linkedId || !accounts.some((account) => account.id === id)) return;
+		linkedId = id;
+		configureQueue(id);
+	});
+	function configureQueue(id: string) {
+		openId = id;
+		drawerOpen = true;
+	}
+
 	const waitingHref = (account: SocialAccount) =>
 		resolveAppPath(`/publications?status=scheduled&channel=${encodeURIComponent(account.id)}`);
 	const next = (account: SocialAccount) => dates.moment(nextFree.get(account.id)) || '–';
@@ -117,11 +133,7 @@
 </script>
 
 {#snippet accountCell(account: SocialAccount)}
-	<a
-		href={scheduleHref(account)}
-		class="block max-w-full rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		><AccountLine {account} /></a
-	>
+	<AccountLine {account} />
 {/snippet}
 {#snippet times(account: SocialAccount)}<QueueTimes
 		{workspaceId}
@@ -143,7 +155,7 @@
 	{/if}
 {/snippet}
 {#snippet configure(account: SocialAccount)}
-	<Button variant="outline" size="sm" href={scheduleHref(account)}
+	<Button variant="outline" size="sm" onclick={() => configureQueue(account.id)}
 		>{m.postmovo_queues_configure()}</Button
 	>
 {/snippet}
@@ -200,6 +212,7 @@
 				{columns}
 				rowId={(account) => account.id}
 				rowName={(account) => socialAccountName(account)}
+				onopen={(account) => configureQueue(account.id)}
 				empty={m.postmovo_connections_none_match()}
 				testId="queues"
 				rowTestId="queue"
@@ -208,3 +221,6 @@
 		</div>
 	{/if}
 </PageContainer>
+{#if opened}
+	<QueueDrawer bind:open={drawerOpen} {workspaceId} account={opened} />
+{/if}
