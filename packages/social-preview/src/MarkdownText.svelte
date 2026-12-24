@@ -26,7 +26,7 @@
       () => undefined,
     );
   });
-  const tree = $derived(parse?.(text));
+  const tree = $derived(parse?.(text, platform));
 
   function webAddress(url: string): string | undefined {
     return /^(?:https?|mailto):/iu.test(url) ? url : undefined;

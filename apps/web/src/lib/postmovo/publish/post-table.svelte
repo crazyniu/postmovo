@@ -64,7 +64,7 @@
 					</Table.Head>
 				{/if}
 				<Table.Head class={head}>{m.settings_instance_content()}</Table.Head>
-				<Table.Head class={head}>{m.calendar_platform_filter()}</Table.Head>
+				<Table.Head class={head}>{m.postmovo_sidebar_channels()}</Table.Head>
 				<Table.Head class={head}>{m.workflows_date_only()}</Table.Head>
 				<Table.Head class={head}>{m.common_status()}</Table.Head>
 				{#each numberKeys as key (key)}

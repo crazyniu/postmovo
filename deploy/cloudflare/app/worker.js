@@ -34,11 +34,12 @@ export class PostmovoApp extends Container {
   }
 }
 
-/** Every OPENPOST_ and POSTMOVO_ variable or secret of the Worker reaches the server. */
+/** Every OPENPOST_ and POSTMOVO_ variable or secret of the Worker, and Go's memory limit, reach the server. */
 export function serverEnvironment(env) {
   return Object.fromEntries(
     Object.entries(env).filter(
-      ([name, value]) => /^(OPENPOST|POSTMOVO)_/.test(name) && typeof value === "string",
+      ([name, value]) =>
+        /^((OPENPOST|POSTMOVO)_|GOMEMLIMIT$)/.test(name) && typeof value === "string",
     ),
   );
 }

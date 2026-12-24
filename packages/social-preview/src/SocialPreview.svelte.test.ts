@@ -256,6 +256,46 @@ describe("SocialPreview destination presentations", () => {
     expect(pill?.textContent).toContain("0");
   });
 
+  it.each([false, true])("keeps a Lemmy picture inside its card (compact: %s)", async (compact) => {
+    await render(SocialPreview, {
+      compact,
+      model: {
+        ...previewModel("lemmy"),
+        media: [{ id: "shot", kind: "image", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" }],
+      },
+    });
+    const card = document.querySelector(".platform-lemmy")!.getBoundingClientRect();
+    const picture = document
+      .querySelector(".platform-lemmy .single-media")!
+      .getBoundingClientRect();
+    expect(picture.width).toBeGreaterThan(card.width / 2);
+    expect(Math.round(picture.left - card.left)).toBe(Math.round(card.right - picture.right));
+  });
+
+  it("shows the marks a PeerTube description knows and leaves the others as written", async () => {
+    const screen = await render(SocialPreview, {
+      model: createPreviewModel({
+        platform: "peertube",
+        format: "video",
+        identity: { displayName: "Framasoft", handle: "framasoft" },
+        title: "Launch demo",
+        segments: [
+          {
+            id: "primary",
+            text: "# News\n\nA **bold** word, see [the site](https://example.com).\n\n- one\n- two",
+          },
+        ],
+      }),
+    });
+    await expect.element(screen.getByText("bold", { exact: true })).toBeVisible();
+    const description = document.querySelector(".platform-peertube .description")!;
+    expect(description.querySelector("strong")?.textContent).toBe("bold");
+    expect(description.querySelector("a")?.getAttribute("href")).toBe("https://example.com");
+    expect(description.querySelectorAll("li")).toHaveLength(2);
+    expect(description.textContent).toContain("# News");
+    expect(description.textContent).not.toContain("**");
+  });
+
   it("orders the Lemmy created line and action bar like the real feed card", async () => {
     const screen = await render(SocialPreview, {
       model: createPreviewModel({

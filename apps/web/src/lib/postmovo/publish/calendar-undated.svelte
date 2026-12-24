@@ -9,6 +9,7 @@
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import PlatformTile from '../platform-tile.svelte';
+	import { renditionChannel } from './channel-name.ts';
 	import PostCover from './post-cover.svelte';
 	import { postName } from './post-title.ts';
 	import type { Publication } from './queue.ts';
@@ -23,7 +24,6 @@
 		draggingId,
 		busyId,
 		accountByID,
-		channelName,
 		tagsOf,
 		hrefOf,
 		onPlan,
@@ -40,7 +40,6 @@
 		draggingId: string;
 		busyId: string;
 		accountByID: Map<string, SocialAccount>;
-		channelName: (account: SocialAccount | undefined, platform?: string) => string;
 		tagsOf: (publication: Publication) => Tag[];
 		hrefOf: (publication: Publication) => string;
 		/** Opens the date and time dialog, for keyboards and touch screens. */
@@ -71,8 +70,8 @@
 	}
 	const title = (publication: Publication) => postName(publication) || m.common_untitled_post();
 	const channelsOf = (publication: Publication) =>
-		(publication.renditions ?? []).map((rendition) =>
-			channelName(accountByID.get(rendition.social_account_id), rendition.platform)
+		(publication.renditions ?? []).map(
+			(rendition) => renditionChannel(rendition, accountByID.get(rendition.social_account_id)).name
 		);
 </script>
 

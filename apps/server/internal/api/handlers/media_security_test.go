@@ -193,8 +193,8 @@ func TestMediaUploadRequiresDecodedImagePixels(t *testing.T) {
 		valid     bool
 		errorText string
 	}{
-		{"signature", append([]byte("\x89PNG\r\n\x1a\n"), []byte("This signature has no pixels")...), false, "image file could not be decoded"},
-		{"truncated", valid.Bytes()[:len(valid.Bytes())-20], false, "image file could not be decoded"},
+		{"signature", append([]byte("\x89PNG\r\n\x1a\n"), []byte("This signature has no pixels")...), false, "The image could not be read"},
+		{"truncated", valid.Bytes()[:len(valid.Bytes())-20], false, "The image could not be read"},
 		{"validPNG", valid.Bytes(), true, ""},
 		{"validJPEGwrongExtension", jpegData.Bytes(), true, ""},
 		{"validAnimatedGIF", gifData.Bytes(), true, ""},
@@ -204,10 +204,10 @@ func TestMediaUploadRequiresDecodedImagePixels(t *testing.T) {
 		{"validAVIF", avifData, true, ""},
 		{"validICO", icon, true, ""},
 		{"validBitmapICO", bitmapIcon, true, ""},
-		{"truncatedICO", icon[:len(icon)-20], false, "image file could not be decoded"},
-		{"invalidPaletteICO", invalidPaletteIcon, false, "image file could not be decoded"},
-		{"oversizedICO", oversizedIcon, false, "image cannot exceed"},
-		{"oversized", oversized, false, "image cannot exceed"},
+		{"truncatedICO", icon[:len(icon)-20], false, "The image could not be read"},
+		{"invalidPaletteICO", invalidPaletteIcon, false, "The image could not be read"},
+		{"oversizedICO", oversizedIcon, false, "more than 64 million pixels"},
+		{"oversized", oversized, false, "more than 64 million pixels"},
 	} {
 		declaredType, expectedType := "image/png", "image/png"
 		switch payload.name {

@@ -22,11 +22,11 @@ export function deliveryStateLabel(state: string) {
 	if (state === 'awaiting_user') return m.publication_delivery_awaiting_user();
 	if (state === 'processing') return m.activity_status_processing();
 	if (state === 'provider_scheduled') return m.publication_delivery_provider_scheduled();
-	if (state === 'live') return m.publication_delivery_live();
 	if (state === 'rejected') return m.publication_delivery_rejected();
 	if (state === 'ambiguous') return m.publication_delivery_ambiguous();
 	if (state === 'manual_resolution') return m.publication_delivery_manual_resolution();
-	if (state === 'published' || state === 'success') return m.activity_status_published();
+	if (state === 'live' || state === 'published' || state === 'success')
+		return m.activity_status_published();
 	if (state === 'publishing') return m.activity_status_publishing();
 	if (state === 'failed') return m.activity_status_failed();
 	if (state === 'scheduled') return m.activity_status_scheduled();

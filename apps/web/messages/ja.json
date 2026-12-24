@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "送信済み",
 	"publication_delivery_awaiting_user": "TikTokで公開を完了してください",
 	"publication_delivery_provider_scheduled": "プラットフォーム上で予約済み",
-	"publication_delivery_live": "公開中",
 	"publication_delivery_rejected": "拒否",
 	"publication_delivery_ambiguous": "確認中",
 	"publication_delivery_manual_resolution": "手動での確認が必要です",
@@ -3285,5 +3284,6 @@
 	"publication_history_retried": "もう一度公開しています",
 	"publication_history_comment_done": "コメントの操作が完了しました",
 	"publication_history_comment_failed": "コメントの操作に失敗しました",
-	"publication_history_archived": "投稿をアーカイブしました"
+	"publication_history_archived": "投稿をアーカイブしました",
+	"postmovo_caption_file_added": "字幕ファイルを追加しました"
 }

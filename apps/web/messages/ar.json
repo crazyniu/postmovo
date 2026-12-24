@@ -963,7 +963,6 @@
 	"publication_delivery_submitted": "تم الإرسال",
 	"publication_delivery_awaiting_user": "أكمل النشر في TikTok",
 	"publication_delivery_provider_scheduled": "تمت الجدولة على الشبكة",
-	"publication_delivery_live": "منشور مباشرة",
 	"publication_delivery_rejected": "مرفوض",
 	"publication_delivery_ambiguous": "جارٍ التحقّق",
 	"publication_delivery_manual_resolution": "مطلوب مراجعة يدوية",
@@ -3285,5 +3284,6 @@
 	"publication_history_retried": "جارٍ النشر مرة أخرى",
 	"publication_history_comment_done": "تم تنفيذ الإجراء على التعليق",
 	"publication_history_comment_failed": "تعذّر تنفيذ الإجراء على التعليق",
-	"publication_history_archived": "تمت أرشفة المنشور"
+	"publication_history_archived": "تمت أرشفة المنشور",
+	"postmovo_caption_file_added": "تمت إضافة ملف الترجمة"
 }

@@ -13,7 +13,7 @@
 	import DestinationOptionCombobox from './destination-option-combobox.svelte';
 	import SocialAccountIdentity from './social-account-identity.svelte';
 	import { destinationPlatformName } from './account-presentation';
-	import { formatSocialAccountName } from '#lib/utils.ts';
+	import { formatSocialAccountName, getPlatformKey } from '#lib/utils.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { onDestroy } from 'svelte';
@@ -27,6 +27,7 @@
 	} from './video-cover-frame-picker.svelte';
 	import type { ComposerSettingValue } from '#lib/components/compose/modes.ts';
 	import { requiredFieldIsMissing } from './compose/required-destination-fields';
+	import LanguagePicker from '#lib/postmovo/composer/language-picker.svelte';
 	import { choiceLabel } from '#lib/postmovo/composer/option-labels.ts';
 	import { settingLabel, staticAudienceLabel } from '#lib/setting-label.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -260,7 +261,9 @@
 		const query = searchBySetting[setting.key]?.trim().toLocaleLowerCase() ?? '';
 		const options = optionGroups[setting.options_source] ?? [];
 		if (!query) return options;
-		return options.filter((option) => option.label.toLocaleLowerCase().includes(query));
+		return options.filter((option) =>
+			`${option.label} ${option.value}`.toLocaleLowerCase().includes(query)
+		);
 	}
 
 	function groupLabel(group: SettingGroup): string {
@@ -526,7 +529,16 @@
 		const configured = setting.constraints?.accept ?? [];
 		if (configured.length > 0) return configured.join(',');
 		if (['thumbnail_media_id', 'cover_media_id'].includes(setting.key)) return 'image/*';
+		if (setting.control === 'captions_file') return '.srt,.vtt';
 		return '';
+	}
+
+	// Known until the form closes; a file from before has only its place.
+	let captionFileName = $state('');
+	function removeCaptionFile(setting: SettingDefinition) {
+		captionFileName = '';
+		onChange(setting.key, '');
+		onChange('caption_language', '');
 	}
 
 	function supportsGeneratedCover(setting: SettingDefinition): boolean {
@@ -539,6 +551,7 @@
 		uploadingSettingKey = setting.key;
 		try {
 			await onFileChange(setting, file);
+			if (setting.control === 'captions_file') captionFileName = file.name;
 		} catch {
 			uploadErrorBySetting = {
 				...uploadErrorBySetting,
@@ -902,15 +915,20 @@
 										</label>
 									{/each}
 								</div>
-							{:else if control === 'language' && setting.key === 'language'}
-								<Input
-									id="destination-setting-{setting.key}"
-									class="mt-1 h-11"
-									value={valueAsString(setting.key)}
-									placeholder="en"
-									oninput={(event) => onChange(setting.key, event.currentTarget.value)}
-								/>
-							{:else if ['tags', 'language', 'user_picker', 'media_tags'].includes(control)}
+							{:else if control === 'language'}
+								<div class="mt-1">
+									<LanguagePicker
+										id="destination-setting-{setting.key}"
+										label={settingLabel(setting)}
+										platform={account ? getPlatformKey(account.platform) : ''}
+										value={valueAsString(setting.key) || String(setting.default ?? '')}
+										limit={setting.key === 'languages' ? 3 : 1}
+										required={setting.required}
+										disabled={Boolean(setting.unavailable_reason)}
+										onChange={(value) => onChange(setting.key, value)}
+									/>
+								</div>
+							{:else if ['tags', 'user_picker', 'media_tags'].includes(control)}
 								<TagInput
 									id="destination-setting-{setting.key}"
 									value={valueAsString(setting.key)}
@@ -926,6 +944,23 @@
 										onTimestampChange={(timestampMs) => onChange(setting.key, timestampMs)}
 									/>
 								{/key}
+							{:else if control === 'captions_file' && valueAsString(setting.key)}
+								<div
+									class="mt-1 flex min-h-11 items-center justify-between gap-3 rounded-md border ps-3 pe-1 text-sm"
+									data-testid="caption-file"
+								>
+									<span class="min-w-0 truncate"
+										>{captionFileName || m.postmovo_caption_file_added()}</span
+									>
+									<Button
+										type="button"
+										variant="ghost"
+										size="sm"
+										id="destination-setting-{setting.key}"
+										aria-label={m.compose_remove_tag({ tag: settingLabel(setting) })}
+										onclick={() => removeCaptionFile(setting)}>{m.common_remove()}</Button
+									>
+								</div>
 							{:else if ['media_picker', 'captions_file'].includes(control) && onFileChange}
 								<Input
 									id="destination-setting-{setting.key}"

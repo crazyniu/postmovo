@@ -106,6 +106,7 @@
 	import ChannelPicker from '#lib/postmovo/composer/channel-picker.svelte';
 	// PostMovo fork: required details grouped per channel, raw option values in words.
 	import ComposerRequiredFields from '#lib/postmovo/composer/required-details.svelte';
+	import { postLanguages } from '#lib/postmovo/composer/post-languages.ts';
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
 	import ComposerConnectActions from '#lib/postmovo/composer/connect-actions.svelte';
 	import ComposerPublishActions from '#lib/postmovo/composer/delivery-actions.svelte';
@@ -566,15 +567,9 @@
 	// Below the side preview's width the preview opens in a sheet instead of a separate window.
 	let compactPreviewOpen = $state(false);
 
-	function showPreview(account?: SocialAccount) {
-		if (wideLayout.current) {
-			if (account) openAccountPreview(account);
-			else toggleSidePreview();
-			return;
-		}
-		if (account) sidePreviewAccountId = account.id;
-		compactPreviewOpen = true;
-	}
+	// A channel's tab already shows the post in the network's look, so there the
+	// finished post appears at the side only on request.
+	let channelPreviewShown = $state(false);
 
 	function toggleSidePreview() {
 		sidePreviewVisible = !sidePreviewVisible;
@@ -911,9 +906,11 @@
 		settingsAccount
 			? visibleSettings(settingsAccount).filter(
 					(field) =>
-						!activePost?.poll ||
-						activePost.poll.destinations[settingsAccount.id]?.mode === 'legacy' ||
-						!field.key.startsWith('poll_')
+						// A video's description is the text of its channel's tab.
+						field.key !== nativeDescriptionKey(settingsAccount) &&
+						(!activePost?.poll ||
+							activePost.poll.destinations[settingsAccount.id]?.mode === 'legacy' ||
+							!field.key.startsWith('poll_'))
 				)
 			: []
 	);
@@ -1929,6 +1926,11 @@
 			parentMediaId: metadata?.sourceMediaId ?? ''
 		});
 		updateAccountSetting(account, setting.key, uploaded.id);
+		// A network only takes captions together with their language.
+		if (setting.key === 'caption_media_id' && !settingsByAccount[account.id]?.caption_language) {
+			const [own] = postLanguages(getPlatformKey(account.platform), getLocaleTag());
+			updateAccountSetting(account, 'caption_language', own?.value ?? '');
+		}
 	}
 
 	function configuredPollError(): string {
@@ -4806,15 +4808,17 @@
 	function togglePreviewPanel() {
 		if (toolsOpen) {
 			toolsOpen = false;
-			if (wideLayout.current) {
-				if (!sidePreviewVisible) toggleSidePreview();
-				return;
-			}
+			if (wideLayout.current && sidePreviewShown) return;
 		}
-		showPreview();
+		if (!wideLayout.current) compactPreviewOpen = true;
+		else if (activeVariantAccount) channelPreviewShown = !channelPreviewShown;
+		else toggleSidePreview();
 	}
+	const sidePreviewShown = $derived(
+		activeVariantAccount ? channelPreviewShown : sidePreviewVisible
+	);
 	const previewPanelShown = $derived(
-		!toolsOpen && (wideLayout.current ? sidePreviewVisible : compactPreviewOpen)
+		!toolsOpen && (wideLayout.current ? sidePreviewShown : compactPreviewOpen)
 	);
 	// A template or snippet goes where the cursor is; an account's own version
 	// has no shared editor, so there it is added to the end of the post.
@@ -5500,7 +5504,7 @@
 						variant="ghost"
 						size="icon"
 						class="size-11 shrink-0 text-muted-foreground"
-						onclick={() => showPreview()}
+						onclick={togglePreviewPanel}
 						aria-label={m.compose_show_preview()}
 						data-testid="composer-phone-preview"
 					>
@@ -5779,7 +5783,6 @@
 									restorableImages={composerMedia.restorableImages}
 									restorablePending={!!composerMedia.fittingImageId}
 									multiAccount={selectedAccounts.length > 1}
-									onPreview={() => showPreview(activeVariantAccount!)}
 									onUseOriginalImage={composerMedia.restoreOriginalImage}
 									onSettings={() =>
 										capabilityResolver.openDestinationSettings(activeVariantAccount!)}
@@ -6364,6 +6367,15 @@
 						optionErrorsByAccount={capabilityResolver.destinationOptionsErrors}
 						optionsLoadingAccountIds={capabilityResolver.destinationOptionsLoadingAccountIds}
 						onChange={updateAccountSetting}
+						onOptionSearch={(account, setting, search) => {
+							if (setting.options_source)
+								void capabilityResolver.loadDestinationOptions(
+									account,
+									true,
+									setting.options_source,
+									search
+								);
+						}}
 						onFormatChange={selectDestinationFormat}
 						onAddMedia={() => openMediaPicker(activePostIndex)}
 						mediaActionDisabled={hasPendingPasteMediaUploads}
@@ -6460,7 +6472,7 @@
 			>
 				{@render composerTools()}
 			</aside>
-		{:else if wideLayout.current && sidePreviewVisible && sidePreviewAccount && !activeVariantAccount}
+		{:else if wideLayout.current && sidePreviewShown && sidePreviewAccount}
 			{@const sidePreviewModel = previewForAccount(sidePreviewAccount)}
 			<aside
 				class="flex w-[22rem] shrink-0 flex-col border-s bg-muted/20"
@@ -6471,16 +6483,29 @@
 					class="flex shrink-0 items-center justify-between gap-2 border-b bg-background/60 px-4 py-3"
 				>
 					{@render previewHeading(sidePreviewAccount)}
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						class="shrink-0 text-muted-foreground"
-						onclick={toggleSidePreview}
-						aria-label={m.compose_hide_preview()}
-						data-testid="composer-side-preview-hide"
-					>
-						<ThemeIcon role="close" class="size-4" />
-					</Button>
+					<div class="flex shrink-0 gap-1">
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							class="text-muted-foreground"
+							onclick={() => openAccountPreview(sidePreviewAccount)}
+							title={m.compose_full_preview()}
+							aria-label={m.compose_full_preview()}
+							data-testid="composer-full-preview"
+						>
+							<ThemeIcon role="external-link" class="size-4" />
+						</Button>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							class="text-muted-foreground"
+							onclick={togglePreviewPanel}
+							aria-label={m.compose_hide_preview()}
+							data-testid="composer-side-preview-hide"
+						>
+							<ThemeIcon role="close" class="size-4" />
+						</Button>
+					</div>
 				</div>
 				<div class="min-h-0 flex-1 overflow-y-auto">
 					<ComposerPreview model={sidePreviewModel} />

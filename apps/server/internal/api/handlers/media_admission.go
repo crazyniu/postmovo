@@ -24,11 +24,13 @@ import (
 	"github.com/disintegration/imaging"
 	"github.com/gen2brain/avif"
 	"github.com/openpost/backend/internal/fontfile"
+	"github.com/openpost/backend/internal/imagethumbnail"
 	"github.com/openpost/backend/internal/mediacodec/ico"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/uptrace/bun"
+	"golang.org/x/sync/semaphore"
 )
 
 func cleanUploadFilename(filename string) string {
@@ -118,11 +120,16 @@ func (h *MediaHandler) enqueueVideoAnalysis(ctx context.Context, mediaID string)
 	}
 }
 
-func (h *MediaHandler) applyPublicURLVerification(ctx context.Context, media *models.MediaAttachment) {
-	if h.publicMedia == nil {
-		h.publicMedia = publicurl.NewMediaVerifier("", h.storage, h.signer)
+// verifyPublicURL requests the media's public address in the background. The
+// returned function waits for the answer.
+func (h *MediaHandler) verifyPublicURL(ctx context.Context, media models.MediaAttachment) func() publicurl.Result {
+	verifier := h.publicMedia
+	if verifier == nil {
+		verifier = publicurl.NewMediaVerifier("", h.storage, h.signer)
 	}
-	applyPublicMediaResult(media, h.publicMedia.Verify(ctx, *media))
+	answer := make(chan publicurl.Result, 1)
+	go func() { answer <- verifier.Verify(ctx, media) }()
+	return func() publicurl.Result { return <-answer }
 }
 
 func mediaPosterURL(media models.MediaAttachment) string {
@@ -201,45 +208,82 @@ func decodeMediaImageConfig(mimeType string, content []byte) (image.Config, erro
 	}
 }
 
-func validateMediaImageContent(mimeType string, content []byte) error {
+func validateMediaImageContent(ctx context.Context, mimeType string, content []byte) error {
+	return decodeMediaImage(ctx, mimeType, content, func(image.Image) {})
+}
+
+// mediaImage is what an upload keeps of a decoded image: its size as viewers
+// see it and its square previews.
+type mediaImage struct {
+	width, height int
+	sm, md        image.Image
+}
+
+// measureMediaImage admits an uploaded image. It returns the zero value for
+// other media.
+func measureMediaImage(ctx context.Context, mimeType string, content []byte) (mediaImage, error) {
+	var measured mediaImage
+	err := decodeMediaImage(ctx, mimeType, content, func(img image.Image) {
+		measured.width, measured.height = img.Bounds().Dx(), img.Bounds().Dy()
+		measured.md = imagethumbnail.Square(img, ThumbnailSizeMD)
+		measured.sm = imagethumbnail.Square(measured.md, ThumbnailSizeSM)
+	})
+	return measured, err
+}
+
+// imageDecoding bounds the pixels all uploads hold decoded at the same time.
+// Several very large pictures at once would otherwise exhaust the memory.
+var imageDecoding = semaphore.NewWeighted(mediaUploadMaxImagePixels)
+
+// decodeMediaImage validates an image and lends its pixels to use. Decoding is
+// the most expensive step of an upload, so an upload does it once.
+func decodeMediaImage(ctx context.Context, mimeType string, content []byte, use func(image.Image)) error {
 	if !strings.HasPrefix(mimeType, "image/") {
 		return nil
 	}
 	config, err := decodeMediaImageConfig(mimeType, content)
 	if err != nil {
-		return errors.New("image file could not be decoded")
+		return userMessageError("The image could not be read. Save it as a JPEG or PNG and upload it again.")
 	}
 	if config.Width <= 0 || config.Height <= 0 || int64(config.Width) > mediaUploadMaxImagePixels/int64(config.Height) {
-		return fmt.Errorf("image cannot exceed %d pixels", mediaUploadMaxImagePixels)
+		return userMessageError("The image has more than 64 million pixels. Upload a smaller image.")
 	}
+	pixels := int64(config.Width) * int64(config.Height)
+	if err := imageDecoding.Acquire(ctx, pixels); err != nil {
+		return err
+	}
+	defer imageDecoding.Release(pixels)
+	var decoded image.Image
 	// Keep the seekable reader for ICO; its directory offsets must not cause
 	// allocation from untrusted entry-size fields before pixel validation.
 	switch mimeType {
 	case "image/x-icon", "image/vnd.microsoft.icon":
-		_, err = ico.Decode(content)
+		decoded, err = ico.Decode(content)
 	case "image/avif":
-		_, err = avif.Decode(bytes.NewReader(content))
+		decoded, err = avif.Decode(bytes.NewReader(content))
 	default:
-		_, err = imaging.Decode(bytes.NewReader(content))
+		// Camera photos store rotated pixels with an EXIF orientation.
+		decoded, err = imaging.Decode(bytes.NewReader(content), imaging.AutoOrientation(true))
 	}
 	if err != nil {
-		return errors.New("image file could not be decoded")
+		return userMessageError("The image could not be read. Save it as a JPEG or PNG and upload it again.")
 	}
+	use(decoded)
 	return nil
 }
 
 func validateMediaAssetContent(assetKind, filename, declaredMimeType string, content []byte) error {
 	if isSVGMediaUpload(filename, declaredMimeType, content) {
-		return errors.New("SVG upload could not be processed")
+		return userMessageError("The SVG could not be read. Save it as a PNG and upload it again.")
 	}
 	if err := validateMediaUploadDeclaration(filename, declaredMimeType); err != nil {
 		return err
 	}
 	if activeMediaDocumentType(http.DetectContentType(content)) {
-		return errors.New("HTML and XML documents are not supported media")
+		return userMessageError("Web pages and XML files cannot be uploaded as media.")
 	}
 	if decodedAsImage(declaredMimeType) && hasTIFFSignature(content) {
-		return errors.New("TIFF images are not supported; convert the image to JPEG or PNG")
+		return userMessageError("TIFF images are not supported. Save the image as a JPEG or PNG and upload it again.")
 	}
 	if assetKind == "brand_font" {
 		return validateBrandFontAsset(filename, declaredMimeType, content)
@@ -321,7 +365,7 @@ func validateMediaUploadDeclaration(filename, declaredMimeType string) error {
 		return fmt.Errorf("media MIME type %q is not a valid type/subtype value", declaredMimeType)
 	}
 	if activeMediaDocumentType(mimeType) {
-		return errors.New("HTML and XML documents are not supported media")
+		return userMessageError("Web pages and XML files cannot be uploaded as media.")
 	}
 	return nil
 }
@@ -349,7 +393,7 @@ func checkDeclaredMimeMatchesSniffed(declaredMimeType string, content []byte) er
 	declaredTop, _, _ := strings.Cut(declared, "/")
 	sniffedTop, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(strings.Split(sniffed, ";")[0])), "/")
 	if declaredTop != sniffedTop && !sharedAudioVideoContainer(declared, sniffed) {
-		return fmt.Errorf("media content does not match the declared MIME type")
+		return userMessageError("The content of this file does not match its type. Export it again and upload the new file.")
 	}
 	return nil
 }
@@ -603,7 +647,7 @@ func (h *MediaHandler) reusableMediaForClientHash(
 		}
 		content, readErr := io.ReadAll(io.LimitReader(stored, MaxBufferedMediaUploadBytes+1))
 		_ = stored.Close()
-		if readErr != nil || int64(len(content)) > MaxBufferedMediaUploadBytes || validateMediaImageContent(media.MimeType, content) != nil {
+		if readErr != nil || int64(len(content)) > MaxBufferedMediaUploadBytes || validateMediaImageContent(ctx, media.MimeType, content) != nil {
 			return nil, nil
 		}
 	}
@@ -670,13 +714,13 @@ func (h *MediaHandler) validateMediaProvenanceReferences(ctx context.Context, wo
 func normalizeMediaFilename(current, requested string) (string, error) {
 	name := strings.TrimSpace(requested)
 	if name == "" {
-		return "", errors.New("filename is required")
+		return "", userMessageError("The file needs a name.")
 	}
 	if len([]rune(name)) > 255 {
-		return "", errors.New("filename must be 255 characters or fewer")
+		return "", userMessageError("The file name can have at most 255 characters.")
 	}
 	if strings.ContainsAny(name, `/\\`) || strings.IndexFunc(name, func(r rune) bool { return r < 32 || r == 127 }) >= 0 {
-		return "", errors.New("filename cannot contain path separators or control characters")
+		return "", userMessageError("The file name cannot contain slashes or control characters.")
 	}
 	currentExtension := filepath.Ext(strings.TrimSpace(current))
 	requestedExtension := filepath.Ext(name)
@@ -684,7 +728,7 @@ func normalizeMediaFilename(current, requested string) (string, error) {
 		return name + currentExtension, nil
 	}
 	if currentExtension != "" && !strings.EqualFold(currentExtension, requestedExtension) {
-		return "", errors.New("file extension cannot be changed")
+		return "", userMessageError("The file extension cannot be changed.")
 	}
 	return name, nil
 }
