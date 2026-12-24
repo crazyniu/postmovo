@@ -1587,10 +1587,13 @@
       }
     }
   },
-  "nextPlan": "{plan} from {day}",
+  "nextPlan": "{plan}, {channels} from {day}",
   "@nextPlan": {
     "placeholders": {
       "plan": {
+        "type": "String"
+      },
+      "channels": {
         "type": "String"
       },
       "day": {

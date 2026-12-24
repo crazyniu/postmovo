@@ -21,9 +21,9 @@ Future<bool> buy(BuildContext context, WidgetRef ref, Order order) async {
   if (!context.mounted) return false;
   if (deal == Deal.on) return true;
   if (deal == Deal.later) {
-    final next = ref.read(planProvider).value?.next;
-    if (next != null) {
-      say(context, context.t.nextPlan(_planLine(context, next.order), context.dayMonth(next.at)));
+    final plan = ref.read(planProvider).value, line = plan == null ? null : nextLine(context, plan);
+    if (line != null) {
+      say(context, line);
       context.pop();
     }
     return false;
@@ -42,13 +42,14 @@ Future<void> restore(BuildContext context, WidgetRef ref) async {
   }
 }
 
-String _planLine(BuildContext context, Order order) =>
-    '${order.name}, ${context.t.channelCount(order.channels)}';
-
-/// The line on the plan that follows, for the plan's own page.
+/// The smaller plan that waits, and from when.
 String? nextLine(BuildContext context, Plan plan) => switch (plan.next) {
   null => null,
-  final next => context.t.nextPlan(_planLine(context, next.order), context.dayMonth(next.at)),
+  (:final order, :final at) => context.t.nextPlan(
+    order.name,
+    context.t.channelCount(order.channels),
+    context.dayMonth(at),
+  ),
 };
 
 void _tell(BuildContext context, Deal deal, Plan? plan) {

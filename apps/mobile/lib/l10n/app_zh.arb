@@ -587,7 +587,7 @@
   "gotIt": "知道了",
   "storeSoon": "套餐还没有在 {store} 上架，不会扣款。",
   "inDollars": "合 {price} 美元",
-  "nextPlan": "{day} 起改为 {plan}",
+  "nextPlan": "{day} 起改为 {plan}，{channels}",
   "buyConfirming": "{store} 已收到购买，确认后套餐立即生效。",
   "buyPending": "{store} 正在等待付款，付款成功后套餐生效。",
   "buyCanceled": "没有购买",
