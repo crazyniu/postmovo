@@ -27,6 +27,11 @@ describe('goingOut', () => {
 		expect(leaves({ status: 'failed', error_retryable: true })).toBe(true);
 	});
 
+	it('waits for a refused channel somebody sent once more', () => {
+		const again = { status: 'scheduled', delivery: { state: 'rejected' } };
+		expect(leaves(again, { actual_run_at: minutesAgo(1) })).toBe(true);
+	});
+
 	it('follows a planned post from its time on, not before', () => {
 		expect(leaves({ status: 'scheduled' }, { scheduled_at: minutesAgo(1) })).toBe(true);
 		expect(leaves({ status: 'scheduled' }, { scheduled_at: minutesAgo(-1) })).toBe(false);

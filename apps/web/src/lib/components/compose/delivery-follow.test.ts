@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DeliveryOutcome } from './composer-host';
-import { followDelivery } from './delivery-follow';
+import { followDelivery, withRetried } from './delivery-follow';
 
 const outcome = (id: string, status: string): DeliveryOutcome => ({
 	id,
@@ -34,6 +34,39 @@ describe('followDelivery', () => {
 			['published', 'failed']
 		]);
 		expect(read).toHaveBeenCalledTimes(2);
+	});
+
+	it('shows a channel that goes out again on its way, then its new outcome', async () => {
+		const refused: DeliveryOutcome = {
+			...outcome('b', 'failed'),
+			delivery: {
+				target_key: '',
+				state: 'rejected',
+				recovery_action: 'retry',
+				current_attempt_id: 'attempt-1',
+				current_attempt_number: 1,
+				current_attempt_created_at: '2026-12-24T08:00:00Z'
+			}
+		};
+		const again = withRetried([outcome('a', 'published'), refused], 'b');
+		expect(again).toEqual([outcome('a', 'published'), outcome('b', 'scheduled')]);
+
+		// The older refusal stays stored until the worker sends the post.
+		const answers = [{ ...refused, status: 'scheduled' }, outcome('b', 'published')];
+		const read = vi.fn(async () => [answers[read.mock.calls.length - 1]]);
+		const seen: string[][] = [];
+		const done = followDelivery({
+			outcomes: again,
+			read,
+			onChange: (outcomes) => seen.push(outcomes.map((item) => item.status)),
+			signal: new AbortController().signal
+		});
+		await vi.runAllTimersAsync();
+		await done;
+		expect(seen).toEqual([
+			['published', 'scheduled'],
+			['published', 'published']
+		]);
 	});
 
 	it('reads again after a missed read', async () => {
