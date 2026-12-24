@@ -21,6 +21,7 @@ type RenditionInput struct {
 	OutputProfile    string                  `json:"output_profile,omitempty"`
 	FormatLocked     *bool                   `json:"format_locked,omitempty"`
 	ScheduleOverride *time.Time              `json:"schedule_override,omitempty"`
+	DeliveryMode     string                  `json:"delivery_mode,omitempty"`
 	Segments         []RenditionSegmentInput `json:"segments,omitempty"`
 	SocialAccountID  string                  `json:"social_account_id"`
 	Profile          string                  `json:"profile,omitempty"`
@@ -279,6 +280,8 @@ type Rendition struct {
 	Status           string                    `json:"status"`
 	ScheduleOverride string                    `json:"schedule_override,omitempty"`
 	PublishedAt      string                    `json:"published_at,omitempty"`
+	DeliveryMode     string                    `json:"delivery_mode,omitempty"`
+	RemindAt         string                    `json:"remind_at,omitempty"`
 	Delivery         *ProviderDelivery         `json:"delivery,omitempty"`
 	Segments         []RenditionSegment        `json:"segments"`
 	Media            []MediaSummary            `json:"media"`

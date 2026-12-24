@@ -82,6 +82,7 @@
 		postLayout,
 		postSort,
 		handedOver,
+		postedByPerson,
 		postTone,
 		sortPosts,
 		sumNumbers,
@@ -468,6 +469,7 @@
 		// Deleted from its network (#108): the post stays in Sent, marked so.
 		const off = state === 'published' ? offNetworkStatus(renditions) : '';
 		const handed = failedOne ? undefined : renditions.find(handedOver);
+		const byPerson = queuedHere && renditions.every(postedByPerson);
 		return {
 			publication,
 			channels: rowChannels,
@@ -479,7 +481,9 @@
 						: m.review_needs_review()
 				: handed
 					? m.postmovo_publish_finish_in({ platform: getPlatformName(handed.platform) })
-					: off || publicationStatusLabel(state),
+					: byPerson
+						? m.postmovo_publish_by_you()
+						: off || publicationStatusLabel(state),
 			tone: waiting || handed ? 'warning' : off ? 'neutral' : postTone(state),
 			at: list ? tabDate(publication, list, inChannel) : postDate(publication),
 			error: serverWords(failedOne?.error_message ?? ''),

@@ -10517,6 +10517,11 @@ export interface components {
         RenditionInput: {
             /** @description Platform-specific body */
             body?: string;
+            /**
+             * @description Who posts this destination: automatic lets PostMovo publish it, reminder reminds the person to post it themselves. Omitted keeps the stored choice, or automatic for a new destination.
+             * @enum {string}
+             */
+            delivery_mode?: "automatic" | "reminder";
             /** @description Platform-specific description */
             description?: string;
             /** @description Preserve the selected format when source content changes. Defaults to true when output_profile is provided. Pass false to keep future format selection automatic. */
@@ -10552,6 +10557,11 @@ export interface components {
             account?: components["schemas"]["RenditionAccountIdentity"];
             body: string;
             delivery?: components["schemas"]["ProviderDeliveryResponse"];
+            /**
+             * @description Who posts this destination: PostMovo, or the person after a reminder. A reminder destination stays scheduled until the person says it is out.
+             * @enum {string}
+             */
+            delivery_mode: "automatic" | "reminder";
             description: string;
             error_action?: string;
             error_code?: string;
@@ -10574,6 +10584,8 @@ export interface components {
             publication_id: string;
             /** @description When this destination went out */
             published_at?: string;
+            /** @description Later reminder the person asked for, if any */
+            remind_at?: string;
             schedule_override?: string;
             segments: components["schemas"]["RenditionSegmentResponse"][] | null;
             settings: {

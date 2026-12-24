@@ -131,6 +131,8 @@ export interface PostVariantInput {
   output_profile?: string;
   format_locked?: boolean;
   schedule_override?: string;
+  /** Who posts it: PostMovo, or the person after a reminder. Omit to keep the stored choice. */
+  delivery_mode?: "automatic" | "reminder";
   body?: string;
   title?: string;
   description?: string;
@@ -306,6 +308,10 @@ export interface PostVariant {
   schedule_override?: string;
   /** When this account's version went out. */
   published_at?: string;
+  /** Who posts it: PostMovo, or the person after a reminder. */
+  delivery_mode: "automatic" | "reminder";
+  /** A later reminder the person asked for. */
+  remind_at?: string;
   segments?: PostVariantSegment[];
   media?: MediaSummary[];
   delivery?: ProviderDelivery;
