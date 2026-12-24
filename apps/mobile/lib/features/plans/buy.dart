@@ -70,18 +70,18 @@ void _tell(BuildContext context, Deal deal, Plan? plan) {
   final t = context.t;
   final (text, bad) = switch (deal) {
     Deal.on || Deal.later || Deal.found => (t.planFound(planName(plan?.name ?? '')), false),
-    Deal.confirming => (t.buyConfirming(storeName), false),
-    Deal.pending => (t.buyPending(storeName), false),
+    Deal.confirming => (t.buyConfirming(storeKey), false),
+    Deal.pending => (t.buyPending(storeKey), false),
     Deal.canceled => (t.buyCanceled, false),
     Deal.nothing => (t.nothingToRestore, false),
-    Deal.closed => (t.storeSoon(storeName), false),
-    Deal.elsewhere => (t.buyElsewhere(storeName), true),
+    Deal.closed => (t.storeSoon(storeKey), false),
+    Deal.elsewhere => (t.buyElsewhere(storeKey), true),
     Deal.otherStore => (t.buyOtherStore, true),
-    Deal.otherAccount => (t.buyOtherAccount(storeName), true),
+    Deal.otherAccount => (t.buyOtherAccount(storeKey), true),
     Deal.twice => (storeKey == 'app_store' ? t.buyTwiceApple : t.buyTwiceGoogle, true),
     Deal.test => (t.buyTest, true),
     Deal.notAllowed => (t.ownerBuys, true),
-    Deal.failed => (t.buyFailed(storeName), true),
+    Deal.failed => (t.buyFailed(storeKey), true),
   };
   say(context, text, bad: bad);
 }

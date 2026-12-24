@@ -405,10 +405,7 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
           ),
           Hint('globe', t.deleteAccountKeeps),
           if (store == 'app_store' || store == 'google_play')
-            Hint(
-              'credit-card',
-              t.deleteAccountStore(store == 'app_store' ? 'App Store' : 'Google Play'),
-            ),
+            Hint('credit-card', t.deleteAccountStore(store)),
           for (final b in blocked)
             PmCard(
               color: c.warnSoft,

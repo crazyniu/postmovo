@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -149,6 +150,17 @@ void main() {
     expect((door.asked?.order, door.asked?.trial), (const Order('team'), true));
     expect((outcome, tries), ('sent', 2));
     expect(find.text('Go'), findsOneWidget, reason: 'back where the post was sent');
+  });
+
+  testWidgets('on an iPhone the terms name the App Store as English does', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    server.plan = planOf('none', channels: 6);
+    await open(tester, (context, ref) => withPlan(context, ref, send));
+    expect(
+      find.textContaining(r'Then $39 a month until you cancel in the App Store.'),
+      findsOneWidget,
+    );
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('without a plan the post stays where it is', (tester) async {

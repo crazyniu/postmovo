@@ -74,8 +74,7 @@ class YourPlanPage extends ConsumerWidget {
               spacing: 4,
               children: [
                 Text(switch (plan.store) {
-                  'app_store' => t.boughtIn('App Store'),
-                  'google_play' => t.boughtIn('Google Play'),
+                  'app_store' || 'google_play' => t.boughtIn(plan.store),
                   _ => t.boughtOnWeb,
                 }, style: Ty.bodyS.on(c.ink)),
                 Text(
@@ -124,7 +123,7 @@ class YourPlanPage extends ConsumerWidget {
             PmRow(
               icon: 'credit-card',
               title: t.paymentReceipts,
-              sub: t.inYourStore(storeName),
+              sub: t.inYourStore(storeKey),
               onTap: () => openStore(plan.store),
             ),
             PmRow(
@@ -289,10 +288,10 @@ class PaymentFailedPage extends ConsumerWidget {
         Semantics(header: true, child: Text(t.paymentFailed, style: Ty.large.on(c.ink))),
         Text(
           here
-              ? t.paymentFailedText(storeName)
+              ? t.paymentFailedText(storeKey)
               : store == 'paddle'
               ? t.paymentFailedWeb
-              : t.paymentFailedText(store == 'app_store' ? 'App Store' : 'Google Play'),
+              : t.paymentFailedText(store),
           style: Ty.body.on(c.ink2),
         ),
         const SizedBox(height: 8),
