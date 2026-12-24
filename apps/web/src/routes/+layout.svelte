@@ -23,6 +23,9 @@
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import ConnectivityNotice from '#lib/components/connectivity-notice.svelte';
 	import { captureWebReauthGrant } from '#lib/auth/reauth.ts';
+	import { AppOffer, setAppOffer } from '#lib/postmovo/get-app/app-offer.svelte.ts';
+	import { phoneOf } from '#lib/postmovo/get-app/phone.ts';
+	import { storeLinks } from '#lib/postmovo/get-app/store-links.ts';
 	import { client } from '#lib/api/client.ts';
 	import { Toaster } from '@openpost/ui/components/sonner';
 	import { setUnsavedChanges, UnsavedChangesContext } from '#lib/unsaved-changes.svelte.ts';
@@ -151,7 +154,28 @@
 	// PostMovo fork: hosted connect pages are for an API customer's end users,
 	// who have no account here, so they skip sign-in like the preview page.
 	let isPreviewRoute = $derived(currentPath === '/preview' || currentPath.startsWith('/connect/'));
+	// The page about the phone app is for everyone, signed in or not.
+	let isGetAppRoute = $derived(currentPath === '/get-app');
 	let isErrorRoute = $derived(page.status >= 400);
+	// PostMovo fork: a phone sees the page about the app in front of the web. The app behind it goes
+	// on as usual, so whoever stays in the browser is where they wanted to go.
+	const appOffer = setAppOffer(new AppOffer(phoneOf(navigator.userAgent), storeLinks));
+	let GetAppPage = $state<
+		typeof import('#lib/postmovo/get-app/get-app-page.svelte').default | null
+	>(null);
+	let getAppPageFailed = $state(false);
+	let offersApp = $derived(!isErrorRoute && !getAppPageFailed && appOffer.covers(page.url));
+	$effect(() => {
+		if (!offersApp || GetAppPage) return;
+		void import('#lib/postmovo/get-app/get-app-page.svelte')
+			.then((module) => {
+				GetAppPage = module.default;
+			})
+			.catch((error) => {
+				getAppPageFailed = true;
+				console.error(error);
+			});
+	});
 	const publicRoutes = [
 		'/login',
 		'/register',
@@ -160,6 +184,7 @@
 		'/reset-password',
 		'/account-deleted',
 		'/preview',
+		'/get-app',
 		'/invite',
 		'/cli/authorize',
 		'/oauth/authorize',
@@ -173,6 +198,7 @@
 		'/verify-email',
 		'/legal-acceptance',
 		'/preview',
+		'/get-app',
 		'/account-deleted',
 		'/invite',
 		'/cli/authorize',
@@ -198,7 +224,7 @@
 	let shellLoadFailed = $state(false);
 	let shellLoadRequested = false;
 	$effect(() => {
-		if (!authState.isAuthenticated || isStandaloneRoute || shellLoadRequested) return;
+		if (!authState.isAuthenticated || isStandaloneRoute || offersApp || shellLoadRequested) return;
 		shellLoadRequested = true;
 		void import('#lib/components/workspace-shell.svelte')
 			.then((module) => {
@@ -275,6 +301,7 @@
 			// PostMovo fork: a deleted account without a workspace went back to onboarding.
 			currentPath === '/account-deleted' ||
 			currentPath === '/invite' ||
+			isGetAppRoute ||
 			isErrorRoute
 	);
 	const workspaceAccessKey = $derived.by(() => {
@@ -311,7 +338,7 @@
 	}
 
 	let pendingRedirect = $derived.by(() => {
-		if (authState.isLoading) return null;
+		if (authState.isLoading || isGetAppRoute) return null;
 		if (authState.initializationError) return null;
 
 		const isOnboardingPage = currentPath === '/onboarding';
@@ -592,7 +619,7 @@
 		<!-- Touch dismisses toasts with a swipe, so the close button is for fine pointers. -->
 		<Toaster closeButton={finePointer.current} />
 		<!-- PostMovo fork: only the way into the app is measured, so only those pages ask. -->
-		{#if measuredAppRoute(page.route.id ?? '')}
+		{#if measuredAppRoute(page.route.id ?? '') && !offersApp && !isGetAppRoute}
 			<TelemetryConsent
 				title={m.telemetry_consent_title()}
 				description={m.telemetry_consent_description()}
@@ -606,66 +633,81 @@
 				closeLabel={m.common_close()}
 			/>
 		{/if}
-		{#if !isPreviewRoute && !isErrorRoute}<ConnectivityNotice />{/if}
-		{#key authState.user?.id ?? 'anonymous'}
-			{#if isPreviewRoute}
-				{@render children()}
-			{:else if authState.isLoading || pendingRedirect || ssoChallengeInFlight || (!routeSkipsWorkspaceBootstrap && authState.isAuthenticated && !authState.user?.legal_acceptance_required && (!onboardingChecked || onboardingCheckedActorID !== (authState.user?.id ?? '')))}
-				<AppLoading label={m.common_loading()} />
-			{:else if authState.initializationError}
-				<div class="flex min-h-dvh items-center justify-center px-4 py-12">
-					<InlineNotice
-						tone="error"
-						message={authState.initializationError}
-						class="w-full max-w-lg"
-					>
-						{#snippet actions()}
-							<Button
-								variant="outline"
-								size="sm"
-								onclick={() =>
-									void auth.initialize({
-										optional: isPublicRoute,
-										preferredWorkspaceID: workspaceCtx.preferredWorkspaceID()
-									})}
-							>
-								{m.common_retry()}
-							</Button>
-						{/snippet}
-					</InlineNotice>
-				</div>
-			{:else if !authState.isAuthenticated}
-				<!-- PostMovo: the sign-in pages are always dark, so their switcher is too. -->
-				<div
-					class="absolute end-4 top-4 z-20"
-					class:dark={postmovoAuthRoutes.includes(currentPath)}
-				>
-					<LanguageSwitcher />
-				</div>
-				{@render children()}
-			{:else if isStandaloneRoute}
-				<div class="absolute end-4 top-4 z-20">
-					<LanguageSwitcher />
-				</div>
-				{@render children()}
+		{#if !isPreviewRoute && !isGetAppRoute && !isErrorRoute && !offersApp}<ConnectivityNotice
+			/>{/if}
+		{#if offersApp}
+			{#if GetAppPage}
+				<GetAppPage phone={appOffer.phone} onbrowser={appOffer.decline} />
 			{:else}
-				{#if WorkspaceShell}
-					<WorkspaceShell {children} />
-				{:else if shellLoadFailed}
+				<AppLoading label={m.common_loading()} />
+			{/if}
+		{:else if isGetAppRoute}
+			{@render children()}
+		{:else}
+			{#key authState.user?.id ?? 'anonymous'}
+				{#if isPreviewRoute}
+					{@render children()}
+				{:else if authState.isLoading || pendingRedirect || ssoChallengeInFlight || (!routeSkipsWorkspaceBootstrap && authState.isAuthenticated && !authState.user?.legal_acceptance_required && (!onboardingChecked || onboardingCheckedActorID !== (authState.user?.id ?? '')))}
+					<AppLoading label={m.common_loading()} />
+				{:else if authState.initializationError}
 					<div class="flex min-h-dvh items-center justify-center px-4 py-12">
-						<InlineNotice tone="error" message={m.workspace_load_failed()} class="w-full max-w-lg">
+						<InlineNotice
+							tone="error"
+							message={authState.initializationError}
+							class="w-full max-w-lg"
+						>
 							{#snippet actions()}
-								<Button variant="outline" onclick={() => window.location.reload()}
-									>{m.common_refresh()}</Button
+								<Button
+									variant="outline"
+									size="sm"
+									onclick={() =>
+										void auth.initialize({
+											optional: isPublicRoute,
+											preferredWorkspaceID: workspaceCtx.preferredWorkspaceID()
+										})}
 								>
+									{m.common_retry()}
+								</Button>
 							{/snippet}
 						</InlineNotice>
 					</div>
+				{:else if !authState.isAuthenticated}
+					<!-- PostMovo: the sign-in pages are always dark, so their switcher is too. -->
+					<div
+						class="absolute end-4 top-4 z-20"
+						class:dark={postmovoAuthRoutes.includes(currentPath)}
+					>
+						<LanguageSwitcher />
+					</div>
+					{@render children()}
+				{:else if isStandaloneRoute}
+					<div class="absolute end-4 top-4 z-20">
+						<LanguageSwitcher />
+					</div>
+					{@render children()}
 				{:else}
-					<AppLoading label={m.common_loading()} />
+					{#if WorkspaceShell}
+						<WorkspaceShell {children} />
+					{:else if shellLoadFailed}
+						<div class="flex min-h-dvh items-center justify-center px-4 py-12">
+							<InlineNotice
+								tone="error"
+								message={m.workspace_load_failed()}
+								class="w-full max-w-lg"
+							>
+								{#snippet actions()}
+									<Button variant="outline" onclick={() => window.location.reload()}
+										>{m.common_refresh()}</Button
+									>
+								{/snippet}
+							</InlineNotice>
+						</div>
+					{:else}
+						<AppLoading label={m.common_loading()} />
+					{/if}
 				{/if}
-			{/if}
-		{/key}
+			{/key}
+		{/if}
 		{#if authState.sessionExpired && SessionExpiredDialog}<SessionExpiredDialog />{/if}
 		{#if UnsavedChangesDialog}<UnsavedChangesDialog changes={unsavedChanges} />{/if}
 		{#if commandPaletteAvailable && CommandPaletteHost}
