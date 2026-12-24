@@ -13,7 +13,7 @@ icon: Layers
 CURSOR=""
 while :; do
   curl -sS -D headers.txt -o page.json \
-    "https://app.postmovo.com/api/v1/publications?workspace_id=ws_...&limit=50${CURSOR:+&cursor=$CURSOR}" \
+    "https://api.postmovo.com/v1/publications?workspace_id=ws_...&limit=50${CURSOR:+&cursor=$CURSOR}" \
     -H "Authorization: Bearer $POSTMOVO_TOKEN"
   jq -r '.[] | [.id, .status, .title] | @tsv' page.json
   grep -qi '^x-has-more: true' headers.txt || break
@@ -28,7 +28,7 @@ done
 const headers = { Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}` };
 let cursor = "";
 do {
-  const url = new URL("https://app.postmovo.com/api/v1/publications");
+  const url = new URL("https://api.postmovo.com/v1/publications");
   url.searchParams.set("workspace_id", "ws_...");
   url.searchParams.set("limit", "50");
   if (cursor) url.searchParams.set("cursor", cursor);
@@ -49,7 +49,7 @@ import requests
 headers = {"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"}
 params = {"workspace_id": "ws_...", "limit": 50}
 while True:
-    response = requests.get("https://app.postmovo.com/api/v1/publications", headers=headers, params=params, timeout=30)
+    response = requests.get("https://api.postmovo.com/v1/publications", headers=headers, params=params, timeout=30)
     response.raise_for_status()
     for post in response.json():
         print(post["id"], post["status"], post["title"])

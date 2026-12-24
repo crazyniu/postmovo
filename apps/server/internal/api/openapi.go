@@ -31,7 +31,7 @@ func OpenAPIConfig(version string) huma.Config {
 func FinalizeOpenAPIContract(api huma.API) {
 	api.OpenAPI().Servers = []*huma.Server{
 		{
-			URL:         "https://app.postmovo.com/api/v1",
+			URL:         "https://api.postmovo.com/v1",
 			Description: "PostMovo Hosted service",
 		},
 		{

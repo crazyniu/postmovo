@@ -14,8 +14,10 @@ icon: Globe
 The PostMovo API is a REST API with JSON bodies. Every request goes to one base address and carries your key.
 
 ```text
-https://app.postmovo.com/api/v1
+https://api.postmovo.com/v1
 ```
+
+Scripts written before 24 December 2026 use `https://app.postmovo.com/api/v1`. That address keeps working, with the same keys, so there is nothing to change.
 
 ## Make your first request
 
@@ -33,7 +35,7 @@ https://app.postmovo.com/api/v1
 ```sh
 export POSTMOVO_TOKEN="op_cli_..."
 
-curl https://app.postmovo.com/api/v1/workspaces \
+curl https://api.postmovo.com/v1/workspaces \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
@@ -41,7 +43,7 @@ curl https://app.postmovo.com/api/v1/workspaces \
   <Tab title="JavaScript">
 
 ```js
-const base = "https://app.postmovo.com/api/v1";
+const base = "https://api.postmovo.com/v1";
 const headers = { Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}` };
 
 const workspaces = await fetch(`${base}/workspaces`, { headers }).then((r) => r.json());
@@ -55,7 +57,7 @@ console.log(workspaces.map((w) => [w.id, w.name]));
 import os
 import requests
 
-base = "https://app.postmovo.com/api/v1"
+base = "https://api.postmovo.com/v1"
 headers = {"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"}
 
 workspaces = requests.get(f"{base}/workspaces", headers=headers, timeout=30).json()
@@ -71,7 +73,7 @@ The answer is a list. Copy the `id` of the workspace you want to use.
   <Step title="List its channels.">
 
 ```sh
-curl "https://app.postmovo.com/api/v1/accounts?workspace_id=$WORKSPACE_ID" \
+curl "https://api.postmovo.com/v1/accounts?workspace_id=$WORKSPACE_ID" \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
@@ -81,7 +83,7 @@ Each entry is a connected channel with an `id`, a `platform` such as `youtube`, 
   <Step title="Save a draft.">
 
 ```sh
-curl https://app.postmovo.com/api/v1/publications \
+curl https://api.postmovo.com/v1/publications \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
@@ -117,7 +119,7 @@ Read these pages before you write code:
 The OpenAPI contract is at https://postmovo.com/openapi.json.
 
 Then:
-1. Read the API key from an environment variable. Use https://app.postmovo.com/api/v1 as the base address. Never put the key in source code, and never print its value in commands, logs or your replies.
+1. Read the API key from an environment variable. Use https://api.postmovo.com/v1 as the base address. Never put the key in source code, and never print its value in commands, logs or your replies.
 2. Add a function that creates a draft for the account IDs it is given, validates it, and schedules or publishes it.
 3. Send the revision with every change and an idempotency key with every retried write, as the reliability page describes.
 4. Wait for Retry-After on a 429 response.

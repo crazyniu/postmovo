@@ -337,7 +337,7 @@
 					<!-- Long lines scroll sideways, so the keyboard has to reach the box. -->
 					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 					<pre tabindex="0">{usesApi
-							? `REST API (developer token):\n  https://app.postmovo.com/api/v1\n  # api:read  - review the schedule\n  # api:write - prepare drafts`
+							? `REST API (developer token):\n  https://api.postmovo.com/v1\n  # api:read  - review the schedule\n  # api:write - prepare drafts`
 							: `MCP server (OAuth sign-in):\n  ${mcpUrl}\n${tools.map((tool) => `  # - ${tool}`).join('\n')}`}</pre>
 				</div>
 			</div>

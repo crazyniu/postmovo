@@ -15,7 +15,8 @@ describe('home guide', () => {
 	it('builds this instance’s addresses from its origin', () => {
 		expect(mcpServerURL(undefined, origin)).toBe('https://app.example.test/mcp');
 		expect(mcpServerURL('https://mcp.example.test', origin)).toBe('https://mcp.example.test');
-		expect(apiBaseURL(origin)).toBe('https://app.example.test/api/v1');
+		expect(apiBaseURL(undefined, origin)).toBe('https://app.example.test/api/v1');
+		expect(apiBaseURL('https://api.example.test/v1', origin)).toBe('https://api.example.test/v1');
 		expect(agentGuideURL('chatgpt')).toBe('https://postmovo.com/agents/chatgpt');
 	});
 
@@ -36,7 +37,7 @@ describe('home guide', () => {
 	});
 
 	it('reads the key from the environment in every first call', () => {
-		const base = apiBaseURL(origin);
+		const base = apiBaseURL(undefined, origin);
 		for (const language of ['node', 'python', 'curl'] as const) {
 			const call = firstCall(language, base);
 			expect(call).toContain('https://app.example.test/api/v1/workspaces');

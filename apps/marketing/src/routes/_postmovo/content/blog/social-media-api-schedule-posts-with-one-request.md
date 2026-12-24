@@ -23,16 +23,16 @@ PostMovo publishes to [27 networks](/channels), from Instagram, LinkedIn, TikTok
 
 ```sh
 export POSTMOVO_TOKEN="op_cli_..."
-export POSTMOVO_BASE="https://app.postmovo.com"
+export POSTMOVO_BASE="https://api.postmovo.com/v1"
 
-curl "$POSTMOVO_BASE/api/v1/workspaces" \
+curl "$POSTMOVO_BASE/workspaces" \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
 Take the `id` of your workspace and list its channels:
 
 ```sh
-curl "$POSTMOVO_BASE/api/v1/accounts?workspace_id=ws_..." \
+curl "$POSTMOVO_BASE/accounts?workspace_id=ws_..." \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
@@ -47,7 +47,7 @@ Each entry has an `id` and a `platform`. These IDs do not change, so store them.
 The API calls a post a publication. One request creates it for every account you list:
 
 ```sh
-curl "$POSTMOVO_BASE/api/v1/publications" \
+curl "$POSTMOVO_BASE/publications" \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
@@ -71,7 +71,7 @@ The answer holds the `id` and a `revision` number. Nothing goes out yet, even wi
 ## Validate, then schedule
 
 ```sh
-curl "$POSTMOVO_BASE/api/v1/publications/pub_.../validate" \
+curl "$POSTMOVO_BASE/publications/pub_.../validate" \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
@@ -79,7 +79,7 @@ curl "$POSTMOVO_BASE/api/v1/publications/pub_.../validate" \
 You get `valid` and a list of `issues`, such as a text that is too long for one channel. When it is valid, confirm the time. `expected_revision` is the number from your latest answer:
 
 ```sh
-curl "$POSTMOVO_BASE/api/v1/publications/pub_.../schedule" \
+curl "$POSTMOVO_BASE/publications/pub_.../schedule" \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
@@ -102,7 +102,7 @@ For a different text on each channel, send `PUT /publications/{id}/renditions` b
 Publishing runs in the background. After the time has passed, read the post:
 
 ```sh
-curl "$POSTMOVO_BASE/api/v1/publications/pub_..." \
+curl "$POSTMOVO_BASE/publications/pub_..." \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 

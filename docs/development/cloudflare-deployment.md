@@ -2,7 +2,7 @@
 
 PostMovo runs only on Cloudflare and Supabase. Do not run it as a service on the development host.
 
-- **App and API:** one Cloudflare Container (`deploy/cloudflare/app/`) runs the server with its web and worker roles. The Worker in front serves `app.postmovo.com`, `mcp.postmovo.com` (the MCP endpoint, see [MCP](mcp.md#the-endpoints-own-host)) and `go.postmovo.com`, sets the client address and checks the container every minute. The container never sleeps, because scheduled posts need the worker.
+- **App and API:** one Cloudflare Container (`deploy/cloudflare/app/`) runs the server with its web and worker roles. The Worker in front serves `app.postmovo.com`, `api.postmovo.com` (the HTTP API, see [API address](api-tokens.md#the-apis-own-host)), `mcp.postmovo.com` (the MCP endpoint, see [MCP](mcp.md#the-endpoints-own-host)) and `go.postmovo.com`, sets the client address and checks the container every minute. The container never sleeps, because scheduled posts need the worker.
 - **Database:** Supabase PostgreSQL 17 through the **session** pooler (port 5432). The transaction pooler (6543) breaks `LISTEN/NOTIFY` and session locks. The session pool size must stay above the server's 20 connections; it is set to 35. The Data API is off and `anon` and `authenticated` have no table privileges: keep both that way.
 - **Media:** the private R2 bucket `postmovo-media`. Its CORS rule allows uploads from `https://app.postmovo.com`.
 - **Google sign-in:** Supabase Auth.

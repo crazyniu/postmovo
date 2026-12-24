@@ -18,7 +18,7 @@ const postmovo = new PostMovo({
 ```
 
 - Environment fallbacks: `POSTMOVO_TOKEN`, `POSTMOVO_WORKSPACE_ID` (then `POSTMOVO_WORKSPACE`), `POSTMOVO_URL` (then `POSTMOVO_INSTANCE`).
-- Default origin is `https://app.postmovo.com`. For self-hosting set `baseUrl` to the origin, without `/api/v1`.
+- Default origin is `https://api.postmovo.com`. For self-hosting set `baseUrl` to the origin, without `/api/v1`.
 - Never hardcode or log the token. The SDK refuses HTTP origins unless `allowInsecureHttp: true`.
 - `postmovo.workspaceId()` returns the default workspace or throws `missing_config`.
 - Find IDs with `postmovo.workspaces.list()` and `postmovo.accounts.list(workspaceId)`.

@@ -12,7 +12,7 @@ An idea belongs to the workspace, not to a channel. `text` is a note only your t
   <Tab title="curl">
 
 ```sh
-curl https://app.postmovo.com/api/v1/scratchpad \
+curl https://api.postmovo.com/v1/scratchpad \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
@@ -28,7 +28,7 @@ curl https://app.postmovo.com/api/v1/scratchpad \
   <Tab title="JavaScript">
 
 ```js
-const response = await fetch("https://app.postmovo.com/api/v1/scratchpad", {
+const response = await fetch("https://api.postmovo.com/v1/scratchpad", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
@@ -52,7 +52,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://app.postmovo.com/api/v1/scratchpad",
+    "https://api.postmovo.com/v1/scratchpad",
     headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     json={
         "workspace_id": "ws_...",

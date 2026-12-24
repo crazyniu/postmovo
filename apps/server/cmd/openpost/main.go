@@ -865,6 +865,7 @@ func main() {
 			FrontendURL:                  cfg.FrontendURL,
 			PublicURL:                    cfg.PublicURL,
 			MCPURL:                       cfg.PostmovoMCPURL,
+			APIURL:                       cfg.PostmovoAPIURL,
 			DisableRegistrations:         cfg.DisableRegistrations,
 			DisableLinkedInThreadReplies: cfg.DisableLinkedInThreadReplies,
 			StockMediaEnabled:            cfg.StockMediaEnabled,

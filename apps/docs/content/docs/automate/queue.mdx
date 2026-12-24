@@ -11,7 +11,7 @@ Queue, posting-time and pause requests need a key with **CLI and automation** ac
 ## Read the posting times
 
 ```sh
-curl "https://app.postmovo.com/api/v1/posting-schedules?workspace_id=ws_..." \
+curl "https://api.postmovo.com/v1/posting-schedules?workspace_id=ws_..." \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
@@ -20,7 +20,7 @@ Each slot has `local_day_of_week` (0 is Sunday), `local_hour` and `local_minute`
 ## Add a posting time
 
 ```sh
-curl https://app.postmovo.com/api/v1/posting-schedules \
+curl https://api.postmovo.com/v1/posting-schedules \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \

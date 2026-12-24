@@ -1,6 +1,6 @@
 # @postmovo/n8n-nodes-postmovo
 
-Official n8n community node for PostMovo. The package is MIT licensed and calls the normal PostMovo `/api/v1` REST API with API tokens.
+Official n8n community node for PostMovo. The package is MIT licensed and calls the normal PostMovo REST API with API tokens.
 
 It needs Node.js 22.22 or newer.
 
@@ -14,7 +14,7 @@ In PostMovo, open **Settings → API** and choose **New key**. For workflows tha
 
 In n8n, set:
 
-- **Base URL**: `https://app.postmovo.com`. Do not include `/api` or `/api/v1`.
+- **Base URL**: `https://api.postmovo.com`. Do not add a path such as `/v1`.
 - **API Token**: the PostMovo API key.
 
 ## Actions

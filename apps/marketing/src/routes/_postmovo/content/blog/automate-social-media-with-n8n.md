@@ -19,7 +19,7 @@ You need an n8n instance on Node.js 22.22 or later where you may install communi
 1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Discord, Telegram, Bluesky, Mastodon, YouTube and [others](/channels) are open.
 2. In n8n, open **Settings › Community nodes**, select **Install** and enter the package name below.
 3. In PostMovo, open **Settings › API** and choose **New key**. Take **REST API read and change** and **This workspace only**, and name the key after the workflow.
-4. In n8n, add a **PostMovo API** credential. The **Base URL** is `https://app.postmovo.com`, without `/api`. Paste the key into **API Token**.
+4. In n8n, add a **PostMovo API** credential. The **Base URL** is `https://api.postmovo.com`. Paste the key into **API Token**.
 5. Add the node, choose **Workspace › Get Many** and run it. The output lists the workspace, and nothing has changed.
 
 ```text
@@ -72,10 +72,10 @@ After a few weeks of drafts that needed no edits, add three more nodes.
 2. **Post › Schedule**, with the revision from the latest result. It uses the `scheduled_at` you set in Create or Update, a time with an offset such as `2027-01-12T09:00:00+01:00`.
 3. **Post › Get** after that time, to read the result for each channel.
 
-The node schedules for an exact time. To use the channel's next free posting time instead, call the queue request from n8n's HTTP Request node. The address is your Base URL plus the path below, and the request needs a key with the level **CLI and automation**:
+The node schedules for an exact time. To use the channel's next free posting time instead, call the queue request from n8n's HTTP Request node. The request needs a key with the level **CLI and automation**:
 
 ```text
-POST /api/v1/publications/{id}/queue
+POST https://api.postmovo.com/v1/publications/{id}/queue
 {"expected_revision": 1}
 ```
 

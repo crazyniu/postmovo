@@ -20,7 +20,7 @@ curl() {
       printf 'complete\n' >&2
       printf '{"id":"media_complete"}'
       ;;
-    *"/api/v1/media/upload-session "*)
+    *"https://api.postmovo.com/v1/media/upload-session "*)
       printf 'session\n' >&2
       if [ "$TEST_UPLOAD_KIND" = "relative" ]; then
         printf '{"media_id":"media_pending","deduped":false,"upload":{"method":"PUT","url":"/api/v1/media/upload-session/media_pending/content","headers":{"Content-Type":"image/png","X-Test":"required"}},"complete_url":"/api/v1/media/upload-session/media_pending/complete"}'
@@ -36,7 +36,7 @@ curl() {
       esac
       if [ "$TEST_UPLOAD_KIND" = "relative" ]; then
         case "$joined" in
-          *"https://app.postmovo.com/api/v1/media/upload-session/media_pending/content"*"Authorization: Bearer test-token"*) ;;
+          *"https://api.postmovo.com/api/v1/media/upload-session/media_pending/content"*"Authorization: Bearer test-token"*) ;;
           *) printf 'relative target was not resolved and authenticated: %s\n' "$joined" >&2; return 1 ;;
         esac
       else

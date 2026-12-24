@@ -94,6 +94,7 @@ type RouteDeps struct {
 	FrontendURL                  string
 	PublicURL                    string
 	MCPURL                       string
+	APIURL                       string
 	DisableRegistrations         bool
 	DisableLinkedInThreadReplies bool
 	StockMediaEnabled            bool
@@ -205,7 +206,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		deps.PublicURL,
 	).RegisterRoutes(api)
 	handlers.NewOIDCHandler(deps.IdentityService, authHandler, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewFeatureVisibilityHandler(deps.Authenticator, deps.UnavailableFeatures, deps.MCPURL).RegisterRoutes(api)
+	handlers.NewFeatureVisibilityHandler(deps.Authenticator, deps.UnavailableFeatures, deps.MCPURL, deps.APIURL).RegisterRoutes(api)
 
 	accountLifecycleHandler := handlers.NewAccountLifecycleHandler(
 		deps.DB,

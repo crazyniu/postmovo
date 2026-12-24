@@ -10,7 +10,7 @@ icon: FilePen
   <Tab title="curl">
 
 ```sh
-curl https://app.postmovo.com/api/v1/publications \
+curl https://api.postmovo.com/v1/publications \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
@@ -31,7 +31,7 @@ curl https://app.postmovo.com/api/v1/publications \
   <Tab title="JavaScript">
 
 ```js
-const response = await fetch("https://app.postmovo.com/api/v1/publications", {
+const response = await fetch("https://api.postmovo.com/v1/publications", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
@@ -57,7 +57,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://app.postmovo.com/api/v1/publications",
+    "https://api.postmovo.com/v1/publications",
     headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}", "Idempotency-Key": "release-2-4-draft"},
     json={
         "workspace_id": "ws_...",

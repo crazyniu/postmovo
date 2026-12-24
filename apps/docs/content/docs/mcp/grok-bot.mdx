@@ -90,8 +90,8 @@ Purpose
 Prepare and review social posts in PostMovo. Start with a read-only review; create drafts only when asked. Scheduling and publishing require explicit approval of the final text, channels, media and time.
 
 Authentication
-API base: https://app.postmovo.com/api/v1
-Live contract: https://app.postmovo.com/api/v1/openapi.json
+API base: https://api.postmovo.com/v1
+Live contract: https://api.postmovo.com/v1/openapi.json
 The owner creates an API key in Settings → API at https://app.postmovo.com/settings?tab=developer. Keys use the op_cli_ prefix. Use the "REST API read-only" access level for inspection; use "REST API read and change" only for requested changes. Limit the key to one workspace and set an expiration.
 Send Authorization: Bearer <the installer's key> over HTTPS. Store it in the connector credential field, never in the conversation. If no secure secret field is available, pause and ask the owner to configure a secret through a supported secure request. Never paste a key into chat, saved skills, routines, URLs, command arguments, logs or this template. Do not make a request until secure credential handling is available. Never forward credentials after a redirect or to another host.
 

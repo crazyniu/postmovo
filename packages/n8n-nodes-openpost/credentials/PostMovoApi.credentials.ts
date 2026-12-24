@@ -15,7 +15,7 @@ export class PostMovoApi implements ICredentialType {
   httpRequestNode = {
     name: "PostMovo API",
     docsUrl: "https://postmovo.com/docs/automate/authentication",
-    apiBaseUrlPlaceholder: "https://app.postmovo.com/api/v1",
+    apiBaseUrlPlaceholder: "https://api.postmovo.com/v1",
   };
 
   properties: INodeProperties[] = [
@@ -23,11 +23,11 @@ export class PostMovoApi implements ICredentialType {
       displayName: "Base URL",
       name: "baseUrl",
       type: "string",
-      default: "https://app.postmovo.com",
-      placeholder: "https://app.postmovo.com",
+      default: "https://api.postmovo.com",
+      placeholder: "https://api.postmovo.com",
       required: true,
       description:
-        "PostMovo origin without /api or /api/v1. In Docker, localhost means the n8n container.",
+        "Address of the PostMovo API without a path. In Docker, localhost means the n8n container.",
     },
     {
       displayName: "API Token",

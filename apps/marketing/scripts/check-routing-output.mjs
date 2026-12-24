@@ -45,10 +45,10 @@ assert.deepEqual(apiCatalog, {
 	linkset: [
 		{
 			anchor: 'https://postmovo.com',
-			item: [{ href: 'https://app.postmovo.com/api/v1' }, { href: 'https://mcp.postmovo.com' }]
+			item: [{ href: 'https://api.postmovo.com/v1' }, { href: 'https://mcp.postmovo.com' }]
 		},
 		{
-			anchor: 'https://app.postmovo.com/api/v1',
+			anchor: 'https://api.postmovo.com/v1',
 			'service-desc': [
 				{
 					href: 'https://postmovo.com/openapi.json',
@@ -63,7 +63,7 @@ assert.deepEqual(apiCatalog, {
 			],
 			status: [
 				{
-					href: 'https://app.postmovo.com/api/v1/ready',
+					href: 'https://api.postmovo.com/v1/ready',
 					type: 'application/json'
 				}
 			]
