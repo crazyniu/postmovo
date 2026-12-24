@@ -57,7 +57,7 @@ export function buildPostMovoRequest(input: {
       const targets = parseJsonArray(value, field.name);
       if (targets.length > 0) body[field.apiName] = targets as IDataObject[string];
     } else if (field.name === "mediaIds") {
-      body.media = splitCommaList(value).map((id) => ({ id })) as IDataObject[string];
+      body.media = splitCommaList(value).map((id) => ({ media_id: id })) as IDataObject[string];
     } else {
       body[field.apiName] = value as IDataObject[string];
     }

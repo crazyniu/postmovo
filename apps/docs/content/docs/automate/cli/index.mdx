@@ -75,6 +75,12 @@ printf '%s\n' "$POSTMOVO_TOKEN" | \
   postmovo auth login --with-token
 ```
 
+In PowerShell:
+
+```powershell
+$env:POSTMOVO_TOKEN | postmovo auth login --with-token
+```
+
   </Tab>
 </Tabs>
 
@@ -89,7 +95,7 @@ postmovo workspace use personal
 postmovo account list
 ```
 
-Replace `personal` with a name or ID from the list. `account list` shows the channels you can post to.
+Replace `personal` with a name or ID from the list. If your key opens only one workspace, signing in has already chosen it. `account list` shows the channels you can post to.
 
   </Step>
 </Steps>

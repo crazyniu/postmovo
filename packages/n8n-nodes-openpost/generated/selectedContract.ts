@@ -2884,11 +2884,11 @@ export const selectedContract = {
       },
       fields: [
         {
-          apiName: "job_id",
-          body: true,
+          apiName: "id",
+          body: false,
           description: "PostMovo job ID",
           displayName: "Job ID",
-          location: "body",
+          location: "path",
           name: "jobId",
           nodeType: "string",
           request: true,
@@ -2923,7 +2923,7 @@ export const selectedContract = {
       synthetic: false,
     },
   ],
-  checksum: "372aedf3f50b9a2d82cc47cb32c4d37b6f91e7e06482aea5a157d4783f2b3dba",
+  checksum: "cdea29448da6cee5c35bd23b4d4436243b11b61bbafbd4e175d8eb15151e664d",
   findings: [
     {
       code: "selector-metadata-missing",

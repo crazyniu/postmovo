@@ -14,10 +14,10 @@ If you only want to turn articles from a feed into posts now and then, you do no
 
 ## Install the node and add a key
 
-You need an n8n instance on Node.js 22.22 or later where you may install community nodes.
+You need your own n8n server where you may install community nodes. On n8n Cloud, use n8n's HTTP Request node [as in the docs](https://postmovo.com/docs/automate/n8n#without-the-node): Cloud installs only nodes that n8n has reviewed, and the review of ours is not done yet.
 
 1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Discord, Telegram, Bluesky, Mastodon, YouTube and [others](/channels) are open.
-2. In n8n, open **Settings › Community nodes**, select **Install** and enter the package name below.
+2. Start n8n 3.0 or later with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`, or it refuses the package. Then open **Settings › Community nodes**, select **Install** and enter the package name below.
 3. In PostMovo, open **Settings › API** and choose **New key**. Take **REST API read and change** and **This workspace only**, and name the key after the workflow.
 4. In n8n, add a **PostMovo API** credential. The **Base URL** is `https://api.postmovo.com`. Paste the key into **API Token**.
 5. Add the node, choose **Workspace › Get Many** and run it. The output lists the workspace, and nothing has changed.

@@ -1,55 +1,93 @@
 import type { INode } from "n8n-workflow";
 import { NodeApiError, NodeOperationError } from "n8n-workflow";
 
-export type PostMovoFullResponse = {
-  body?: unknown;
-  headers?: Record<string, unknown>;
+export type PostMovoAnswer = {
   statusCode?: number;
-  statusMessage?: string;
+  headers: Record<string, unknown>;
+  body?: unknown;
 };
 
-export function requestIdFromHeaders(headers: Record<string, unknown> | undefined): string {
-  if (!headers) return "";
-  for (const [key, value] of Object.entries(headers)) {
-    if (key.toLowerCase() === "x-request-id")
-      return Array.isArray(value) ? String(value[0] ?? "") : String(value ?? "");
+type RawAnswer = {
+  statusCode?: number;
+  status?: number;
+  headers?: Record<string, unknown>;
+  body?: unknown;
+  data?: unknown;
+};
+
+/**
+ * The answer an error carries. n8n wraps the error of its HTTP client, and that
+ * client calls the status and the body by other names.
+ */
+export function answerOf(error: unknown): PostMovoAnswer | undefined {
+  let current = error as { response?: RawAnswer; cause?: unknown } | null | undefined;
+  for (let depth = 0; current && typeof current === "object" && depth < 5; depth += 1) {
+    const { response } = current;
+    if (response && typeof response === "object") {
+      return {
+        statusCode: response.statusCode ?? response.status,
+        headers: response.headers ?? {},
+        body: parsed(response.body ?? response.data),
+      };
+    }
+    current = current.cause as typeof current;
   }
-  return "";
+  return undefined;
+}
+
+export function headerOf(headers: Record<string, unknown> | undefined, name: string): string {
+  const entry = Object.entries(headers ?? {}).find(([key]) => key.toLowerCase() === name);
+  const value = Array.isArray(entry?.[1]) ? entry[1][0] : entry?.[1];
+  return String(value ?? "");
 }
 
 export function formatPostMovoError(error: unknown): string {
-  const response = errorResponse(error);
-  const body = response?.body;
-  const requestId = requestIdFromHeaders(response?.headers);
-  const status = response?.statusCode ? `HTTP ${response.statusCode}` : "PostMovo request failed";
-  const detail =
-    body && typeof body === "object" && "detail" in body
-      ? String((body as { detail?: unknown }).detail ?? "")
-      : "";
-  const title =
-    body && typeof body === "object" && "title" in body
-      ? String((body as { title?: unknown }).title ?? "")
-      : "";
-  const message = detail || title || (error instanceof Error ? error.message : String(error));
+  const answer = answerOf(error);
+  const requestId = headerOf(answer?.headers, "x-request-id");
+  const status = answer?.statusCode ? `HTTP ${answer.statusCode}` : "PostMovo request failed";
+  const message =
+    reasonIn(answer?.body) || (error instanceof Error ? error.message : String(error));
   return requestId ? `${status}: ${message} (X-Request-ID: ${requestId})` : `${status}: ${message}`;
 }
+
+const reported = new WeakSet<object>();
 
 export function toPostMovoNodeError(
   node: INode,
   error: unknown,
 ): NodeApiError | NodeOperationError {
-  const response = errorResponse(error);
-  if (response) {
-    return new NodeApiError(node, response as never, { message: formatPostMovoError(error) });
-  }
-  return new NodeOperationError(node, formatPostMovoError(error));
+  if (error instanceof Error && reported.has(error)) return error as NodeApiError;
+  const answer = answerOf(error);
+  const message = formatPostMovoError(error);
+  const problem = answer
+    ? new NodeApiError(node, answer as never, {
+        message,
+        httpCode: answer.statusCode ? String(answer.statusCode) : undefined,
+      })
+    : new NodeOperationError(node, message);
+  reported.add(problem);
+  return problem;
 }
 
-function errorResponse(error: unknown): PostMovoFullResponse | undefined {
-  if (!error || typeof error !== "object") return undefined;
-  const candidate = error as {
-    response?: PostMovoFullResponse;
-    cause?: { response?: PostMovoFullResponse };
-  };
-  return candidate.response ?? candidate.cause?.response;
+// The sentence says what is wrong; for a request that does not fit the format,
+// the reasons stand in a list beside it.
+function reasonIn(body: unknown): string {
+  if (!body || typeof body !== "object") return "";
+  const { detail, title, errors } = body as { detail?: string; title?: string; errors?: unknown };
+  const sentence = String(detail || title || "");
+  if (!Array.isArray(errors)) return sentence;
+  const reasons = (errors as { message?: string; location?: string }[])
+    .slice(0, 3)
+    .map(({ location, message }) => [location, message].filter(Boolean).join(": "))
+    .filter(Boolean);
+  return [sentence, reasons.join("; ")].filter(Boolean).join(" - ");
+}
+
+function parsed(body: unknown): unknown {
+  if (typeof body !== "string") return body;
+  try {
+    return JSON.parse(body);
+  } catch {
+    return undefined;
+  }
 }

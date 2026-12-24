@@ -336,7 +336,7 @@ export const desiredActions = [
     ],
   }),
   action("job", "get", "get-job", {
-    fields: [stringField("jobId", "Job ID", "PostMovo job ID.", { required: true })],
+    fields: [field("jobId", "id", "Job ID", "PostMovo job ID.", { required: true })],
   }),
 ];
 

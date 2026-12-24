@@ -32,23 +32,27 @@ type Store interface {
 // NewStore uses the keyring unless the user selected file storage or the
 // profile already has a nonempty credential in the file store.
 func NewStore(cfg *config.Runtime) Store {
-	if os.Getenv("POSTMOVO_INSECURE_STORAGE") == "1" || hasFileToken(cfg.CredentialPath, cfg.ProfileName) {
+	if usesFile(cfg) {
 		return NewInsecureStore(cfg.CredentialPath)
 	}
 	return NewKeyringStore()
 }
 
-// HasToken reports whether the active profile has a stored token in
-// ANY store. Used by `postmovo auth status` to show a single source of
-// truth.
+func usesFile(cfg *config.Runtime) bool {
+	return os.Getenv("POSTMOVO_INSECURE_STORAGE") == "1" || hasFileToken(cfg.CredentialPath, cfg.ProfileName)
+}
+
+// HasToken reports whether the active profile has a stored token, and in which
+// store the commands look for it.
 func HasToken(cfg *config.Runtime) (storeName string, ok bool) {
-	if _, err := keyring.Get(keyringService, profileKey(cfg.ProfileName)); err == nil {
-		return "keyring", true
+	storeName = "keyring"
+	if usesFile(cfg) {
+		storeName = "file"
 	}
-	if hasFileToken(cfg.CredentialPath, cfg.ProfileName) {
-		return "file", true
+	if token, err := NewStore(cfg).Get(cfg.ProfileName); err != nil || token == "" {
+		return "", false
 	}
-	return "", false
+	return storeName, true
 }
 
 type KeyringStore struct{}

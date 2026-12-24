@@ -171,10 +171,14 @@ func linksToCreate(cmd *cobra.Command, args []string, file string, link api.Link
 }
 
 func readFileOrStdin(cmd *cobra.Command, path string) ([]byte, error) {
+	var data []byte
+	var err error
 	if path == "-" {
-		return io.ReadAll(cmd.InOrStdin())
+		data, err = io.ReadAll(cmd.InOrStdin())
+	} else {
+		data, err = os.ReadFile(path)
 	}
-	return os.ReadFile(path)
+	return plainText(data), err
 }
 
 func newLinkUpdateCmd() *cobra.Command {
