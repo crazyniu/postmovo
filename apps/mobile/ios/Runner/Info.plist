@@ -47,6 +47,14 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Take pictures and videos for your posts.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pick pictures and videos for your posts.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Speak an idea instead of typing it, and record videos with sound.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Turn a spoken idea into text.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

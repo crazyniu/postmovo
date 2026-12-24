@@ -43,7 +43,9 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
     ref
       ..invalidate(commentsProvider)
       ..invalidate(savedRepliesProvider);
-    await ref.read(commentsProvider(_view == _View.waiting).future).then<void>((_) {}, onError: (_) {});
+    await ref
+        .read(commentsProvider(_view == _View.waiting).future)
+        .then<void>((_) {}, onError: (_) {});
   }
 
   /// Ticks a comment off; the word at the foot takes it back.
@@ -84,7 +86,9 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
           c,
     ];
     final channels = ref.watch(channelsProvider).value ?? const [];
-    final troubled = channels.where((ch) => state.value?.troubled.contains(ch.id) ?? false).toList();
+    final troubled = channels
+        .where((ch) => state.value?.troubled.contains(ch.id) ?? false)
+        .toList();
     return SafeArea(
       bottom: false,
       child: Column(
@@ -110,17 +114,29 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                 padding: EdgeInsets.fromLTRB(20, 8, 20, barSpace(context) + 16),
                 children: [
                   if (_searching)
-                    SearchField(controller: _search, hint: t.search, autofocus: true, onChanged: (_) => setState(() {}))
+                    SearchField(
+                      controller: _search,
+                      hint: t.search,
+                      autofocus: true,
+                      onChanged: (_) => setState(() {}),
+                    )
                   else
                     Wrap(
                       spacing: 8,
                       children: [
                         for (final (view, name) in [
-                          (_View.waiting, open == null || open == 0 ? t.waiting : '${t.waiting} $open'),
+                          (
+                            _View.waiting,
+                            open == null || open == 0 ? t.waiting : '${t.waiting} $open',
+                          ),
                           (_View.all, t.all),
                           (_View.byPost, t.byPost),
                         ])
-                          PmChip(name, on: _view == view, onTap: () => setState(() => _view = view)),
+                          PmChip(
+                            name,
+                            on: _view == view,
+                            onTap: () => setState(() => _view = view),
+                          ),
                       ],
                     ),
                   const SizedBox(height: 16),
@@ -140,7 +156,10 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                                 style: Ty.sub.on(context.c.warn),
                               ),
                             ),
-                            SmallButton(t.signIn, onTap: () => context.push('/channels/${ch.id}/sign-in')),
+                            SmallButton(
+                              t.signIn,
+                              onTap: () => context.push('/channels/${ch.id}/sign-in'),
+                            ),
                           ],
                         ),
                       ),
@@ -152,8 +171,12 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                   else if (items.isEmpty)
                     EmptyBox(
                       icon: _view == _View.waiting ? 'circle-check' : 'message-circle',
-                      title: word.isNotEmpty ? t.nothingFound : (_view == _View.waiting ? t.allAnswered : t.noComments),
-                      text: word.isNotEmpty ? '' : (_view == _View.waiting ? t.allAnsweredText : t.noCommentsText),
+                      title: word.isNotEmpty
+                          ? t.nothingFound
+                          : (_view == _View.waiting ? t.allAnswered : t.noComments),
+                      text: word.isNotEmpty
+                          ? ''
+                          : (_view == _View.waiting ? t.allAnsweredText : t.noCommentsText),
                     )
                   else if (_view == _View.byPost)
                     _ByPost(items)
@@ -162,7 +185,10 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                       _Leaving(
                         key: ValueKey(comment.id),
                         gone: _done.contains(comment.id),
-                        child: CommentCard(comment, onDone: comment.open ? () => _finish(comment) : null),
+                        child: CommentCard(
+                          comment,
+                          onDone: comment.open ? () => _finish(comment) : null,
+                        ),
                       ),
                 ],
               ),
@@ -239,7 +265,13 @@ class _CommentCardState extends ConsumerState<CommentCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
-        Avatar(url: item.avatar, name: item.author, platform: item.platform, size: 42, ring: c.card),
+        Avatar(
+          url: item.avatar,
+          name: item.author,
+          platform: item.platform,
+          size: 42,
+          ring: c.card,
+        ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,7 +298,12 @@ class _CommentCardState extends ConsumerState<CommentCard> {
                 ],
               ),
               const SizedBox(height: 2),
-              Text(item.body, maxLines: 5, overflow: TextOverflow.ellipsis, style: Ty.body.on(c.ink)),
+              Text(
+                item.body,
+                maxLines: 5,
+                overflow: TextOverflow.ellipsis,
+                style: Ty.body.on(c.ink),
+              ),
               if (item.reply != null) ...[
                 const SizedBox(height: 6),
                 Row(
@@ -295,7 +332,8 @@ class _CommentCardState extends ConsumerState<CommentCard> {
                     if (item.can('reply')) SmallButton(t.reply, onTap: open),
                     if (item.can(_liked ? 'unlike' : 'like'))
                       small('heart', _liked ? t.unlike : t.like, _liked ? c.bad : c.ink2, _like),
-                    if (widget.onDone != null) small('check', t.markAnswered, c.ink2, widget.onDone!),
+                    if (widget.onDone != null)
+                      small('check', t.markAnswered, c.ink2, widget.onDone!),
                   ],
                 ),
               ],
@@ -349,7 +387,10 @@ class _ByPost extends StatelessWidget {
                 Divider(height: 1, color: context.c.line),
                 for (final comment in comments.reversed.take(6)) CommentCard(comment, bare: true),
                 if (comments.length > 6)
-                  Text(context.t.moreComments(comments.length - 6), style: Ty.sub.on(context.c.ink3)),
+                  Text(
+                    context.t.moreComments(comments.length - 6),
+                    style: Ty.sub.on(context.c.ink3),
+                  ),
               ],
             ),
           ),

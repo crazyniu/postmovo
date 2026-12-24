@@ -145,12 +145,11 @@ class TrailNode extends StatelessWidget {
         width: 26,
         height: 26,
         decoration: BoxDecoration(shape: BoxShape.circle, color: c.bg),
-        child: CustomPaint(
-          painter: _Ring(c.ink3.withValues(alpha: .5)),
-        ),
+        child: CustomPaint(painter: _Ring(c.ink3.withValues(alpha: .5))),
       ),
       PostState.live => disc(c.okSoft, PmIcon('check', size: 15, color: c.ok)),
-      PostState.failed || PostState.partly => disc(c.badSoft, PmIcon('triangle-alert', size: 14, color: c.bad)),
+      PostState.failed ||
+      PostState.partly => disc(c.badSoft, PmIcon('triangle-alert', size: 14, color: c.bad)),
       _ => disc(
         c.soft,
         Container(

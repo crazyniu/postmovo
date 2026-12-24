@@ -1,7 +1,11 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/session.dart';
+import '../features/account/account_data.dart';
 import '../features/compose/new_sheet.dart';
 import 'controls.dart';
 import 'marks.dart';
@@ -11,19 +15,39 @@ import 'tokens.dart';
 double barSpace(BuildContext context) => 82 + MediaQuery.viewPaddingOf(context).bottom;
 
 /// The four places with the bar and the New button floating above them.
-class Shell extends StatefulWidget {
+class Shell extends ConsumerStatefulWidget {
   const Shell({super.key, required this.shell, required this.pages});
 
   final StatefulNavigationShell shell;
   final List<Widget> pages;
 
   @override
-  State<Shell> createState() => _ShellState();
+  ConsumerState<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends ConsumerState<Shell> {
+  /// A trial that ran on this phone and is over now is told once.
+  Future<void> _trialNote(Plan? plan) async {
+    final workspace = ref.read(workspaceProvider).value;
+    if (plan == null || workspace == null || !plan.sold) return;
+    final saved = await SharedPreferences.getInstance(), key = 'trial_seen_${workspace.id}';
+    if (plan.onTrial) {
+      await saved.setBool(key, true);
+    } else if (saved.getBool(key) ?? false) {
+      await saved.remove(key);
+      if (mounted && plan.free) await context.push('/plans/trial-ended');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // The first page asks for the workspace; a new account then starts with its first channel.
+    ref.listen(freshProvider, (_, fresh) {
+      if (!fresh) return;
+      ref.read(freshProvider.notifier).set(false);
+      context.push('/first-channel');
+    });
+    ref.listen(planProvider, (_, plan) => _trialNote(plan.value));
     final now = widget.shell.currentIndex;
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -142,7 +166,11 @@ class _Bar extends StatelessWidget {
               width: 66,
               height: 66,
               alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: c.brand, boxShadow: Shadows.float),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: c.brand,
+                boxShadow: Shadows.float,
+              ),
               child: const PmIcon('plus', size: 28, color: Palette.onBrand),
             ),
           ),

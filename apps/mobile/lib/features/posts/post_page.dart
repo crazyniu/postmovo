@@ -36,7 +36,10 @@ class PostNumbers {
   final int comments, unanswered;
 }
 
-final postNumbersProvider = FutureProvider.autoDispose.family<PostNumbers?, Post>((ref, post) async {
+final postNumbersProvider = FutureProvider.autoDispose.family<PostNumbers?, Post>((
+  ref,
+  post,
+) async {
   final workspace = await ref.watch(workspaceProvider.future), api = ref.watch(apiProvider);
   final day = DateFormat('yyyy-MM-dd'), at = post.ranAt ?? post.plannedAt;
   if (at == null) return null;
@@ -50,9 +53,9 @@ final postNumbersProvider = FutureProvider.autoDispose.family<PostNumbers?, Post
     }),
     api.get('/engagement', {'workspace_id': workspace.id, 'publication_id': post.id, 'limit': 100}),
   ).wait;
-  final rows = (numbers['content'] as List? ?? const [])
-      .cast<Json>()
-      .where((r) => r['publication_id'] == post.id);
+  final rows = (numbers['content'] as List? ?? const []).cast<Json>().where(
+    (r) => r['publication_id'] == post.id,
+  );
   final byChannel = <String, Map<String, int>>{}, totals = <String, int>{};
   DateTime? last;
   for (final row in rows) {
@@ -101,7 +104,10 @@ class _PostPageState extends ConsumerState<PostPage> {
   void _watch(Post post) {
     final sending = post.state == PostState.sending;
     if (sending && _poll == null) {
-      _poll = Timer.periodic(const Duration(seconds: 3), (_) => ref.invalidate(postProvider(widget.id)));
+      _poll = Timer.periodic(
+        const Duration(seconds: 3),
+        (_) => ref.invalidate(postProvider(widget.id)),
+      );
     } else if (!sending && _poll != null) {
       _poll!.cancel();
       _poll = null;
@@ -161,14 +167,22 @@ class _PostPageState extends ConsumerState<PostPage> {
         )) {
       return;
     }
-    await _do((api) => api.post('/publications/${post.id}/publish-now', {'expected_revision': post.revision}));
+    await _do(
+      (api) =>
+          api.post('/publications/${post.id}/publish-now', {'expected_revision': post.revision}),
+    );
   }
 
   Future<void> _delete(Post post) async {
     final t = context.t;
-    if (!await confirm(context, title: t.deletePostTitle, text: t.deletePostText, yes: t.delete)) return;
+    if (!await confirm(context, title: t.deletePostTitle, text: t.deletePostText, yes: t.delete)) {
+      return;
+    }
     final done = await _do(
-      (api) => api.delete('/publications/${post.id}', {'confirm': true, 'expected_revision': post.revision}),
+      (api) => api.delete('/publications/${post.id}', {
+        'confirm': true,
+        'expected_revision': post.revision,
+      }),
     );
     if (done && mounted) context.pop();
   }
@@ -195,10 +209,20 @@ class _PostPageState extends ConsumerState<PostPage> {
             sub: t.backToDraftText,
             chevron: false,
             onTap: () => run(
-              () => _do((api) => api.post('/publications/${post.id}/cancel', {'expected_revision': post.revision})),
+              () => _do(
+                (api) => api.post('/publications/${post.id}/cancel', {
+                  'expected_revision': post.revision,
+                }),
+              ),
             ),
           ),
-        PmRow(icon: 'repeat-2', title: t.useAgain, sub: t.useAgainText, chevron: false, onTap: () => run(() => _again(post))),
+        PmRow(
+          icon: 'repeat-2',
+          title: t.useAgain,
+          sub: t.useAgainText,
+          chevron: false,
+          onTap: () => run(() => _again(post)),
+        ),
         PmRow(
           icon: 'trash-2',
           iconColor: context.c.bad,
@@ -229,14 +253,18 @@ class _PostPageState extends ConsumerState<PostPage> {
     final t = context.t;
     return PmPage(
       bar: NavBar(
-        end: post.state == PostState.sending ? null : RoundButton('ellipsis', label: t.more, onTap: () => _more(post)),
+        end: post.state == PostState.sending
+            ? null
+            : RoundButton('ellipsis', label: t.more, onTap: () => _more(post)),
       ),
       onRefresh: () => ref.refresh(postProvider(widget.id).future),
       foot: switch (post.state) {
         PostState.planned => Row(
           spacing: 10,
           children: [
-            Expanded(child: BigButton(t.postNow, kind: Kind.soft, busy: _busy, onTap: () => _now(post))),
+            Expanded(
+              child: BigButton(t.postNow, kind: Kind.soft, busy: _busy, onTap: () => _now(post)),
+            ),
             Expanded(child: BigButton(t.edit, onTap: () => _edit(post))),
           ],
         ),
@@ -254,7 +282,9 @@ class _PostPageState extends ConsumerState<PostPage> {
 
   List<Widget> _planned(Post post) {
     final c = context.c, t = context.t, at = post.plannedAt;
-    final channels = {for (final ch in ref.watch(channelsProvider).value ?? const <Channel>[]) ch.id: ch};
+    final channels = {
+      for (final ch in ref.watch(channelsProvider).value ?? const <Channel>[]) ch.id: ch,
+    };
     return [
       if (post.cover != null) _Hero(post),
       Row(
@@ -264,7 +294,10 @@ class _PostPageState extends ConsumerState<PostPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(at == null ? t.stateDraft : context.dayAndTime(at), style: Ty.title.on(c.ink)),
-                Text(at == null ? t.noTimeYet : stateWords(context, post).$1, style: Ty.sub.on(c.ink3)),
+                Text(
+                  at == null ? t.noTimeYet : stateWords(context, post).$1,
+                  style: Ty.sub.on(c.ink3),
+                ),
               ],
             ),
           ),
@@ -273,28 +306,25 @@ class _PostPageState extends ConsumerState<PostPage> {
       ),
       if (post.text.isNotEmpty) SelectableText(post.text, style: Ty.body.on(c.ink)),
       if (post.outlets.isNotEmpty)
-        RowCard(
-          inset: 55,
-          [
-            for (final o in post.outlets)
-              () {
-                final out = channels[o.channelId]?.signedOut ?? false;
-                return PmRow(
-                  lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
-                  title: o.name,
-                  sub: out ? t.signedOutBy(networkName(o.platform)) : networkName(o.platform),
-                  subColor: out ? c.bad : null,
-                  end: out
-                      ? SmallButton(
-                          t.signIn,
-                          kind: Kind.primary,
-                          onTap: () => context.push('/channels/${o.channelId}/sign-in'),
-                        )
-                      : _Mark('check', post.state == PostState.planned ? t.ready : t.chosen, c.ok),
-                );
-              }(),
-          ],
-        ),
+        RowCard(inset: 55, [
+          for (final o in post.outlets)
+            () {
+              final out = channels[o.channelId]?.signedOut ?? false;
+              return PmRow(
+                lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
+                title: o.name,
+                sub: out ? t.signedOutBy(networkName(o.platform)) : networkName(o.platform),
+                subColor: out ? c.bad : null,
+                end: out
+                    ? SmallButton(
+                        t.signIn,
+                        kind: Kind.primary,
+                        onTap: () => context.push('/channels/${o.channelId}/sign-in'),
+                      )
+                    : _Mark('check', post.state == PostState.planned ? t.ready : t.chosen, c.ok),
+              );
+            }(),
+        ]),
     ];
   }
 
@@ -309,38 +339,36 @@ class _PostPageState extends ConsumerState<PostPage> {
           Text(t.goingOutText, style: Ty.sub.on(c.ink3)),
         ],
       ),
-      RowCard(
-        inset: 55,
-        [
-          for (final o in post.outlets)
-            PmRow(
-              lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
-              title: o.name,
-              sub: switch (o.status) {
-                'published' => t.liveSince(context.clock(o.at ?? DateTime.now())),
-                'failed' => o.error ?? t.stateFailed,
-                'publishing' => t.sendingNow,
-                _ => t.isNext,
-              },
-              subColor: o.isFailed ? c.bad : null,
-              end: switch (o.status) {
-                'published' => _Mark('check', t.stateLive, c.ok),
-                'failed' => PmIcon('triangle-alert', size: 20, color: c.bad),
-                'publishing' => SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.5, color: c.brandText),
-                ),
-                _ => PmIcon('clock', size: 20, color: c.ink3),
-              },
-            ),
-        ],
-      ),
+      RowCard(inset: 55, [
+        for (final o in post.outlets)
+          PmRow(
+            lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
+            title: o.name,
+            sub: switch (o.status) {
+              'published' => t.liveSince(context.clock(o.at ?? DateTime.now())),
+              'failed' => o.error ?? t.stateFailed,
+              'publishing' => t.sendingNow,
+              _ => t.isNext,
+            },
+            subColor: o.isFailed ? c.bad : null,
+            end: switch (o.status) {
+              'published' => _Mark('check', t.stateLive, c.ok),
+              'failed' => PmIcon('triangle-alert', size: 20, color: c.bad),
+              'publishing' => SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: c.brandText),
+              ),
+              _ => PmIcon('clock', size: 20, color: c.ink3),
+            },
+          ),
+      ]),
     ];
   }
 
   List<Widget> _failed(Post post) {
     final c = context.c, t = context.t;
-    final bad = post.outlets.where((o) => o.isFailed).toList(), good = post.outlets.where((o) => o.isLive).toList();
+    final bad = post.outlets.where((o) => o.isFailed).toList(),
+        good = post.outlets.where((o) => o.isLive).toList();
     final partly = post.state == PostState.partly;
     return [
       Row(
@@ -379,8 +407,11 @@ class _PostPageState extends ConsumerState<PostPage> {
 
   Widget _failure(Post post, Outlet o) {
     final c = context.c, t = context.t, network = networkName(o.platform);
-    final channel = (ref.watch(channelsProvider).value ?? const <Channel>[]).where((ch) => ch.id == o.channelId).firstOrNull;
-    final signIn = (channel?.signedOut ?? false) || o.errorKind == 'auth' || o.errorKind == 'reconnect';
+    final channel = (ref.watch(channelsProvider).value ?? const <Channel>[])
+        .where((ch) => ch.id == o.channelId)
+        .firstOrNull;
+    final signIn =
+        (channel?.signedOut ?? false) || o.errorKind == 'auth' || o.errorKind == 'reconnect';
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -425,7 +456,8 @@ class _PostPageState extends ConsumerState<PostPage> {
                   onTap: _busy
                       ? null
                       : () => _do(
-                          (api) => api.post('/publications/${post.id}/renditions/${o.channelId}/retry'),
+                          (api) =>
+                              api.post('/publications/${post.id}/renditions/${o.channelId}/retry'),
                         ),
                 )
               else
@@ -436,7 +468,9 @@ class _PostPageState extends ConsumerState<PostPage> {
                 onTap: _busy
                     ? null
                     : () async {
-                        final done = await _do((api) => api.post('/publications/${post.id}/failure-dismissal'));
+                        final done = await _do(
+                          (api) => api.post('/publications/${post.id}/failure-dismissal'),
+                        );
                         if (done && mounted) context.pop();
                       },
               ),
@@ -447,19 +481,16 @@ class _PostPageState extends ConsumerState<PostPage> {
     );
   }
 
-  Widget _liveCard(List<Outlet> outlets, PostNumbers? numbers) => RowCard(
-    inset: 55,
-    [
-      for (final o in outlets)
-        PmRow(
-          lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
-          title: o.name,
-          sub: networkName(o.platform),
-          end: _Mark('check', context.t.stateLive, context.c.ok),
-          onTap: o.link == null ? null : () => _openLink(o.link!),
-        ),
-    ],
-  );
+  Widget _liveCard(List<Outlet> outlets, PostNumbers? numbers) => RowCard(inset: 55, [
+    for (final o in outlets)
+      PmRow(
+        lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
+        title: o.name,
+        sub: networkName(o.platform),
+        end: _Mark('check', context.t.stateLive, context.c.ok),
+        onTap: o.link == null ? null : () => _openLink(o.link!),
+      ),
+  ]);
 
   void _openLink(String link) => launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
 
@@ -498,7 +529,12 @@ class _PostPageState extends ConsumerState<PostPage> {
               spacing: 6,
               children: [
                 Pill(t.stateLive, icon: 'check', color: c.ok, ground: c.okSoft),
-                Text(post.text, maxLines: 4, overflow: TextOverflow.ellipsis, style: Ty.body.on(c.ink)),
+                Text(
+                  post.text,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: Ty.body.on(c.ink),
+                ),
                 if (post.at != null) Text(context.dayAndTime(post.at!), style: Ty.sub.on(c.ink3)),
               ],
             ),
@@ -530,7 +566,10 @@ class _PostPageState extends ConsumerState<PostPage> {
               ),
               if (most > 0 && numbers!.byChannel.length > 1) ...[
                 Divider(height: 1, color: c.line),
-                Text(bar == 'views' ? t.viewsByChannel : t.likesByChannel, style: Ty.subS.on(c.ink2)),
+                Text(
+                  bar == 'views' ? t.viewsByChannel : t.likesByChannel,
+                  style: Ty.subS.on(c.ink2),
+                ),
                 for (final o in post.outlets)
                   if (numbers.byChannel[o.channelId]?[bar] case final int value)
                     Row(
@@ -540,7 +579,11 @@ class _PostPageState extends ConsumerState<PostPage> {
                         Expanded(child: _Bar(value / most)),
                         SizedBox(
                           width: 52,
-                          child: Text(count.format(value), textAlign: TextAlign.end, style: Ty.subS.on(c.ink)),
+                          child: Text(
+                            count.format(value),
+                            textAlign: TextAlign.end,
+                            style: Ty.subS.on(c.ink),
+                          ),
                         ),
                       ],
                     ),
@@ -662,7 +705,10 @@ class _HeroState extends State<_Hero> {
                             width: 60,
                             height: 60,
                             alignment: Alignment.center,
-                            decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x8C120A26)),
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Color(0x8C120A26),
+                            ),
                             child: const PmIcon('play', size: 26, color: Color(0xFFFFFFFF)),
                           ),
                         ),
@@ -676,14 +722,19 @@ class _HeroState extends State<_Hero> {
             bottom: 14,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-              decoration: BoxDecoration(color: const Color(0x99120A26), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(
+                color: const Color(0x99120A26),
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 6,
                 children: [
                   PmIcon(video ? 'play' : 'image', size: 14, color: const Color(0xFFFFFFFF)),
                   Text(
-                    media.length > 1 ? '${_at + 1} / ${media.length}' : (video ? context.t.oneVideo : context.t.onePhoto),
+                    media.length > 1
+                        ? '${_at + 1} / ${media.length}'
+                        : (video ? context.t.oneVideo : context.t.onePhoto),
                     style: Ty.capS.on(const Color(0xFFFFFFFF)),
                   ),
                 ],

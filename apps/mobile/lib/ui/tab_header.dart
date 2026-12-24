@@ -9,7 +9,14 @@ import 'tokens.dart';
 
 /// The head of a tab: its name, a line below, and the way to the account.
 class TabHeader extends ConsumerWidget {
-  const TabHeader({super.key, required this.title, this.sub, this.onTitle, this.under, this.action});
+  const TabHeader({
+    super.key,
+    required this.title,
+    this.sub,
+    this.onTitle,
+    this.under,
+    this.action,
+  });
 
   final String title;
   final String? sub;
@@ -34,7 +41,10 @@ class TabHeader extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(header: true, child: onTitle == null ? name : Press(onTap: onTitle, child: name)),
+                Semantics(
+                  header: true,
+                  child: onTitle == null ? name : Press(onTap: onTitle, child: name),
+                ),
                 under ??
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),

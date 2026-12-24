@@ -120,7 +120,11 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                         children: [
-                          PmChip(t.all, on: _group == null, onTap: () => setState(() => _group = null)),
+                          PmChip(
+                            t.all,
+                            on: _group == null,
+                            onTap: () => setState(() => _group = null),
+                          ),
                           for (final g in board.groups)
                             Padding(
                               padding: const EdgeInsetsDirectional.only(start: 8),
@@ -142,7 +146,10 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: board == null
                         ? state.hasError
-                              ? TroubleBox(state.error!, onRetry: () => ref.invalidate(ideasProvider))
+                              ? TroubleBox(
+                                  state.error!,
+                                  onRetry: () => ref.invalidate(ideasProvider),
+                                )
                               : const Skeleton([150, 120, 180])
                         : shown.isEmpty
                         ? EmptyBox(
@@ -205,13 +212,23 @@ class _Quick extends StatelessWidget {
                   width: 44,
                   height: 44,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: ready ? c.brand : c.soft),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: ready ? c.brand : c.soft,
+                  ),
                   child: busy
                       ? const SizedBox.square(
                           dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Palette.onBrand),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Palette.onBrand,
+                          ),
                         )
-                      : PmIcon(ready ? 'arrow-up' : 'plus', size: 20, color: ready ? Palette.onBrand : c.brandText),
+                      : PmIcon(
+                          ready ? 'arrow-up' : 'plus',
+                          size: 20,
+                          color: ready ? Palette.onBrand : c.brandText,
+                        ),
                 ),
               );
             },
@@ -263,12 +280,14 @@ class _Card extends StatelessWidget {
       child: Container(
         width: double.infinity,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: tinted ? c.soft : c.card, borderRadius: BorderRadius.circular(Radii.l)),
+        decoration: BoxDecoration(
+          color: tinted ? c.soft : c.card,
+          borderRadius: BorderRadius.circular(Radii.l),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (cover != null)
-              AspectRatio(aspectRatio: 1.17, child: Cover.fill(cover!)),
+            if (cover != null) AspectRatio(aspectRatio: 1.17, child: Cover.fill(cover!)),
             Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
@@ -292,7 +311,10 @@ class _Card extends StatelessWidget {
                   ],
                   if (idea.text.isNotEmpty) const SizedBox(height: 8),
                   Text(
-                    [context.dayWord(idea.createdAt), if (idea.postId != null) t.becamePost].join('  ·  '),
+                    [
+                      context.dayWord(idea.createdAt),
+                      if (idea.postId != null) t.becamePost,
+                    ].join('  ·  '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Ty.cap.on(tinted ? c.brandText : c.ink3),

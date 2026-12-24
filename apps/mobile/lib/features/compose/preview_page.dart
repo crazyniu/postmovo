@@ -22,7 +22,9 @@ class PreviewPage extends StatefulWidget {
 }
 
 class _PreviewPageState extends State<PreviewPage> {
-  late int _at = widget.channels.indexWhere((ch) => ch.id == widget.first).clamp(0, widget.channels.length - 1);
+  late int _at = widget.channels
+      .indexWhere((ch) => ch.id == widget.first)
+      .clamp(0, widget.channels.length - 1);
   late final _pages = PageController(initialPage: _at);
 
   @override
@@ -52,7 +54,8 @@ class _PreviewPageState extends State<PreviewPage> {
                       on: i == _at,
                       mark: ch.platform,
                       iconOnly: i != _at,
-                      onTap: () => _pages.animateToPage(i, duration: Motion.push, curve: Motion.glide),
+                      onTap: () =>
+                          _pages.animateToPage(i, duration: Motion.push, curve: Motion.glide),
                     ),
                   ),
               ],
@@ -65,14 +68,23 @@ class _PreviewPageState extends State<PreviewPage> {
               children: [
                 for (final ch in channels)
                   ListView(
-                    padding: EdgeInsets.fromLTRB(20, 14, 20, 24 + MediaQuery.paddingOf(context).bottom),
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      14,
+                      20,
+                      24 + MediaQuery.paddingOf(context).bottom,
+                    ),
                     children: [
                       _Look(post: widget.post, channel: ch),
                       const SizedBox(height: 18),
                       Text(
                         channels.length > 1
                             ? context.t.previewSwipe(
-                                channels.where((o) => o.id != ch.id).map((o) => networkName(o.platform)).toSet().join(', '),
+                                channels
+                                    .where((o) => o.id != ch.id)
+                                    .map((o) => networkName(o.platform))
+                                    .toSet()
+                                    .join(', '),
                               )
                             : context.t.previewNote,
                         textAlign: TextAlign.center,
@@ -102,9 +114,14 @@ class _Look extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c, text = post.textOf(channel.id).trim();
-    final media = post.parts.expand((p) => p.media).toList(), format = post.fits[channel.id]?.format ?? '';
-    final tall = media.isNotEmpty &&
-        (_tall.contains(channel.platform) || format.contains('reel') || format.contains('story') || format.contains('short'));
+    final media = post.parts.expand((p) => p.media).toList(),
+        format = post.fits[channel.id]?.format ?? '';
+    final tall =
+        media.isNotEmpty &&
+        (_tall.contains(channel.platform) ||
+            format.contains('reel') ||
+            format.contains('story') ||
+            format.contains('short'));
     final head = Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       child: Row(
@@ -112,7 +129,12 @@ class _Look extends StatelessWidget {
         children: [
           Avatar(url: channel.avatar, name: channel.name, size: 34),
           Expanded(
-            child: Text(channel.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Ty.subS.on(c.ink)),
+            child: Text(
+              channel.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Ty.subS.on(c.ink),
+            ),
           ),
           NetworkMark(channel.platform, size: 20),
         ],
@@ -162,7 +184,11 @@ class _Acts extends StatelessWidget {
     padding: EdgeInsets.fromLTRB(14, 12, 14, 4),
     child: Row(
       spacing: 14,
-      children: [PmIcon('heart', size: 24), PmIcon('message-circle', size: 24), PmIcon('send', size: 24)],
+      children: [
+        PmIcon('heart', size: 24),
+        PmIcon('message-circle', size: 24),
+        PmIcon('send', size: 24),
+      ],
     ),
   );
 }
@@ -261,7 +287,12 @@ class _Tall extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
                 children: [
-                  Text('@${channel.name}', maxLines: 1, overflow: TextOverflow.ellipsis, style: Ty.bodyS.on(white)),
+                  Text(
+                    '@${channel.name}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Ty.bodyS.on(white),
+                  ),
                   Text(text, maxLines: 3, overflow: TextOverflow.ellipsis, style: Ty.sub.on(white)),
                 ],
               ),
@@ -282,7 +313,8 @@ class AnyPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (item) {
     Attachment(media: final media?) => LayoutBuilder(
-      builder: (_, box) => media.isVideo ? Cover(media, size: box.maxWidth, radius: 0) : Picture(media.thumb),
+      builder: (_, box) =>
+          media.isVideo ? Cover(media, size: box.maxWidth, radius: 0) : Picture(media.thumb),
     ),
     Attachment(isVideo: true) => Container(
       color: context.c.fill,

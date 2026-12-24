@@ -27,8 +27,9 @@ extension DayWords on BuildContext {
   String shortDate(DateTime at) => DateFormat.MMMd(_tongue).format(at);
   String shortDay(DateTime at) => DateFormat.MMMEd(_tongue).format(at);
   String fullDay(DateTime at) => DateFormat.MMMMEEEEd(_tongue).format(at);
-  String monthName(DateTime at) =>
-      at.year == DateTime.now().year ? DateFormat.MMMM(_tongue).format(at) : DateFormat.yMMMM(_tongue).format(at);
+  String monthName(DateTime at) => at.year == DateTime.now().year
+      ? DateFormat.MMMM(_tongue).format(at)
+      : DateFormat.yMMMM(_tongue).format(at);
 
   /// 0 is Sunday, as the country of the phone starts its week.
   int get firstWeekday => MaterialLocalizations.of(this).firstDayOfWeekIndex;
@@ -58,7 +59,7 @@ extension DayWords on BuildContext {
       final rest = size.inMinutes % 60;
       words = size.inHours < 6 && rest > 0
           ? '${t.hours(size.inHours)} ${t.minutes(rest)}'
-          : t.hours(size.inHours);
+          : t.hours((size.inMinutes / 60).round());
     } else {
       words = t.days(size.inDays);
     }

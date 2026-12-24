@@ -112,15 +112,20 @@ extension LookUp on BuildContext {
 
 /// The text styles of the design file. The size of the line comes with the style.
 abstract final class Ty {
-  static TextStyle _style(String family, FontWeight weight, double size, double line, double track) =>
-      TextStyle(
-        fontFamily: family,
-        fontWeight: weight,
-        fontSize: size,
-        height: line / size,
-        letterSpacing: size * track / 100,
-        leadingDistribution: TextLeadingDistribution.even,
-      );
+  static TextStyle _style(
+    String family,
+    FontWeight weight,
+    double size,
+    double line,
+    double track,
+  ) => TextStyle(
+    fontFamily: family,
+    fontWeight: weight,
+    fontSize: size,
+    height: line / size,
+    letterSpacing: size * track / 100,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   static final big = _style('Manrope', FontWeight.w800, 36, 42, -2.6);
   static final large = _style('Manrope', FontWeight.w800, 30, 36, -2.2);
@@ -173,10 +178,17 @@ abstract final class Shadows {
 }
 
 ThemeData themeOf(Palette p) {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: p.brand,
-    brightness: p.dark ? Brightness.dark : Brightness.light,
-  ).copyWith(primary: p.brand, onPrimary: Palette.onBrand, surface: p.bg, onSurface: p.ink, error: p.bad);
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: p.brand,
+        brightness: p.dark ? Brightness.dark : Brightness.light,
+      ).copyWith(
+        primary: p.brand,
+        onPrimary: Palette.onBrand,
+        surface: p.bg,
+        onSurface: p.ink,
+        error: p.bad,
+      );
   return ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: p.bg,

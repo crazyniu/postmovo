@@ -33,7 +33,9 @@ class SettingsNotifier extends Notifier<Settings> {
   Future<void> setLanguage(Locale? language) async {
     state = Settings(look: state.look, language: language);
     final saved = await SharedPreferences.getInstance();
-    language == null ? saved.remove('language') : saved.setString('language', language.languageCode);
+    language == null
+        ? saved.remove('language')
+        : saved.setString('language', language.languageCode);
   }
 }
 

@@ -153,6 +153,7 @@ func TestXOAuthCallbackDenialPreservesWorkspaceScope(t *testing.T) {
 		"x": xAdapter,
 	}, testAuthenticator{}, false, "https://app.openpost.test")
 	handler.Callback(api)
+	handler.AppCallback(api)
 
 	rec := oauthSelectionRequest(t, e, http.MethodGet, "/api/v1/accounts/x/callback?denied=denied-token", nil, false)
 	result := rec.Result()
@@ -206,6 +207,7 @@ func newOAuthCallbackRedirectTestServer(t *testing.T, providerName string, adapt
 	))
 	handler.GetAuthURL(api)
 	handler.Callback(api)
+	handler.AppCallback(api)
 
 	authURLResp := oauthSelectionRequest(t, e, http.MethodGet, "/api/v1/accounts/"+providerName+"/auth-url?"+authParams.Encode(), nil, true)
 	require.Equal(t, http.StatusOK, authURLResp.Code, authURLResp.Body.String())

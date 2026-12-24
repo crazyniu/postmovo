@@ -38,8 +38,24 @@ class NetworkMark extends StatelessWidget {
   final double size;
 
   static const _drawn = {
-    'instagram', 'youtube', 'x', 'tiktok', 'linkedin', 'facebook', 'threads', 'bluesky', 'pinterest',
-    'mastodon', 'telegram', 'discord', 'tumblr', 'twitch', 'kick', 'dribbble', 'pixelfed', 'wordpress',
+    'instagram',
+    'youtube',
+    'x',
+    'tiktok',
+    'linkedin',
+    'facebook',
+    'threads',
+    'bluesky',
+    'pinterest',
+    'mastodon',
+    'telegram',
+    'discord',
+    'tumblr',
+    'twitch',
+    'kick',
+    'dribbble',
+    'pixelfed',
+    'wordpress',
     'devto', 'hashnode', 'lemmy', 'nostr', 'whop', 'peertube', 'piefed', 'listmonk', 'slack', //
   };
 
@@ -101,7 +117,9 @@ class Picture extends ConsumerWidget {
                 imageUrl: address,
                 httpHeaders: mediaHeaders(address, token),
                 fit: BoxFit.cover,
-                memCacheWidth: width == null || width == double.infinity ? 1080 : (width! * scale * 1.5).round(),
+                memCacheWidth: width == null || width == double.infinity
+                    ? 1080
+                    : (width! * scale * 1.5).round(),
                 fadeInDuration: Motion.tab,
                 placeholder: (_, _) => ColoredBox(color: context.c.fill),
                 errorWidget: (_, _, _) => empty,
@@ -113,7 +131,14 @@ class Picture extends ConsumerWidget {
 
 /// A round picture of an account, with the mark of its network.
 class Avatar extends StatelessWidget {
-  const Avatar({super.key, required this.url, required this.name, this.platform, this.size = 40, this.ring});
+  const Avatar({
+    super.key,
+    required this.url,
+    required this.name,
+    this.platform,
+    this.size = 40,
+    this.ring,
+  });
 
   final String url, name;
   final String? platform;
@@ -134,7 +159,9 @@ class Avatar extends StatelessWidget {
         color: c.soft,
         alignment: Alignment.center,
         child: Text(
-          letters.isEmpty ? '' : letters.characters.take(size < 32 ? 1 : 2).toString().toUpperCase(),
+          letters.isEmpty
+              ? ''
+              : letters.characters.take(size < 32 ? 1 : 2).toString().toUpperCase(),
           style: Ty.subS.copyWith(color: c.brandText, fontSize: size * .32, height: 1),
         ),
       ),

@@ -25,7 +25,10 @@ class CodeRequest {
 /// Goes on with whatever the server asks for next, or signs in.
 Future<void> takeAnswer(BuildContext context, WidgetRef ref, Json answer) async {
   if (answer['requires_mfa'] == true) {
-    await context.push('/welcome/code', extra: CodeRequest.second(token: answer['mfa_token'] as String));
+    await context.push(
+      '/welcome/code',
+      extra: CodeRequest.second(token: answer['mfa_token'] as String),
+    );
   } else if (answer['requires_email_verification'] == true) {
     await context.push(
       '/welcome/code',
@@ -87,7 +90,9 @@ class _EmailPageState extends ConsumerState<EmailPage> {
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       setState(
-        () => _wrong = e.trouble == Trouble.signedOut ? context.t.wrongPassword : troubleText(context, e),
+        () => _wrong = e.trouble == Trouble.signedOut
+            ? context.t.wrongPassword
+            : troubleText(context, e),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -232,7 +237,9 @@ class _CodePageState extends ConsumerState<CodePage> {
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       if (!_recovery) _code.clear();
-      setState(() => _wrong = e.trouble == Trouble.offline ? troubleText(context, e) : context.t.wrongCode);
+      setState(
+        () => _wrong = e.trouble == Trouble.offline ? troubleText(context, e) : context.t.wrongCode,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -324,7 +331,9 @@ class _ForgotPageState extends ConsumerState<ForgotPage> {
   Future<void> _send() async {
     setState(() => _busy = true);
     try {
-      await ref.read(apiProvider).post('/auth/password-reset/request', {'email': _email.text.trim()});
+      await ref.read(apiProvider).post('/auth/password-reset/request', {
+        'email': _email.text.trim(),
+      });
       if (mounted) setState(() => _sent = true);
     } on ApiError catch (e) {
       if (mounted) say(context, troubleText(context, e), bad: true);

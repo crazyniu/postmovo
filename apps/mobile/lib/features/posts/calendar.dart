@@ -43,14 +43,21 @@ class CalendarBox extends StatelessWidget {
       child: Column(
         children: [
           AnimatedSize(
-            duration: context.calm ? const Duration(milliseconds: 1) : const Duration(milliseconds: 420),
+            duration: context.calm
+                ? const Duration(milliseconds: 1)
+                : const Duration(milliseconds: 420),
             curve: Motion.glide,
             alignment: Alignment.topCenter,
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 260),
               child: month
                   ? _Month(key: ValueKey(day.month1), day: day, posts: posts, onDay: onDay)
-                  : _Week(key: ValueKey(context.weekStart(day)), day: day, posts: posts, onDay: onDay),
+                  : _Week(
+                      key: ValueKey(context.weekStart(day)),
+                      day: day,
+                      posts: posts,
+                      onDay: onDay,
+                    ),
             ),
           ),
           Semantics(
@@ -205,7 +212,9 @@ class _Month extends StatelessWidget {
           Row(
             children: [
               for (var i = 0; i < 7; i++)
-                Expanded(child: _cell(context, start.plusDays(w * 7 + i), _filled(start.plusDays(w * 7)))),
+                Expanded(
+                  child: _cell(context, start.plusDays(w * 7 + i), _filled(start.plusDays(w * 7))),
+                ),
             ],
           ),
       ],
@@ -215,7 +224,9 @@ class _Month extends StatelessWidget {
   /// Weeks without a post stay low, so that the day below the month is in view.
   bool _filled(DateTime week) {
     final end = week.plusDays(7);
-    return posts.any((p) => p.at!.month == day.month && !p.at!.isBefore(week) && p.at!.isBefore(end));
+    return posts.any(
+      (p) => p.at!.month == day.month && !p.at!.isBefore(week) && p.at!.isBefore(end),
+    );
   }
 
   Widget _cell(BuildContext context, DateTime d, bool filled) {

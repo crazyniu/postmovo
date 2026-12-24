@@ -50,7 +50,9 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
         _title.text = idea.title;
         _body.text = idea.body;
         _group = _groupBefore = board.groupOf(idea);
-        _media.addAll([for (final id in idea.mediaIds) Attachment.saved(board.media[id] ?? {'id': id})]);
+        _media.addAll([
+          for (final id in idea.mediaIds) Attachment.saved(board.media[id] ?? {'id': id}),
+        ]);
       }
       _before = _state;
       if (mounted) setState(() => _ready = true);
@@ -66,7 +68,8 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
     super.dispose();
   }
 
-  String get _state => [_title.text.trim(), _body.text.trim(), ..._media.map((m) => m.id)].join('\u0000');
+  String get _state =>
+      [_title.text.trim(), _body.text.trim(), ..._media.map((m) => m.id)].join('\u0000');
   bool get _empty => _title.text.trim().isEmpty && _body.text.trim().isEmpty && _media.isEmpty;
   bool get _uploading => _media.any((m) => m.id == null && !m.failed);
 
@@ -82,7 +85,11 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
           body: _body.text.trim(),
           mediaIds: [for (final m in _media) ?m.id],
         );
-        _idea = Idea.of(await (_idea == null ? api.post('/scratchpad', body) : api.put('/scratchpad/${_idea!.id}', body)));
+        _idea = Idea.of(
+          await (_idea == null
+              ? api.post('/scratchpad', body)
+              : api.put('/scratchpad/${_idea!.id}', body)),
+        );
         _before = _state;
       }
       if (_idea != null && _group != _groupBefore) {
@@ -105,7 +112,8 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
     final saved = !_ready || await _save();
     if (!mounted) return;
     setState(() => _busy = false);
-    if (saved || await confirm(context, title: t.notSavedTitle, text: t.leaveIdeaText, yes: t.leave)) {
+    if (saved ||
+        await confirm(context, title: t.notSavedTitle, text: t.leaveIdeaText, yes: t.leave)) {
       if (mounted) context.pop();
     }
   }
@@ -141,7 +149,9 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
 
   Future<void> _delete() async {
     final t = context.t, idea = _idea;
-    if (!await confirm(context, title: t.deleteIdeaTitle, text: t.deletePostText, yes: t.delete)) return;
+    if (!await confirm(context, title: t.deleteIdeaTitle, text: t.deletePostText, yes: t.delete)) {
+      return;
+    }
     try {
       if (idea != null) {
         final workspace = await ref.read(workspaceProvider.future);
@@ -179,18 +189,19 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
   @override
   Widget build(BuildContext context) {
     final c = context.c, t = context.t, board = ref.watch(ideasProvider).value;
-    Widget field(TextEditingController text, String hint, TextStyle style, {bool first = false}) => TextField(
-      controller: text,
-      autofocus: first && widget.id == null,
-      maxLines: null,
-      minLines: first ? 1 : 5,
-      textCapitalization: TextCapitalization.sentences,
-      keyboardType: first ? TextInputType.text : TextInputType.multiline,
-      textInputAction: first ? TextInputAction.next : TextInputAction.newline,
-      onChanged: (_) => setState(() {}),
-      style: style.on(c.ink),
-      decoration: InputDecoration.collapsed(hintText: hint, hintStyle: style.on(c.ink3)),
-    );
+    Widget field(TextEditingController text, String hint, TextStyle style, {bool first = false}) =>
+        TextField(
+          controller: text,
+          autofocus: first && widget.id == null,
+          maxLines: null,
+          minLines: first ? 1 : 5,
+          textCapitalization: TextCapitalization.sentences,
+          keyboardType: first ? TextInputType.text : TextInputType.multiline,
+          textInputAction: first ? TextInputAction.next : TextInputAction.newline,
+          onChanged: (_) => setState(() {}),
+          style: style.on(c.ink),
+          decoration: InputDecoration.collapsed(hintText: hint, hintStyle: style.on(c.ink3)),
+        );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (done, _) {
@@ -219,13 +230,20 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
               runSpacing: 10,
               children: [
                 for (final m in _media)
-                  MediaTile(m, onRetry: () => _send(m), onRemove: () => setState(() => _media.remove(m))),
+                  MediaTile(
+                    m,
+                    onRetry: () => _send(m),
+                    onRemove: () => setState(() => _media.remove(m)),
+                  ),
                 Press(
                   label: t.addPhotos,
                   onTap: _pick,
                   child: CustomPaint(
                     painter: DashedFrame(color: c.ink3.withValues(alpha: .5), radius: 20),
-                    child: const SizedBox.square(dimension: 112, child: Center(child: PmIcon('plus', size: 22))),
+                    child: const SizedBox.square(
+                      dimension: 112,
+                      child: Center(child: PmIcon('plus', size: 22)),
+                    ),
                   ),
                 ),
               ],

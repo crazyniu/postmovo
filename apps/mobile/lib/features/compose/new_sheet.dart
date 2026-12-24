@@ -40,7 +40,14 @@ class _NewSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.c, t = context.t, drafts = ref.watch(draftsProvider).value;
-    Widget big(String icon, String title, String sub, Color ground, Color ink, VoidCallback onTap) => Expanded(
+    Widget big(
+      String icon,
+      String title,
+      String sub,
+      Color ground,
+      Color ink,
+      VoidCallback onTap,
+    ) => Expanded(
       child: Press(
         onTap: onTap,
         child: Container(
@@ -52,8 +59,14 @@ class _NewSheet extends ConsumerWidget {
             children: [
               PmIcon(icon, size: 26, color: ink),
               const Spacer(),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(title, style: Ty.head.on(ink))),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(sub, style: Ty.sub.on(ink))),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(title, style: Ty.head.on(ink)),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(sub, style: Ty.sub.on(ink)),
+              ),
             ],
           ),
         ),
@@ -82,8 +95,22 @@ class _NewSheet extends ConsumerWidget {
         Row(
           spacing: 12,
           children: [
-            big('pencil', t.writePost, t.forNowOrLater, c.brand, Palette.onBrand, () => _go(context, '/compose')),
-            big('lightbulb', t.saveIdea, t.justForYou, c.soft, c.brandText, () => _go(context, '/ideas/new')),
+            big(
+              'pencil',
+              t.writePost,
+              t.forNowOrLater,
+              c.brand,
+              Palette.onBrand,
+              () => _go(context, '/compose'),
+            ),
+            big(
+              'lightbulb',
+              t.saveIdea,
+              t.justForYou,
+              c.soft,
+              c.brandText,
+              () => _go(context, '/ideas/new'),
+            ),
           ],
         ),
         const SizedBox(height: 18),

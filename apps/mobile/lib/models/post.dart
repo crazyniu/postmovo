@@ -34,7 +34,9 @@ class Media {
   }
 }
 
-List<Media> _media(Object? rows) => [for (final m in rows as List? ?? const []) Media.of(m as Json)];
+List<Media> _media(Object? rows) => [
+  for (final m in rows as List? ?? const []) Media.of(m as Json),
+];
 
 /// The post on one channel.
 class Outlet {
@@ -119,7 +121,8 @@ class Post {
 
   PostState get state {
     if (status == 'publishing') return PostState.sending;
-    final failed = outlets.where((o) => o.isFailed).length, live = outlets.where((o) => o.isLive).length;
+    final failed = outlets.where((o) => o.isFailed).length,
+        live = outlets.where((o) => o.isLive).length;
     if (failed > 0) return live > 0 ? PostState.partly : PostState.failed;
     return switch (status) {
       'published' => PostState.live,
@@ -136,7 +139,10 @@ class Post {
   factory Post.of(Json j) {
     final segments = (j['segments'] as List? ?? const []).cast<Json>();
     final outlets = [for (final r in j['renditions'] as List? ?? const []) Outlet.of(r as Json)];
-    final text = segments.map((s) => s['body'] as String? ?? '').where((s) => s.isNotEmpty).join('\n\n');
+    final text = segments
+        .map((s) => s['body'] as String? ?? '')
+        .where((s) => s.isNotEmpty)
+        .join('\n\n');
     final own = _media(j['media']);
     return Post(
       id: j['id'] as String,

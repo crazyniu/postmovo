@@ -163,6 +163,7 @@ type OIDCBackchannelLogoutOutput struct {
 func (h *OIDCHandler) RegisterRoutes(api huma.API) {
 	h.registerPublicRoutes(api)
 	h.registerAuthenticatedRoutes(api)
+	h.registerAppRoutes(api)
 }
 
 func (h *OIDCHandler) registerPublicRoutes(api huma.API) {
@@ -481,6 +482,9 @@ func (h *OIDCHandler) registerOIDCLogoutRoute(api huma.API) {
 }
 
 func (h *OIDCHandler) callback(ctx context.Context, input *OIDCCallbackInput) (*huma.StreamResponse, error) {
+	if location := identity.AppReturnURL(input.State, input.Code, input.Error); location != "" {
+		return oidcRedirect(location), nil
+	}
 	if input.Error != "" {
 		message := "Identity provider sign-in was cancelled."
 		if input.Error != "access_denied" {
@@ -548,21 +552,12 @@ func (h *OIDCHandler) completeLoginCallback(
 	completion *identity.Completion,
 	expiredBinding *http.Cookie,
 ) (*huma.StreamResponse, error) {
-	issued, err := h.auth.issueAuthSession(ctx, completion.User)
+	issued, err := h.issueCompletionSession(ctx, completion)
 	if errors.Is(err, errAccountDisabled) {
 		return h.loginErrorRedirect(err)
 	}
 	if err != nil {
 		return nil, err
-	}
-	if issued.sessionID == "" {
-		return nil, huma.Error500InternalServerError("failed to create OIDC session")
-	}
-	if err := h.recordCompletionAssurance(ctx, completion, issued.sessionID, completion.User.ID); err != nil {
-		if h.auth.sessions != nil {
-			_ = h.auth.sessions.RevokeSession(ctx, completion.User.ID, issued.sessionID)
-		}
-		return nil, huma.Error500InternalServerError("failed to record OIDC session assurance")
 	}
 	location := absoluteOpenPostURL(h.identity.PublicURL(), completion.Request.ReturnPath)
 	if issued.response.Body.User != nil && issued.response.Body.User.LegalAcceptanceRequired {
@@ -573,6 +568,23 @@ func (h *OIDCHandler) completeLoginCallback(
 		expiredBinding,
 		issued.cookie,
 	), nil
+}
+
+func (h *OIDCHandler) issueCompletionSession(ctx context.Context, completion *identity.Completion) (issuedAuthSession, error) {
+	issued, err := h.auth.issueAuthSession(ctx, completion.User)
+	if err != nil {
+		return issuedAuthSession{}, err
+	}
+	if issued.sessionID == "" {
+		return issuedAuthSession{}, huma.Error500InternalServerError("failed to create OIDC session")
+	}
+	if err := h.recordCompletionAssurance(ctx, completion, issued.sessionID, completion.User.ID); err != nil {
+		if h.auth.sessions != nil {
+			_ = h.auth.sessions.RevokeSession(ctx, completion.User.ID, issued.sessionID)
+		}
+		return issuedAuthSession{}, huma.Error500InternalServerError("failed to record OIDC session assurance")
+	}
+	return issued, nil
 }
 
 func (h *OIDCHandler) recordCompletionAssurance(

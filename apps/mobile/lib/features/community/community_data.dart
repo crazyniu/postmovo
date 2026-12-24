@@ -27,13 +27,15 @@ class Comment {
   bool get open => !ours && raw['read_at'] == null;
   bool can(String action) => raw['can_$action'] == true;
 
-  String get author => [
-    raw['author_handle'],
-    raw['author_name'],
-  ].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => '…').replaceFirst(RegExp('^@'), '');
+  String get author => [raw['author_handle'], raw['author_name']]
+      .whereType<String>()
+      .firstWhere((s) => s.isNotEmpty, orElse: () => '…')
+      .replaceFirst(RegExp('^@'), '');
 
-  String get postText => (_some('publication_title') ?? _some('publication_excerpt') ?? '').replaceAll(RegExp(r'\s+'), ' ');
-  DateTime get at => DateTime.parse(_some('remote_created_at') ?? raw['created_at'] as String).toLocal();
+  String get postText => (_some('publication_title') ?? _some('publication_excerpt') ?? '')
+      .replaceAll(RegExp(r'\s+'), ' ');
+  DateTime get at =>
+      DateTime.parse(_some('remote_created_at') ?? raw['created_at'] as String).toLocal();
   String get postKey => _some('rendition_id') ?? postId ?? id;
 
   String? _some(String key) => switch (raw[key]) {
@@ -75,7 +77,9 @@ final commentsProvider = FutureProvider.family<CommentPageOf, bool>((ref, waitin
 /// The comment with what was said before it, oldest first.
 final threadProvider = FutureProvider.autoDispose.family<List<Comment>, String>((ref, id) async {
   final workspace = await ref.watch(workspaceProvider.future);
-  final answer = await ref.watch(apiProvider).get('/engagement/$id', {'workspace_id': workspace.id});
+  final answer = await ref.watch(apiProvider).get('/engagement/$id', {
+    'workspace_id': workspace.id,
+  });
   return [
     for (final p in answer['parents'] as List? ?? const []) Comment(p as Json),
     Comment(answer['item'] as Json),
@@ -87,13 +91,18 @@ final savedRepliesProvider = FutureProvider<List<(String, String)>>((ref) async 
   final workspace = await ref.watch(workspaceProvider.future);
   final answer = await ref.watch(apiProvider).get('/saved-replies', {'workspace_id': workspace.id});
   return [
-    for (final r in (answer['replies'] as List? ?? const []).cast<Json>()) (r['title'] as String, r['body'] as String),
+    for (final r in (answer['replies'] as List? ?? const []).cast<Json>())
+      (r['title'] as String, r['body'] as String),
   ];
 });
 
 Future<void> markComments(WidgetRef ref, List<String> ids, {required bool done}) async {
   final workspace = await ref.read(workspaceProvider.future);
-  await ref.read(apiProvider).post('/engagement/state', {'workspace_id': workspace.id, 'ids': ids, 'read': done});
+  await ref.read(apiProvider).post('/engagement/state', {
+    'workspace_id': workspace.id,
+    'ids': ids,
+    'read': done,
+  });
 }
 
 Future<void> actOnComment(WidgetRef ref, String id, String action, {String? message}) async {

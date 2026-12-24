@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/days.dart';
+import '../../core/offline.dart';
 import '../../models/people.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
@@ -14,9 +15,11 @@ import '../../ui/plane.dart';
 import '../../ui/shell.dart';
 import '../../ui/tab_header.dart';
 import '../../ui/tokens.dart';
+import '../account/account_data.dart';
 import 'calendar.dart';
 import 'post_card.dart';
 import 'posts_data.dart';
+import 'strips.dart';
 
 /// The first page: the chosen day as a trail, with what went out, now, what comes and what is free.
 class PostsPage extends ConsumerStatefulWidget {
@@ -40,7 +43,10 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
       if (!mounted || !TickerMode.valuesOf(context).enabled) return;
       final posts = ref.read(monthPostsProvider(_day.month1)).value ?? const [];
       final now = DateTime.now();
-      if (posts.any((p) => p.state == PostState.sending || (p.state == PostState.planned && p.at!.isBefore(now)))) {
+      if (posts.any(
+        (p) =>
+            p.state == PostState.sending || (p.state == PostState.planned && p.at!.isBefore(now)),
+      )) {
         postsChanged(ref);
       }
       setState(() {});
@@ -76,7 +82,8 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
   @override
   Widget build(BuildContext context) {
     final month = _day.month1;
-    final posts = ref.watch(monthPostsProvider(month)), slots = ref.watch(monthSlotsProvider(month)).value ?? const [];
+    final posts = ref.watch(monthPostsProvider(month)),
+        slots = ref.watch(monthSlotsProvider(month)).value ?? const [];
     final failed = ref.watch(failedPostsProvider).value ?? const [];
     final all = posts.value;
     return SafeArea(
@@ -103,7 +110,21 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
                     onDay: (day) => setState(() => _day = day),
                     onMonth: (open) => setState(() => _month = open),
                   ),
-                  if (failed.isNotEmpty && !_month) FailureStrip(failed.first, more: failed.length - 1, onTap: () => _open(failed.first)),
+                  if (!_month)
+                    if (ref.watch(offlineProvider))
+                      const OfflineStrip()
+                    else if (failed.isNotEmpty)
+                      FailureStrip(
+                        failed.first,
+                        more: failed.length - 1,
+                        onTap: () => _open(failed.first),
+                      )
+                    else if (ref.watch(planProvider).value case final plan?
+                        when plan.pastDue && plan.canManage)
+                      const PaymentStrip()
+                    else if (ref.watch(assistantHintProvider) &&
+                        (all?.where((p) => p.state == PostState.live).length ?? 0) >= 3)
+                      const AssistantStrip(),
                   const SizedBox(height: 16),
                   if (_month)
                     Padding(
@@ -151,7 +172,12 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
 }
 
 class _Header extends ConsumerWidget {
-  const _Header({required this.day, required this.month, required this.summary, required this.onTitle});
+  const _Header({
+    required this.day,
+    required this.month,
+    required this.summary,
+    required this.onTitle,
+  });
 
   final DateTime day;
   final bool month;
@@ -211,7 +237,8 @@ class _Header extends ConsumerWidget {
     context,
     (context) => Consumer(
       builder: (context, ref, _) {
-        final only = ref.watch(channelFilterProvider), set = ref.read(channelFilterProvider.notifier).set;
+        final only = ref.watch(channelFilterProvider),
+            set = ref.read(channelFilterProvider.notifier).set;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -226,9 +253,16 @@ class _Header extends ConsumerWidget {
               PmRow(
                 title: ch.name,
                 sub: networkName(ch.platform),
-                lead: Avatar(url: ch.avatar, name: ch.name, platform: ch.platform, size: 38, ring: context.c.raised),
+                lead: Avatar(
+                  url: ch.avatar,
+                  name: ch.name,
+                  platform: ch.platform,
+                  size: 38,
+                  ring: context.c.raised,
+                ),
                 end: Tick(only.contains(ch.id)),
-                onTap: () => set(only.contains(ch.id) ? ({...only}..remove(ch.id)) : {...only, ch.id}),
+                onTap: () =>
+                    set(only.contains(ch.id) ? ({...only}..remove(ch.id)) : {...only, ch.id}),
               ),
             const SizedBox(height: 12),
             BigButton(context.t.done, onTap: () => Navigator.of(context).pop()),
@@ -237,59 +271,6 @@ class _Header extends ConsumerWidget {
       },
     ),
   );
-}
-
-/// A post that did not arrive: opens from above so that it is not missed.
-class FailureStrip extends StatelessWidget {
-  const FailureStrip(this.post, {super.key, required this.more, required this.onTap});
-
-  final Post post;
-  final int more;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c, t = context.t, outlet = post.outlets.where((o) => o.isFailed).firstOrNull;
-    final network = networkName(outlet?.platform ?? '');
-    return TweenAnimationBuilder(
-      tween: Tween(begin: context.calm ? 1.0 : 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 400),
-      curve: Motion.settle,
-      builder: (_, v, child) => ClipRect(
-        child: Align(alignment: Alignment.bottomCenter, heightFactor: v, child: child),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: Press(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(color: c.badSoft, borderRadius: BorderRadius.circular(Radii.m)),
-            child: Row(
-              spacing: 10,
-              children: [
-                PmIcon('triangle-alert', size: 20, color: c.bad),
-                Expanded(
-                  child: Text(
-                    more > 0
-                        ? t.failedMany(more + 1)
-                        : post.at == null
-                        ? t.failedOn(network)
-                        : t.failedOnDay(context.dayWord(post.at!), network),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Ty.subM.on(c.bad),
-                  ),
-                ),
-                Text(t.fix, style: Ty.subS.on(c.bad)),
-                PmIcon('chevron-right', size: 16, color: c.bad, flip: true),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// The posts and free times of a day on the dashed trail, and what comes the day after.
@@ -328,7 +309,8 @@ class DayTrail extends StatelessWidget {
       return _NothingYet(day: day, free: free, onWrite: onWrite);
     }
 
-    Widget row(Widget node, Widget card, {double? top}) => plain ? card : _stop(node, card, top: top);
+    Widget row(Widget node, Widget card, {double? top}) =>
+        plain ? card : _stop(node, card, top: top);
     final stops = <(DateTime, Widget)>[
       for (final p in own)
         (p.at!, row(TrailNode(p.state), PostCard(p, onTap: () => onOpen(p)), top: 16)),
@@ -368,7 +350,8 @@ class DayTrail extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 40, top: 8),
               child: Text(context.fullDay(after), style: Ty.subS.on(context.c.ink2)),
             ),
-            for (final p in next) _stop(TrailNode(p.state), PostCard(p, onTap: () => onOpen(p)), top: 16),
+            for (final p in next)
+              _stop(TrailNode(p.state), PostCard(p, onTap: () => onOpen(p)), top: 16),
           ],
         ],
       ),
@@ -379,7 +362,10 @@ class DayTrail extends StatelessWidget {
     crossAxisAlignment: top == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
     spacing: 14,
     children: [
-      Padding(padding: EdgeInsets.only(top: top ?? 0), child: node),
+      Padding(
+        padding: EdgeInsets.only(top: top ?? 0),
+        child: node,
+      ),
       Expanded(child: card),
     ],
   );
@@ -396,9 +382,7 @@ class _NowLine extends StatelessWidget {
     children: [
       const PlaneDisc(size: 26),
       Text(context.t.nowAt(context.clock(now)), style: Ty.capS.on(context.c.brandText)),
-      Expanded(
-        child: Container(height: 1.5, color: context.c.brandText.withValues(alpha: .25)),
-      ),
+      Expanded(child: Container(height: 1.5, color: context.c.brandText.withValues(alpha: .25))),
     ],
   );
 }

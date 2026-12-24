@@ -1,9 +1,16 @@
 import '../core/api.dart';
 
 class Person {
-  const Person({required this.id, required this.name, required this.email, required this.avatar});
+  const Person({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.avatar,
+    required this.hasPassword,
+  });
 
   final String id, name, email, avatar;
+  final bool hasPassword;
 
   factory Person.of(Json j) => Person(
     id: j['id'] as String,
@@ -14,6 +21,7 @@ class Person {
     ].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => ''),
     email: j['email'] as String? ?? '',
     avatar: j['avatar_url'] as String? ?? '',
+    hasPassword: j['password_usable'] == true,
   );
 }
 

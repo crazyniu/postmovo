@@ -283,6 +283,7 @@ type GetAuthURLInput struct {
 	ServerName     string `query:"server_name" doc:"Mastodon server name from config (required for mastodon)"`
 	InstanceURL    string `query:"instance_url" doc:"Mastodon instance URL to dynamically register"`
 	Intent         string `query:"intent" enum:"production,certification_test" default:"production" doc:"Typed execution intent; certification_test requires an unscoped instance administrator"`
+	App            bool   `query:"app" hidden:"true" doc:"Return to the PostMovo phone app"`
 }
 
 type GetAuthURLOutput struct {

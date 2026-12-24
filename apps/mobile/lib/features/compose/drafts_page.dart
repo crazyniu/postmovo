@@ -33,7 +33,9 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
 
   Future<bool> _delete(Post post) async {
     final t = context.t;
-    if (!await confirm(context, title: t.deleteDraftTitle, text: t.deletePostText, yes: t.delete)) return false;
+    if (!await confirm(context, title: t.deleteDraftTitle, text: t.deletePostText, yes: t.delete)) {
+      return false;
+    }
     try {
       await ref.read(apiProvider).delete('/publications/${post.id}', {
         'confirm': true,
@@ -81,13 +83,22 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
       ),
       children: [
         if (_searching)
-          SearchField(controller: _search, hint: t.search, autofocus: true, onChanged: (_) => setState(() {})),
+          SearchField(
+            controller: _search,
+            hint: t.search,
+            autofocus: true,
+            onChanged: (_) => setState(() {}),
+          ),
         if (all == null)
           drafts.hasError
               ? TroubleBox(drafts.error!, onRetry: () => ref.invalidate(draftsProvider))
               : const Skeleton([110, 110, 110])
         else if (shown.isEmpty)
-          EmptyBox(icon: 'pencil', title: word.isEmpty ? t.noDrafts : t.nothingFound, text: word.isEmpty ? t.noDraftsText : '')
+          EmptyBox(
+            icon: 'pencil',
+            title: word.isEmpty ? t.noDrafts : t.nothingFound,
+            text: word.isEmpty ? t.noDraftsText : '',
+          )
         else
           for (final post in shown)
             Dismissible(
@@ -101,7 +112,10 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
               background: Container(
                 alignment: AlignmentDirectional.centerEnd,
                 padding: const EdgeInsets.symmetric(horizontal: 24),
-                decoration: BoxDecoration(color: context.c.badSoft, borderRadius: BorderRadius.circular(Radii.l)),
+                decoration: BoxDecoration(
+                  color: context.c.badSoft,
+                  borderRadius: BorderRadius.circular(Radii.l),
+                ),
                 child: PmIcon('trash-2', size: 22, color: context.c.bad),
               ),
               child: _Draft(post, onTap: () => context.push('/compose/${post.id}')),

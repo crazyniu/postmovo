@@ -96,7 +96,8 @@ class PmRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final first = lead ?? (icon == null ? null : IconTile(icon!, color: iconColor, ground: iconGround));
+    final first =
+        lead ?? (icon == null ? null : IconTile(icon!, color: iconColor, ground: iconGround));
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 11),
       child: Row(
@@ -127,7 +128,12 @@ class PmRow extends StatelessWidget {
             const SizedBox(width: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 130),
-              child: Text(value!, maxLines: 1, overflow: TextOverflow.ellipsis, style: Ty.sub.on(c.ink3)),
+              child: Text(
+                value!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Ty.sub.on(c.ink3),
+              ),
             ),
           ],
           if (end != null) ...[const SizedBox(width: 10), end!],
@@ -316,7 +322,9 @@ Future<T?> showSheet<T>(BuildContext context, WidgetBuilder builder, {bool scrol
       clipBehavior: Clip.antiAlias,
       sheetAnimationStyle: AnimationStyle(
         duration: context.calm ? const Duration(milliseconds: 1) : Motion.sheet,
-        reverseDuration: context.calm ? const Duration(milliseconds: 1) : const Duration(milliseconds: 320),
+        reverseDuration: context.calm
+            ? const Duration(milliseconds: 1)
+            : const Duration(milliseconds: 320),
         curve: Motion.glide,
         reverseCurve: Motion.glide.flipped,
       ),
@@ -401,7 +409,10 @@ class Skeleton extends StatefulWidget {
 }
 
 class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
-  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+  late final _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
   Timer? _wait;
   bool _shown = false;
 
@@ -477,7 +488,11 @@ class TroubleBox extends StatelessWidget {
       spacing: 14,
       children: [
         IconTile('triangle-alert', color: context.c.bad, ground: context.c.badSoft, size: 48),
-        Text(troubleText(context, error), textAlign: TextAlign.center, style: Ty.body.on(context.c.ink2)),
+        Text(
+          troubleText(context, error),
+          textAlign: TextAlign.center,
+          style: Ty.body.on(context.c.ink2),
+        ),
         SmallButton(context.t.tryAgain, onTap: onRetry),
       ],
     ),
@@ -486,7 +501,14 @@ class TroubleBox extends StatelessWidget {
 
 /// Nothing here yet, and what would bring something.
 class EmptyBox extends StatelessWidget {
-  const EmptyBox({super.key, required this.icon, required this.title, this.text = '', this.action, this.onAction});
+  const EmptyBox({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.text = '',
+    this.action,
+    this.onAction,
+  });
 
   final String icon, title, text;
   final String? action;
@@ -511,7 +533,13 @@ class EmptyBox extends StatelessWidget {
 }
 
 /// A short word at the lower edge; it goes by itself.
-void say(BuildContext context, String text, {bool bad = false, String? action, VoidCallback? onAction}) {
+void say(
+  BuildContext context,
+  String text, {
+  bool bad = false,
+  String? action,
+  VoidCallback? onAction,
+}) {
   final c = context.c;
   if (bad) HapticFeedback.mediumImpact();
   ScaffoldMessenger.of(context)
@@ -565,7 +593,11 @@ Future<bool> confirm(
             onTap: () => Navigator.of(context).pop(true),
           ),
           const SizedBox(height: 4),
-          BigButton(context.t.cancel, kind: Kind.ghost, onTap: () => Navigator.of(context).pop(false)),
+          BigButton(
+            context.t.cancel,
+            kind: Kind.ghost,
+            onTap: () => Navigator.of(context).pop(false),
+          ),
         ],
       ),
     ) ??
@@ -580,10 +612,9 @@ Route<T> risingRoute<T>(Widget page) => PageRouteBuilder<T>(
   transitionsBuilder: (context, v, _, child) => context.calm
       ? FadeTransition(opacity: v, child: child)
       : SlideTransition(
-          position: Tween(
-            begin: const Offset(0, 1),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(parent: v, curve: Motion.glide, reverseCurve: Motion.glide.flipped)),
+          position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
+            CurvedAnimation(parent: v, curve: Motion.glide, reverseCurve: Motion.glide.flipped),
+          ),
           child: child,
         ),
 );

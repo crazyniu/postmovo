@@ -1,7 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/days.dart';
@@ -10,6 +8,7 @@ import '../../ui/controls.dart';
 import '../../ui/marks.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
+import '../../ui/wheel.dart';
 import '../posts/posts_data.dart';
 
 /// Null [at] means right away.
@@ -74,7 +73,9 @@ class _TimeSheetState extends ConsumerState<_TimeSheet> {
     if (_day != null) return;
     final slots = ref.read(nextSlotsProvider(widget.channelKey));
     final wish = widget.at ?? slots.firstOrNull ?? DateTime.now().add(const Duration(hours: 1));
-    _at = _round(wish.isAfter(DateTime.now()) ? wish : DateTime.now().add(const Duration(minutes: 10)));
+    _at = _round(
+      wish.isAfter(DateTime.now()) ? wish : DateTime.now().add(const Duration(minutes: 10)),
+    );
     _day = FixedExtentScrollController(initialItem: _dayIndex(_at));
     _hour = FixedExtentScrollController(initialItem: _long ? _at.hour : _at.hour % 12);
     _minute = FixedExtentScrollController(initialItem: _at.minute ~/ 5);
@@ -124,7 +125,9 @@ class _TimeSheetState extends ConsumerState<_TimeSheet> {
     final c = context.c, t = context.t, now = DateTime.now();
     final slots = ref.watch(nextSlotsProvider(widget.channelKey));
     final next = slots.firstOrNull, tomorrow = now.day0.plusDays(1);
-    final early = slots.where((s) => !s.isBefore(tomorrow)).firstOrNull ?? tomorrow.add(const Duration(hours: 9));
+    final early =
+        slots.where((s) => !s.isBefore(tomorrow)).firstOrNull ??
+        tomorrow.add(const Duration(hours: 9));
     final past = !_now && _at.isBefore(now);
 
     Widget quick(String title, String sub, bool on, VoidCallback onTap) => Expanded(
@@ -145,30 +148,19 @@ class _TimeSheetState extends ConsumerState<_TimeSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 1,
             children: [
-              FittedBox(fit: BoxFit.scaleDown, child: Text(title, style: Ty.subS.on(on ? c.brandText : c.ink))),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(sub, style: Ty.sub.on(on ? c.brandText : c.ink2))),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(title, style: Ty.subS.on(on ? c.brandText : c.ink)),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(sub, style: Ty.sub.on(on ? c.brandText : c.ink2)),
+              ),
             ],
           ),
         ),
       ),
     );
-
-    Widget wheel(FixedExtentScrollController? hand, int flex, int? count, String Function(int) text, {bool loop = false}) =>
-        Expanded(
-          flex: flex,
-          child: CupertinoPicker.builder(
-            scrollController: hand,
-            itemExtent: 38,
-            squeeze: 1.05,
-            diameterRatio: 1.7,
-            selectionOverlay: null,
-            onSelectedItemChanged: (_) => _read(),
-            childCount: loop ? null : count,
-            itemBuilder: (_, i) => Center(
-              child: Text(text(loop ? i % count! : i), maxLines: 1, style: Ty.head.on(c.ink)),
-            ),
-          ),
-        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -197,38 +189,30 @@ class _TimeSheetState extends ConsumerState<_TimeSheet> {
           ],
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 176,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                height: 44,
-                decoration: BoxDecoration(
-                  color: _now ? c.fill.withValues(alpha: .4) : c.fill,
-                  borderRadius: BorderRadius.circular(Radii.m),
-                ),
-              ),
-              AnimatedOpacity(
-                duration: Motion.tab,
-                opacity: _now ? .35 : 1,
-                child: Row(
-                  children: [
-                    wheel(_day, 5, _days, (i) => context.dayWord(_first.plusDays(i))),
-                    wheel(_hour, 2, _long ? 24 : 12, (i) {
-                      return _long ? '$i'.padLeft(2, '0') : '${i == 0 ? 12 : i}';
-                    }, loop: true),
-                    wheel(_minute, 2, 12, (i) => '${i * 5}'.padLeft(2, '0'), loop: true),
-                    if (!_long)
-                      wheel(_half, 2, 2, (i) {
-                        return DateFormat('a', Localizations.localeOf(context).toString()).format(DateTime(2026, 1, 1, i * 12));
-                      }),
-                  ],
-                ),
-              ),
-            ],
+        Wheels(quiet: _now, [
+          Wheel(
+            _day,
+            flex: 5,
+            count: _days,
+            onTurn: _read,
+            text: (i) => context.dayWord(_first.plusDays(i)),
           ),
-        ),
+          Wheel(
+            _hour,
+            count: _long ? 24 : 12,
+            loop: true,
+            onTurn: _read,
+            text: (i) => _long ? '$i'.padLeft(2, '0') : '${i == 0 ? 12 : i}',
+          ),
+          Wheel(
+            _minute,
+            count: 12,
+            loop: true,
+            onTurn: _read,
+            text: (i) => '${i * 5}'.padLeft(2, '0'),
+          ),
+          if (!_long) Wheel(_half, count: 2, onTurn: _read, text: (i) => halfOfDay(context, i)),
+        ]),
         const SizedBox(height: 14),
         BigButton(
           _now

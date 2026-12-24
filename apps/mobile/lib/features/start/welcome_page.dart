@@ -2,13 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/api.dart';
+import '../../core/browser_sign_in.dart';
+import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
 
@@ -36,7 +41,12 @@ class WelcomePage extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(20, 24, 20, 16 + MediaQuery.paddingOf(context).bottom),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    24,
+                    20,
+                    16 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -65,8 +75,48 @@ class WelcomePage extends StatelessWidget {
 
 /// The ways in. Apple stands first on the iPhone, as the App Store asks; Android has
 /// Google and e-mail only.
-class _Ways extends StatelessWidget {
+class _Ways extends ConsumerStatefulWidget {
   const _Ways();
+
+  @override
+  ConsumerState<_Ways> createState() => _WaysState();
+}
+
+/// Signs in with [provider]. False means Apple hid an address nobody here knows yet.
+Future<bool> continueWith(
+  BuildContext context,
+  WidgetRef ref,
+  String provider, {
+  bool signup = false,
+}) async {
+  try {
+    final api = ref.read(apiProvider), answer = await browserSignIn(api, provider, signup: signup);
+    if (answer == null) return true;
+    final token = answer['token'] as String;
+    if ((answer['user'] as Json?)?['legal_acceptance_required'] == true) {
+      // The line below these keys says so.
+      final own = Api(token: token, onSignedOut: () {});
+      await own.post('/auth/legal-acceptance', {'accepted_legal': true});
+    }
+    await ref.read(sessionProvider.notifier).signIn(token);
+  } on ApiError catch (e) {
+    if (e.trouble == Trouble.conflict && !signup) return false;
+    if (context.mounted) say(context, troubleText(context, e), bad: true);
+  }
+  return true;
+}
+
+class _WaysState extends ConsumerState<_Ways> {
+  String? _busy;
+
+  Future<void> _go(String provider) async {
+    if (_busy != null) return;
+    setState(() => _busy = provider);
+    final known = await continueWith(context, ref, provider);
+    if (!mounted) return;
+    setState(() => _busy = null);
+    if (!known) await context.push('/welcome/before');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +132,13 @@ class _Ways extends StatelessWidget {
       return Column(
         spacing: 10,
         children: [
-          BigButton(t.continueGoogle, kind: Kind.solid, leading: googleMark, onTap: () {}),
+          BigButton(
+            t.continueGoogle,
+            kind: Kind.solid,
+            leading: googleMark,
+            busy: _busy != null,
+            onTap: () => _go('google'),
+          ),
           email,
         ],
       );
@@ -98,17 +154,105 @@ class _Ways extends StatelessWidget {
             height: 21,
             colorFilter: ColorFilter.mode(c.onSolid, BlendMode.srcIn),
           ),
-          onTap: () {},
+          busy: _busy == 'apple',
+          onTap: () => _go('apple'),
         ),
         Row(
           spacing: 10,
           children: [
             Expanded(
-              child: BigButton('Google', outlined: true, leading: googleMark, onTap: () {}),
+              child: BigButton(
+                'Google',
+                outlined: true,
+                leading: googleMark,
+                busy: _busy == 'google',
+                onTap: () => _go('google'),
+              ),
             ),
             Expanded(child: email),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// Apple hides the address on request: then only the person knows whether they were here before.
+class BeforePage extends ConsumerStatefulWidget {
+  const BeforePage({super.key});
+
+  @override
+  ConsumerState<BeforePage> createState() => _BeforePageState();
+}
+
+class _BeforePageState extends ConsumerState<BeforePage> {
+  bool _busy = false;
+
+  Future<void> _join() async {
+    setState(() => _busy = true);
+    await continueWith(context, ref, 'apple', signup: true);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, t = context.t;
+    Widget tile(Color color, Widget mark) => Container(
+      width: 76,
+      height: 76,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(22)),
+      child: mark,
+    );
+    return PmPage(
+      bar: const NavBar(),
+      gap: 10,
+      foot: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 10,
+        children: [
+          BigButton(
+            t.beforeYes,
+            onTap: () {
+              say(context, t.beforeHow);
+              context.pop();
+            },
+          ),
+          BigButton(t.beforeNo, kind: Kind.plain, busy: _busy, onTap: _join),
+        ],
+      ),
+      children: [
+        const SizedBox(height: 60),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 10,
+          children: [
+            tile(
+              c.solid,
+              SvgPicture.asset(
+                'assets/brand/apple.svg',
+                height: 36,
+                colorFilter: ColorFilter.mode(c.onSolid, BlendMode.srcIn),
+              ),
+            ),
+            SizedBox(
+              width: 50,
+              height: 4,
+              child: CustomPaint(
+                painter: TrailPainter(
+                  (s) => Path()
+                    ..moveTo(0, s.height / 2)
+                    ..lineTo(s.width, s.height / 2),
+                  color: c.trail,
+                ),
+              ),
+            ),
+            const PlaneDisc(size: 76),
+          ],
+        ),
+        const SizedBox(height: 30),
+        Text(t.beforeTitle, textAlign: TextAlign.center, style: Ty.large.on(c.ink)),
+        Text(t.beforeText, textAlign: TextAlign.center, style: Ty.body.on(c.ink2)),
       ],
     );
   }
@@ -138,9 +282,12 @@ class _LegalLineState extends State<LegalLine> {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t, link = TextStyle(color: context.c.ink2, decoration: TextDecoration.underline);
+    final t = context.t,
+        link = TextStyle(color: context.c.ink2, decoration: TextDecoration.underline);
     // The sentence marks the two places as {terms} and {privacy}, in the order each language needs.
-    final parts = t.legalLine('\u0001', '\u0002').split(RegExp('(?=[\u0001\u0002])|(?<=[\u0001\u0002])'));
+    final parts = t
+        .legalLine('\u0001', '\u0002')
+        .split(RegExp('(?=[\u0001\u0002])|(?<=[\u0001\u0002])'));
     return Text.rich(
       TextSpan(
         children: [
@@ -178,7 +325,10 @@ class _Scene extends StatelessWidget {
     Widget net(String name, double x, double y, double size, int order) => Positioned(
       left: x,
       top: y,
-      child: _Bob(order: order, child: NetworkMark(name, size: size)),
+      child: _Bob(
+        order: order,
+        child: NetworkMark(name, size: size),
+      ),
     );
     return FittedBox(
       fit: BoxFit.scaleDown,

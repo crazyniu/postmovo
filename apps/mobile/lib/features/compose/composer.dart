@@ -13,7 +13,10 @@ import '../../models/post.dart';
 
 /// A picture or film of the post: already on the server, or on its way there.
 class Attachment {
-  Attachment.saved(Json this.raw) : id = raw['id'] as String, file = null, mime = raw['mime_type'] as String? ?? '';
+  Attachment.saved(Json this.raw)
+    : id = raw['id'] as String,
+      file = null,
+      mime = raw['mime_type'] as String? ?? '';
   Attachment.local(XFile this.file) : raw = null, mime = _mime(file);
 
   final Json? raw;
@@ -56,7 +59,8 @@ class Attachment {
         id = session['media_id'] as String;
         return onStep();
       }
-      final plan = session['upload'] as Json, url = Uri.parse(serverUrl).resolve(plan['url'] as String);
+      final plan = session['upload'] as Json,
+          url = Uri.parse(serverUrl).resolve(plan['url'] as String);
       final own = url.toString().startsWith('$serverUrl/');
       await Dio().requestUri<void>(
         url,
@@ -106,7 +110,8 @@ class Attachment {
 
 /// One text of the post. Threads written on the computer have several.
 class Part {
-  Part({this.id, this.text = '', List<Attachment>? media, this.raw = const {}}) : media = media ?? [];
+  Part({this.id, this.text = '', List<Attachment>? media, this.raw = const {}})
+    : media = media ?? [];
 
   factory Part.of(Json j) => Part(
     id: j['id'] as String,
@@ -162,7 +167,8 @@ class Version {
   /// Threads joined or rearranged on the computer keep their arrangement.
   bool get arranged {
     final segments = (raw?['segments'] as List? ?? const []).cast<Json>();
-    return segments.length > 1 || segments.any((s) => (s['source_overrides'] as List? ?? const []).isNotEmpty);
+    return segments.length > 1 ||
+        segments.any((s) => (s['source_overrides'] as List? ?? const []).isNotEmpty);
   }
 
   Json input(String channelId, List<Part> parts) {
@@ -182,7 +188,11 @@ class Version {
       if (arranged || (parts.length == 1 && (text != null || segments.isNotEmpty)))
         'segments': [
           if (segments.isEmpty)
-            {'publication_segment_id': parts.first.id ?? 'p0', 'body_override': ?text, 'media_inherited': true},
+            {
+              'publication_segment_id': parts.first.id ?? 'p0',
+              'body_override': ?text,
+              'media_inherited': true,
+            },
           for (final s in segments)
             {
               'publication_segment_id': s['publication_segment_id'],
@@ -194,7 +204,10 @@ class Version {
               'media_inherited': s['media_inherited'] != false,
               'settings': s['settings'] ?? const <String, dynamic>{},
               if (s['media_inherited'] == false)
-                'media': [for (final m in s['media'] as List? ?? const []) Attachment.saved(m as Json).input],
+                'media': [
+                  for (final m in s['media'] as List? ?? const [])
+                    Attachment.saved(m as Json).input,
+                ],
             },
         ],
     };
@@ -257,7 +270,8 @@ class Composer extends ChangeNotifier {
   Part get first => parts.first;
 
   Version version(String channelId) => versions[channelId] ??= Version();
-  String textOf(String channelId) => versions[channelId]?.text ?? parts.map((p) => p.text).join('\n\n');
+  String textOf(String channelId) =>
+      versions[channelId]?.text ?? parts.map((p) => p.text).join('\n\n');
 
   Future<void> open(String id) async => _take(await api.get('/publications/$id'), fill: true);
 
@@ -268,7 +282,8 @@ class Composer extends ChangeNotifier {
         .toList();
     if (parts.isEmpty) parts = [Part()];
     channels.addAll([
-      for (final r in raw['renditions'] as List? ?? const []) (r as Json)['social_account_id'] as String,
+      for (final r in raw['renditions'] as List? ?? const [])
+        (r as Json)['social_account_id'] as String,
     ]);
     touch();
   }
@@ -281,7 +296,8 @@ class Composer extends ChangeNotifier {
       channels
         ..clear()
         ..addAll([
-          for (final r in raw['renditions'] as List? ?? const []) (r as Json)['social_account_id'] as String,
+          for (final r in raw['renditions'] as List? ?? const [])
+            (r as Json)['social_account_id'] as String,
         ]);
       at = DateTime.tryParse(raw['scheduled_at'] as String? ?? '')?.toLocal();
       state = SaveState.saved;
@@ -291,13 +307,20 @@ class Composer extends ChangeNotifier {
       final rows = (raw['segments'] as List? ?? const []).cast<Json>();
       parts = [
         for (final (i, p) in parts.indexed)
-          Part(id: i < rows.length ? rows[i]['id'] as String : p.id, text: p.text, media: p.media, raw: i < rows.length ? rows[i] : p.raw),
+          Part(
+            id: i < rows.length ? rows[i]['id'] as String : p.id,
+            text: p.text,
+            media: p.media,
+            raw: i < rows.length ? rows[i] : p.raw,
+          ),
       ];
     }
     final before = {...versions};
     versions.clear();
     for (final r in (raw['renditions'] as List? ?? const []).cast<Json>()) {
-      final channelId = r['social_account_id'] as String, fresh = Version.of(r), old = before[channelId];
+      final channelId = r['social_account_id'] as String,
+          fresh = Version.of(r),
+          old = before[channelId];
       versions[channelId] = fill || old == null
           ? fresh
           : Version(text: old.text, format: old.format, settings: old.settings, raw: r);
@@ -427,7 +450,8 @@ class Composer extends ChangeNotifier {
         'segments': [for (final (i, p) in parts.indexed) segment(i, p)],
         'account_segments': {
           for (final ch in channels)
-            if (versions[ch]?.text case final String text when parts.length == 1) ch: [segment(0, first, text)],
+            if (versions[ch]?.text case final String text when parts.length == 1)
+              ch: [segment(0, first, text)],
         },
         'account_settings': {for (final ch in channels) ch: version(ch).settings},
         'requested_output_profiles': {
@@ -437,7 +461,8 @@ class Composer extends ChangeNotifier {
       });
       if (_gone || mark != _checks) return;
       fits = {
-        for (final a in (answer['accounts'] as List? ?? const []).cast<Json>()) a['account_id'] as String: Fit(a),
+        for (final a in (answer['accounts'] as List? ?? const []).cast<Json>())
+          a['account_id'] as String: Fit(a),
       };
       notifyListeners();
     } on ApiError {
@@ -487,7 +512,10 @@ int textLength(String platform, String text) {
   if (platform == 'x') {
     final rest = text.replaceAll(link, ''), links = link.allMatches(text).length;
     return links * 23 +
-        rest.runes.fold(0, (n, r) => n + (r <= 4351 || (r >= 8192 && r <= 8205) || (r >= 8208 && r <= 8223) ? 1 : 2));
+        rest.runes.fold(
+          0,
+          (n, r) => n + (r <= 4351 || (r >= 8192 && r <= 8205) || (r >= 8208 && r <= 8223) ? 1 : 2),
+        );
   }
   if (platform == 'mastodon') return text.replaceAll(link, 'x' * 23).characters.length;
   return text.characters.length;
@@ -496,8 +524,18 @@ int textLength(String platform, String text) {
 /// How long a text may be, as `packages/platform-text` has it for the web app.
 const _limits = {
   'x': 280, 'threads': 500, 'bluesky': 300, 'mastodon': 500, 'pixelfed': 500, 'instagram': 2200, //
-  'tiktok': 2200, 'facebook': 63206, 'linkedin': 3000, 'youtube': 5000, 'peertube': 5000, 'pinterest': 800,
-  'googlebusiness': 1500, 'telegram': 4096, 'discord': 2000, 'twitch': 500, 'kick': 500, 'tumblr': 50000,
+  'tiktok': 2200,
+  'facebook': 63206,
+  'linkedin': 3000,
+  'youtube': 5000,
+  'peertube': 5000,
+  'pinterest': 800,
+  'googlebusiness': 1500,
+  'telegram': 4096,
+  'discord': 2000,
+  'twitch': 500,
+  'kick': 500,
+  'tumblr': 50000,
   'nostr': 15000, 'dribbble': 10000,
 };
 
@@ -507,7 +545,9 @@ int? roomLeft(Composer composer, List<Channel> chosen, {String? only}) {
   for (final ch in chosen) {
     if (only != null && ch.id != only) continue;
     if (only == null && composer.versions[ch.id]?.text != null) continue;
-    final limit = composer.fits[ch.id]?.textLimit ?? (ch.platform == 'x' && ch.longPosts ? 25000 : _limits[ch.platform]);
+    final limit =
+        composer.fits[ch.id]?.textLimit ??
+        (ch.platform == 'x' && ch.longPosts ? 25000 : _limits[ch.platform]);
     if (limit == null || limit <= 0) continue;
     final left = limit - textLength(ch.platform, composer.textOf(ch.id));
     if (least == null || left < least) least = left;

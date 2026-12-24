@@ -34,7 +34,8 @@ final _monthPosts = FutureProvider.family<List<Post>, DateTime>((ref, month) asy
     'calendar_before': month.plusMonths(1).plusDays(14).iso,
     'limit': 200,
   });
-  return rows.map(Post.of).where((p) => p.at != null).toList()..sort((a, b) => a.at!.compareTo(b.at!));
+  return rows.map(Post.of).where((p) => p.at != null).toList()
+    ..sort((a, b) => a.at!.compareTo(b.at!));
 });
 
 final monthPostsProvider = Provider.family<AsyncValue<List<Post>>, DateTime>((ref, month) {
@@ -63,7 +64,8 @@ final monthSlotsProvider = FutureProvider.family<List<Slot>, DateTime>((ref, mon
     final at = DateTime.parse(row['at'] as String).toLocal();
     (byTime[at] ??= []).add(row['social_account_id'] as String);
   }
-  return [for (final e in byTime.entries) Slot(e.key, e.value)]..sort((a, b) => a.at.compareTo(b.at));
+  return [for (final e in byTime.entries) Slot(e.key, e.value)]
+    ..sort((a, b) => a.at.compareTo(b.at));
 });
 
 /// Posts that did not arrive and still wait for a decision, newest first.

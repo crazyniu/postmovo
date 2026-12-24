@@ -107,7 +107,10 @@ class BigButton extends StatelessWidget {
           child: busy
               ? SizedBox.square(
                   dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.5, color: outlined ? context.c.ink : ink),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: outlined ? context.c.ink : ink,
+                  ),
                 )
               : Row(
                   mainAxisSize: MainAxisSize.min,
@@ -168,7 +171,14 @@ class SmallButton extends StatelessWidget {
 
 /// Text that acts, without a ground.
 class TextAction extends StatelessWidget {
-  const TextAction(this.label, {super.key, required this.onTap, this.style, this.color, this.chevron = false});
+  const TextAction(
+    this.label, {
+    super.key,
+    required this.onTap,
+    this.style,
+    this.color,
+    this.chevron = false,
+  });
 
   final String label;
   final VoidCallback? onTap;
@@ -186,7 +196,8 @@ class TextAction extends StatelessWidget {
         spacing: 4,
         children: [
           Text(label, style: (style ?? Ty.subS).on(color ?? context.c.brandText)),
-          if (chevron) PmIcon('chevron-right', size: 15, color: color ?? context.c.brandText, flip: true),
+          if (chevron)
+            PmIcon('chevron-right', size: 15, color: color ?? context.c.brandText, flip: true),
         ],
       ),
     ),
@@ -195,7 +206,14 @@ class TextAction extends StatelessWidget {
 
 /// Back, close, bell and the like.
 class RoundButton extends StatelessWidget {
-  const RoundButton(this.icon, {super.key, required this.label, required this.onTap, this.dot = false, this.glass = false});
+  const RoundButton(
+    this.icon, {
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.dot = false,
+    this.glass = false,
+  });
 
   final String icon, label;
   final VoidCallback? onTap;
@@ -278,7 +296,10 @@ class PmSwitch extends StatelessWidget {
               height: 32,
               padding: const EdgeInsets.all(3),
               alignment: on ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-              decoration: BoxDecoration(color: on ? c.brand : c.fill, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(
+                color: on ? c.brand : c.fill,
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Container(
                 width: 26,
                 height: 26,
@@ -316,7 +337,10 @@ class Segments extends StatelessWidget {
           AnimatedAlign(
             duration: context.calm ? Duration.zero : const Duration(milliseconds: 320),
             curve: Motion.glide,
-            alignment: AlignmentDirectional(items.length < 2 ? 0 : -1 + 2 * index / (items.length - 1), 0),
+            alignment: AlignmentDirectional(
+              items.length < 2 ? 0 : -1 + 2 * index / (items.length - 1),
+              0,
+            ),
             child: FractionallySizedBox(
               widthFactor: 1 / items.length,
               child: Container(
@@ -364,7 +388,15 @@ class Segments extends StatelessWidget {
 }
 
 class PmChip extends StatelessWidget {
-  const PmChip(this.label, {super.key, required this.on, required this.onTap, this.mark, this.icon, this.iconOnly = false});
+  const PmChip(
+    this.label, {
+    super.key,
+    required this.on,
+    required this.onTap,
+    this.mark,
+    this.icon,
+    this.iconOnly = false,
+  });
 
   final String label;
   final bool on, iconOnly;
@@ -388,7 +420,10 @@ class PmChip extends StatelessWidget {
         duration: Motion.tab,
         height: 38,
         padding: EdgeInsets.symmetric(horizontal: iconOnly ? 9 : 14),
-        decoration: BoxDecoration(color: on ? c.solid : c.card, borderRadius: BorderRadius.circular(19)),
+        decoration: BoxDecoration(
+          color: on ? c.solid : c.card,
+          borderRadius: BorderRadius.circular(19),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 7,
@@ -519,7 +554,9 @@ class _FieldState extends State<Field> {
                 onTap: () => setState(() => _shown = !_shown),
                 child: SizedBox.square(
                   dimension: 44,
-                  child: Center(child: PmIcon('eye', size: 20, color: _shown ? c.brandText : c.ink3)),
+                  child: Center(
+                    child: PmIcon('eye', size: 20, color: _shown ? c.brandText : c.ink3),
+                  ),
                 ),
               ),
           ],
@@ -530,7 +567,13 @@ class _FieldState extends State<Field> {
 }
 
 class SearchField extends StatelessWidget {
-  const SearchField({super.key, required this.controller, required this.hint, required this.onChanged, this.autofocus = false});
+  const SearchField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+    this.autofocus = false,
+  });
 
   final TextEditingController controller;
   final String hint;
@@ -553,7 +596,10 @@ class SearchField extends StatelessWidget {
             onChanged: onChanged,
             textInputAction: TextInputAction.search,
             style: Ty.bodyM.on(context.c.ink),
-            decoration: InputDecoration.collapsed(hintText: hint, hintStyle: Ty.bodyM.on(context.c.ink3)),
+            decoration: InputDecoration.collapsed(
+              hintText: hint,
+              hintStyle: Ty.bodyM.on(context.c.ink3),
+            ),
           ),
         ),
       ],

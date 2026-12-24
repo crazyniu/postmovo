@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/people.dart';
 import 'api.dart';
+import 'offline.dart';
 
 enum SessionState { starting, signedOut, signedIn }
 
@@ -63,6 +65,7 @@ class SessionNotifier extends Notifier<Session> {
 
   Future<void> drop() async {
     await _vault.delete(key: _tokenKey);
+    await Shelf.clear();
     (await SharedPreferences.getInstance()).remove(_workspaceKey);
     state = const Session(SessionState.signedOut);
   }
@@ -70,15 +73,44 @@ class SessionNotifier extends Notifier<Session> {
 
 final sessionProvider = NotifierProvider<SessionNotifier, Session>(SessionNotifier.new);
 
-final meProvider = FutureProvider<Person>((ref) async => Person.of(await ref.watch(apiProvider).get('/auth/me')));
+final meProvider = FutureProvider<Person>(
+  (ref) async => Person.of(await ref.watch(apiProvider).get('/auth/me')),
+);
 
 final workspacesProvider = FutureProvider<List<Workspace>>(
   (ref) async => (await ref.watch(apiProvider).list('/workspaces')).map(Workspace.of).toList(),
 );
 
-/// The workspace on screen: the one used last, or the first.
+/// Turns true once when a new account gets its first workspace: then the first steps open.
+class Fresh extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void set(bool fresh) => state = fresh;
+}
+
+final freshProvider = NotifierProvider<Fresh, bool>(Fresh.new);
+
+/// The workspace on screen: the one used last, or the first. A new account has none yet.
 final workspaceProvider = FutureProvider<Workspace>((ref) async {
-  final all = await ref.watch(workspacesProvider.future);
+  var all = await ref.watch(workspacesProvider.future);
+  if (all.isEmpty) {
+    final api = ref.watch(apiProvider), me = await ref.watch(meProvider.future);
+    // Asked afresh, so that nobody gets a second one.
+    if ((await api.list('/workspaces')).isEmpty) {
+      final made = await api.post('/workspaces', {
+        'name': me.name.contains('@') || me.name.isEmpty ? me.email.split('@').first : me.name,
+      });
+      try {
+        final zone = await FlutterTimezone.getLocalTimezone();
+        await api.patch('/workspaces/${made['id']}/settings', {'timezone': zone.identifier});
+      } on Exception {
+        // The settings on the web change the time zone too.
+      }
+      ref.read(freshProvider.notifier).set(true);
+    }
+    ref.invalidate(workspacesProvider);
+    all = (await api.list('/workspaces')).map(Workspace.of).toList();
+  }
   final chosen = ref.watch(sessionProvider.select((s) => s.workspaceId));
   if (all.isEmpty) throw const ApiError(Trouble.gone);
   return all.firstWhere((w) => w.id == chosen, orElse: () => all.first);

@@ -127,6 +127,8 @@ type BeginInput struct {
 	BrowserBinding string
 	// Origin is recorded when the sign-in makes a new account.
 	Origin signups.Origin
+	// App marks a sign-in of the phone app; see AppReturnURL.
+	App bool
 }
 
 type BeginResult struct {
@@ -401,6 +403,9 @@ func (s *Service) newAuthRequest(
 	state, err := randomToken(32)
 	if err != nil {
 		return nil, "", "", "", "", err
+	}
+	if input.App {
+		state = appStatePrefix + state
 	}
 	nonce, err := randomToken(32)
 	if err != nil {

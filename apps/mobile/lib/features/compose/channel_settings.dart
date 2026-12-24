@@ -25,7 +25,13 @@ class ChannelSettings extends ConsumerWidget {
 
   /// These need the big screen: polls, chains of replies, film covers, people in a picture.
   static const _big = {
-    'poll', 'follow_up', 'media_picker', 'user_picker', 'cover_frame', 'cover_index', 'captions_file', //
+    'poll',
+    'follow_up',
+    'media_picker',
+    'user_picker',
+    'cover_frame',
+    'cover_index',
+    'captions_file', //
     'structured_editor', 'media_tags', 'text_card', 'gif_picker', 'focal_point', 'alt_text',
   };
 
@@ -39,7 +45,10 @@ class ChannelSettings extends ConsumerWidget {
                 spacing: 12,
                 children: [
                   Expanded(
-                    child: Text(t.signedOutBy(networkName(channel.platform)), style: Ty.sub.on(context.c.bad)),
+                    child: Text(
+                      t.signedOutBy(networkName(channel.platform)),
+                      style: Ty.sub.on(context.c.bad),
+                    ),
                   ),
                   SmallButton(
                     t.signIn,
@@ -51,7 +60,9 @@ class ChannelSettings extends ConsumerWidget {
             )
           : const SizedBox();
     }
-    final names = ref.watch(wordsProvider(Localizations.localeOf(context).languageCode)).value ?? const Words({}, []);
+    final names =
+        ref.watch(wordsProvider(Localizations.localeOf(context).languageCode)).value ??
+        const Words({}, []);
     final version = post.version(channel.id), values = version.settings, formats = fit.formats;
     final now = formats.indexWhere((f) => f['output_profile'] == fit.format);
     final rows = <Widget>[], waiting = <String>[];
@@ -62,7 +73,9 @@ class ChannelSettings extends ConsumerWidget {
         if (s['required'] == true) waiting.add(name);
         continue;
       }
-      rows.add(_Setting(post: post, channel: channel, fit: fit, definition: s, name: name, names: names));
+      rows.add(
+        _Setting(post: post, channel: channel, fit: fit, definition: s, name: name, names: names),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,7 +99,8 @@ class ChannelSettings extends ConsumerWidget {
 
   /// "Instagram Reel" beside its two brothers is just "Reel".
   String _short(String label) {
-    final own = networkName(channel.platform), rest = label.startsWith(own) ? label.substring(own.length).trim() : label;
+    final own = networkName(channel.platform),
+        rest = label.startsWith(own) ? label.substring(own.length).trim() : label;
     return rest.isEmpty ? label : rest[0].toUpperCase() + rest.substring(1);
   }
 
@@ -99,11 +113,14 @@ class ChannelSettings extends ConsumerWidget {
     if ((s['unavailable_reason'] as String? ?? '').isNotEmpty) return false;
     final profiles = s['output_profiles'] as List?;
     if (profiles != null && profiles.isNotEmpty && !profiles.contains(fit.format)) return false;
-    return (s['dependencies'] as List? ?? const []).cast<Json>().every((d) => meets(d, fit, values));
+    return (s['dependencies'] as List? ?? const []).cast<Json>().every(
+      (d) => meets(d, fit, values),
+    );
   }
 
-  static Object? valueOf(String key, Fit fit, Json values) =>
-      values.containsKey(key) ? values[key] : fit.settings.where((s) => s['key'] == key).firstOrNull?['default'];
+  static Object? valueOf(String key, Fit fit, Json values) => values.containsKey(key)
+      ? values[key]
+      : fit.settings.where((s) => s['key'] == key).firstOrNull?['default'];
 
   static bool meets(Json rule, Fit fit, Json values) {
     final now = valueOf(rule['key'] as String, fit, values), want = rule['value'];
@@ -147,27 +164,35 @@ class _Setting extends ConsumerWidget {
   List<Json> get _choices {
     final given = (definition['options'] as List? ?? const []).cast<String>();
     if (given.isNotEmpty) {
-      return [for (final v in given) {'value': v, 'label': names.choice(_key, v)}];
+      return [
+        for (final v in given) {'value': v, 'label': names.choice(_key, v)},
+      ];
     }
     return [
-      for (final o in fit.options[_key] ?? fit.options[definition['options_source']] ?? const <Json>[])
+      for (final o
+          in fit.options[_key] ?? fit.options[definition['options_source']] ?? const <Json>[])
         {'value': o['value'], 'label': _own(o['label'] as String? ?? '${o['value']}')},
     ];
   }
 
   /// Lists the network makes for everyone are put into the reader's words; names people chose stay.
   String _own(String label) =>
-      const {'tiktok_privacy_levels', 'youtube_categories', 'peertube_licences'}.contains(definition['options_source'])
+      const {
+        'tiktok_privacy_levels',
+        'youtube_categories',
+        'peertube_licences',
+      }.contains(definition['options_source'])
       ? names(label)
       : label;
 
-  bool _shut(Object? value, Json values) => (definition['option_rules'] as List? ?? const []).cast<Json>().any(
-    (r) =>
-        (r['value'] == value || (r['values'] as List? ?? const []).contains(value)) &&
-        (r['disabled_when'] as List? ?? r['when'] as List? ?? const []).cast<Json>().any(
-          (rule) => ChannelSettings.meets(rule, fit, values),
-        ),
-  );
+  bool _shut(Object? value, Json values) =>
+      (definition['option_rules'] as List? ?? const []).cast<Json>().any(
+        (r) =>
+            (r['value'] == value || (r['values'] as List? ?? const []).contains(value)) &&
+            (r['disabled_when'] as List? ?? r['when'] as List? ?? const []).cast<Json>().any(
+              (rule) => ChannelSettings.meets(rule, fit, values),
+            ),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -175,7 +200,8 @@ class _Setting extends ConsumerWidget {
     final value = ChannelSettings.valueOf(_key, fit, values), type = definition['type'];
     final needed = definition['required'] == true && (value == null || value == '');
     if (type == 'boolean') {
-      final shut = value != true &&
+      final shut =
+          value != true &&
           (definition['disabled_when'] as List? ?? const []).cast<Json>().any(
             (r) => ChannelSettings.meets(r, fit, values),
           );
@@ -186,9 +212,10 @@ class _Setting extends ConsumerWidget {
       );
     }
     final shown = switch (type) {
-      'select' => _choices.where((o) => o['value'] == value).firstOrNull?['label'] as String? ??
-          values['${_key}_label'] as String? ??
-          (value is String && value.isNotEmpty ? names.choice(_key, value) : null),
+      'select' =>
+        _choices.where((o) => o['value'] == value).firstOrNull?['label'] as String? ??
+            values['${_key}_label'] as String? ??
+            (value is String && value.isNotEmpty ? names.choice(_key, value) : null),
       'tags' => value is List ? value.join(', ') : value as String?,
       _ => value?.toString(),
     };
@@ -220,14 +247,20 @@ class _Setting extends ConsumerWidget {
   );
 
   void _write(BuildContext context, Object? value) {
-    final type = definition['type'], max = (definition['constraints'] as Json?)?['max_length'] as int?;
-    final field = TextEditingController(text: value is List ? value.join(', ') : value?.toString() ?? '');
+    final type = definition['type'],
+        max = (definition['constraints'] as Json?)?['max_length'] as int?;
+    final field = TextEditingController(
+      text: value is List ? value.join(', ') : value?.toString() ?? '',
+    );
     showSheet<void>(context, (sheet) {
       final t = context.t;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetTitle(name, sub: type == 'tags' ? t.tagsHint : names(definition['help'] as String? ?? '')),
+          SheetTitle(
+            name,
+            sub: type == 'tags' ? t.tagsHint : names(definition['help'] as String? ?? ''),
+          ),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -364,7 +397,11 @@ class _ChoicesState extends ConsumerState<_Choices> {
         else if (rows.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),
-            child: Text(t.nothingFound, textAlign: TextAlign.center, style: Ty.sub.on(context.c.ink3)),
+            child: Text(
+              t.nothingFound,
+              textAlign: TextAlign.center,
+              style: Ty.sub.on(context.c.ink3),
+            ),
           )
         else
           Flexible(

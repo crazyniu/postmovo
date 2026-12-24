@@ -55,11 +55,16 @@ class Insights {
       (DateTime.parse(p['date'] as String), p['value'] as int),
   ];
 
-  late final List<Json> channels =
-      [...(raw['performance'] as List? ?? const []).cast<Json>()]
-        ..sort((a, b) => Figure(b['visibility'] as Json?).value.compareTo(Figure(a['visibility'] as Json?).value));
+  late final List<Json> channels = [...(raw['performance'] as List? ?? const []).cast<Json>()]
+    ..sort(
+      (a, b) =>
+          Figure(b['visibility'] as Json?).value.compareTo(Figure(a['visibility'] as Json?).value),
+    );
 
-  Json? get best => (raw['highlights'] as List? ?? const []).cast<Json>().where((h) => h['visibility'] != null).firstOrNull;
+  Json? get best => (raw['highlights'] as List? ?? const [])
+      .cast<Json>()
+      .where((h) => h['visibility'] != null)
+      .firstOrNull;
 }
 
 final insightsProvider = FutureProvider.family<Insights, Range>((ref, range) async {
@@ -103,7 +108,10 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
       bottom: false,
       child: Column(
         children: [
-          TabHeader(title: t.tabInsights, sub: '${context.shortDate(from)} – ${context.shortDate(now)}'),
+          TabHeader(
+            title: t.tabInsights,
+            sub: '${context.shortDate(from)} – ${context.shortDate(now)}',
+          ),
           Expanded(
             child: PullToRefresh(
               onRefresh: () => ref.refresh(insightsProvider(_range).future),
@@ -119,10 +127,17 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                   const SizedBox(height: 14),
                   if (data == null)
                     state.hasError
-                        ? TroubleBox(state.error!, onRetry: () => ref.invalidate(insightsProvider(_range)))
+                        ? TroubleBox(
+                            state.error!,
+                            onRetry: () => ref.invalidate(insightsProvider(_range)),
+                          )
                         : const Skeleton([260, 96, 130])
                   else if (data.empty)
-                    EmptyBox(icon: 'chart-no-axes-column', title: t.noNumbers, text: t.noNumbersText)
+                    EmptyBox(
+                      icon: 'chart-no-axes-column',
+                      title: t.noNumbers,
+                      text: t.noNumbersText,
+                    )
                   else ...[
                     _Views(data, key: ValueKey(_range)),
                     const SizedBox(height: 10),
@@ -142,10 +157,17 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                         ],
                       ),
                     ),
-                    if (data.channels.length > 1) ...[const SizedBox(height: 10), _Channels(data.channels)],
+                    if (data.channels.length > 1) ...[
+                      const SizedBox(height: 10),
+                      _Channels(data.channels),
+                    ],
                     if (data.best != null) ...[const SizedBox(height: 10), _Best(data.best!)],
                     const SizedBox(height: 18),
-                    Text(t.moreOnWeb, textAlign: TextAlign.center, style: Ty.cap.on(context.c.ink3)),
+                    Text(
+                      t.moreOnWeb,
+                      textAlign: TextAlign.center,
+                      style: Ty.cap.on(context.c.ink3),
+                    ),
                   ],
                 ],
               ),
@@ -160,9 +182,11 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
 String _signed(int n) => n > 0 ? '+$n' : '$n'.replaceFirst('-', '−');
 
 extension on BuildContext {
-  String number(int n) => NumberFormat.decimalPattern(Localizations.localeOf(this).toString()).format(n);
-  String compact(int n) =>
-      n < 10000 ? number(n) : NumberFormat.compact(locale: Localizations.localeOf(this).toString()).format(n);
+  String number(int n) =>
+      NumberFormat.decimalPattern(Localizations.localeOf(this).toString()).format(n);
+  String compact(int n) => n < 10000
+      ? number(n)
+      : NumberFormat.compact(locale: Localizations.localeOf(this).toString()).format(n);
 }
 
 /// The big number counts up while the line draws itself; a finger on the line reads single days.
@@ -225,12 +249,17 @@ class _ViewsState extends State<_Views> with SingleTickerProviderStateMixin {
                         context.number(
                           i != null
                               ? points[i].$2
-                              : (data.views.value * Curves.easeOutCubic.transform(min(_draw.value * 1.28, 1))).round(),
+                              : (data.views.value *
+                                        Curves.easeOutCubic.transform(min(_draw.value * 1.28, 1)))
+                                    .round(),
                         ),
                         style: Ty.num.on(c.ink),
                       ),
                     ),
-                    Text(i == null ? t.views : '${t.views}, ${context.shortDay(points[i].$1)}', style: Ty.sub.on(c.ink3)),
+                    Text(
+                      i == null ? t.views : '${t.views}, ${context.shortDay(points[i].$1)}',
+                      style: Ty.sub.on(c.ink3),
+                    ),
                   ],
                 ),
               ),
@@ -271,7 +300,9 @@ class _ViewsState extends State<_Views> with SingleTickerProviderStateMixin {
               children: [
                 for (final day in _marks(points))
                   Text(
-                    points.length <= 8 ? DateFormat.E(Localizations.localeOf(context).toString()).format(day) : context.shortDate(day),
+                    points.length <= 8
+                        ? DateFormat.E(Localizations.localeOf(context).toString()).format(day)
+                        : context.shortDate(day),
                     style: Ty.cap.on(c.ink3),
                   ),
               ],
@@ -332,14 +363,17 @@ class _Line extends CustomPainter {
       ..restore();
     final dot = touched ?? (drawn == 1 ? values.length - 1 : null);
     if (dot == null) return;
-    if (touched != null) canvas.drawLine(Offset(at(dot).dx, 0), Offset(at(dot).dx, h), grid..color = c.ink3);
+    if (touched != null) {
+      canvas.drawLine(Offset(at(dot).dx, 0), Offset(at(dot).dx, h), grid..color = c.ink3);
+    }
     canvas
       ..drawCircle(at(dot), 7, Paint()..color = c.card)
       ..drawCircle(at(dot), 4.5, Paint()..color = c.brandText);
   }
 
   @override
-  bool shouldRepaint(_Line old) => old.drawn != drawn || old.touched != touched || old.values != values || old.c != c;
+  bool shouldRepaint(_Line old) =>
+      old.drawn != drawn || old.touched != touched || old.values != values || old.c != c;
 }
 
 class _Stat extends StatelessWidget {
@@ -387,6 +421,7 @@ class _Channels extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c, top = max(Figure(rows.first['visibility'] as Json?).value, 1);
+    final compared = rows.any((r) => Figure(r['visibility'] as Json?).percent != null);
     return PmCard(
       child: Column(
         spacing: 14,
@@ -403,14 +438,12 @@ class _Channels extends StatelessWidget {
                       tween: Tween(begin: context.calm ? 1.0 : 0.0, end: 1.0),
                       duration: const Duration(milliseconds: 700),
                       curve: Motion.settle,
-                      builder: (_, v, _) => ClipRRect(
+                      builder: (_, v, _) => LinearProgressIndicator(
+                        value: views.value / top * v,
+                        minHeight: 8,
+                        color: c.brand,
+                        backgroundColor: c.fill,
                         borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: views.value / top * v,
-                          minHeight: 8,
-                          color: c.brand,
-                          backgroundColor: c.fill,
-                        ),
                       ),
                     ),
                   ),
@@ -422,14 +455,15 @@ class _Channels extends StatelessWidget {
                       style: Ty.subS.on(c.ink),
                     ),
                   ),
-                  SizedBox(
-                    width: 44,
-                    child: Text(
-                      percent == null ? '' : '${_signed(percent)}%',
-                      textAlign: TextAlign.end,
-                      style: Ty.capS.on((percent ?? 0) < 0 ? c.bad : c.ok),
+                  if (compared)
+                    SizedBox(
+                      width: 44,
+                      child: Text(
+                        percent == null ? '' : '${_signed(percent)}%',
+                        textAlign: TextAlign.end,
+                        style: Ty.capS.on((percent ?? 0) < 0 ? c.bad : c.ok),
+                      ),
                     ),
-                  ),
                 ],
               );
             }(),
@@ -446,13 +480,19 @@ class _Best extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = row['publication_id'] as String?, views = (row['visibility'] as Json)['value'] as int? ?? 0;
+    final id = row['publication_id'] as String?,
+        views = (row['visibility'] as Json)['value'] as int? ?? 0;
     final cover = id == null ? null : ref.watch(postProvider(id)).value?.cover;
-    final text = (row['excerpt'] as String? ?? row['title'] as String? ?? '').replaceAll(RegExp(r'\s+'), ' ');
+    final text = (row['excerpt'] as String? ?? row['title'] as String? ?? '').replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
     return PmCard(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: PmRow(
-        lead: cover == null ? NetworkMark(row['platform'] as String, size: 44) : Cover(cover, size: 56, radius: 14),
+        lead: cover == null
+            ? NetworkMark(row['platform'] as String, size: 44)
+            : Cover(cover, size: 56, radius: 14),
         title: context.t.bestPost,
         sub: '${context.t.viewCount(context.number(views))} · $text',
         maxSub: 1,

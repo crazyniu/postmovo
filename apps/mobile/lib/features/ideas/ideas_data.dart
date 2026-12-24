@@ -27,9 +27,13 @@ class Idea {
   String get text => [title, body].where((s) => s.isNotEmpty).join('\n\n');
 
   factory Idea.of(Json j) {
-    final note = (j['text'] as String? ?? '').trim(), draft = (j['draft_text'] as String? ?? '').trim();
+    final note = (j['text'] as String? ?? '').trim(),
+        draft = (j['draft_text'] as String? ?? '').trim();
     final lines = (note.isEmpty ? draft : note).split('\n'), rest = lines.skip(1).join('\n').trim();
-    final from = [j['source_excerpt'], j['source_url']].whereType<String>().where((s) => s.trim().isNotEmpty);
+    final from = [
+      j['source_excerpt'],
+      j['source_url'],
+    ].whereType<String>().where((s) => s.trim().isNotEmpty);
     final empty = note.isEmpty && draft.isEmpty;
     return Idea(
       raw: j,
@@ -44,8 +48,21 @@ class Idea {
   }
 
   /// The whole note again, with what changed: the server replaces everything it holds.
-  static Json input(String workspaceId, {Idea? old, required String title, required String body, required List<String> mediaIds}) => {
-    for (final key in ['source_author', 'source_excerpt', 'source_url', 'planned_date', 'voice_profile_id', 'reference_ids'])
+  static Json input(
+    String workspaceId, {
+    Idea? old,
+    required String title,
+    required String body,
+    required List<String> mediaIds,
+  }) => {
+    for (final key in [
+      'source_author',
+      'source_excerpt',
+      'source_url',
+      'planned_date',
+      'voice_profile_id',
+      'reference_ids',
+    ])
       if (old?.raw[key] != null) key: old!.raw[key],
     if (old != null) 'expected_revision': old.revision,
     'workspace_id': workspaceId,
@@ -68,7 +85,7 @@ class IdeaBoard {
 
   final List<Idea> all;
   final List<IdeaGroup> groups;
-  
+
   /// As the server sent it, because a post made from an idea takes it over.
   final Map<String, Json> media;
 
@@ -89,7 +106,8 @@ final ideasProvider = FutureProvider<IdeaBoard>((ref) async {
   final all = [for (final n in notes['items'] as List? ?? const []) Idea.of(n as Json)]
     ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   final places = {
-    for (final p in (board['placements'] as List? ?? const []).cast<Json>()) p['item_id'] as String: p,
+    for (final p in (board['placements'] as List? ?? const []).cast<Json>())
+      p['item_id'] as String: p,
   };
   final columns = (board['groups'] as List? ?? const []).cast<Json>()
     ..sort((a, b) => (a['position'] as int).compareTo(b['position'] as int));
@@ -98,7 +116,10 @@ final ideasProvider = FutureProvider<IdeaBoard>((ref) async {
   final media = wanted.isEmpty
       ? const <Json>[]
       : await api
-            .get('/media/metadata', {'workspace_id': workspace.id, 'media_ids': wanted.take(100).join(',')})
+            .get('/media/metadata', {
+              'workspace_id': workspace.id,
+              'media_ids': wanted.take(100).join(','),
+            })
             .then((r) => (r['media'] as List).cast<Json>(), onError: (_) => const <Json>[]);
   return IdeaBoard(
     all,
@@ -118,7 +139,9 @@ final ideasProvider = FutureProvider<IdeaBoard>((ref) async {
 /// Puts an idea at the end of a group; "" takes it out of all groups.
 Future<void> placeIdea(WidgetRef ref, String id, String group) async {
   final workspace = await ref.read(workspaceProvider.future), board = ref.read(ideasProvider).value;
-  final there = board?.groups.where((g) => g.id == group && group.isNotEmpty).firstOrNull?.ideas ?? const <Idea>[];
+  final there =
+      board?.groups.where((g) => g.id == group && group.isNotEmpty).firstOrNull?.ideas ??
+      const <Idea>[];
   await ref.read(apiProvider).post('/idea-board/place', {
     'workspace_id': workspace.id,
     'group_id': group,

@@ -2,6 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/account/account_page.dart';
+import '../features/account/add_channel_page.dart';
+import '../features/account/approvals_page.dart';
+import '../features/account/assistants_page.dart';
+import '../features/account/channels_page.dart';
+import '../features/account/notifications_page.dart';
+import '../features/account/settings_page.dart';
+import '../features/account/times_page.dart';
 import '../features/community/comment_page.dart';
 import '../features/community/community_page.dart';
 import '../features/compose/compose_page.dart';
@@ -9,9 +17,13 @@ import '../features/compose/drafts_page.dart';
 import '../features/ideas/idea_page.dart';
 import '../features/ideas/ideas_page.dart';
 import '../features/insights/insights_page.dart';
+import '../features/plans/choose_page.dart';
+import '../features/plans/plans_data.dart';
+import '../features/plans/your_plan_page.dart';
 import '../features/posts/post_page.dart';
 import '../features/posts/posts_page.dart';
 import '../features/start/email_page.dart';
+import '../features/start/first_channel_page.dart';
 import '../features/start/launch_page.dart';
 import '../features/start/welcome_page.dart';
 import '../models/post.dart';
@@ -75,25 +87,32 @@ class FadePage<T> extends CustomTransitionPage<T> {
   FadePage({required super.child, super.key, super.name})
     : super(
         transitionDuration: const Duration(milliseconds: 350),
-        transitionsBuilder: (_, incoming, _, child) => FadeTransition(opacity: incoming, child: child),
+        transitionsBuilder: (_, incoming, _, child) =>
+            FadeTransition(opacity: incoming, child: child),
       );
 }
 
-GoRoute side(String path, Widget Function(BuildContext, GoRouterState) build, {List<RouteBase> routes = const []}) =>
-    GoRoute(
-      path: path,
-      parentNavigatorKey: rootKey,
-      pageBuilder: (context, state) => SidePage(key: state.pageKey, child: build(context, state)),
-      routes: routes,
-    );
+GoRoute side(
+  String path,
+  Widget Function(BuildContext, GoRouterState) build, {
+  List<RouteBase> routes = const [],
+}) => GoRoute(
+  path: path,
+  parentNavigatorKey: rootKey,
+  pageBuilder: (context, state) => SidePage(key: state.pageKey, child: build(context, state)),
+  routes: routes,
+);
 
-GoRoute rising(String path, Widget Function(BuildContext, GoRouterState) build, {List<RouteBase> routes = const []}) =>
-    GoRoute(
-      path: path,
-      parentNavigatorKey: rootKey,
-      pageBuilder: (context, state) => RisingPage(key: state.pageKey, child: build(context, state)),
-      routes: routes,
-    );
+GoRoute rising(
+  String path,
+  Widget Function(BuildContext, GoRouterState) build, {
+  List<RouteBase> routes = const [],
+}) => GoRoute(
+  path: path,
+  parentNavigatorKey: rootKey,
+  pageBuilder: (context, state) => RisingPage(key: state.pageKey, child: build(context, state)),
+  routes: routes,
+);
 
 final rootKey = GlobalKey<NavigatorState>();
 
@@ -118,7 +137,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: changed,
     redirect: (context, state) {
       final session = ref.read(sessionProvider).state, at = state.matchedLocation;
-      if (!ref.read(launchedProvider) || session == SessionState.starting) return at == '/launch' ? null : '/launch';
+      if (!ref.read(launchedProvider) || session == SessionState.starting) {
+        return at == '/launch' ? null : '/launch';
+      }
       final outside = at.startsWith('/welcome') || at == '/launch';
       if (session == SessionState.signedOut) return at.startsWith('/welcome') ? null : '/welcome';
       return outside ? '/posts' : null;
@@ -136,6 +157,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           side('join', (_, _) => const EmailPage(join: true)),
           side('forgot', (_, state) => ForgotPage(email: state.extra as String? ?? '')),
           side('code', (_, state) => CodePage(state.extra! as CodeRequest)),
+          side('before', (_, _) => const BeforePage()),
         ],
       ),
       side('/post/:id', (_, s) => PostPage(s.pathParameters['id']!, known: s.extra as Post?)),
@@ -155,6 +177,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       rising('/ideas/new', (_, _) => const IdeaPage()),
       rising('/ideas/:id', (_, s) => IdeaPage(id: s.pathParameters['id'])),
       side('/community/:id', (_, s) => CommentPage(s.pathParameters['id']!)),
+      rising('/first-channel', (_, _) => const FirstChannelPage()),
+      rising('/account', (_, _) => const AccountPage()),
+      rising('/notifications', (_, _) => const NotificationsPage()),
+      side('/channels', (_, _) => const ChannelsPage()),
+      side('/channels/add', (_, _) => const AddChannelPage()),
+      rising('/channels/:id/sign-in', (_, s) => SignInAgainPage(s.pathParameters['id']!)),
+      side('/posting-times', (_, s) => TimesPage(channelId: s.extra as String?)),
+      side('/approvals', (_, _) => const ApprovalsPage()),
+      side('/assistants', (_, _) => const AssistantsPage()),
+      side('/settings', (_, _) => const SettingsPage()),
+      side('/settings/delete', (_, _) => const DeleteAccountPage()),
+      rising('/plans', (_, s) => PlansPage(network: s.extra as String?)),
+      side('/plans/compare', (_, s) => ComparePage(first: s.extra as String? ?? 'essentials')),
+      rising('/plans/change', (_, s) => ChoosePlanPage(start: s.extra as Order?)),
+      rising('/plans/payment', (_, _) => const PaymentFailedPage()),
+      rising('/plans/trial-ended', (_, _) => const TrialEndedPage()),
+      rising('/plans/done', (_, s) => PlanDonePage(network: s.extra as String?)),
       StatefulShellRoute(
         pageBuilder: (_, state, shell) => FadePage(key: state.pageKey, child: shell),
         navigatorContainerBuilder: (_, shell, children) => Shell(shell: shell, pages: children),

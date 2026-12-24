@@ -105,7 +105,10 @@ class _PlannedPageState extends ConsumerState<PlannedPage> with SingleTickerProv
                       children: [
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(t.plannedFor(context.clock(widget.at)), style: Ty.big.on(white)),
+                          child: Text(
+                            t.plannedFor(context.clock(widget.at)),
+                            style: Ty.big.on(white),
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(

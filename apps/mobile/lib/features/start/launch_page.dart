@@ -61,10 +61,17 @@ class _LaunchPageState extends ConsumerState<LaunchPage> with SingleTickerProvid
                 mainAxisSize: MainAxisSize.min,
                 spacing: 12,
                 children: [
-                  SvgPicture.asset('assets/brand/wordmark-white.svg', width: 186, semanticsLabel: 'PostMovo'),
+                  SvgPicture.asset(
+                    'assets/brand/wordmark-white.svg',
+                    width: 186,
+                    semanticsLabel: 'PostMovo',
+                  ),
                   Text(
                     context.t.launchLine,
-                    style: Ty.sub.copyWith(color: const Color(0xCCFFFFFF), decoration: TextDecoration.none),
+                    style: Ty.sub.copyWith(
+                      color: const Color(0xCCFFFFFF),
+                      decoration: TextDecoration.none,
+                    ),
                   ),
                 ],
               ),

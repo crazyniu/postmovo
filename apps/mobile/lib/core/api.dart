@@ -1,12 +1,18 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'offline.dart';
 import 'session.dart';
 
 /// Where the app's server is. Tests on a phone set another one with --dart-define.
-const serverUrl = String.fromEnvironment('POSTMOVO_SERVER', defaultValue: 'https://app.postmovo.com');
+const serverUrl = String.fromEnvironment(
+  'POSTMOVO_SERVER',
+  defaultValue: 'https://app.postmovo.com',
+);
 
 typedef Json = Map<String, dynamic>;
 
@@ -78,26 +84,39 @@ class Api {
 
   Future<T> _run<T>(Future<Response<dynamic>> Function() call) async {
     try {
-      final data = (await call()).data;
-      // Lists the server has nothing for come as null.
+      final body = (await call()).data, data = body == '' ? null : body;
+      // Lists the server has nothing for come as null, an answer without content as ''.
       return (data ?? (<Object?>[] is T ? <Object?>[] : <String, dynamic>{})) as T;
     } on DioException catch (e) {
       throw ApiError.of(e);
     }
   }
 
-  Future<Json> get(String path, [Json? query]) => _run(() => dio.get(path, queryParameters: _clean(query)));
-  Future<List<Json>> list(String path, [Json? query]) async {
-    final rows = await _run<List<dynamic>>(() => dio.get(path, queryParameters: _clean(query)));
-    return rows.cast<Json>();
+  /// Without a connection the last answer counts.
+  Future<T> _read<T>(String path, Json? query) async {
+    final asked = _clean(query), question = '$path ${jsonEncode(asked)}';
+    try {
+      final answer = await _run<T>(() => dio.get(path, queryParameters: asked));
+      unawaited(Shelf.keep(question, answer));
+      return answer;
+    } on ApiError catch (e) {
+      if (e.trouble != Trouble.offline) rethrow;
+      final last = await Shelf.find(question);
+      if (last is! T || last == null) rethrow;
+      return last;
+    }
   }
+
+  Future<Json> get(String path, [Json? query]) => _read(path, query);
+  Future<List<Json>> list(String path, [Json? query]) async =>
+      (await _read<List<dynamic>>(path, query)).cast<Json>();
 
   Future<Json> post(String path, [Object? body, Json? query]) =>
       _run(() => dio.post(path, data: body, queryParameters: _clean(query)));
   Future<Json> put(String path, [Object? body]) => _run(() => dio.put(path, data: body));
   Future<Json> patch(String path, [Object? body]) => _run(() => dio.patch(path, data: body));
-  Future<Json> delete(String path, [Json? query]) =>
-      _run(() => dio.delete(path, queryParameters: _clean(query)));
+  Future<Json> delete(String path, [Json? query, Object? body]) =>
+      _run(() => dio.delete(path, data: body, queryParameters: _clean(query)));
 
   static Json? _clean(Json? query) =>
       query == null ? null : ({...query}..removeWhere((_, value) => value == null || value == ''));

@@ -239,7 +239,7 @@ func (h *OAuthHandler) generateProviderAuthURL(
 	state, err := h.oauthStates.Create(ctx, oauthstate.Payload{
 		UserID: userID, WorkspaceID: input.WorkspaceID, Platform: input.Platform,
 		ServerName: textutil.FirstNonEmpty(serverNameForState, input.ServerName), ExecutionIntent: string(intent),
-		ConnectLinkID: connectLinkID, ConnectAttempt: connectAttempt,
+		ConnectLinkID: connectLinkID, ConnectAttempt: connectAttempt, App: input.App,
 	})
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to create oauth state")
@@ -298,7 +298,7 @@ func (h *OAuthHandler) generatePKCEAuthURL(
 	state, err := h.oauthStates.Create(ctx, oauthstate.Payload{
 		UserID: userID, WorkspaceID: input.WorkspaceID, Platform: input.Platform,
 		ExecutionIntent: string(intent), CodeVerifierEncrypted: encryptedVerifier,
-		ConnectLinkID: connectLinkID, ConnectAttempt: connectAttempt,
+		ConnectLinkID: connectLinkID, ConnectAttempt: connectAttempt, App: input.App,
 	})
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to create oauth state")
@@ -329,6 +329,9 @@ func (h *OAuthHandler) Callback(api huma.API) {
 		// PostMovo: a hosted connect link's callback returns to its own page.
 		if link, attempt := h.connectLinkForCallback(ctx, input); link != nil {
 			return h.finishConnectLinkCallback(ctx, link, attempt, input, h.handleOAuthCallback)
+		}
+		if location := h.appCallbackURL(ctx, input); location != "" { // PostMovo: the phone app finishes itself
+			return redirectResponse(location), nil
 		}
 		return h.handleOAuthCallback(ctx, input)
 	})

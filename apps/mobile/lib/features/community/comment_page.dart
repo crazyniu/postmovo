@@ -59,7 +59,9 @@ class _CommentPageState extends ConsumerState<CommentPage> {
       _looks = 0;
       _look = Timer.periodic(const Duration(seconds: 2), (timer) async {
         if (++_looks > 15) return timer.cancel();
-        final now = await ref.refresh(threadProvider(widget.id).future).then<List<Comment>?>((r) => r, onError: (_) => null);
+        final now = await ref
+            .refresh(threadProvider(widget.id).future)
+            .then<List<Comment>?>((r) => r, onError: (_) => null);
         if (now?.last.reply == null || !mounted) return;
         timer.cancel();
         await HapticFeedback.mediumImpact();
@@ -78,7 +80,11 @@ class _CommentPageState extends ConsumerState<CommentPage> {
 
   void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (_scroll.hasClients) {
-      _scroll.animateTo(_scroll.position.maxScrollExtent, duration: Motion.push, curve: Motion.settle);
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: Motion.push,
+        curve: Motion.settle,
+      );
     }
   });
 
@@ -166,11 +172,15 @@ class _CommentPageState extends ConsumerState<CommentPage> {
     final c = context.c, t = context.t, state = ref.watch(threadProvider(widget.id));
     final talk = state.value, comment = talk?.last;
     final replies = ref.watch(savedRepliesProvider).value ?? const [];
-    final bottom = MediaQuery.viewInsetsOf(context).bottom > 0 ? 8.0 : MediaQuery.paddingOf(context).bottom + 12;
+    final bottom = MediaQuery.viewInsetsOf(context).bottom > 0
+        ? 8.0
+        : MediaQuery.paddingOf(context).bottom + 12;
     return Scaffold(
       appBar: NavBar(
         title: comment == null ? '' : (comment.ours ? t.you : comment.author),
-        end: comment == null ? null : RoundButton('ellipsis', label: t.more, onTap: () => _more(comment)),
+        end: comment == null
+            ? null
+            : RoundButton('ellipsis', label: t.more, onTap: () => _more(comment)),
       ),
       body: Column(
         children: [
@@ -182,7 +192,10 @@ class _CommentPageState extends ConsumerState<CommentPage> {
               children: [
                 if (talk == null)
                   state.hasError
-                      ? TroubleBox(state.error!, onRetry: () => ref.invalidate(threadProvider(widget.id)))
+                      ? TroubleBox(
+                          state.error!,
+                          onRetry: () => ref.invalidate(threadProvider(widget.id)),
+                        )
                       : const Skeleton([64, 90])
                 else ...[
                   PmCard(padding: const EdgeInsets.all(10), child: PostStrip(comment!)),
@@ -201,7 +214,10 @@ class _CommentPageState extends ConsumerState<CommentPage> {
               ],
             ),
           ),
-          if (comment != null && comment.can('reply') && _sent == null && comment.reply == null) ...[
+          if (comment != null &&
+              comment.can('reply') &&
+              _sent == null &&
+              comment.reply == null) ...[
             if (replies.isNotEmpty)
               SizedBox(
                 height: 50,
@@ -237,7 +253,10 @@ class _CommentPageState extends ConsumerState<CommentPage> {
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 48),
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(24)),
+                      decoration: BoxDecoration(
+                        color: c.card,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                       child: TextField(
                         controller: _text,
                         focusNode: _focus,
@@ -283,7 +302,13 @@ class _CommentPageState extends ConsumerState<CommentPage> {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.text, required this.own, this.foot = '', this.done = false, this.author});
+  const _Bubble({
+    required this.text,
+    required this.own,
+    this.foot = '',
+    this.done = false,
+    this.author,
+  });
 
   factory _Bubble.of(Comment item) => _Bubble(text: item.body, own: item.ours, author: item);
 
@@ -316,7 +341,8 @@ class _Bubble extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 5,
           children: [
-            if (foot.isNotEmpty) PmIcon(done ? 'check' : 'clock', size: 12, color: done ? c.ok : c.ink3),
+            if (foot.isNotEmpty)
+              PmIcon(done ? 'check' : 'clock', size: 12, color: done ? c.ok : c.ink3),
             Text(by == null ? foot : context.since(by.at), style: Ty.cap.on(c.ink3)),
           ],
         ),
@@ -330,7 +356,13 @@ class _Bubble extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
               children: [
-                Avatar(url: by!.avatar, name: by.author, platform: by.platform, size: 42, ring: c.bg),
+                Avatar(
+                  url: by!.avatar,
+                  name: by.author,
+                  platform: by.platform,
+                  size: 42,
+                  ring: c.bg,
+                ),
                 Flexible(child: bubble),
               ],
             ),

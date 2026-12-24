@@ -16,6 +16,7 @@ import '../../ui/marks.dart';
 import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
+import '../account/account_data.dart';
 import '../posts/post_card.dart';
 import '../posts/posts_data.dart';
 import 'channel_settings.dart';
@@ -82,10 +83,13 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       } else if (start.copyOf != null) {
         post.copy(await post.api.get('/publications/${start.copyOf}'));
       } else {
-        final channels = await ref.read(channelsProvider.future), only = ref.read(channelFilterProvider);
+        final channels = await ref.read(channelsProvider.future),
+            only = ref.read(channelFilterProvider);
+        final locked = await _locked();
         post.channels.addAll(
           channels
-              .where((ch) => ch.active && !ch.signedOut && (only.isEmpty || only.contains(ch.id)))
+              .where((ch) => ch.active && !ch.signedOut && !locked.contains(ch.id))
+              .where((ch) => only.isEmpty || only.contains(ch.id))
               .map((ch) => ch.id),
         );
         post
@@ -103,6 +107,15 @@ class _ComposePageState extends ConsumerState<ComposePage> {
       if (start.files.isNotEmpty) await post.attach(start.files);
     } catch (e) {
       if (mounted) setState(() => _error = e);
+    }
+  }
+
+  /// Channels the plan does not cover: nothing goes out to them.
+  Future<Set<String>> _locked() async {
+    try {
+      return (await ref.read(planProvider.future)).locked;
+    } on ApiError {
+      return const {};
     }
   }
 
@@ -146,7 +159,12 @@ class _ComposePageState extends ConsumerState<ComposePage> {
           await post.store();
         } on ApiError catch (e) {
           if (!mounted) return;
-          final leave = await confirm(context, title: t.notSavedTitle, text: troubleText(context, e), yes: t.leave);
+          final leave = await confirm(
+            context,
+            title: t.notSavedTitle,
+            text: troubleText(context, e),
+            yes: t.leave,
+          );
           if (!leave || !mounted) return;
         }
       }
@@ -236,7 +254,9 @@ class _ComposePageState extends ConsumerState<ComposePage> {
     if (post == null) {
       return PmPage(
         bar: const NavBar(close: true),
-        children: [_error == null ? const Skeleton([54, 38, 120, 112]) : TroubleBox(_error!, onRetry: _load)],
+        children: [
+          _error == null ? const Skeleton([54, 38, 120, 112]) : TroubleBox(_error!, onRetry: _load),
+        ],
       );
     }
     return PopScope(
@@ -251,9 +271,8 @@ class _ComposePageState extends ConsumerState<ComposePage> {
   Widget _page(BuildContext context, Composer post) {
     final c = context.c, t = context.t;
     final all = ref.watch(channelsProvider).value ?? const <Channel>[];
-    final chosen = [
-      for (final id in post.channels) ...all.where((ch) => ch.id == id),
-    ];
+    final locked = ref.watch(planProvider).value?.locked ?? const <String>{};
+    final chosen = [for (final id in post.channels) ...all.where((ch) => ch.id == id)];
     if (_tab != null && !post.channels.contains(_tab)) _tab = null;
     final tab = chosen.where((ch) => ch.id == _tab).firstOrNull;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -272,19 +291,28 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                   _PreviewButton(
                     onTap: post.empty || chosen.isEmpty
                         ? null
-                        : () => Navigator.of(context).push(risingRoute(PreviewPage(post, chosen, first: _tab))),
+                        : () =>
+                              Navigator.of(context)
+                                  .push(risingRoute(PreviewPage(post, chosen, first: _tab))),
                   ),
                 ],
               ),
             ),
-            _ChannelRow(post: post, all: all, onTap: (ch) {
-              if (ch.signedOut) {
-                context.push('/channels/${ch.id}/sign-in');
-              } else {
-                HapticFeedback.selectionClick();
-                post.toggle(ch.id);
-              }
-            }),
+            _ChannelRow(
+              post: post,
+              all: all,
+              locked: locked,
+              onTap: (ch) {
+                if (ch.signedOut) {
+                  context.push('/channels/${ch.id}/sign-in');
+                } else if (locked.contains(ch.id) && !post.channels.contains(ch.id)) {
+                  context.push('/plans');
+                } else {
+                  HapticFeedback.selectionClick();
+                  post.toggle(ch.id);
+                }
+              },
+            ),
             if (chosen.length > 1 || (chosen.length == 1 && _tab != null))
               _Tabs(post: post, chosen: chosen, tab: _tab, onTab: _show)
             else if (chosen.length == 1)
@@ -331,7 +359,10 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         _MediaRow(post: post, part: part, onAdd: i == 0 ? _pick : null),
       ],
       _Issues(post: post, chosen: chosen, onOpen: chosen.length > 1 ? _show : null),
-      if (single != null) ...[const SizedBox(height: 16), ChannelSettings(post: post, channel: single)],
+      if (single != null) ...[
+        const SizedBox(height: 16),
+        ChannelSettings(post: post, channel: single),
+      ],
     ];
   }
 
@@ -404,7 +435,10 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                   child: Container(
                     height: 48,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(24)),
+                    decoration: BoxDecoration(
+                      color: c.card,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                     child: Row(
                       spacing: 8,
                       children: [
@@ -433,13 +467,22 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                     alignment: Alignment.center,
                     constraints: const BoxConstraints(minWidth: 112),
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    decoration: BoxDecoration(color: c.brand, borderRadius: BorderRadius.circular(24)),
+                    decoration: BoxDecoration(
+                      color: c.brand,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                     child: _busy
                         ? const SizedBox.square(
                             dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2.5, color: Palette.onBrand),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Palette.onBrand,
+                            ),
                           )
-                        : Text(post.planned ? t.save : t.schedule, style: Ty.bodyS.on(Palette.onBrand)),
+                        : Text(
+                            post.planned ? t.save : t.schedule,
+                            style: Ty.bodyS.on(Palette.onBrand),
+                          ),
                   ),
                 ),
               ),
@@ -494,13 +537,22 @@ class TaggedText extends TextEditingController {
   static final _tag = RegExp(r'(?<=^|\s)[#@][\p{L}\p{N}_.\-]+|https?://\S+', unicode: true);
 
   @override
-  TextSpan buildTextSpan({required BuildContext context, TextStyle? style, required bool withComposing}) {
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
     final spans = <TextSpan>[];
     var from = 0;
     for (final m in _tag.allMatches(text)) {
       spans
         ..add(TextSpan(text: text.substring(from, m.start)))
-        ..add(TextSpan(text: m[0], style: TextStyle(color: context.c.brandText)));
+        ..add(
+          TextSpan(
+            text: m[0],
+            style: TextStyle(color: context.c.brandText),
+          ),
+        );
       from = m.end;
     }
     spans.add(TextSpan(text: text.substring(from)));
@@ -599,10 +651,16 @@ class _PreviewButton extends StatelessWidget {
 
 /// Every channel of the workspace; a tap takes it in or out.
 class _ChannelRow extends StatelessWidget {
-  const _ChannelRow({required this.post, required this.all, required this.onTap});
+  const _ChannelRow({
+    required this.post,
+    required this.all,
+    required this.locked,
+    required this.onTap,
+  });
 
   final Composer post;
   final List<Channel> all;
+  final Set<String> locked;
   final ValueChanged<Channel> onTap;
 
   @override
@@ -624,7 +682,8 @@ class _ChannelRow extends StatelessWidget {
                   onTap: () => onTap(ch),
                   child: () {
                     final on = post.channels.contains(ch.id);
-                    final trouble = on && (post.fits[ch.id]?.errors.isNotEmpty ?? false) && !post.empty;
+                    final trouble =
+                        on && (post.fits[ch.id]?.errors.isNotEmpty ?? false) && !post.empty;
                     return AnimatedContainer(
                       duration: Motion.tab,
                       width: 56,
@@ -637,10 +696,22 @@ class _ChannelRow extends StatelessWidget {
                           width: 2.5,
                         ),
                       ),
-                      child: AnimatedOpacity(
-                        duration: Motion.tab,
-                        opacity: on ? 1 : .42,
-                        child: Avatar(url: ch.avatar, name: ch.name, platform: ch.platform, size: 44, ring: c.bg),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          AnimatedOpacity(
+                            duration: Motion.tab,
+                            opacity: on ? 1 : .42,
+                            child: Avatar(
+                              url: ch.avatar,
+                              name: ch.name,
+                              platform: ch.platform,
+                              size: 44,
+                              ring: c.bg,
+                            ),
+                          ),
+                          if (locked.contains(ch.id)) PmIcon('lock', size: 18, color: c.ink),
+                        ],
                       ),
                     );
                   }(),
@@ -654,7 +725,12 @@ class _ChannelRow extends StatelessWidget {
               width: 56,
               child: Center(
                 child: CustomPaint(
-                  painter: DashedFrame(color: c.ink3.withValues(alpha: .6), radius: 22, dash: 4, gap: 4),
+                  painter: DashedFrame(
+                    color: c.ink3.withValues(alpha: .6),
+                    radius: 22,
+                    dash: 4,
+                    gap: 4,
+                  ),
                   child: SizedBox.square(
                     dimension: 44,
                     child: Center(child: PmIcon('plus', size: 18, color: c.ink2)),
@@ -690,34 +766,34 @@ class _Tabs extends StatelessWidget {
           _InView(
             on: tab == ch.id,
             child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 8),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                PmChip(
-                  networkName(ch.platform),
-                  on: tab == ch.id,
-                  mark: ch.platform,
-                  iconOnly: tab != ch.id,
-                  onTap: () => onTab(ch.id),
-                ),
-                if (post.versions[ch.id]?.text != null && tab != ch.id)
-                  PositionedDirectional(
-                    end: 1,
-                    top: 1,
-                    child: Container(
-                      width: 9,
-                      height: 9,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: context.c.brand,
-                        border: Border.all(color: context.c.bg, width: 1.5),
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  PmChip(
+                    networkName(ch.platform),
+                    on: tab == ch.id,
+                    mark: ch.platform,
+                    iconOnly: tab != ch.id,
+                    onTap: () => onTab(ch.id),
+                  ),
+                  if (post.versions[ch.id]?.text != null && tab != ch.id)
+                    PositionedDirectional(
+                      end: 1,
+                      top: 1,
+                      child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: context.c.brand,
+                          border: Border.all(color: context.c.bg, width: 1.5),
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
           ),
       ],
     ),
@@ -742,7 +818,14 @@ class _InViewState extends State<_InView> {
     if (!widget.on || old.on) return;
     // After the chip has grown to its name.
     Future.delayed(Motion.tab, () {
-      if (mounted) Scrollable.ensureVisible(context, alignment: .5, duration: Motion.push, curve: Motion.settle);
+      if (mounted) {
+        Scrollable.ensureVisible(
+          context,
+          alignment: .5,
+          duration: Motion.push,
+          curve: Motion.settle,
+        );
+      }
     });
   }
 
@@ -767,7 +850,10 @@ class _MediaRow extends StatelessWidget {
             onTap: onAdd,
             child: CustomPaint(
               painter: DashedFrame(color: context.c.ink3.withValues(alpha: .5), radius: 20),
-              child: const SizedBox.square(dimension: 112, child: Center(child: PmIcon('plus', size: 22))),
+              child: const SizedBox.square(
+                dimension: 112,
+                child: Center(child: PmIcon('plus', size: 22)),
+              ),
             ),
           );
     if (part.media.isEmpty) return Align(alignment: AlignmentDirectional.centerStart, child: add);
@@ -900,7 +986,10 @@ class MediaTile extends StatelessWidget {
               child: IgnorePointer(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(color: const Color(0x99120A26), borderRadius: BorderRadius.circular(7)),
+                  decoration: BoxDecoration(
+                    color: const Color(0x99120A26),
+                    borderRadius: BorderRadius.circular(7),
+                  ),
                   child: Text('ALT', style: Ty.tiny.on(const Color(0xFFFFFFFF))),
                 ),
               ),
@@ -918,7 +1007,10 @@ class MediaTile extends StatelessWidget {
                     width: 26,
                     height: 26,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xA6120A26)),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0xA6120A26),
+                    ),
                     child: const PmIcon('x', size: 14, color: Color(0xFFFFFFFF)),
                   ),
                 ),
@@ -939,7 +1031,8 @@ class _Issues extends ConsumerWidget {
   final List<Channel> chosen;
   final ValueChanged<String>? onOpen;
 
-  static String _message(Json issue) => (issue['fallback_message'] ?? issue['message']) as String? ?? '';
+  static String _message(Json issue) =>
+      (issue['fallback_message'] ?? issue['message']) as String? ?? '';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -958,7 +1051,10 @@ class _Issues extends ConsumerWidget {
           : Container(
               margin: const EdgeInsets.only(top: 16),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(color: c.warnSoft, borderRadius: BorderRadius.circular(Radii.m)),
+              decoration: BoxDecoration(
+                color: c.warnSoft,
+                borderRadius: BorderRadius.circular(Radii.m),
+              ),
               child: Column(
                 children: [
                   for (final (ch, issue) in rows.take(4))

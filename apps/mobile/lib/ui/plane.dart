@@ -64,7 +64,14 @@ class PlaneDisc extends StatelessWidget {
 
 /// The dashed trail the plane leaves behind. [progress] shows it from its start.
 class TrailPainter extends CustomPainter {
-  const TrailPainter(this.path, {required this.color, this.width = 2.5, this.dash = 5, this.gap = 8, this.progress = 1});
+  const TrailPainter(
+    this.path, {
+    required this.color,
+    this.width = 2.5,
+    this.dash = 5,
+    this.gap = 8,
+    this.progress = 1,
+  });
 
   final Path Function(Size size) path;
   final Color color;
@@ -147,7 +154,10 @@ class _FlightState extends State<Flight> with SingleTickerProviderStateMixin {
     if (_clock.isAnimating || _clock.isCompleted) return;
     if (context.calm) {
       _clock.value = 1;
-      Future.delayed(const Duration(milliseconds: 600), () => mounted ? widget.onDone?.call() : null);
+      Future.delayed(
+        const Duration(milliseconds: 600),
+        () => mounted ? widget.onDone?.call() : null,
+      );
     } else {
       _clock.forward().whenComplete(() => mounted ? widget.onDone?.call() : null);
     }
