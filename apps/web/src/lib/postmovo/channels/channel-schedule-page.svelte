@@ -34,6 +34,7 @@
 		suggestSlots
 	} from './api.ts';
 	import { dayIsOn, daysFor, daysMissingTime, slotsByDay } from './schedule.ts';
+	import ChannelGoal from '../publish/channel-goal.svelte';
 	import QueuePauseSection from './queue-pause-section.svelte';
 	import { socialAccountName } from '#lib/utils.ts';
 
@@ -134,8 +135,8 @@
 			variant="ghost"
 			size="icon-sm"
 			class="-ms-2 -me-1"
-			aria-label={m.postmovo_sidebar_channels()}
-			href={resolveAppPath('/connections')}
+			aria-label={m.postmovo_queues()}
+			href={resolveAppPath('/queues')}
 		>
 			<ThemeIcon role="arrow-left" class="size-5" />
 		</Button>
@@ -151,7 +152,16 @@
 					platform={account.platform}
 					avatarUrl={account.account_avatar_url}
 				/>
-				<p class="min-w-0 truncate font-medium">{destinationAccountLabel(account)}</p>
+				<div class="min-w-0">
+					<p class="truncate font-medium">{destinationAccountLabel(account)}</p>
+					<ChannelGoal
+						{workspaceId}
+						channel={channelId}
+						timeZone={workspaceCtx.settings.timezone || 'UTC'}
+						weekStartsOn={workspaceCtx.weekStartsOn}
+						{canEdit}
+					/>
+				</div>
 			</div>
 
 			<QueuePauseSection

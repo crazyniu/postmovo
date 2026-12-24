@@ -5,6 +5,7 @@
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import * as Table from '@openpost/ui/components/table';
 	import { m } from '#lib/paraglide/messages.js';
+	import type { Snippet } from 'svelte';
 	import type { MoreAction } from './actions.ts';
 	import MoreMenu from './more-menu.svelte';
 	import type { TableColumn } from './table.ts';
@@ -19,6 +20,7 @@
 		selectable = false,
 		onopen,
 		actions,
+		menu,
 		muted,
 		density = 'default',
 		empty = '',
@@ -35,6 +37,8 @@
 		selectable?: boolean;
 		onopen?: (row: Row) => void;
 		actions?: (row: Row) => readonly MoreAction[];
+		/** A menu of its own instead of `actions`. */
+		menu?: Snippet<[Row]>;
 		/** A row that needs something first is shown quieter. */
 		muted?: (row: Row) => boolean;
 		density?: 'default' | 'compact';
@@ -47,7 +51,7 @@
 	const shownIds = $derived(rows.map(rowId));
 	const chosenHere = $derived(shownIds.filter((id) => selected.includes(id)));
 	const everyRow = $derived(shownIds.length > 0 && chosenHere.length === shownIds.length);
-	const width = $derived(columns.length + (selectable ? 1 : 0) + (actions ? 1 : 0));
+	const width = $derived(columns.length + (selectable ? 1 : 0) + (actions || menu ? 1 : 0));
 
 	function selectAll(on: boolean) {
 		const others = selected.filter((id) => !shownIds.includes(id));
@@ -80,11 +84,12 @@
 					</Table.Head>
 				{/if}
 				{#each columns as column (column.id)}
-					<Table.Head class={[column.fill && 'w-full', column.end && 'text-end']}
-						>{column.label}</Table.Head
+					<Table.Head
+						class={[column.fill && 'w-full', column.end && 'text-end']}
+						style={column.min ? `min-width: ${column.min}` : undefined}>{column.label}</Table.Head
 					>
 				{/each}
-				{#if actions}
+				{#if actions || menu}
 					<Table.Head class="w-px"><span class="sr-only">{m.common_actions()}</span></Table.Head>
 				{/if}
 			</Table.Row>
@@ -112,10 +117,12 @@
 						<Table.Cell
 							class={[column.fill && 'w-full max-w-0', column.end && 'text-end tabular-nums']}
 						>
-							{@render column.cell(row)}
+							{#if column.cell}{@render column.cell(row)}{:else}{column.text?.(row)}{/if}
 						</Table.Cell>
 					{/each}
-					{#if actions}
+					{#if menu}
+						<Table.Cell class="w-px text-end">{@render menu(row)}</Table.Cell>
+					{:else if actions}
 						<Table.Cell class="w-px text-end"><MoreMenu actions={actions(row)} /></Table.Cell>
 					{/if}
 				</Table.Row>

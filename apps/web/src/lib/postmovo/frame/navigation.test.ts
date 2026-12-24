@@ -4,6 +4,9 @@ import {
 	developerEntries,
 	frameEntryOf,
 	frameEntryShown,
+	framePageOf,
+	framePages,
+	frameSection,
 	frameTitle,
 	inSettingsMenu,
 	mainEntries,
@@ -40,6 +43,15 @@ describe('the sidebar', () => {
 		]);
 	});
 
+	it('opens the pages of a section, unless there is only one to open', () => {
+		const posts = frameEntryOf('/channels/abc');
+		expect(framePages(posts, editor).map((page) => page.id)).toEqual(['all', 'queues']);
+		expect(framePageOf(posts, '/channels/abc')?.id).toBe('queues');
+		expect(framePageOf(posts, '/calendar')?.id).toBe('all');
+		expect(framePages(posts, client)).toEqual([]);
+		expect(framePages(frameEntryOf('/media'), editor)).toEqual([]);
+	});
+
 	it('leaves out what a member cannot use', () => {
 		expect(shown(viewer, true)).toEqual([
 			'home',
@@ -61,7 +73,8 @@ describe('the sidebar', () => {
 describe('the top bar', () => {
 	it.each([
 		['/connections', 'connections'],
-		['/channels/abc', 'connections'],
+		['/channels/abc', 'posts'],
+		['/queues', 'posts'],
 		['/', 'posts'],
 		['/calendar', 'posts'],
 		['/publications/abc', 'posts'],
@@ -69,6 +82,12 @@ describe('the top bar', () => {
 		['/settings', 'settings']
 	])('knows where %s belongs', (pathname, id) => {
 		expect(frameEntryOf(pathname)?.id).toBe(id);
+	});
+
+	it('writes the section before its further pages', () => {
+		expect(frameSection('/publications')).toBeNull();
+		expect(frameSection('/queues')?.id).toBe('posts');
+		expect(frameSection('/media')).toBeNull();
 	});
 
 	it('names the page, or its section until the page has said its name', () => {

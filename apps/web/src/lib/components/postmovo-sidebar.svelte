@@ -1,7 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: the app's sidebar. The main pages, the developer pages,
-	// Members and Settings at the bottom, and the account below them. On
-	// Settings its own menu takes the place of the main one.
+	// Members and Settings at the bottom, and the account below them. A section
+	// with several pages, and Settings, put their own menu in the main one's place.
 	import { ChevronsUpDown } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -24,10 +24,12 @@
 		developerEntries,
 		frameEntryOf,
 		frameEntryShown,
+		framePages,
 		inSettingsMenu,
 		mainEntries,
 		type FrameEntry
 	} from '#lib/postmovo/frame/navigation.ts';
+	import SectionMenu from '#lib/postmovo/frame/section-menu.svelte';
 	import { claimPendingReferral } from '#lib/postmovo/referral/referral.ts';
 	import SettingsSidebarNav from '#lib/postmovo/settings-sidebar-nav.svelte';
 	import { featureVisibilityQueryOptions } from '#lib/postmovo/shell.ts';
@@ -75,7 +77,12 @@
 	const main = $derived(mainEntries.filter(shown));
 	const developers = $derived(developerEntries.filter(shown));
 	const bottom = $derived(bottomEntries.filter(shown));
-	const activeEntry = $derived(frameEntryOf(pathname)?.id);
+	const section = $derived(frameEntryOf(pathname));
+	const activeEntry = $derived(section?.id);
+	const sectionPages = $derived(framePages(section, workspace));
+	// The section's arrow shows the main menu until the next page opens.
+	let mainMenuAt = $state('');
+	const sectionOpen = $derived(sectionPages.length > 0 && mainMenuAt !== pathname);
 
 	const approvals = createQuery(() => ({
 		...publicationReviewInboxQueryOptions(publicationReviewQueryAPI, workspaceId),
@@ -99,6 +106,7 @@
 
 	function closeOnPhone(event: MouseEvent) {
 		if (isBrowserHandledClick(event)) return;
+		mainMenuAt = '';
 		sidebar.setOpenMobile(false);
 	}
 </script>
@@ -161,13 +169,21 @@
 				backHref={settingsBackHref}
 				onNavigate={() => sidebar.setOpenMobile(false)}
 			/>
+		{:else if section && sectionOpen}
+			<SectionMenu
+				entry={section}
+				pages={sectionPages}
+				hrefOf={(item) => (item.href === '/publications' ? publicationView.href : item.href)}
+				onback={() => (mainMenuAt = pathname)}
+				onnavigate={() => sidebar.setOpenMobile(false)}
+			/>
+			{#if section.id === 'posts'}
+				<SidebarViews {workspaceId} onnavigate={() => sidebar.setOpenMobile(false)} />
+			{/if}
 		{:else}
 			<Sidebar.Menu class="gap-0.5" data-testid="sidebar-workspace-navigation">
 				{#each main as entry (entry.id)}{@render entryLink(entry)}{/each}
 			</Sidebar.Menu>
-			{#if !confined}
-				<SidebarViews {workspaceId} onnavigate={() => sidebar.setOpenMobile(false)} />
-			{/if}
 			{#if developers.length > 0}
 				<Sidebar.Group class="mt-3 p-0">
 					<Sidebar.GroupLabel

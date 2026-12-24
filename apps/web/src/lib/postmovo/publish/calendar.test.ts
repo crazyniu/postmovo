@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-	byHour,
 	calendarDays,
 	calendarEntries,
 	calendarGroups,
 	monthWeeks,
 	type CalendarPost,
-	hourInZone,
-	quarterFromOffset,
+	minutesInZone,
+	minutesFromOffset,
+	placeEntries,
 	shiftAnchor,
 	zonedDayStart,
 	zonedInstant
@@ -44,9 +44,7 @@ describe('Publish calendar', () => {
 		expect(days.at(-1)).toBe('2027-01-10');
 	});
 
-	it('moves by days, weeks and months', () => {
-		expect(calendarDays('2026-12-18', 'day', 1)).toEqual(['2026-12-18']);
-		expect(shiftAnchor('2026-12-31', 'day', 1)).toBe('2027-01-01');
+	it('moves by weeks and months', () => {
 		expect(shiftAnchor('2026-12-18', 'week', 1)).toBe('2026-12-25');
 		expect(shiftAnchor('2026-12-31', 'month', 1)).toBe('2027-01-01');
 		expect(shiftAnchor('2026-03-31', 'month', -1)).toBe('2026-02-01');
@@ -85,16 +83,12 @@ describe('Publish calendar', () => {
 					actual_run_at: '2026-12-18T09:02:00Z',
 					renditions
 				}
-			],
-			slots: [{ social_account_id: 'yt', at: '2026-12-18T10:00:00Z' }]
+			]
 		});
 
 		expect([...days.keys()].toSorted()).toEqual(['2026-12-18', '2026-12-19']);
-		expect(days.get('2026-12-18')?.map((entry) => [entry.kind, entry.at])).toEqual([
-			['post', '2026-12-18T09:02:00Z'],
-			['slot', '2026-12-18T10:00:00Z']
-		]);
-		expect(days.get('2026-12-19')?.[0]).toMatchObject({ kind: 'post', status: 'queued' });
+		expect(days.get('2026-12-18')?.map((entry) => entry.at)).toEqual(['2026-12-18T09:02:00Z']);
+		expect(days.get('2026-12-19')?.[0]).toMatchObject({ status: 'queued' });
 	});
 
 	it('keeps a sent channel on the day it went out while another one still waits', () => {
@@ -117,8 +111,7 @@ describe('Publish calendar', () => {
 					actual_run_at: '2026-12-17T09:00:00Z',
 					renditions
 				}
-			],
-			slots: []
+			]
 		});
 
 		expect(days.get('2026-12-15')?.[0]).toMatchObject({ status: 'published' });
@@ -141,9 +134,9 @@ describe('Publish calendar', () => {
 			] satisfies FixtureRendition[]
 		};
 		const states = (publication: typeof post & { failure_dismissed_at?: string }) =>
-			[...calendarEntries({ timeZone: 'UTC', publications: [publication], slots: [] }).values()]
+			[...calendarEntries({ timeZone: 'UTC', publications: [publication] }).values()]
 				.flat()
-				.map((entry) => entry.kind === 'post' && entry.status);
+				.map((entry) => entry.status);
 
 		expect(states(post).toSorted()).toEqual(['failed', 'published']);
 		expect(states({ ...post, failure_dismissed_at: '2026-12-15T10:00:00Z' })).toEqual([
@@ -164,7 +157,7 @@ describe('Publish calendar', () => {
 		expect(zonedInstant('2026-03-08', 9 * 60 + 30, 'America/New_York').toISOString()).toBe(
 			'2026-03-08T13:30:00.000Z'
 		);
-		expect(hourInZone('2026-12-18T07:15:00Z', 'Asia/Taipei')).toBe(15);
+		expect(minutesInZone('2026-12-18T07:15:00Z', 'Asia/Taipei')).toBe(15 * 60 + 15);
 	});
 
 	it('moves a time the clocks skip to the one after the change', () => {
@@ -182,11 +175,34 @@ describe('Publish calendar', () => {
 	});
 
 	it('drops onto the quarter hour under the pointer', () => {
-		expect(quarterFromOffset(0, 80)).toBe(0);
-		expect(quarterFromOffset(25, 80)).toBe(1);
-		expect(quarterFromOffset(79, 80)).toBe(3);
-		expect(quarterFromOffset(120, 80)).toBe(3);
-		expect(quarterFromOffset(-4, 80)).toBe(0);
+		const day = 24 * 48;
+		expect(minutesFromOffset(0, day, 15)).toBe(0);
+		expect(minutesFromOffset(9 * 48 + 25, day, 15)).toBe(9 * 60 + 30);
+		expect(minutesFromOffset(day + 40, day, 15)).toBe(23 * 60 + 45);
+		expect(minutesFromOffset(-4, day, 15)).toBe(0);
+	});
+
+	it('stands posts that would cover one another side by side', () => {
+		const places = (starts: number[], most = 2) =>
+			placeEntries(
+				starts.map((start) => ({ item: start, start })),
+				90,
+				most
+			).map(({ item, length, column, columns }) => [item, length, column, columns]);
+		// Two that touch share the width, and a later one has it all.
+		expect(places([420, 460, 700])).toEqual([
+			[420, 90, 0, 2],
+			[460, 90, 1, 2],
+			[700, 90, 0, 1]
+		]);
+		// A third one takes the place that is free first and cuts it short.
+		expect(places([420, 460, 480])).toEqual([
+			[420, 60, 0, 2],
+			[460, 90, 1, 2],
+			[480, 90, 0, 2]
+		]);
+		// The last hour's card stands whole above midnight.
+		expect(placeEntries([{ item: 'late', start: 1430 }], 90, 2)[0].start).toBe(1350);
 	});
 
 	it('shows a draft with a date at its date', () => {
@@ -199,76 +215,44 @@ describe('Publish calendar', () => {
 					scheduled_at: '2026-12-18T09:00:00Z',
 					renditions: [{ id: 'r1', status: 'draft', social_account_id: 'yt' }]
 				}
-			],
-			slots: []
+			]
 		});
 
 		expect(days.get('2026-12-18')?.[0]).toMatchObject({
-			kind: 'post',
 			status: 'draft',
 			at: '2026-12-18T09:00:00Z'
 		});
 	});
 
-	it('shows only the chosen channels and the posts the other filters keep', () => {
+	it('shows what the filters keep, network by network', () => {
 		const days = calendarEntries({
 			timeZone: 'UTC',
-			channels: ['yt', 'ig'],
-			matches: (publication) => publication.id !== 'p2',
+			matches: (publication, rendition) =>
+				publication.id !== 'p2' && rendition.social_account_id !== 'x',
 			publications: [
 				{
 					id: 'p1',
 					scheduled_at: '2026-12-18T09:00:00Z',
 					renditions: [
 						{ id: 'r1', status: 'scheduled', social_account_id: 'yt' },
-						{ id: 'r2', status: 'scheduled', social_account_id: 'ig' },
-						{ id: 'r3', status: 'scheduled', social_account_id: 'x' }
+						{ id: 'r2', status: 'scheduled', social_account_id: 'x' }
 					]
 				},
 				{
 					id: 'p2',
 					scheduled_at: '2026-12-18T10:00:00Z',
-					renditions: [{ id: 'r4', status: 'scheduled', social_account_id: 'yt' }]
+					renditions: [{ id: 'r3', status: 'scheduled', social_account_id: 'yt' }]
 				}
-			],
-			slots: [
-				{ social_account_id: 'x', at: '2026-12-18T11:00:00Z' },
-				{ social_account_id: 'ig', at: '2026-12-18T12:00:00Z' }
 			]
 		});
 
-		expect(days.get('2026-12-18')?.map((entry) => entry.key)).toEqual([
-			'p1:r1',
-			'p1:r2',
-			'slot:ig:2026-12-18T12:00:00Z'
-		]);
-	});
-
-	it('shows only the chosen state', () => {
-		const days = calendarEntries({
-			timeZone: 'UTC',
-			status: 'published',
-			publications: [
-				{
-					id: 'p1',
-					scheduled_at: '2026-12-18T09:00:00Z',
-					renditions: [
-						{ id: 'r1', status: 'scheduled', social_account_id: 'yt' },
-						{ id: 'r2', status: 'published', social_account_id: 'yt' }
-					]
-				}
-			],
-			slots: []
-		});
-
-		expect(days.get('2026-12-18')?.map((entry) => entry.key)).toEqual(['p1:r2']);
+		expect(days.get('2026-12-18')?.map((entry) => entry.key)).toEqual(['p1:r1']);
 	});
 
 	it('shows a post once with every channel that shares its minute and state', () => {
 		type Fixture = CalendarPost<{ id: string }, { id: string }>;
 		const post = (id: string, rendition: string, at: string, status: Fixture['status']) =>
 			({
-				kind: 'post',
 				key: `${id}:${rendition}`,
 				at,
 				status,
@@ -305,20 +289,5 @@ describe('Publish calendar', () => {
 		const december = monthWeeks(calendarDays('2026-12-21', 'month', 0), '2026-12-21');
 		expect(december).toHaveLength(35);
 		expect(december.at(-1)).toBe('2027-01-02');
-	});
-
-	it('lists a day by hour in the workspace time zone', () => {
-		const hours = byHour(
-			[
-				{ at: '2026-12-18T01:30:00Z' },
-				{ at: '2026-12-18T00:05:00Z' },
-				{ at: '2026-12-18T01:45:00Z' }
-			],
-			'Asia/Taipei'
-		);
-		expect(hours.map((group) => [group.hour, group.items.length])).toEqual([
-			[8, 1],
-			[9, 2]
-		]);
 	});
 });

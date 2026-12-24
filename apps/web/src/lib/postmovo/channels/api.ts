@@ -25,6 +25,26 @@ export function channelSlotsQueryOptions(workspaceId: string, channelId: string)
 	};
 }
 
+/** The workspace's own times, which an account without times uses. */
+export function workspaceSlotsQueryOptions(workspaceId: string) {
+	return {
+		enabled: Boolean(workspaceId),
+		queryKey: ['postmovo', 'workspace-slots', workspaceId] as const,
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.postmovo_channel_schedule_load_failed(),
+				request: (requestSignal) =>
+					client.GET('/posting-schedules', {
+						params: { query: { workspace_id: workspaceId } },
+						signal: requestSignal
+					})
+			});
+			return data;
+		}
+	};
+}
+
 export function channelSettingsQueryOptions(workspaceId: string, channelId: string) {
 	return {
 		enabled: Boolean(workspaceId && channelId),

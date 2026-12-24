@@ -1,172 +1,123 @@
 <script lang="ts">
-	// PostMovo fork: the Posts table: one row per post
-	// with its channels, date and state, then its numbers from Insights. A
-	// number the networks have not reported shows as a dash. A click on a row
-	// opens the post's details.
-	import type { Snippet } from 'svelte';
+	// The Posts page as a table: one line for each post with its networks, date,
+	// state and numbers. A number no network has reported shows as a dash.
 	import { Badge } from '@openpost/ui/components/badge';
-	import { Checkbox } from '@openpost/ui/components/checkbox';
-	import * as Table from '@openpost/ui/components/table';
-	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
+	import ObjectActionsMenu from '#lib/components/object-actions-menu.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import PlayMark from '../play-mark.svelte';
+	import DataTable from '../kit/data-table.svelte';
+	import type { TableColumn } from '../kit/table.ts';
+	import PlatformTile from '../platform-tile.svelte';
 	import { numberLabels, shortNumber } from './number-labels.ts';
-	import { postCover } from './post-cover.ts';
-	import { numberKeys, type PostNumbers } from './post-numbers.ts';
-	import PostThumbnail from './post-thumbnail.svelte';
+	import type { PostCommands } from './post-commands.svelte.ts';
+	import { tableKeys, type PostNumbers } from './post-numbers.ts';
+	import PostPicture from './post-picture.svelte';
+	import { excerptText, sharedTitle, shortName } from './post-title.ts';
 	import type { PostRow } from './post-views.ts';
-	import { excerptText, sharedTitle } from './post-title.ts';
-	import { postVideo, type Publication } from './queue.ts';
+	import type { Publication } from './queue.ts';
 
+	type Row = PostRow<Publication>;
 	let {
 		rows,
 		numbersOf,
-		formatWhen,
-		selected,
-		onselect,
-		onopen,
-		menu
+		formatDay,
+		formatTime,
+		selectable,
+		selected = $bindable([]),
+		commands,
+		onopen
 	}: {
-		rows: readonly PostRow<Publication>[];
+		rows: readonly Row[];
 		/** A post's summed numbers, or undefined while they are not read. */
 		numbersOf: (publication: Publication) => PostNumbers | undefined;
-		formatWhen: (at: string) => string;
-		/** Ids of the ticked posts; omit to leave the tick column out. */
-		selected?: readonly string[];
-		onselect?: (ids: string[]) => void;
+		formatDay: (at: string) => string;
+		formatTime: (at: string) => string;
+		selectable: boolean;
+		selected?: string[];
+		commands: PostCommands;
 		onopen: (publication: Publication) => void;
-		menu?: Snippet<[Publication]>;
 	} = $props();
 
-	const shown = 3;
-	const ticks = $derived(selected !== undefined && onselect !== undefined);
-	const ids = $derived(rows.map((row) => row.publication.id));
-	const picked = $derived(selected ?? []);
-	const allPicked = $derived(ids.length > 0 && ids.every((id) => picked.includes(id)));
-
-	function toggle(id: string, on: boolean) {
-		onselect?.(on ? [...picked, id] : picked.filter((value) => value !== id));
-	}
-	const head = 'h-9 text-[11px] font-medium tracking-wide whitespace-nowrap uppercase';
+	const shown = 5;
+	const textOf = (row: Row) =>
+		sharedTitle(row.publication) || excerptText(row.publication) || m.common_untitled_post();
+	const columns: TableColumn<Row>[] = [
+		{
+			id: 'content',
+			label: m.settings_instance_content(),
+			cell: content,
+			fill: true,
+			min: '18rem'
+		},
+		{ id: 'platforms', label: m.calendar_platform_filter(), cell: platforms },
+		{ id: 'date', label: m.workflows_date_only(), cell: date },
+		{ id: 'status', label: m.common_status(), cell: status },
+		...tableKeys.map((key) => ({
+			id: key,
+			label: numberLabels[key].label(),
+			text: (row: Row) => shortNumber(numbersOf(row.publication), key),
+			end: true
+		}))
+	];
 </script>
 
-<div class="overflow-hidden rounded-xl border bg-card" data-testid="posts-table">
-	<Table.Root class="min-w-[64rem]">
-		<Table.Header>
-			<Table.Row class="bg-muted/40 text-muted-foreground hover:bg-muted/40">
-				{#if ticks}
-					<Table.Head class="w-10 ps-3">
-						<Checkbox
-							checked={allPicked}
-							indeterminate={!allPicked && picked.length > 0}
-							onCheckedChange={(on) => onselect?.(on ? ids : [])}
-							aria-label={m.common_select_all()}
-						/>
-					</Table.Head>
-				{/if}
-				<Table.Head class={head}>{m.settings_instance_content()}</Table.Head>
-				<Table.Head class={head}>{m.postmovo_sidebar_channels()}</Table.Head>
-				<Table.Head class={head}>{m.workflows_date_only()}</Table.Head>
-				<Table.Head class={head}>{m.common_status()}</Table.Head>
-				{#each numberKeys as key (key)}
-					<Table.Head class={[head, 'text-end']}>{numberLabels[key].label()}</Table.Head>
-				{/each}
-				{#if menu}<Table.Head class="w-10"
-						><span class="sr-only">{m.sidebar_more()}</span></Table.Head
-					>{/if}
-			</Table.Row>
-		</Table.Header>
-		<Table.Body>
-			{#each rows as row (row.publication.id)}
-				{@const publication = row.publication}
-				{@const numbers = numbersOf(publication)}
-				{@const text =
-					sharedTitle(publication) || excerptText(publication) || m.common_untitled_post()}
-				{@const video = Boolean(postVideo(publication))}
-				<Table.Row
-					class="cursor-pointer"
-					data-state={picked.includes(publication.id) ? 'selected' : undefined}
-					onclick={() => onopen(publication)}
-					data-testid="posts-table-row"
-				>
-					{#if ticks}
-						<Table.Cell class="ps-3" onclick={(event) => event.stopPropagation()}>
-							<Checkbox
-								checked={picked.includes(publication.id)}
-								onCheckedChange={(on) => toggle(publication.id, on)}
-								aria-label={m.batch_select_post()}
-							/>
-						</Table.Cell>
-					{/if}
-					<Table.Cell class="max-w-80 min-w-56">
-						<button
-							type="button"
-							class="flex w-full min-w-0 items-center gap-2.5 rounded-sm text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-							onclick={(event) => {
-								event.stopPropagation();
-								onopen(publication);
-							}}
-						>
-							{#if video || postCover(publication)}
-								<span class="relative shrink-0">
-									<PostThumbnail {publication} class="size-9">
-										{#snippet fallback()}
-											{#if video}<span class="block size-9 rounded-lg border bg-foreground/70"
-												></span>{/if}
-										{/snippet}
-									</PostThumbnail>
-									{#if video}<PlayMark size={18} />{/if}
-								</span>
-							{/if}
-							<span class="min-w-0 flex-1">
-								<span dir="auto" class="block truncate text-sm">{text}</span>
-								<!-- On a phone the other columns scroll out of sight. -->
-								<span class="block truncate text-xs text-muted-foreground sm:hidden"
-									>{row.at ? `${row.status} · ${formatWhen(row.at)}` : row.status}</span
-								>
-								{#if row.error}
-									<span class="block truncate text-xs text-destructive">{row.error}</span>
-								{:else if row.warning}
-									<span class="block truncate text-xs text-warning-foreground">{row.warning}</span>
-								{/if}
-							</span>
-						</button>
-					</Table.Cell>
-					<Table.Cell>
-						<span class="flex items-center -space-x-1.5">
-							{#each row.channels.slice(0, shown) as channel (channel.id)}
-								<SocialAccountAvatar
-									name={channel.name}
-									platform={channel.platform}
-									avatarUrl={channel.avatarUrl}
-									size="sm"
-									class="ring-2 ring-card"
-								/>
-							{/each}
-							{#if row.channels.length > shown}
-								<span class="ps-3 text-xs text-muted-foreground tabular-nums"
-									>+{row.channels.length - shown}</span
-								>
-							{/if}
-						</span>
-						<span class="sr-only">{row.channels.map((channel) => channel.name).join(', ')}</span>
-					</Table.Cell>
-					<Table.Cell class="text-sm whitespace-nowrap text-muted-foreground"
-						>{row.at ? formatWhen(row.at) : '–'}</Table.Cell
-					>
-					<Table.Cell><Badge tone={row.tone}>{row.status}</Badge></Table.Cell>
-					{#each numberKeys as key (key)}
-						<Table.Cell class="text-end text-sm tabular-nums"
-							>{shortNumber(numbers, key)}</Table.Cell
-						>
-					{/each}
-					{#if menu}
-						<Table.Cell class="pe-2" onclick={(event) => event.stopPropagation()}
-							>{@render menu(publication)}</Table.Cell
-						>
-					{/if}
-				</Table.Row>
-			{/each}
-		</Table.Body>
-	</Table.Root>
-</div>
+{#snippet content(row: Row)}
+	<button
+		type="button"
+		class="flex w-full min-w-0 items-center gap-2 rounded-sm text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+		onclick={() => onopen(row.publication)}
+	>
+		<PostPicture publication={row.publication} size={24} />
+		<span dir="auto" class="min-w-0 flex-1 truncate">{textOf(row)}</span>
+		{#if row.error || row.warning}
+			<span
+				class={[
+					'max-w-1/2 shrink-0 truncate',
+					row.error ? 'text-destructive' : 'text-warning-foreground'
+				]}>{row.error || row.warning}</span
+			>
+		{/if}
+	</button>
+{/snippet}
+{#snippet platforms(row: Row)}
+	<span class="flex items-center gap-1">
+		{#each row.channels.slice(0, shown) as channel (channel.id)}
+			<span title={channel.name}
+				><PlatformTile platform={channel.platform} glyph={11} class="size-4.5 rounded-sm" /></span
+			>
+		{:else}–{/each}
+		{#if row.channels.length > shown}
+			<span class="text-muted-foreground tabular-nums">+{row.channels.length - shown}</span>
+		{/if}
+		<span class="sr-only">{row.channels.map((channel) => channel.name).join(', ')}</span>
+	</span>
+{/snippet}
+{#snippet date(row: Row)}
+	{#if row.at}
+		<span class="whitespace-nowrap"
+			>{formatDay(row.at)}
+			<span class="text-muted-foreground">{formatTime(row.at)}</span></span
+		>
+	{:else}–{/if}
+{/snippet}
+{#snippet status(row: Row)}<Badge tone={row.tone}>{row.status}</Badge>{/snippet}
+{#snippet menu(row: Row)}
+	<ObjectActionsMenu
+		label={m.publication_menu_actions_for({ title: shortName(textOf(row)) })}
+		entries={commands.menu(row.publication)}
+	/>
+{/snippet}
+
+<DataTable
+	label={m.common_posts()}
+	{rows}
+	{columns}
+	rowId={(row) => row.publication.id}
+	rowName={textOf}
+	{selectable}
+	bind:selected
+	onopen={(row) => onopen(row.publication)}
+	{menu}
+	density="compact"
+	testId="posts-table"
+	rowTestId="posts-table-row"
+/>

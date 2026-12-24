@@ -239,6 +239,8 @@ export function themeSchemeToCssVariables(manifest: ThemeSchemeManifest): ThemeC
     "--theme-panel-padding": parts.panelPadding,
     "--theme-table-head-height": parts.tableHeadHeight,
     "--theme-table-row-height": parts.tableRowHeight,
+    "--theme-card-width": parts.cardWidth,
+    "--theme-hour-height": parts.hourHeight,
     "--theme-drawer-width": parts.drawerWidth,
     "--theme-drawer-wide-width": parts.drawerWideWidth,
     "--theme-drawer-full-width": parts.drawerFullWidth,

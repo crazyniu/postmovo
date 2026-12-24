@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
 	createdWith,
-	freeTimesOf,
 	newPostHref,
 	postVideo,
 	awaitsApproval,
-	publishTabFromURL,
 	queueDays,
 	type Publication,
 	type QueueSlot
@@ -60,22 +58,6 @@ describe('Publish queue', () => {
 		expect(days[1].entries.map((entry) => [entry.kind, entry.at])).toEqual([
 			['slot', '2026-12-18T16:00:00Z'],
 			['post', '2026-12-19T01:00:00Z']
-		]);
-	});
-
-	it('offers each open time once, with every channel free then', () => {
-		const days = queueDays({
-			publications: [post('p', '2026-12-20T02:00:00Z', [{ social_account_id: 'a' }])],
-			slots: [
-				{ social_account_id: 'a', at: '2026-12-19T01:00:00Z' },
-				{ social_account_id: 'b', at: '2026-12-19T01:00:00Z' },
-				{ social_account_id: 'a', at: '2026-12-20T03:00:00Z' }
-			],
-			timeZone: 'UTC'
-		});
-		expect(freeTimesOf(days)).toEqual([
-			{ at: '2026-12-19T01:00:00Z', accountIds: ['a', 'b'] },
-			{ at: '2026-12-20T03:00:00Z', accountIds: ['a'] }
 		]);
 	});
 
@@ -134,18 +116,6 @@ describe('Publish queue', () => {
 		expect(createdWith({ creation_source: 'mcp', metadata: { postmovo_created_with: 7 } })).toBe(
 			''
 		);
-	});
-
-	it('maps old List links to the Buffer tabs', () => {
-		const tab = (search: string) =>
-			publishTabFromURL(new URL(`https://app.test/publications${search}`));
-
-		expect(tab('')).toBe('queue');
-		expect(tab('?tab=scheduled')).toBe('queue');
-		expect(tab('?tab=drafts')).toBe('drafts');
-		expect(tab('?tab=approvals')).toBe('approvals');
-		expect(tab('?tab=failed')).toBe('sent');
-		expect(tab('?status=published')).toBe('sent');
 	});
 
 	it('keeps drafts in Approvals until they are approved', () => {

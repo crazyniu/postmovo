@@ -1,7 +1,7 @@
 <script lang="ts">
-	// PostMovo fork: the Posts page's three views: a grid
-	// of post cards, a table with each post's numbers, and the calendar. The
-	// choice carries the page's filters and is remembered for the workspace.
+	// The Posts page's three views: a grid of cards, a table with the numbers,
+	// and the calendar. The choice carries the page's filters along and is
+	// remembered for the workspace.
 	import { page } from '$app/state';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -24,20 +24,13 @@
 		if (view !== 'calendar') writeLocalStorage(layoutKey, view);
 	});
 
-	const kept = ['workspace_id', 'channel', 'channels', 'tags', 'q', 'platform', 'source'];
+	// The calendar has its own dates and is always in the order of time.
+	const listOnly = ['when', 'sort'];
+	const own = ['view', 'date', 'range', 'open'];
 	function href(option: View) {
-		const params = new URLSearchParams();
-		for (const key of kept) {
-			const value = page.url.searchParams.get(key);
-			if (value) params.set(key, value);
-		}
-		if (option !== 'calendar') {
-			for (const key of ['tab', 'when', 'sort']) {
-				const value = page.url.searchParams.get(key);
-				if (value) params.set(key, value);
-			}
-			params.set('view', option);
-		}
+		const params = new URLSearchParams(page.url.search);
+		for (const key of option === 'calendar' ? [...own, ...listOnly] : own) params.delete(key);
+		if (option !== 'calendar') params.set('view', option);
 		const path = option === 'calendar' ? '/calendar' : '/publications';
 		return resolveAppPath(`${path}?${params.toString()}`.replace(/\?$/, ''));
 	}

@@ -310,6 +310,10 @@ export interface ThemePartsTokens {
   panelPadding: string;
   tableHeadHeight: string;
   tableRowHeight: string;
+  /** The narrowest a card of a card grid gets. */
+  cardWidth: string;
+  /** An hour of the calendar's week. */
+  hourHeight: string;
   /** Details and short forms. */
   drawerWidth: string;
   /** A post with its networks. */

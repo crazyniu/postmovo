@@ -1,21 +1,19 @@
-// PostMovo fork: the Publish calendar. Month, week and day grids in the
-// workspace time zone: one entry per post with the networks it goes to.
+// The Posts calendar: a month or a week in the time zone it shows, with one
+// entry for each post and moment and the networks it goes to then.
 import { triesAgain } from '#lib/delivery-outcome.ts';
 import { offNetwork } from './network-deletion.ts';
 import {
 	dayInZone,
 	renditionSentTime,
 	renditionTime,
-	type FreeSlot,
+	timeInZone,
 	type Publication,
 	type Rendition
 } from './queue.ts';
-import type { ChannelSelection } from './channel-filter.ts';
 import { excerptText, renditionTitle } from './post-title.ts';
 
-export type CalendarMode = 'day' | 'week' | 'month';
+export type CalendarMode = 'week' | 'month';
 export type CalendarStatus = 'queued' | 'draft' | 'published' | 'failed';
-export type CalendarFilter = 'all' | CalendarStatus;
 type CalendarRendition = Pick<
 	Rendition,
 	'id' | 'status' | 'social_account_id' | 'schedule_override' | 'published_at'
@@ -30,7 +28,6 @@ type CalendarPublication<R extends CalendarRendition> = {
 	renditions?: R[] | null;
 };
 export type CalendarPost<P = Publication, R = Rendition> = {
-	kind: 'post';
 	key: string;
 	at: string;
 	status: CalendarStatus;
@@ -41,14 +38,8 @@ export type CalendarPost<P = Publication, R = Rendition> = {
 export type CalendarGroup<P = Publication, R = Rendition> = CalendarPost<P, R> & {
 	renditions: R[];
 };
-export type CalendarSlot = { kind: 'slot'; key: string; at: string; accountId: string };
-export type CalendarEntry<P = Publication, R = Rendition> = CalendarPost<P, R> | CalendarSlot;
 
 const dayMs = 86_400_000;
-
-export function inChannels(channels: ChannelSelection | undefined, accountId: string): boolean {
-	return !channels || channels.includes(accountId);
-}
 
 function dayDate(day: string) {
 	return new Date(`${day}T00:00:00Z`);
@@ -95,29 +86,23 @@ export function zonedDayStart(day: string, timeZone: string): Date {
 	return zonedInstant(day, 0, timeZone);
 }
 
-// The hour of the day (0-23) an instant falls in, in a time zone.
-export function hourInZone(at: string, timeZone: string): number {
-	const hour = new Intl.DateTimeFormat('en-GB', {
-		timeZone,
-		hour: '2-digit',
-		hourCycle: 'h23'
-	}).format(new Date(at));
-	return Number(hour);
+/** The minutes from midnight to an instant, in a time zone. */
+export function minutesInZone(at: string, timeZone: string): number {
+	const [hour, minute] = timeInZone(at, timeZone).split(':').map(Number);
+	return hour * 60 + minute;
 }
 
-// The days a view shows around a day: the day itself, its week from the week
-// start (0 Sunday … 6 Saturday), or six whole weeks around its month.
+// The days a view shows around a day: its week from the week start (0 Sunday …
+// 6 Saturday), or six whole weeks around its month.
 export function calendarDays(anchor: string, mode: CalendarMode, weekStartsOn: number): string[] {
-	if (mode === 'day') return [anchor];
 	const first = mode === 'week' ? anchor : `${anchor.slice(0, 8)}01`;
 	const lead = (dayDate(first).getUTCDay() - weekStartsOn + 7) % 7;
 	const start = addDays(first, -lead);
 	return Array.from({ length: mode === 'week' ? 7 : 42 }, (_, index) => addDays(start, index));
 }
 
-// The next or previous day, week or month from a day.
+// The next or previous week or month from a day.
 export function shiftAnchor(anchor: string, mode: CalendarMode, step: number): string {
-	if (mode === 'day') return addDays(anchor, step);
 	if (mode === 'week') return addDays(anchor, step * 7);
 	const date = dayDate(anchor);
 	date.setUTCDate(1);
@@ -146,58 +131,39 @@ function renditionStatus(
 	}
 }
 
-// Each channel's posts and free slots by day. Sent posts sit at the time they
-// went out, queued ones at their channel's planned time.
+// Each channel's posts by day. Sent posts sit at the time they went out,
+// queued ones at their channel's planned time.
 export function calendarEntries<
 	R extends CalendarRendition,
 	P extends CalendarPublication<R>
 >(input: {
 	publications: readonly P[];
-	slots: readonly FreeSlot[];
 	timeZone: string;
-	/** The channels shown; null shows every channel. */
-	channels?: ChannelSelection;
-	status?: CalendarFilter;
-	/** Further filters on the post, such as tags and search. */
+	/** What the page's filters leave. */
 	matches?: (publication: P, rendition: R) => boolean;
-}): Map<string, CalendarEntry<P, R>[]> {
-	const byDay = new Map<string, CalendarEntry<P, R>[]>();
-	const add = (entry: CalendarEntry<P, R>) => {
-		const day = dayInZone(entry.at, input.timeZone);
-		const list = byDay.get(day);
-		if (list) list.push(entry);
-		else byDay.set(day, [entry]);
-	};
+}): Map<string, CalendarPost<P, R>[]> {
+	const byDay = new Map<string, CalendarPost<P, R>[]>();
 	for (const publication of input.publications) {
 		for (const rendition of publication.renditions ?? []) {
 			const status = renditionStatus(publication, rendition);
-			if (!status) continue;
-			if (input.status && input.status !== 'all' && input.status !== status) continue;
-			if (!inChannels(input.channels, rendition.social_account_id)) continue;
-			if (input.matches && !input.matches(publication, rendition)) continue;
+			if (!status || (input.matches && !input.matches(publication, rendition))) continue;
 			const at =
 				status === 'queued' || status === 'draft'
 					? renditionTime(publication, rendition)
 					: renditionSentTime(publication, rendition);
 			if (!at) continue;
-			add({
-				kind: 'post',
+			const day = dayInZone(at, input.timeZone);
+			const entry = {
 				key: `${publication.id}:${rendition.id}`,
 				at,
 				status,
 				publication,
 				rendition
-			});
+			};
+			const list = byDay.get(day);
+			if (list) list.push(entry);
+			else byDay.set(day, [entry]);
 		}
-	}
-	for (const slot of input.slots) {
-		if (!inChannels(input.channels, slot.social_account_id)) continue;
-		add({
-			kind: 'slot',
-			key: `slot:${slot.social_account_id}:${slot.at}`,
-			at: slot.at,
-			accountId: slot.social_account_id
-		});
 	}
 	for (const list of byDay.values()) {
 		list.sort((left, right) => Date.parse(left.at) - Date.parse(right.at));
@@ -232,23 +198,6 @@ export function monthWeeks(days: readonly string[], anchor: string): string[] {
 	return weeks;
 }
 
-// Posts under the hour they fall in, hours in order.
-export function byHour<T extends { at: string }>(
-	items: readonly T[],
-	timeZone: string
-): { hour: number; items: T[] }[] {
-	const hours = new Map<number, T[]>();
-	for (const item of items) {
-		const hour = hourInZone(item.at, timeZone);
-		const list = hours.get(hour);
-		if (list) list.push(item);
-		else hours.set(hour, [item]);
-	}
-	return [...hours.entries()]
-		.toSorted((left, right) => left[0] - right[0])
-		.map(([hour, list]) => ({ hour, items: list }));
-}
-
 // The words an entry stands for: one channel's own title or text, or what
 // several channels share.
 export function calendarGroupText(item: CalendarGroup): string {
@@ -261,8 +210,59 @@ export function calendarGroupGone(item: CalendarGroup): boolean {
 	return item.status === 'published' && item.renditions.every((rendition) => offNetwork(rendition));
 }
 
-// A drop on an hour cell lands on a quarter hour, from where in the cell it falls.
-export function quarterFromOffset(offset: number, height: number): number {
+const dayMinutes = 24 * 60;
+
+/** The minute of the day, on a step such as a quarter hour, at a height in a day's column. */
+export function minutesFromOffset(offset: number, height: number, step: number): number {
 	if (height <= 0) return 0;
-	return Math.min(3, Math.max(0, Math.floor((offset / height) * 4)));
+	const minutes = Math.floor(((offset / height) * dayMinutes) / step) * step;
+	return Math.min(dayMinutes - step, Math.max(0, minutes));
+}
+
+export interface PlacedEntry<T> {
+	item: T;
+	/** Minutes from midnight. */
+	start: number;
+	/** How long the card stands: less than a whole card where the next one follows. */
+	length: number;
+	column: number;
+	columns: number;
+}
+
+/**
+ * Where a day's entries stand in its column of the week: those that would
+ * cover one another stand side by side, at most `most` of them, and a card is
+ * cut short where the next one in its place begins.
+ */
+export function placeEntries<T>(
+	entries: readonly { item: T; start: number }[],
+	card: number,
+	most: number
+): PlacedEntry<T>[] {
+	const placed: PlacedEntry<T>[] = [];
+	// The entries that touch one another share the day's width.
+	let run: PlacedEntry<T>[] = [];
+	let last: (PlacedEntry<T> | undefined)[] = [];
+	const close = () => {
+		for (const entry of run) entry.columns = last.length;
+		placed.push(...run);
+		run = [];
+		last = [];
+	};
+	for (const { item, start: wanted } of entries.toSorted((a, b) => a.start - b.start)) {
+		// A card at the end of the day stands whole above midnight.
+		const start = Math.min(wanted, dayMinutes - card);
+		const ends = last.map((entry) => (entry ? entry.start + card : 0));
+		if (run.length && ends.every((end) => end <= start)) close();
+		const free = last.findIndex((_, index) => ends[index] <= start);
+		const column =
+			free >= 0 ? free : last.length < most ? last.length : ends.indexOf(Math.min(...ends));
+		const before = last[column];
+		if (before) before.length = Math.min(card, Math.max(0, start - before.start));
+		const entry = { item, start, length: card, column, columns: 1 };
+		last[column] = entry;
+		run.push(entry);
+	}
+	close();
+	return placed.filter((entry) => entry.length > 0);
 }
