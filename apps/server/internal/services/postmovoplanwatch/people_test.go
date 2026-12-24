@@ -74,7 +74,7 @@ func TestASmallerPlanPausesTheTeamAndALargerOneBringsItBack(t *testing.T) {
 	}
 
 	test.give(postmovoplans.Team)
-	require.Empty(t, test.look(jobregistry.TypePostmovoPlanSweep, "{}"))
+	require.Len(t, test.look(jobregistry.TypePostmovoPlanSweep, "{}"), 2, "no mail about access that is back")
 	team["owner"] = "admin"
 	require.Equal(t, team, test.access(), "whom an administrator deactivated stays out")
 	require.Equal(t, 3, members())

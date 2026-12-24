@@ -41,6 +41,8 @@ func newReconnectNotificationServer(t *testing.T) *reconnectNotificationServer {
 	members := []models.WorkspaceMember{
 		{WorkspaceID: "ws-1", UserID: "admin-1", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusActive},
 		{WorkspaceID: "ws-1", UserID: "editor-1", Role: "editor", Status: models.WorkspaceMemberStatusActive},
+		{WorkspaceID: "ws-1", UserID: "connector-1", Role: "editor", Status: models.WorkspaceMemberStatusActive},
+		{WorkspaceID: "ws-1", UserID: "creator-1", Role: "editor", Status: models.WorkspaceMemberStatusActive},
 	}
 	_, err = db.NewInsert().Model(&members).Exec(ctx)
 	require.NoError(t, err)

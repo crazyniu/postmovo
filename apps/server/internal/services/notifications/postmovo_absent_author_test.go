@@ -13,14 +13,16 @@ func TestAnAdministratorHearsForSomebodyWithoutAccess(t *testing.T) {
 	for status, reader := range map[string]string{
 		models.WorkspaceMemberStatusActive:   "author",
 		models.WorkspaceMemberStatusInactive: "user-1",
+		"removed":                            "user-1",
 	} {
 		t.Run(status, func(t *testing.T) {
 			t.Parallel()
 			db := notificationsTestDB(t)
-			for _, row := range []any{
-				&models.User{ID: "author", Email: "author@example.com", PasswordHash: "hash"},
-				&models.WorkspaceMember{WorkspaceID: "workspace-1", UserID: "author", Role: models.WorkspaceRoleEditor, Status: status},
-			} {
+			rows := []any{&models.User{ID: "author", Email: "author@example.com", PasswordHash: "hash"}}
+			if status != "removed" {
+				rows = append(rows, &models.WorkspaceMember{WorkspaceID: "workspace-1", UserID: "author", Role: models.WorkspaceRoleEditor, Status: status})
+			}
+			for _, row := range rows {
 				_, err := db.NewInsert().Model(row).Exec(t.Context())
 				require.NoError(t, err)
 			}
