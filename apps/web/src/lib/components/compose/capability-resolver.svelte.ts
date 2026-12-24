@@ -309,7 +309,12 @@ export class ComposerCapabilityResolver {
 		}
 	};
 
-	resolveCapabilitiesCurrent = async (): Promise<boolean> => {
+	/**
+	 * Whether the channels' answer fits what is written now, asking only when it
+	 * does not. `again` asks anyway, to explain why the server refused a post.
+	 */
+	resolveCapabilitiesCurrent = async (again = false): Promise<boolean> => {
+		if (!again && this.capabilityReadinessCurrent && !this.capabilityResolveError) return true;
 		// Edits can land while a request is in flight. Resolve again so a submit
 		// decision never relies on an answer for a superseded state.
 		for (let attempt = 0; attempt < 3; attempt++) {

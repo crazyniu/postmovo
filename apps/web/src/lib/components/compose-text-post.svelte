@@ -3697,7 +3697,7 @@
 				try {
 					await (await sessionFor(selectedWorkspaceId, targetPublicationID)).schedule();
 				} catch (scheduleError) {
-					const resolvedCurrent = await capabilityResolver.resolveCapabilitiesCurrent();
+					const resolvedCurrent = await capabilityResolver.resolveCapabilitiesCurrent(true);
 					const readinessFailure = resolvedCurrent
 						? operationReadinessBlocker('publish_scheduled')
 						: capabilityResolver.capabilityResolveError || m.compose_load_readiness_failed();
@@ -3822,7 +3822,7 @@
 			} catch (actionError) {
 				const blocker = validationIssues.find((issue) => issue.severity === 'error');
 				if (blocker) issueToFocusAfterSubmit = firstValidationIssue();
-				const resolvedCurrent = await capabilityResolver.resolveCapabilitiesCurrent();
+				const resolvedCurrent = await capabilityResolver.resolveCapabilitiesCurrent(true);
 				const readinessFailure = resolvedCurrent
 					? operationReadinessBlocker(operation)
 					: capabilityResolver.capabilityResolveError || m.compose_load_readiness_failed();
