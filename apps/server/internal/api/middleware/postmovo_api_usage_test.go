@@ -72,3 +72,12 @@ func TestAPIKeyRequestsCountAgainstThePlan(t *testing.T) {
 	require.Contains(t, limited.Body.String(), "150 API requests per 15 minutes")
 	require.Equal(t, []string{"user-1", "user-1", "user-1"}, recorder.users)
 }
+
+func TestCallsOfASelfHostedServerDoNotUseUpThePlan(t *testing.T) {
+	ctx := meteringContext(t.Context(), OperationCallRelayChannel)
+	recorder := &usageRecorder{answers: []error{usageLimit{}}}
+	service := (&CompositeService{}).WithAPIUsage(recorder)
+	require.NoError(t, service.recordAPIUsage(ctx, "user-1"))
+	require.Empty(t, recorder.users)
+	require.Error(t, service.recordAPIUsage(meteringContext(t.Context(), "create-publication"), "user-1"))
+}

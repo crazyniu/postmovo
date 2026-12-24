@@ -340,7 +340,7 @@ func AuthMiddleware(api huma.API, authenticator Authenticator) func(ctx huma.Con
 			_ = huma.WriteErr(api, ctx, http.StatusForbidden, "cross-site session request rejected")
 			return
 		}
-		principal, err := authenticator.AuthenticateBearer(ctx.Context(), token)
+		principal, err := authenticator.AuthenticateBearer(meteringContext(ctx.Context(), contextOperationID(ctx)), token)
 		if err != nil {
 			if ctx.Context().Err() != nil {
 				return

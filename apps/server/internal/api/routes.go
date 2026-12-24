@@ -359,6 +359,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.Callback(api)
 	oauthHandler.AppCallback(api)
 	handlers.NewConnectLinksHandler(deps.DB, deps.Authenticator, oauthHandler).RegisterRoutes(api)
+	handlers.NewRelayHandler(destinationOptionsHandler, oauthHandler).RegisterRoutes(api)
 	oauthHandler.ExchangeCode(api)
 	oauthHandler.BlueskyLogin(api)
 	oauthHandler.DevNullLogin(api)

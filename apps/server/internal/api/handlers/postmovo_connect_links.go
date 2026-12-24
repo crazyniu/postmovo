@@ -17,6 +17,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"slices"
 	"strings"
@@ -48,9 +49,9 @@ const (
 )
 
 // connectLinkPlatforms are the networks an end user can connect from a hosted
-// link: Buffer's networks that sign in through an OAuth redirect, and Slack.
+// link: every one that signs in through an OAuth redirect.
 var connectLinkPlatforms = []string{
-	"facebook", "googlebusiness", "instagram", "linkedin", "pinterest", "slack", "threads", "tiktok", "x", "youtube",
+	"dribbble", "facebook", "googlebusiness", "instagram", "kick", "linkedin", "pinterest", "slack", "threads", "tiktok", "tumblr", "twitch", "x", "youtube",
 }
 
 // ConnectLinksHandler serves the customer API and the public hosted page.
@@ -84,7 +85,7 @@ type ConnectLink struct {
 type CreateConnectLinkInput struct {
 	Body struct {
 		WorkspaceID string   `json:"workspace_id" minLength:"1"`
-		ReturnURL   string   `json:"return_url" minLength:"1" maxLength:"2048" doc:"Where the end user goes when they finish or cancel: an https URL (http only for localhost). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids."`
+		ReturnURL   string   `json:"return_url" minLength:"1" maxLength:"2048" doc:"Where the end user goes when they finish or cancel: an https URL (http only on a private network). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids."`
 		Platforms   []string `json:"platforms,omitempty" doc:"Limit the networks offered; omit to offer every network available"`
 	}
 }
@@ -195,13 +196,29 @@ func checkReturnURL(raw string) (string, error) {
 	if err != nil || parsed.Host == "" || parsed.User != nil {
 		return "", huma.Error400BadRequest("return_url must be an absolute URL")
 	}
-	host := parsed.Hostname()
-	local := host == "localhost" || host == "127.0.0.1" || host == "::1"
-	if parsed.Scheme != "https" && (parsed.Scheme != "http" || !local) {
-		return "", huma.Error400BadRequest("return_url must use https (http is allowed only for localhost)")
+	if parsed.Scheme != "https" && (parsed.Scheme != "http" || !privateHost(parsed.Hostname())) {
+		return "", huma.Error400BadRequest("return_url must use https (http is allowed only on a private network)")
 	}
 	parsed.Fragment = ""
 	return parsed.String(), nil
+}
+
+// Address ranges and name endings that only a private network uses.
+var (
+	carrierGradeNAT  = netip.MustParsePrefix("100.64.0.0/10")
+	privateHostNames = []string{".localhost", ".local", ".lan", ".home", ".internal", ".home.arpa"}
+)
+
+// privateHost reports whether a host is on the person's own network, where a
+// self-hosted PostMovo often answers without a certificate.
+func privateHost(host string) bool {
+	if address, err := netip.ParseAddr(host); err == nil {
+		address = address.Unmap()
+		return address.IsLoopback() || address.IsPrivate() || address.IsLinkLocalUnicast() || carrierGradeNAT.Contains(address)
+	}
+	host = strings.ToLower(strings.TrimSuffix(host, "."))
+	return !strings.Contains(host, ".") ||
+		slices.ContainsFunc(privateHostNames, func(ending string) bool { return strings.HasSuffix(host, ending) })
 }
 
 func checkConnectPlatforms(requested []string) ([]string, error) {
