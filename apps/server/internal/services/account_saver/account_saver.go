@@ -50,6 +50,7 @@ type SaveAccountInput struct {
 	WorkspaceID           string
 	AccountID             string
 	AccountUsername       string
+	DisplayName           string
 	AccountAvatarURL      string
 	ProfileFetchedAt      time.Time
 	InstanceURL           string
@@ -245,6 +246,7 @@ func assembleSaveAccountRecords(inputs []SaveAccountInput, existingAccounts []*m
 		account.Platform = input.PlatformName
 		account.AccountID = input.AccountID
 		account.AccountUsername = input.AccountUsername
+		account.DisplayName = savedDisplayName(input, account.DisplayName)
 		account.ProfileFetchedAt = input.ProfileFetchedAt
 		accountAvatarURL := strings.TrimSpace(input.AccountAvatarURL)
 		if accountAvatarURL == "" && existing != nil && (input.PlatformName != "youtube" || input.ProfileFetchedAt.IsZero()) {
@@ -271,6 +273,17 @@ func assembleSaveAccountRecords(inputs []SaveAccountInput, existingAccounts []*m
 		isExisting = append(isExisting, existing != nil)
 	}
 	return accounts, isExisting, nil
+}
+
+// savedDisplayName is the name the network shows for the account. Networks that
+// give none on this sign-in keep the known one; the username stands in last.
+func savedDisplayName(input SaveAccountInput, known string) string {
+	for _, name := range []string{input.DisplayName, known, input.AccountUsername} {
+		if name = strings.TrimSpace(name); name != "" {
+			return name
+		}
+	}
+	return ""
 }
 
 func (s *AccountSaver) persistSaveAccounts(ctx context.Context, first SaveAccountInput, accounts []*models.SocialAccount, isExisting []bool, preparedGrants []preparedGrant, cachedAvatars []string, now time.Time) ([]string, error) {
@@ -352,7 +365,7 @@ func persistSaveAccountRows(txCtx context.Context, tx bun.Tx, first SaveAccountI
 		if _, err := tx.NewUpdate().
 			Model(account).
 			Column(
-				"workspace_id", "slug", "platform", "account_id", "account_username",
+				"workspace_id", "slug", "platform", "account_id", "account_username", "display_name",
 				"account_avatar_url", "profile_fetched_at", "instance_url", "oauth_grant_id", "access_token_encrypted",
 				"refresh_token_encrypted", "token_expires_at", "granted_scopes",
 				"capability_state_json", "capability_checked_at", "is_active", "error_message",

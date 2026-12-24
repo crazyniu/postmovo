@@ -125,6 +125,7 @@ type mcpAccount struct {
 	Slug            string `json:"slug"`
 	AccountID       string `json:"account_id"`
 	AccountUsername string `json:"account_username,omitempty"`
+	DisplayName     string `json:"display_name,omitempty"`
 	InstanceURL     string `json:"instance_url,omitempty"`
 }
 
@@ -160,6 +161,7 @@ func (h *MCPHandler) listAccounts(ctx context.Context, userID string, args map[s
 			Alias:           row.Alias,
 			AccountID:       row.AccountID,
 			AccountUsername: row.AccountUsername,
+			DisplayName:     row.DisplayName,
 			InstanceURL:     row.InstanceURL,
 		})
 		labels = append(labels, row.Platform+":"+row.Slug)

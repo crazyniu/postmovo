@@ -227,6 +227,7 @@ func (h *OAuthHandler) SetAccountAvatarStorage(storage mediastore.BlobStorage) {
 
 func (h *OAuthHandler) updateAccountProfileMetadata(ctx context.Context, account models.SocialAccount, profile *platform.UserProfile) error {
 	username := strings.TrimSpace(textutil.FirstNonEmpty(profile.Username, profile.DisplayName))
+	displayName := textutil.FirstNonEmpty(strings.TrimSpace(profile.DisplayName), username)
 	avatarURL := strings.TrimSpace(profile.AvatarURL)
 	if username == "" && avatarURL == "" {
 		return nil
@@ -240,7 +241,7 @@ func (h *OAuthHandler) updateAccountProfileMetadata(ctx context.Context, account
 			Where("account_avatar_url = ?", account.AccountAvatarURL).
 			Where("account_username = ? AND oauth_grant_id = ?", account.AccountUsername, account.OAuthGrantID)
 		if username != "" {
-			query = query.Set("account_username = ?", username)
+			query = query.Set("account_username = ?", username).Set("display_name = ?", displayName)
 		}
 		if avatarURL != "" {
 			query = query.Set("account_avatar_url = ?", avatarURL)
@@ -368,6 +369,7 @@ func accountResponse(acc models.SocialAccount, disableLinkedInThreadReplies bool
 		Platform:               acc.Platform,
 		AccountID:              acc.AccountID,
 		AccountUsername:        acc.AccountUsername,
+		DisplayName:            acc.DisplayName,
 		AccountAvatarURL:       acc.AccountAvatarURL,
 		InstanceURL:            acc.InstanceURL,
 		IsActive:               acc.IsActive,
@@ -378,5 +380,6 @@ func accountResponse(acc models.SocialAccount, disableLinkedInThreadReplies bool
 		AccountKind:            accountKind,
 		FediverseSoftware:      fediverseSoftware,
 		GrantDestinationCount:  1,
+		ConnectedAt:            knownTime(acc.CreatedAt),
 	}
 }

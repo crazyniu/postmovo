@@ -174,6 +174,7 @@ func (y *YouTubeAdapter) SelectAccount(ctx context.Context, token *TokenResult, 
 		return &SelectedAccount{
 			AccountID:        channel.ID,
 			AccountUsername:  textutil.FirstNonEmpty(channel.Snippet.CustomURL, channel.Snippet.Title, channel.ID),
+			DisplayName:      channel.Snippet.Title,
 			AccountAvatarURL: channel.Snippet.Thumbnails.Default.URL,
 			Token:            &selectedToken,
 		}, nil

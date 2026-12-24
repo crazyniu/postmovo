@@ -23,7 +23,8 @@
 	type Channel = Pick<
 		SocialAccount,
 		'id' | 'platform' | 'account_avatar_url' | 'account_username' | 'slug' | 'account_id'
-	>;
+	> &
+		Partial<Pick<SocialAccount, 'alias' | 'display_name'>>;
 
 	let {
 		ready,

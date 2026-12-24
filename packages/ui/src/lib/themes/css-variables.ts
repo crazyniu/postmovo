@@ -121,7 +121,7 @@ function motionCssVariables(motion: ThemeSchemeManifest["motion"]): ThemeCssVari
 
 /** The CSS custom properties `tokens.css` carries for one scheme. */
 export function themeSchemeToCssVariables(manifest: ThemeSchemeManifest): ThemeCssVariables {
-  const { colors, typography, spacing, shape, elevation, motion, shell, protectedEditor } =
+  const { colors, typography, spacing, shape, elevation, motion, shell, parts, protectedEditor } =
     manifest;
   return {
     "--background": colors.canvas,
@@ -235,6 +235,13 @@ export function themeSchemeToCssVariables(manifest: ThemeSchemeManifest): ThemeC
     "--theme-sidebar-width": shell.sidebarWidth,
     "--theme-header-height": shell.headerHeight,
     "--theme-mobile-navigation-height": shell.mobileNavigationHeight,
+    "--theme-control-gap": parts.controlGap,
+    "--theme-panel-padding": parts.panelPadding,
+    "--theme-table-head-height": parts.tableHeadHeight,
+    "--theme-table-row-height": parts.tableRowHeight,
+    "--theme-drawer-width": parts.drawerWidth,
+    "--theme-drawer-wide-width": parts.drawerWideWidth,
+    "--theme-drawer-full-width": parts.drawerFullWidth,
     "--editor-canvas": protectedEditor.editorCanvas,
     "--editor-panel": protectedEditor.editorPanel,
     "--editor-control": protectedEditor.editorControl,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SettingsPage from '#lib/postmovo/settings/settings-page.svelte';
+	import ConnectionsPage from '#lib/postmovo/connections/connections-page.svelte';
 </script>
 
-<SettingsPage tab="channels" />
+<ConnectionsPage />

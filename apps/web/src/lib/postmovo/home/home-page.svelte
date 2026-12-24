@@ -21,7 +21,7 @@
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
-	import { formatSocialAccountName } from '#lib/utils.ts';
+	import { socialAccountName } from '#lib/utils.ts';
 	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
@@ -404,9 +404,7 @@
 										/>
 									{/if}
 									<span class="min-w-0 flex-1 truncate">
-										{timeLabel(
-											entry.at
-										)}{#if account}{` · ${formatSocialAccountName(account.account_username, account.platform, account.alias) || accountName(entry.accountId)}`}{/if}
+										{timeLabel(entry.at)}{#if account}{` · ${socialAccountName(account)}`}{/if}
 									</span>
 									<span class="flex shrink-0 items-center gap-1 font-medium">
 										<ThemeIcon role="add" class="size-4" />{m.common_create_post()}

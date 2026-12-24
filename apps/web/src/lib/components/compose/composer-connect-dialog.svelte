@@ -2,7 +2,7 @@
 	// Connects an account without leaving the page or the composer. Credential
 	// providers finish in place and hand back the new account IDs; OAuth providers
 	// leave for the provider, and the draft (`draftId`) opens again on return.
-	import * as Dialog from '@openpost/ui/components/dialog';
+	import * as Drawer from '@openpost/ui/components/drawer';
 	import ConnectNetworks from '#lib/postmovo/channels/connect-networks.svelte';
 	import RequestChannel from '#lib/postmovo/channels/request-channel.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
@@ -21,36 +21,32 @@
 		draftId?: string;
 	} = $props();
 
-	// PostMovo fork: the plans take this dialog's place; they would open behind it.
+	// PostMovo fork: the plans take this drawer's place; they would open behind it.
 	$effect(() => {
 		if (planDialog.open) open = false;
 	});
 
-	// The network's sign-in opens once this dialog has taken focus; opened any
-	// earlier, the dialog's own focus would close it again.
+	// The network's sign-in opens once this drawer has taken focus; opened any
+	// earlier, the drawer's own focus would close it again.
 	let focused = $state(false);
 	$effect(() => {
 		if (!open) focused = false;
 	});
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content
-		class="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-3xl"
-		data-testid="composer-connect-dialog"
-		onOpenAutoFocus={() => (focused = true)}
-	>
-		<Dialog.Header>
-			<Dialog.Title>{m.postmovo_connect_new_channel()}</Dialog.Title>
-		</Dialog.Header>
-		<ConnectNetworks
-			platform={focused ? platform : ''}
-			{draftId}
-			onConnected={(accountIDs) => {
-				open = false;
-				onConnected(accountIDs);
-			}}
-		/>
-		<RequestChannel />
-	</Dialog.Content>
-</Dialog.Root>
+<Drawer.Root bind:open>
+	<Drawer.Content data-testid="composer-connect-dialog" onOpenAutoFocus={() => (focused = true)}>
+		<Drawer.Header title={m.postmovo_connections_new()} />
+		<Drawer.Body>
+			<ConnectNetworks
+				platform={focused ? platform : ''}
+				{draftId}
+				onConnected={(accountIDs) => {
+					open = false;
+					onConnected(accountIDs);
+				}}
+			/>
+			<RequestChannel />
+		</Drawer.Body>
+	</Drawer.Content>
+</Drawer.Root>

@@ -4,7 +4,7 @@
 	import { buildComposerPreview, destinationTitle } from '#lib/compose-preview.ts';
 	import type { ComposerSettings, ComposerSettingValue } from './compose/modes';
 	import ComposerPreview from './composer-preview.svelte';
-	import { getPlatformName } from '#lib/utils.ts';
+	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { z } from 'zod';
@@ -94,12 +94,16 @@
 	function identityAccount(
 		identity: components['schemas']['RenditionResponse']['account']
 	):
-		| Pick<SocialAccount, 'platform' | 'account_username' | 'slug' | 'account_avatar_url'>
+		| Pick<
+				SocialAccount,
+				'platform' | 'display_name' | 'account_username' | 'slug' | 'account_avatar_url'
+		  >
 		| undefined {
 		if (!identity) return undefined;
 		return {
 			platform: identity.platform,
 			account_username: identity.username || identity.display_name.replace(/^@/u, ''),
+			display_name: identity.display_name.startsWith('@') ? '' : identity.display_name,
 			slug: '',
 			account_avatar_url: identity.avatar_url ?? ''
 		};
@@ -137,8 +141,7 @@
 		{@const account = listed ?? identityAccount(rendition.account)}
 		<section class="grid min-w-0 gap-2">
 			<h3 class="text-sm font-semibold">
-				{listed?.alias ||
-					listed?.account_username ||
+				{(listed && socialAccountName(listed)) ||
 					rendition.account?.display_name ||
 					rendition.social_account_id} · {getPlatformName(rendition.platform)}
 			</h3>

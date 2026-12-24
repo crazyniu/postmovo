@@ -336,6 +336,8 @@ type AccountResponse struct {
 	Platform               string     `json:"platform" doc:"Platform name"`
 	AccountID              string     `json:"account_id" doc:"Platform-specific account ID"`
 	AccountUsername        string     `json:"account_username" doc:"Account username"`
+	DisplayName            string     `json:"display_name,omitempty" doc:"The name the network shows for the account, as opposed to its username"`
+	ConnectedAt            *time.Time `json:"connected_at,omitempty" doc:"When the account was first connected"`
 	AccountAvatarURL       string     `json:"account_avatar_url" doc:"Account avatar URL"`
 	InstanceURL            string     `json:"instance_url" doc:"Instance URL (Mastodon/Bluesky)"`
 	IsActive               bool       `json:"is_active" doc:"Whether the account is active"`

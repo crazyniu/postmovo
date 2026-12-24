@@ -290,6 +290,7 @@ type AccountSelectionOption struct {
 type SelectedAccount struct {
 	AccountID        string
 	AccountUsername  string
+	DisplayName      string
 	AccountAvatarURL string
 	InstanceURL      string
 	Token            *TokenResult

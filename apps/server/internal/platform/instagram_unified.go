@@ -128,6 +128,7 @@ func (i *InstagramAdapter) selectUnifiedInstagramAccount(ctx context.Context, to
 	return &SelectedAccount{
 		AccountID:        selectionID,
 		AccountUsername:  textutil.FirstNonEmpty(profile.Username, profile.DisplayName, selectionID),
+		DisplayName:      profile.DisplayName,
 		AccountAvatarURL: profile.AvatarURL,
 		Token:            &selectedToken,
 		CapabilityState: map[string]string{

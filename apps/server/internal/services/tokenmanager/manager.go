@@ -488,7 +488,7 @@ func (tm *TokenManager) notifyRefreshFailureAccounts(ctx context.Context, accoun
 			log.Printf("[TokenManager] Failed to resolve credential failure recipients for account %s: %v", account.ID, err)
 			continue
 		}
-		label := textutil.FirstNonEmpty(account.AccountUsername, account.AccountID, account.Platform)
+		label := textutil.FirstNonEmpty(account.DisplayName, account.AccountUsername, account.AccountID, account.Platform)
 		for _, recipientID := range recipients {
 			outcome, err := notifications.NewAccountCredentialFailureOutcome(notifications.AccountCredentialFailureFacts{
 				RecipientUserID: recipientID,

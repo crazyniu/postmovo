@@ -23,7 +23,7 @@
 	} from '#lib/components/compose/required-destination-fields.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { settingLabel, staticAudienceLabel } from '#lib/setting-label.ts';
-	import { formatSocialAccountName, getPlatformKey, getPlatformName } from '#lib/utils.ts';
+	import { getPlatformKey, getPlatformName, socialAccountName } from '#lib/utils.ts';
 	import LanguagePicker from './language-picker.svelte';
 	import { choiceLabel } from './option-labels.ts';
 
@@ -109,11 +109,7 @@
 	}
 
 	function accountName(account: SocialAccount): string {
-		return (
-			formatSocialAccountName(account.account_username, account.platform, account.alias) ||
-			account.slug ||
-			getPlatformName(account.platform)
-		);
+		return socialAccountName(account);
 	}
 
 	function valueAsString(accountId: string, key: string): string {

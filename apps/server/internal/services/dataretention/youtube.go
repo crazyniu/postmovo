@@ -212,7 +212,7 @@ func clearYouTubeAuthorizationCaches(ctx context.Context, db bun.IDB, now time.T
 
 func clearYouTubeProfile(ctx context.Context, db bun.IDB, now time.Time, account models.SocialAccount) error {
 	update := db.NewUpdate().Model((*models.SocialAccount)(nil)).
-		Set("account_username = ''").Set("account_avatar_url = ''").Set("profile_fetched_at = NULL").
+		Set("account_username = ''").Set("display_name = ''").Set("account_avatar_url = ''").Set("profile_fetched_at = NULL").
 		Where("id = ? AND workspace_id = ? AND platform = ?", account.ID, account.WorkspaceID, "youtube").
 		Where("account_avatar_url = ?", account.AccountAvatarURL).
 		Where("is_active = ? OR profile_fetched_at IS NULL OR profile_fetched_at <= ? OR oauth_grant_id IN (SELECT id FROM oauth_grants WHERE validation_status = ?)", false, now.Add(-YouTubeCacheAge), "revoked")

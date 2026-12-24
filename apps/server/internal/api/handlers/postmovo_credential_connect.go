@@ -142,7 +142,8 @@ func (h *OAuthHandler) connectWithCredentials(ctx context.Context, input *Connec
 	}
 	saved, err := h.accountSaver.SaveAccountFromInput(ctx, account_saver.SaveAccountInput{
 		Actor: workspaceActor(ctx, userID), UserID: userID, WorkspaceID: workspaceID, PlatformName: provider,
-		AccountID: connection.Profile.ID, AccountUsername: connection.Profile.Username, AccountAvatarURL: connection.Profile.AvatarURL,
+		AccountID: connection.Profile.ID, AccountUsername: connection.Profile.Username,
+		DisplayName: connection.Profile.DisplayName, AccountAvatarURL: connection.Profile.AvatarURL,
 		InstanceURL: connection.InstanceURL, Token: connection.Token, CapabilityState: connection.Profile.CapabilityState,
 		Grant: authorizationGrantInput(account, connection.Profile.ID),
 	})

@@ -360,6 +360,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.SetAccountAvatarStorage(deps.MediaStorage)
 	oauthHandler.ListProviders(api)
 	oauthHandler.SetChannelOrder(api)
+	oauthHandler.GetAccountConnection(api)
 	oauthHandler.GetAuthURL(api)
 	oauthHandler.Callback(api)
 	oauthHandler.AppCallback(api)

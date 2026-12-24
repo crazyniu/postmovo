@@ -97,6 +97,7 @@ type ChannelInfo struct {
 	Platform        string            `json:"platform"`
 	ExternalID      string            `json:"external_id"`
 	Username        string            `json:"username"`
+	DisplayName     string            `json:"display_name,omitempty"`
 	AvatarURL       string            `json:"avatar_url,omitempty"`
 	InstanceURL     string            `json:"instance_url,omitempty"`
 	GrantedScopes   string            `json:"granted_scopes,omitempty"`

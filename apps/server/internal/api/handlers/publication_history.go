@@ -348,6 +348,9 @@ func historyDestinationLabel(account models.SocialAccount, rendition models.Rend
 	if value := strings.TrimSpace(account.Alias); value != "" {
 		return value
 	}
+	if value := strings.TrimSpace(account.DisplayName); value != "" {
+		return value
+	}
 	if value := strings.TrimSpace(account.AccountUsername); value != "" {
 		return "@" + strings.TrimPrefix(value, "@")
 	}

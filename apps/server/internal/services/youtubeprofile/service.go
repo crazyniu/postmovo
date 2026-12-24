@@ -3,6 +3,7 @@
 package youtubeprofile
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -187,7 +188,7 @@ func (s *Service) Refresh(ctx context.Context, account models.SocialAccount, ada
 	if err != nil {
 		return err
 	}
-	err = s.persistProfile(ctx, account, profile.Username, avatar, fetchedAt)
+	err = s.persistProfile(ctx, account, profile, avatar, fetchedAt)
 	if err != nil && s.avatars != nil && accountavatar.IsCached(avatar) {
 		// Failed publication of the new cache still requires durable object cleanup.
 		_, cleanupErr := jobregistry.EnqueueStorageDeletes(ctx, s.db, []string{filepath.Base(avatar)})
@@ -220,9 +221,9 @@ func (s *Service) cacheAvatar(ctx context.Context, accountID, avatar string) (st
 	return s.avatars.CacheAvatar(ctx, accountID, avatar)
 }
 
-func (s *Service) persistProfile(ctx context.Context, account models.SocialAccount, username, avatar string, fetchedAt time.Time) error {
+func (s *Service) persistProfile(ctx context.Context, account models.SocialAccount, profile *platform.UserProfile, avatar string, fetchedAt time.Time) error {
 	return organizationguard.WithWorkspace(ctx, s.db, account.WorkspaceID, func(ctx context.Context, db bun.IDB) error {
-		q := db.NewUpdate().Model((*models.SocialAccount)(nil)).Set("account_username = ?", username).Set("account_avatar_url = ?", avatar).Set("profile_fetched_at = ?", fetchedAt).
+		q := db.NewUpdate().Model((*models.SocialAccount)(nil)).Set("account_username = ?", profile.Username).Set("display_name = ?", cmp.Or(profile.DisplayName, profile.Username)).Set("account_avatar_url = ?", avatar).Set("profile_fetched_at = ?", fetchedAt).
 			Where("id = ? AND workspace_id = ? AND account_id = ? AND oauth_grant_id = ? AND is_active = ?", account.ID, account.WorkspaceID, account.AccountID, account.OAuthGrantID, true).
 			Where("account_username = ? AND account_avatar_url = ?", account.AccountUsername, account.AccountAvatarURL)
 		if !account.ProfileFetchedAt.IsZero() {
