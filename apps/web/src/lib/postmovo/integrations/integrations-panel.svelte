@@ -21,7 +21,7 @@
 	import { developerQueryAPI } from '#lib/query/developer.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { aiConnections, claudeCodeCommand, isClaudeConnection } from './connections.ts';
-	import { createMcpAddress } from '../mcp-address.svelte.ts';
+	import { createMcpAddress } from '../service-addresses.svelte.ts';
 	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const docsBase = 'https://postmovo.com/docs/mcp';

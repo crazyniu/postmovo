@@ -15,8 +15,9 @@ export function mcpServerURL(ownHost: string | undefined, origin: string): strin
 	return ownHost || `${origin}/mcp`;
 }
 
-export function apiBaseURL(origin: string): string {
-	return `${origin}/api/v1`;
+// Its version is the first part of the path there (`api_url` of the same read).
+export function apiBaseURL(ownHost: string | undefined, origin: string): string {
+	return ownHost || `${origin}/api/v1`;
 }
 
 // Assistants a person talks to. Each has a setup guide on the public site.

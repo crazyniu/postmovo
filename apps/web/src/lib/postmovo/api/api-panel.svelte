@@ -26,13 +26,16 @@
 	import AppClients from './app-clients.svelte';
 	import CopyField from './copy-field.svelte';
 	import KeysSection from './keys-section.svelte';
+	import { createApiAddress } from '../service-addresses.svelte.ts';
 	import SettingsHeading from '../settings/settings-heading.svelte';
 	import UsageCard from './usage-card.svelte';
 
 	const DOCS_URL = 'https://postmovo.com/docs/automate/api';
 	const HELP_URL = 'https://postmovo.com/docs/';
-	const origin = globalThis.location?.origin ?? 'https://app.postmovo.com';
-	const firstCall = `curl -H "Authorization: Bearer YOUR_API_KEY" ${origin}/api/v1/workspaces`;
+	const apiAddress = createApiAddress();
+	const firstCall = $derived(
+		`curl -H "Authorization: Bearer YOUR_API_KEY" ${apiAddress.current}/workspaces`
+	);
 
 	const tokensQuery = createQuery(() => apiTokensQueryOptions(developerQueryAPI));
 	const activityQuery = createQuery(() => mcpActivityQueryOptions(developerQueryAPI, 8));

@@ -10,7 +10,7 @@ Most requests name a workspace. List the workspaces your key can reach and keep 
   <Tab title="curl">
 
 ```sh
-curl https://app.postmovo.com/api/v1/workspaces \
+curl https://api.postmovo.com/v1/workspaces \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
@@ -18,7 +18,7 @@ curl https://app.postmovo.com/api/v1/workspaces \
   <Tab title="JavaScript">
 
 ```js
-const response = await fetch("https://app.postmovo.com/api/v1/workspaces", {
+const response = await fetch("https://api.postmovo.com/v1/workspaces", {
   headers: {
     Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
   },
@@ -34,7 +34,7 @@ import os
 import requests
 
 response = requests.get(
-    "https://app.postmovo.com/api/v1/workspaces",
+    "https://api.postmovo.com/v1/workspaces",
     headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     timeout=30,
 )

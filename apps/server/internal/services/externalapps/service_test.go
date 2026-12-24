@@ -227,7 +227,9 @@ func TestMCPScopesCannotBeMixedWithGranularScopes(t *testing.T) {
 func TestTokenTargetBindsMCPScopesToTheMCPResource(t *testing.T) {
 	t.Parallel()
 	service := NewService(nil, nil, "https://app.openpost.test")
+	service.SetAPIURL("https://api.openpost.test")
 	api := "https://app.openpost.test/api/v1"
+	apiHost := "https://api.openpost.test/v1"
 	mcp := "https://app.openpost.test/mcp"
 	ownHost := "https://mcp.openpost.test"
 	for _, tc := range []struct {
@@ -243,6 +245,9 @@ func TestTokenTargetBindsMCPScopesToTheMCPResource(t *testing.T) {
 		{"granular defaults to api", "workspace:read", "", api, apitokens.ScopeExternalApp, nil},
 		{"granular on mcp resource", "workspace:read", mcp, "", "", ErrInvalidTarget},
 		{"granular on its api resource", "workspace:read", api + "/", api, apitokens.ScopeExternalApp, nil},
+		{"granular on the api's own host", "workspace:read", apiHost + "/", apiHost, apitokens.ScopeExternalApp, nil},
+		{"granular on another path of that host", "workspace:read", "https://api.openpost.test", "", "", ErrInvalidTarget},
+		{"mcp scope on the api's own host", "mcp:full", apiHost, "", "", ErrInvalidTarget},
 		{"granular on a foreign resource", "workspace:read", "https://other.example/api", "", "", ErrInvalidTarget},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

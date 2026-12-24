@@ -12,7 +12,7 @@ Only `draft_text` goes into the post. The idea keeps a link to the draft in `pub
   <Tab title="curl">
 
 ```sh
-curl https://app.postmovo.com/api/v1/scratchpad/idea_.../draft \
+curl https://api.postmovo.com/v1/scratchpad/idea_.../draft \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
@@ -26,7 +26,7 @@ curl https://app.postmovo.com/api/v1/scratchpad/idea_.../draft \
   <Tab title="JavaScript">
 
 ```js
-const response = await fetch("https://app.postmovo.com/api/v1/scratchpad/idea_.../draft", {
+const response = await fetch("https://api.postmovo.com/v1/scratchpad/idea_.../draft", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
@@ -48,7 +48,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://app.postmovo.com/api/v1/scratchpad/idea_.../draft",
+    "https://api.postmovo.com/v1/scratchpad/idea_.../draft",
     headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     json={
         "workspace_id": "ws_...",

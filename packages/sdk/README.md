@@ -6,7 +6,7 @@ Official TypeScript SDK for the [PostMovo](https://postmovo.com) API. Create pos
 import { PostMovo } from "@postmovo/sdk";
 
 const postmovo = new PostMovo({
-  baseUrl: "https://app.postmovo.com",
+  baseUrl: "https://api.postmovo.com",
   token: process.env.POSTMOVO_TOKEN,
   workspaceId: process.env.POSTMOVO_WORKSPACE_ID,
 });

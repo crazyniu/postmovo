@@ -10,7 +10,7 @@ Channels are connected in the app. Through the API you read them: each one has t
   <Tab title="curl">
 
 ```sh
-curl "https://app.postmovo.com/api/v1/accounts?workspace_id=ws_..." \
+curl "https://api.postmovo.com/v1/accounts?workspace_id=ws_..." \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 
@@ -18,7 +18,7 @@ curl "https://app.postmovo.com/api/v1/accounts?workspace_id=ws_..." \
   <Tab title="JavaScript">
 
 ```js
-const response = await fetch("https://app.postmovo.com/api/v1/accounts?workspace_id=ws_...", {
+const response = await fetch("https://api.postmovo.com/v1/accounts?workspace_id=ws_...", {
   headers: {
     Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
   },
@@ -34,7 +34,7 @@ import os
 import requests
 
 response = requests.get(
-    "https://app.postmovo.com/api/v1/accounts",
+    "https://api.postmovo.com/v1/accounts",
     headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}"},
     params={
         "workspace_id": "ws_..."

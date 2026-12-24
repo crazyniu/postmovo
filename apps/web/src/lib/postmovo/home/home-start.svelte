@@ -14,7 +14,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { createMcpAddress } from '../mcp-address.svelte.ts';
+	import { createMcpAddress } from '../service-addresses.svelte.ts';
 	import { agentsGuideURL } from './guide.ts';
 	import { startProgress, startSteps, type StartStep } from './home.ts';
 

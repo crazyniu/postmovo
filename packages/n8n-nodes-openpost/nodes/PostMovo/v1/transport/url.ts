@@ -11,7 +11,8 @@ const urlValidationNode = {
 
 export function normalizePostMovoBaseUrl(input: unknown): string {
   const raw = String(input ?? "").trim();
-  if (!raw) throw urlError("Enter your PostMovo origin, for example https://app.postmovo.com.");
+  if (!raw)
+    throw urlError("Enter the address of the PostMovo API, for example https://api.postmovo.com.");
   if (!/^https?:\/\//i.test(raw)) {
     throw urlError("PostMovo Base URL must include http:// or https://.");
   }

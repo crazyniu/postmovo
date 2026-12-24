@@ -278,7 +278,7 @@
 						style="--pm-term-scroll: -84px"
 					>
 						<TerminalMock
-							title="POST /api/v1/publications"
+							title="POST /v1/publications"
 							lines={[
 								'{',
 								'  "source_text": "Our new feature is live",',

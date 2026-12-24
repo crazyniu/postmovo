@@ -27,6 +27,10 @@ The origin that receives files uploaded through the MCP file picker. It defaults
 
 Optional. A host of its own for the MCP endpoint, such as `https://mcp.example.com`, which assistants then use without a path. Point the host at the same server and give it an origin only, with no path. The app's own `/mcp` keeps answering. See [the endpoint's own host](../../development/mcp.md#the-endpoints-own-host).
 
+## `POSTMOVO_API_URL`
+
+Optional. A host of its own for the HTTP API, such as `https://api.example.com`, where requests go to `/v1/...`. Point the host at the same server and give it an origin only, with no path. The app's own `/api/v1` keeps answering. See [the API's own host](../../development/api-tokens.md#the-apis-own-host).
+
 ## Provider callback URLs
 
 These are configured in the provider developer portals and should point back to your public OpenPost domain. They are separate from browser CORS settings.

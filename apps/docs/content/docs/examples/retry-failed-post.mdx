@@ -10,7 +10,7 @@ Retry only after fixing the cause, such as reconnecting a channel. Channels whos
   <Tab title="curl">
 
 ```sh
-curl https://app.postmovo.com/api/v1/publications/pub_.../retry-failed \
+curl https://api.postmovo.com/v1/publications/pub_.../retry-failed \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Idempotency-Key: release-2-4-retry-1"
@@ -20,7 +20,7 @@ curl https://app.postmovo.com/api/v1/publications/pub_.../retry-failed \
   <Tab title="JavaScript">
 
 ```js
-const response = await fetch("https://app.postmovo.com/api/v1/publications/pub_.../retry-failed", {
+const response = await fetch("https://api.postmovo.com/v1/publications/pub_.../retry-failed", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}`,
@@ -38,7 +38,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://app.postmovo.com/api/v1/publications/pub_.../retry-failed",
+    "https://api.postmovo.com/v1/publications/pub_.../retry-failed",
     headers={"Authorization": f"Bearer {os.environ['POSTMOVO_TOKEN']}", "Idempotency-Key": "release-2-4-retry-1"},
     timeout=30,
 )

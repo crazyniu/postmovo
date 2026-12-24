@@ -79,6 +79,7 @@ type Service struct {
 	db                         *bun.DB
 	tokens                     *apitokens.Service
 	publicURL                  string
+	apiHostResource            string
 	dynamicRegistrationEnabled bool
 	now                        func() time.Time
 }
@@ -132,6 +133,14 @@ type TokenResult struct {
 
 func NewService(db *bun.DB, tokens *apitokens.Service, publicURL string) *Service {
 	return &Service{db: db, tokens: tokens, publicURL: strings.TrimRight(publicURL, "/"), now: func() time.Time { return time.Now().UTC() }}
+}
+
+// SetAPIURL sets the origin where the API has a host of its own: a second
+// address of the same resource, which a client may name in a token request.
+func (s *Service) SetAPIURL(apiURL string) {
+	if apiURL != "" {
+		s.apiHostResource = apiURL + "/v1"
+	}
 }
 
 func (s *Service) SetDynamicRegistrationEnabled(enabled bool) {
@@ -404,10 +413,13 @@ func (s *Service) tokenTarget(installation models.ExternalAppInstallation, apiRe
 		}
 		return requested, scope, nil
 	}
-	if requested != "" && requested != strings.TrimRight(strings.TrimSpace(apiResource), "/") {
-		return "", "", ErrInvalidTarget
+	switch requested {
+	case "", strings.TrimRight(strings.TrimSpace(apiResource), "/"):
+		return apiResource, apitokens.ScopeExternalApp, nil
+	case s.apiHostResource:
+		return requested, apitokens.ScopeExternalApp, nil
 	}
-	return apiResource, apitokens.ScopeExternalApp, nil
+	return "", "", ErrInvalidTarget
 }
 
 func (s *Service) issueTokens(ctx context.Context, tx bun.Tx, installation models.ExternalAppInstallation, name, apiResource, requestedResource string, mcpResources []string, now time.Time) (*TokenResult, error) {

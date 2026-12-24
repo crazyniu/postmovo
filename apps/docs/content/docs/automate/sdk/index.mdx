@@ -54,7 +54,6 @@ In PostMovo, open **Settings → API** and choose **New key**. Choose **REST API
 import { PostMovo } from "@postmovo/sdk";
 
 const postmovo = new PostMovo({
-  baseUrl: "https://app.postmovo.com",
   token: process.env.POSTMOVO_TOKEN,
   workspaceId: process.env.POSTMOVO_WORKSPACE_ID,
 });
@@ -78,22 +77,17 @@ Use a workspace `id` as `workspaceId`, and the account IDs when you create posts
   </Step>
 </Steps>
 
-<Callout type="warning" title="Always set baseUrl">
-  Set `baseUrl` to `https://app.postmovo.com`, as shown. Without it the SDK contacts its own default
-  service, which is not PostMovo, and sends your key there.
-</Callout>
-
 ## Configure the client
 
 Pass options to the constructor, or set environment variables and call `new PostMovo()`.
 
 | Option        | Environment variable    | Value                                   |
 | ------------- | ----------------------- | --------------------------------------- |
-| `baseUrl`     | `POSTMOVO_URL`          | `https://app.postmovo.com`              |
+| `baseUrl`     | `POSTMOVO_URL`          | `https://api.postmovo.com`, the default |
 | `token`       | `POSTMOVO_TOKEN`        | Your API key                            |
 | `workspaceId` | `POSTMOVO_WORKSPACE_ID` | The workspace your calls use by default |
 
-`baseUrl` is the origin without `/api/v1`. `postmovo.workspaceId()` returns the default workspace, so your code does not repeat the ID.
+`baseUrl` has no path: leave out `/v1`. `postmovo.workspaceId()` returns the default workspace, so your code does not repeat the ID.
 
 ## Let a coding agent add it
 
@@ -109,7 +103,7 @@ Read these pages before you write code:
 
 Then:
 1. Install @postmovo/sdk with this project's package manager.
-2. Create one client with baseUrl "https://app.postmovo.com" that reads POSTMOVO_TOKEN and POSTMOVO_WORKSPACE_ID from the environment. Never put the key in source code, and never print its value in commands, logs or your replies. Add both names to the example env file if the project has one.
+2. Create one client that reads POSTMOVO_TOKEN and POSTMOVO_WORKSPACE_ID from the environment. Never put the key in source code, and never print its value in commands, logs or your replies. Add both names to the example env file if the project has one.
 3. Add a function that creates a draft for the account IDs it is given, validates it, and schedules it for a given time.
 4. Store the post ID and job ID, and handle retries as the reliability page describes, so a rerun never posts twice.
 5. Tell me which API key to create under Settings > API, and how to list my account IDs.

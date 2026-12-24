@@ -12,12 +12,11 @@
 	import { writeClipboardText } from '#lib/clipboard.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { showToast } from '#lib/toast.ts';
-	import { createMcpAddress } from '../mcp-address.svelte.ts';
+	import { createApiAddress, createMcpAddress } from '../service-addresses.svelte.ts';
 	import AgentMark from './agent-mark.svelte';
 	import {
 		agentGuideURL,
 		agentsGuideURL,
-		apiBaseURL,
 		apiReferenceURL,
 		callLanguages,
 		chatAgents,
@@ -38,14 +37,16 @@
 		connectedAgents: number;
 	} = $props();
 
-	const origin = globalThis.location.origin;
 	const mcpAddress = createMcpAddress();
 	const serverURL = $derived(mcpAddress.current);
-	const apiBase = apiBaseURL(origin);
+	const apiAddress = createApiAddress();
+	const apiBase = $derived(apiAddress.current);
 	const pastePrompt = $derived(
 		m.postmovo_home_paste_prompt({ guide: agentsGuideURL, server: serverURL })
 	);
-	const codingPrompt = m.postmovo_home_coding_prompt({ docs: docsIndexURL, api: apiBase });
+	const codingPrompt = $derived(
+		m.postmovo_home_coding_prompt({ docs: docsIndexURL, api: apiBase })
+	);
 	const tryPrompts = [
 		m.postmovo_integrations_prompt_week(),
 		m.postmovo_integrations_prompt_write(),

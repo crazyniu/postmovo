@@ -51,7 +51,7 @@ After a `409`, read the post, compare it with your change and send the request a
 Send an `Idempotency-Key` header on requests that create or change something. The [API reference](/api-reference) shows which operations accept it. A second request with the same key and the same body returns the first result and does nothing twice.
 
 ```sh
-curl https://app.postmovo.com/api/v1/publications/pub_.../publish-now \
+curl https://api.postmovo.com/v1/publications/pub_.../publish-now \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
@@ -71,7 +71,7 @@ Use one key per intended action, at most 200 characters, with no private content
 Scheduling and publishing answer with a `job_id`. The job does the work in the background.
 
 ```sh
-curl https://app.postmovo.com/api/v1/jobs/job_... \
+curl https://api.postmovo.com/v1/jobs/job_... \
   -H "Authorization: Bearer $POSTMOVO_TOKEN"
 ```
 

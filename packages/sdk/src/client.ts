@@ -11,7 +11,7 @@ import { SDK_VERSION } from "./version.js";
  */
 export interface PostMovoClientOptions {
   /**
-   * PostMovo origin without `/api/v1`. Defaults to `POSTMOVO_URL`, then `POSTMOVO_INSTANCE`, then `https://app.postmovo.com`.
+   * Origin of the API, without a path. Defaults to `POSTMOVO_URL`, then `POSTMOVO_INSTANCE`, then `https://api.postmovo.com`.
    */
   baseUrl?: string;
   /** Developer token. Defaults to `POSTMOVO_TOKEN`. */
@@ -83,7 +83,7 @@ export class HttpClient {
       options.baseUrl ??
       env("POSTMOVO_URL") ??
       env("POSTMOVO_INSTANCE") ??
-      "https://app.postmovo.com";
+      "https://api.postmovo.com";
     this.baseUrl = baseUrl.replace(/\/$/, "");
     this.token = options.token ?? env("POSTMOVO_TOKEN");
     this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);

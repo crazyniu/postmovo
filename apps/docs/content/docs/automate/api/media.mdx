@@ -17,10 +17,10 @@ An upload takes three requests: create a session, send the bytes, complete the s
   <Step title="Create a session.">
 
 ```bash
-POSTMOVO_BASE="https://app.postmovo.com"
+POSTMOVO_BASE="https://api.postmovo.com"
 WORKSPACE_ID="ws_..."
 
-SESSION_JSON="$(curl "$POSTMOVO_BASE/api/v1/media/upload-session" \
+SESSION_JSON="$(curl "$POSTMOVO_BASE/v1/media/upload-session" \
   -X POST \
   -H "Authorization: Bearer $POSTMOVO_TOKEN" \
   -H "Content-Type: application/json" \
@@ -93,7 +93,7 @@ Completing starts the file checks and media processing.
 
 ```bash
 if [ "$DEDUPED" = "false" ]; then
-  RESULT_JSON="$(curl "$POSTMOVO_BASE/api/v1/media/upload-session/$MEDIA_ID/complete" \
+  RESULT_JSON="$(curl "$POSTMOVO_BASE/v1/media/upload-session/$MEDIA_ID/complete" \
     -X POST \
     -H "Authorization: Bearer $POSTMOVO_TOKEN" \
     -H "Content-Type: application/json" \

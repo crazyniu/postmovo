@@ -286,7 +286,7 @@ export function postmovoPublicOpenAPI(spec) {
         "Schedule and publish posts, upload media, manage your queue, ideas and tags, and read results in your PostMovo account.",
     },
     // Customers call the hosted service; the relative instance address is for self-hosting.
-    servers: [{ description: "PostMovo", url: "https://app.postmovo.com/api/v1" }],
+    servers: [{ description: "PostMovo", url: "https://api.postmovo.com/v1" }],
     security: [{ bearerAuth: [] }],
     tags: postmovoReferenceGroups.map(({ name, description }) => ({ name, description })),
     paths,
