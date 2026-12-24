@@ -129,6 +129,30 @@
 			>
 			and request deletion of information held by PostMovo using the instructions below.
 		</p>
+		<h2 id="phone-app">The phone app</h2>
+		<p>
+			The PostMovo app for Android and iPhone uses the same account and data as the website. It has
+			no ads and no advertising identifier. In addition:
+		</p>
+		<ul>
+			<li>
+				<strong>Notifications.</strong> If you allow them, we keep the app’s installation ID, your language
+				and the app version, so that reminders and news about your posts reach your phone. Google’s Firebase
+				Cloud Messaging delivers them, on an iPhone together with Apple. We remove this record when you
+				sign out.
+			</li>
+			<li>
+				<strong>Plans bought in the app.</strong> Google Play or the App Store takes the payment. We receive
+				the purchase’s number, plan, dates and state to unlock the plan, and never your card details.
+			</li>
+			<li>
+				<strong>Photos and videos.</strong> The app receives only those you pick.
+			</li>
+			<li>
+				<strong>Microphone.</strong> It is used only while you speak an idea. Your phone turns the speech
+				into text itself, and we receive only the text you keep.
+			</li>
+		</ul>
 		<h2>Sharing, retention and your choices</h2>
 		<p>
 			We send data necessary for requested actions to the social networks you select. Cloudflare
@@ -166,6 +190,11 @@
 				<strong>Delete account</strong>, select <strong>Review account deletion</strong>, review the
 				impact, and complete the identity confirmation. Resolve any ownership or billing blockers
 				the page lists before confirming deletion.
+			</li>
+			<li>
+				In the phone app, the same is under <strong>Settings → Delete account</strong>. A plan
+				bought in Google Play or the App Store is not cancelled with the account: cancel it in the
+				store.
 			</li>
 			<li>
 				If you cannot sign in or want help removing specific connected-account data without closing
