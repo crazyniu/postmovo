@@ -14,6 +14,7 @@
 	"PostMovo will try again.": "سيحاول PostMovo مرة أخرى.",
 	"PostMovo will try again without posting twice.": "سيحاول PostMovo مرة أخرى من دون النشر مرتين.",
 	"Several tries failed, so publish the post again later.": "فشلت عدة محاولات. أعد نشر المنشور لاحقًا.",
+	"PostMovo could not check what this channel allows. Try again. If it keeps failing, reconnect the channel.": "تعذّر على PostMovo التحقق مما تسمح به هذه القناة. حاول مرة أخرى. إذا استمر الفشل، فأعد ربط القناة.",
 	"%s may have published this post already, so PostMovo did not send it again. Check there before you try again.": "قد يكون $1 نشر هذا المنشور بالفعل، لذلك لم يرسله PostMovo مرة أخرى. تحقق منه هناك قبل إعادة المحاولة.",
 	"PostMovo could not finish publishing this post.": "تعذّر على PostMovo إكمال نشر هذا المنشور.",
 	"%s is still processing this post. PostMovo keeps checking and does not send it again.": "لا يزال $1 يعالج هذا المنشور. يواصل PostMovo التحقق ولن يرسله مرة أخرى.",

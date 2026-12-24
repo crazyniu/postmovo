@@ -371,7 +371,6 @@
 	"Turned off in this account's TikTok settings.": "Отключено в настройках TikTok этого аккаунта.",
 	"TikTok isn't accepting more posts from this account right now. Try again later.": "TikTok сейчас не принимает новые посты от этого аккаунта. Повторите попытку позже.",
 	"TikTok isn't letting this account post right now. Check the account in the TikTok app, then try again later.": "TikTok сейчас не разрешает этому аккаунту публиковать посты. Проверьте аккаунт в приложении TikTok и повторите попытку позже.",
-	"Account authorization could not be refreshed.": "Не удалось обновить авторизацию аккаунта.",
 	"This setting is not available for the connected account.": "Это подключённый аккаунт не поддерживает эту настройку.",
 	"Account limits were verified but could not be cached.": "Ограничения аккаунта проверены, но сохранить их не удалось.",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikTok может обрабатывать $1 несколько минут, прежде чем он появится в вашем профиле.",

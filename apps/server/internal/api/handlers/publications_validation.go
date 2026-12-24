@@ -118,6 +118,14 @@ func (h *PublicationHandler) refreshDestinationCapabilities(ctx context.Context,
 		fallback := standardXPublishingCapabilities()
 		return &fallback, &problem
 	}
+	// PostMovo: a network that is out of reach for a moment holds nothing up.
+	unread := func(code, field string, err error) (*platform.AccountCapabilityResult, *capabilities.ValidationIssue) {
+		message, passes := limitsProblem(account.Platform, err)
+		if passes && account.Platform != capabilities.ProviderX {
+			return nil, nil
+		}
+		return failure(code, message, field)
+	}
 	key := platform.AccountProviderKey(account.Platform, account.InstanceURL, account.CapabilityState)
 	h.providersMu.RLock()
 	provider, ok := h.providers[key].(platform.AccountCapabilityProvider)
@@ -130,7 +138,7 @@ func (h *PublicationHandler) refreshDestinationCapabilities(ctx context.Context,
 	}
 	token, err := h.tokenSource.GetValidAccessToken(ctx, account.ID)
 	if err != nil {
-		return failure("account_capability_authorization_failed", "Account authorization could not be refreshed.", "authorization")
+		return unread("account_capability_authorization_failed", "authorization", limitsCredentialError{err})
 	}
 	result, err := provider.ResolveAccountPublishingCapabilities(ctx, token, platform.AccountCapabilityInput{
 		WorkspaceID:   account.WorkspaceID,
@@ -139,7 +147,7 @@ func (h *PublicationHandler) refreshDestinationCapabilities(ctx context.Context,
 		Settings:      destination.settings,
 	})
 	if err != nil {
-		return failure("account_capability_refresh_failed", err.Error(), "capabilities")
+		return unread("account_capability_refresh_failed", "capabilities", err)
 	}
 	if err := persistAccountCapabilityState(ctx, h.db, account.ID, result); err != nil {
 		problem := dynamicPublicationIssue(rendition, "account_capability_cache_failed", "Account limits were verified but could not be cached.", "capabilities")

@@ -611,12 +611,14 @@ func (h *CapabilityResolverHandler) mergeAccountCapability(
 	if !ok {
 		accessToken, err := h.tokenSource.GetValidAccessToken(ctx, account.ID)
 		if err != nil {
-			h.addDynamicCapabilityFailure(resolved, settings, "Account authorization could not be refreshed.")
+			message, _ := limitsProblem(account.Platform, limitsCredentialError{err})
+			h.addDynamicCapabilityFailure(resolved, settings, message)
 			return
 		}
 		result, err = provider.ResolveAccountPublishingCapabilities(ctx, accessToken, capabilityInput)
 		if err != nil {
-			h.addDynamicCapabilityFailure(resolved, settings, err.Error())
+			message, _ := limitsProblem(account.Platform, err)
+			h.addDynamicCapabilityFailure(resolved, settings, message)
 			return
 		}
 		if persistErr := persistAccountCapabilityState(ctx, h.db, account.ID, result); persistErr != nil {

@@ -14,6 +14,7 @@
 	"PostMovo will try again.": "PostMovo tekrar deneyecek.",
 	"PostMovo will try again without posting twice.": "PostMovo, gönderiyi iki kez yayınlamadan tekrar deneyecek.",
 	"Several tries failed, so publish the post again later.": "Birkaç deneme başarısız oldu. Gönderiyi daha sonra tekrar yayınla.",
+	"PostMovo could not check what this channel allows. Try again. If it keeps failing, reconnect the channel.": "PostMovo bu kanalın nelere izin verdiğini kontrol edemedi. Tekrar dene. Sorun sürerse kanalı yeniden bağla.",
 	"%s may have published this post already, so PostMovo did not send it again. Check there before you try again.": "$1 bu gönderiyi zaten yayınlamış olabilir. PostMovo tekrar göndermedi. Yeniden denemeden önce orayı kontrol et.",
 	"PostMovo could not finish publishing this post.": "PostMovo bu gönderinin yayınlanmasını tamamlayamadı.",
 	"%s is still processing this post. PostMovo keeps checking and does not send it again.": "$1 bu gönderiyi hâlâ işliyor. PostMovo kontrol etmeye devam edecek ve tekrar göndermeyecek.",

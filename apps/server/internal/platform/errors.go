@@ -62,13 +62,13 @@ func NewHTTPError(statusCode int, headers http.Header, responseBody []byte) erro
 	if metaDelay := parseMetaUsageRetryAfter(headers); metaDelay > retryAfter {
 		retryAfter = metaDelay
 	}
-	return &HTTPError{
+	return lemmyLimit(&HTTPError{
 		StatusCode: statusCode,
 		Code:       code,
 		Subcode:    subcode,
 		TraceID:    traceID,
 		RetryAfter: retryAfter,
-	}
+	})
 }
 
 func providerErrorMetadata(body []byte) (string, string, string) {

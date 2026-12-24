@@ -371,7 +371,6 @@
 	"Turned off in this account's TikTok settings.": "このアカウントのTikTok設定でオフになっています。",
 	"TikTok isn't accepting more posts from this account right now. Try again later.": "現在、TikTokはこのアカウントからの投稿をこれ以上受け付けていません。しばらくしてからもう一度お試しください。",
 	"TikTok isn't letting this account post right now. Check the account in the TikTok app, then try again later.": "現在、TikTokはこのアカウントからの投稿を許可していません。TikTokアプリでアカウントを確認してから、しばらくしてもう一度お試しください。",
-	"Account authorization could not be refreshed.": "アカウントの認証情報を更新できませんでした。",
 	"This setting is not available for the connected account.": "接続中のアカウントではこの設定を利用できません。",
 	"Account limits were verified but could not be cached.": "アカウントの制限を確認しましたが、キャッシュに保存できませんでした。",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikTokではプロフィールに表示される前に$1の処理に数分かかることがあります。",

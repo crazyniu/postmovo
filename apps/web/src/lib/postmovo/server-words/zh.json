@@ -14,6 +14,7 @@
 	"PostMovo will try again.": "PostMovo 会自动重试。",
 	"PostMovo will try again without posting twice.": "PostMovo 会自动重试，不会重复发布。",
 	"Several tries failed, so publish the post again later.": "多次重试仍未成功，请稍后重新发布。",
+	"PostMovo could not check what this channel allows. Try again. If it keeps failing, reconnect the channel.": "PostMovo 无法确认该渠道的发布限制。请重试；如果仍然失败，请重新连接该渠道。",
 	"%s may have published this post already, so PostMovo did not send it again. Check there before you try again.": "$1 可能已经发布了这篇帖子，所以 PostMovo 没有再次发送。重试前请先到 $1 上查看。",
 	"PostMovo could not finish publishing this post.": "PostMovo 未能完成这篇帖子的发布。",
 	"%s is still processing this post. PostMovo keeps checking and does not send it again.": "$1 仍在处理这篇帖子。PostMovo 会继续查看结果，不会重复发送。",
