@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,33 +13,62 @@ import '../../ui/tokens.dart';
 import '../account/account_data.dart';
 import '../posts/posts_data.dart';
 import 'plans_data.dart';
+import 'store.dart';
 
-/// The store of this phone, by its own name.
-String get storeName => defaultTargetPlatform == TargetPlatform.iOS ? 'App Store' : 'Google Play';
-
-/// The same store in the server's words.
-String get storeKey => defaultTargetPlatform == TargetPlatform.iOS ? 'app_store' : 'google_play';
-
-/// Buys [order] in the phone's store. False when nothing was bought.
+/// Buys [order] in the phone's store and says how it went. True when the plan runs.
 Future<bool> buy(BuildContext context, WidgetRef ref, Order order) async {
-  say(context, context.t.storeClosed(storeName), bad: true);
+  final deal = await ref.read(cashierProvider).buy(order);
+  if (!context.mounted) return false;
+  if (deal == Deal.on) return true;
+  if (deal == Deal.later) {
+    final next = ref.read(planProvider).value?.next;
+    if (next != null) {
+      say(context, context.t.nextPlan(_planLine(context, next.order), context.dayMonth(next.at)));
+      context.pop();
+    }
+    return false;
+  }
+  _tell(context, deal, ref.read(planProvider).value);
   return false;
 }
 
 /// Asks the store for what this person bought before, on this phone or another.
 Future<void> restore(BuildContext context, WidgetRef ref) async {
-  ref.invalidate(planProvider);
   try {
-    final plan = await ref.read(planProvider.future);
-    if (context.mounted) {
-      say(
-        context,
-        plan.subscribed ? context.t.planFound(planName(plan.name)) : context.t.nothingToRestore,
-      );
-    }
+    final deal = await ref.read(cashierProvider).restore();
+    if (context.mounted) _tell(context, deal, ref.read(planProvider).value);
   } on ApiError catch (e) {
     if (context.mounted) say(context, troubleText(context, e), bad: true);
   }
+}
+
+String _planLine(BuildContext context, Order order) =>
+    '${order.name}, ${context.t.channelCount(order.channels)}';
+
+/// The line on the plan that follows, for the plan's own page.
+String? nextLine(BuildContext context, Plan plan) => switch (plan.next) {
+  null => null,
+  final next => context.t.nextPlan(_planLine(context, next.order), context.dayMonth(next.at)),
+};
+
+void _tell(BuildContext context, Deal deal, Plan? plan) {
+  final t = context.t;
+  final (text, bad) = switch (deal) {
+    Deal.on || Deal.later || Deal.found => (t.planFound(planName(plan?.name ?? '')), false),
+    Deal.confirming => (t.buyConfirming(storeName), false),
+    Deal.pending => (t.buyPending(storeName), false),
+    Deal.canceled => (t.buyCanceled, false),
+    Deal.nothing => (t.nothingToRestore, false),
+    Deal.closed => (t.storeSoon(storeName), false),
+    Deal.elsewhere => (t.buyElsewhere(storeName), true),
+    Deal.otherStore => (t.buyOtherStore, true),
+    Deal.otherAccount => (t.buyOtherAccount(storeName), true),
+    Deal.twice => (storeKey == 'app_store' ? t.buyTwiceApple : t.buyTwiceGoogle, true),
+    Deal.test => (t.buyTest, true),
+    Deal.notAllowed => (t.ownerBuys, true),
+    Deal.failed => (t.buyFailed(storeName), true),
+  };
+  say(context, text, bad: bad);
 }
 
 /// Starts the trial. The person asks for it; it never starts by itself.

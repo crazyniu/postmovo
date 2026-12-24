@@ -15,6 +15,9 @@ import '../account/account_data.dart';
 import '../posts/posts_data.dart';
 import 'buy.dart';
 import 'plans_data.dart';
+import 'products.dart';
+import 'store.dart';
+import 'store_door.dart';
 import 'your_plan_page.dart';
 
 const _white = Color(0xFFFFFFFF);
@@ -94,9 +97,14 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
       ?widget.network,
     ].take(_order.channels).toList();
     final crowded = _order.channels > 6, shown = crowded ? marks.take(5).toList() : marks;
-    final price = usd(_order.price), lost = plan.used - _order.channels;
+    final prices = ref.watch(pricesProvider).value;
+    final foreign = _foreign(prices, _order), price = foreign ?? usd(_order.price);
+    final closed = prices != null && (prices.isEmpty || !plan.openStores.contains(storeKey));
+    final lost = plan.used - _order.channels;
     final same =
         widget.start != null &&
+        // A smaller plan that waits can be taken back by choosing the present one.
+        plan.next == null &&
         plan.order?.price == _order.price &&
         plan.name == _order.plan &&
         plan.yearly == _order.yearly;
@@ -178,13 +186,21 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                                 textBaseline: TextBaseline.alphabetic,
                                 spacing: 8,
                                 children: [
-                                  TweenAnimationBuilder(
-                                    tween: Tween(end: _order.price.toDouble()),
-                                    duration: context.calm ? Duration.zero : Motion.push,
-                                    curve: Motion.settle,
-                                    builder: (_, v, _) =>
-                                        Text(usd(v.round()), style: Ty.num.on(_white)),
-                                  ),
+                                  if (foreign != null)
+                                    Flexible(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(foreign, style: Ty.num.on(_white)),
+                                      ),
+                                    )
+                                  else
+                                    TweenAnimationBuilder(
+                                      tween: Tween(end: _order.price.toDouble()),
+                                      duration: context.calm ? Duration.zero : Motion.push,
+                                      curve: Motion.settle,
+                                      builder: (_, v, _) =>
+                                          Text(usd(v.round()), style: Ty.num.on(_white)),
+                                    ),
                                   Text(
                                     _order.yearly ? t.perYear : t.perMonth,
                                     style: Ty.body.on(_white.withValues(alpha: .8)),
@@ -194,7 +210,8 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${t.channelCount(_order.channels)} × ${usd(_order.each)}${_order.yearly ? t.twoFree : ''}',
+                              '${foreign != null ? t.inDollars(usd(_order.price)) : '${t.channelCount(_order.channels)} × ${usd(_order.each)}'}${_order.yearly ? t.twoFree : ''}',
+                              textAlign: TextAlign.center,
                               style: Ty.sub.on(_white.withValues(alpha: .82)),
                             ),
                             if (lost > 0)
@@ -242,6 +259,9 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                             _PlanChoice(
                               _order.copyWith(plan: name),
                               holds,
+                              price:
+                                  _foreign(prices, _order.copyWith(plan: name)) ??
+                                  usd(_order.copyWith(plan: name).price),
                               on: _order.plan == name,
                               onTap: () => _set(_order.copyWith(plan: name)),
                             ),
@@ -291,6 +311,8 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                           Text(
                             !plan.canManage
                                 ? t.ownerBuys
+                                : closed
+                                ? t.storeSoon(storeName)
                                 : _order.yearly
                                 ? t.renewsYearly(price, storeName)
                                 : t.renewsMonthly(price, storeName),
@@ -325,11 +347,25 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
   }
 }
 
+/// The store's own price where it is not the one in US dollars.
+String? _foreign(Map<String, Price>? prices, Order order) {
+  final price = prices?[order.id];
+  return price == null || price.currency == 'USD' && price.amount == order.price
+      ? null
+      : price.text;
+}
+
 class _PlanChoice extends StatelessWidget {
-  const _PlanChoice(this.order, this.holds, {required this.on, required this.onTap});
+  const _PlanChoice(
+    this.order,
+    this.holds, {
+    required this.price,
+    required this.on,
+    required this.onTap,
+  });
 
   final Order order;
-  final String holds;
+  final String holds, price;
   final bool on;
   final VoidCallback onTap;
 
@@ -365,7 +401,7 @@ class _PlanChoice extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(usd(order.price), style: Ty.head.on(c.ink)),
+                  Text(price, style: Ty.head.on(c.ink)),
                   Text(order.yearly ? t.perYear : t.perMonth, style: Ty.cap.on(c.ink2)),
                 ],
               ),

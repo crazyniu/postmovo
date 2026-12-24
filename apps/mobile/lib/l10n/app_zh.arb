@@ -584,5 +584,18 @@
   "stayFree": "继续用免费版",
   "paymentStrip": "有一笔扣款没成功",
   "isOn": "可用",
-  "gotIt": "知道了"
+  "gotIt": "知道了",
+  "storeSoon": "套餐还没有在 {store} 上架，不会扣款。",
+  "inDollars": "合 {price} 美元",
+  "nextPlan": "{day} 起改为 {plan}",
+  "buyConfirming": "{store} 已收到购买，确认后套餐立即生效。",
+  "buyPending": "{store} 正在等待付款，付款成功后套餐生效。",
+  "buyCanceled": "没有购买",
+  "buyElsewhere": "这个 {store} 帐号已在为另一个 PostMovo 帐号付费。",
+  "buyOtherStore": "套餐已在其他地方付费，请到购买的地方更改。",
+  "buyOtherAccount": "套餐是用另一个 {store} 帐号购买的，请用那个帐号更改。",
+  "buyTwiceApple": "套餐已在其他地方付费。请在 App Store 取消这次购买，并向 Apple 申请退款。",
+  "buyTwiceGoogle": "套餐已在其他地方付费，Google Play 会退回这笔款项。",
+  "buyTest": "测试购买不会开通套餐。",
+  "buyFailed": "{store} 未能完成购买，请稍后再试。"
 }

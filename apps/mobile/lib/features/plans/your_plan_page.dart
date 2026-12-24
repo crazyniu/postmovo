@@ -13,6 +13,7 @@ import '../account/account_data.dart';
 import '../posts/posts_data.dart';
 import 'buy.dart';
 import 'plans_data.dart';
+import 'store.dart';
 
 /// Where the store keeps its subscriptions: payment, receipts and the way out.
 Future<void> openStore(String? store) => launchUrl(
@@ -169,11 +170,13 @@ class _PlanHead extends ConsumerWidget {
     const white = Color(0xFFFFFFFF);
     final t = context.t, order = plan.order;
     final channels = ref.watch(channelsProvider).value ?? const <Channel>[];
-    final line = plan.ends != null
-        ? t.endsOn(context.dayMonth(plan.ends!))
-        : plan.pastDue || plan.renews == null
-        ? ''
-        : t.renewsOn(context.dayMonth(plan.renews!));
+    final line =
+        nextLine(context, plan) ??
+        (plan.ends != null
+            ? t.endsOn(context.dayMonth(plan.ends!))
+            : plan.pastDue || plan.renews == null
+            ? ''
+            : t.renewsOn(context.dayMonth(plan.renews!)));
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(

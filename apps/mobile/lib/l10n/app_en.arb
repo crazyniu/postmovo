@@ -1570,5 +1570,77 @@
   "stayFree": "Stay on Free",
   "paymentStrip": "A payment didn’t go through",
   "isOn": "On",
-  "gotIt": "Got it"
+  "gotIt": "Got it",
+  "storeSoon": "Plans aren’t on sale in {store} yet. Nothing is charged.",
+  "@storeSoon": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "inDollars": "{price} in US dollars",
+  "@inDollars": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "nextPlan": "{plan} from {day}",
+  "@nextPlan": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "buyConfirming": "{store} has your purchase. Your plan starts as soon as it is confirmed.",
+  "@buyConfirming": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "buyPending": "{store} is waiting for this payment. Your plan starts when it goes through.",
+  "@buyPending": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "buyCanceled": "Nothing was bought",
+  "buyElsewhere": "This {store} account already pays for another PostMovo account.",
+  "@buyElsewhere": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "buyOtherStore": "This plan is already paid in another place. Change it where you bought it.",
+  "buyOtherAccount": "This plan was bought with another {store} account. Use that one to change it.",
+  "@buyOtherAccount": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "buyTwiceApple": "Your plan is already paid in another place. Cancel this purchase in the App Store and ask Apple for a refund.",
+  "buyTwiceGoogle": "Your plan is already paid in another place. Google Play returns this payment.",
+  "buyTest": "Test purchases don’t start a plan here.",
+  "buyFailed": "{store} couldn’t finish the purchase. Try again in a moment.",
+  "@buyFailed": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  }
 }
