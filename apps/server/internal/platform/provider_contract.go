@@ -14,7 +14,14 @@ const (
 	ConnectionModeInstagramLogin = "instagram_login"
 	ConnectionModeOAuthOOB       = "oauth_oob"
 	ConnectionModeWebhook        = "webhook"
+	// ConnectionModePostMovo connects a channel with the PostMovo API key of a
+	// self-hosted server: it signs in on PostMovo's cloud, with PostMovo's app.
+	ConnectionModePostMovo = "postmovo"
 )
+
+// CapabilityStateVia is where a channel's stored state names the connection
+// it goes through, when that is not an app of this server.
+const CapabilityStateVia = "via"
 
 // ProviderAppContract defines the instance-owned application fields required
 // before a provider configuration may enter the runtime registry. Secret

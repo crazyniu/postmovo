@@ -14,6 +14,7 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/postmovocloud"
 	account_saver "github.com/openpost/backend/internal/services/account_saver"
 	"github.com/openpost/backend/internal/services/oauthstate"
 	"github.com/openpost/backend/internal/services/providerreadiness"
@@ -229,6 +230,9 @@ func (h *OAuthHandler) generateProviderAuthURL(
 	serverNameForState string,
 	intent providerreadiness.ExecutionIntent,
 ) (*GetAuthURLOutput, error) {
+	if cloud := postmovocloud.Of(adapter); cloud != nil { // PostMovo: a self-hosted server with a PostMovo API key
+		return h.startCloudSignIn(ctx, input, userID, cloud, intent)
+	}
 	if input.Platform == "x" {
 		return h.generateXAuthURL(ctx, input, userID, adapter, intent)
 	}
@@ -338,6 +342,9 @@ func (h *OAuthHandler) Callback(api huma.API) {
 }
 
 func (h *OAuthHandler) handleOAuthCallback(ctx context.Context, input *OAuthCallbackInput) (*huma.StreamResponse, error) {
+	if input.ConnectLinkID != "" { // PostMovo: a self-hosted server with a PostMovo API key
+		return h.finishCloudSignIn(ctx, input)
+	}
 	if resp, err := h.oauthCallbackDenialResponse(ctx, input); err != nil || resp != nil {
 		return resp, err
 	}
@@ -423,6 +430,8 @@ type oauthCallbackSession struct {
 	instanceRef     string
 	adapter         platform.Adapter
 	extra           map[string]string
+	// cloudWorkspaceID is set when the sign-in happened on PostMovo's cloud.
+	cloudWorkspaceID string
 }
 
 // oauthCallbackFailure is a callback rejection reported through the feedback
@@ -496,7 +505,10 @@ func (h *OAuthHandler) stateCallbackSession(ctx context.Context, input *OAuthCal
 	}
 	session := &oauthCallbackSession{
 		workspaceID: statePayload.WorkspaceID, userID: statePayload.UserID, executionIntent: statePayload.ExecutionIntent,
-		extra: map[string]string{},
+		extra: map[string]string{}, cloudWorkspaceID: statePayload.CloudWorkspaceID,
+	}
+	if session.cloudWorkspaceID != "" {
+		return session, nil // There is no code to exchange here.
 	}
 	if input.Platform == "x" || len(statePayload.CodeVerifierEncrypted) > 0 {
 		verifier, err := h.crypto.Decrypt(statePayload.CodeVerifierEncrypted)

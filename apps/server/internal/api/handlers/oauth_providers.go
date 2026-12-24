@@ -164,7 +164,7 @@ func (h *OAuthHandler) ListProviders(api huma.API) {
 				return nil, err
 			}
 		}
-		infos = h.closeNetworksInReview(infos, input.WorkspaceID)
+		infos = h.showCloudNetworks(ctx, h.closeNetworksInReview(infos, input.WorkspaceID))
 		return &ListProvidersOutput{Body: infos}, nil
 	})
 }

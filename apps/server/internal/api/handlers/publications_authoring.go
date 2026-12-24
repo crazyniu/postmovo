@@ -1018,6 +1018,7 @@ func (h *PublicationHandler) resolveRenditionCapability(
 // Mutations must not make live provider requests; the interactive capability
 // resolver owns those.
 func resolveStoredAccountCapability(account models.SocialAccount, input capabilities.ResolveInput) capabilities.ResolvedCapability {
+	input.Segments = segmentsForChannel(account, input.Segments)
 	return capabilities.Resolve(account.Platform, input)
 }
 

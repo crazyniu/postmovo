@@ -659,6 +659,21 @@ func (s *Service) openSettingMedia(ctx context.Context, workspaceID, role, media
 	return &media, reader, nil
 }
 
+// settingMediaOpener opens the files a post's settings name, such as a cover,
+// for a publisher that takes files itself.
+func (s *Service) settingMediaOpener(workspaceID string) func(context.Context, string) (platform.UploadMediaRequest, io.Closer, error) {
+	return func(ctx context.Context, mediaID string) (platform.UploadMediaRequest, io.Closer, error) {
+		media, reader, err := s.openSettingMedia(ctx, workspaceID, "setting", mediaID, false)
+		if err != nil {
+			return platform.UploadMediaRequest{}, nil, err
+		}
+		if media == nil {
+			return platform.UploadMediaRequest{}, nil, errors.New("the setting names no media")
+		}
+		return storedUpload(*media, reader), reader, nil
+	}
+}
+
 // hydratePublicSettingMediaURLs replaces a cover media ID with its signed
 // public URL for providers that fetch the cover themselves.
 func (s *Service) hydratePublicSettingMediaURLs(ctx context.Context, workspaceID, provider string, settings map[string]interface{}) error {

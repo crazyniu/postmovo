@@ -182,13 +182,15 @@ func (s *Service) prepareSegmentRequest(
 ) (*platform.PublishRequest, error) {
 	publication, rendition, account := plan.publication, plan.rendition, plan.account
 	settings := segment.settings
-	if err := s.hydratePublicSettingMediaURLs(ctx, publication.WorkspaceID, account.Platform, settings); err != nil {
-		return nil, err
+	_, publishesMediaDirectly := plan.provider.(platform.DirectMediaPublisher)
+	if !publishesMediaDirectly {
+		if err := s.hydratePublicSettingMediaURLs(ctx, publication.WorkspaceID, account.Platform, settings); err != nil {
+			return nil, err
+		}
 	}
 	upload := *rendition
 	upload.Title, upload.Body, upload.Description, upload.SettingsJSON = segment.title, segment.body, segment.description, mustPublisherJSON(settings)
 	target := mediaUploadTarget{publication: publication, rendition: &upload, account: account, provider: plan.provider}
-	_, publishesMediaDirectly := plan.provider.(platform.DirectMediaPublisher)
 	platformMediaIDs := make([]string, 0, len(segment.media))
 	mediaItems := make([]platform.MediaItem, 0, len(segment.media))
 	for _, media := range segment.media {
@@ -247,6 +249,9 @@ func (s *Service) prepareSegmentRequest(
 		MediaSettings:    segment.mediaSettings,
 		Media:            mediaItems,
 		ReplyToID:        replyToID,
+	}
+	if publishesMediaDirectly {
+		req.OpenMedia = s.settingMediaOpener(publication.WorkspaceID)
 	}
 	s.recordPublicationLifecycleEvent(ctx, publication.WorkspaceID, publication.ID, rendition.ID, lifecycle.EventProviderProcessing, lifecycle.StatusStarted, message, metadata)
 	return req, nil

@@ -108,17 +108,25 @@ func (s *Service) openUploadMedia(ctx context.Context, media []models.MediaAttac
 			return nil, closeAll, fmt.Errorf("opening media file %s: %w", item.FilePath, err)
 		}
 		readers = append(readers, reader)
-		inputs = append(inputs, platform.UploadMediaRequest{
-			MimeType:   item.MimeType,
-			Filename:   textutil.FirstNonEmptyRaw(item.OriginalFilename, filepath.Base(item.FilePath)),
-			Size:       item.Size,
-			Reader:     reader,
-			Width:      item.Width,
-			Height:     item.Height,
-			DurationMS: item.DurationMS,
-		})
+		inputs = append(inputs, storedUpload(item, reader))
 	}
 	return inputs, closeAll, nil
+}
+
+func storedUpload(item models.MediaAttachment, reader io.Reader) platform.UploadMediaRequest {
+	upload := platform.UploadMediaRequest{
+		MimeType:   item.MimeType,
+		Filename:   textutil.FirstNonEmptyRaw(item.OriginalFilename, filepath.Base(item.FilePath)),
+		Size:       item.Size,
+		Reader:     reader,
+		Width:      item.Width,
+		Height:     item.Height,
+		DurationMS: item.DurationMS,
+	}
+	if !strings.HasPrefix(item.FileHash, "pending:") {
+		upload.SHA256 = item.FileHash
+	}
+	return upload
 }
 
 func requireWriteOwnership(scope providerWriteScope) error {

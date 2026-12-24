@@ -299,6 +299,9 @@ type OAuthCallbackInput struct {
 	ErrorDescription string `query:"error_description" doc:"OAuth error description" required:"false"`
 	// PostMovo: binds a hosted connect link's callback to the browser that started it.
 	ConnectCookie string `cookie:"postmovo_connect" required:"false"`
+	// PostMovo: a self-hosted server's channel comes back from PostMovo's page.
+	ConnectLinkID string `query:"connect_link_id" doc:"Sign-in on PostMovo's cloud" required:"false"`
+	ConnectStatus string `query:"status" doc:"How the sign-in on PostMovo's cloud ended" required:"false"`
 }
 
 type ExchangeCodeInput struct {

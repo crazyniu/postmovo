@@ -23,6 +23,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/platform/relay"
+	"github.com/openpost/backend/internal/services/accountavatar"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/settingx"
@@ -107,9 +108,13 @@ func (h *RelayHandler) describe(ctx context.Context, input *RelayChannelInput) (
 	if err != nil {
 		return nil, err
 	}
+	picture := account.AccountAvatarURL
+	if accountavatar.IsCached(picture) {
+		picture = h.oauth.frontendURL + picture
+	}
 	return &RelayChannelOutput{Body: relay.ChannelInfo{
 		ID: account.ID, Platform: account.Platform, ExternalID: account.AccountID, Username: account.AccountUsername,
-		AvatarURL: account.AccountAvatarURL, InstanceURL: account.InstanceURL, GrantedScopes: account.GrantedScopes,
+		AvatarURL: picture, InstanceURL: account.InstanceURL, GrantedScopes: account.GrantedScopes,
 		CapabilityState: accountCapabilityState(account), NeedsReconnect: needsReconnect(account),
 	}}, nil
 }
@@ -121,7 +126,8 @@ func accountCapabilityState(account models.SocialAccount) map[string]string {
 func (h *RelayHandler) call(ctx context.Context, input *RelayCallInput) (*RelayCallOutput, error) {
 	changes, known := relay.Writes(input.Call)
 	if !known {
-		return nil, huma.Error404NotFound("This PostMovo has no such call. Update your server.")
+		// Not 404: that tells the other server the channel is gone.
+		return nil, huma.Error400BadRequest("PostMovo's cloud has no such call. Update your server.")
 	}
 	level := workspaceaccess.LevelRead
 	if changes {
@@ -148,7 +154,7 @@ func (h *RelayHandler) call(ctx context.Context, input *RelayCallInput) (*RelayC
 		GrantedScopes: account.GrantedScopes, CapabilityState: accountCapabilityState(account),
 	}, input.Body)
 	if errors.Is(err, relay.ErrInput) {
-		return nil, huma.Error400BadRequest("This PostMovo can't read the call. Update your server.")
+		return nil, huma.Error400BadRequest("PostMovo's cloud can't read the call. Update your server.")
 	}
 	if err != nil {
 		log.Printf("relay call=%s account=%s provider=%s failed: %v", input.Call, account.ID, account.Platform, err)
