@@ -463,11 +463,15 @@ class PmChip extends StatelessWidget {
     this.mark,
     this.icon,
     this.iconOnly = false,
+    this.ground,
   });
 
   final String label;
   final bool on, iconOnly;
   final VoidCallback? onTap;
+
+  /// Where the page itself has the colour of a card, as a sheet does.
+  final Color? ground;
 
   /// A network, or an icon, before the words.
   final String? mark, icon;
@@ -488,7 +492,7 @@ class PmChip extends StatelessWidget {
         height: 38,
         padding: EdgeInsets.symmetric(horizontal: iconOnly ? 9 : 14),
         decoration: BoxDecoration(
-          color: on ? c.solid : c.card,
+          color: on ? c.solid : (ground ?? c.card),
           borderRadius: BorderRadius.circular(19),
         ),
         child: AnimatedSize(

@@ -149,7 +149,7 @@ class KeptIdea {
     } on ApiError catch (e) {
       if (e.trouble == Trouble.offline || e.trouble == Trouble.server) return false;
       if (e.trouble == Trouble.signedOut) return false;
-      await box.put(key, {...json, 'refused': e.detail ?? ''});
+      await box.put(key, {...json, 'refused': e.forPeople});
       rethrow;
     }
   }

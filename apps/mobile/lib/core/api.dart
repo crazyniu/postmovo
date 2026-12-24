@@ -28,6 +28,9 @@ class ApiError implements Exception {
   /// Passes by itself: worth trying again later without asking anybody.
   bool get passing => trouble == Trouble.offline || trouble == Trouble.server || status == 429;
 
+  /// What a plan does not cover comes with a sentence to show; the rest is a list for developers.
+  String get forPeople => status == 402 ? detail ?? '' : '';
+
   /// The server's own sentence. Only kept where it is written for people.
   final String? detail;
   final String? code;

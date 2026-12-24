@@ -176,7 +176,7 @@ class _HelpSheetState extends ConsumerState<_HelpSheet> {
           runSpacing: 8,
           children: [
             for (final MapEntry(:key, :value) in tasks.entries)
-              PmChip(value, on: _task == key, onTap: () => _start(key)),
+              PmChip(value, ground: c.fill, on: _task == key, onTap: () => _start(key)),
           ],
         ),
         Reveal(
@@ -193,6 +193,7 @@ class _HelpSheetState extends ConsumerState<_HelpSheet> {
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: PmChip(
                             value,
+                            ground: c.fill,
                             on: _language == key,
                             onTap: () {
                               _language = key;

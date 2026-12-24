@@ -195,7 +195,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
           await post.store();
         } on ApiError catch (e) {
           // It stays on the phone, whatever the reason.
-          if (!e.passing) post.refused ??= e.detail ?? '';
+          if (!e.passing) post.refused ??= e.forPeople;
         }
       }
       await post.keep();
@@ -315,7 +315,7 @@ class _ComposePageState extends ConsumerState<ComposePage> {
         onAction: () => context.push('/plans'),
       );
     }
-    say(context, troubleText(context, e), bad: true);
+    say(context, e.status == 422 ? context.t.notReady : troubleText(context, e), bad: true);
     _post!.check();
   }
 
@@ -770,7 +770,11 @@ class _Notice extends StatelessWidget {
       ),
       Composer(refused: Composer.goneMark) => (t.deletedElsewhere, null, null),
       Composer(refused: Composer.outMark) => (t.wentOutElsewhere, null, null),
-      Composer(refused: final String why) when why.isNotEmpty => (why, null, null),
+      Composer(refused: final String why) when why.isNotEmpty => (
+        why,
+        t.seePlans,
+        () => context.push('/plans'),
+      ),
       Composer(wish: final Wish wish) => (
         wish.at == null ? t.goesOutSoon : t.plansSoon(context.dayAndTime(wish.at!)),
         null,

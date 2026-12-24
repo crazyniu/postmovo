@@ -225,7 +225,7 @@ class _KeptDraft extends ConsumerWidget {
         : refused == Composer.outMark
         ? (t.wentOutElsewhere, true)
         : refused != null
-        ? (refused.isEmpty ? t.notSaved : refused, true)
+        ? (refused.isEmpty ? t.notReady : refused, true)
         : wish != null
         ? (wish.at == null ? t.goesOutSoon : t.plansSoon(context.dayAndTime(wish.at!)), false)
         : kept.unsent

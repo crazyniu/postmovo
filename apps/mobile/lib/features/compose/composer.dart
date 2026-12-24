@@ -807,7 +807,7 @@ class Composer extends ChangeNotifier {
     } on ApiError catch (e) {
       if (e.passing || e.trouble == Trouble.signedOut) return false;
       wish = null;
-      if (theirs == null) refused ??= e.detail ?? '';
+      if (theirs == null) refused ??= e.forPeople;
       await keep();
       return true;
     }
