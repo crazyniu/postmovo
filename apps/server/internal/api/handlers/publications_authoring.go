@@ -145,6 +145,10 @@ func (h *PublicationHandler) recordRenditionDeletionTx(
 	if _, err := h.invalidatePublicationReviewTx(ctx, tx, current, fields); err != nil {
 		return err
 	}
+	// PostMovo: the plan follows the change.
+	if err := h.keepPlanTx(ctx, tx, current, now); err != nil {
+		return err
+	}
 	return drafts.RecordChange(ctx, tx, drafts.AggregatePublication, current.ID, nextRevision, fields, userID, now)
 }
 
@@ -339,6 +343,10 @@ func (h *PublicationHandler) upsertRenditionsTx(
 		}
 		changedDomains := publicationservice.ChangedAuthoredDomains(before.authored, response.authored)
 		if _, err := h.invalidatePublicationReviewTx(ctx, tx, publication, changedDomains); err != nil {
+			return PublicationResponse{}, err
+		}
+		// PostMovo: the plan follows the change.
+		if err := h.keepPlanTx(ctx, tx, publication, now); err != nil {
 			return PublicationResponse{}, err
 		}
 		if err := drafts.RecordChange(ctx, tx, drafts.AggregatePublication, publication.ID, nextRevision, changedDomains, userID, now); err != nil {

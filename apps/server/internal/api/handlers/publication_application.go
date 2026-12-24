@@ -503,23 +503,7 @@ func (commands publicationApplication) updateTx(
 	}
 
 	if rescheduleQueuedJob {
-		runAt, effectiveDelay, err := commands.handler.resolveScheduledPublicationRunAtTx(
-			ctx, tx, publication, prepared.now,
-		)
-		if err != nil {
-			return PublicationResponse{}, err
-		}
-		publication.ActualRunAt = runAt
-		publication.RandomDelayMinutes = effectiveDelay
-		if _, err := tx.NewUpdate().Model((*models.Publication)(nil)).
-			Set("actual_run_at = ?", runAt).
-			Set("random_delay_minutes = ?", effectiveDelay).
-			Where("id = ?", publication.ID).Exec(ctx); err != nil {
-			return PublicationResponse{}, err
-		}
-		if _, err := commands.handler.replacePublicationJobTx(
-			ctx, tx, publication.ID, runAt,
-		); err != nil {
+		if err := commands.handler.renewPlanTx(ctx, tx, publication, prepared.now); err != nil {
 			return PublicationResponse{}, err
 		}
 	}
