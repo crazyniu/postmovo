@@ -17,13 +17,21 @@ export interface WorkspaceClock {
 export function workspaceScheduleToISO(
 	date: DateValue,
 	time: string,
-	timeZone: string
+	timeZone: string,
+	previousInstant?: string
 ): string | undefined {
 	if (!TIME_PATTERN.test(time)) return undefined;
 
 	try {
 		const [hours, minutes] = time.split(':').map(Number);
 		const dateTime = toCalendarDateTime(date, new Time(hours, minutes));
+		// A saved instant can be the second occurrence of a repeated wall time.
+		if (previousInstant) {
+			const previous = workspaceScheduleFromISO(previousInstant, timeZone);
+			if (previous?.date.toString() === date.toString() && previous.time === time) {
+				return new Date(previousInstant).toISOString();
+			}
+		}
 		const instant = dateTime.toDate(timeZone, 'earlier');
 		const resolved = fromDate(instant, timeZone);
 		if (

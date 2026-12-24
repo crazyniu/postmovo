@@ -1369,7 +1369,12 @@
 
 	function getScheduledAt(): string | undefined {
 		if (!selectedDate || !selectedTime) return undefined;
-		return workspaceScheduleToISO(selectedDate, selectedTime, scheduleTimezoneLabel);
+		return workspaceScheduleToISO(
+			selectedDate,
+			selectedTime,
+			scheduleTimezoneLabel,
+			lastSavedScheduleAt
+		);
 	}
 
 	function getSaveSnapshot(): string {
