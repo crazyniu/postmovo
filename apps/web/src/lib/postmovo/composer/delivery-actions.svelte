@@ -26,6 +26,8 @@
 		onSaveAndNew?: () => void;
 		// Sends the draft to an approver; absent where nobody can approve.
 		onRequestApproval?: () => void;
+		// The post cannot go out before that, so it is the main button.
+		approvalFirst?: boolean;
 	};
 
 	let {
@@ -43,7 +45,8 @@
 		queued = true,
 		when = '',
 		onSaveAndNew,
-		onRequestApproval
+		onRequestApproval,
+		approvalFirst = false
 	}: Props = $props();
 
 	const uid = $props.id();
@@ -56,7 +59,11 @@
 		return primary.disabledReason ? [primary.disabledReason] : [];
 	});
 	const primaryLabel = $derived(
-		queued ? m.postmovo_publish_add_to_queue() : m.workflows_schedule()
+		approvalFirst
+			? m.review_send()
+			: queued
+				? m.postmovo_publish_add_to_queue()
+				: m.workflows_schedule()
 	);
 	const timingLabel = $derived(
 		editing ? scheduleLabel : queued ? m.postmovo_composer_next_available() : when
@@ -163,7 +170,7 @@
 							class="h-11 shrink-0 rounded-s-none px-4 max-sm:flex-1 md:h-8"
 							disabled={!schedule.enabled}
 							state={busy || schedule.busy ? 'pending' : 'idle'}
-							onclick={schedule.onQuickSchedule}
+							onclick={approvalFirst ? onRequestApproval : schedule.onQuickSchedule}
 							label={primaryLabel}
 							announce={false}
 							data-testid="composer-primary-delivery-action"
@@ -198,7 +205,7 @@
 			{/snippet}
 		</DropdownMenu.Trigger>
 		<DropdownMenu.Content class="w-72" align="end">
-			{#if primary.kind === 'schedule'}
+			{#if primary.kind === 'schedule' && !approvalFirst}
 				<DropdownMenu.Item
 					disabled={!primary.enabled}
 					reason={primary.disabledReason}
@@ -214,18 +221,20 @@
 					</span>
 				</DropdownMenu.Item>
 			{/if}
-			<DropdownMenu.Item
-				disabled={!canPublish}
-				reason={publishDisabledReason}
-				onSelect={onPublish}
-				data-testid="composer-menu-share-now"
-			>
-				<ThemeIcon role="send" class="size-4" />
-				<span class="flex min-w-0 flex-col">
-					<span>{m.postmovo_publish_share_now()}</span>
-					<span class="text-xs text-muted-foreground">{m.postmovo_composer_share_hint()}</span>
-				</span>
-			</DropdownMenu.Item>
+			{#if !approvalFirst}
+				<DropdownMenu.Item
+					disabled={!canPublish}
+					reason={publishDisabledReason}
+					onSelect={onPublish}
+					data-testid="composer-menu-share-now"
+				>
+					<ThemeIcon role="send" class="size-4" />
+					<span class="flex min-w-0 flex-col">
+						<span>{m.postmovo_publish_share_now()}</span>
+						<span class="text-xs text-muted-foreground">{m.postmovo_composer_share_hint()}</span>
+					</span>
+				</DropdownMenu.Item>
+			{/if}
 			<DropdownMenu.Item
 				disabled={!canOpenSchedule}
 				onSelect={onSchedule}

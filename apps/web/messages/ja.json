@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "最近のMCPアクティビティ",
 	"common_client_review": "承認",
 	"settings_require_client_review": "すべての投稿に承認を必須にする",
-	"settings_require_client_review_description": "承認者が現在のバージョンを承認するまで、投稿を予約または公開できません。自動再投稿は停止します。これを無効にできるのは PostMovo にサインインした管理者のみで、API トークンや CLI トークンでは無効にできません。",
+	"settings_require_client_review_description": "承認者または管理者が現在のバージョンを承認するまで、投稿を予約または公開できません。管理者が自分で送信した投稿は承認済みとみなされます。自動再投稿は停止します。これを無効にできるのは PostMovo にサインインした管理者のみで、API トークンや CLI トークンでは無効にできません。",
 	"settings_approver_review_only": "確認のみの承認者アクセス",
 	"settings_approver_review_only_description": "レビューのみのアクセスでは、承認者は予約済みと公開済みの投稿、およびレビューに送られた投稿だけを確認できます。他の下書き、メディアライブラリ、チャンネルは利用できません。",
 	"settings_sunday": "日曜日",

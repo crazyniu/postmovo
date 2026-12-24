@@ -1186,7 +1186,7 @@
 	"settings_mcp_activity": "最近 MCP 动态",
 	"common_client_review": "审批",
 	"settings_require_client_review": "每篇帖子都需要审批",
-	"settings_require_client_review_description": "审批人批准当前版本后，帖子才能排期或发布。自动转发会停止。只有登录 PostMovo 的管理员才能关闭此设置，API 和 CLI 令牌无法关闭。",
+	"settings_require_client_review_description": "审批人或管理员批准当前版本后，帖子才能排期或发布。管理员自己发出的帖子视为已批准。自动转发会停止。只有登录 PostMovo 的管理员才能关闭此设置，API 和 CLI 令牌无法关闭。",
 	"settings_sunday": "周日",
 	"settings_monday": "周一",
 	"settings_add_time": "添加时间",

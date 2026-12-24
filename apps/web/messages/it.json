@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "Attività recente del MCP",
 	"common_client_review": "Approvazione",
 	"settings_require_client_review": "Richiedi l’approvazione per ogni post",
-	"settings_require_client_review_description": "Un approvatore deve approvare la versione attuale prima che il post possa essere programmato o pubblicato. Le ripubblicazioni automatiche si fermano. Solo un amministratore con accesso a PostMovo può disattivarlo; i token API e CLI non possono.",
+	"settings_require_client_review_description": "Un approvatore o un amministratore deve approvare la versione attuale prima che il post possa essere programmato o pubblicato. Ciò che invia un amministratore vale come approvato. Le ripubblicazioni automatiche si fermano. Solo un amministratore con accesso a PostMovo può disattivarlo; i token API e CLI non possono.",
 	"settings_approver_review_only": "Accesso dell'approvatore solo per la revisione",
 	"settings_approver_review_only_description": "Con l'accesso di sola revisione, gli approvatori vedono i post programmati e pubblicati, oltre ai post inviati loro per la revisione. Non possono aprire altre bozze, usare la libreria media o collegare canali.",
 	"settings_sunday": "Domenica",

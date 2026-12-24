@@ -62,6 +62,11 @@ func TestRoleLevelMatrix(t *testing.T) {
 	}
 }
 
+func TestRolesMeetingListsWhoHoldsALevel(t *testing.T) {
+	require.Equal(t, []string{models.WorkspaceRoleAdmin, models.WorkspaceRoleApprover}, RolesMeeting(LevelApprove))
+	require.Equal(t, []string{models.WorkspaceRoleAdmin}, RolesMeeting(LevelAdminister))
+}
+
 // TestUnknownLevelDegradesToRead documents the fallback in normalizeLevel
 // rather than celebrating it. An unrecognized level degrades to LevelRead,
 // which is the most permissive level, so a typo in a level name silently

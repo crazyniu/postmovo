@@ -89,8 +89,8 @@ type AccountOverview struct {
 	MetricMetadata       map[string]platform.AnalyticsMetricMetadata `json:"metric_metadata"`
 	FollowerDelta        *int64                                      `json:"follower_delta,omitempty"`
 	FollowerSeries       []SeriesPoint                               `json:"follower_series"`
-	LastSyncedAt         time.Time                                   `json:"last_synced_at,omitempty"`
-	NextSyncAt           time.Time                                   `json:"next_sync_at,omitempty"`
+	LastSyncedAt         time.Time                                   `json:"last_synced_at,omitempty,omitzero"`
+	NextSyncAt           time.Time                                   `json:"next_sync_at,omitempty,omitzero"`
 	Stale                bool                                        `json:"stale"`
 }
 
@@ -115,14 +115,14 @@ type ContentOverview struct {
 	PublishedAt        time.Time                                   `json:"published_at"`
 	Status             string                                      `json:"status"`
 	MetricAvailability string                                      `json:"metric_availability" enum:"available,pending,unavailable"`
-	CollectedAt        time.Time                                   `json:"collected_at,omitempty"`
+	CollectedAt        time.Time                                   `json:"collected_at,omitempty,omitzero"`
 	ErrorCode          string                                      `json:"error_code,omitempty"`
 	ErrorMessage       string                                      `json:"error_message,omitempty"`
 	Metrics            platform.AnalyticsValues                    `json:"metrics"`
 	MetricMetadata     map[string]platform.AnalyticsMetricMetadata `json:"metric_metadata"`
 	Engagement         int64                                       `json:"engagement"`
-	LastSyncedAt       time.Time                                   `json:"last_synced_at,omitempty"`
-	NextSyncAt         time.Time                                   `json:"next_sync_at,omitempty"`
+	LastSyncedAt       time.Time                                   `json:"last_synced_at,omitempty,omitzero"`
+	NextSyncAt         time.Time                                   `json:"next_sync_at,omitempty,omitzero"`
 	Stale              bool                                        `json:"stale"`
 }
 
@@ -136,7 +136,7 @@ type PublicationOverview struct {
 	Measured           map[string]int           `json:"measured"`
 	Engagement         int64                    `json:"engagement"`
 	EngagementMeasured int                      `json:"engagement_measured"`
-	LastSyncedAt       time.Time                `json:"last_synced_at,omitempty"`
+	LastSyncedAt       time.Time                `json:"last_synced_at,omitempty,omitzero"`
 	Renditions         []ContentOverview        `json:"renditions"`
 }
 
@@ -144,10 +144,10 @@ type Overview struct {
 	Performance    []AccountPerformance  `json:"performance"`
 	Highlights     []ContentOverview     `json:"highlights"`
 	GeneratedAt    time.Time             `json:"generated_at"`
-	LastSyncedAt   time.Time             `json:"last_synced_at,omitempty"`
+	LastSyncedAt   time.Time             `json:"last_synced_at,omitempty,omitzero"`
 	RangeDays      int                   `json:"range_days"`
-	RangeStart     time.Time             `json:"range_start,omitempty"`
-	RangeEnd       time.Time             `json:"range_end,omitempty"`
+	RangeStart     time.Time             `json:"range_start,omitempty,omitzero"`
+	RangeEnd       time.Time             `json:"range_end,omitempty,omitzero"`
 	Summary        Summary               `json:"summary"`
 	Accounts       []AccountOverview     `json:"accounts"`
 	FollowerSeries []SeriesPoint         `json:"follower_series"`
@@ -661,7 +661,7 @@ type overviewCursor struct {
 	From        string    `json:"from,omitempty"`
 	To          string    `json:"to,omitempty"`
 	Revision    string    `json:"revision"`
-	RangeEnd    time.Time `json:"range_end,omitempty"`
+	RangeEnd    time.Time `json:"range_end,omitempty,omitzero"`
 }
 
 func overviewPopulationRevision(content []ContentOverview) string {

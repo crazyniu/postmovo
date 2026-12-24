@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "Recent MCP activity",
 	"common_client_review": "Approval",
 	"settings_require_client_review": "Require approval for every post",
-	"settings_require_client_review_description": "An approver must approve the current version before a post can be scheduled or published. Automatic reposts stop. Only an admin signed in to PostMovo can turn this off. API and CLI tokens cannot.",
+	"settings_require_client_review_description": "An approver or admin must approve the current version before a post can be scheduled or published. What an admin sends out counts as approved. Automatic reposts stop. Only an admin signed in to PostMovo can turn this off. API and CLI tokens cannot.",
 	"settings_approver_review_only": "Review-only approver access",
 	"settings_approver_review_only_description": "With review-only access, approvers see scheduled and published posts, plus posts sent to them for review. They can’t open other drafts, use the media library or connect channels.",
 	"settings_sunday": "Sunday",

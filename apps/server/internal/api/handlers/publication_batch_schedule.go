@@ -280,17 +280,9 @@ func (h *PublicationHandler) batchScheduleConflict(ctx context.Context, db bun.I
 	return false, nil
 }
 func (h *PublicationHandler) batchSchedulePreflight(ctx context.Context, post *models.Publication, userID string, at time.Time) error {
-	if err := publicationauth.RequireReview(ctx, h.db, post.ID); err != nil {
+	sender := publicationAuthorizationActor(ctx, userID)
+	if err := publicationauth.RequireReviewFrom(ctx, h.db, post.ID, sender, !post.ScheduledAt.Equal(at)); err != nil {
 		return err
-	}
-	if post.ReviewID != "" && !post.ScheduledAt.Equal(at) {
-		var review models.PublicationReview
-		if err := h.db.NewSelect().Model(&review).Where("id = ?", post.ReviewID).Scan(ctx); err != nil {
-			return err
-		}
-		if review.IncludesSchedule {
-			return fmt.Errorf("the client approved specific timing; edit and resubmit this post first")
-		}
 	}
 	var overrides int64
 	overrides, err := h.db.NewSelect().Model((*models.Rendition)(nil)).Where("publication_id = ? AND schedule_override IS NOT NULL", post.ID).Count(ctx)

@@ -4454,7 +4454,10 @@
 	function openClientReview() {
 		clientReviewRequested = true;
 	}
-	const approval = createApprovalAvailability(() => selectedWorkspaceId);
+	const approval = createApprovalAvailability(
+		() => selectedWorkspaceId,
+		() => $auth.user?.id
+	);
 	// PostMovo fork: an unsaved post may have nothing to set.
 	const hasPostSettings = $derived(Boolean(onOpenVersionHistory || onCopyAsDraft));
 	// PostMovo fork: without a channel the footer leads to connecting one, and
@@ -5468,6 +5471,7 @@
 			onPublish={() => publish(true)}
 			onSaveAndNew={() => void saveDraftAndStartNew()}
 			onRequestApproval={approval.canRequest ? openClientReview : undefined}
+			approvalFirst={approval.comesFirst && reviewState !== 'approved'}
 			onDelete={!autoSavesDraft || publicationId ? requestDraftDelete : undefined}
 			primary={autoSavesDraft
 				? {
@@ -5780,6 +5784,7 @@
 				<ApprovalBanner
 					state={isEditMode && reviewState === 'approved' ? '' : reviewState}
 					changes={requestedChanges}
+					canRequest={approval.canRequest}
 					onOpen={openClientReview}
 				/>
 				{#each Object.entries(ai.aiAttachmentRequirements).filter(([accountID]) => selectedAccountIds.includes(accountID) && (!activeVariantAccountId || activeVariantAccountId === accountID)) as [accountID, requirement] (accountID)}

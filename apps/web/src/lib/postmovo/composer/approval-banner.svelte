@@ -9,14 +9,18 @@
 	let {
 		state: reviewState,
 		changes,
+		canRequest,
 		onOpen
 	}: {
 		state: string;
 		/** The approver's latest feedback, while changes are requested. */
 		changes?: PublicationReview;
+		/** Whether somebody else can approve the post. */
+		canRequest: boolean;
 		onOpen: () => void;
 	} = $props();
 
+	const again = $derived(canRequest ? m.review_send() : m.publication_menu_view());
 	const status = $derived.by(() => {
 		switch (reviewState) {
 			case 'pending':
@@ -35,13 +39,13 @@
 				return {
 					tone: 'warning' as const,
 					label: m.review_changes_requested(),
-					action: m.review_send()
+					action: again
 				};
 			case 'needs_review':
 				return {
 					tone: 'warning' as const,
 					label: m.review_needs_review(),
-					action: m.review_send()
+					action: again
 				};
 			default:
 				return undefined;

@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "Son MCP etkinliği",
 	"common_client_review": "Onay",
 	"settings_require_client_review": "Her gönderi için onay zorunlu olsun",
-	"settings_require_client_review_description": "Bir gönderi zamanlanmadan veya yayınlanmadan önce bir onaylayıcı mevcut sürümü onaylamalıdır. Otomatik yeniden paylaşımlar durur. Bunu yalnızca PostMovo’da oturum açmış bir yönetici kapatabilir; API ve CLI belirteçleri kapatamaz.",
+	"settings_require_client_review_description": "Bir gönderi zamanlanmadan veya yayınlanmadan önce bir onaylayıcı veya yönetici mevcut sürümü onaylamalıdır. Bir yöneticinin gönderdikleri onaylanmış sayılır. Otomatik yeniden paylaşımlar durur. Bunu yalnızca PostMovo’da oturum açmış bir yönetici kapatabilir; API ve CLI belirteçleri kapatamaz.",
 	"settings_approver_review_only": "Yalnızca inceleme için onaylayan erişimi",
 	"settings_approver_review_only_description": "Yalnızca inceleme erişimiyle onaylayanlar zamanlanmış ve yayınlanmış gönderileri, ayrıca incelemeye gönderilen gönderileri görür. Diğer taslakları açamaz, medya kitaplığını kullanamaz veya kanal bağlayamaz.",
 	"settings_sunday": "Pazar",

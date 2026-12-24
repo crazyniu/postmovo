@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "Aktuelle MCP-Aktivität",
 	"common_client_review": "Freigabe",
 	"settings_require_client_review": "Freigabe für jeden Beitrag verlangen",
-	"settings_require_client_review_description": "Ein Freigeber muss die aktuelle Version freigeben, bevor ein Beitrag geplant oder veröffentlicht werden kann. Automatische Reposts stoppen. Nur ein bei PostMovo angemeldeter Admin kann dies ausschalten; API- und CLI-Tokens können es nicht.",
+	"settings_require_client_review_description": "Ein Freigeber oder Admin muss die aktuelle Version freigeben, bevor ein Beitrag geplant oder veröffentlicht werden kann. Was ein Admin selbst sendet, gilt als freigegeben. Automatische Reposts stoppen. Nur ein bei PostMovo angemeldeter Admin kann dies ausschalten; API- und CLI-Tokens können es nicht.",
 	"settings_approver_review_only": "Zugriff nur zur Prüfung",
 	"settings_approver_review_only_description": "Mit dem Zugriff „Nur prüfen“ sehen Genehmiger geplante und veröffentlichte Beiträge sowie Beiträge, die ihnen zur Prüfung geschickt wurden. Andere Entwürfe, die Medienbibliothek und das Verbinden von Kanälen sind nicht verfügbar.",
 	"settings_sunday": "Sonntag",
