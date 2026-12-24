@@ -88,8 +88,7 @@ var (
 func (s *Service) Write(ctx context.Context, input WritingInput, generate GenerateFunc) ([]WritingSuggestion, error) {
 	input.Text = strings.TrimSpace(input.Text)
 	instruction, known := writingInstructions[input.Task]
-	if !known || input.Text == "" || len(input.Text) > maxGeneratedLength || len(input.Targets) == 0 ||
-		len(input.Targets) > maxWritingTargets || (input.Task == WritingTranslate && input.Language == "") {
+	if !known || !input.complete() {
 		return nil, ErrInvalidInput
 	}
 	prompt := writingPrompt{
@@ -135,6 +134,14 @@ func (s *Service) Write(ctx context.Context, input WritingInput, generate Genera
 		}
 		prompt.RejectedFor = problem.Error()
 	}
+}
+
+func (input WritingInput) complete() bool {
+	if input.Task == WritingTranslate && input.Language == "" {
+		return false
+	}
+	return input.Text != "" && len(input.Text) <= maxGeneratedLength &&
+		len(input.Targets) > 0 && len(input.Targets) <= maxWritingTargets
 }
 
 func checkWriting(input WritingInput, results []WritingSuggestion) error {

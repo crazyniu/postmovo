@@ -448,16 +448,20 @@ func (s *Service) rowFor(current state, owner string, known, before *row) *row {
 			next.ProductID, next.NextProductID, next.NextAt = known.ProductID, known.NextProductID, known.NextAt
 		}
 	case before.live() && before.OrganizationID == owner:
-		until := before.PaidUntil
-		if !before.NextAt.IsZero() {
-			until = before.NextAt
-		}
-		if larger, _ := ParseProduct(before.ProductID); until.After(current.readAt) && larger.outranks(mustParse(current.ProductID)) {
+		if until := before.paidFor(); until.After(current.readAt) && mustParse(before.ProductID).outranks(mustParse(current.ProductID)) {
 			next.ProductID, next.NextProductID, next.NextAt = before.ProductID, current.ProductID, until
 		}
 	}
 	next.CheckAt = nextCheck(current, next.NextAt)
 	return next
+}
+
+// paidFor is how long the row's own plan is paid for.
+func (r *row) paidFor() time.Time {
+	if r.NextAt.IsZero() {
+		return r.PaidUntil
+	}
+	return r.NextAt
 }
 
 func mustParse(id string) Product {
@@ -493,20 +497,26 @@ func nextCheck(current state, changesAt time.Time) time.Time {
 	return at
 }
 
+// subscription is what the plans know about the store's answer.
+func (s state) subscription(before *row) postmovoplans.Subscription {
+	subscription := postmovoplans.Subscription{Store: s.Store, ID: s.ID, Status: s.Status, UpdatedAt: s.readAt}
+	if before != nil {
+		subscription.Replaces = before.SubscriptionID
+	}
+	if s.Renews {
+		subscription.RenewsAt = s.PaidUntil
+	} else {
+		subscription.EndsAt = s.PaidUntil
+	}
+	return subscription
+}
+
 // give stores the answer and applies the plan.
 func (s *Service) give(ctx context.Context, current state, next, known, before *row) error {
 	if next.Status == statusReplaced {
 		return s.save(ctx, next, nil)
 	}
-	subscription := postmovoplans.Subscription{Store: current.Store, ID: current.ID, Status: current.Status, UpdatedAt: current.readAt}
-	if before != nil {
-		subscription.Replaces = before.SubscriptionID
-	}
-	if current.Renews {
-		subscription.RenewsAt = current.PaidUntil
-	} else {
-		subscription.EndsAt = current.PaidUntil
-	}
+	subscription := current.subscription(before)
 	moved := known != nil && known.OrganizationID != next.OrganizationID
 	if moved {
 		// Bought again at Apple for another organization with the same Apple ID:

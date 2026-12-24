@@ -120,17 +120,8 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		if err := tx.NewSelect().Model(&row).WherePK().For("UPDATE").Scan(ctx); err != nil {
 			return fmt.Errorf("locking organization plan: %w", err)
 		}
-		stored := subscriptionOf(row)
-		switch {
-		case stored.Store == subscription.Store && stored.ID == subscription.ID:
-			if row.SubscriptionUpdatedAt.After(subscription.UpdatedAt) {
-				return nil
-			}
-		case stored.ID != "" && !subscription.Live():
-			return nil
-		case subscription.Replaces != "" && stored.Store == subscription.Store && stored.ID == subscription.Replaces:
-		case stored.Live():
-			return ErrOtherSubscription
+		if news, err := subscription.follows(subscriptionOf(row), row.SubscriptionUpdatedAt); err != nil || !news {
+			return err
 		}
 		_, err := tx.NewUpdate().Model((*models.OrganizationPlan)(nil)).
 			Set("plan = ?, channels = ?, billing_cycle = ?", string(plan), channels, cycle).
@@ -145,6 +136,22 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		}
 		return nil
 	})
+}
+
+// follows reports whether the subscription takes the place of the stored one,
+// which was last read at the given time.
+func (s Subscription) follows(stored Subscription, read time.Time) (bool, error) {
+	switch {
+	case stored.Store == s.Store && stored.ID == s.ID:
+		return !read.After(s.UpdatedAt), nil
+	case stored.ID != "" && !s.Live():
+		return false, nil
+	case s.Replaces != "" && stored.Store == s.Store && stored.ID == s.Replaces:
+		return true, nil
+	case stored.Live():
+		return false, ErrOtherSubscription
+	}
+	return true, nil
 }
 
 // ReleaseSubscription puts the organization on Free because its phone store

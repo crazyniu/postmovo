@@ -55,7 +55,7 @@ func newGooglePlay(config Config, client *http.Client) (*googlePlay, error) {
 		return nil, errors.New("the Google Play service account is not a JSON key")
 	}
 	if config.PlayPushAccount == "" || config.PlayPushAudience == "" {
-		return nil, errors.New("Google Play needs the service account that sends its notifications and the public address")
+		return nil, errors.New("the service account that sends the notifications of Google Play and the public address are needed")
 	}
 	// Token requests and key downloads outlive the request that causes them.
 	background := context.WithValue(context.Background(), oauth2.HTTPClient, client)
@@ -168,20 +168,25 @@ func (g *googlePlay) read(ctx context.Context, ref reference, now time.Time) (st
 	return playState(ref, purchase, now), nil
 }
 
+// organization is the one the purchase was made for, or nothing.
+func (p playPurchase) organization() string {
+	if p.Account != nil && p.Account.Organization != "" {
+		return p.Account.Organization
+	}
+	// Bought again in Google Play itself, which names the earlier buyer.
+	if p.OutOfApp != nil && p.OutOfApp.Account != nil {
+		return p.OutOfApp.Account.Organization
+	}
+	return ""
+}
+
 func playState(ref reference, purchase playPurchase, now time.Time) state {
 	current := state{
-		reference: ref, Status: statusExpired, Replaces: purchase.Linked,
+		reference: ref, Status: statusExpired, Replaces: purchase.Linked, Organization: purchase.organization(),
 		Unacknowledged: purchase.Acknowledge == "ACKNOWLEDGEMENT_STATE_PENDING",
 		Replaced:       purchase.Canceled != nil && purchase.Canceled.Replaced != nil,
 	}
 	current.Test = purchase.Test != nil
-	switch {
-	case purchase.Account != nil && purchase.Account.Organization != "":
-		current.Organization = purchase.Account.Organization
-	case purchase.OutOfApp != nil && purchase.OutOfApp.Account != nil:
-		// Bought again in Google Play itself, which names the earlier buyer.
-		current.Organization = purchase.OutOfApp.Account.Organization
-	}
 	for _, item := range purchase.Items {
 		if item.ProductID != PlaySubscription || item.Expires.Before(current.PaidUntil) {
 			continue
