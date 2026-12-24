@@ -439,6 +439,10 @@ func (h *PublicationHandler) queueRenditionReplyCommand(
 		if err := lockReplyTargetTx(txCtx, tx, publication.ID, rendition.ID, parentID); err != nil {
 			return err
 		}
+		// PostMovo fork: a reply goes out too.
+		if err := h.requirePublishingPlan(txCtx, tx, publication.WorkspaceID); err != nil {
+			return err
+		}
 		if _, _, err := jobregistry.Enqueue(txCtx, tx, jobregistry.Spec{Type: jobTypePublishPublication, Payload: payloadJSON, RunAt: runAt, ID: jobID}); err != nil {
 			return err
 		}

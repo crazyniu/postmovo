@@ -308,8 +308,8 @@ func (h *PublicationHandler) batchSchedulePreflight(ctx context.Context, post *m
 	if err = h.checkScheduledPublicationQuota(ctx, post.WorkspaceID, at); err != nil {
 		return err
 	}
-	// PostMovo fork: the plan's scheduled-post limits, at the new time.
-	return h.checkPlanScheduling(ctx, post.ID, at)
+	// PostMovo fork: the plan, and its scheduled-post limits at the new time.
+	return h.checkPlanScheduling(ctx, post.WorkspaceID, post.ID, at)
 }
 func (h *PublicationHandler) confirmBatchSchedule(ctx context.Context, input *BatchScheduleConfirmInput) (*BatchScheduleConfirmOutput, error) {
 	output := &BatchScheduleConfirmOutput{Body: make([]BatchScheduleOutcome, 0, len(input.Body.Items))}

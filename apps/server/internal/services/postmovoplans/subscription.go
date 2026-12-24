@@ -16,9 +16,13 @@ import (
 // live subscription.
 var ErrOtherSubscription = errors.New("the organization already has a subscription")
 
+// StatusTrialing is a subscription in its free trial: the card is known and
+// nothing was charged yet.
+const StatusTrialing = "trialing"
+
 // liveStatuses are the subscription states that keep the plan. A failed
 // payment keeps it while Paddle retries; Paddle then cancels or pauses it.
-var liveStatuses = []string{"active", "trialing", "past_due"}
+var liveStatuses = []string{"active", StatusTrialing, "past_due"}
 
 // Store is who collects for a subscription.
 type Store string
@@ -72,6 +76,17 @@ func (s Subscription) Live() bool {
 	return false
 }
 
+// Trialing reports a subscription in its free trial.
+func (s Subscription) Trialing() bool { return s.Live() && s.Status == StatusTrialing }
+
+// paidUntil is when the current period ends, whether it renews or not.
+func (s Subscription) paidUntil() time.Time {
+	if s.EndsAt.IsZero() {
+		return s.RenewsAt
+	}
+	return s.EndsAt
+}
+
 // SoldByPhoneStore reports a subscription bought in the phone app. Only the
 // store that sold it can change or cancel it.
 func (s Subscription) SoldByPhoneStore() bool {
@@ -99,11 +114,12 @@ func (s *Service) OrganizationExists(ctx context.Context, organizationID string)
 }
 
 // ApplySubscription stores what a subscription pays for. A subscription that
-// is no longer live leaves the organization on Free. An older snapshot, or the
-// end of a subscription that was already replaced, changes nothing.
-func (s *Service) ApplySubscription(ctx context.Context, organizationID string, subscription Subscription, plan Plan, channels int, cycle string) error {
+// is no longer live leaves the organization without a paid plan. An older
+// snapshot, or the end of a subscription that was already replaced, changes
+// nothing. Channels an administrator granted stay as long as the plan does.
+func (s *Service) ApplySubscription(ctx context.Context, organizationID string, subscription Subscription, plan Plan, cycle string) error {
 	if !subscription.Live() {
-		plan, channels = Free, 0
+		plan = Free
 	}
 	if cycle != "yearly" {
 		cycle = "monthly"
@@ -123,18 +139,31 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		if news, err := subscription.follows(subscriptionOf(row), row.SubscriptionUpdatedAt); err != nil || !news {
 			return err
 		}
-		_, err := tx.NewUpdate().Model((*models.OrganizationPlan)(nil)).
-			Set("plan = ?, channels = ?, billing_cycle = ?", string(plan), channels, cycle).
+		update := tx.NewUpdate().Model((*models.OrganizationPlan)(nil)).
+			Set("channels = CASE WHEN plan = ? THEN channels ELSE 0 END", string(plan)).
+			Set("plan = ?, billing_cycle = ?", string(plan), cycle).
 			Set("subscription_store = ?, store_subscription_id = ?", string(subscription.Store), storeID).
 			Set("paddle_customer_id = ?, paddle_subscription_id = ?, subscription_status = ?", subscription.CustomerID, paddleID, subscription.Status).
 			Set("subscription_updated_at = ?, renews_at = ?, ends_at = ?", bun.NullTime{Time: subscription.UpdatedAt}, bun.NullTime{Time: subscription.RenewsAt}, bun.NullTime{Time: subscription.EndsAt}).
 			Set("updated_at = ?", s.now()).
-			Where("organization_id = ?", organizationID).
-			Exec(ctx)
-		if err != nil {
+			Where("organization_id = ?", organizationID)
+		first := subscription.Live() && row.TrialStartedAt.IsZero()
+		if first {
+			// The first subscription uses up the free trial, also one that was
+			// paid from the start.
+			update.Set("trial_started_at = ?", s.now())
+		}
+		if _, err := update.Exec(ctx); err != nil {
 			return fmt.Errorf("saving organization subscription: %w", err)
 		}
-		return nil
+		if !first || !subscription.Trialing() {
+			return nil
+		}
+		rows, err := channelsWithDB(ctx, tx, organizationID)
+		if err != nil {
+			return err
+		}
+		return s.rememberTrial(ctx, tx, organizationID, channelsOf(rows))
 	})
 }
 

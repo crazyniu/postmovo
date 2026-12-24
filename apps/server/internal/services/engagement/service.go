@@ -1017,6 +1017,9 @@ func QueueProviderCommentAction(ctx context.Context, db *bun.DB, gate FeatureGat
 			jobID = ""
 			return err
 		}
+		if err := requirePlanToReply(txCtx, gate, tx, input.WorkspaceID, input.Action); err != nil {
+			return err
+		}
 		return enqueueProviderCommentJob(txCtx, tx, jobID, string(payload))
 	}); err != nil {
 		return "", fmt.Errorf("queue provider comment action: %w", err)

@@ -102,7 +102,7 @@ func TestConnectWithCredentials(t *testing.T) {
 
 func TestAccountConnectionErrorKeepsThePlansWords(t *testing.T) {
 	t.Parallel()
-	const words = "Your plan connects 3 channels. Start the free trial or upgrade to connect more."
+	const words = "Your plan connects 3 channels. Upgrade to connect more."
 	for _, test := range []struct {
 		err    error
 		status int

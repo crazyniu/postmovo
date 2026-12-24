@@ -77,7 +77,7 @@ func (h *PublicationHandler) scheduleWaitingDestinationsTx(ctx context.Context, 
 		if !at.After(now) {
 			return errPublicationScheduleFuture
 		}
-		if err := h.checkPlanSchedulingWithDB(ctx, tx, post.ID, at); err != nil {
+		if err := h.checkPlanSchedulingWithDB(ctx, tx, post.WorkspaceID, post.ID, at); err != nil {
 			return err
 		}
 		moved, err := tx.NewUpdate().Model((*models.Rendition)(nil)).

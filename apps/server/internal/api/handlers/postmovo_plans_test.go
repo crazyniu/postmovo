@@ -28,14 +28,14 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	ctx := t.Context()
 	start := time.Now().UTC()
 	plans := postmovoplans.NewService(srv.db)
-	rows := make([]any, 0, 8)
+	rows := make([]any, 0, 9)
 	rows = append(rows,
 		&models.User{ID: "viewer-1", Email: "viewer@example.com", PasswordHash: "hash", CreatedAt: start},
 		&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "viewer-1", Role: models.WorkspaceRoleViewer},
 		&models.User{ID: "operator-1", Email: "operator@example.com", PasswordHash: "hash", IsAdmin: true, CreatedAt: start},
 	)
-	// Five channels in connection order; the second is on X.
-	for index, platform := range []string{"threads", "x", "youtube", "facebook", "tiktok"} {
+	// Six channels in connection order; the second is on X.
+	for index, platform := range []string{"threads", "x", "youtube", "facebook", "tiktok", "linkedin"} {
 		rows = append(rows, &models.SocialAccount{
 			ID: fmt.Sprintf("channel-%d", index+1), WorkspaceID: "ws-1", Platform: platform,
 			AccountID: fmt.Sprintf("a-%d", index+1), AccountUsername: fmt.Sprintf("name%d", index+1), Slug: fmt.Sprintf("s-%d", index+1),
@@ -66,7 +66,7 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 		return rec.Code, out
 	}
 
-	// Free: three channels without X. The X channel and the newest are locked.
+	// Free: three channels without X. The X channel and the newest two are locked.
 	code, plan := call(http.MethodGet, "", "viewer-token", nil)
 	require.Equal(t, http.StatusOK, code)
 	require.True(t, plan.Enabled)
@@ -76,9 +76,11 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	require.EqualValues(t, 3, *plan.Limits.Channels)
 	require.EqualValues(t, 10, *plan.Limits.ScheduledPostsPerChannel)
 	require.EqualValues(t, 1, *plan.Limits.Users)
+	require.EqualValues(t, 1, *plan.Limits.Workspaces)
+	require.EqualValues(t, 2<<30, *plan.Limits.StorageBytes)
 	require.False(t, plan.Limits.X)
-	require.Equal(t, 5, plan.ConnectedChannels)
-	require.Equal(t, []string{"channel-2", "channel-5"}, plan.LockedAccountIDs)
+	require.Equal(t, 6, plan.ConnectedChannels)
+	require.Equal(t, []string{"channel-2", "channel-5", "channel-6"}, plan.LockedAccountIDs)
 
 	locked, err := plans.ChannelLocked(ctx, "channel-5")
 	require.NoError(t, err)
@@ -89,8 +91,11 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	second, err := plans.Check(ctx, entitlements.Request{OrganizationID: "org-1", Limit: entitlements.LimitWorkspaces, Current: 1, Amount: 1})
 	require.NoError(t, err)
 	require.False(t, second.Allowed, "Free has one workspace")
-	require.Error(t, plans.CheckNetwork(ctx, "ws-1", "x"), "Free leaves X out")
-	require.NoError(t, plans.CheckNetwork(ctx, "ws-1", "threads"))
+	connect := func(network string) error {
+		return plans.CheckConnecting(ctx, srv.db, "ws-1", []postmovoplans.Channel{{Platform: network, AccountID: "new", Name: "new"}})
+	}
+	require.ErrorContains(t, connect("x"), "X is part of the paid plans")
+	require.NoError(t, connect("threads"))
 
 	// The trial is claimed by an admin, once.
 	code, _ = call(http.MethodPost, "/trial", "viewer-token", nil)
@@ -101,8 +106,10 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	require.True(t, plan.Trial.Active)
 	require.False(t, plan.Trial.Available)
 	require.WithinDuration(t, start.AddDate(0, 0, 14), *plan.Trial.EndsAt, time.Minute)
-	require.Nil(t, plan.Limits.Channels)
+	require.EqualValues(t, 15, *plan.Limits.Channels)
+	require.Nil(t, plan.Limits.Workspaces)
 	require.True(t, plan.Limits.X)
+	require.NoError(t, connect("x"))
 	require.Empty(t, plan.LockedAccountIDs)
 	require.True(t, plan.CanManage)
 	code, _ = call(http.MethodPost, "/trial", "owner-token", nil)
@@ -120,22 +127,32 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	require.Equal(t, "free", plan.Plan)
 	require.False(t, plan.Trial.Active)
 	require.False(t, plan.Trial.Available)
-	require.Equal(t, []string{"channel-2", "channel-5"}, plan.LockedAccountIDs)
+	require.Equal(t, []string{"channel-2", "channel-5", "channel-6"}, plan.LockedAccountIDs)
 	code, _ = call(http.MethodPost, "/trial", "owner-token", nil)
 	require.Equal(t, http.StatusConflict, code)
 
-	// Only the instance admin sets a paid plan; it covers the channels paid for.
-	paid := map[string]any{"plan": "essentials", "channels": 4, "billing_cycle": "yearly"}
+	// Only the instance admin sets a paid plan. It connects its own channels, or
+	// more when they grant them.
+	paid := map[string]any{"plan": "essentials", "billing_cycle": "yearly"}
 	code, _ = call(http.MethodPut, "", "owner-token", paid)
 	require.Equal(t, http.StatusForbidden, code)
 	code, plan = call(http.MethodPut, "", "operator-token", paid)
 	require.Equal(t, http.StatusOK, code)
 	require.Equal(t, "essentials", plan.Plan)
 	require.Equal(t, "yearly", plan.BillingCycle)
-	require.EqualValues(t, 4, *plan.Limits.Channels)
+	require.EqualValues(t, 5, *plan.Limits.Channels)
 	require.EqualValues(t, 1, *plan.Limits.Users)
 	require.True(t, plan.Limits.X)
-	require.Equal(t, []string{"channel-5"}, plan.LockedAccountIDs)
+	require.Equal(t, []string{"channel-6"}, plan.LockedAccountIDs)
+	paid["channels"] = 7
+	code, plan = call(http.MethodPut, "", "operator-token", paid)
+	require.Equal(t, http.StatusOK, code)
+	require.EqualValues(t, 7, *plan.Limits.Channels)
+	require.Empty(t, plan.LockedAccountIDs)
+	code, plan = call(http.MethodPut, "", "operator-token", map[string]any{"plan": "agency"})
+	require.Equal(t, http.StatusOK, code)
+	require.EqualValues(t, 100, *plan.Limits.Channels)
+	require.Nil(t, plan.Limits.Users)
 
 	// The instance admin can hand the trial back.
 	code, plan = call(http.MethodPut, "", "operator-token", map[string]any{"plan": "free", "reset_trial": true})
@@ -248,7 +265,7 @@ func TestPlansCountLimitsOnIdeasTagsAndAPIKeys(t *testing.T) {
 
 	// Ideas: the Free plan holds 100; the trial lifts the limit.
 	_, err := srv.db.NewRaw(`INSERT INTO scratchpad_items (id, workspace_id, text, source_url, source_author, source_excerpt, draft_text)
-		SELECT 'idea-' || n, 'ws-1', 'idea', '', '', '', '' FROM generate_series(1, ?) AS n`, postmovoplans.FreeIdeas-1).Exec(ctx)
+		SELECT 'idea-' || n, 'ws-1', 'idea', '', '', '', '' FROM generate_series(1, 99) AS n`).Exec(ctx)
 	require.NoError(t, err)
 	require.NoError(t, plans.CheckIdeas(ctx, "ws-1"))
 	_, err = srv.db.NewRaw(`INSERT INTO scratchpad_items (id, workspace_id, text, source_url, source_author, source_excerpt, draft_text)
@@ -295,7 +312,7 @@ func TestPlansCountLimitsOnIdeasTagsAndAPIKeys(t *testing.T) {
 	key("expired", "", time.Time{}, now.Add(-time.Hour))
 	key("app", "op_app_client", time.Time{}, time.Time{})
 	key("assistant", "", time.Time{}, time.Time{})
-	for index := range postmovoplans.TeamAPIKeys - 1 {
+	for index := range 4 {
 		key(fmt.Sprintf("key-%d", index), "", time.Time{}, now.Add(time.Hour))
 	}
 	require.NoError(t, plans.CheckAPIKeys(ctx, "user-1"))

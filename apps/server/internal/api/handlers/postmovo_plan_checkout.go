@@ -24,13 +24,12 @@ import (
 const maxPlanWebhookBytes = 1 << 20
 
 type PlanOrder struct {
-	Plan         string `json:"plan" enum:"essentials,team"`
-	Channels     int    `json:"channels" minimum:"1" maximum:"1000" doc:"Channels the plan pays for"`
+	Plan         string `json:"plan" enum:"essentials,team,agency"`
 	BillingCycle string `json:"billing_cycle" enum:"monthly,yearly"`
 }
 
 func (o PlanOrder) order() postmovobilling.Order {
-	return postmovobilling.Order{Plan: postmovoplans.Plan(o.Plan), Channels: o.Channels, Cycle: o.BillingCycle}
+	return postmovobilling.Order{Plan: postmovoplans.Plan(o.Plan), Cycle: o.BillingCycle}
 }
 
 type PlanOrderInput struct {
@@ -42,6 +41,7 @@ type PlanCheckoutOutput struct {
 	Body struct {
 		TransactionID string `json:"transaction_id" doc:"Paddle transaction the browser opens"`
 		Email         string `json:"email" doc:"Billing email the checkout starts with"`
+		Trial         bool   `json:"trial" doc:"Nothing is charged today: the free trial comes first and the card is charged when it ends"`
 	}
 }
 
@@ -103,15 +103,15 @@ func (h *PlansHandler) registerCheckoutRoutes(api huma.API) {
 		}
 	}
 	huma.Register(api, operation("start-plan-checkout", http.MethodPost, "/workspaces/{id}/plan/checkout",
-		"Start buying a plan", "Prepares the payment of the organization's first subscription and returns the Paddle transaction to open in the browser."), h.startCheckout)
+		"Start buying a plan", "Prepares the payment of the organization's first subscription, which starts with the free trial when it still has one, and returns the Paddle transaction to open in the browser."), h.startCheckout)
 	huma.Register(api, operation("confirm-plan-checkout", http.MethodPost, "/workspaces/{id}/plan/checkout/confirm",
 		"Confirm a paid checkout", "Reads the transaction from Paddle and starts the plan when it is paid. Returns the plan either way."), h.confirmCheckout)
 	huma.Register(api, operation("preview-plan-change", http.MethodPost, "/workspaces/{id}/plan/change/preview",
-		"Preview changing the plan", "What moving the subscription to another plan, channel count or billing cycle costs now and at each renewal."), h.previewChange)
+		"Preview changing the plan", "What moving the subscription to another plan or billing cycle costs now and at each renewal. In the free trial nothing is due before it ends."), h.previewChange)
 	huma.Register(api, operation("change-plan", http.MethodPost, "/workspaces/{id}/plan/change",
 		"Change the plan", "Moves the subscription at once and charges or credits the rest of the period. A declined payment changes nothing."), h.changePlan)
 	huma.Register(api, operation("cancel-plan", http.MethodPost, "/workspaces/{id}/plan/cancel",
-		"Cancel the subscription", "The plan stays until the paid period ends, then the organization is on Free."), h.cancelPlan)
+		"Cancel the subscription", "The plan stays until the paid period or the free trial ends. Nothing is charged afterwards."), h.cancelPlan)
 	huma.Register(api, operation("keep-plan", http.MethodPost, "/workspaces/{id}/plan/keep",
 		"Take a cancellation back", "Keeps a subscription that is set to end with the paid period."), h.keepPlan)
 	huma.Register(api, operation("open-plan-payment-method", http.MethodPost, "/workspaces/{id}/plan/payment-method",
@@ -206,7 +206,7 @@ func (h *PlansHandler) startCheckout(ctx context.Context, input *PlanOrderInput)
 	if err != nil {
 		return nil, err
 	}
-	transactionID, err := h.billing.StartCheckout(ctx, organizationID, input.Body.order())
+	checkout, err := h.billing.StartCheckout(ctx, organizationID, input.Body.order())
 	if err != nil {
 		return nil, planBillingError(ctx, err)
 	}
@@ -215,7 +215,7 @@ func (h *PlansHandler) startCheckout(ctx context.Context, input *PlanOrderInput)
 		return nil, planLoadError(err)
 	}
 	output := &PlanCheckoutOutput{}
-	output.Body.TransactionID = transactionID
+	output.Body.TransactionID, output.Body.Trial = checkout.TransactionID, checkout.Trial
 	if output.Body.Email = strings.TrimSpace(standing.BillingEmail); output.Body.Email == "" {
 		if output.Body.Email, err = h.plans.OwnerEmail(ctx, organizationID); err != nil {
 			return nil, huma.Error500InternalServerError("failed to load the billing email")

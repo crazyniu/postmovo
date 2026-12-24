@@ -20,10 +20,10 @@ import (
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 )
 
-// PostMovo's plans, as Buffer's: Free, Essentials and Team priced per channel,
-// and a 14-day Team trial the customer claims once. The plan belongs to the
-// organization; every workspace in it reads the same one. Paid plans are
-// bought in postmovo_plan_checkout.go; an instance admin can also set one.
+// PostMovo's plans: Essentials, Team and Agency, each for a number of channels,
+// and a free trial an organization has once. The plan belongs to the
+// organization; every workspace in it reads the same one. Plans are bought in
+// postmovo_plan_checkout.go; an instance admin can also set one.
 
 // PlansHandler serves the organization's plan. Without a plan service the
 // instance has no plans and reports so.
@@ -64,10 +64,12 @@ type PlanSubscription struct {
 }
 
 type PlanTrial struct {
-	Available bool       `json:"available" doc:"The trial was never claimed and the organization is on Free"`
-	Active    bool       `json:"active"`
+	Available bool       `json:"available" doc:"The organization can start its free trial: with the first plan it buys, or without one where plans are not on sale yet"`
+	Active    bool       `json:"active" doc:"A trial is running. With a subscription, the plan is charged when it ends."`
 	EndsAt    *time.Time `json:"ends_at,omitempty"`
-	Days      int        `json:"days" doc:"How long a claimed trial runs"`
+	Days      int        `json:"days" doc:"How long the trial runs"`
+	// UsedChannel explains a missing offer.
+	UsedChannel string `json:"used_channel,omitempty" doc:"A connected channel that already had a free trial in another organization, which is why there is none here"`
 }
 
 type PlanLimits struct {
@@ -75,7 +77,9 @@ type PlanLimits struct {
 	ScheduledPostsPerChannel *int64 `json:"scheduled_posts_per_channel,omitempty" doc:"Absent when unlimited"`
 	ScheduledThreads         *int64 `json:"scheduled_threads,omitempty" doc:"Absent when unlimited"`
 	Users                    *int64 `json:"users,omitempty" doc:"Absent when unlimited"`
+	Workspaces               *int64 `json:"workspaces,omitempty" doc:"Absent when unlimited"`
 	Ideas                    *int64 `json:"ideas,omitempty" doc:"Ideas the organization keeps. Absent when unlimited."`
+	StorageBytes             *int64 `json:"storage_bytes,omitempty" doc:"Media the organization keeps. Absent when unlimited."`
 	X                        bool   `json:"x" doc:"Whether the plan connects X channels"`
 	APIKeys                  *int64 `json:"api_keys,omitempty" doc:"API keys a person keeps. Absent when unlimited."`
 	AppClients               *int64 `json:"app_clients,omitempty" doc:"App clients a person keeps. Absent when unlimited."`
@@ -83,19 +87,19 @@ type PlanLimits struct {
 
 type PlanBody struct {
 	Enabled           bool       `json:"enabled" doc:"False when this instance has no plans or limits"`
-	Plan              string     `json:"plan" enum:"free,essentials,team" doc:"The plan in effect; team during the trial"`
-	PaidChannels      int        `json:"paid_channels" doc:"Channels a paid plan pays for"`
+	Plan              string     `json:"plan" enum:"none,free,essentials,team,agency" doc:"The plan in effect. With none, nothing is published until the organization picks a plan."`
+	PaidChannels      int        `json:"paid_channels" doc:"Channels a plan with a price connects; 0 without one"`
 	BillingCycle      string     `json:"billing_cycle" enum:"monthly,yearly"`
 	Trial             PlanTrial  `json:"trial"`
 	Limits            PlanLimits `json:"limits"`
 	ConnectedChannels int        `json:"connected_channels" doc:"Channels connected across the organization"`
 	LockedAccountIDs  []string   `json:"locked_account_ids" doc:"Channels the plan locks: nothing publishes to them until the plan covers them"`
-	CanManage         bool       `json:"can_manage" doc:"Whether the caller may claim the trial"`
+	CanManage         bool       `json:"can_manage" doc:"Whether the caller may change the plan"`
 	CheckoutAvailable bool       `json:"checkout_available" doc:"Whether paid plans can be bought here"`
 	Members           int        `json:"members" doc:"People in the organization"`
 	BillingEmail      string     `json:"billing_email,omitempty" doc:"Where invoices go; the organization owner's address until one is set. Only for callers who can manage the plan."`
 
-	Subscription *PlanSubscription `json:"subscription,omitempty" doc:"The subscription that pays for the plan. Absent on Free, in the trial and on a plan set by an instance admin."`
+	Subscription *PlanSubscription `json:"subscription,omitempty" doc:"The subscription that pays for the plan, also during its free trial. Absent without one and on a plan set by an instance admin."`
 
 	// PhoneStores is for the phone app only. Its type is open so that nothing of
 	// it reaches the public API description.
@@ -120,8 +124,8 @@ type SetBillingEmailInput struct {
 type SetWorkspacePlanInput struct {
 	ID   string `path:"id" doc:"Workspace ID"`
 	Body struct {
-		Plan         string `json:"plan" enum:"free,essentials,team"`
-		Channels     int    `json:"channels,omitempty" minimum:"0" maximum:"1000" doc:"Channels the paid plan covers"`
+		Plan         string `json:"plan" enum:"free,essentials,team,agency"`
+		Channels     int    `json:"channels,omitempty" minimum:"0" maximum:"1000" doc:"Channels to grant beside the plan's own; the larger number counts"`
 		BillingCycle string `json:"billing_cycle,omitempty" enum:"monthly,yearly"`
 		ResetTrial   bool   `json:"reset_trial,omitempty" doc:"Let the organization claim the trial again, ending one that is running"`
 	}
@@ -140,8 +144,8 @@ func (h *PlansHandler) RegisterRoutes(api huma.API) {
 	}, h.get)
 	huma.Register(api, huma.Operation{
 		OperationID: "claim-plan-trial", Method: http.MethodPost, Path: "/workspaces/{id}/plan/trial",
-		Summary:     "Start the 14-day Team trial",
-		Description: "Starts the organization's free trial. It runs once, on the Free plan, and needs workspace admin access.",
+		Summary:     "Start the Team trial without a card",
+		Description: "Starts the organization's free trial where plans are not on sale yet. It runs once, on the Free plan, and needs workspace admin access. Once plans are on sale, the trial starts with the checkout.",
 		Tags:        []string{tagWorkspaces},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{403, 404, 409},
@@ -149,7 +153,7 @@ func (h *PlansHandler) RegisterRoutes(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "set-workspace-plan", Method: http.MethodPut, Path: "/workspaces/{id}/plan",
 		Summary:     "Set the organization's paid plan",
-		Description: "Instance admins only: stores the plan the organization pays for and how many channels it covers, and can reset the trial.",
+		Description: "Instance admins only: gives the organization a plan and, when it needs more, a larger number of channels, and can reset the trial.",
 		Tags:        []string{tagWorkspaces},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 404},
@@ -234,6 +238,8 @@ func (h *PlansHandler) claimTrial(ctx context.Context, input *WorkspacePlanInput
 	switch {
 	case errors.Is(err, postmovoplans.ErrTrialUsed):
 		return nil, huma.Error409Conflict("The free trial was already used.")
+	case errors.Is(err, postmovoplans.ErrTrialNeedsPlan):
+		return nil, huma.Error409Conflict("Choose a plan to start its free trial.")
 	case errors.Is(err, postmovoplans.ErrTrialNotNeeded):
 		return nil, huma.Error409Conflict("This organization already has a paid plan.")
 	case err != nil:
@@ -275,18 +281,21 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to load channels")
 	}
+	trialAvailable, usedChannel, err := h.plans.TrialOffer(ctx, standing)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to load the trial")
+	}
 	body := PlanBody{
 		Enabled: true, Plan: string(standing.Plan), PaidChannels: standing.PaidChannels, BillingCycle: standing.BillingCycle,
-		Trial: PlanTrial{
-			Available: !standing.TrialClaimed && standing.Plan == postmovoplans.Free,
-			Active:    standing.TrialActive, Days: postmovoplans.TrialDays,
-		},
+		Trial: PlanTrial{Available: trialAvailable, UsedChannel: usedChannel, Active: standing.TrialActive, Days: postmovoplans.TrialDays},
 		Limits: PlanLimits{
 			Channels:                 planLimit(standing.Limits.Channels),
 			ScheduledPostsPerChannel: planLimit(standing.Limits.ScheduledPostsPerChannel),
 			ScheduledThreads:         planLimit(standing.Limits.ScheduledThreads),
 			Users:                    planLimit(standing.Limits.Users),
+			Workspaces:               planLimit(standing.Limits.Workspaces),
 			Ideas:                    planLimit(standing.Limits.Ideas),
+			StorageBytes:             planLimit(standing.Limits.StorageBytes),
 			X:                        standing.Limits.X,
 			APIKeys:                  planLimit(standing.Limits.APIKeys),
 			AppClients:               planLimit(standing.Limits.AppClients),
@@ -331,27 +340,6 @@ func planLoadError(err error) error {
 		return huma.Error404NotFound("workspace has no organization plan")
 	}
 	return huma.Error500InternalServerError("failed to load the plan")
-}
-
-// checkPlanScheduling applies the plan's scheduled-post limits to a
-// publication about to be scheduled. A zero time means its stored one.
-func (h *PublicationHandler) checkPlanScheduling(ctx context.Context, publicationID string, at time.Time) error {
-	return h.checkPlanSchedulingWithDB(ctx, h.db, publicationID, at)
-}
-
-func (h *PublicationHandler) checkPlanSchedulingWithDB(ctx context.Context, db bun.IDB, publicationID string, at time.Time) error {
-	plans, ok := h.entitlement.(*postmovoplans.Service)
-	if !ok {
-		return nil
-	}
-	err := plans.CheckSchedulingWithDB(ctx, db, publicationID, at)
-	if limit := (*postmovoplans.LimitError)(nil); errors.As(err, &limit) {
-		return huma.NewError(http.StatusPaymentRequired, limit.Message)
-	}
-	if err != nil {
-		return huma.Error500InternalServerError("failed to check the plan's scheduling limits")
-	}
-	return nil
 }
 
 // planCounts are the plan's count limits on ideas, tags and API keys. They

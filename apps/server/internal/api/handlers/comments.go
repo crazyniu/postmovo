@@ -387,7 +387,7 @@ func commentActionMessage(message, id string) *CommentActionOutput {
 }
 
 func commentActionError(err error, fallback string) error {
-	if refused := youTubeRefusal(err); refused != nil {
+	if refused := replyRefusal(err); refused != nil {
 		return refused
 	}
 	return huma.Error500InternalServerError(fallback)

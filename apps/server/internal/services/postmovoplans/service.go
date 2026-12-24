@@ -1,8 +1,11 @@
-// Package postmovoplans holds PostMovo's plans, as Buffer's: Free, Essentials
-// and Team, priced per channel, with a 14-day Team trial the customer claims
-// once. It answers the limit checks upstream already makes (channels, team
-// members) and the ones only PostMovo has (X on paid plans, scheduled posts
-// per channel, channels locked over the plan's count).
+// Package postmovoplans holds PostMovo's plans: Essentials, Team and Agency,
+// each at one price for a number of channels. Signing up, connecting channels
+// and preparing posts is free; the first post that goes out asks for a plan,
+// whose free trial starts with a card. Accounts made before the plans went on
+// sale keep the Free plan. The package answers the limit checks upstream
+// already makes (channels, team members, storage) and the ones only PostMovo
+// has (whether anything goes out, X, scheduled posts per channel, channels
+// locked over the plan's count).
 package postmovoplans
 
 import (
@@ -17,35 +20,30 @@ import (
 
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/entitlements"
+	"github.com/openpost/backend/internal/services/medialifecycle"
 )
 
 // Plan is a plan's ID.
 type Plan string
 
 const (
+	// None is an organization that has not picked a plan yet. It is worked out,
+	// never stored.
+	None Plan = "none"
+	// Free is what accounts made before the plans went on sale keep.
 	Free       Plan = "free"
 	Essentials Plan = "essentials"
 	Team       Plan = "team"
+	Agency     Plan = "agency"
 )
 
-const (
-	// TrialDays is how long the claimed Team trial runs.
-	TrialDays = 14
-	// FreeChannels is how many channels the Free plan connects.
-	FreeChannels = 3
-	// FreeScheduledPerChannel is how many posts a Free channel holds scheduled.
-	FreeScheduledPerChannel = 10
-	// FreeScheduledThreads is how many threads the Free plan holds scheduled.
-	FreeScheduledThreads = 1
-	// Unlimited marks a limit the plan does not have.
-	Unlimited int64 = -1
-
-	platformX = "x"
-)
+const platformX = "x"
 
 var (
-	// ErrTrialUsed means the organization already claimed its trial.
+	// ErrTrialUsed means the organization already had its trial.
 	ErrTrialUsed = errors.New("the free trial was already used")
+	// ErrTrialNeedsPlan means the trial starts in the checkout, with a plan.
+	ErrTrialNeedsPlan = errors.New("the free trial starts with a plan")
 	// ErrTrialNotNeeded means the organization already pays for a plan.
 	ErrTrialNotNeeded = errors.New("this organization already has a paid plan")
 	// ErrNoOrganization means the workspace has no organization to hold a plan.
@@ -57,32 +55,18 @@ type LimitError struct{ Message string }
 
 func (e *LimitError) Error() string { return e.Message }
 
-// Limits are what a plan allows. A count of Unlimited has no limit.
-type Limits struct {
-	Channels                 int64
-	ScheduledPostsPerChannel int64
-	ScheduledThreads         int64
-	Users                    int64
-	Workspaces               int64
-	// Ideas is how many ideas the organization keeps.
-	Ideas int64
-	// X reports whether the plan connects X channels.
-	X bool
-	// APIKeys and AppClients are how many of each a person keeps.
-	APIKeys    int64
-	AppClients int64
-}
-
 // Standing is an organization's plan at a moment.
 type Standing struct {
 	OrganizationID string
-	// Plan is the plan in effect: Team during the trial.
+	// Plan is the plan in effect: the picked one during its trial, Team during
+	// a trial without a card.
 	Plan Plan
 	// TrialActive reports a running trial; TrialClaimed one that was ever started.
 	TrialActive  bool
 	TrialClaimed bool
 	TrialEndsAt  time.Time
-	// PaidChannels is how many channels a paid plan pays for.
+	// PaidChannels is how many channels a plan with a price connects, zero
+	// without one.
 	PaidChannels int
 	BillingCycle string
 	// BillingEmail is where invoices go; empty means the organization owner's.
@@ -93,13 +77,18 @@ type Standing struct {
 }
 
 // Paid reports a plan the customer pays for, which a trial is not.
-func (s Standing) Paid() bool { return !s.TrialActive && s.Plan != Free }
+func (s Standing) Paid() bool { return !s.TrialActive && planRank(s.Plan) > planRank(Free) }
 
 // Service reads and changes organization plans.
 type Service struct {
 	db    *bun.DB
 	now   func() time.Time
 	usage usageCache
+
+	// selling is on when plans can be bought here. Organizations made at or
+	// after freePlanEnds have no Free plan; zero keeps it for everybody.
+	selling      bool
+	freePlanEnds time.Time
 }
 
 // NewService returns the plan service. It also is the entitlement service of
@@ -108,18 +97,11 @@ func NewService(db *bun.DB) *Service {
 	return &Service{db: db, now: func() time.Time { return time.Now().UTC() }}
 }
 
-func limitsFor(plan Plan, trial bool, paidChannels int) Limits {
-	if trial {
-		return Limits{Channels: Unlimited, ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, Ideas: Unlimited, X: true, APIKeys: TeamAPIKeys, AppClients: TeamAPIKeys}
-	}
-	switch plan {
-	case Essentials:
-		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: 1, Workspaces: 1, Ideas: Unlimited, X: true, APIKeys: EssentialsAPIKeys, AppClients: EssentialsAPIKeys}
-	case Team:
-		return Limits{Channels: int64(max(paidChannels, 1)), ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited, Users: Unlimited, Workspaces: Unlimited, Ideas: Unlimited, X: true, APIKeys: TeamAPIKeys, AppClients: TeamAPIKeys}
-	default:
-		return Limits{Channels: FreeChannels, ScheduledPostsPerChannel: FreeScheduledPerChannel, ScheduledThreads: FreeScheduledThreads, Users: 1, Workspaces: 1, Ideas: FreeIdeas, APIKeys: FreeAPIKeys, AppClients: FreeAPIKeys}
-	}
+// Sell puts the plans on sale: a trial then starts in the checkout, with a
+// plan and a card, and an organization made at or after freePlanEnds has no
+// plan until it picks one. Call it before the service is used.
+func (s *Service) Sell(freePlanEnds time.Time) {
+	s.selling, s.freePlanEnds = true, freePlanEnds
 }
 
 // OrganizationOfWorkspace returns the organization that holds the workspace's plan.
@@ -153,20 +135,47 @@ func (s *Service) standingWithDB(ctx context.Context, db bun.IDB, organizationID
 	standing := Standing{OrganizationID: organizationID, Plan: Free, BillingCycle: "monthly"}
 	if err == nil {
 		standing.Plan = Plan(row.Plan)
-		standing.PaidChannels = row.Channels
 		standing.BillingCycle = row.BillingCycle
 		standing.BillingEmail = row.BillingEmail
 		standing.TrialClaimed = !row.TrialStartedAt.IsZero()
 		standing.TrialEndsAt = row.TrialEndsAt
 		standing.Subscription = subscriptionOf(row)
-		// A paid plan outranks a trial still on the clock.
-		if standing.Plan == Free && row.TrialEndsAt.After(s.now()) {
+		switch {
+		case standing.Subscription.Trialing():
+			standing.TrialActive = true
+			standing.TrialEndsAt = standing.Subscription.paidUntil()
+		case standing.Plan == Free && row.TrialEndsAt.After(s.now()):
 			standing.TrialActive = true
 			standing.Plan = Team
 		}
 	}
-	standing.Limits = limitsFor(standing.Plan, standing.TrialActive, standing.PaidChannels)
+	if standing.Plan == Free {
+		if standing.Plan, err = s.planWithoutPayment(ctx, db, organizationID); err != nil {
+			return Standing{}, err
+		}
+	}
+	standing.Limits = limitsFor(standing.Plan, row.Channels)
+	if planRank(standing.Plan) > planRank(Free) {
+		standing.PaidChannels = int(standing.Limits.Channels)
+	}
 	return standing, nil
+}
+
+// planWithoutPayment is the plan of an organization that pays for none: Free
+// when it was made before that plan ended.
+func (s *Service) planWithoutPayment(ctx context.Context, db bun.IDB, organizationID string) (Plan, error) {
+	if !s.selling || s.freePlanEnds.IsZero() {
+		return Free, nil
+	}
+	late, err := db.NewSelect().Model((*models.Organization)(nil)).
+		Where("id = ? AND created_at >= ?", organizationID, s.freePlanEnds).Exists(ctx)
+	if err != nil {
+		return "", fmt.Errorf("loading organization age: %w", err)
+	}
+	if late {
+		return None, nil
+	}
+	return Free, nil
 }
 
 // StandingOfWorkspace returns the plan of the workspace's organization.
@@ -178,9 +187,12 @@ func (s *Service) StandingOfWorkspace(ctx context.Context, workspaceID string) (
 	return s.Standing(ctx, organizationID)
 }
 
-// ClaimTrial starts the organization's 14-day Team trial. It runs once, and
-// only on the Free plan.
+// ClaimTrial starts the organization's Team trial without a card. It runs once,
+// on the Free plan, and only until the plans are on sale.
 func (s *Service) ClaimTrial(ctx context.Context, organizationID string) (Standing, error) {
+	if s.selling {
+		return Standing{}, ErrTrialNeedsPlan
+	}
 	now := s.now()
 	row := models.OrganizationPlan{
 		OrganizationID: organizationID, Plan: string(Free), BillingCycle: "monthly",
@@ -207,19 +219,17 @@ func (s *Service) ClaimTrial(ctx context.Context, organizationID string) (Standi
 	return standing, nil
 }
 
-// SetPlan stores the plan the organization pays for and how many channels it
-// covers. Free clears the channel count.
+// SetPlan stores a plan for the organization. It connects the plan's own
+// channels, or as many as are granted when that is more.
 func (s *Service) SetPlan(ctx context.Context, organizationID string, plan Plan, channels int, cycle string) (Standing, error) {
-	if plan != Free && plan != Essentials && plan != Team {
-		return Standing{}, fmt.Errorf("unknown plan %q", plan)
+	if _, sold := PackageOf(plan); !sold {
+		if plan != Free {
+			return Standing{}, fmt.Errorf("unknown plan %q", plan)
+		}
+		channels = 0
 	}
 	if cycle != "yearly" {
 		cycle = "monthly"
-	}
-	if plan == Free {
-		channels = 0
-	} else if channels < 1 {
-		channels = 1
 	}
 	row := models.OrganizationPlan{OrganizationID: organizationID, Plan: string(plan), Channels: channels, BillingCycle: cycle, UpdatedAt: s.now()}
 	if _, err := s.db.NewInsert().Model(&row).
@@ -277,7 +287,7 @@ func (s *Service) StandingOfUser(ctx context.Context, userID string) (Standing, 
 		Where("user_id = ?", userID).Order("created_at ASC").Scan(ctx, &organizationIDs); err != nil {
 		return Standing{}, fmt.Errorf("loading organizations: %w", err)
 	}
-	best := Standing{Plan: Free, BillingCycle: "monthly", Limits: limitsFor(Free, false, 0)}
+	best := Standing{Plan: Free, BillingCycle: "monthly", Limits: limitsFor(Free, 0)}
 	for index, organizationID := range organizationIDs {
 		standing, err := s.Standing(ctx, organizationID)
 		if err != nil {
@@ -288,17 +298,6 @@ func (s *Service) StandingOfUser(ctx context.Context, userID string) (Standing, 
 		}
 	}
 	return best, nil
-}
-
-func planRank(plan Plan) int {
-	switch plan {
-	case Team:
-		return 2
-	case Essentials:
-		return 1
-	default:
-		return 0
-	}
 }
 
 // ResetTrial lets the organization claim the trial again, ending one that is
@@ -315,15 +314,17 @@ func (s *Service) ResetTrial(ctx context.Context, organizationID string) error {
 }
 
 type channelRow struct {
-	ID       string `bun:"id"`
-	Platform string `bun:"platform"`
+	Channel
+
+	ID string `bun:"id"`
 }
 
 func channelsWithDB(ctx context.Context, db bun.IDB, organizationID string) ([]channelRow, error) {
 	var rows []channelRow
 	err := db.NewSelect().
 		TableExpr("social_accounts AS account").
-		ColumnExpr("account.id, account.platform").
+		ColumnExpr("account.id, account.platform, account.account_id, account.instance_url").
+		ColumnExpr("COALESCE(NULLIF(account.account_username, ''), account.platform) AS name").
 		Join("JOIN workspaces AS workspace ON workspace.id = account.workspace_id").
 		Where("workspace.organization_id = ?", organizationID).
 		Where("account.is_active = ?", true).
@@ -388,26 +389,8 @@ func (s *Service) ChannelLocked(ctx context.Context, accountID string) (bool, er
 	return false, nil
 }
 
-// CheckNetwork rejects connecting a network the plan does not include.
-func (s *Service) CheckNetwork(ctx context.Context, workspaceID, platform string) error {
-	if platform != platformX {
-		return nil
-	}
-	standing, err := s.StandingOfWorkspace(ctx, workspaceID)
-	if errors.Is(err, ErrNoOrganization) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	if !standing.Limits.X {
-		return &LimitError{Message: "X is part of the paid plans. Start the free trial or upgrade to connect it."}
-	}
-	return nil
-}
-
 // Check answers upstream's limit checks from the plan: connected channels,
-// team members and workspaces. Every other limit is open.
+// team members, workspaces and stored media. Every other limit is open.
 func (s *Service) Check(ctx context.Context, req entitlements.Request) (entitlements.Decision, error) {
 	return s.CheckWithDB(ctx, s.db, req)
 }
@@ -420,7 +403,7 @@ func (s *Service) CheckWithDB(ctx context.Context, db bun.IDB, req entitlements.
 		return decision, fmt.Errorf("entitlement check amount must be positive")
 	}
 	switch req.Limit {
-	case entitlements.LimitSocialAccounts, entitlements.LimitTeamMembers, entitlements.LimitWorkspaces:
+	case entitlements.LimitSocialAccounts, entitlements.LimitTeamMembers, entitlements.LimitWorkspaces, entitlements.LimitMediaBytesStored:
 	default:
 		decision.Unlimited = true
 		return decision, nil
@@ -437,13 +420,20 @@ func (s *Service) CheckWithDB(ctx context.Context, db bun.IDB, req entitlements.
 	if err != nil {
 		return entitlements.Decision{}, err
 	}
-	limit, reason := standing.Limits.Users, "Your plan has one user. Upgrade to Team to invite people."
+	limit, reason := standing.Limits.Users, "Inviting people comes with Team and Agency."
 	switch req.Limit {
 	case entitlements.LimitWorkspaces:
-		limit, reason = standing.Limits.Workspaces, "Your plan has one workspace. Upgrade to Team to add more."
+		limit, reason = standing.Limits.Workspaces, "More than one workspace comes with Team and Agency."
+	case entitlements.LimitMediaBytesStored:
+		limit, reason = standing.Limits.StorageBytes, "Your media storage is full. Delete unused media or upgrade your plan, then upload again."
+		// The caller counted its own workspace; storage is the organization's.
+		elsewhere, err := storedOutsideWorkspace(ctx, db, organizationID, req.WorkspaceID)
+		if err != nil {
+			return entitlements.Decision{}, err
+		}
+		decision.Current += elsewhere
 	case entitlements.LimitSocialAccounts:
-		limit = standing.Limits.Channels
-		reason = fmt.Sprintf("Your plan connects %d channels. Start the free trial or upgrade to connect more.", limit)
+		limit, reason = standing.Limits.Channels, channelLimitReason(standing)
 		// Channels count across the organization, not one workspace.
 		rows, err := channelsWithDB(ctx, db, organizationID)
 		if err != nil {
@@ -460,6 +450,36 @@ func (s *Service) CheckWithDB(ctx context.Context, db bun.IDB, req entitlements.
 	decision.Limit, decision.Reason = limit, reason
 	decision.Allowed = decision.Current+req.Amount <= limit
 	return decision, nil
+}
+
+func channelLimitReason(standing Standing) string {
+	if standing.Plan == None {
+		return fmt.Sprintf("You can connect %d channels without a plan. Choose one to connect more.", standing.Limits.Channels)
+	}
+	return fmt.Sprintf("Your plan connects %d channels. Upgrade to connect more.", standing.Limits.Channels)
+}
+
+// StoredBytes sums the media of the organization's workspaces.
+func (s *Service) StoredBytes(ctx context.Context, organizationID string) (int64, error) {
+	return storedOutsideWorkspace(ctx, s.db, organizationID, "")
+}
+
+// storedOutsideWorkspace sums the media of the organization's other workspaces.
+func storedOutsideWorkspace(ctx context.Context, db bun.IDB, organizationID, workspaceID string) (int64, error) {
+	var others []string
+	if err := db.NewSelect().Model((*models.Workspace)(nil)).Column("id").
+		Where("organization_id = ? AND id <> ?", organizationID, workspaceID).Scan(ctx, &others); err != nil {
+		return 0, fmt.Errorf("loading organization workspaces: %w", err)
+	}
+	total := int64(0)
+	for _, id := range others {
+		stored, err := medialifecycle.StoredBytes(ctx, db, id, "")
+		if err != nil {
+			return 0, fmt.Errorf("counting stored media: %w", err)
+		}
+		total += stored
+	}
+	return total, nil
 }
 
 // organizationOfRequest names the organization a limit check is about, or
@@ -559,7 +579,7 @@ func (s *Service) checkScheduledPerChannel(ctx context.Context, db bun.IDB, stan
 		return fmt.Errorf("counting scheduled posts: %w", err)
 	}
 	if len(full) > 0 {
-		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled posts per channel, and %s is full. Start the free trial or upgrade to schedule more.", perChannel, strings.Join(full, ", "))}
+		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled posts per channel, and %s is full. Choose a plan to schedule more.", perChannel, strings.Join(full, ", "))}
 	}
 	return nil
 }
@@ -590,7 +610,7 @@ func (s *Service) checkScheduledThreads(ctx context.Context, db bun.IDB, standin
 		return fmt.Errorf("counting scheduled threads: %w", err)
 	}
 	if others >= threads {
-		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled thread. Start the free trial or upgrade to schedule more.", threads)}
+		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled thread. Choose a plan to schedule more.", threads)}
 	}
 	return nil
 }

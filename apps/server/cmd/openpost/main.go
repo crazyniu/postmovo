@@ -72,8 +72,6 @@ import (
 	"github.com/openpost/backend/internal/services/passwordmail"
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
-	"github.com/openpost/backend/internal/services/postmovobilling"
-	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
 	"github.com/openpost/backend/internal/services/postmovopush"
 	"github.com/openpost/backend/internal/services/postmovostores"
@@ -312,13 +310,14 @@ func main() {
 	sessionService := sessions.NewService(db)
 	entitlementService := entitlements.Service(entitlements.NewSelfHostedService())
 	// PostMovo fork: an instance that sells plans checks limits against them.
-	if cfg.PostmovoPlans {
-		entitlementService = postmovoplans.NewService(db)
+	sellablePlans, planBilling := planServices(cfg, db)
+	if sellablePlans != nil {
+		entitlementService = sellablePlans
 	}
 	authenticator := apimiddleware.NewCompositeServiceWithSessions(authService, apiTokenService, sessionService)
 	// PostMovo fork: an instance that sells plans meters API key requests.
-	if plans, ok := entitlementService.(*postmovoplans.Service); ok {
-		authenticator.WithAPIUsage(plans)
+	if sellablePlans != nil {
+		authenticator.WithAPIUsage(sellablePlans)
 	}
 	cliAuthService := cliauth.NewService(db, apiTokenService)
 	mcpOAuthService := mcpoauth.NewService(db, apiTokenService, "postmovo:mcp-client:v1:"+cfg.JWTSecret)
@@ -707,9 +706,7 @@ func main() {
 	engagementService.SetFeatureGate(features)
 
 	linkConfig.StopSharedIssuance = cfg.LinkStopIssuance
-	// PostMovo fork: the plans, when this instance has them, and the phone stores
-	// that sell them beside Paddle.
-	sellablePlans, _ := entitlementService.(*postmovoplans.Service)
+	// PostMovo fork: the phone stores that sell the plans beside Paddle.
 	phoneStores, err := postmovostores.NewService(db, sellablePlans, postmovostores.Config{
 		AppStoreIssuerID: cfg.PostmovoStores.AppStoreIssuerID, AppStoreKeyID: cfg.PostmovoStores.AppStoreKeyID,
 		AppStorePrivateKey: cfg.PostmovoStores.AppStorePrivateKey, PlayServiceAccount: cfg.PostmovoStores.GooglePlayServiceAccount,
@@ -811,15 +808,7 @@ func main() {
 
 		mediaHandler.RegisterLegacyRoutes(e)
 		profileHandler.RegisterLegacyRoutes(e)
-		// PostMovo fork: customers buy the plans through Paddle once its keys
-		// are set.
-		planBilling, err := postmovobilling.NewService(sellablePlans, postmovobilling.Config{
-			APIKey: cfg.PaddleAPIKey, APIBaseURL: cfg.PaddleAPIBaseURL, Environment: cfg.PaddleEnvironment,
-			ClientToken: cfg.PaddleClientToken, WebhookSecret: cfg.PaddleWebhookSecret,
-		})
-		if err != nil {
-			log.Printf("Paid plans are not on sale: %v", err)
-		}
+		// PostMovo fork: customers buy the plans in the app.
 		plansHandler := handlers.NewPlansHandler(db, authenticator, entitlementService).WithBilling(planBilling).WithPhoneStores(phoneStores)
 		plansHandler.RegisterWebhook(e)
 		invitationDeliveryService := workspaceteam.NewService(db, entitlementService, notificationService)

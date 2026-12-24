@@ -279,7 +279,7 @@ func (s *AccountSaver) persistSaveAccounts(ctx context.Context, first SaveAccoun
 		if err := organizationguard.LockWorkspace(txCtx, tx, first.WorkspaceID); err != nil {
 			return err
 		}
-		var amount int64
+		var connecting []*models.SocialAccount
 		used, err := activeAccountSlugs(txCtx, tx, first.WorkspaceID)
 		if err != nil {
 			return err
@@ -290,7 +290,7 @@ func (s *AccountSaver) persistSaveAccounts(ctx context.Context, first SaveAccoun
 				return err
 			}
 			if existing == nil || !existing.IsActive {
-				amount++
+				connecting = append(connecting, account)
 			}
 			if existing != nil {
 				retiredAvatar, err := s.retirePreviousAccountAvatar(txCtx, tx, account, existing, cachedAvatars[index])
@@ -308,11 +308,11 @@ func (s *AccountSaver) persistSaveAccounts(ctx context.Context, first SaveAccoun
 			}
 			used[account.Slug] = account.ID
 		}
-		if err := s.checkSocialAccountQuotaWithDB(txCtx, tx, first.UserID, first.WorkspaceID, amount); err != nil {
+		if err := s.checkSocialAccountQuotaWithDB(txCtx, tx, first.UserID, first.WorkspaceID, int64(len(connecting))); err != nil {
 			return err
 		}
-		// PostMovo fork: the plan decides which networks connect.
-		if err := s.checkPlanNetwork(txCtx, first.WorkspaceID, first.PlatformName, amount); err != nil {
+		// PostMovo fork: the plan decides which channels connect.
+		if err := s.checkPlanConnecting(txCtx, tx, first.WorkspaceID, connecting); err != nil {
 			return err
 		}
 		for _, prepared := range preparedGrants {

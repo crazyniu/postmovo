@@ -359,7 +359,7 @@ func (h *PublicationHandler) prepareChannelQueue(ctx context.Context, userID str
 	if err := h.checkScheduledPublicationQuota(ctx, post.WorkspaceID, plan.earliest); err != nil {
 		return channelQueuePlan{}, preparedPublicationUpdate{}, err
 	}
-	if err := h.checkPlanScheduling(ctx, post.ID, plan.earliest); err != nil {
+	if err := h.checkPlanScheduling(ctx, post.WorkspaceID, post.ID, plan.earliest); err != nil {
 		return channelQueuePlan{}, preparedPublicationUpdate{}, err
 	}
 	prepared, err := commands.prepareUpdate(ctx, userID, post.ID, PublicationUpdateBody{ExpectedRevision: expectedRevision, ScheduledAt: &plan.earliest})

@@ -94,18 +94,23 @@ func (h *MCPHandler) postmovoUsage(ctx context.Context, plans *postmovoplans.Ser
 	if err != nil {
 		return mcpUsage{}, err
 	}
+	stored, err := plans.StoredBytes(ctx, organizationID)
+	if err != nil {
+		return mcpUsage{}, err
+	}
 	now := time.Now().UTC()
 	monthly, err := h.usage.SnapshotOrganizationMonthly(ctx, organizationID, now)
 	if err != nil {
 		return mcpUsage{}, err
 	}
-	used := make(map[string]int64, len(monthly)+2)
+	used := make(map[string]int64, len(monthly)+3)
 	for metric, value := range monthly {
 		used[string(metric)] = value
 	}
 	used[string(entitlements.LimitSocialAccounts)] = int64(connected)
 	used[string(entitlements.LimitTeamMembers)] = int64(members)
-	limits := map[string]int64{}
+	used[string(entitlements.LimitMediaBytesStored)] = stored
+	limits := map[string]int64{string(entitlements.LimitMediaBytesStored): standing.Limits.StorageBytes}
 	if standing.Limits.Channels != postmovoplans.Unlimited {
 		limits[string(entitlements.LimitSocialAccounts)] = standing.Limits.Channels
 	}
@@ -125,9 +130,12 @@ func (h *MCPHandler) postmovoUsage(ctx context.Context, plans *postmovoplans.Ser
 }
 
 func mcpUsageResult(result mcpUsage) map[string]any {
-	message := "No subscription: this workspace has no usage limits to report."
-	if result.PlanID != "" {
-		message = fmt.Sprintf("Usage for plan %s since %s.", result.PlanID, result.PeriodStart)
+	message := fmt.Sprintf("Usage for plan %s since %s.", result.PlanID, result.PeriodStart)
+	switch result.PlanID {
+	case "":
+		message = "No subscription: this workspace has no usage limits to report."
+	case string(postmovoplans.None):
+		message = "No plan yet: prepare posts freely. Publishing and scheduling need a plan, which the owner picks in PostMovo."
 	}
 	return map[string]any{
 		"content":           []mcpContent{{Type: "text", Text: message}},

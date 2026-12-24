@@ -38,8 +38,13 @@ describe("the server's sentences", () => {
     expect([...sentences].filter((sentence) => !onTheServer(sentence))).toEqual([]);
   });
 
-  it.each(languages)("%s has every sentence and uses only its values", (_, words) => {
-    expect(Object.keys(words)).toEqual(Object.keys(languages.at(-1)[1]));
+  // A new sentence gets its Chinese words at once. The other languages show it in
+  // English until the texts are final and are translated together.
+  it.each(languages)("%s knows its sentences and uses only their values", (file, words) => {
+    const every = Object.keys(languages.at(-1)[1]);
+    const mine = Object.keys(words);
+    if (file.startsWith("zh")) expect(mine).toEqual(every);
+    expect(mine.filter((sentence) => !every.includes(sentence))).toEqual([]);
     for (const [sentence, translated] of Object.entries(words)) {
       const holes = sentence.match(/%[ds]/g)?.length ?? 0;
       const used = [...translated.matchAll(/\$(\d)/g)].map((match) => Number(match[1]));

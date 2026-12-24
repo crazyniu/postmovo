@@ -1,8 +1,9 @@
 // Package postmovobilling sells PostMovo's plans through Paddle. A plan is one
-// subscription with an item per volume rate; Paddle holds the payment details,
-// sends the invoices and retries failed payments. The package asks Paddle for
-// a subscription's state whenever something happened to it and hands the plan
-// it pays for to postmovoplans, which owns what a plan allows.
+// subscription with one price; Paddle holds the payment details, sends the
+// invoices, charges when the free trial ends and retries failed payments. The
+// package asks Paddle for a subscription's state whenever something happened to
+// it and hands the plan it pays for to postmovoplans, which owns what a plan
+// allows.
 package postmovobilling
 
 import (
@@ -27,6 +28,12 @@ import (
 
 const (
 	organizationField = "organization_id"
+	// priceKeyField marks a Paddle price as one of PostMovo's, in its custom
+	// data. scripts/paddle-catalog.mjs creates the prices.
+	priceKeyField = "postmovo_price"
+	// trialKey ends the key of the price that starts with the free trial.
+	trialKey = "trial"
+
 	catalogueLifetime = time.Hour
 	webhookTolerance  = 5 * time.Minute
 	maxInvoices       = 30
@@ -118,19 +125,15 @@ func (s *Service) Browser() Browser {
 	return Browser{ClientToken: s.config.ClientToken, Environment: s.config.Environment}
 }
 
-// Order is what the customer picks: a plan, for how many channels, billed how.
+// Order is what the customer picks: a plan and how it is billed.
 type Order struct {
-	Plan     postmovoplans.Plan
-	Channels int
-	Cycle    string
+	Plan  postmovoplans.Plan
+	Cycle string
 }
 
 func (o Order) validate() error {
-	if len(planRates[o.Plan]) == 0 {
+	if _, sold := postmovoplans.PackageOf(o.Plan); !sold {
 		return refuse(http.StatusBadRequest, "Pick a paid plan.")
-	}
-	if o.Channels < 1 || o.Channels > MaxChannels {
-		return refuse(http.StatusBadRequest, fmt.Sprintf("Pick between 1 and %d channels.", MaxChannels))
 	}
 	if o.Cycle != "monthly" && o.Cycle != "yearly" {
 		return refuse(http.StatusBadRequest, "Pick monthly or yearly billing.")
@@ -142,34 +145,27 @@ func (o Order) validate() error {
 // access, so a refusal does not depend on the value.
 var transactionIDPattern = regexp.MustCompile(`^txn_[a-z0-9]+$`)
 
-type line struct {
-	priceID  string
-	quantity int
-}
-
-func (s *Service) lines(ctx context.Context, order Order) ([]line, error) {
+// price returns the Paddle price of an order. A first subscription can start
+// with the free trial; a change never does, and keeps one that is running.
+func (s *Service) price(ctx context.Context, order Order, trial bool) (string, error) {
 	if err := order.validate(); err != nil {
-		return nil, err
+		return "", err
 	}
 	prices, err := s.prices(ctx)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
-	var lines []line
-	for tier, quantity := range tierQuantities(order.Plan, order.Channels) {
-		if quantity == 0 {
-			continue
-		}
-		key := priceKey(order.Plan, order.Cycle, tier)
-		if prices[key] == "" {
-			return nil, fmt.Errorf("paddle has no active price %s: run scripts/paddle-catalog.mjs", key)
-		}
-		lines = append(lines, line{priceID: prices[key], quantity: quantity})
+	key := string(order.Plan) + ":" + order.Cycle
+	if trial {
+		key += ":" + trialKey
 	}
-	return lines, nil
+	if prices[key] == "" {
+		return "", fmt.Errorf("paddle has no active price %s: run scripts/paddle-catalog.mjs", key)
+	}
+	return prices[key], nil
 }
 
-// prices maps the plan rates to Paddle's price ids.
+// prices maps the keys of PostMovo's prices to Paddle's ids.
 func (s *Service) prices(ctx context.Context) (map[string]string, error) {
 	s.catalogue.Lock()
 	defer s.catalogue.Unlock()
@@ -201,34 +197,44 @@ func text(data paddle.CustomData, field string) string {
 	return strings.TrimSpace(value)
 }
 
-// StartCheckout prepares the payment of a first subscription and returns the
-// Paddle transaction the browser opens.
-func (s *Service) StartCheckout(ctx context.Context, organizationID string, order Order) (string, error) {
+// Checkout is a prepared payment.
+type Checkout struct {
+	// TransactionID is the Paddle transaction the browser opens.
+	TransactionID string
+	// Trial means nothing is charged today: the card is charged when the free
+	// trial ends.
+	Trial bool
+}
+
+// StartCheckout prepares the payment of a first subscription, which starts with
+// the free trial when the organization still has it.
+func (s *Service) StartCheckout(ctx context.Context, organizationID string, order Order) (Checkout, error) {
 	standing, err := s.plans.Standing(ctx, organizationID)
 	if err != nil {
-		return "", err
+		return Checkout{}, err
 	}
 	if err := boughtInTheApp(standing.Subscription); err != nil {
-		return "", err
+		return Checkout{}, err
 	}
 	if standing.Subscription.Live() {
-		return "", refuse(http.StatusConflict, "You already have a subscription. Change it under Settings › Plans and billing.")
+		return Checkout{}, refuse(http.StatusConflict, "You already have a subscription. Change it under Settings › Plans and billing.")
 	}
-	lines, err := s.lines(ctx, order)
+	trial, _, err := s.plans.TrialOffer(ctx, standing)
 	if err != nil {
-		return "", err
+		return Checkout{}, err
 	}
-	items := make([]paddle.CreateTransactionItems, 0, len(lines))
-	for _, line := range lines {
-		items = append(items, *paddle.NewCreateTransactionItemsTransactionItemFromCatalog(&paddle.TransactionItemFromCatalog{PriceID: line.priceID, Quantity: line.quantity}))
+	price, err := s.price(ctx, order, trial)
+	if err != nil {
+		return Checkout{}, err
 	}
 	transaction, err := s.paddle.CreateTransaction(ctx, &paddle.CreateTransactionRequest{
-		Items: items, CustomData: paddle.CustomData{organizationField: organizationID},
+		Items:      []paddle.CreateTransactionItems{*paddle.NewCreateTransactionItemsTransactionItemFromCatalog(&paddle.TransactionItemFromCatalog{PriceID: price, Quantity: 1})},
+		CustomData: paddle.CustomData{organizationField: organizationID},
 	})
 	if err != nil {
-		return "", paddleError("creating Paddle transaction", err)
+		return Checkout{}, paddleError("creating Paddle transaction", err)
 	}
-	return transaction.ID, nil
+	return Checkout{TransactionID: transaction.ID, Trial: trial}, nil
 }
 
 // ConfirmCheckout reads the paid transaction from Paddle, so the plan starts
@@ -273,17 +279,14 @@ type Change struct {
 
 // PreviewChange returns what changing the subscription would cost.
 func (s *Service) PreviewChange(ctx context.Context, organizationID string, order Order) (Change, error) {
-	subscription, lines, err := s.changeable(ctx, organizationID, order)
+	subscription, price, err := s.changeable(ctx, organizationID, order)
 	if err != nil {
 		return Change{}, err
 	}
-	items := make([]paddle.PreviewSubscriptionUpdateItems, 0, len(lines))
-	for _, line := range lines {
-		items = append(items, *paddle.NewPreviewSubscriptionUpdateItemsSubscriptionUpdateItemFromCatalog(&paddle.SubscriptionUpdateItemFromCatalog{PriceID: line.priceID, Quantity: line.quantity}))
-	}
+	item := paddle.NewPreviewSubscriptionUpdateItemsSubscriptionUpdateItemFromCatalog(&paddle.SubscriptionUpdateItemFromCatalog{PriceID: price, Quantity: 1})
 	preview, err := s.paddle.PreviewSubscriptionUpdate(ctx, &paddle.PreviewSubscriptionUpdateRequest{
-		SubscriptionID: subscription.ID, Items: paddle.NewPatchField(items),
-		ProrationBillingMode: paddle.NewPatchField(paddle.ProrationBillingModeProratedImmediately),
+		SubscriptionID: subscription.ID, Items: paddle.NewPatchField([]paddle.PreviewSubscriptionUpdateItems{*item}),
+		ProrationBillingMode: paddle.NewPatchField(changeBilling(subscription)),
 	})
 	if err != nil {
 		return Change{}, paddleError("previewing Paddle subscription", err)
@@ -302,20 +305,27 @@ func (s *Service) PreviewChange(ctx context.Context, organizationID string, orde
 	return change, nil
 }
 
-// ChangePlan moves the subscription to another plan, channel count or billing
-// cycle at once. A payment Paddle cannot collect leaves everything as it was.
+// changeBilling charges or credits the rest of the period at once. In the free
+// trial nothing was paid, so nothing is due before it ends; Paddle takes no
+// other mode then.
+func changeBilling(subscription postmovoplans.Subscription) paddle.ProrationBillingMode {
+	if subscription.Trialing() {
+		return paddle.ProrationBillingModeDoNotBill
+	}
+	return paddle.ProrationBillingModeProratedImmediately
+}
+
+// ChangePlan moves the subscription to another plan or billing cycle at once. A
+// payment Paddle cannot collect leaves everything as it was.
 func (s *Service) ChangePlan(ctx context.Context, organizationID string, order Order) error {
-	subscription, lines, err := s.changeable(ctx, organizationID, order)
+	subscription, price, err := s.changeable(ctx, organizationID, order)
 	if err != nil {
 		return err
 	}
-	items := make([]paddle.UpdateSubscriptionItems, 0, len(lines))
-	for _, line := range lines {
-		items = append(items, *paddle.NewUpdateSubscriptionItemsSubscriptionUpdateItemFromCatalog(&paddle.SubscriptionUpdateItemFromCatalog{PriceID: line.priceID, Quantity: line.quantity}))
-	}
+	item := paddle.NewUpdateSubscriptionItemsSubscriptionUpdateItemFromCatalog(&paddle.SubscriptionUpdateItemFromCatalog{PriceID: price, Quantity: 1})
 	updated, err := s.paddle.UpdateSubscription(ctx, &paddle.UpdateSubscriptionRequest{
-		SubscriptionID: subscription.ID, Items: paddle.NewPatchField(items),
-		ProrationBillingMode: paddle.NewPatchField(paddle.ProrationBillingModeProratedImmediately),
+		SubscriptionID: subscription.ID, Items: paddle.NewPatchField([]paddle.UpdateSubscriptionItems{*item}),
+		ProrationBillingMode: paddle.NewPatchField(changeBilling(subscription)),
 		OnPaymentFailure:     paddle.NewPatchField(paddle.SubscriptionOnPaymentFailurePreventChange),
 	})
 	if err != nil {
@@ -324,21 +334,21 @@ func (s *Service) ChangePlan(ctx context.Context, organizationID string, order O
 	return s.apply(ctx, updated)
 }
 
-func (s *Service) changeable(ctx context.Context, organizationID string, order Order) (postmovoplans.Subscription, []line, error) {
+func (s *Service) changeable(ctx context.Context, organizationID string, order Order) (subscription postmovoplans.Subscription, price string, err error) {
 	standing, err := s.live(ctx, organizationID)
 	if err != nil {
-		return postmovoplans.Subscription{}, nil, err
+		return subscription, "", err
 	}
 	switch {
 	case standing.Subscription.PastDue():
-		return postmovoplans.Subscription{}, nil, refuse(http.StatusConflict, "The last payment failed. Update your payment method first.")
+		return subscription, "", refuse(http.StatusConflict, "The last payment failed. Update your payment method first.")
 	case !standing.Subscription.EndsAt.IsZero():
-		return postmovoplans.Subscription{}, nil, refuse(http.StatusConflict, "Your subscription is set to end. Keep it first, then change it.")
-	case standing.Plan == order.Plan && standing.PaidChannels == order.Channels && standing.BillingCycle == order.Cycle:
-		return postmovoplans.Subscription{}, nil, refuse(http.StatusConflict, "This is the plan you have.")
+		return subscription, "", refuse(http.StatusConflict, "Your subscription is set to end. Keep it first, then change it.")
+	case standing.Plan == order.Plan && standing.BillingCycle == order.Cycle:
+		return subscription, "", refuse(http.StatusConflict, "This is the plan you have.")
 	}
-	lines, err := s.lines(ctx, order)
-	return standing.Subscription, lines, err
+	price, err = s.price(ctx, order, false)
+	return standing.Subscription, price, err
 }
 
 func (s *Service) live(ctx context.Context, organizationID string) (postmovoplans.Standing, error) {
@@ -369,7 +379,7 @@ func boughtInTheApp(subscription postmovoplans.Subscription) error {
 	return nil
 }
 
-// Cancel ends the subscription when the paid period does.
+// Cancel ends the subscription when the paid period or the free trial does.
 func (s *Service) Cancel(ctx context.Context, organizationID string) error {
 	standing, err := s.live(ctx, organizationID)
 	if err != nil {
@@ -535,8 +545,8 @@ func (s *Service) Sync(ctx context.Context, subscriptionID string) error {
 }
 
 func (s *Service) apply(ctx context.Context, subscription *paddle.Subscription) error {
-	plan, channels, cycle := paidFor(subscription)
-	if plan == postmovoplans.Free {
+	order, sold := paidFor(subscription)
+	if !sold {
 		slog.WarnContext(ctx, "Paddle subscription is not a PostMovo plan", "subscription", subscription.ID)
 		return nil
 	}
@@ -562,7 +572,7 @@ func (s *Service) apply(ctx context.Context, subscription *paddle.Subscription) 
 	if change := subscription.ScheduledChange; change != nil && change.Action == paddle.ScheduledChangeActionCancel {
 		state.EndsAt = parseTime(&change.EffectiveAt)
 	}
-	err = s.plans.ApplySubscription(ctx, organizationID, state, plan, channels, cycle)
+	err = s.plans.ApplySubscription(ctx, organizationID, state, order.Plan, order.Cycle)
 	if !errors.Is(err, postmovoplans.ErrOtherSubscription) {
 		return err
 	}
@@ -575,24 +585,20 @@ func (s *Service) apply(ctx context.Context, subscription *paddle.Subscription) 
 	return nil
 }
 
-// paidFor reads the plan, channels and billing cycle from the prices on the
-// subscription. A subscription without PostMovo's prices answers Free.
-func paidFor(subscription *paddle.Subscription) (plan postmovoplans.Plan, channels int, cycle string) {
-	plan = postmovoplans.Free
-	quantities := map[int]int{}
+// paidFor reads the plan and its billing cycle from the subscription's price. It
+// answers false for a subscription without one of PostMovo's prices.
+func paidFor(subscription *paddle.Subscription) (Order, bool) {
 	for _, item := range subscription.Items {
 		parts := strings.Split(text(item.Price.CustomData, priceKeyField), ":")
-		if len(parts) != 3 || len(planRates[postmovoplans.Plan(parts[0])]) == 0 {
+		if len(parts) < 2 {
 			continue
 		}
-		tier, err := strconv.Atoi(parts[2])
-		if err != nil {
-			continue
+		order := Order{Plan: postmovoplans.Plan(parts[0]), Cycle: parts[1]}
+		if order.validate() == nil {
+			return order, true
 		}
-		plan, cycle = postmovoplans.Plan(parts[0]), parts[1]
-		quantities[tier] += item.Quantity
 	}
-	return plan, max(channelsOf(plan, quantities), 1), cycle
+	return Order{}, false
 }
 
 func amount(value string) int64 {

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Sets a Paddle account up for selling PostMovo's plans: the two products,
-// their prices per channel rate, the webhook and the browser token. Safe to run
-// again: it keeps what matches and replaces a price whose rate changed.
+// Sets a Paddle account up for selling PostMovo's plans: a product for each
+// plan, its prices, the webhook and the browser token. Safe to run again: it
+// keeps what matches, replaces a price that changed and archives the prices of
+// plans that are no longer sold.
 //
 //   OPENPOST_PADDLE_API_KEY=... OPENPOST_PADDLE_ENVIRONMENT=sandbox \
 //     node scripts/paddle-catalog.mjs --app https://app.postmovo.com --out <file outside the repository>
@@ -13,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ratesFile = path.join(root, "apps/server/internal/services/postmovobilling/rates.json");
+const packagesFile = path.join(root, "apps/server/internal/services/postmovoplans/packages.json");
 const API = {
   sandbox: "https://sandbox-api.paddle.com",
   production: "https://api.paddle.com",
@@ -33,36 +34,61 @@ export const SUBSCRIPTION_EVENTS = [
 const PRODUCTS = {
   essentials: {
     name: "PostMovo Essentials",
-    description: "Plan, schedule and publish posts to your own channels. Priced per channel.",
+    description: (channels) =>
+      `Plan, schedule and publish posts to ${channels} channels of your own, for one person.`,
   },
   team: {
     name: "PostMovo Team",
-    description: "Essentials with team members, access levels and approvals. Priced per channel.",
+    description: (channels) =>
+      `Plan, schedule and publish posts to ${channels} channels, with team members and approvals.`,
+  },
+  agency: {
+    name: "PostMovo Agency",
+    description: (channels) =>
+      `Plan, schedule and publish posts to ${channels} channels, with team members and approvals.`,
   },
 };
 
-/** Every price the server asks Paddle for, from the server's own rates. */
-export function catalogPrices({ yearly_months: yearlyMonths, plans }) {
-  return Object.entries(plans).flatMap(([plan, rates]) =>
-    rates.flatMap((rate, tier) => {
-      const first = (rates[tier - 1]?.through ?? 0) + 1;
-      return ["monthly", "yearly"].map((cycle) => ({
-        key: `${plan}:${cycle}:${tier}`,
-        plan,
-        body: {
-          name: `Channels ${first}-${rate.through}, ${cycle}`,
-          description: `${PRODUCTS[plan].name}: channels ${first}-${rate.through}, ${cycle}`,
-          unit_price: {
-            amount: String(rate.monthly * (cycle === "yearly" ? yearlyMonths : 1) * 100),
-            currency_code: "USD",
+/** The products as the server's own package list describes them. */
+export function catalogProducts({ packages }) {
+  return Object.entries(packages).map(([plan, { channels }]) => ({
+    plan,
+    body: {
+      name: PRODUCTS[plan].name,
+      description: PRODUCTS[plan].description(channels),
+      custom_data: { postmovo_plan: plan },
+    },
+  }));
+}
+
+/** Every price the server asks Paddle for: each plan by the month and by the year, with the free trial and without. */
+export function catalogPrices({ yearly_months: yearlyMonths, trial_days: trialDays, packages }) {
+  return Object.entries(packages).flatMap(([plan, { monthly }]) =>
+    ["monthly", "yearly"].flatMap((cycle) =>
+      [false, true].map((trial) => {
+        const key = [plan, cycle, ...(trial ? ["trial"] : [])].join(":");
+        const yearly = cycle === "yearly";
+        return {
+          key,
+          plan,
+          body: {
+            name: yearly ? "Yearly" : "Monthly",
+            description: `${PRODUCTS[plan].name}, billed ${cycle}${trial ? `, ${trialDays} days free` : ""}`,
+            unit_price: {
+              amount: String(monthly * (yearly ? yearlyMonths : 1) * 100),
+              currency_code: "USD",
+            },
+            billing_cycle: { interval: yearly ? "year" : "month", frequency: 1 },
+            trial_period: trial
+              ? { interval: "day", frequency: trialDays, requires_payment_method: true }
+              : null,
+            quantity: { minimum: 1, maximum: 1 },
+            tax_mode: "external",
+            custom_data: { postmovo_price: key },
           },
-          billing_cycle: { interval: cycle === "yearly" ? "year" : "month", frequency: 1 },
-          quantity: { minimum: 1, maximum: rate.through - first + 1 },
-          tax_mode: "external",
-          custom_data: { postmovo_price: `${plan}:${cycle}:${tier}` },
-        },
-      }));
-    }),
+        };
+      }),
+    ),
   );
 }
 
@@ -72,44 +98,54 @@ function samePrice(existing, body) {
     existing.unit_price.currency_code === body.unit_price.currency_code &&
     existing.billing_cycle?.interval === body.billing_cycle.interval &&
     existing.billing_cycle?.frequency === body.billing_cycle.frequency &&
+    existing.trial_period?.interval === body.trial_period?.interval &&
+    existing.trial_period?.frequency === body.trial_period?.frequency &&
+    existing.trial_period?.requires_payment_method === body.trial_period?.requires_payment_method &&
     existing.quantity.minimum === body.quantity.minimum &&
     existing.quantity.maximum === body.quantity.maximum &&
     existing.tax_mode === body.tax_mode
   );
 }
 
-/** Brings the account in line with the rates. `call(method, path, body)` returns Paddle's `data`. */
-export async function syncCatalog({ call, rates, appURL }) {
+/** Brings the account in line with the package list. `call(method, path, body)` returns Paddle's `data`. */
+export async function syncCatalog({ call, catalog, appURL }) {
   const done = { products: 0, prices: 0, replaced: 0, webhook: false, token: false };
   const products = {};
   const existingProducts = await call("GET", "/products?status=active&per_page=200");
-  for (const [plan, product] of Object.entries(PRODUCTS)) {
+  for (const { plan, body } of catalogProducts(catalog)) {
     let found = existingProducts.find((entry) => entry.custom_data?.postmovo_plan === plan);
     if (!found) {
-      found = await call("POST", "/products", {
-        ...product,
-        tax_category: "saas",
-        custom_data: { postmovo_plan: plan },
-      });
+      found = await call("POST", "/products", { ...body, tax_category: "saas" });
       done.products++;
+    } else if (found.name !== body.name || found.description !== body.description) {
+      await call("PATCH", `/products/${found.id}`, {
+        name: body.name,
+        description: body.description,
+      });
     }
     products[plan] = found.id;
   }
 
-  const existingPrices = await call("GET", "/prices?status=active&per_page=200");
-  for (const { key, plan, body } of catalogPrices(rates)) {
-    const current = existingPrices.filter((price) => price.custom_data?.postmovo_price === key);
-    const kept = current.find((price) => samePrice(price, body));
-    if (!kept) {
-      await call("POST", "/prices", { ...body, product_id: products[plan] });
-      done.prices++;
+  // Archived prices keep billing the subscriptions that already have them.
+  const retired = new Map(
+    (await call("GET", "/prices?status=active&per_page=200"))
+      .filter((price) => price.custom_data?.postmovo_price)
+      .map((price) => [price.id, price]),
+  );
+  for (const { key, plan, body } of catalogPrices(catalog)) {
+    const kept = [...retired.values()].find(
+      (price) => price.custom_data.postmovo_price === key && samePrice(price, body),
+    );
+    if (kept) {
+      retired.delete(kept.id);
+      continue;
     }
-    // Archived prices keep billing the subscriptions that already have them.
-    for (const price of current) {
-      if (price === kept) continue;
-      await call("PATCH", `/prices/${price.id}`, { status: "archived" });
-      done.replaced++;
-    }
+    await call("POST", "/prices", { ...body, product_id: products[plan] });
+    done.prices++;
+  }
+  for (const id of retired.keys()) {
+    await call("PATCH", `/prices/${id}`, { status: "archived" });
+    done.replaced++;
   }
 
   const destination = `${appURL}/api/v1/plans/paddle/webhook`;
@@ -155,7 +191,7 @@ export function paddleCaller(base, apiKey, request = fetch) {
         `Paddle refused ${method} ${route.split("?")[0]}: ${response.status} ${code} ${detail}`,
       );
     }
-    // The lists here never pass one page: 2 products, 16 prices, a handful of settings.
+    // The lists here never pass one page: 3 products, 12 prices, a handful of settings.
     if (answer.meta?.pagination?.has_more) throw new Error(`${route} has more than one page`);
     return answer.data;
   };
@@ -180,7 +216,7 @@ async function main() {
   }
   const { done, clientToken, webhookSecret } = await syncCatalog({
     call: paddleCaller(API[environment], apiKey),
-    rates: JSON.parse(await readFile(ratesFile, "utf8")),
+    catalog: JSON.parse(await readFile(packagesFile, "utf8")),
     appURL,
   });
   const settings = {

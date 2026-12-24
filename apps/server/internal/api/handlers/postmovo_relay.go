@@ -24,6 +24,7 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/platform/relay"
 	"github.com/openpost/backend/internal/services/accountavatar"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/settingx"
@@ -43,12 +44,19 @@ type RelayHandler struct {
 	channels *DestinationOptionsHandler
 	oauth    *OAuthHandler
 	limiter  *ratelimit.Limiter
+	plans    *postmovoplans.Service
 }
 
 // NewRelayHandler uses the channel options' adapters and tokens, and the
 // connection handler to end a connection.
 func NewRelayHandler(channels *DestinationOptionsHandler, oauth *OAuthHandler) *RelayHandler {
 	return &RelayHandler{channels: channels, oauth: oauth, limiter: ratelimit.New()}
+}
+
+// WithPlans lets a server without a plan read its channels only.
+func (h *RelayHandler) WithPlans(entitlement any) *RelayHandler {
+	h.plans = planCounts(entitlement)
+	return h
 }
 
 type RelayChannelInput struct {
@@ -79,7 +87,7 @@ func (h *RelayHandler) RegisterRoutes(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: middleware.OperationCallRelayChannel, Method: http.MethodPost, Path: "/relay/accounts/{account_id}/calls/{call}",
 		Summary: "Make one network call for a self-hosted PostMovo", Hidden: true, Tags: []string{tagAccounts},
-		Middlewares: authenticated, Errors: []int{400, 403, 404, 429},
+		Middlewares: authenticated, Errors: []int{400, 402, 403, 404, 429},
 	}, h.call)
 	huma.Register(api, huma.Operation{
 		OperationID: middleware.OperationReleaseRelayChannel, Method: http.MethodDelete, Path: "/relay/accounts/{account_id}",
@@ -140,6 +148,11 @@ func (h *RelayHandler) call(ctx context.Context, input *RelayCallInput) (*RelayC
 	account, err := h.channel(ctx, input.AccountID, level)
 	if err != nil {
 		return nil, err
+	}
+	if changes {
+		if err := requirePublishingPlan(ctx, h.plans, h.channels.db, account.WorkspaceID); err != nil {
+			return nil, err
+		}
 	}
 	// X bills every read and write, so its numbers and comments stay in the
 	// cloud app, which budgets them. YouTube does not allow passing it on.

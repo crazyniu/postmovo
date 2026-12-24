@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/openpost/backend/internal/netguard"
 	"github.com/openpost/backend/internal/platform"
@@ -43,6 +44,8 @@ type Config struct {
 	MCPMode                string
 	// PostMovo fork: sell plans and enforce their limits.
 	PostmovoPlans                            bool
+	PostmovoFreePlanEnds                     time.Time
+	postmovoPlansError                       error
 	PostmovoMCPURL, PostmovoAPIURL           string
 	PostmovoNetworkReview                    PostmovoNetworkReview
 	PostmovoStores                           PostmovoStores
@@ -363,7 +366,7 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	mediaSigningKey, mediaSigningKeyErr := getEncryptionKeyringEnvDefault("OPENPOST_MEDIA_SIGNING_KEY", cfg.EncryptionKey)
 	cfg.MediaSigningKey = mediaSigningKey
 	cfg.setEncryptionKeyringLoadError(mediaSigningKeyErr)
-	cfg.PostmovoPlans = loadPostmovoPlans()
+	cfg.loadPostmovoPlans()
 	cfg.PostmovoMCPURL = loadPostmovoHost(PostmovoMCPURLEnv)
 	cfg.PostmovoAPIURL = loadPostmovoHost(PostmovoAPIURLEnv)
 	cfg.PostmovoNetworkReview = loadPostmovoNetworkReview()
@@ -1076,7 +1079,7 @@ func (c *Config) validateSecurityRuntime() error {
 			return fmt.Errorf("OPENPOST_UPLOAD_URL must be an absolute http(s) origin")
 		}
 	}
-	if err := errors.Join(c.validatePostmovoHosts(), c.validatePostmovoCloud()); err != nil {
+	if err := errors.Join(c.postmovoPlansError, c.validatePostmovoHosts(), c.validatePostmovoCloud()); err != nil {
 		return err
 	}
 	for _, cidr := range c.TrustedProxyCIDRs {
