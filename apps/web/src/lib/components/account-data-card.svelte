@@ -11,7 +11,8 @@
 	import DeleteAccountDialog from '#lib/components/delete-account-dialog.svelte';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { client, type AccountDeletionImpact } from '#lib/api/client.ts';
-	import { acquireReauthGrant } from '#lib/auth/reauth.ts';
+	import { acquireReauthGrant, confirmationFailure } from '#lib/auth/reauth.ts';
+	import { apiProblem } from '#lib/errors.ts';
 	import { invalidatePasswordChangeDependencies } from '#lib/query/auth.ts';
 	import { queryClient } from '#lib/query/client.ts';
 	import { auth } from '#lib/stores/auth.ts';
@@ -112,7 +113,7 @@
 			passwordBusy = false;
 			return;
 		}
-		const { data, error } = await client.POST('/auth/password', {
+		const { data, error, response } = await client.POST('/auth/password', {
 			body: {
 				current_password: currentPassword,
 				new_password: newPassword,
@@ -122,7 +123,7 @@
 		if (error || !data) {
 			if (isCurrentRequest()) {
 				passwordBusy = false;
-				showError(error?.detail ?? m.auth_login_failed());
+				showError(confirmationFailure(apiProblem({ error, response }), currentPassword));
 			}
 			return;
 		}
@@ -173,7 +174,7 @@
 			exportBusy = false;
 			return;
 		}
-		const { data, error } = await client.POST('/auth/account/export', {
+		const { data, error, response } = await client.POST('/auth/account/export', {
 			body: {
 				current_password: exportPassword,
 				reauth_grant: grant || undefined
@@ -182,7 +183,7 @@
 		if (!isCurrentRequest()) return;
 		exportBusy = false;
 		if (error || !data) {
-			showError(error?.detail ?? m.auth_login_failed());
+			showError(confirmationFailure(apiProblem({ error, response }), exportPassword));
 			return;
 		}
 
@@ -194,7 +195,7 @@
 			if (!isCurrentRequest()) return;
 			const anchor = document.createElement('a');
 			anchor.href = url;
-			anchor.download = `openpost-account-export-${data.generated_at.slice(0, 10)}.json`;
+			anchor.download = `postmovo-account-export-${data.generated_at.slice(0, 10)}.json`;
 			anchor.click();
 		} finally {
 			URL.revokeObjectURL(url);
@@ -213,11 +214,11 @@
 			active && requestSequence === deletionReviewRequestSequence && get(auth).user?.id === actorID;
 		notice = '';
 		deletionBusy = true;
-		const { data, error } = await client.GET('/auth/account/deletion-impact');
+		const { data, error, response } = await client.GET('/auth/account/deletion-impact');
 		if (!isCurrentRequest()) return;
 		deletionBusy = false;
 		if (error || !data) {
-			showError(error?.detail ?? m.auth_login_failed());
+			showError(confirmationFailure(apiProblem({ error, response })));
 			return;
 		}
 		deletionActorID = actorID;

@@ -276,9 +276,6 @@
 						},
 						"type": ["array", "null"]
 					},
-					"instance_admin_transfer": {
-						"$ref": "#/components/schemas/DeletionInstanceAdminTransfer"
-					},
 					"media": {
 						"format": "int64",
 						"type": "integer"
@@ -292,10 +289,6 @@
 							"$ref": "#/components/schemas/DeletionOwnershipTransfer"
 						},
 						"type": ["array", "null"]
-					},
-					"posts": {
-						"format": "int64",
-						"type": "integer"
 					},
 					"publications": {
 						"format": "int64",
@@ -315,7 +308,6 @@
 					"workspaces",
 					"social_accounts",
 					"publications",
-					"posts",
 					"media",
 					"blockers",
 					"ownership_transfers"
@@ -4873,16 +4865,6 @@
 					}
 				},
 				"required": ["code", "message"],
-				"type": "object"
-			},
-			"DeletionInstanceAdminTransfer": {
-				"additionalProperties": false,
-				"properties": {
-					"successor_email": {
-						"type": "string"
-					}
-				},
-				"required": ["successor_email"],
 				"type": "object"
 			},
 			"DeletionOwnershipTransfer": {

@@ -867,7 +867,7 @@
 			const url = URL.createObjectURL(blob);
 			const anchor = document.createElement('a');
 			anchor.href = url;
-			anchor.download = 'openpost-recovery-codes.txt';
+			anchor.download = 'postmovo-recovery-codes.txt';
 			document.body.append(anchor);
 			anchor.click();
 			anchor.remove();

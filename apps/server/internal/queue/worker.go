@@ -16,6 +16,7 @@ import (
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/pgnotify"
+	"github.com/openpost/backend/internal/services/accountdeletion"
 	accountpreflightservice "github.com/openpost/backend/internal/services/accountpreflight"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
 	botingressservice "github.com/openpost/backend/internal/services/botingress"
@@ -124,6 +125,7 @@ type Services struct {
 	ExternalWebhooks   *externalwebhooks.Service
 	WorkspaceWebhooks  *workspacewebhooks.Service
 	PostDeletes        *postmovopostdelete.Service
+	AccountDeletions   *accountdeletion.Service
 }
 
 type jobTypeHandler interface {
@@ -184,6 +186,9 @@ func (w *BackgroundWorker) registerExecutors() {
 	add(jobregistry.ExecuteExternalWebhook, s.ExternalWebhooks != nil, byPayload(s.ExternalWebhooks))
 	add(jobregistry.ExecutePostmovoWebhooks, s.WorkspaceWebhooks != nil, byPayload(s.WorkspaceWebhooks))
 	add(jobregistry.ExecutePostmovoPostDelete, s.PostDeletes != nil, byPayload(s.PostDeletes))
+	add(jobregistry.ExecutePostmovoAccounts, s.AccountDeletions != nil, func(ctx context.Context, _ *models.Job) error {
+		return s.AccountDeletions.RunRequested(ctx)
+	})
 	// Builds and suggestions always have an executor: without their runtime
 	// they fail with a retryable unavailable error instead of stalling the lane.
 	add(jobregistry.ExecutePublicationBuild, true, func(ctx context.Context, job *models.Job) error {

@@ -39,6 +39,8 @@ const (
 	TypePostmovoWebhookDelivery = "postmovo_webhook_delivery"
 	// PostMovo fork: deleting a published post from its network.
 	TypePostmovoPostDelete = "postmovo_post_delete"
+	// PostMovo fork: deleting the accounts an operator asked for.
+	TypePostmovoAccountDeletion = "postmovo_account_deletion"
 )
 
 // ExecutionKind selects the injected implementation for a registered Job.
@@ -67,6 +69,7 @@ const (
 	ExecutePostmovoFeeds         ExecutionKind = "postmovo_feeds"
 	ExecutePostmovoWebhooks      ExecutionKind = "postmovo_webhooks"
 	ExecutePostmovoPostDelete    ExecutionKind = "postmovo_post_delete"
+	ExecutePostmovoAccounts      ExecutionKind = "postmovo_account_deletion"
 )
 
 // FailurePolicy describes how the runtime interprets an execution error.
@@ -205,6 +208,10 @@ var definitions = withRuntimePolicy(map[string]Definition{
 	TypeTrackedLinkSweep:        {Type: TypeTrackedLinkSweep, DefaultMaxAttempts: 5, Recurrence: 15 * time.Second, Execution: ExecuteTrackedLinkSweep, Failure: FailureDefault, Recovery: RecoveryRequeue},
 	TypePostmovoFeedRefresh:     definition(TypePostmovoFeedRefresh, 3, ExecutePostmovoFeeds, FailureDefault, RecoveryRequeue),
 	TypePostmovoWebhookDelivery: definition(TypePostmovoWebhookDelivery, 8, ExecutePostmovoWebhooks, FailureDefault, RecoveryRequeue),
+	TypePostmovoAccountDeletion: {
+		Type: TypePostmovoAccountDeletion, DefaultMaxAttempts: 3, Recurrence: time.Minute,
+		Execution: ExecutePostmovoAccounts, Failure: FailureDefault, Recovery: RecoveryRequeue,
+	},
 	TypePostmovoPostDelete: providerWriteDefinition(TypePostmovoPostDelete, ExecutePostmovoPostDelete,
 		"Deleting the post from its network failed. PostMovo did not retry because the network may already have deleted it."),
 })
