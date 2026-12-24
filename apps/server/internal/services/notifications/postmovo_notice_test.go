@@ -53,7 +53,15 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 		},
 		"approved by a client": {
 			TypePostReview, facts{"state": "approved", "review_ids": []string{"a", "b"}, "actor_name": "Mia"},
-			notice{"2 posts approved", "Mia approved them. You can now schedule or publish them.", "View posts", ""},
+			notice{"2 posts approved", "Mia approved them. They’re scheduled and go out by themselves.", "View posts", ""},
+		},
+		"approved and scheduled": {
+			TypePostReview, facts{"state": "approved", "scheduled": true},
+			notice{"Post approved", "It’s scheduled and goes out by itself.", "View post", ""},
+		},
+		"approved but not scheduled": {
+			TypePostReview, facts{"state": "approved"},
+			notice{"Post approved", "It isn’t scheduled yet. Open it to schedule or publish it.", "View post", ""},
 		},
 		"changes": {
 			TypePostReview, facts{"state": "changes_requested"},

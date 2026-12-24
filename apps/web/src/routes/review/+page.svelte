@@ -34,6 +34,7 @@
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { showToast } from '#lib/toast.ts';
+	import { approveLabel, approvedWords } from '#lib/postmovo/publish/approved-send.ts';
 	import { approveReviews } from './review-inbox.ts';
 
 	// A notification link names its Workspace; select it through the context owner first.
@@ -78,6 +79,7 @@
 	let busy = $state(false),
 		error = $state(''),
 		notices = $state<string[]>([]),
+		held = $state<string[]>([]),
 		confirmOpen = $state(false);
 	const feedback = $state<Record<string, string>>({});
 	$effect(() => {
@@ -86,6 +88,7 @@
 			removed = new Set();
 			changedReviews = [];
 			notices = [];
+			held = [];
 			error = '';
 		});
 	});
@@ -144,10 +147,9 @@
 			if (result.error) throw apiProblem(result);
 			if (current()) {
 				removed = new Set([...removed, review.id]);
-				showToast(
-					decision === 'approved' ? m.review_approved() : m.review_changes_requested(),
-					'success'
-				);
+				if (decision === 'changes_requested') showToast(m.review_changes_requested(), 'success');
+				else if (result.data.problem) held = [...held, approvedWords(result.data)];
+				else showToast(approvedWords(result.data), 'success');
 			}
 		} catch (cause) {
 			if (current()) error = toUserMessage(cause, m.review_failed());
@@ -179,6 +181,7 @@
 				...changedReviews,
 				...targets.filter((review) => summary.changed.has(review.id) && !changed.has(review.id))
 			];
+			held = summary.held ? [m.review_inbox_held({ count: summary.held })] : [];
 			notices = [
 				summary.alreadyDecided
 					? m.review_inbox_already_decided({ count: summary.alreadyDecided })
@@ -214,7 +217,11 @@
 					{/if}
 				</div>
 				<div class="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-					<PublicationReviewPreview publication={review.snapshot} accounts={accounts.data ?? []} />
+					<PublicationReviewPreview
+						publication={review.snapshot}
+						accounts={accounts.data ?? []}
+						approving
+					/>
 				</div>
 				{#if canDecide}
 					<div
@@ -231,7 +238,7 @@
 							<Button
 								class="min-h-11 sm:min-h-9"
 								onclick={() => void decide(review, 'approved')}
-								disabled={busy}>{m.review_approve()}</Button
+								disabled={busy}>{approveLabel(review.snapshot)}</Button
 							><Button
 								class="min-h-11 sm:min-h-9"
 								variant="outline"
@@ -263,6 +270,7 @@
 	{/snippet}
 	<div class="grid w-full max-w-5xl gap-4">
 		{#if error}<InlineNotice tone="error" message={error} />{/if}
+		{#each held as notice, index (index)}<InlineNotice tone="warning" message={notice} />{/each}
 		{#each notices as notice (notice)}<InlineNotice tone="info" message={notice} />{/each}
 		{#if status === 403}
 			<EmptyState themeIconRole="lock" title={m.review_inbox_forbidden()} />

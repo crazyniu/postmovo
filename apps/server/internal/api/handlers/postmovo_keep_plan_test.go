@@ -8,33 +8,39 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/publicationauth"
 )
 
-// planFits checks the waiting job as the worker does before it sends anything,
-// and returns the channels it sends to.
-func (test *youTubeApproval) planFits() []string {
-	test.Helper()
+// plannedChannels checks the waiting job as the worker does before it sends
+// anything, and returns the channels it sends to.
+func plannedChannels(t *testing.T, db *bun.DB, postID string) []string {
+	t.Helper()
 	var jobs []models.Job
-	require.NoError(test, test.srv.db.NewSelect().Model(&jobs).
-		Where("payload::jsonb->>'publication_id' = ? AND status = 'pending'", test.postID).Scan(test.Context()))
-	require.Len(test, jobs, 1)
+	require.NoError(t, db.NewSelect().Model(&jobs).
+		Where("payload::jsonb->>'publication_id' = ? AND status = 'pending'", postID).Scan(t.Context()))
+	require.Len(t, jobs, 1)
 	var plan struct {
 		BatchID string    `json:"authorization_batch_id"`
 		At      time.Time `json:"authorization_scheduled_at"`
 	}
-	require.NoError(test, json.Unmarshal([]byte(jobs[0].Payload), &plan))
-	receipts, err := publicationauth.ValidateBatch(test.Context(), test.srv.db, publicationauth.ValidateInput{
-		BatchID: plan.BatchID, PublicationID: test.postID, JobID: jobs[0].ID, Action: publicationauth.ActionPublish, ScheduledAt: plan.At,
+	require.NoError(t, json.Unmarshal([]byte(jobs[0].Payload), &plan))
+	receipts, err := publicationauth.ValidateBatch(t.Context(), db, publicationauth.ValidateInput{
+		BatchID: plan.BatchID, PublicationID: postID, JobID: jobs[0].ID, Action: publicationauth.ActionPublish, ScheduledAt: plan.At,
 	})
-	require.NoError(test, err)
+	require.NoError(t, err)
 	channels := make([]string, 0, len(receipts))
 	for _, receipt := range receipts {
 		channels = append(channels, receipt.SocialAccountID)
 	}
 	return channels
+}
+
+func (test *youTubeApproval) planFits() []string {
+	test.Helper()
+	return plannedChannels(test.T, test.srv.db, test.postID)
 }
 
 func (test *youTubeApproval) takeOut(channel string) {

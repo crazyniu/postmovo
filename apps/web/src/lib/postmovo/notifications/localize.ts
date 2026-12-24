@@ -18,6 +18,7 @@ interface Facts {
 	successful_destinations?: string[] | null;
 	failed_destinations?: string[] | null;
 	state?: string;
+	scheduled?: boolean;
 	due?: boolean;
 	review_ids?: string[] | null;
 	actor_name?: string;
@@ -198,6 +199,7 @@ const rewrittenTypes = new Set([
 
 function reviewWords({
 	state,
+	scheduled,
 	due,
 	review_ids: reviews,
 	actor_name: name
@@ -247,7 +249,7 @@ function reviewWords({
 	}
 	return {
 		title: m.postmovo_notice_approved(),
-		body: m.postmovo_notice_approved_body(),
+		body: scheduled ? m.postmovo_notice_approved_scheduled() : m.postmovo_notice_approved_body(),
 		action: m.workspace_activation_view_publication()
 	};
 }

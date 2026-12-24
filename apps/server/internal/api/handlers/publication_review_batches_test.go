@@ -7,8 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/danielgtaylor/huma/v2"
-	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
 	"github.com/labstack/echo/v4"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
@@ -44,16 +42,7 @@ func newReviewInboxFixture(t *testing.T) *reviewInboxFixture {
 	t.Helper()
 	t.Setenv("OPENPOST_CLIENT_REVIEWS_ENABLED", "true")
 	srv := newMCPTestServer(t)
-	service := notifications.NewService(srv.db, notifications.Options{EmailDelivery: discardNotificationEmail{}, PublicURL: "https://app.example.test"})
-	h := srv.handler.publicationHandler()
-	h.auth = testAuthenticator{}
-	h.SetNotificationService(service)
-	route := func(handler *PublicationHandler) *echo.Echo {
-		server := echo.New()
-		handler.SetNotificationService(service)
-		handler.RegisterRoutes(humaecho.NewV4WithGroup(server, server.Group("/api/v1"), huma.DefaultConfig("Test", "1")))
-		return server
-	}
+	srv.handler.SetNotificationService(notifications.NewService(srv.db, notifications.Options{EmailDelivery: discardNotificationEmail{}, PublicURL: "https://app.example.test"}))
 	seedHandlerUsers(t, srv.db, "client-1", "client-2")
 	_, err := srv.db.NewUpdate().Model((*models.User)(nil)).Set("display_name = ?", "Acme Client").Where("id = ?", "client-1").Exec(t.Context())
 	require.NoError(t, err)
@@ -63,9 +52,9 @@ func newReviewInboxFixture(t *testing.T) *reviewInboxFixture {
 	}).Exec(t.Context())
 	require.NoError(t, err)
 	return &reviewInboxFixture{
-		srv: srv, h: h, editor: route(h),
-		client:      route(NewPublicationHandler(srv.db, reviewClientAuthenticator{}, nil)),
-		otherClient: route(NewPublicationHandler(srv.db, reviewSecondClientAuthenticator{}, nil)),
+		srv: srv, h: srv.handler.publicationHandler(), editor: reviewRoutes(srv, testAuthenticator{}),
+		client:      reviewRoutes(srv, reviewClientAuthenticator{}),
+		otherClient: reviewRoutes(srv, reviewSecondClientAuthenticator{}),
 	}
 }
 

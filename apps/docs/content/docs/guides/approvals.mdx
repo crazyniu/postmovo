@@ -4,7 +4,7 @@ description: Send drafts to an approver before they go out, approve or request c
 icon: CheckCheck
 ---
 
-With approvals, a teammate or a client reads a post before it is scheduled. They approve the exact version you sent, or send it back with feedback.
+With approvals, a teammate or a client reads a post before it is scheduled. They approve the exact version you sent, and it goes out by itself. Or they send it back with feedback.
 
 <BeforeYouStart>
 
@@ -18,7 +18,7 @@ With approvals, a teammate or a client reads a post before it is scheduled. They
 
 Every admin of the workspace can approve posts. In a team of two, you invite your teammate as an **Editor** and approve their posts yourself.
 
-To let somebody approve who should not write or publish, such as a client, open **Settings → Team**, choose **Invite team member**, enter their email and pick the **Approver** role. An approver can approve posts and connect channels, and cannot publish. See [Invite team members](/guides/team).
+To let somebody approve who should not write posts, such as a client, open **Settings → Team**, choose **Invite team member**, enter their email and pick the **Approver** role. An approver can approve posts and connect channels, and cannot write or edit posts. See [Invite team members](/guides/team).
 
 Nobody approves their own request.
 
@@ -26,8 +26,9 @@ Nobody approves their own request.
 
 <Steps>
   <Step title="Write the post and keep it a draft.">
-    A post that already has a time must go back to drafts first: open the menu beside **Save
-    changes** and choose **Move to drafts**.
+    Pick a time if it should go out at a certain moment. Without one it goes into the queue once it
+    is approved. A post that is already scheduled must go back to drafts first: open the menu beside
+    **Save changes** and choose **Move to drafts**.
   </Step>
   <Step title="Choose Request approval.">
     Open the menu beside **Add to Queue** and select **Request approval**. The entry appears once
@@ -47,11 +48,12 @@ Nobody approves their own request.
 
 The notification leads to the posts that wait for you. An approver also finds them under **Approvals** in the sidebar, which counts them. An admin opens the post in **Publish → Approvals** and chooses **View**. You see who sent the post, the note and a preview for every channel.
 
-- **Approve this version** approves the post as it was sent.
+- **Approve and schedule** approves the post as it was sent. It goes out at its planned time.
+- **Approve and add to queue** takes its place when the post has no time, or the time has passed. The post then goes out at the next free time of each of its channels.
 - To send it back, write what should change under **Feedback** and choose **Request changes**.
-- **Approve all** approves every post in the list at once.
+- **Approve all** approves every post in the list at once. They go out at their planned times or through the queue, never all at the same moment.
 
-Approval does not publish anything. It tells the author the post is ready.
+The author gets a notification and has nothing left to do. When an approved post cannot be scheduled, for example because a channel has to be connected again, it stays an approved draft and PostMovo tells you both.
 
 An admin can also correct the post and queue, schedule or share it at once. That counts as approval, and the request ends.
 
@@ -64,11 +66,11 @@ An admin can also correct the post and queue, schedule or share it at once. That
 | **Awaiting approval**    | Wait for the approver.                                                            |
 | **Changes requested**    | Read the feedback, edit the post, send it again.                                  |
 | **Needs approval again** | The post changed after it was sent, or its approver left the team. Send it again. |
-| **Approved**             | Queue or schedule it.                                                             |
+| **Approved**             | It could not be scheduled. Open it, put it right, then queue or schedule it.      |
 
 Open the post to see its state and the feedback above the text. Its button opens the request, where **Approval history** lists every version that was sent and the answer to each.
 
-Once a post is approved, open it and choose **Add to Queue** or a time, as with any draft.
+Once a post is approved, it moves to **Queue**. There you can still give it another time. A post that was approved for a certain time then needs approval again.
 
 ## Require approval for every post
 

@@ -407,7 +407,7 @@ func (h *PublicationHandler) loadAccounts(ctx context.Context, workspaceID strin
 		return nil, huma.Error500InternalServerError("failed to validate social accounts")
 	}
 	if len(accounts) != len(uniqueIDs) {
-		return nil, huma.Error400BadRequest("one or more social accounts are invalid, disconnected, or outside this workspace")
+		return nil, errChannelsUnavailable
 	}
 	if err := requireExternalAccountGrants(ctx, h.db, workspaceID, socialAccountIDs(accounts)); err != nil {
 		return nil, err

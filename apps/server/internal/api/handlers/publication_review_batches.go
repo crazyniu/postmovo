@@ -81,8 +81,8 @@ type PublicationReviewBatchOutput struct{ Body PublicationReviewBatchBody }
 func (h *PublicationHandler) registerPublicationReviewBatches(api huma.API) {
 	auth := huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}
 	huma.Register(api, huma.Operation{OperationID: "list-assigned-publication-reviews", Method: http.MethodGet, Path: "/publication-reviews", Summary: "List the posts waiting for your approval", Tags: []string{tagPublications}, Middlewares: auth, Errors: []int{400, 403, 503}}, h.listAssignedPublicationReviews)
-	huma.Register(api, huma.Operation{OperationID: "approve-publication-reviews", Method: http.MethodPost, Path: "/publication-reviews/approvals", Summary: "Approve several submitted versions at once", Tags: []string{tagPublications}, MaxBodyBytes: 32768, Middlewares: auth, Errors: []int{400, 503}}, h.approvePublicationReviews)
-	huma.Register(api, huma.Operation{OperationID: "request-publication-reviews", Method: http.MethodPost, Path: "/publication-reviews", Summary: "Send several posts to a client for required approval", Tags: []string{tagPublications}, MaxBodyBytes: 32768, Middlewares: auth, Errors: []int{400, 403, 404, 409, 503}}, h.requestPublicationReviews)
+	huma.Register(api, huma.Operation{OperationID: "approve-publication-reviews", Method: http.MethodPost, Path: "/publication-reviews/approvals", Summary: "Approve several submitted versions at once", Description: approvalSendsDescription, Tags: []string{tagPublications}, MaxBodyBytes: 32768, Middlewares: auth, Errors: []int{400, 503}}, h.approvePublicationReviews)
+	huma.Register(api, huma.Operation{OperationID: "request-publication-reviews", Method: http.MethodPost, Path: "/publication-reviews", Summary: "Send several posts for approval", Tags: []string{tagPublications}, MaxBodyBytes: 32768, Middlewares: auth, Errors: []int{400, 403, 404, 409, 503}}, h.requestPublicationReviews)
 }
 
 func (h *PublicationHandler) listAssignedPublicationReviews(ctx context.Context, input *PublicationReviewInboxInput) (*PublicationReviewInboxOutput, error) {
@@ -140,8 +140,13 @@ func (h *PublicationHandler) approvePublicationReviews(ctx context.Context, inpu
 				return err
 			}
 			results[index] = result
-			if result.Outcome == reviewApprovalApproved {
+			if result.Outcome != reviewApprovalApproved {
+				continue
+			}
+			if result.Review.Problem == "" {
 				approvedByAuthor[review.RequestedBy] = append(approvedByAuthor[review.RequestedBy], review.ID)
+			} else if err := h.notifyPublicationReview(ctx, tx, review, review.RequestedBy, review.Decision, false); err != nil {
+				return err
 			}
 		}
 		if err := h.notifyBatchApprovalsTx(ctx, tx, userID, workspaceID, approvedByAuthor); err != nil {

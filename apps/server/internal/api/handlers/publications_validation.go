@@ -621,6 +621,8 @@ func renditionCapability(account models.SocialAccount, rendition models.Renditio
 	}
 }
 
+var errChannelsUnavailable = huma.Error400BadRequest("one or more social accounts are invalid, disconnected, or outside this workspace")
+
 func loadReadinessAccountsWithDB(
 	ctx context.Context,
 	db bun.IDB,
@@ -645,7 +647,7 @@ func loadReadinessAccountsWithDB(
 		return nil, huma.Error500InternalServerError("failed to validate social accounts")
 	}
 	if len(accounts) != len(uniqueIDs) {
-		return nil, huma.Error400BadRequest("one or more social accounts are invalid, disconnected, or outside this workspace")
+		return nil, errChannelsUnavailable
 	}
 	result := make(map[string]models.SocialAccount, len(accounts))
 	for _, account := range accounts {

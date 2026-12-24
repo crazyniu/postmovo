@@ -126,6 +126,7 @@
 	"Add a channel to this post before adding it to the queue.": "Adicione um canal a esta publicação antes de adicioná-la à fila.",
 	"The queue changed while this post was being added. Try again.": "A fila mudou enquanto esta publicação era adicionada. Tente novamente.",
 	"Only drafts can be added to the queue.": "Somente rascunhos podem ser adicionados à fila.",
+	"A channel of this post can't publish right now. Check it in the channel settings.": "Um canal desta publicação não pode publicar agora. Verifique nas configurações dos canais.",
 	"Only scheduled posts and drafts with a date can be moved.": "Somente publicações agendadas e rascunhos com data podem ser movidos.",
 	"A channel appears twice in the order.": "Um canal aparece duas vezes na ordem.",
 	"cancel the schedule before sending this post for review": "Cancele o agendamento antes de enviar esta publicação para aprovação.",

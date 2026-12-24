@@ -21,11 +21,14 @@
 		accounts,
 		// PostMovo fork: the post record page tucks each channel's settings under
 		// a closed "Post settings" disclosure instead of listing them in full.
-		settingsDisclosure = false
+		settingsDisclosure = false,
+		// PostMovo fork: the post awaits approval, which also schedules it.
+		approving = false
 	}: {
 		publication: components['schemas']['PublicationResponse'];
 		accounts: SocialAccount[];
 		settingsDisclosure?: boolean;
+		approving?: boolean;
 	} = $props();
 
 	const scalarSchema = z.union([z.string(), z.number(), z.boolean()]);
@@ -121,6 +124,11 @@
 			timeZone: publishTimeZone()
 		}).format(new Date(value));
 	}
+	function plannedTime(at: string) {
+		if (!at) return approving ? m.review_timing_queue() : m.review_timing_later();
+		const passed = approving && Date.parse(at) <= Date.now();
+		return passed ? m.review_timing_passed({ time: time(at) }) : time(at);
+	}
 </script>
 
 <div class="grid min-w-0 gap-5">
@@ -136,9 +144,7 @@
 			</h3>
 			{#if rendition.status !== 'published'}
 				<p class="text-xs text-muted-foreground">
-					{rendition.schedule_override || publication.scheduled_at
-						? time(rendition.schedule_override || publication.scheduled_at!)
-						: m.review_timing_later()}
+					{plannedTime(renditionTime(publication, rendition))}
 				</p>
 			{/if}
 			{#if account}
