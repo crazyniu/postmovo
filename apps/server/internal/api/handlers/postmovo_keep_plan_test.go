@@ -30,7 +30,7 @@ func (test *youTubeApproval) planFits() []string {
 		BatchID: plan.BatchID, PublicationID: test.postID, JobID: jobs[0].ID, Action: publicationauth.ActionPublish, ScheduledAt: plan.At,
 	})
 	require.NoError(test, err)
-	channels := []string{}
+	channels := make([]string, 0, len(receipts))
 	for _, receipt := range receipts {
 		channels = append(channels, receipt.SocialAccountID)
 	}
