@@ -605,12 +605,9 @@ func (s *Service) recordSuccess(
 	if unchanged {
 		streak = state.UnchangedStreak + 1
 	}
-	multiplier := 1 << min(streak, 3)
 	nextSyncAt := time.Time{}
 	if baseCadence > 0 {
-		// A post that rests is asked for less often, but never so rarely that
-		// its numbers outlive the time they may be kept.
-		nextSyncAt = now.Add(max(baseCadence, min(baseCadence*time.Duration(multiplier), longestPause)))
+		nextSyncAt = now.Add(restingPause(account.Platform, baseCadence, streak))
 	}
 
 	return s.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {

@@ -121,7 +121,7 @@
 	import FormatMenu from '#lib/postmovo/format/format-menu.svelte';
 	import { composerHeader } from '#lib/postmovo/composer/composer-header.svelte.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
-	import { deliveryOutcomeBucket } from '#lib/delivery-outcome.ts';
+	import { needsAttention } from '#lib/delivery-outcome.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { planLockedChannels } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import ComposerTags from '#lib/postmovo/composer/composer-tags.svelte';
@@ -3883,9 +3883,7 @@
 			// PostMovo fork: like Buffer, a scheduled post closes the composer and a toast
 			// leads back to it. Only a post going out now, or one a channel refused, keeps
 			// its result on screen.
-			const refused = deliveryFeedback.some((outcome) =>
-				['failed', 'manual'].includes(deliveryOutcomeBucket(outcome))
-			);
+			const refused = deliveryFeedback.some(needsAttention);
 			const staysOpen = deliveryFeedback.length > 0 && (publishNow || refused);
 			const workspaceID = selectedWorkspaceId;
 			if (!staysOpen) {

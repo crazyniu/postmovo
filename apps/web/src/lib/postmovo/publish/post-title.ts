@@ -67,3 +67,8 @@ export function postName(publication: ExcerptPublication): string {
 		sharedTitle(publication) || withoutMarks(publication.title).trim() || excerptText(publication)
 	);
 }
+
+/** That name, cut for a line in a message. */
+export function shortName(name: string): string {
+	return name.length > 40 ? `${name.slice(0, 40).trim()}…` : name;
+}

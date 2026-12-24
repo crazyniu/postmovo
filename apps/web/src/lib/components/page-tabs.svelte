@@ -11,8 +11,8 @@
 		label: string;
 		/** Unread or pending items, shown as a badge when above zero. */
 		count?: number;
-		/** How many items the tab holds, shown quietly even at zero. */
-		total?: number;
+		/** How many items the tab holds, shown quietly even at zero; null keeps the place until it is known. */
+		total?: number | null;
 		/** Why the tab's content needs a bigger plan; marks the tab. */
 		locked?: string;
 		testId?: string;
@@ -67,8 +67,11 @@
 				</span>
 			{:else if tab.total !== undefined}
 				<span
-					class="ms-1.5 rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground tabular-nums max-sm:ms-1"
-					>{tab.total}</span
+					class={[
+						'ms-1.5 rounded-full bg-muted px-1.5 text-xs font-medium tabular-nums max-sm:ms-1',
+						tab.total === null ? 'text-transparent' : 'text-muted-foreground'
+					]}
+					aria-hidden={tab.total === null || undefined}>{tab.total ?? 0}</span
 				>
 			{/if}
 		</a>
