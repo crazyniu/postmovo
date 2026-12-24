@@ -26,6 +26,10 @@ func (slackTestProvider) ExchangeCode(context.Context, string, map[string]string
 	return &platform.TokenResult{AccessToken: slackTestBotToken, TokenType: "Bearer", Extra: map[string]string{"scope": "chat:write", "_grant_subject": "T01:U01"}}, nil
 }
 
+func (slackTestProvider) GetProfile(context.Context, string) (*platform.UserProfile, error) {
+	return &platform.UserProfile{ID: "T01:U01", Username: "postmovo"}, nil
+}
+
 func (slackTestProvider) ListAccountSelections(context.Context, *platform.TokenResult) ([]platform.AccountSelectionOption, error) {
 	return []platform.AccountSelectionOption{{ID: "C1234567", DisplayName: "#updates"}, {ID: "C7654321", DisplayName: "#sales"}}, nil
 }

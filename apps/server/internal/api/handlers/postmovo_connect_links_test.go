@@ -234,6 +234,21 @@ func TestConnectLinkChoosesPagesOnTheHostedPage(t *testing.T) {
 	require.Equal(t, "studio", page.Accounts[0].Username)
 }
 
+func TestConnectLinkConnectsSeveralSlackChannels(t *testing.T) {
+	t.Parallel()
+	c := newConnectLinkTest(t, "slack", slackTestProvider{platform.NewSlackAdapter("1.2", "app-secret", "https://app.openpost.test/api/v1/accounts/slack/callback")})
+	_, token := c.createLink("slack")
+	state, cookie := c.start(token, "slack")
+	c.callback("slack", state, cookie)
+	require.Len(t, c.pageIn(token, cookie).Options, 2)
+
+	rec := c.request(http.MethodPost, "/api/v1/connect/"+token+"/selection", map[string]any{"selection_ids": []string{"C1234567", "C7654321"}}, false, cookie)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	page := c.pageIn(token, cookie)
+	require.Equal(t, "connected", page.Status, page.Error)
+	require.Len(t, page.Accounts, 2)
+}
+
 func TestConnectLinkExpires(t *testing.T) {
 	t.Parallel()
 	c := newConnectLinkTest(t, "threads", &directOAuthTestAdapter{})

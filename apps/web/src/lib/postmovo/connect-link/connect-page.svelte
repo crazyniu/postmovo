@@ -125,6 +125,7 @@
 			case 'connected':
 				return m.postmovo_connect_returning({ site: host });
 			case 'selecting':
+				if (data.platform === 'slack') return m.postmovo_slack_channel_selection();
 				return m.postmovo_connect_choose({ network: getPlatformName(data.platform ?? '') });
 		}
 		if (!platforms.length) return m.postmovo_connect_none();
@@ -169,7 +170,7 @@
 				>{m.postmovo_connect_return_now()}</Button
 			>
 		{:else if data?.status === 'selecting'}
-			<ul class="divide-y rounded-xl border">
+			<ul class="max-h-96 divide-y overflow-y-auto rounded-xl border">
 				{#each data.options ?? [] as option (option.id)}
 					<li>
 						<label class="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2">
