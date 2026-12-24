@@ -46,7 +46,7 @@ type APIUsageWindow struct {
 type APIUsageOutput struct {
 	Body struct {
 		Metered         bool           `json:"metered" doc:"False when this instance has no plans: requests are not counted or limited"`
-		Plan            string         `json:"plan" enum:"free,essentials,team" doc:"The plan the limits come from"`
+		Plan            string         `json:"plan" enum:"none,free,essentials,team,agency" doc:"The plan the limits come from"`
 		QuarterHour     APIUsageWindow `json:"quarter_hour" doc:"Requests in the last 15 minutes"`
 		Day             APIUsageWindow `json:"day" doc:"Requests in the last 24 hours"`
 		Month           APIUsageWindow `json:"month" doc:"Requests in the last 30 days"`

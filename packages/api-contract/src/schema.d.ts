@@ -5139,7 +5139,7 @@ export interface components {
              * @description The plan the limits come from
              * @enum {string}
              */
-            plan: "free" | "essentials" | "team";
+            plan: "none" | "free" | "essentials" | "team" | "agency";
             /** @description Requests in the last 15 minutes */
             quarter_hour: components["schemas"]["APIUsageWindow"];
         };

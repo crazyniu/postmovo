@@ -105,7 +105,7 @@
 					},
 					"plan": {
 						"description": "The plan the limits come from",
-						"enum": ["free", "essentials", "team"],
+						"enum": ["none", "free", "essentials", "team", "agency"],
 						"type": "string"
 					},
 					"quarter_hour": {
