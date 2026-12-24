@@ -4,13 +4,13 @@ import "strings"
 
 // Titles the networks take, in characters. Checked 2026-12-25.
 const (
-	// PinCreate.title in https://github.com/pinterest/api-description
+	// PinCreate.title in https://github.com/pinterest/api-description.
 	PinterestTitleMaxCharacters = 100
-	// CONSTRAINTS_FIELDS.VIDEOS.NAME in PeerTube's server/core/initializers/constants.ts
+	// CONSTRAINTS_FIELDS.VIDEOS.NAME in PeerTube's server/core/initializers/constants.ts.
 	PeerTubeTitleMaxCharacters = 120
-	// POST_TITLE_MAX_LENGTH in Lemmy's crates/utils/src/utils/validation.rs
+	// POST_TITLE_MAX_LENGTH in Lemmy's crates/utils/src/utils/validation.rs.
 	LemmyTitleMaxCharacters = 200
-	// Post.title in PieFed's app/models.py
+	// Post.title in PieFed's app/models.py.
 	PieFedTitleMaxCharacters = 255
 )
 
