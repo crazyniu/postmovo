@@ -67,6 +67,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 
 - `POSTMOVO_PLANS=on` turns on the plans: Essentials, Team and Agency at one price each, and Free for the organizations that have it. Prices, channels and the length of the trial stand in `postmovoplans/packages.json`, all other limits in `postmovoplans/limits.go`. The web's `billing/plans.ts` repeats the first file; a test compares them. The site reads its prices from there. After a change of prices run `scripts/paddle-catalog.mjs` again.
 - Plans are on sale once Paddle's settings are there. From `POSTMOVO_FREE_PLAN_ENDS` on, new organizations have no plan: they connect channels and write, and the first post asks for a plan. Every way out (publishing, scheduling, replies, the last step before sending) asks `RequirePublishing`, which answers 402 with the code `plan_required`. A new way to publish must ask it too.
+- In the web app the typed API client handles that answer (`billing/plan-gate.ts`): it opens the plans and sends the same request again once a plan has started. A page only keeps its window open and its button busy meanwhile; it needs no code for plans, and no timeout of its own.
 - The free trial belongs to a plan and starts in the checkout. `channel_trials` remembers each channel in it, so a channel has one trial. While nothing is on sale, `claimTrial` gives the Team trial without a card.
 - Payment is off until the owner opens it. On that day set `plansOnSale` in the site's `_postmovo/pricing.ts` as well.
 - Locked channels are computed, never stored: the oldest channels up to the plan's count stay open.
@@ -98,6 +99,6 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 
 - `publicPaths` in `_postmovo/site.ts` decides what the sitemap lists and what is indexed. A page exists in every language only when it is in `localizedPaths`.
 - Articles go out on the `date` in their catalogue entry through a daily run of `deploy-site.yml`: see [Blog and news articles](postmovo-articles.md).
-- Prices, limits and channel availability on the site are written by hand: change them with the app.
+- The pricing page takes its numbers from the app's `billing/plans.ts`. Limits named in a sentence and the availability of a channel are written by hand: change them with the app.
 
 **Self-hosting** is on hold (owner, 2026-12-23): keep `deploy/self-hosted/` working, do not advertise or extend it.
