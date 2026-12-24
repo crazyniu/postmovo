@@ -156,7 +156,8 @@ class PhoneStore implements StoreDoor {
   }
 
   static int _freeAtApple(AppStoreProduct2Details product) {
-    for (final offer in product.sk2Product.subscription?.promotionalOffers ?? const []) {
+    for (final offer
+        in product.sk2Product.subscription?.promotionalOffers ?? const <SK2SubscriptionOffer>[]) {
       if (offer.type != SK2SubscriptionOfferType.introductory ||
           offer.paymentMode != SK2SubscriptionOfferPaymentMode.freeTrial) {
         continue;

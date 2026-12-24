@@ -49,6 +49,7 @@ class _CommentPageState extends ConsumerState<CommentPage> {
     final text = _text.text.trim();
     if (text.isEmpty) return;
     await HapticFeedback.lightImpact();
+    if (!mounted) return;
     setState(() {
       _sent = text;
       _arrived = false;
