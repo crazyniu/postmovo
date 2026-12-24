@@ -63,8 +63,14 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
         action: t.undo,
         onAction: () async {
           setState(() => _done.remove(comment.id));
-          await markComments(ref, [comment.id], done: false);
-          ref.invalidate(commentsProvider);
+          try {
+            await markComments(ref, [comment.id], done: false);
+            ref.invalidate(commentsProvider);
+          } on ApiError catch (e) {
+            if (!mounted) return;
+            setState(() => _done.add(comment.id));
+            say(context, troubleText(context, e), bad: true);
+          }
         },
       );
     } on ApiError catch (e) {
@@ -186,7 +192,7 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                             : (_view == _View.waiting ? t.allAnsweredText : t.noCommentsText),
                       )
                     else if (_view == _View.byPost)
-                      _ByPost(items)
+                      _ByPost(items, onAll: () => setState(() => _view = _View.all))
                     else
                       for (final (i, comment) in items.indexed)
                         Rise(
@@ -196,7 +202,9 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                             gone: gone(comment),
                             child: CommentCard(
                               comment,
-                              onDone: comment.open ? () => _finish(comment) : null,
+                              onDone: comment.open && !_done.contains(comment.id)
+                                  ? () => _finish(comment)
+                                  : null,
                             ),
                           ),
                         ),
@@ -377,9 +385,10 @@ class _PostThumb extends ConsumerWidget {
 
 /// The comments under their posts, the post with the newest one first.
 class _ByPost extends StatelessWidget {
-  const _ByPost(this.items);
+  const _ByPost(this.items, {required this.onAll});
 
   final List<Comment> items;
+  final VoidCallback onAll;
 
   @override
   Widget build(BuildContext context) {
@@ -404,9 +413,9 @@ class _ByPost extends StatelessWidget {
                   Divider(height: 1, color: context.c.line),
                   for (final comment in comments.reversed.take(6)) CommentCard(comment, bare: true),
                   if (comments.length > 6)
-                    Text(
-                      context.t.moreComments(comments.length - 6),
-                      style: Ty.sub.on(context.c.ink3),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: SmallButton(context.t.moreComments(comments.length - 6), onTap: onAll),
                     ),
                 ],
               ),

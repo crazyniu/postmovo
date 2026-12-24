@@ -128,17 +128,23 @@ class _PostsPageState extends ConsumerState<PostsPage> with WidgetsBindingObserv
                         : waiting > 0
                         ? ApprovalStrip(waiting)
                         : failed.isNotEmpty
-                        ? FailureStrip(
-                            failed.first,
-                            more: failed.length - 1,
-                            onTap: () => _open(failed.first),
-                          )
+                        ? null
                         : (plan?.pastDue ?? false) && plan!.canManage
                         ? const PaymentStrip()
                         : ref.watch(assistantHintProvider) &&
                               (all?.where((p) => p.state == PostState.live).length ?? 0) >= 3
                         ? const AssistantStrip()
                         : null,
+                  ),
+                  // A post that did not arrive shows beside whatever else waits.
+                  Reveal(
+                    child: _month || failed.isEmpty
+                        ? null
+                        : FailureStrip(
+                            failed.first,
+                            more: failed.length - 1,
+                            onTap: () => _open(failed.first),
+                          ),
                   ),
                   const SizedBox(height: 16),
                   if (_month)

@@ -436,7 +436,9 @@ class _PostPageState extends ConsumerState<PostPage> {
           ),
         ],
       ),
-      for (final o in bad) _failure(post, o),
+      for (final o in bad) _failure(post, o, only: bad.length == 1),
+      if (bad.length > 1 && ref.watch(canWriteProvider))
+        Center(child: _skip(post, t.skipFailed)),
       if (good.isNotEmpty) _liveCard(good, null),
       if (post.text.isNotEmpty) ...[
         Text(t.whatWeSent, style: Ty.subS.on(c.ink2)),
@@ -445,7 +447,19 @@ class _PostPageState extends ConsumerState<PostPage> {
     ];
   }
 
-  Widget _failure(Post post, Outlet o) {
+  /// The server puts the whole failure aside, so with several failed channels there is one key.
+  Widget _skip(Post post, String label) => SmallButton(
+    label,
+    kind: Kind.plain,
+    onTap: _busy
+        ? null
+        : () async {
+            final done = await _do((api) => api.post('/publications/${post.id}/failure-dismissal'));
+            if (done && mounted) context.pop();
+          },
+  );
+
+  Widget _failure(Post post, Outlet o, {required bool only}) {
     final c = context.c, t = context.t, network = networkName(o.platform);
     final channel = (ref.watch(channelsProvider).value ?? const <Channel>[])
         .where((ch) => ch.id == o.channelId)
@@ -504,18 +518,7 @@ class _PostPageState extends ConsumerState<PostPage> {
                   )
                 else
                   SmallButton(t.changeAndSend, kind: Kind.primary, onTap: () => _again(post)),
-                SmallButton(
-                  t.skipNetwork(network),
-                  kind: Kind.plain,
-                  onTap: _busy
-                      ? null
-                      : () async {
-                          final done = await _do(
-                            (api) => api.post('/publications/${post.id}/failure-dismissal'),
-                          );
-                          if (done && mounted) context.pop();
-                        },
-                ),
+                if (only) _skip(post, t.skipNetwork(network)),
               ],
             ),
         ],
