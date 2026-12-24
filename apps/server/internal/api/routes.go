@@ -327,6 +327,9 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	handlers.NewSavedViewsHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	// PostMovo fork: which members use two-step sign-in, for the team list.
 	handlers.NewMemberSecurityHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
+	// PostMovo fork: the Feedback box in the top bar.
+	handlers.NewFeedbackHandler(deps.Authenticator, handlers.FeedbackAuthorFrom(deps.DB), deps.IdentityEmailSender,
+		ratelimit.NewShared(deps.DB), deps.AccountPolicy.SupportEmail, deps.PublicURL).RegisterRoutes(api)
 	handlers.NewPostTemplatesHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
 	handlers.NewFeedsHandler(deps.DB, deps.Authenticator, postmovofeeds.NewHTTPReader()).RegisterRoutes(api)
 	handlers.NewWebhooksHandler(deps.DB, deps.Authenticator, deps.TokenEncryptor).RegisterRoutes(api)

@@ -1,7 +1,8 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onDestroy, type Snippet } from 'svelte';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { pageTitle } from '#lib/postmovo/frame/page-title.svelte.ts';
 	import { cn } from '#lib/utils.ts';
 
 	interface Props {
@@ -30,6 +31,14 @@
 		actionLayout = 'responsive',
 		class: className
 	}: Props = $props();
+
+	// PostMovo fork: from tablet width up the top bar shows the title, so the
+	// heading here is for screen readers and a header without anything else
+	// takes no room. A page that leads with a picture keeps its title beside it.
+	const titleOwner = Symbol('page-title');
+	$effect.pre(() => pageTitle.set(titleOwner, title));
+	onDestroy(() => pageTitle.clear(titleOwner));
+	const titleOnly = $derived(!leading && !trailing && !description && !meta && !actions);
 </script>
 
 <header
@@ -39,6 +48,7 @@
 	class={cn(
 		'page-header flex min-w-0 flex-col',
 		actionLayout === 'inline' && 'page-header-inline',
+		titleOnly && 'md:sr-only',
 		className
 	)}
 >
@@ -46,14 +56,17 @@
 		<h1
 			data-theme-type="title"
 			data-app-title
-			class="flex min-h-9 items-center gap-2.5 [@media(pointer:coarse)]:min-h-11"
+			class={[
+				'flex min-h-9 items-center gap-2.5 [@media(pointer:coarse)]:min-h-11',
+				!leading && !trailing ? 'md:sr-only' : 'md:min-h-8!'
+			]}
 		>
 			{#if leading}
 				{@render leading()}
 			{:else if themeIconRole}
-				<ThemeIcon role={themeIconRole} class="size-5 shrink-0 text-muted-foreground" />
+				<ThemeIcon role={themeIconRole} class="size-5 shrink-0 text-muted-foreground md:hidden" />
 			{/if}
-			<span class="min-w-0 break-words">{title}</span>
+			<span class={['min-w-0 break-words', !leading && trailing && 'md:sr-only']}>{title}</span>
 			{@render trailing?.()}
 		</h1>
 		{#if description}

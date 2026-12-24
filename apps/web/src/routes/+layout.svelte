@@ -615,7 +615,7 @@
 		{#if !isPreviewRoute}
 			<PwaManager />
 		{/if}
-		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#ffffff', dark: '#11151a' }} />
+		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#faf9f8', dark: '#0f0f10' }} />
 		<!-- Touch dismisses toasts with a swipe, so the close button is for fine pointers. -->
 		<Toaster closeButton={finePointer.current} />
 		<!-- PostMovo fork: only the way into the app is measured, so only those pages ask. -->

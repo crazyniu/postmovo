@@ -1,8 +1,8 @@
-// PostMovo fork: reads and lists for the Buffer-style sidebar.
+// PostMovo fork: reads the app's frame and several pages share, and where the
+// addresses of removed pages lead.
 import { client, type SocialAccount } from '#lib/api/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { m } from '#lib/paraglide/messages.js';
-import { popularNetworks } from './channel-networks.ts';
 
 // A channel must be reconnected when it was disconnected, or when it is still
 // connected but its sign-in stopped working (expired or revoked).
@@ -72,31 +72,17 @@ export function featureVisibilityQueryOptions() {
 	};
 }
 
-// A few networks the workspace has not connected yet and can connect now,
-// as Buffer suggests them.
-export function suggestedChannelPlatforms(
-	connected: readonly string[],
-	connectable: readonly string[],
-	limit = 4
-): string[] {
-	const have = new Set(connected);
-	const open = new Set(connectable);
-	return popularNetworks
-		.filter((platform) => open.has(platform) && !have.has(platform))
-		.slice(0, limit);
-}
-
 export const createPath = '/create';
 const communityPath = '/community';
 const insightsPath = '/insights';
-const channelsPath = '/settings?tab=channels';
+const connectionsPath = '/connections';
 // Addresses of upstream pages that PostMovo removed, and where an old bookmark
 // lands instead of a missing page.
 const removedRoutes = new Map<string, string>([
 	['/ideate', createPath],
 	['/inbox', communityPath],
 	['/analytics', insightsPath],
-	['/accounts', channelsPath],
+	['/accounts', connectionsPath],
 	['/studio', '/publications'],
 	['/image-editor', '/publications'],
 	['/video-editor', '/publications'],
@@ -114,28 +100,7 @@ export function removedRoutePath(pathname: string, search = ''): string | null {
 	for (const [route, target] of removedRoutes) {
 		if (pathname !== route && !pathname.startsWith(`${route}/`)) continue;
 		// A sign-in at a network that returns to the old address brings its result along.
-		return target === channelsPath && search ? `${target}&${search.slice(1)}` : target;
+		return target === connectionsPath ? `${target}${search}` : target;
 	}
 	return null;
-}
-// A channel's own pages in the sidebar tree: Publish, Community and Insights
-// filtered to it, as Buffer's channel menu.
-export type ChannelArea = 'publish' | 'community' | 'insights';
-export function channelAreaOf(pathname: string): ChannelArea | null {
-	if (pathname === '/publications' || pathname === '/calendar') return 'publish';
-	if (pathname === communityPath) return 'community';
-	if (pathname === insightsPath) return 'insights';
-	return null;
-}
-export function channelAreaPath(
-	area: ChannelArea,
-	channelId: string,
-	publicationsHref: string
-): string {
-	const base =
-		area === 'publish' ? publicationsHref : area === 'community' ? communityPath : insightsPath;
-	const [path, query = ''] = base.split('?');
-	const params = new URLSearchParams(query);
-	params.set('channel', channelId);
-	return `${path}?${params.toString()}`;
 }

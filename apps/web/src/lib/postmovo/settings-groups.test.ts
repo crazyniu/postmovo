@@ -1,19 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { postmovoSettingsGroup, postmovoSettingsRank } from './settings-groups.ts';
+import { getSettingsDestinations } from '#lib/settings-navigation.ts';
+import { postmovoSettingsRank, settingsRailGroups } from './settings-groups.ts';
 
-describe('postmovoSettingsGroup', () => {
-	it('regroups the rail like Buffer', () => {
-		expect(postmovoSettingsGroup('security')).toBe('account');
-		expect(postmovoSettingsGroup('developer')).toBe('other');
-		expect(postmovoSettingsGroup('refer')).toBe('other');
-		expect(postmovoSettingsGroup('apps')).toBe('other');
-		expect(postmovoSettingsGroup('members')).toBe('organization');
-		expect(postmovoSettingsGroup('plans')).toBe('organization');
+describe('the Settings menu', () => {
+	it("lists the person's own sections, then the workspace's, without the pages of their own", () => {
+		const groups = settingsRailGroups(
+			getSettingsDestinations({
+				workspaceLoading: false,
+				workspace: {
+					role: 'admin',
+					can_edit: true,
+					can_approve: false,
+					organization_role: 'owner'
+				}
+			})
+		);
+		expect(groups.map(({ id, entries }) => [id, entries.map((entry) => entry.id)])).toEqual([
+			[
+				'account',
+				['profile', 'security', 'notifications', 'integrations', 'preferences', 'apps', 'refer']
+			],
+			['workspace', ['general', 'plans', 'channel-groups', 'tags', 'saved-replies', 'snippets']]
+		]);
 	});
 
-	it('orders Team before billing and unlisted ids last', () => {
-		expect(postmovoSettingsRank('members')).toBeLessThan(postmovoSettingsRank('plans'));
-		expect(postmovoSettingsRank('refer')).toBeLessThan(postmovoSettingsRank('integrations'));
-		expect(postmovoSettingsRank('unlisted')).toBeGreaterThan(postmovoSettingsRank('plans'));
+	it('puts unlisted ids last', () => {
+		expect(postmovoSettingsRank('unlisted')).toBeGreaterThan(postmovoSettingsRank('snippets'));
 	});
 });

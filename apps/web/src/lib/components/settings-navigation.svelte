@@ -31,7 +31,7 @@
 				{#each group.entries as entry (entry.id)}
 					<li>
 						<a
-							href={resolveAppPath(`/settings?tab=${entry.id}`)}
+							href={resolveAppPath(entry.href)}
 							class="flex min-h-12 items-center gap-3 px-4 text-sm hover:bg-navigation-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
 							data-settings-tab={entry.id}
 						>

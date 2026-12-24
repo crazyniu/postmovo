@@ -22,7 +22,7 @@
 			icon: KeyRound,
 			title: m.postmovo_apps_api,
 			body: m.postmovo_apps_api_body,
-			href: resolveAppPath('/settings?tab=developer'),
+			href: resolveAppPath('/api-keys'),
 			external: false
 		},
 		{
@@ -30,7 +30,7 @@
 			icon: Webhook,
 			title: m.postmovo_settings_webhooks,
 			body: m.postmovo_apps_webhooks_body,
-			href: resolveAppPath('/settings?tab=webhooks'),
+			href: resolveAppPath('/webhooks'),
 			external: false
 		},
 		{

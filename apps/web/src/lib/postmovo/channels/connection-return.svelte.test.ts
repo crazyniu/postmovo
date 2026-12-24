@@ -15,7 +15,7 @@ type AccountRoute = {
 };
 const route = vi.hoisted(
 	(): AccountRoute => ({
-		url: new URL('https://app.example/settings?tab=channels'),
+		url: new URL('https://app.example/connections'),
 		shallow: null
 	})
 );
@@ -76,12 +76,12 @@ function setupWorkspace() {
 it('shows why a sign-in failed and keeps the Channels address without the result', async () => {
 	setupWorkspace();
 	route.url = new URL(
-		'https://app.example/settings?tab=channels&oauth_status=failed&oauth_reason=facebook_no_pages'
+		'https://app.example/connections?oauth_status=failed&oauth_reason=facebook_no_pages'
 	);
 	render(ConnectionReturn);
 	const notice = page.getByText(/Facebook/);
 	await expect.element(notice).toBeVisible();
-	expect((route.shallow?.url ?? route.url).href).toBe('https://app.example/settings?tab=channels');
+	expect((route.shallow?.url ?? route.url).href).toBe('https://app.example/connections');
 	await page.getByRole('button', { name: 'Dismiss' }).click();
 	await expect.element(notice).not.toBeInTheDocument();
 });

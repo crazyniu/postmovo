@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.postmovo_nav_insights()} - PostMovo</title>
+	<title>{m.common_analytics()} - PostMovo</title>
 </svelte:head>
 
 <InsightsPage />

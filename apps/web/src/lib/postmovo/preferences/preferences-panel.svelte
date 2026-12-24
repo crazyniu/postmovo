@@ -169,7 +169,7 @@
 			value={personalPreferences.landing}
 			options={[
 				{ value: 'home', label: m.preview_home() },
-				{ value: 'publish', label: m.postmovo_nav_publish() },
+				{ value: 'publish', label: m.common_posts() },
 				{ value: 'compose', label: m.common_new_post() }
 			]}
 			onValueChange={(value) => {

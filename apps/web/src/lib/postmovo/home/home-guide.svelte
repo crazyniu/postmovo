@@ -144,7 +144,7 @@
 			variant="outline"
 			size="sm"
 			class="min-h-11 md:min-h-8"
-			href={resolveAppPath('/settings?tab=developer')}
+			href={resolveAppPath('/api-keys')}
 			data-testid="home-guide-manage-keys"
 		>
 			<ThemeIcon role="key" class="size-4" />{m.postmovo_home_manage_keys()}
@@ -229,7 +229,7 @@
 							<Button
 								variant="outline"
 								class="min-h-11 md:min-h-9"
-								href={resolveAppPath('/settings?tab=developer')}
+								href={resolveAppPath('/api-keys')}
 								data-testid="home-guide-create-key"
 							>
 								{m.postmovo_home_create_key()}

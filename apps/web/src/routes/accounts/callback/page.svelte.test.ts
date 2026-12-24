@@ -144,7 +144,7 @@ describe('account OAuth callback selection flow', () => {
 
 		await vi.waitFor(() =>
 			expect(mocks.goto).toHaveBeenCalledWith(
-				'/settings?tab=channels&workspace_id=workspace_123&new_channels=saved_account'
+				'/connections?workspace_id=workspace_123&new_channels=saved_account'
 			)
 		);
 		expect(screen.container.textContent).not.toContain('Account connected');
@@ -189,7 +189,7 @@ describe('account OAuth callback selection flow', () => {
 
 		await vi.waitFor(() =>
 			expect(mocks.goto).toHaveBeenCalledWith(
-				'/settings?tab=channels&oauth_status=failed&workspace_id=workspace_123'
+				'/connections?oauth_status=failed&workspace_id=workspace_123'
 			)
 		);
 	});

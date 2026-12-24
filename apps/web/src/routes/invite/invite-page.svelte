@@ -419,7 +419,7 @@
 				<!-- The point of an approver is to connect the accounts they own and
 				     decide what goes out. Land them where that happens. -->
 
-				<Button class="w-full" href={resolve('settings?tab=channels')}
+				<Button class="w-full" href={resolve('connections')}
 					>{m.postmovo_home_channels_title()}</Button
 				>
 			{:else}

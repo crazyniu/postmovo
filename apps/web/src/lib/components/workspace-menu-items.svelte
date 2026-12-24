@@ -14,14 +14,24 @@
 		touchSize?: boolean;
 		onSelect?: () => void;
 		onCreate?: () => void;
+		/** PostMovo fork: opens the team, where a teammate is invited. */
+		onInvite?: () => void;
+		label?: string;
 		showSettings?: boolean;
 	}
 
-	let { touchSize = false, onSelect, onCreate, showSettings = true }: Props = $props();
+	let {
+		touchSize = false,
+		onSelect,
+		onCreate,
+		onInvite,
+		label = m.sidebar_switch_workspace(),
+		showSettings = true
+	}: Props = $props();
 	// PostMovo fork: the same row as the rest of the account menu, so the names
 	// line up with the labels above and below.
 	const itemClass = $derived(
-		touchSize ? 'min-h-11 gap-3' : 'min-h-9 gap-3 [@media(pointer:coarse)]:min-h-11'
+		touchSize ? 'min-h-11 gap-3' : 'min-h-8 gap-2 text-sm [@media(pointer:coarse)]:min-h-11'
 	);
 	const unsavedChanges = getOptionalUnsavedChanges();
 
@@ -53,7 +63,7 @@
 	}
 </script>
 
-<DropdownMenu.Label>{m.sidebar_switch_workspace()}</DropdownMenu.Label>
+<DropdownMenu.Label>{label}</DropdownMenu.Label>
 {#each workspaceCtx.workspaces as workspace (workspace.id)}
 	{@const current = workspace.id === workspaceCtx.currentWorkspace?.id}
 	<DropdownMenu.Item
@@ -85,8 +95,14 @@
 		{m.sidebar_no_workspaces()}
 	</DropdownMenu.Item>
 {/if}
-{#if onCreate || showSettings}
+{#if showSettings}
 	<DropdownMenu.Separator />
+{/if}
+{#if onInvite}
+	<DropdownMenu.Item class={itemClass} onSelect={onInvite}>
+		<ThemeIcon role="users" class="size-4 text-muted-foreground" />
+		{m.postmovo_team_invite()}
+	</DropdownMenu.Item>
 {/if}
 {#if onCreate}
 	<DropdownMenu.Item class={itemClass} onSelect={createWorkspace}>

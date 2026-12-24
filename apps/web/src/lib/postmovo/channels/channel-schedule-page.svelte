@@ -134,7 +134,7 @@
 			size="icon-sm"
 			class="-ms-2 -me-1"
 			aria-label={m.postmovo_sidebar_channels()}
-			href={resolveAppPath('/settings?tab=channels')}
+			href={resolveAppPath('/connections')}
 		>
 			<ThemeIcon role="arrow-left" class="size-5" />
 		</Button>

@@ -9,7 +9,7 @@ describe('connection arrival', () => {
 			'/home?workspace_id=ws+1&new_channels=a'
 		);
 		expect(connectionArrivalHref('ws', ['a', 'b'], false)).toBe(
-			'/settings?tab=channels&workspace_id=ws&new_channels=a%2Cb'
+			'/connections?workspace_id=ws&new_channels=a%2Cb'
 		);
 	});
 
@@ -17,7 +17,7 @@ describe('connection arrival', () => {
 		expect(readConnectionArrival(at(connectionArrivalHref('ws', ['a', 'b'], false)))).toEqual({
 			workspaceId: 'ws',
 			channelIds: ['a', 'b'],
-			cleanHref: '/settings?tab=channels'
+			cleanHref: '/connections'
 		});
 		expect(readConnectionArrival(at(connectionArrivalHref('ws', ['a'], true)))?.cleanHref).toBe(
 			'/home'
@@ -26,6 +26,6 @@ describe('connection arrival', () => {
 
 	it('ignores addresses without a new channel', () => {
 		expect(readConnectionArrival(at('/home?workspace_id=ws'))).toBeNull();
-		expect(readConnectionArrival(at('/settings?tab=channels&new_channels='))).toBeNull();
+		expect(readConnectionArrival(at('/connections?new_channels='))).toBeNull();
 	});
 });

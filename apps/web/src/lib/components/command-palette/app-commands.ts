@@ -73,7 +73,7 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 			},
 			{
 				id: 'nav:inbox',
-				label: m.postmovo_nav_community(),
+				label: m.common_inbox(),
 				icon: 'communications',
 				run: open('/community')
 			},
@@ -85,7 +85,7 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 			},
 			{
 				id: 'nav:analytics',
-				label: m.postmovo_nav_insights(),
+				label: m.common_analytics(),
 				icon: 'analytics',
 				run: open('/insights')
 			},
@@ -119,12 +119,7 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 				icon: 'media',
 				run: open('/media')
 			},
-			{
-				id: 'nav:accounts',
-				label: m.postmovo_sidebar_channels(),
-				icon: 'organization',
-				run: open('/settings?tab=channels')
-			},
+			{ id: 'nav:logs', label: m.postmovo_nav_logs(), icon: 'code', run: open('/logs') },
 			{
 				id: 'nav:settings',
 				label: settingsLabel,
@@ -139,9 +134,9 @@ export function createAppCommandProvider(context: AppCommandContext): CommandPro
 					id: `nav:settings:${destination.id}`,
 					label: destination.label,
 					icon: settingsDestinationIcons[destination.id],
-					context: settingsLabel,
+					context: destination.ownPage ? undefined : settingsLabel,
 					keywords: [settingsLabel],
-					run: open(`/settings?tab=${destination.id}`)
+					run: open(destination.href)
 				})
 			)
 		];

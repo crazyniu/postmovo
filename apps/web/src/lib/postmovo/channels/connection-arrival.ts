@@ -17,10 +17,10 @@ export function connectionArrivalHref(
 	channelIds: readonly string[],
 	first: boolean
 ): string {
-	const params = new URLSearchParams(first ? {} : { tab: 'channels' });
+	const params = new URLSearchParams();
 	params.set(workspaceParam, workspaceId);
 	params.set(channelsParam, channelIds.join(','));
-	return `${first ? '/home' : '/settings'}?${params}`;
+	return `${first ? '/home' : '/connections'}?${params}`;
 }
 
 export function readConnectionArrival(

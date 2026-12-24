@@ -332,7 +332,7 @@
 						}),
 						body: getPlatformName(needsReconnect.platform),
 						action: m.video_editor_gate_reconnect_cta(),
-						href: `/settings?tab=channels&account_id=${encodeURIComponent(needsReconnect.id)}`
+						href: `/connections?account_id=${encodeURIComponent(needsReconnect.id)}`
 					}
 				]
 			: [])
@@ -447,7 +447,7 @@
 		}
 	});
 	function downloadMarkdown() {
-		const title = `${workspace?.name ?? m.postmovo_nav_insights()} · ${m.postmovo_nav_insights()}`;
+		const title = `${workspace?.name ?? m.common_analytics()} · ${m.common_analytics()}`;
 		downloadBlob(
 			new Blob([reportMarkdown(title, reportContent)], { type: 'text/markdown' }),
 			`${reportFilename}.md`
@@ -503,7 +503,7 @@
 {/snippet}
 
 <PageContainer
-	title={m.postmovo_nav_insights()}
+	title={m.common_analytics()}
 	themeIconRole="analytics"
 	headerActionLayout="inline"
 	loading={initialLoading}
@@ -927,7 +927,7 @@
 <ReportExportDialog
 	bind:open={reportOpen}
 	{workspaceId}
-	defaultName={`${workspace?.name ?? m.postmovo_nav_insights()} · ${rangeLabel}`}
+	defaultName={`${workspace?.name ?? m.common_analytics()} · ${rangeLabel}`}
 	filename={reportFilename}
 	content={reportContent}
 	showPerformance={!channel && performance.length > 0}

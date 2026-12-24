@@ -22,7 +22,7 @@ describe('saved views', () => {
 	});
 
 	it('starts a name from the page and the chosen channel', () => {
-		expect(suggestedViewName('/insights', '')).toBe('Insights');
-		expect(suggestedViewName('/publications', 'Littlejoy')).toBe('Littlejoy · Publish');
+		expect(suggestedViewName('/insights', '')).toBe('Analytics');
+		expect(suggestedViewName('/publications', 'Littlejoy')).toBe('Littlejoy · Posts');
 	});
 });

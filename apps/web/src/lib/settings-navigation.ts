@@ -1,4 +1,3 @@
-import { postmovoSettingsLabel } from '#lib/postmovo/settings-groups.ts';
 import { m } from '#lib/paraglide/messages.js';
 import type { ThemeIconRole } from '@openpost/ui/themes/index';
 import { isSettingsTabAvailable } from '#lib/app-navigation.ts';
@@ -43,6 +42,8 @@ interface SettingsDestinationDefinition {
 	loadingVariant: SettingsLoadingVariant;
 	access: SettingsDestinationAccess;
 	aliases?: readonly string[];
+	/** A page of its own in the app's menu instead of a section of Settings. */
+	path?: string;
 }
 
 const settingsDestinationDefinitions = [
@@ -80,10 +81,11 @@ const settingsDestinationDefinitions = [
 	{
 		id: 'developer',
 		group: 'you',
-		label: m.settings_developer,
+		label: m.postmovo_apps_api,
 		loadingVariant: 'list',
 		access: 'everyone',
-		aliases: ['tokens']
+		aliases: ['tokens'],
+		path: '/api-keys'
 	},
 	// PostMovo fork: connect AI assistants over MCP.
 	{
@@ -123,16 +125,18 @@ const settingsDestinationDefinitions = [
 		label: m.settings_members,
 		loadingVariant: 'cards',
 		access: 'everyone',
-		aliases: ['team']
+		aliases: ['team'],
+		path: '/members'
 	},
-	// PostMovo fork: Buffer's Settings › Channels.
+	// PostMovo fork: every connected account, with its state.
 	{
 		id: 'channels',
 		group: 'workspace',
-		label: m.postmovo_sidebar_channels,
+		label: m.postmovo_nav_connections,
 		loadingVariant: 'list',
 		access: 'everyone',
-		aliases: ['accounts', 'social-accounts']
+		aliases: ['accounts', 'social-accounts'],
+		path: '/connections'
 	},
 	// PostMovo fork: Buffer's channel groups, picked together in the composer.
 	{
@@ -172,7 +176,8 @@ const settingsDestinationDefinitions = [
 		group: 'workspace',
 		label: m.postmovo_settings_webhooks,
 		loadingVariant: 'list',
-		access: 'workspace-editor'
+		access: 'workspace-editor',
+		path: '/webhooks'
 	},
 	// PostMovo fork: Buffer's Plans and billing with per-channel pricing.
 	{
@@ -194,6 +199,10 @@ export interface SettingsDestination {
 	group: SettingsDestinationGroup;
 	label: string;
 	loadingVariant: SettingsLoadingVariant;
+	/** Where it opens: its own page, or its section of Settings. */
+	href: string;
+	/** Whether it is a page of its own, outside the Settings menu. */
+	ownPage: boolean;
 }
 
 function meetsAccess(access: SettingsDestinationAccess, context: SettingsAccess): boolean {
@@ -236,41 +245,51 @@ export function getSettingsDestination(id: SettingsDestinationID): SettingsDesti
 	return resolveSettingsDestination(destination);
 }
 
+function declaredDestination(value: string | null): DeclaredSettingsDestination | undefined {
+	if (!value) return undefined;
+	return settingsDestinationDefinitions.find((candidate) => {
+		const aliases: readonly string[] = 'aliases' in candidate ? candidate.aliases : [];
+		return candidate.id === value || aliases.includes(value);
+	});
+}
+
+function ownPath(destination: DeclaredSettingsDestination): string | undefined {
+	return 'path' in destination ? destination.path : undefined;
+}
+
+/** The page a `?tab=` value of the old Settings menu has become, or null. */
+export function settingsOwnPage(value: string | null): string | null {
+	const destination = declaredDestination(value);
+	return (destination && ownPath(destination)) ?? null;
+}
+
+/** Whether this person may open a destination, also while the workspace loads. */
+export function canOpenSettings(id: SettingsTabID, context: SettingsAccess): boolean {
+	return settingsDestinationDefinitions.some(
+		(destination) => destination.id === id && isVisible(destination, context)
+	);
+}
+
 /**
- * The destination a `?tab=` value opens. A destination this person cannot use
- * opens the first one they can use in the same group, so a workspace link
- * lands on Members rather than leaving the workspace. Otherwise General,
- * Members, then Profile.
+ * The section of Settings a `?tab=` value opens. A section this person cannot
+ * use, and any other value, opens Profile.
  */
 export function normalizeSettingsTab(value: string | null, context: SettingsAccess): SettingsTabID {
-	const destination = value
-		? settingsDestinationDefinitions.find((candidate) => {
-				const aliases: readonly string[] = 'aliases' in candidate ? candidate.aliases : [];
-				return candidate.id === value || aliases.includes(value);
-			})
-		: undefined;
-	if (destination && isVisible(destination, context)) return destination.id;
-	const sameGroup = destination
-		? settingsDestinationDefinitions.find(
-				(candidate) => candidate.group === destination.group && isVisible(candidate, context)
-			)
-		: undefined;
-	if (sameGroup) return sameGroup.id;
-	const fallback = settingsDestinationDefinitions.find(
-		(candidate) =>
-			(candidate.id === 'general' || candidate.id === 'members') && isVisible(candidate, context)
-	);
-	return fallback ? fallback.id : 'profile';
+	const destination = declaredDestination(value);
+	if (destination && !ownPath(destination) && isVisible(destination, context))
+		return destination.id;
+	return 'profile';
 }
 
 function resolveSettingsDestination(destination: DeclaredSettingsDestination): SettingsDestination {
-	// PostMovo fork: Buffer's names for Team, API and billing.
-	const label = postmovoSettingsLabel(destination.id) ?? destination.label();
+	const path = ownPath(destination);
 	return {
 		id: destination.id,
 		group: destination.group,
-		label,
-		loadingVariant: destination.loadingVariant
+		label: destination.label(),
+		loadingVariant: destination.loadingVariant,
+		href: path ?? `/settings?tab=${destination.id}`,
+		ownPage: path !== undefined
 	};
 }
 

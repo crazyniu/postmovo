@@ -958,7 +958,7 @@
 							>{#snippet actions()}{#if handoffAccountRecovery}<Button
 										variant="ghost"
 										size="sm"
-										href={resolveAppPath('/settings?tab=channels')}
+										href={resolveAppPath('/connections')}
 										onclick={() => (ideate.open = false)}>{m.postmovo_sidebar_channels()}</Button
 									>{:else if build?.state === 'failed'}<Button
 										variant="ghost"

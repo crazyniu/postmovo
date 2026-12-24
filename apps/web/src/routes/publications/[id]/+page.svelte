@@ -362,7 +362,7 @@
 		await goto(
 			resolve(
 				// PostMovo fork: channels are fixed in Settings › Channels.
-				accountID ? `/settings?tab=channels&account_id=${accountID}` : '/settings?tab=channels'
+				accountID ? `/connections?account_id=${accountID}` : '/connections'
 			)
 		);
 	}

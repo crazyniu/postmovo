@@ -10,8 +10,8 @@ export type Webhook = components['schemas']['Webhook'];
 export type WebhookDelivery = components['schemas']['WebhookDelivery'];
 
 const webhooksKey = (workspaceId: string) => ['postmovo', 'webhooks', workspaceId] as const;
-const deliveriesKey = (workspaceId: string) =>
-	['postmovo', 'webhooks', workspaceId, 'deliveries'] as const;
+const deliveriesKey = (workspaceId: string, limit: number) =>
+	['postmovo', 'webhooks', workspaceId, 'deliveries', limit] as const;
 
 export function webhooksQueryOptions(workspaceId: string) {
 	return {
@@ -33,18 +33,18 @@ export function webhooksQueryOptions(workspaceId: string) {
 	};
 }
 
-export function webhookDeliveriesQueryOptions(workspaceId: string) {
+export function webhookDeliveriesQueryOptions(workspaceId: string, limit = 10) {
 	return {
 		enabled: Boolean(workspaceId),
 		staleTime: 15_000,
-		queryKey: deliveriesKey(workspaceId),
+		queryKey: deliveriesKey(workspaceId, limit),
 		queryFn: async ({ signal }: { signal: AbortSignal }) => {
 			const { data } = await queryGET({
 				signal,
 				fallback: m.postmovo_webhooks_load_failed(),
 				request: (requestSignal) =>
 					client.GET('/webhooks/deliveries', {
-						params: { query: { workspace_id: workspaceId, limit: 10 } },
+						params: { query: { workspace_id: workspaceId, limit } },
 						signal: requestSignal
 					})
 			});
