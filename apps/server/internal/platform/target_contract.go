@@ -35,13 +35,9 @@ func derivedTargetKey(provider, base string, settings map[string]interface{}) (s
 		if boardID := settingString(settings, "board_id"); boardID != "" {
 			return base + ":board:" + boardID, "target_key does not match the selected Pinterest board"
 		}
-	case providerPeerTube:
-		if channel := settingString(settings, "channel"); channel != "" {
-			return base + ":channel:" + channel, "target_key does not match the selected PeerTube channel"
-		}
 	case providerLemmy, providerPieFed:
 		if name, host, ok := ParseCommunityRef(settingString(settings, CommunitySettingCommunity)); ok && host != "" {
-			return CommunityTargetKey(provider, host, name), "target_key does not match the selected community"
+			return base + ":community:" + host + ":" + name, "target_key does not match the selected community"
 		}
 	}
 	return "", ""

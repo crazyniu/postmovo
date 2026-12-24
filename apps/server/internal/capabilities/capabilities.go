@@ -1994,7 +1994,7 @@ func ValidateTextContent(capability Capability, body, title, description string,
 		issues = append(issues, ValidationIssue{Severity: "error", Code: "text_too_long", Message: fmt.Sprintf("Text is over the %d character limit", capability.TextLimit), Provider: provider, Profile: profile, Field: "body"})
 	}
 	if capability.TitleRequired && strings.TrimSpace(title) == "" {
-		issues = append(issues, ValidationIssue{Severity: "error", Code: "title_required", Message: "Title is required", Provider: provider, Profile: profile, Field: "title"})
+		issues = append(issues, ValidationIssue{Severity: "error", Code: "title_required", Message: titleLabel(capability) + " is required", Provider: provider, Profile: profile, Field: "title"})
 	}
 	if capability.DescriptionRequired && strings.TrimSpace(description) == "" {
 		issues = append(issues, ValidationIssue{Severity: "error", Code: "description_required", Message: "Description is required", Provider: provider, Profile: profile, Field: "description"})
@@ -2003,6 +2003,16 @@ func ValidateTextContent(capability Capability, body, title, description string,
 	issues = append(issues, validateTextConstraint(capability, "title", title, capability.Content.Title)...)
 	issues = append(issues, validateTextConstraint(capability, "description", description, capability.Content.Description)...)
 	return append(issues, validateTitleDescriptionSettings(capability, title, description)...)
+}
+
+// titleLabel is what the network calls its title: an email has a subject.
+func titleLabel(capability Capability) string {
+	for _, field := range capability.Settings {
+		if field.Key == "title" {
+			return field.Label
+		}
+	}
+	return "Title"
 }
 
 func validateTitleDescriptionSettings(capability Capability, title, description string) []ValidationIssue {
@@ -3068,40 +3078,38 @@ func pixelfedSettings() []SettingDefinition {
 
 func peertubeSettings() []SettingDefinition {
 	return []SettingDefinition{
-		{Key: "channel", Label: "Channel", Type: "select", Control: "remote_picker", OptionsSource: "peertube_channels", Required: true, Help: "The PeerTube channel this video is published to."},
 		{Key: "title", Label: "Title", Type: "text", MediaShapes: []string{MediaShapeVideo}, Required: true},
 		{Key: "description", Label: "Description", Type: "textarea", MediaShapes: []string{MediaShapeVideo}},
-		{Key: "privacy", Label: "Privacy", Type: "select", Options: []string{"public", "unlisted", "private", "internal"}},
+		{Key: "privacy", Label: "Privacy", Type: "select", Default: "public", Options: []string{"public", "unlisted", "private", "internal"}},
 		{Key: "language", Label: "Language", Type: "tags", Control: "language", Help: "ISO 639 language code."},
 		{Key: "category", Label: "Category", Type: "select", Control: "remote_picker", OptionsSource: "peertube_categories"},
 		{Key: "licence", Label: "Licence", Type: "select", Control: "remote_picker", OptionsSource: "peertube_licences"},
 		{Key: "tags", Label: "Tags", Type: "tags", Help: "Up to 5 tags, 2-30 characters each."},
 		{Key: "nsfw", Label: "Sensitive content", Type: "boolean"},
 		{Key: "nsfw_summary", Label: "Sensitivity details", Type: "text", Dependencies: []SettingCondition{{Key: "nsfw", Operator: "equals", Value: true}}},
-		{Key: "comments_policy", Label: "Comments", Type: "select", Options: []string{"enabled", "disabled", "approval"}},
+		{Key: "comments_policy", Label: "Comments", Type: "select", Default: "enabled", Options: []string{"enabled", "disabled", "requires_approval"}},
 		{Key: "download_enabled", Label: "Allow downloads", Type: "boolean"},
 		{Key: "support", Label: "Support text", Type: "text"},
 		{Key: "caption_language", Label: "Caption language", Type: "tags", Control: "language", MediaShapes: []string{MediaShapeVideo}},
 	}
 }
 
-func communitySettings(optionsSource string) []SettingDefinition {
+func communitySettings(provider string) []SettingDefinition {
 	return []SettingDefinition{
-		{Key: "community", Label: "Community", Type: "select", Control: "remote_picker", OptionsSource: optionsSource, Required: true, Help: "Required. Search, paste a community address (!name@host), or choose a saved destination."},
-		{Key: "title", Label: "Title", Type: "text", Required: true, Help: "Required. Write a title for that community."},
-		{Key: "body", Label: "Body", Type: "textarea", Help: "Markdown-capable discussion text."},
+		{Key: "community", Label: "Community", Type: "select", Control: "remote_picker", OptionsSource: provider + "_communities", Required: true, Help: "Search, or paste a community address such as !name@host."},
+		{Key: "title", Label: "Title", Type: "text", Required: true},
 		{Key: "url", Label: "Link", Type: "url", Help: "Optional link for link and image posts."},
+		{Key: "language_id", Label: "Language", Type: "select", Control: "remote_picker", OptionsSource: provider + "_languages"},
 		{Key: "nsfw", Label: "NSFW", Type: "boolean"},
-		{Key: "language_id", Label: "Language ID", Type: "number", Help: "Numeric language ID on the connected instance, when the community requires one."},
 	}
 }
 
 func lemmySettings() []SettingDefinition {
-	return communitySettings("lemmy_communities")
+	return communitySettings(ProviderLemmy)
 }
 
 func piefedSettings() []SettingDefinition {
-	return communitySettings("piefed_communities")
+	return communitySettings(ProviderPieFed)
 }
 
 // devnullSettings returns the composer settings for dev/null. The CLI commit

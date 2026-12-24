@@ -124,8 +124,8 @@ func TestLemmyCommunitySearch(t *testing.T) {
 
 	adapter := NewLemmyAdapter(server.URL)
 	page, err := adapter.SearchPublishingOptions(t.Context(), "lemmy-jwt", PublishingOptionsInput{
-		Context: map[string]string{"query": "selfhost"},
-		Limit:   10,
+		Search: "selfhost",
+		Limit:  10,
 	})
 	require.NoError(t, err)
 	require.Len(t, page.Options, 1)
@@ -203,14 +203,17 @@ func TestLemmyImageUpload(t *testing.T) {
 }
 
 func TestResolveCommunityTargetKeys(t *testing.T) {
-	resolved, err := ResolveTargetKey("lemmy", "lemmy", "", map[string]interface{}{"community": "https://remote.example/c/selfhosted"})
+	// An account on a server of its own has that server in its key.
+	const account = "lemmy:https://home.example"
+	community := map[string]interface{}{"community": "https://remote.example/c/selfhosted"}
+	resolved, err := ResolveTargetKey("lemmy", account, "", community)
 	require.NoError(t, err)
-	require.Equal(t, "lemmy:community:remote.example:selfhosted", resolved)
+	require.Equal(t, account+":community:remote.example:selfhosted", resolved)
 
-	_, err = ResolveTargetKey("lemmy", "lemmy", "lemmy:community:other.example:selfhosted", map[string]interface{}{"community": "https://remote.example/c/selfhosted"})
+	again, err := ResolveTargetKey("lemmy", account, resolved, community)
+	require.NoError(t, err)
+	require.Equal(t, resolved, again)
+
+	_, err = ResolveTargetKey("lemmy", account, account+":community:other.example:selfhosted", community)
 	require.ErrorContains(t, err, "does not match")
-
-	resolved, err = ResolveTargetKey("peertube", "peertube", "", map[string]interface{}{"channel": "demos"})
-	require.NoError(t, err)
-	require.Equal(t, "peertube:channel:demos", resolved)
 }

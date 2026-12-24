@@ -3,7 +3,6 @@
 import { offNetwork } from './network-deletion.ts';
 import {
 	dayInZone,
-	postText,
 	renditionSentTime,
 	renditionTime,
 	type FreeSlot,
@@ -11,6 +10,7 @@ import {
 	type Rendition
 } from './queue.ts';
 import type { ChannelSelection } from './channel-filter.ts';
+import { excerptText, renditionTitle } from './post-title.ts';
 
 export type CalendarMode = 'day' | 'week' | 'month';
 export type CalendarStatus = 'queued' | 'draft' | 'published' | 'failed';
@@ -246,23 +246,11 @@ export function byHour<T extends { at: string }>(
 		.map(([hour, list]) => ({ hour, items: list }));
 }
 
-type TitledRendition = { title?: string; segments?: { title?: string }[] | null };
-
-// The headline a calendar card shows: the destination's own title (a YouTube
-// video's), else nothing, and the caller falls back to the post text.
-export function renditionTitle(rendition: TitledRendition): string {
-	return (
-		rendition.title?.trim() ||
-		rendition.segments?.find((segment) => segment.title?.trim())?.title?.trim() ||
-		''
-	);
-}
-
 // The words an entry stands for: one channel's own title or text, or what
 // several channels share.
 export function calendarGroupText(item: CalendarGroup): string {
 	const single = item.renditions.length === 1 ? item.renditions[0] : undefined;
-	return (single && renditionTitle(single)) || postText(item.publication, single);
+	return (single && renditionTitle(single)) || excerptText(item.publication, single);
 }
 
 // True once every channel of a sent entry has lost it on its network (#108).

@@ -189,7 +189,6 @@ func TestPeerTubeResumableUploadAndPublish(t *testing.T) {
 	// reconcile; Publish itself reports no terminal error.
 	result, err := adapter.Publish(t.Context(), "atok", "demos", &PublishRequest{
 		PlatformMediaIDs: []string{uuid},
-		Settings:         map[string]interface{}{"channel": "demos"},
 	})
 	require.NoError(t, err)
 	require.Equal(t, PublishSubmissionPending, result.SubmissionState)

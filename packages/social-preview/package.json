@@ -8,17 +8,25 @@
       "svelte": "./src/index.ts",
       "types": "./src/index.ts",
       "default": "./src/index.ts"
-    }
+    },
+    "./markdown-marks": "./src/markdown-marks.ts",
+    "./markdown-text": "./src/markdown-text.ts"
   },
   "scripts": {
     "test": "vitest run"
   },
   "dependencies": {
     "@lucide/svelte": "^0.577.0",
+    "mdast-util-from-markdown": "^2.0.3",
+    "mdast-util-gfm-strikethrough": "^2.0.0",
+    "mdast-util-gfm-table": "^2.0.0",
+    "micromark-extension-gfm-strikethrough": "^2.1.0",
+    "micromark-extension-gfm-table": "^2.1.2",
     "pdfjs-dist": "5.4.296"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@types/mdast": "^4.0.4",
     "@vitest/browser-playwright": "^4.1.12",
     "playwright": "1.61.1",
     "vite": "^8.3.6",

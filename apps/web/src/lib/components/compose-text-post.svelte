@@ -40,6 +40,7 @@
 		PreviewPoll,
 		PreviewSegment
 	} from '@openpost/social-preview';
+	import { usesMarkdown, withoutMarks } from '@openpost/social-preview/markdown-marks';
 	import type { Snippet } from 'svelte';
 	import type { PreparedToolDraft } from '#lib/composer/tool-draft-storage.ts';
 	import SharedPollEditor from './compose/shared-poll-editor.svelte';
@@ -826,6 +827,7 @@
 	const totalChars = $derived(posts.reduce((sum, p) => sum + p.content.length, 0));
 	const textComposerMode = $derived<ComposerModeKey>(isThread ? 'thread' : 'post');
 	const autoSavesDraft = $derived(!isEditMode || initialPublication?.status === 'draft');
+	const savingEdits = $derived(isSaving && !autoSavesDraft);
 	const composerWorkspaceStateDirty = $derived(
 		hasPendingPasteMediaUploads ||
 			((hasContent || Boolean(lastSavedSnapshot)) && getSaveSnapshot() !== lastSavedSnapshot) ||
@@ -3238,6 +3240,10 @@
 		}, 2000);
 	}
 
+	// The save under way, if any. A draft saves itself while its author goes on
+	// working, so sending waits for this one instead of locking the buttons.
+	let runningSave: Promise<string | null> = Promise.resolve(null);
+
 	function saveDraft(
 		options: {
 			saveAsCopy?: boolean;
@@ -3245,7 +3251,8 @@
 			allowEmpty?: boolean;
 		} = {}
 	): Promise<string | null> {
-		return saveDraftNow(options);
+		runningSave = saveDraftNow(options);
+		return runningSave;
 	}
 
 	function saveMutationViewIsCurrent(
@@ -3301,11 +3308,17 @@
 
 			if (!saveMutationViewIsCurrent(mutationSession, generation, workspaceId)) return null;
 			const createdPublication = !startingPublicationId;
-			if (!options.saveAsCopy && getSaveSnapshot() === snapshot) {
+			const typedMeanwhile = getSaveSnapshot() !== snapshot;
+			// The first save gives the text a draft of its own. Kept as "new", it would
+			// come back the next time someone starts a post, even after publishing.
+			if (!options.saveAsCopy && (createdPublication || !typedMeanwhile)) {
 				void removeUnsavedDraft(actorId, workspaceId, startingPublicationId);
 			}
 			publicationId = savedPublicationId;
 			revision = saved.revision;
+			if (!options.saveAsCopy && createdPublication && typedMeanwhile) {
+				void backUpUnsavedDraft(actorId, workspaceId, savedPublicationId);
+			}
 			reviewState = saved.review_state ?? '';
 			savedRenditions = saved.renditions;
 			refreshSavedTextCardPreviews();
@@ -3592,7 +3605,7 @@
 			if (!activeVariantAccountId && !isSubmitting) addPost();
 			return;
 		}
-		if (isSubmitting || isSaving) return;
+		if (isSubmitting || savingEdits) return;
 		if (!autoSavesDraft) {
 			if (canSaveEditedPost) void saveEditedPost();
 		} else if (connectsFirst) {
@@ -3776,6 +3789,7 @@
 		isSubmitting = true;
 
 		try {
+			await runningSave;
 			if (isThread) {
 				const validPosts = posts.filter(
 					(post) => post.content.trim().length > 0 || post.mediaIds.length > 0
@@ -4417,6 +4431,11 @@
 		return formatScheduleLabel(date, time);
 	});
 
+	function suggestedTitle(provider: string): string {
+		const first = posts[0]?.content.trim().split('\n')[0] ?? '';
+		return usesMarkdown(provider) ? withoutMarks(first) : first;
+	}
+
 	function nativePreviewTitle(account: SocialAccount): string | undefined {
 		const provider = getPlatformKey(account.platform);
 		if (
@@ -4443,7 +4462,7 @@
 				values.video_title ||
 				values.pin_title ||
 				// PostMovo: these two go out without a title unless one is written.
-				(['tumblr', 'whop'].includes(provider) ? '' : posts[0]?.content.split('\n')[0]) ||
+				(['tumblr', 'whop'].includes(provider) ? '' : suggestedTitle(provider)) ||
 				''
 		);
 	}
@@ -5326,7 +5345,7 @@
 			{accountIssues}
 			{accountConstraints}
 			bind:selectedSetId={selectedSocialSetId}
-			disabled={isSaving || isSubmitting}
+			disabled={savingEdits || isSubmitting}
 			autoApplyDefault={!initialPublication && !publicationId}
 			onApply={applySocialSet}
 			onToggle={(account) => toggleAccount(account.id)}
@@ -5366,7 +5385,7 @@
 	<ComposerConnectActions
 		{saveIndicator}
 		canSave={hasContent || Boolean(publicationId)}
-		busy={isSubmitting || isSaving || isDeleting}
+		busy={isSubmitting || savingEdits || isDeleting}
 		onConnect={canConnectAccounts ? () => void openConnectDialog() : undefined}
 		onDelete={publicationId ? requestDraftDelete : undefined}
 	/>
@@ -5378,7 +5397,7 @@
 	{@const queueLabel = queueSlotLabel
 		? m.compose_queue_at_slot({ schedule: queueSlotLabel })
 		: m.compose_queue_next_slot()}
-	{@const busy = isSubmitting || isSaving || (autoSavesDraft && deliveryFeedback.length > 0)}
+	{@const busy = isSubmitting || savingEdits || (autoSavesDraft && deliveryFeedback.length > 0)}
 	{#key autoSavesDraft}
 		<ComposerPublishActions
 			class={className}
@@ -6632,6 +6651,9 @@
 				? (capabilityResolver.resolvedCapabilities[settingsAccount.id]?.posting_as ?? '')
 				: ''}
 			settings={settingsDialogFields}
+			loading={Boolean(settingsAccount) &&
+				!capabilityResolver.resolvedCapabilities[settingsAccount?.id ?? ''] &&
+				!capabilityResolver.capabilityResolveError}
 			emptySettingsHint={settingsDialogEmptyHint}
 			onAddMedia={settingsAccount?.id === activeVariantAccountId &&
 			activePost &&

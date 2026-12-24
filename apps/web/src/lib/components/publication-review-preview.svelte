@@ -12,7 +12,10 @@
 	import { capabilityCatalogQueryOptions } from '@openpost/query-catalog';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { settingLabel } from '#lib/setting-label.ts';
+	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
 	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
+	import { renditionSentTime, renditionTime } from '#lib/postmovo/publish/queue.ts';
+	import { withoutMarks } from '@openpost/social-preview/markdown-marks';
 	let {
 		publication,
 		accounts,
@@ -98,6 +101,19 @@
 			account_avatar_url: identity.avatar_url ?? ''
 		};
 	}
+	// When a post is out, its preview carries that moment instead of "now".
+	function postedAt(rendition: components['schemas']['RenditionResponse']): string | undefined {
+		const at =
+			rendition.status === 'published'
+				? renditionSentTime(publication, rendition)
+				: renditionTime(publication, rendition);
+		if (!at) return undefined;
+		return new Intl.DateTimeFormat(timeLocale(), {
+			dateStyle: 'medium',
+			timeStyle: 'short',
+			timeZone: publishTimeZone()
+		}).format(new Date(at));
+	}
 	function time(value: string) {
 		return new Intl.DateTimeFormat(getLocaleTag(), {
 			dateStyle: 'medium',
@@ -136,11 +152,12 @@
 							destinationTitle(settings(rendition.settings)) ||
 							(rendition.segments?.[0]?.title?.trim()
 								? rendition.segments[0].title
-								: rendition.title || publication.title),
+								: withoutMarks(rendition.title || publication.title)),
 						subtitle: rendition.segments?.[0]?.description?.trim()
 							? rendition.segments[0].description
 							: rendition.description,
 						destinationSettings: settings(rendition.settings),
+						createdAtLabel: postedAt(rendition),
 						segments: (rendition.segments ?? []).map((segment) => ({
 							id: segment.id,
 							text: segment.body,

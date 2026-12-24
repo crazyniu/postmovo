@@ -7,7 +7,7 @@
   import PreviewActions from "./PreviewActions.svelte";
   import PreviewAttachment from "./PreviewAttachment.svelte";
   import PreviewAvatar from "./PreviewAvatar.svelte";
-  import RichText from "./RichText.svelte";
+  import MarkdownText from "./MarkdownText.svelte";
   import PreviewMedia from "./PreviewMedia.svelte";
   const t = previewLabels();
 
@@ -27,6 +27,10 @@
   const communityLabel = $derived.by(() => {
     const raw = model.subtitle?.trim();
     if (!raw) return "";
+    // A community is stored as its web address: https://host/c/name, or
+    // https://host/c/name@elsewhere for one that lives on another server.
+    const address = /^https?:\/\/([^/]+)\/c\/([^/?#@]+)(?:@([^/?#]+))?/u.exec(raw);
+    if (address) return `!${address[2]}@${address[3] ?? address[1]}`;
     const bare = raw.replace(/^[r!]?\/?/u, "");
     return (platform === "reddit" ? "r/" : "!") + bare;
   });
@@ -79,7 +83,7 @@
     </div>
   {/if}
 
-  {#if editing()?.text}<div class="post-body">{@render editing()!.text(primary)}</div>{:else if body}<p class="post-body" dir="auto"><RichText text={body} {platform} mentions={primary.mentions} /></p>{/if}
+  {#if editing()?.text}<div class="post-body">{@render editing()!.text(primary)}</div>{:else if body}<div class="post-body"><MarkdownText text={body} {platform} mentions={primary.mentions} /></div>{/if}
   {#if model.card}
     <PreviewAttachment segment={primary} card={model.card} {platform} />
   {/if}
@@ -150,10 +154,6 @@
     padding: 0.5rem 1rem 0;
     font-size: 0.9rem;
     line-height: 1.5;
-    white-space: pre-wrap;
-    unicode-bidi: plaintext;
-    text-align: start;
-    overflow-wrap: anywhere;
   }
 
   .community-preview :global(.preview-actions) {

@@ -55,7 +55,6 @@ type CommunityIdentity struct {
 const (
 	CommunitySettingCommunity  = "community"
 	CommunitySettingTitle      = "title"
-	CommunitySettingBody       = "body"
 	CommunitySettingURL        = "url"
 	CommunitySettingNSFW       = "nsfw"
 	CommunitySettingLanguageID = "language_id"
@@ -169,16 +168,11 @@ func communityTitle(title string, settings map[string]interface{}) string {
 	return strings.TrimSpace(textutil.FirstNonEmpty(settingString(settings, CommunitySettingTitle), title))
 }
 
-// communityBody is the text written for the community, else the post's own.
-func communityBody(content string, settings map[string]interface{}) string {
-	return strings.TrimSpace(textutil.FirstNonEmpty(settingString(settings, CommunitySettingBody), content))
-}
-
 // communityPost is the body and address of a post. A community post has one
 // address: a picture takes it, and a link written for the post moves into the
 // text so that neither is lost.
 func communityPost(req *PublishRequest) (body, address, altText string) {
-	body = communityBody(req.Content, req.Settings)
+	body = keepLineBreaks(strings.TrimSpace(req.Content))
 	link := settingString(req.Settings, CommunitySettingURL)
 	for index, id := range req.PlatformMediaIDs {
 		picture := strings.TrimSpace(id)
@@ -274,6 +268,76 @@ func communityResolveQuery(provider, ref string) (string, error) {
 	return ref, nil
 }
 
+// searchCommunities serves the community picker: before anything is typed the
+// communities the account follows, else those of its own server; a pasted
+// address as it is; and otherwise a search. Communities that only take posts
+// from moderators are left out.
+func searchCommunities[T any](ctx context.Context, provider, instanceURL, api, token string, input PublishingOptionsInput, identity func(T) CommunityIdentity) (PublishingOptionsPage, error) {
+	search := strings.TrimSpace(input.Search)
+	limit := input.Limit
+	if limit <= 0 || limit > 25 {
+		limit = 25
+	}
+	if _, host, ok := ParseCommunityRef(search); ok && host != "" {
+		community, err := resolveCommunity(ctx, provider, instanceURL, api+"/resolve_object", token, search, provider+" community resolution", identity)
+		if err == nil {
+			return communityOptions(community), nil
+		}
+	}
+	path, queries := api+"/community/list", []url.Values{{"type_": {"Subscribed"}}, {"type_": {"Local"}}}
+	if search != "" {
+		path, queries = api+"/search", []url.Values{{"type_": {"Communities"}, "q": {search}}}
+	}
+	for _, query := range queries {
+		query.Set("limit", strconv.Itoa(limit))
+		response, err := communityJSONGet[struct {
+			Communities []T `json:"communities"`
+		}](ctx, instanceURL, path, query, token, provider+" communities")
+		if err != nil {
+			return PublishingOptionsPage{}, err
+		}
+		communities := make([]CommunityIdentity, 0, len(response.Communities))
+		for _, view := range response.Communities {
+			communities = append(communities, identity(view))
+		}
+		if page := communityOptions(communities...); len(page.Options) > 0 {
+			return page, nil
+		}
+	}
+	return PublishingOptionsPage{}, nil
+}
+
+// communityLanguage is a language a server lets its posts be marked with.
+type communityLanguage struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+}
+
+func communityLanguageOptions(languages []communityLanguage, input PublishingOptionsInput) PublishingOptionsPage {
+	options := make([]DestinationOption, 0, len(languages))
+	for _, language := range languages {
+		// ID 0 means no language, which is what a post without one gets.
+		if language.ID > 0 {
+			options = append(options, DestinationOption{Value: strconv.FormatInt(language.ID, 10), Label: language.Name})
+		}
+	}
+	return paginateOptions(options, input.Search, input.Cursor, input.Limit)
+}
+
+func communityOptions(communities ...CommunityIdentity) PublishingOptionsPage {
+	page := PublishingOptionsPage{}
+	for _, community := range communities {
+		if community.ActorID == "" || community.PostingRestrictedToMods {
+			continue
+		}
+		page.Options = append(page.Options, DestinationOption{
+			Value: community.ActorID,
+			Label: CommunityDisplayRef(community.Name, community.Host) + " — " + community.Title,
+		})
+	}
+	return page
+}
+
 func communityCommentRef(provider string, postID int64, commentID string) string {
 	return provider + ":" + strconv.FormatInt(postID, 10) + ":" + commentID
 }
@@ -284,7 +348,7 @@ func replyToCommunityComment[T any](ctx context.Context, provider, instanceURL, 
 		return "", err
 	}
 	response, err := communityJSONPost[T](ctx, instanceURL, path, map[string]any{
-		contentField: strings.TrimSpace(message),
+		contentField: keepLineBreaks(strings.TrimSpace(message)),
 		"post_id":    postID,
 		"parent_id":  parentID,
 	}, token, label)

@@ -47,3 +47,14 @@ func TestDribbbleAsksForItsTitleInEveryDraft(t *testing.T) {
 		require.Equal(t, []string{"title"}, required, name)
 	}
 }
+
+func TestAnEmailAsksForItsSubject(t *testing.T) {
+	t.Parallel()
+	issues := Validate(ProviderListmonk, models.ContentProfileShortText, "Hello", "", "", nil, map[string]any{"list": "1"})
+	messages := make([]string, 0, len(issues))
+	for _, issue := range issues {
+		messages = append(messages, issue.Message)
+	}
+	require.Contains(t, messages, "Subject is required")
+	require.NotContains(t, messages, "Title is required")
+}

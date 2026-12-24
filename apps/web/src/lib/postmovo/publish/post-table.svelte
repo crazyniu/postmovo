@@ -14,7 +14,8 @@
 	import { numberKeys, type PostNumbers } from './post-numbers.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import type { PostRow } from './post-views.ts';
-	import { postText, postVideo, type Publication } from './queue.ts';
+	import { excerptText, sharedTitle } from './post-title.ts';
+	import { postVideo, type Publication } from './queue.ts';
 
 	let {
 		rows,
@@ -78,7 +79,8 @@
 			{#each rows as row (row.publication.id)}
 				{@const publication = row.publication}
 				{@const numbers = numbersOf(publication)}
-				{@const text = postText(publication) || publication.title || m.common_untitled_post()}
+				{@const text =
+					sharedTitle(publication) || excerptText(publication) || m.common_untitled_post()}
 				{@const video = Boolean(postVideo(publication))}
 				<Table.Row
 					class="cursor-pointer"

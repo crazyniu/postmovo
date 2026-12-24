@@ -65,14 +65,8 @@
 	import { offNetworkStatus } from './network-deletion.ts';
 	import PostCover from './post-cover.svelte';
 	import { postCover } from './post-cover.ts';
-	import {
-		dayInZone,
-		newPostHref,
-		postText,
-		timeInZone,
-		type Publication,
-		type Rendition
-	} from './queue.ts';
+	import { postName } from './post-title.ts';
+	import { dayInZone, newPostHref, timeInZone, type Publication, type Rendition } from './queue.ts';
 
 	let {
 		workspaceId,
@@ -460,7 +454,7 @@
 	async function plan(draft: Publication, at: string) {
 		moving = draft.id;
 		try {
-			const title = draft.title.trim() || postText(draft) || m.common_untitled_post();
+			const title = postName(draft) || m.common_untitled_post();
 			const saved = await planDraft(
 				{
 					id: draft.id,

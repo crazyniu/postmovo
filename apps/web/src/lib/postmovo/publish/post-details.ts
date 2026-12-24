@@ -18,17 +18,18 @@ export function videoFormat(rendition: DetailRendition, hasVideo: boolean): Vide
 	return hasVideo ? 'video' : null;
 }
 
-function setting(rendition: DetailRendition, key: string): string {
+/** One of a destination's own settings, when it is written text. */
+export function writtenSetting(rendition: Pick<Rendition, 'settings'>, key: string): string {
 	const value = rendition.settings?.[key];
 	// oxlint-disable-next-line anti-slop/no-runtime-typeof -- Destination settings are untyped provider JSON; this reads one string field from it.
 	return typeof value === 'string' ? value.trim() : '';
 }
 
 export function videoPrivacy(rendition: DetailRendition): Privacy | null {
-	const value = setting(rendition, 'privacy');
+	const value = writtenSetting(rendition, 'privacy');
 	return value === 'public' || value === 'unlisted' || value === 'private' ? value : null;
 }
 
 export function hasFirstComment(rendition: DetailRendition): boolean {
-	return setting(rendition, 'first_comment') !== '';
+	return writtenSetting(rendition, 'first_comment') !== '';
 }

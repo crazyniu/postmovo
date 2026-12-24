@@ -1,9 +1,9 @@
 // PostMovo fork: Publish's post search. A post matches when its text or a
 // channel's own version or title contains every word, ignoring case.
-import { renditionTitle } from './calendar.ts';
+import { renditionTitle } from './post-title.ts';
 import { postText, type Publication, type Rendition } from './queue.ts';
 
-type SearchedRendition = Pick<Rendition, 'body' | 'segments' | 'title'>;
+type SearchedRendition = Pick<Rendition, 'body' | 'segments' | 'title' | 'platform' | 'settings'>;
 type SearchedPublication = Pick<Publication, 'source_text' | 'segments' | 'title'> & {
 	renditions?: readonly SearchedRendition[] | null;
 };

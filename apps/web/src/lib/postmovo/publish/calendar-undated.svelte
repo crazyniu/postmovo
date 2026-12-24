@@ -10,7 +10,8 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import PlatformTile from '../platform-tile.svelte';
 	import PostCover from './post-cover.svelte';
-	import { postText, type Publication } from './queue.ts';
+	import { postName } from './post-title.ts';
+	import type { Publication } from './queue.ts';
 	import { tagHex, type Tag } from '../tags/tags.ts';
 
 	const marksShown = 3;
@@ -68,8 +69,7 @@
 		event.preventDefault();
 		onDropDated();
 	}
-	const title = (publication: Publication) =>
-		publication.title.trim() || postText(publication) || m.common_untitled_post();
+	const title = (publication: Publication) => postName(publication) || m.common_untitled_post();
 	const channelsOf = (publication: Publication) =>
 		(publication.renditions ?? []).map((rendition) =>
 			channelName(accountByID.get(rendition.social_account_id), rendition.platform)

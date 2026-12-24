@@ -144,7 +144,7 @@ func TestPieFedCommunitySearch(t *testing.T) {
 
 	adapter := NewPieFedAdapter(server.URL)
 	page, err := adapter.SearchPublishingOptions(t.Context(), "piefed-jwt", PublishingOptionsInput{
-		Context: map[string]string{"query": "meta"},
+		Search: "meta",
 	})
 	require.NoError(t, err)
 	require.Len(t, page.Options, 1)

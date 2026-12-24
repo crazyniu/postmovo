@@ -11,9 +11,9 @@
 	import { completeDestructiveAction } from '#lib/destructive-action-outcome.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
-	import { renditionTitle } from './calendar.ts';
+	import { excerptText, renditionTitle } from './post-title.ts';
 	import { deleteFromNetwork } from './network-deletion.ts';
-	import { postText, type Publication, type Rendition } from './queue.ts';
+	import type { Publication, Rendition } from './queue.ts';
 
 	let {
 		open = $bindable(false),
@@ -42,7 +42,7 @@
 	const network = $derived(rendition ? getPlatformName(rendition.platform) : '');
 	const summary = $derived(
 		publication && rendition
-			? renditionTitle(rendition) || postText(publication, rendition) || m.common_untitled_post()
+			? renditionTitle(rendition) || excerptText(publication, rendition) || m.common_untitled_post()
 			: ''
 	);
 

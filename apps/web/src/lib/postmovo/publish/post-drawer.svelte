@@ -33,9 +33,11 @@
 	import { serverWords } from '../server-words.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
-	import { addDays, renditionTitle } from './calendar.ts';
+	import { addDays } from './calendar.ts';
 	import { offNetwork } from './network-deletion.ts';
 	import { videoFormat } from './post-details.ts';
+	import { renditionTitle, sharedTitle } from './post-title.ts';
+	import PostWords from './post-words.svelte';
 	import PostIdChip from './post-id-chip.svelte';
 	import { numberLabels, shortNumber } from './number-labels.ts';
 	import {
@@ -157,12 +159,11 @@
 					item.provider === rendition.platform && item.output_profile === rendition.output_profile
 			)?.settings ?? [];
 		for (const [key, value] of Object.entries(rendition.settings ?? {})) {
-			if (key === 'title' && title) continue;
 			const setting = definitions.find((item) => item.key === key);
 			// A board or category chosen from the network's list is stored as its id.
 			if (setting?.options_source && setting.options_source !== 'tiktok_privacy_levels') continue;
 			const text = settingText(key).safeParse(value);
-			if (!text.success || !text.data) continue;
+			if (!text.success || !text.data || (key.endsWith('title') && text.data === title)) continue;
 			const choice = setting?.options?.find((option) => option === value);
 			rows.push({
 				label: setting ? catalogWords(settingLabel(setting)) : plainWords(key),
@@ -360,13 +361,10 @@
 						<h3 id="post-drawer-content" class={heading}>{m.settings_instance_content()}</h3>
 						<div class="space-y-3 rounded-xl border bg-card p-3">
 							{#each blocks as block, index (block.id)}
+								{@const title = index === 0 ? sharedTitle(publication) || block.title : block.title}
 								<div class={[index > 0 && 'border-t pt-3']}>
-									{#if block.title}<p class="font-semibold">{block.title}</p>{/if}
-									{#if block.body}
-										<p dir="auto" class="leading-6 [overflow-wrap:anywhere] whitespace-pre-wrap">
-											{block.body}
-										</p>
-									{/if}
+									{#if title}<p dir="auto" class="mb-1 font-semibold">{title}</p>{/if}
+									{#if block.body}<PostWords {publication} text={block.body} />{/if}
 								</div>
 							{:else}
 								<p class="text-muted-foreground">{m.common_untitled_post()}</p>

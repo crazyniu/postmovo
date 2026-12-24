@@ -36,7 +36,7 @@ func TestCommunityPostsKeepWhatWasWrittenForThem(t *testing.T) {
 		return &PublishRequest{
 			Title: "Post title", Content: "Post text",
 			PlatformMediaIDs: []string{"https://pictures.example/a.png"}, MediaAltTexts: []string{"A rack of servers"},
-			Settings: map[string]any{"community": "!selfhosted@remote.example", "title": "Community title", "body": "Community text", "url": "https://example.com/guide"},
+			Settings: map[string]any{"community": "!selfhosted@remote.example", "title": "Community title", "url": "https://example.com/guide"},
 		}
 	}
 	for name, network := range map[string]struct {
@@ -52,12 +52,11 @@ func TestCommunityPostsKeepWhatWasWrittenForThem(t *testing.T) {
 		post := *network.post
 		require.Equal(t, "Community title", post[network.title], name)
 		require.Equal(t, "https://pictures.example/a.png", post["url"], name)
-		require.Equal(t, "Community text\n\nhttps://example.com/guide", post["body"], name)
+		require.Equal(t, "Post text\n\nhttps://example.com/guide", post["body"], name)
 
 		plain := request()
 		plain.PlatformMediaIDs, plain.MediaAltTexts = nil, nil
 		delete(plain.Settings, "title")
-		delete(plain.Settings, "body")
 		_, err = network.adapter.Publish(t.Context(), "jwt", "5", plain)
 		require.NoError(t, err, name)
 		post = *network.post
