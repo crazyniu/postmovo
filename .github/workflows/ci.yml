@@ -248,6 +248,7 @@ jobs:
     uses: ./.github/workflows/deploy-app.yml
     secrets:
       CLOUDFLARE_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+      OPENPOST_DATABASE_URL: ${{ secrets.OPENPOST_DATABASE_URL }}
 
   deploy-site:
     name: Deploy site
