@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -25,6 +26,27 @@ func planRequired(err error) error {
 		return newProblem(http.StatusPaymentRequired, problemPlanRequired, refusal.Error())
 	}
 	return nil
+}
+
+// withPlanPage tells an assistant where the person behind it gets a plan, or
+// more of one: in a chat there is nothing to press. A refusal for any other
+// reason stays as it is.
+func (h *MCPHandler) withPlanPage(refusal *mcpError, workspaceID string) *mcpError {
+	switch refusal.Kind {
+	case problemPlanRequired, problemXLinksRequired, problemPaymentRequired:
+	default:
+		return refusal
+	}
+	if h.publicURL == "" {
+		return refusal
+	}
+	page := h.publicURL + "/settings?tab=plans"
+	if workspaceID != "" {
+		page += "&workspace_id=" + url.QueryEscape(workspaceID)
+	}
+	told := *refusal
+	told.Message += " Plans and billing: " + page
+	return &told
 }
 
 // replyRefusal answers a reply that can't go out: a person sends it on YouTube,
