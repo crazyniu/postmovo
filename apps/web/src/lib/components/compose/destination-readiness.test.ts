@@ -76,7 +76,7 @@ describe('readinessNoticeMessages', () => {
 		publishNow: (reason: string) => `Publish now: ${reason}`,
 		schedule: (reason: string) => `Schedule: ${reason}`
 	};
-	const reconnect = 'Reconnect this Bluesky account and approve the required access.';
+	const reconnect = 'Reconnect this Bluesky channel and allow the access it needs.';
 
 	it('says a blocker shared by both operations once', () => {
 		expect(

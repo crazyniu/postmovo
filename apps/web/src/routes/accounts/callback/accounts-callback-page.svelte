@@ -13,8 +13,8 @@
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import * as RadioGroup from '@openpost/ui/components/radio-group';
 	import { getPlatformName } from '#lib/utils.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import {
 		accountManagementReturnHref,
 		clearAccountManagementContinuation,
@@ -55,18 +55,6 @@
 			? m.accounts_callback_choose_many_heading({ platform: platformName })
 			: m.accounts_callback_choose_heading({ platform: platformName });
 	});
-	let expiresAtLabel = $derived.by(() => {
-		if (!selection?.expires_at) return '';
-		const expiresAt = new Date(selection.expires_at);
-		if (Number.isNaN(expiresAt.getTime())) return '';
-		return new Intl.DateTimeFormat(getLocaleTag(), {
-			month: 'short',
-			day: 'numeric',
-			hour: 'numeric',
-			minute: '2-digit'
-		}).format(expiresAt);
-	});
-
 	onMount(() => {
 		const params = new URLSearchParams(window.location.search);
 		const status = params.get('status') ?? 'success';
@@ -113,8 +101,9 @@
 
 			platform = data.platform || platform;
 			selection = data;
-			selectedId = '';
-			selectedIds = [];
+			const only = data.options.length === 1 ? (data.options[0]?.id ?? '') : '';
+			selectedId = only;
+			selectedIds = only ? [only] : [];
 			viewState = 'selection';
 		} catch (requestError) {
 			showError(toUserMessage(requestError, m.accounts_callback_selection_load_failed()));
@@ -174,15 +163,14 @@
 		return option.display_name || option.username || option.id;
 	}
 
+	/** The handle, or the network's ID where two accounts read the same. */
 	function optionSubtitle(option: SelectionOption) {
-		const parts = [formatSocialAccountName(option.username, platform), option.kind ?? '']
-			.map((part) => part.trim())
-			.filter(Boolean);
-		return parts.join(' · ');
-	}
-
-	function metadataEntries(option: SelectionOption) {
-		return Object.entries(option.extra ?? {}).filter(([, value]) => value);
+		const same = (other: SelectionOption) =>
+			optionTitle(other) === optionTitle(option) && other.username === option.username;
+		if (options.filter(same).length > 1) return option.id;
+		return option.username === optionTitle(option)
+			? ''
+			: formatSocialAccountName(option.username, platform);
 	}
 
 	function isSelected(optionId: string) {
@@ -211,12 +199,6 @@
 >
 	{#if viewState === 'selection'}
 		<form class="space-y-5" onsubmit={(event) => event.preventDefault()}>
-			{#if expiresAtLabel}
-				<p class="text-sm text-muted-foreground">
-					{m.accounts_callback_expires({ date: expiresAtLabel })}
-				</p>
-			{/if}
-
 			{#snippet optionCard(option: SelectionOption, multiple: boolean)}
 				<label
 					class={[
@@ -246,17 +228,8 @@
 						/>
 						{#if option.description}
 							<span class="block ps-[3.25rem] text-sm text-muted-foreground"
-								>{option.description}</span
+								>{serverWords(option.description)}</span
 							>
-						{/if}
-						{#if metadataEntries(option).length}
-							<span class="flex flex-wrap gap-2 ps-[3.25rem] pt-1">
-								{#each metadataEntries(option) as [key, value] (key)}
-									<span class="rounded-sm bg-muted px-2 py-1 text-xs text-muted-foreground">
-										{key.replaceAll('_', ' ')}: {value}
-									</span>
-								{/each}
-							</span>
 						{/if}
 					</span>
 				</label>

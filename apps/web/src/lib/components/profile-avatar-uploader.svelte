@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { toUserMessage, UserFacingError } from '#lib/errors.ts';
+	import { ApiProblem, toUserMessage, UserFacingError } from '#lib/errors.ts';
 	import { onDestroy } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
@@ -112,7 +112,7 @@
 			const response = await uploadAvatar(body, uploadController.signal, (value) => {
 				if (mounted && controller === uploadController) progress = value;
 			});
-			if (!response.avatar_url) throw new UserFacingError(m.avatar_upload_missing_url());
+			if (!response.avatar_url) throw new ApiProblem(502, '');
 			onComplete?.(response.avatar_url);
 			if (uploadController.signal.aborted || !mounted || controller !== uploadController) return;
 			open = false;
@@ -191,19 +191,19 @@
 			xhr.onload = () => {
 				cleanup();
 				if (xhr.status < 200 || xhr.status >= 300) {
-					reject(avatarUploadResponseError(xhr));
+					reject(new ApiProblem(xhr.status, parseAvatarUploadErrorDetail(xhr.responseText)));
 					return;
 				}
 				try {
 					onProgress(1);
 					resolve(parseAvatarUploadResponse(xhr.responseText));
 				} catch {
-					reject(new UserFacingError(m.avatar_upload_invalid_response()));
+					reject(new ApiProblem(502, ''));
 				}
 			};
 			xhr.onerror = () => {
 				cleanup();
-				reject(new UserFacingError(m.avatar_upload_network_error()));
+				reject(new TypeError('Failed to fetch'));
 			};
 			xhr.onabort = () => {
 				cleanup();
@@ -211,17 +211,6 @@
 			};
 			xhr.send(body);
 		});
-	}
-
-	function avatarUploadResponseError(xhr: XMLHttpRequest): Error {
-		const fallback = m.avatar_upload_http_error({ status: xhr.status || 0 });
-		try {
-			const detail = parseAvatarUploadErrorDetail(xhr.responseText);
-			if (detail) return new Error(detail);
-		} catch {
-			// The translated fallback includes the status without exposing an HTML proxy response.
-		}
-		return new Error(fallback);
 	}
 </script>
 

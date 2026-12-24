@@ -25,8 +25,8 @@
 		<Input
 			type="search"
 			bind:value={query}
-			aria-label={m.account_picker_search()}
-			placeholder={m.account_picker_search()}
+			aria-label={m.postmovo_composer_channels_search()}
+			placeholder={m.postmovo_composer_channels_search()}
 		/>
 	{/if}
 	<div class="account-picker-results">
@@ -35,7 +35,7 @@
 				{@render children(account)}
 			{:else}
 				<p class="col-span-full px-2 py-3 text-sm text-muted-foreground" role="status">
-					{query.trim() ? m.account_picker_no_matches() : m.compose_no_accounts()}
+					{query.trim() ? m.account_picker_no_matches() : m.postmovo_publish_no_channels()}
 				</p>
 			{/each}
 		</div>

@@ -88,6 +88,11 @@ const loaders = {
 		Promise.all([
 			import('emojibase-data/zh/compact.json'),
 			import('emojibase-data/zh/messages.json')
+		]),
+	'zh-hant': () =>
+		Promise.all([
+			import('emojibase-data/zh-hant/compact.json'),
+			import('emojibase-data/zh-hant/messages.json')
 		])
 } satisfies Record<string, Loader>;
 
@@ -102,6 +107,7 @@ const COMPONENT_GROUP = 2;
 
 /** The emojibase locale for an app locale: its language, else English. */
 export function emojiLocale(appLocale: string): EmojiLocale {
+	if (appLocale === 'zh-TW') return 'zh-hant';
 	const language = appLocale.toLowerCase().split('-')[0] ?? 'en';
 	return isEmojiLocale(language) ? language : 'en';
 }

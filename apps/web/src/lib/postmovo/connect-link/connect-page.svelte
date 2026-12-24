@@ -12,6 +12,7 @@
 	import StandaloneShell from '#lib/components/standalone-shell.svelte';
 	import YouTubeBrand from '#lib/components/youtube-brand.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { serverWords } from '../server-words.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import {
 		chooseAccounts,
@@ -93,7 +94,7 @@
 	const connectedName = $derived.by(() => {
 		const accounts = data?.accounts ?? [];
 		if (accounts.length === 1) return accounts[0].username;
-		if (accounts.length > 1) return m.analytics_account_total({ count: accounts.length });
+		if (accounts.length > 1) return m.theme_preview_channels({ count: accounts.length });
 		return getPlatformName(data?.platform ?? '');
 	});
 
@@ -184,7 +185,9 @@
 									>{option.display_name || option.username || option.id}</span
 								>
 								{#if option.description}
-									<span class="truncate text-xs text-muted-foreground">{option.description}</span>
+									<span class="truncate text-xs text-muted-foreground"
+										>{serverWords(option.description)}</span
+									>
 								{/if}
 							</span>
 						</label>

@@ -121,7 +121,7 @@ func (s *Service) prepareDeletion(ctx context.Context, workspaceID string, actor
 		return nil, nil, err
 	}
 	if confirmation.CanonicalName != workspace.Name {
-		return nil, nil, &UseCaseError{Kind: ErrorInvalid, Message: "Workspace name confirmation does not match the canonical name"}
+		return nil, nil, &UseCaseError{Kind: ErrorInvalid, Message: "The name you typed does not match the name of the workspace."}
 	}
 	blockers, err := s.blockers(ctx, s.db, workspace)
 	if err != nil {
@@ -152,7 +152,7 @@ func (s *Service) deleteInTransaction(ctx context.Context, tx bun.Tx, workspace 
 		return err
 	}
 	if current.Name != confirmation.CanonicalName {
-		return &UseCaseError{Kind: ErrorConflict, Message: "The Workspace name changed; review the deletion preview and enter the current canonical name"}
+		return &UseCaseError{Kind: ErrorConflict, Message: "The workspace was renamed in the meantime. Open this window again and type the new name."}
 	}
 	var member models.OrganizationMember
 	err := tx.NewSelect().Model(&member).Where("organization_id = ? AND user_id = ?", current.OrganizationID, actor.UserID).Scan(ctx)
@@ -253,7 +253,7 @@ func (s *Service) blockers(ctx context.Context, db deletionDB, workspace *models
 		return nil, err
 	}
 	if count <= 1 {
-		blockers = append(blockers, Blocker{Code: "final_workspace", Message: "Create another Workspace before deleting the Organization's final Workspace"})
+		blockers = append(blockers, Blocker{Code: "final_workspace", Message: "This is your only workspace. Create another one before you delete it."})
 	}
 	writes, err := db.NewSelect().Model((*models.ProviderWriteAttempt)(nil)).Where("workspace_id = ? AND status IN (?)", workspace.ID, bun.List([]string{"prepared", "sending", "ambiguous"})).Exists(ctx)
 	if err != nil {
@@ -265,10 +265,10 @@ func (s *Service) blockers(ctx context.Context, db deletionDB, workspace *models
 	}
 	writes = writes || jobWrites
 	if writes {
-		blockers = append(blockers, Blocker{Code: "pending_external_writes", Message: "Wait for publishing and provider actions to finish or resolve them before deleting this Workspace"})
+		blockers = append(blockers, Blocker{Code: "pending_external_writes", Message: "Posts of this workspace are still being published. Wait until they are done, then delete the workspace."})
 	}
 	if cleanup {
-		blockers = append(blockers, Blocker{Code: "pending_cleanup", Message: "Wait for the active Workspace cleanup job to finish before deleting this Workspace"})
+		blockers = append(blockers, Blocker{Code: "pending_cleanup", Message: "PostMovo is still cleaning up this workspace. Try again in a few minutes."})
 	}
 	return blockers, nil
 }

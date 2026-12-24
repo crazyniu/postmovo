@@ -127,7 +127,7 @@ export function providerDescription(provider: ProviderEntry): string {
 		case 'tiktok':
 			return m.accounts_provider_tiktok();
 		default:
-			return provider.description || m.common_connect_an_account();
+			return provider.description || m.postmovo_sidebar_connect_channel();
 	}
 }
 

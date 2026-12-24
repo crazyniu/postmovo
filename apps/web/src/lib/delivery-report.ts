@@ -1,6 +1,7 @@
 import type { components } from '#lib/api/types.js';
 import { deliveryStateLabel } from '#lib/delivery-presentation.ts';
 import { m } from '#lib/paraglide/messages.js';
+import { serverWords } from '#lib/postmovo/server-words.ts';
 
 type Destination = NonNullable<components['schemas']['PublicationResponse']['renditions']>[number];
 
@@ -31,11 +32,11 @@ export function buildDeliveryReport(
 		const delivery = destination.delivery;
 		lines.push(
 			'',
-			`${m.common_account()}: ${destinationName(destination)} (${destination.platform})`,
+			`${m.common_channel()}: ${destinationName(destination)} (${destination.platform})`,
 			`${m.common_status()}: ${deliveryStateLabel(delivery?.state || destination.status)}`
 		);
 		if (destination.error_message) {
-			lines.push(`${m.activity_report_reason()}: ${destination.error_message}`);
+			lines.push(`${m.activity_report_reason()}: ${serverWords(destination.error_message)}`);
 		}
 		const kind = delivery?.error_kind || destination.error_kind;
 		const code = delivery?.error_code || destination.error_code;

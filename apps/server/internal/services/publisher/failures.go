@@ -52,7 +52,7 @@ func (e *renditionCompletionError) DeliveryFailure() deliveryfailure.Failure {
 		Code:      "publication_finalization_pending",
 		Retryable: true,
 		Action:    deliveryfailure.ActionRetry,
-		Message:   "The provider accepted this post. PostMovo will retry saving its result without sending it again.",
+		Message:   "The provider accepted this post. PostMovo is still saving the result and does not send it again.",
 	}
 }
 

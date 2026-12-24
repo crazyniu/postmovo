@@ -386,7 +386,7 @@ function clientError(problem: Problem | undefined, status: number): ComposerClie
 	const conflict = parseDraftConflict(problem);
 	const message = conflict?.detail ?? (problem?.detail || '');
 	const error = conflict
-		? new ComposerClientError('conflict', message, conflict.conflict.current_revision)
+		? new ComposerClientError('conflict', message, conflict.currentRevision)
 		: new ComposerClientError(clientErrorCategory(status), message);
 	if (status > 0) error.status = status;
 	if (message) error.detail = message;

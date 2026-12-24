@@ -25,11 +25,17 @@ export function parseAvatarUploadResponse(source: string): AvatarUploadResponse 
 	return avatarURL ? { avatar_url: avatarURL } : {};
 }
 
-export function parseAvatarUploadErrorDetail(source: string): string | undefined {
-	const fields = responseFields(source);
-	for (const key of ['detail', 'error', 'title']) {
-		const value = responseString(fields.get(key))?.trim();
-		if (value) return value;
+/** The server's own explanation of a refused upload; empty when it gave none. */
+export function parseAvatarUploadErrorDetail(source: string): string {
+	try {
+		const fields = responseFields(source);
+		return (
+			responseString(fields.get('detail')) ??
+			responseString(fields.get('error')) ??
+			''
+		).trim();
+	} catch {
+		// A proxy may answer with an HTML page.
+		return '';
 	}
-	return undefined;
 }

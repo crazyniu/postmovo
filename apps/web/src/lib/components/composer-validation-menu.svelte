@@ -146,7 +146,7 @@
 									<span class="block">{issue.message}</span>
 									{#if issue.recoveryHref}
 										<span class="mt-1 block text-xs font-medium underline underline-offset-2"
-											>{m.compose_recovery_open_account()}</span
+											>{m.postmovo_publish_reconnect_channel()}</span
 										>
 									{:else if issue.mediaId && onSelect}<span
 											class="mt-1 block text-xs font-medium underline underline-offset-2"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readWords, translate } from './catalog-words.svelte.ts';
+import { loadServerWords, readWords, serverWords, translate } from './server-words.ts';
 
 const words = readWords({
 	Privacy: '公开范围',
@@ -9,7 +9,7 @@ const words = readWords({
 	'Your %s will be labeled as "Paid partnership".': '你的$1会标注为“付费合作”。'
 });
 
-describe('catalogue words', () => {
+describe('the words of the server', () => {
 	it('translates a known text and keeps an unknown one', () => {
 		expect(translate('Privacy', words)).toBe('公开范围');
 		expect(translate('A new setting', words)).toBe('A new setting');
@@ -28,5 +28,16 @@ describe('catalogue words', () => {
 		expect(translate('Your photo will be labeled as "Paid partnership".', words)).toBe(
 			'你的照片会标注为“付费合作”。'
 		);
+	});
+
+	it('gives the reason a post failed in the reader’s language', async () => {
+		await loadServerWords('zh');
+		expect(serverWords('TikTok signed this channel out. Reconnect it, then publish again.')).toBe(
+			'TikTok 的登录已失效。请重新连接该渠道，然后重新发布。'
+		);
+		expect(
+			serverWords('Your plan keeps 3 API keys. Revoke one or upgrade to create another.')
+		).toBe('API 密钥在当前套餐中最多保留 3 个。请撤销一个，或升级套餐后再创建。');
+		expect(serverWords('A sentence nobody translated')).toBe('A sentence nobody translated');
 	});
 });

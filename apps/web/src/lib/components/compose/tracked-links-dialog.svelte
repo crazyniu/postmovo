@@ -261,7 +261,7 @@
 					<p class="text-sm text-muted-foreground">{m.compose_links_select_accounts()}</p>
 				{:else if accounts.length && chosenRows.length}
 					<fieldset class="grid gap-1">
-						<legend class="mb-1 text-sm font-medium">{m.common_accounts()}</legend>
+						<legend class="mb-1 text-sm font-medium">{m.postmovo_sidebar_channels()}</legend>
 						{#each accounts as account (account.id)}
 							<label class="flex min-h-11 items-center gap-3 text-sm md:min-h-8">
 								<Checkbox
