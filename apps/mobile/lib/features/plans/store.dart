@@ -12,10 +12,7 @@ import 'plans_data.dart';
 import 'products.dart';
 import 'store_door.dart';
 
-/// The store of this phone, by its own name.
-String get storeName => defaultTargetPlatform == TargetPlatform.iOS ? 'App Store' : 'Google Play';
-
-/// The same store in the server's words.
+/// The store of this phone in the server's words. The app's sentences take it too and say its name.
 String get storeKey => defaultTargetPlatform == TargetPlatform.iOS ? 'app_store' : 'google_play';
 
 /// How buying or restoring ended.

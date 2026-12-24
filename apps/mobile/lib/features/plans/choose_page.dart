@@ -320,9 +320,9 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                             !plan.canManage
                                 ? t.ownerBuys
                                 : closed
-                                ? t.storeSoon(storeName)
+                                ? t.storeSoon(storeKey)
                                 : missing
-                                ? t.monthlyOnly(storeName, _order.name)
+                                ? t.monthlyOnly(storeKey, _order.name)
                                 : _terms(price, free),
                             textAlign: TextAlign.center,
                             style: Ty.cap.on(c.ink2),
@@ -345,10 +345,10 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
   String _terms(String price, int free) {
     final t = context.t, day = context.dayMonth(DateTime.now().plusDays(free));
     return switch ((free > 0, _order.yearly)) {
-      (true, false) => t.thenMonthly(day, price, storeName),
-      (true, true) => t.thenYearly(day, price, storeName),
-      (false, false) => t.renewsMonthly(price, storeName),
-      (false, true) => t.renewsYearly(price, storeName),
+      (true, false) => t.thenMonthly(day, price, storeKey),
+      (true, true) => t.thenYearly(day, price, storeKey),
+      (false, false) => t.renewsMonthly(price, storeKey),
+      (false, true) => t.renewsYearly(price, storeKey),
     };
   }
 }
@@ -658,7 +658,7 @@ class _PlanDonePageState extends ConsumerState<PlanDonePage> {
                       Text(
                         trial && plan.trialEnds != null
                             ? plan.subscribed
-                                  ? t.freeUntilText(context.dayMonth(plan.trialEnds!), storeName)
+                                  ? t.freeUntilText(context.dayMonth(plan.trialEnds!), storeKey)
                                   : t.trialOnText(context.dayMonth(plan.trialEnds!))
                             : t.planOnText(t.channelCount(plan.channels ?? plan.used)),
                         style: Ty.body.on(_white.withValues(alpha: .8)),

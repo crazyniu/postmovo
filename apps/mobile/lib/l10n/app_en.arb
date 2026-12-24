@@ -1051,7 +1051,7 @@
     }
   },
   "deleteAccountKeeps": "What is already on the networks stays there.",
-  "deleteAccountStore": "A plan bought in {store} keeps running until you cancel it there.",
+  "deleteAccountStore": "A plan bought in {store, select, app_store{the App Store} other{Google Play}} keeps running until you cancel it there.",
   "@deleteAccountStore": {
     "placeholders": {
       "store": {
@@ -1215,7 +1215,7 @@
       }
     }
   },
-  "storeClosed": "{store} can’t sell plans to this phone right now.",
+  "storeClosed": "{store, select, app_store{The App Store} other{Google Play}} can’t sell plans to this phone right now.",
   "@storeClosed": {
     "placeholders": {
       "store": {
@@ -1420,7 +1420,7 @@
     }
   },
   "ownerBuys": "Only the workspace owner can change the plan.",
-  "renewsMonthly": "Renews at {price} a month until you cancel in {store}.",
+  "renewsMonthly": "Renews at {price} a month until you cancel in {store, select, app_store{the App Store} other{Google Play}}.",
   "@renewsMonthly": {
     "placeholders": {
       "price": {
@@ -1431,7 +1431,7 @@
       }
     }
   },
-  "renewsYearly": "Renews at {price} a year until you cancel in {store}.",
+  "renewsYearly": "Renews at {price} a year until you cancel in {store, select, app_store{the App Store} other{Google Play}}.",
   "@renewsYearly": {
     "placeholders": {
       "price": {
@@ -1442,7 +1442,7 @@
       }
     }
   },
-  "thenMonthly": "Free until {day}. Then {price} a month until you cancel in {store}.",
+  "thenMonthly": "Free until {day}. Then {price} a month until you cancel in {store, select, app_store{the App Store} other{Google Play}}.",
   "@thenMonthly": {
     "placeholders": {
       "day": {
@@ -1456,7 +1456,7 @@
       }
     }
   },
-  "thenYearly": "Free until {day}. Then {price} a year until you cancel in {store}.",
+  "thenYearly": "Free until {day}. Then {price} a year until you cancel in {store, select, app_store{the App Store} other{Google Play}}.",
   "@thenYearly": {
     "placeholders": {
       "day": {
@@ -1470,7 +1470,7 @@
       }
     }
   },
-  "monthlyOnly": "{store} sells {plan} only by the month here.",
+  "monthlyOnly": "{store, select, app_store{The App Store} other{Google Play}} sells {plan} only by the month here.",
   "@monthlyOnly": {
     "placeholders": {
       "store": {
@@ -1524,7 +1524,7 @@
       }
     }
   },
-  "freeUntilText": "Free until {day}. Cancel in {store} before then and you pay nothing.",
+  "freeUntilText": "Free until {day}. Cancel in {store, select, app_store{the App Store} other{Google Play}} before then and you pay nothing.",
   "@freeUntilText": {
     "placeholders": {
       "day": {
@@ -1547,7 +1547,7 @@
   "later": "Later",
   "boughtOnWeb": "Bought on the web",
   "boughtOnWebText": "Your plan works here too. Change it or cancel it where you bought it, on a computer.",
-  "boughtIn": "Bought in {store}",
+  "boughtIn": "Bought in {store, select, app_store{the App Store} other{Google Play}}",
   "@boughtIn": {
     "placeholders": {
       "store": {
@@ -1586,7 +1586,7 @@
     }
   },
   "paymentReceipts": "Payment and receipts",
-  "inYourStore": "In your {store} account",
+  "inYourStore": "In your {store, select, app_store{App Store} other{Google Play}} account",
   "@inYourStore": {
     "placeholders": {
       "store": {
@@ -1643,7 +1643,7 @@
     }
   },
   "paymentFailed": "Your last payment didn’t go through",
-  "paymentFailedText": "{store} tries again in the next days. Your posts keep going out until then.",
+  "paymentFailedText": "{store, select, app_store{The App Store} other{Google Play}} tries again in the next days. Your posts keep going out until then.",
   "@paymentFailedText": {
     "placeholders": {
       "store": {
@@ -1700,7 +1700,7 @@
   "paymentStrip": "A payment didn’t go through",
   "isOn": "On",
   "gotIt": "Got it",
-  "storeSoon": "Plans aren’t on sale in {store} yet. Nothing is charged.",
+  "storeSoon": "Plans aren’t on sale in {store, select, app_store{the App Store} other{Google Play}} yet. Nothing is charged.",
   "@storeSoon": {
     "placeholders": {
       "store": {
@@ -1735,7 +1735,7 @@
       }
     }
   },
-  "buyConfirming": "{store} has your purchase. Your plan starts as soon as it is confirmed.",
+  "buyConfirming": "{store, select, app_store{The App Store} other{Google Play}} has your purchase. Your plan starts as soon as it is confirmed.",
   "@buyConfirming": {
     "placeholders": {
       "store": {
@@ -1743,7 +1743,7 @@
       }
     }
   },
-  "buyPending": "{store} is waiting for this payment. Your plan starts when it goes through.",
+  "buyPending": "{store, select, app_store{The App Store} other{Google Play}} is waiting for this payment. Your plan starts when it goes through.",
   "@buyPending": {
     "placeholders": {
       "store": {
@@ -1752,7 +1752,7 @@
     }
   },
   "buyCanceled": "Nothing was bought",
-  "buyElsewhere": "This {store} account already pays for another PostMovo account.",
+  "buyElsewhere": "This {store, select, app_store{App Store} other{Google Play}} account already pays for another PostMovo account.",
   "@buyElsewhere": {
     "placeholders": {
       "store": {
@@ -1761,7 +1761,7 @@
     }
   },
   "buyOtherStore": "This plan is already paid in another place. Change it where you bought it.",
-  "buyOtherAccount": "This plan was bought with another {store} account. Use that one to change it.",
+  "buyOtherAccount": "This plan was bought with another {store, select, app_store{App Store} other{Google Play}} account. Use that one to change it.",
   "@buyOtherAccount": {
     "placeholders": {
       "store": {
@@ -1772,7 +1772,7 @@
   "buyTwiceApple": "Your plan is already paid in another place. Cancel this purchase in the App Store and ask Apple for a refund.",
   "buyTwiceGoogle": "Your plan is already paid in another place. Google Play returns this payment.",
   "buyTest": "Test purchases don’t start a plan here.",
-  "buyFailed": "{store} couldn’t finish the purchase. Try again in a moment.",
+  "buyFailed": "{store, select, app_store{The App Store} other{Google Play}} couldn’t finish the purchase. Try again in a moment.",
   "@buyFailed": {
     "placeholders": {
       "store": {
