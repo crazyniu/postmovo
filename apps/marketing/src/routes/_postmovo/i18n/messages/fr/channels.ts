@@ -2,7 +2,7 @@ import type en from '../en/channels';
 
 // Channels index (`index`) and channel page (`page`) texts. Filled in by the page, keep as they
 // are: `{name}` (a network's name), `{formats}` / `{formatsText}` (from `pages.formats`),
-// `{names}` ("A, B et C"), `{open}` ("A, B ou C"), `{count}`, `{free}`, `{pricing}`.
+// `{names}` ("A, B et C"), `{open}` ("A, B ou C"), `{count}`, `{trial}`, `{pricing}`.
 // `{name}` must never follow a word that elides or agrees with it: no "de {name}", "d’{name}",
 // "que {name}", "le {name}". Write "sur {name}", "pour {name}", "publications {name}",
 // "quand {name}". The same goes for `{formatsText}`: "vos {formatsText}", never "de {formatsText}".
@@ -17,7 +17,7 @@ const channels: typeof en = {
 		openingSoon: 'Bientôt disponible',
 		band: {
 			title: 'Une publication, tous vos canaux',
-			text: 'Connectez vos canaux et programmez votre première publication en quelques minutes. C’est gratuit jusqu’à {free} canaux.'
+			text: 'Connectez vos canaux et programmez votre première publication en quelques minutes. Les {trial} premiers jours sont gratuits.'
 		},
 		faq: [
 			{
@@ -39,7 +39,7 @@ const channels: typeof en = {
 				]
 			},
 			{
-				question: 'Combien coûte chaque canal ?',
+				question: 'Combien coûte PostMovo ?',
 				answer: ['{pricing}']
 			},
 			{
@@ -306,10 +306,8 @@ const channels: typeof en = {
 			},
 			free: {
 				question: 'Existe-t-il un outil de programmation {name} gratuit ?',
-				answer: '{pricing}',
-				// For a channel the Free plan leaves out.
-				answerPaid:
-					'{name} fait partie des offres payantes, à partir de {price} par canal et par mois, ou {yearly} en facturation annuelle. L’offre gratuite couvre {free} autres canaux.'
+				answer:
+					'PostMovo est gratuit les {trial} premiers jours. Ensuite, les offres démarrent à {price} par mois pour {essentialsChannels} canaux, {name} compris.'
 			},
 			analytics: {
 				question: 'Quelles statistiques {name} PostMovo affiche-t-il ?',

@@ -10,7 +10,7 @@
 	import { articleCoverSizes, coverSources } from './cover-sources';
 	import { headingId, richText, type Block } from './content/blocks';
 	import type { PostCardData } from './content/cards';
-	import { freeChannels } from './pricing';
+	import { pricingValues } from './pricing';
 	import { channelList, formatShortDate, signupUrl, topicPath } from './site';
 
 	// One blog post or news update: a header with the cover beside it, the article with a share
@@ -150,7 +150,7 @@
 					</nav>
 				{/if}
 				<div class="pm-art-start" data-agent-exclude>
-					<p>Free for up to {freeChannels} channels</p>
+					<p>Free for the first {pricingValues.trial} days</p>
 					<a class="pm-btn pm-btn--primary" href={signupUrl}
 						>Get started for free<ChevronsRight aria-hidden="true" /></a
 					>
@@ -176,7 +176,7 @@
 					<h2 id="pm-art-try-title">{action}</h2>
 					<p>
 						Schedule to {channelList.length} networks from one calendar, by hand or through your AI agent.
-						It is free for up to {freeChannels} channels.
+						The first {pricingValues.trial} days are free.
 					</p>
 					<a class="pm-btn pm-btn--primary" href={signupUrl}
 						>Get started for free<ChevronsRight aria-hidden="true" /></a

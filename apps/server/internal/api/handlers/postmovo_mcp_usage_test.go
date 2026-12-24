@@ -19,7 +19,7 @@ func TestGetUsageReportsUsedLimitAndRemaining(t *testing.T) {
 
 	plans := postmovoplans.NewService(srv.db)
 	srv.handler.entitlement = plans
-	_, err := plans.SetPlan(t.Context(), "organization-1", postmovoplans.Essentials, 5, "monthly")
+	_, err := plans.SetPlan(t.Context(), "organization-1", postmovoplans.Essentials, 0, "monthly")
 	require.NoError(t, err)
 	now := time.Now().UTC()
 	month := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
@@ -36,12 +36,15 @@ func TestGetUsageReportsUsedLimitAndRemaining(t *testing.T) {
 	usage := result["structuredContent"].(map[string]any)
 	require.Equal(t, "essentials", usage["plan_id"])
 	metrics := usage["metrics"].([]any)
-	require.Len(t, metrics, 4)
+	require.Len(t, metrics, 5)
+	storage := metrics[0].(map[string]any)
+	require.Equal(t, "media_bytes_stored", storage["metric"])
+	require.EqualValues(t, 20<<30, storage["limit"])
 	// The organization's workspaces share one plan, so ws-2's posts count too.
-	require.Equal(t, map[string]any{"metric": "published_posts_monthly", "used": float64(12)}, metrics[0])
-	require.Equal(t, map[string]any{"metric": "social_accounts", "used": float64(2), "limit": float64(5), "remaining": float64(3)}, metrics[1])
-	require.Equal(t, "team_members", metrics[2].(map[string]any)["metric"])
-	require.Equal(t, map[string]any{"metric": "tracked_links_monthly", "used": float64(2)}, metrics[3])
+	require.Equal(t, map[string]any{"metric": "published_posts_monthly", "used": float64(12)}, metrics[1])
+	require.Equal(t, map[string]any{"metric": "social_accounts", "used": float64(2), "limit": float64(5), "remaining": float64(3)}, metrics[2])
+	require.Equal(t, "team_members", metrics[3].(map[string]any)["metric"])
+	require.Equal(t, map[string]any{"metric": "tracked_links_monthly", "used": float64(2)}, metrics[4])
 }
 
 func TestGetUsageFollowsThePlan(t *testing.T) {
@@ -53,7 +56,7 @@ func TestGetUsageFollowsThePlan(t *testing.T) {
 	result := free["structuredContent"].(map[string]any)
 	require.Equal(t, "free", result["plan_id"])
 	require.Contains(t, result["metrics"], map[string]any{"metric": "social_accounts", "used": float64(2), "limit": float64(3), "remaining": float64(1)})
-	_, err := plans.SetPlan(t.Context(), "organization-1", postmovoplans.Essentials, 5, "monthly")
+	_, err := plans.SetPlan(t.Context(), "organization-1", postmovoplans.Essentials, 0, "monthly")
 	require.NoError(t, err)
 	paid := mcpRequireToolSuccess(t, srv, "usage-paid", "get_usage", map[string]any{"workspace_id": "ws-2"})
 	result = paid["structuredContent"].(map[string]any)

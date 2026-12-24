@@ -4,14 +4,12 @@ import test from "node:test";
 import { syncCatalog } from "./paddle-catalog.mjs";
 
 const appURL = "https://app.example.com";
-const rates = (first) => ({
+const catalog = (essentials) => ({
   yearly_months: 10,
-  plans: {
-    essentials: [
-      { through: 10, monthly: first },
-      { through: 25, monthly: 4 },
-    ],
-    team: [{ through: 10, monthly: 12 }],
+  trial_days: 14,
+  packages: {
+    essentials: { monthly: essentials, channels: 5 },
+    team: { monthly: 39, channels: 15 },
   },
 });
 
@@ -35,25 +33,34 @@ function fakePaddle() {
   return { stored, call };
 }
 
+const active = (stored) => stored.prices.filter((price) => price.status !== "archived");
+
 test("creates the catalog once and keeps it on the next run", async () => {
   const { stored, call } = fakePaddle();
-  const first = await syncCatalog({ call, rates: rates(6), appURL });
-  assert.deepEqual(first.done, { products: 2, prices: 6, replaced: 0, webhook: true, token: true });
+  const first = await syncCatalog({ call, catalog: catalog(19), appURL });
+  assert.deepEqual(first.done, { products: 2, prices: 8, replaced: 0, webhook: true, token: true });
   assert.equal(first.clientToken, "live_browser");
   assert.equal(first.webhookSecret, "pdl_ntfset_secret");
   assert.equal(
     stored["notification-settings"][0].destination,
     "https://app.example.com/api/v1/plans/paddle/webhook",
   );
+  assert.match(stored.products[0].description, /5 channels/);
 
-  const yearly = stored.prices.find(
-    (price) => price.custom_data.postmovo_price === "essentials:yearly:1",
+  const priced = Object.fromEntries(
+    stored.prices.map((price) => [price.custom_data.postmovo_price, price]),
   );
-  assert.equal(yearly.unit_price.amount, "4000");
-  assert.deepEqual(yearly.billing_cycle, { interval: "year", frequency: 1 });
-  assert.deepEqual(yearly.quantity, { minimum: 1, maximum: 15 });
+  assert.equal(priced["essentials:monthly"].unit_price.amount, "1900");
+  assert.equal(priced["essentials:monthly"].trial_period, null);
+  assert.equal(priced["team:yearly:trial"].unit_price.amount, "39000");
+  assert.deepEqual(priced["team:yearly:trial"].billing_cycle, { interval: "year", frequency: 1 });
+  assert.deepEqual(priced["team:yearly:trial"].trial_period, {
+    interval: "day",
+    frequency: 14,
+    requires_payment_method: true,
+  });
 
-  const second = await syncCatalog({ call, rates: rates(6), appURL });
+  const second = await syncCatalog({ call, catalog: catalog(19), appURL });
   assert.deepEqual(second.done, {
     products: 0,
     prices: 0,
@@ -63,18 +70,28 @@ test("creates the catalog once and keeps it on the next run", async () => {
   });
 });
 
-test("replaces only the prices whose rate changed", async () => {
+test("replaces only the prices that changed", async () => {
   const { stored, call } = fakePaddle();
-  await syncCatalog({ call, rates: rates(6), appURL });
-  const { done } = await syncCatalog({ call, rates: rates(7), appURL });
-  assert.equal(done.prices, 2);
-  assert.equal(done.replaced, 2);
-  const active = stored.prices.filter(
-    (price) =>
-      price.status !== "archived" && price.custom_data.postmovo_price === "essentials:monthly:0",
-  );
+  await syncCatalog({ call, catalog: catalog(19), appURL });
+  const { done } = await syncCatalog({ call, catalog: catalog(24), appURL });
+  assert.equal(done.prices, 4);
+  assert.equal(done.replaced, 4);
   assert.deepEqual(
-    active.map((price) => price.unit_price.amount),
-    ["700"],
+    active(stored)
+      .filter((price) => price.custom_data.postmovo_price === "essentials:monthly")
+      .map((price) => price.unit_price.amount),
+    ["2400"],
   );
+});
+
+test("archives the prices of a plan that is no longer sold and leaves other products alone", async () => {
+  const { stored, call } = fakePaddle();
+  stored.prices.push(
+    { id: "old", custom_data: { postmovo_price: "team:monthly:0" } },
+    { id: "foreign", custom_data: null },
+  );
+  const { done } = await syncCatalog({ call, catalog: catalog(19), appURL });
+  assert.equal(done.replaced, 1);
+  assert.equal(stored.prices.find((price) => price.id === "old").status, "archived");
+  assert.equal(stored.prices.find((price) => price.id === "foreign").status, undefined);
 });

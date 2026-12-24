@@ -31,6 +31,10 @@ Mail goes out through Cloudflare Email Sending for `postmovo.com`: `OPENPOST_EMA
 
 A changed variable or secret starts a new Worker version. The Worker compares its settings with those the running server started with once a minute and restarts the server when they differ, so a new value works within about two minutes.
 
+## Payments
+
+The plans go on sale when the four `OPENPOST_PADDLE_*` settings are on the Worker; `scripts/paddle-catalog.mjs` writes them to a file after it has set up the Paddle account. Set `POSTMOVO_FREE_PLAN_ENDS` to that moment in the same step, and turn on `plansOnSale` in the site's `_postmovo/pricing.ts`. Organizations made earlier keep the Free plan.
+
 ## Phone stores
 
 The plans of the phone app need the `POSTMOVO_APP_STORE_*` and `POSTMOVO_GOOGLE_PLAY_*` secrets. The stores send their notifications here:

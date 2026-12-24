@@ -533,7 +533,7 @@ func (s *Service) give(ctx context.Context, current state, next, known, before *
 	}
 	product := mustParse(next.ProductID)
 	apply := func(organizationID string) error {
-		return s.plans.ApplySubscription(ctx, organizationID, subscription, product.Plan, product.Channels, product.Cycle)
+		return s.plans.ApplySubscription(ctx, organizationID, subscription, product.Plan, product.Cycle)
 	}
 	err := apply(next.OrganizationID)
 	if errors.Is(err, postmovoplans.ErrOtherSubscription) {

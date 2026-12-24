@@ -3,7 +3,7 @@
 // them; the pages' own texts are in `features.ts` and `channels.ts`.
 //
 // Words in braces are filled in by the page: `{count}` (how many networks), `{name}` (a channel's
-// name), `{free}` (how many channels are free), `{formats}` (what it publishes, as written under `formats.*.title`) and `{formatsText}`
+// name), `{trial}` (how many days are free), `{formats}` (what it publishes, as written under `formats.*.title`) and `{formatsText}`
 // (the same, as written under `formats.*.text`). Keep them as they are in every language.
 // Channel and product names (YouTube, X, PostMovo, Insights) stay as they are.
 //
@@ -57,14 +57,11 @@ const pages = {
 	channel: {
 		title: '{name} scheduler: {formats} - PostMovo',
 		// Takes the place of `title` when a channel's name and formats make that too long.
-		titleShort: 'Free {name} scheduler - PostMovo',
+		titleShort: '{name} scheduler, free for {trial} days - PostMovo',
 		description:
-			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them for you. Free for up to {free} channels.',
+			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them for you. The first {trial} days are free.',
 		descriptionWithInsights:
-			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Insights. Free for {free} channels.',
-		// For a channel the Free plan leaves out.
-		descriptionPaid:
-			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Insights. {name} is part of the paid plans.'
+			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Insights. Free for {trial} days.'
 	},
 	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
 	// inside a sentence ("Schedule YouTube videos & shorts in bulk"). Use the words each network

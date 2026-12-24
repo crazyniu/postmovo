@@ -32,7 +32,6 @@ type phoneStores struct {
 // phonePlanNext is the smaller plan that follows when the paid period ends.
 type phonePlanNext struct {
 	Plan         string    `json:"plan"`
-	Channels     int       `json:"channels"`
 	BillingCycle string    `json:"billing_cycle"`
 	At           time.Time `json:"at"`
 }
@@ -50,7 +49,7 @@ func (h *PlansHandler) phoneStores(ctx context.Context, standing postmovoplans.S
 		out.Account = standing.OrganizationID
 	}
 	if next := offer.Next; next != nil {
-		out.Next = &phonePlanNext{Plan: string(next.Plan), Channels: next.Channels, BillingCycle: next.Cycle, At: next.At}
+		out.Next = &phonePlanNext{Plan: string(next.Plan), BillingCycle: next.Cycle, At: next.At}
 	}
 	return out, nil
 }

@@ -1,8 +1,6 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
-	import Minus from '@lucide/svelte/icons/minus';
-	import Plus from '@lucide/svelte/icons/plus';
 	import Doodle from './Doodle.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import { currentLocale, fill, localize, messages } from './i18n';
@@ -10,40 +8,33 @@
 	import { reveal } from './motion';
 	import {
 		comparison,
-		maxChannels,
 		planCards,
 		planMonthly,
 		planTotal,
-		pricingValues,
+		planValues,
+		plansOnSale,
 		usd,
-		volumeBands,
 		type BillingCycle
 	} from './pricing';
 	import { signupUrl } from './site';
 
-	// Buffer's pricing layout: one channel count and one billing choice drive every card.
-	let channels = $state(1);
-	// It opens on monthly billing, like the plans panel in the app.
+	// One billing choice drives every price. It opens on monthly, like the plans panel in the app.
 	let cycle = $state<BillingCycle>('monthly');
 
 	// Every text comes from the page's language; every number comes from pricing.ts.
 	const t = $derived(messages().pricing);
-	const cards = $derived(planCards(t));
-	const compare = $derived(comparison(t, siteLocale(currentLocale()).lang));
-	const say = (text: string) => fill(text, pricingValues);
+	const lang = $derived(siteLocale(currentLocale()).lang);
+	const cards = $derived(planCards(t, lang));
+	const compare = $derived(comparison(t, lang));
+	const values = $derived(planValues(lang));
+	const say = (text: string) => fill(text, values);
 
 	// Set by the first change, so prices tick and the saving pops only in answer to the visitor.
 	let touched = $state(false);
-	const setChannels = (next: number) => {
-		channels = Math.min(maxChannels, Math.max(1, next));
-		touched = true;
-	};
 	const setCycle = (next: BillingCycle) => {
 		cycle = next;
 		touched = true;
 	};
-	const channelWord = (count: number) =>
-		count === 1 ? t.controls.oneChannel : fill(t.controls.channels, { count });
 	const cycles = $derived([
 		{ value: 'monthly', label: t.controls.monthly },
 		{ value: 'yearly', label: t.controls.yearly }
@@ -78,21 +69,6 @@
 
 	<section class="pm-wrap" aria-label={t.controls.plans}>
 		<div class="pm-prt pm-enter" style="--i: 2" data-touched={touched ? '' : undefined}>
-			<div class="pm-prt-step" role="group" aria-label={t.controls.channelCount}>
-				<button
-					type="button"
-					aria-label={t.controls.fewer}
-					disabled={channels <= 1}
-					onclick={() => setChannels(channels - 1)}><Minus aria-hidden="true" /></button
-				>
-				<span aria-live="polite">{channelWord(channels)}</span>
-				<button
-					type="button"
-					aria-label={t.controls.more}
-					disabled={channels >= maxChannels}
-					onclick={() => setChannels(channels + 1)}><Plus aria-hidden="true" /></button
-				>
-			</div>
 			<div class="pm-prt-cycle" role="group" aria-label={t.controls.billing}>
 				{#each cycles as option (option.value)}
 					<button
@@ -109,6 +85,7 @@
 
 		<div class="pm-prc-grid">
 			{#each cards as plan, index (plan.id)}
+				{@const price = usd(planMonthly(plan.id, cycle))}
 				<article
 					class="pm-prc pm-card pm-enter"
 					class:pm-prc--pop={plan.recommended}
@@ -118,23 +95,17 @@
 						<h2>{plan.name}</h2>
 						{#if plan.recommended}<span class="pm-prc-badge">{t.plans.recommended}</span>{/if}
 					</div>
-					{#if plan.id === 'free'}
-						<div class="pm-prc-price"><b>{usd(0)}</b></div>
-						<p class="pm-prc-sub">{say(t.plans.freeSub)}</p>
-					{:else}
-						{@const price = usd(planMonthly(plan.id, channels, cycle))}
-						<div class="pm-prc-price">
-							{#key price}<b class:pm-prc-tick={touched}>{price}</b>{/key}<span
-								>{t.plans.perMonth}</span
-							>
-						</div>
-						<p class="pm-prc-sub">
-							{channelWord(channels)} ·
-							{cycle === 'yearly'
-								? fill(t.plans.billedYearly, { total: usd(planTotal(plan.id, channels, cycle)) })
-								: t.plans.billedMonthly}
-						</p>
-					{/if}
+					<div class="pm-prc-price">
+						{#key price}<b class:pm-prc-tick={touched}>{price}</b>{/key}<span
+							>{t.plans.perMonth}</span
+						>
+					</div>
+					<p class="pm-prc-sub">
+						{fill(t.controls.channels, { count: plan.channels })} ·
+						{cycle === 'yearly'
+							? fill(t.plans.billedYearly, { total: usd(planTotal(plan.id, cycle)) })
+							: t.plans.billedMonthly}
+					</p>
 					<p class="pm-prc-best">{plan.tagline}</p>
 					<a
 						class="pm-btn pm-prc-cta"
@@ -154,35 +125,7 @@
 				</article>
 			{/each}
 		</div>
-		<p class="pm-prc-note">{say(t.plans.note)}</p>
-	</section>
-
-	<section class="pm-section pm-section--tight" aria-labelledby="pm-vol-title">
-		<div class="pm-wrap pm-vol">
-			<div class="pm-vol-copy" use:reveal>
-				<h2 id="pm-vol-title">{t.volume.title}</h2>
-				<p>{say(t.volume.text)}</p>
-			</div>
-			<table class="pm-vol-table" use:reveal={{ delay: 120 }}>
-				<thead>
-					<tr>
-						<th scope="col">{t.volume.channels}</th>
-						{#each cards as plan (plan.id)}
-							{#if plan.id !== 'free'}<th scope="col">{plan.name}</th>{/if}
-						{/each}
-					</tr>
-				</thead>
-				<tbody>
-					{#each volumeBands as band (band.label)}
-						<tr>
-							<th scope="row">{band.label}</th>
-							<td>{fill(t.volume.each, { price: usd(band.essentials) })}</td>
-							<td>{fill(t.volume.each, { price: usd(band.team) })}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+		<p class="pm-prc-note">{say(plansOnSale ? t.plans.note : t.plans.before)}</p>
 	</section>
 
 	<section class="pm-section" aria-labelledby="pm-cmp-title">
@@ -206,11 +149,7 @@
 								<th scope="col" class:pm-cmp-pop={plan.recommended}>
 									<span class="pm-cmp-plan">{plan.name}</span>
 									<span class="pm-cmp-price"
-										>{plan.id === 'free'
-											? usd(0)
-											: fill(t.compare.from, {
-													price: usd(planMonthly(plan.id, 1, cycle))
-												})}</span
+										>{fill(t.compare.from, { price: usd(planMonthly(plan.id, cycle)) })}</span
 									>
 								</th>
 							{/each}
@@ -326,7 +265,6 @@
 		gap: 14px;
 		margin-block-end: 32px;
 	}
-	.pm-prt-step,
 	.pm-prt-cycle {
 		display: flex;
 		align-items: center;
@@ -355,37 +293,15 @@
 			color 0.2s,
 			transform 0.15s var(--pm-ease);
 	}
-	.pm-prt button:hover:not(:disabled) {
+	.pm-prt button:hover {
 		color: var(--pm-fg);
 	}
-	.pm-prt button:active:not(:disabled) {
+	.pm-prt button:active {
 		transform: scale(0.94);
 	}
 	.pm-prt button:focus-visible {
 		outline: 2px solid var(--pm-pink);
 		outline-offset: 2px;
-	}
-	.pm-prt button:disabled {
-		opacity: 0.35;
-		cursor: default;
-	}
-	.pm-prt-step button {
-		width: 44px;
-		background: rgb(255 255 255 / 0.06);
-		color: var(--pm-fg);
-	}
-	.pm-prt-step button:hover:not(:disabled) {
-		background: rgb(255 255 255 / 0.12);
-	}
-	.pm-prt-step button :global(svg) {
-		width: 16px;
-		height: 16px;
-	}
-	.pm-prt-step span {
-		min-width: 124px;
-		font-weight: 650;
-		font-variant-numeric: tabular-nums;
-		text-align: center;
 	}
 	.pm-prt-cycle button {
 		padding-inline: 18px;
@@ -573,57 +489,6 @@
 		text-wrap: balance;
 	}
 
-	.pm-vol {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: 48px;
-		align-items: center;
-		max-width: 1120px;
-	}
-	.pm-vol-copy h2 {
-		font-size: clamp(28px, 3.4vw, 40px);
-		text-wrap: balance;
-	}
-	.pm-vol-copy p {
-		margin-block-start: 16px;
-		color: var(--pm-muted);
-		font-size: 16.5px;
-		line-height: 1.6;
-	}
-	.pm-vol-table {
-		width: 100%;
-		border: 1px solid var(--pm-line);
-		border-radius: 20px;
-		border-collapse: separate;
-		border-spacing: 0;
-		background: var(--pm-card);
-		font-size: 15.5px;
-		font-variant-numeric: tabular-nums;
-		overflow: hidden;
-	}
-	.pm-vol-table th,
-	.pm-vol-table td {
-		padding: 15px 22px;
-		border-block-end: 1px solid var(--pm-line);
-		text-align: start;
-	}
-	.pm-vol-table thead th {
-		color: #c4a1ff;
-		font-size: 13px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-	.pm-vol-table tbody th {
-		font-weight: 600;
-	}
-	.pm-vol-table td {
-		color: #e5e5e5;
-	}
-	.pm-vol-table tbody tr:last-child > * {
-		border-block-end: 0;
-	}
-
 	.pm-cmp-title {
 		max-width: 760px;
 		margin-inline: auto;
@@ -742,10 +607,6 @@
 		.pm-prc-best {
 			min-height: 0;
 		}
-		.pm-vol {
-			grid-template-columns: 1fr;
-			gap: 28px;
-		}
 	}
 	@media (max-width: 640px) {
 		.pm-prh {
@@ -759,11 +620,6 @@
 		}
 		.pm-prt-cycle button {
 			padding-inline: 14px;
-		}
-		.pm-vol-table th,
-		.pm-vol-table td {
-			padding: 14px 16px;
-			white-space: nowrap;
 		}
 		.pm-cmp {
 			min-width: 0;

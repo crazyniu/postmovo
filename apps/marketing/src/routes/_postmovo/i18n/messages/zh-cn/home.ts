@@ -1,18 +1,18 @@
 import type en from '../en/home';
 
-// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{trial}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page.
 const home: typeof en = {
 	meta: {
-		title: '免费多平台发布工具：社交媒体定时发布 - PostMovo',
+		title: '多平台发布工具：社交媒体定时发布，{trial} 天免费 - PostMovo',
 		description:
-			'在一个日历上把帖子和视频定时发布到 {count} 个社交平台，可以自己动手，也可以交给 ChatGPT 和 Claude。最多 {free} 个渠道免费。'
+			'在一个日历上把帖子和视频定时发布到 {count} 个社交平台，可以自己动手，也可以交给 ChatGPT 和 Claude。前 {trial} 天免费。'
 	},
 	hero: {
 		title: '[一个地方]，搞定社交媒体的排期和发布',
 		sub: '帖子写一次，排进 {count} 个平台的队列，回复评论，看清什么内容有效。可以自己来，也可以交给 ChatGPT 或 Claude。',
 		cta: '免费开始使用',
-		note: '最多 {free} 个渠道免费',
+		note: '前 {trial} 天免费',
 		channelsLabel: '支持的渠道'
 	},
 	film: {
@@ -110,12 +110,12 @@ const home: typeof en = {
 		button: '查看价格',
 		networks: '个可发布的平台',
 		assistants: '款可连接的 AI 助手与智能体',
-		free: '个渠道，免费版就能用',
-		price: '每个渠道每月，按年付费为 {yearly}'
+		trial: '天免费试用',
+		price: '每月，含 {essentialsChannels} 个渠道；按年付费为每年 {yearly}'
 	},
 	cta: {
 		title: '让社交媒体[按时发布]',
-		note: '无需信用卡。最多 {free} 个渠道免费。'
+		note: '前 {trial} 天免费，注册无需信用卡。'
 	},
 	faq: {
 		title: '常见问题',
@@ -163,7 +163,7 @@ const home: typeof en = {
 			{
 				question: '可以和团队一起用吗？',
 				answer: [
-					'可以。Team 版包含不限数量的团队成员、权限级别和内容审批，帖子可以先等审核再发出。'
+					'可以。Team 和 Agency 套餐包含不限数量的团队成员、权限级别和内容审批，帖子可以先等审核再发出。'
 				]
 			},
 			{

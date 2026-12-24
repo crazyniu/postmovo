@@ -3,9 +3,15 @@ import { getLocaleTag } from '#lib/i18n.ts';
 import { m } from '#lib/paraglide/messages.js';
 import type { BillingCycle } from './plans.ts';
 
-/** A whole price without its sign: 1280 reads 1,280. */
-export function wholePrice(amount: number): string {
-	return new Intl.NumberFormat(getLocaleTag()).format(amount);
+/** A number as the language writes it: 1280 reads 1,280. */
+export function wholeNumber(value: number): string {
+	return new Intl.NumberFormat(getLocaleTag()).format(value);
+}
+
+/** "January 7, 2027"; nothing for a missing date. */
+export function longDate(value: Date | string | undefined): string {
+	if (!value) return '';
+	return new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'long' }).format(new Date(value));
 }
 
 /** An amount with its sign. Every price is in US dollars, so no language needs "US$". */
@@ -27,22 +33,17 @@ function moneyFormat(currency: string): Intl.NumberFormat {
 	});
 }
 
-/** "1 channel", "3 channels". */
+/** "15 channels". */
 export function channelCount(count: number): string {
-	return count === 1 ? m.postmovo_plan_channel_one() : m.theme_preview_channels({ count });
+	return m.theme_preview_channels({ count: wholeNumber(count) });
 }
 
-/** "3 channels · billed monthly", or the yearly total when billed yearly. */
+/** "15 channels · billed monthly", or the yearly total when billed yearly. */
 export function planBillingLine(channels: number, cycle: BillingCycle, price: number): string {
-	if (cycle === 'yearly') {
-		const total = wholePrice(price);
-		return channels === 1
-			? m.postmovo_plan_line_yearly_one({ total })
-			: m.postmovo_plan_line_yearly({ count: channels, total });
-	}
-	return channels === 1
-		? m.postmovo_plan_line_monthly_one()
-		: m.postmovo_plan_line_monthly({ count: channels });
+	const count = wholeNumber(channels);
+	return cycle === 'yearly'
+		? m.postmovo_plan_line_yearly({ count, total: wholeNumber(price) })
+		: m.postmovo_plan_line_monthly({ count });
 }
 
 /** Whether the typed billing email differs from the stored one, ignoring outer spaces. */

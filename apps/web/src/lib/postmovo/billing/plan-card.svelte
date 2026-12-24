@@ -3,7 +3,7 @@
 	// purple, as on the pricing page of the site.
 	import type { Snippet } from 'svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import { wholePrice } from './billing.ts';
+	import { wholeNumber } from './billing.ts';
 
 	let {
 		name,
@@ -24,7 +24,7 @@
 		line: string;
 		badge?: string;
 		featured?: boolean;
-		/** What the list builds on, such as "Everything in Free, plus:". */
+		/** What the list builds on, such as "Everything in Team, plus:". */
 		lead?: string;
 		features: readonly (() => string)[];
 		action: Snippet;
@@ -64,18 +64,14 @@
 		>
 			<span
 				class="text-[2.75rem] leading-none font-bold tracking-tight tabular-nums"
-				data-testid="{testid}-price">${wholePrice(price)}</span
+				data-testid="{testid}-price">${wholeNumber(price)}</span
 			>
 			<span class={['text-sm', featured ? 'text-white/75' : 'text-muted-foreground']}>{unit}</span>
 		</p>
 	{/key}
-	<p class={['mt-2.5 text-sm lg:min-h-10', featured ? 'text-white/75' : 'text-muted-foreground']}>
-		{line}
-	</p>
+	<p class={['mt-2.5 text-sm', featured ? 'text-white/75' : 'text-muted-foreground']}>{line}</p>
 	<!-- Beside plans with a key an empty row keeps the lists level. -->
-	<div class="mt-3 flex items-center empty:hidden lg:min-h-10 lg:empty:flex">
-		{@render action()}
-	</div>
+	<div class="mt-5 empty:hidden lg:min-h-10 lg:empty:block">{@render action()}</div>
 	<ul class="mt-6 grid gap-2.5 text-sm">
 		{#if lead}<li class="text-[13px] font-semibold">{lead}</li>{/if}
 		{#each features as feature (feature)}

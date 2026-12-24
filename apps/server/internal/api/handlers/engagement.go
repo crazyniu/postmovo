@@ -247,7 +247,7 @@ func (h *EngagementHandler) queueEngagementAction(ctx context.Context, input *En
 		if errors.Is(err, engagement.ErrOperationConflict) || errors.Is(err, engagement.ErrReviewReplyBusy) {
 			return nil, huma.Error409Conflict(err.Error())
 		}
-		if refused := youTubeRefusal(err); refused != nil {
+		if refused := replyRefusal(err); refused != nil {
 			return nil, refused
 		}
 		if errors.Is(err, engagement.ErrAccessDenied) || errors.Is(err, engagement.ErrNotFound) {

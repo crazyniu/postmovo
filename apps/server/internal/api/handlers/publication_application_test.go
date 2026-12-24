@@ -209,7 +209,7 @@ func TestPostMovoScheduleRechecksChannelCapacityAndAllowsImmediatePost(t *testin
 	})
 	require.NoError(t, err)
 	handler.beforeQueueTransaction = func(ctx context.Context) error {
-		for i := range postmovoplans.FreeScheduledPerChannel {
+		for i := range 10 {
 			id := fmt.Sprintf("queued-%d", i)
 			_, err := srv.db.NewInsert().Model(&models.Publication{
 				ID: id, WorkspaceID: "ws-2", CreatedByID: "user-1", Status: models.PublicationStatusScheduled,

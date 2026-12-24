@@ -18,6 +18,8 @@ type apiRequestLimit struct {
 
 func apiRequestLimitsFor(plan Plan) apiRequestLimit {
 	switch plan {
+	case Agency:
+		return apiRequestLimit{quarterHour: 3000, day: 12000, monthPerChannel: 10000, monthCap: 300000}
 	case Team:
 		return apiRequestLimit{quarterHour: 1500, day: 6000, monthPerChannel: 10000, monthCap: 100000}
 	case Essentials:

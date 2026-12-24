@@ -182,7 +182,7 @@ func (h *MCPHandler) moderateComment(ctx context.Context, userID, operation stri
 }
 
 func mcpCommentActionError(err error) *mcpError {
-	if refused := youTubeRefusal(err); refused != nil {
+	if refused := replyRefusal(err); refused != nil {
 		return mcpErrorFromProblem(refused)
 	}
 	return &mcpError{Code: -32603, Message: "failed to queue provider comment action"}

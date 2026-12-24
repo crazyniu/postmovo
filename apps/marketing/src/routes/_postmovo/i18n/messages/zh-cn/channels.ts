@@ -10,7 +10,7 @@ import type en from '../en/channels';
 //   {names}        channel names joined as a list ("A、B和C")
 //   {open}         the channels open today, joined with "或"
 //   {count}        how many networks PostMovo publishes to
-//   {free}         how many channels are free
+//   {trial}        how many days are free
 //   {pricing}      the price sentence from `pricing.line`
 const channels: typeof en = {
 	index: {
@@ -23,7 +23,7 @@ const channels: typeof en = {
 		openingSoon: '即将开放',
 		band: {
 			title: '一条帖子，所有渠道',
-			text: '几分钟就能连接渠道、排好第一条帖子。最多 {free} 个渠道免费。'
+			text: '几分钟就能连接渠道、排好第一条帖子。前 {trial} 天免费。'
 		},
 		faq: [
 			{
@@ -43,7 +43,7 @@ const channels: typeof en = {
 				answer: ['可以。帖子写一次，选好渠道，排期前为每个渠道单独调整文案、媒体和设置。']
 			},
 			{
-				question: '每个渠道多少钱？',
+				question: 'PostMovo 多少钱？',
 				answer: ['{pricing}']
 			},
 			{
@@ -297,10 +297,8 @@ const channels: typeof en = {
 			},
 			free: {
 				question: '有免费的 {name} 排期工具吗？',
-				answer: '{pricing}',
-				// For a channel the Free plan leaves out.
-				answerPaid:
-					'{name} 需要付费版，每个渠道每月 {price} 起，按年付费则为 {yearly} 起。免费版可以连接最多 {free} 个其他渠道。'
+				answer:
+					'PostMovo 前 {trial} 天免费。之后套餐每月 {price} 起，含 {essentialsChannels} 个渠道，{name} 也包括在内。'
 			},
 			analytics: {
 				question: 'PostMovo 提供哪些 {name} 数据分析？',

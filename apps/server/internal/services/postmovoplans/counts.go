@@ -7,17 +7,6 @@ import (
 	"fmt"
 )
 
-// Count limits, as Buffer's pricing page: the Free plan holds 100 ideas, every
-// plan holds 250 tags, and a person keeps 1, 3 or 5 API keys and as many app
-// clients on Free, Essentials and Team.
-const (
-	FreeIdeas         = 100
-	MaxTags           = 250
-	FreeAPIKeys       = 1
-	EssentialsAPIKeys = 3
-	TeamAPIKeys       = 5
-)
-
 // CheckIdeas rejects another idea when the workspace's organization already
 // holds as many as its plan allows.
 func (s *Service) CheckIdeas(ctx context.Context, workspaceID string) error {
@@ -38,7 +27,7 @@ func (s *Service) CheckIdeas(ctx context.Context, workspaceID string) error {
 		return fmt.Errorf("counting ideas: %w", err)
 	}
 	if held >= standing.Limits.Ideas {
-		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d ideas. Delete some, start the free trial or upgrade to keep more.", standing.Limits.Ideas)}
+		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d ideas. Delete some or choose a plan to keep more.", standing.Limits.Ideas)}
 	}
 	return nil
 }
@@ -107,15 +96,14 @@ func countLimit(held int64, standing Standing, limit int64, one, many string) er
 	if limit == 1 {
 		noun = one
 	}
-	if standing.Plan == Team {
+	if standing.Plan == Agency {
 		return &LimitError{Message: fmt.Sprintf("You can keep %d %s. Revoke one to create another.", limit, noun)}
 	}
 	return &LimitError{Message: fmt.Sprintf("Your plan keeps %d %s. Revoke one or upgrade to create another.", limit, noun)}
 }
 
-// CheckChannelGroups rejects a new channel group on the Free plan, as
-// Buffer's: groups come with a paid plan or the trial. Groups a workspace
-// already has keep working.
+// CheckChannelGroups rejects a new channel group on the Free plan. Groups a
+// workspace already has keep working.
 func (s *Service) CheckChannelGroups(ctx context.Context, workspaceID string) error {
 	standing, err := s.StandingOfWorkspace(ctx, workspaceID)
 	if errors.Is(err, ErrNoOrganization) || errors.Is(err, sql.ErrNoRows) {
@@ -124,8 +112,8 @@ func (s *Service) CheckChannelGroups(ctx context.Context, workspaceID string) er
 	if err != nil {
 		return err
 	}
-	if standing.Plan == Free {
-		return &LimitError{Message: "Channel groups come with paid plans. Start the free trial or upgrade to add one."}
+	if !standing.Limits.ChannelGroups {
+		return &LimitError{Message: "Channel groups come with paid plans. Choose a plan to add one."}
 	}
 	return nil
 }

@@ -4,7 +4,7 @@
 	import type { Snippet } from 'svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
-	import { planBillingLine, wholePrice } from './billing.ts';
+	import { planBillingLine, wholeNumber } from './billing.ts';
 	import type { PlanOrder } from './checkout.ts';
 	import { orderFeatures } from './plan-features.ts';
 	import { paidPlans, planPrice, type BillingCycle } from './plans.ts';
@@ -13,6 +13,7 @@
 		title,
 		order,
 		place,
+		connected = 0,
 		locked = false,
 		onCycle,
 		onBack,
@@ -24,6 +25,8 @@
 		order: PlanOrder | null;
 		/** In the plan dialog, or half of a page of its own. */
 		place: 'dialog' | 'page';
+		/** Channels connected now: a plan for fewer locks the newest. */
+		connected?: number;
 		/** While money moves, the order stays as it is. */
 		locked?: boolean;
 		/** Offers monthly and yearly side by side. */
@@ -35,7 +38,7 @@
 	} = $props();
 
 	const plan = $derived(paidPlans.find((candidate) => candidate.id === order?.plan));
-	const price = $derived(order && plan ? planPrice(plan, order.channels, order.cycle) : 0);
+	const price = $derived(order && plan ? planPrice(plan, order.cycle) : 0);
 	const monthly = $derived(order?.cycle === 'yearly' ? Math.round(price / 12) : price);
 	const cycles = [
 		{ value: 'monthly', label: m.postmovo_plan_monthly, note: undefined },
@@ -86,13 +89,22 @@
 				<p
 					class="mt-2 flex animate-in items-baseline gap-1.5 duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none"
 				>
-					<span class="text-5xl font-bold tracking-tight tabular-nums">${wholePrice(monthly)}</span>
+					<span class="text-5xl font-bold tracking-tight tabular-nums">${wholeNumber(monthly)}</span
+					>
 					<span class="text-base text-white/75">{m.settings_price_per_month()}</span>
 				</p>
 			{/key}
 			<p class="mt-2 text-sm text-white/75">
-				{planBillingLine(order.channels, order.cycle, price)}
+				{planBillingLine(plan.channels, order.cycle, price)}
 			</p>
+			{#if connected > plan.channels}
+				<p
+					class="mt-4 rounded-lg bg-white/12 px-3 py-2.5 text-[13px] leading-relaxed text-pretty"
+					data-testid="subscribe-locks"
+				>
+					{m.postmovo_plan_fewer_than_used({ used: connected, count: plan.channels })}
+				</p>
+			{/if}
 			{#if onCycle}
 				<div
 					role="group"
@@ -130,7 +142,7 @@
 			<ul
 				class="mt-6 grid gap-2.5 border-t border-white/20 pt-5 text-sm text-white/90 max-md:hidden"
 			>
-				{#each orderFeatures[order.plan] as feature (feature)}
+				{#each orderFeatures(order.plan) as feature (feature)}
 					<li class="flex items-start gap-2.5">
 						<span
 							class="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-white/20"

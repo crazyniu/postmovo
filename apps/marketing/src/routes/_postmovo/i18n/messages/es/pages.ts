@@ -1,7 +1,7 @@
 import type en from '../en/pages';
 
 // Browser-tab and search-result texts of the feature and channel pages, and the words for what
-// each channel publishes. `{count}`, `{name}`, `{free}`, `{formats}` (as written under
+// each channel publishes. `{count}`, `{name}`, `{trial}`, `{formats}` (as written under
 // `formats.*.title`) and `{formatsText}` (as written under `formats.*.text`) are filled in by the
 // page. `{formats}` always follows a colon or starts a sentence, so it keeps its capital;
 // `{formatsText}` sits inside a sentence. No sentence refers back to the formats with a pronoun,
@@ -50,14 +50,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Programador de {name}: {formats} - PostMovo',
-		titleShort: 'Programador de {name} gratis - PostMovo',
+		titleShort: 'Programador de {name}, {trial} días gratis - PostMovo',
 		description:
-			'Programa {formatsText} de {name} desde un solo calendario y deja los borradores a tu agente de IA. Gratis hasta {free} canales.',
+			'Programa {formatsText} de {name} desde un solo calendario y deja los borradores a tu agente de IA. {trial} días gratis.',
 		descriptionWithInsights:
-			'Programa {formatsText} de {name} en un solo calendario, con tu agente de IA, y mira qué funciona. Gratis hasta {free} canales.',
-		// For a channel the Free plan leaves out.
-		descriptionPaid:
-			'Programa {formatsText} de {name} en un solo calendario, con tu agente de IA, y mira qué funciona. {name} forma parte de los planes de pago.'
+			'Programa {formatsText} de {name} en un solo calendario, con tu agente de IA, y mira qué funciona. {trial} días gratis.'
 	},
 	// What each channel publishes. `title` stands alone as a label or follows a colon; `text` sits
 	// inside a sentence ("Programa videos y Shorts de YouTube en bloque"). Reels, Shorts and Pines

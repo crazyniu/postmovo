@@ -3,7 +3,7 @@ import type en from '../en/channels';
 // Channels index (`index`) and channel page (`page`) texts. Filled in by the page: `{name}` (the
 // channel's name), `{formats}` / `{formatsText}` (what it publishes, from `pages.formats`),
 // `{names}` (channel names joined with "und"), `{open}` (open channels joined with "oder"),
-// `{count}` (how many networks), `{free}` (how many channels are free) and `{pricing}` (the price
+// `{count}` (how many networks), `{trial}` (how many days are free) and `{pricing}` (the price
 // sentence). `{name}` always follows a preposition ("für {name}", "auf {name}", "bei {name}") or
 // stands alone, never in a hyphenated compound, so every channel name fits.
 const channels: typeof en = {
@@ -17,7 +17,7 @@ const channels: typeof en = {
 		openingSoon: 'Folgt bald',
 		band: {
 			title: 'Ein Beitrag, alle Kanäle',
-			text: 'Verbinde deine Kanäle und plane deinen ersten Beitrag in wenigen Minuten. Für bis zu {free} Kanäle ist das kostenlos.'
+			text: 'Verbinde deine Kanäle und plane deinen ersten Beitrag in wenigen Minuten. Die ersten {trial} Tage sind kostenlos.'
 		},
 		faq: [
 			{
@@ -39,7 +39,7 @@ const channels: typeof en = {
 				]
 			},
 			{
-				question: 'Was kostet ein Kanal?',
+				question: 'Was kostet PostMovo?',
 				answer: ['{pricing}']
 			},
 			{
@@ -305,10 +305,8 @@ const channels: typeof en = {
 			},
 			free: {
 				question: 'Gibt es ein kostenloses Planungstool für {name}?',
-				answer: '{pricing}',
-				// For a channel the Free plan leaves out.
-				answerPaid:
-					'{name} gehört zu den bezahlten Tarifen. Sie kosten ab {price} pro Kanal und Monat, bei jährlicher Abrechnung ab {yearly}. Der kostenlose Tarif umfasst {free} andere Kanäle.'
+				answer:
+					'PostMovo ist in den ersten {trial} Tagen kostenlos. Danach beginnen die Tarife bei {price} im Monat für {essentialsChannels} Kanäle, {name} inklusive.'
 			},
 			analytics: {
 				question: 'Welche Analysen zeigt PostMovo für {name}?',

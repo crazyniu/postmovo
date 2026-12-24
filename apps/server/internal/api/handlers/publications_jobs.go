@@ -160,10 +160,14 @@ func (h *PublicationHandler) queuePublicationWithRunAtTx(
 	if err != nil {
 		return publicationEnqueueResult{}, err
 	}
+	// PostMovo fork: what goes out needs a plan, and what waits counts in it.
 	if policyMode == publicationauth.PolicyScheduled {
-		if err := h.checkPlanSchedulingWithDB(ctx, tx, publicationID, runAt); err != nil {
-			return publicationEnqueueResult{}, err
-		}
+		err = h.checkPlanSchedulingWithDB(ctx, tx, publication.WorkspaceID, publicationID, runAt)
+	} else {
+		err = h.requirePublishingPlan(ctx, tx, publication.WorkspaceID)
+	}
+	if err != nil {
+		return publicationEnqueueResult{}, err
 	}
 	previousRandomDelayMinutes := publication.RandomDelayMinutes
 	if policyMode == publicationauth.PolicyScheduled && !publication.ScheduledAt.IsZero() && runAt.Equal(publication.ScheduledAt) {

@@ -1,27 +1,22 @@
-// Pricing page texts. Words in braces are filled in by the page (`{free}`, `{price}`, `{total}`,
-// `{essentials}`, `{team}`, `{count}`, `{months}`, `{paid}`, `{first}`, `{posts}`, `{trial}`,
-// `{cta}`, `{plan}`): keep them as they are in every language. Prices arrive with their currency
-// sign ("$5"), so never type a number or a sign next to one. Essentials, Team and product names
-// stay in English; the Free plan's `name` is the language's own word for it.
+// Pricing page texts. Words in braces are filled in by the page (`{price}`, `{yearly}`,
+// `{essentialsChannels}`, `{trial}`, `{count}`, `{total}`, `{cta}`, `{plan}` and the like): keep them as
+// they are in every language. Prices arrive with their currency sign ("$19"), so never type a number
+// or a sign next to one. Essentials, Team, Agency and product names stay in English.
 const pricing = {
 	meta: {
-		title: 'PostMovo pricing: free for {free} channels, then {price} per channel',
+		title: 'PostMovo pricing: from {price} a month for {essentialsChannels} channels',
 		description:
-			'PostMovo is free for up to {free} channels. After that, Essentials costs {essentials} and Team {team} per channel a month, and yearly billing saves {months} months.'
+			'Essentials is {essentials} a month for {essentialsChannels} channels, Team {team} for {teamChannels} and Agency {agency} for {agencyChannels}. The first {trial} days are free, and yearly billing saves {months} months.'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo is free for up to {free} channels. Paid plans start at {price} per channel a month, or {yearly} with yearly billing.',
+	line: 'Plans start at {price} a month, or {yearly} a year, for {essentialsChannels} channels. Every plan is free for the first {trial} days.',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
-		title: '[Pricing] that follows your channels',
-		text: 'Start free with up to {free} channels. After that you pay per connected channel, and each extra channel costs less.'
+		title: 'One [flat price] for all your channels',
+		text: 'Pick the plan with enough channels. Every network, the queue and AI agents are in all of them, and the first {trial} days are free.'
 	},
 	controls: {
 		plans: 'Plans',
-		channelCount: 'Number of channels',
-		fewer: 'Fewer channels',
-		more: 'More channels',
-		oneChannel: '1 channel',
 		channels: '{count} channels',
 		billing: 'Billing frequency',
 		monthly: 'Monthly',
@@ -30,75 +25,70 @@ const pricing = {
 	},
 	plans: {
 		recommended: 'Recommended',
-		freeSub: 'Up to {free} channels',
 		perMonth: '/month',
 		billedYearly: '{total} billed yearly',
 		billedMonthly: 'billed monthly',
 		// Read by screen readers on each card's button: "Get started on the Team plan".
 		ctaLabel: '{cta} on the {plan} plan',
-		note: 'Every account starts on Free. You can try Team free for {trial} days, without a card. Upgrade in the app when you need more channels or want to bring your team.',
-		free: {
-			name: 'Free',
-			tagline: 'For getting started and trying every channel you care about.',
-			listLabel: 'Included:',
-			features: [
-				'Up to {free} channels, X not included',
-				'Calendar and queue scheduling',
-				'{posts} scheduled posts per channel',
-				'1 scheduled thread',
-				'{ideas} ideas, plus tags and templates',
-				'Community inbox',
-				'Insights',
-				'AI agents over MCP',
-				'REST API, CLI and SDK with 1 API key',
-				'1 user'
-			],
-			cta: 'Get started for free'
-		},
+		// Under the cards while plans are not on sale yet, and from the day they are.
+		before:
+			'Paid plans open soon. Until then a new account is free for {free} channels, and can try Team for {trial} days without a card.',
+		note: 'Signing up, connecting channels and writing posts is free and needs no card. You choose a plan when your first post goes out.',
 		essentials: {
 			name: 'Essentials',
-			tagline: 'For creators and businesses that publish to more channels.',
-			listLabel: 'Everything in Free, plus:',
+			tagline: 'For one person who publishes to a few channels.',
+			listLabel: 'Included:',
 			features: [
-				'As many channels as you pay for',
-				'X channels',
-				'Unlimited scheduled posts, threads and ideas',
-				'Channel groups',
-				'1 user',
-				'{essentialsKeys} API keys and more API requests'
+				'{essentialsChannels} channels',
+				'Every network, X included',
+				'Unlimited scheduled posts and threads',
+				'{essentialsPosts} posts a month on X',
+				'Unlimited ideas',
+				'Insights',
+				'Community inbox',
+				'API, MCP and CLI with {essentialsKeys} API keys',
+				'{essentialsStorage} of media',
+				'1 user'
 			],
 			cta: 'Get started'
 		},
 		team: {
 			name: 'Team',
-			tagline: 'For teams and agencies that plan, review and publish together.',
+			tagline: 'For teams that plan, review and publish together.',
 			listLabel: 'Everything in Essentials, plus:',
 			features: [
+				'{teamChannels} channels',
 				'Unlimited team members',
 				'Access levels',
 				'Content approval',
 				'Several workspaces',
-				'{teamKeys} API keys and the most API requests'
+				'{teamPosts} posts a month on X',
+				'{teamKeys} API keys and more API requests',
+				'{teamStorage} of media'
+			],
+			cta: 'Get started'
+		},
+		agency: {
+			name: 'Agency',
+			tagline: 'For agencies and brands with many channels.',
+			listLabel: 'Everything in Team, plus:',
+			features: [
+				'{agencyChannels} channels',
+				'{agencyPosts} posts a month on X',
+				'{agencyKeys} API keys and the most API requests',
+				'{agencyStorage} of media'
 			],
 			cta: 'Get started'
 		}
 	},
-	volume: {
-		title: 'Each extra channel costs less',
-		text: 'Your first channels are charged at the full rate. Past {first} channels, every channel you add is cheaper, so the average price per channel falls as you grow. Rates are per channel per month on monthly billing; yearly billing takes {months} months off.',
-		channels: 'Channels',
-		each: '{price} each'
-	},
 	compare: {
 		title: 'Compare what each plan includes',
-		lede: 'AI agents, the API, the inbox and Insights are on every plan. Paid plans add channels, publishing extras and teamwork.',
+		lede: 'Every network, AI agents, the API, the inbox and Insights are on every plan. The plans differ in channels, people and workspaces.',
 		feature: 'Feature',
-		from: '{price} per channel a month',
+		from: '{price} a month',
 		included: 'Included',
 		notIncluded: 'Not included',
 		values: {
-			upTo: 'Up to {free}',
-			perChannel: 'Pay per channel',
 			unlimited: 'Unlimited',
 			several: 'Several'
 		},
@@ -116,16 +106,16 @@ const pricing = {
 				name: 'Publish',
 				rows: {
 					channels: 'Channels',
-					xChannels: 'X channels',
-					posts: 'Scheduled posts per channel',
-					threads: 'Scheduled threads',
+					networks: 'Every network, X included',
+					posts: 'Scheduled posts and threads',
+					xPosts: 'Posts a month on X',
 					calendar: 'Calendar with drag and drop',
 					queue: 'A queue and posting times for each channel',
 					versions: 'A version of each post for each channel',
 					firstComment: 'First comment scheduling',
 					shortLinks: 'Short links with click tracking',
 					groups: 'Channel groups',
-					media: 'Media library'
+					media: 'Media storage'
 				}
 			},
 			community: {
@@ -159,7 +149,7 @@ const pricing = {
 					mcp: 'MCP server for Claude, ChatGPT, Cursor and more',
 					api: 'REST API and TypeScript SDK',
 					apiKeys: 'API keys per person',
-					apiRequests: 'API requests a month for each of the first 10 channels',
+					apiRequests: 'API requests a month, with every channel connected',
 					cli: 'CLI and n8n node',
 					webhooks: 'Webhooks'
 				}
@@ -178,13 +168,13 @@ const pricing = {
 			{
 				question: 'Is PostMovo free?',
 				answer: [
-					'Yes. The Free plan lets you connect up to {free} channels and schedule posts at no cost. Paid plans start at {price} per channel a month, or {yearly} with yearly billing.'
+					'Signing up, connecting channels and writing posts costs nothing. Publishing is free for the first {trial} days; after that, plans start at {price} a month for {essentialsChannels} channels.'
 				]
 			},
 			{
 				question: 'Is there a free trial?',
 				answer: [
-					'Yes. Every account can start a {trial}-day trial of the Team plan from inside the app, once, without a card. When it ends you are back on Free: your channels stay connected, and the ones past the first {free} are locked until you upgrade.'
+					'Yes, every plan is free for the first {trial} days. You enter your card when you choose a plan, nothing is charged that day, and we email you before the first payment. Cancel before then and you pay nothing.'
 				]
 			},
 			{
@@ -194,33 +184,39 @@ const pricing = {
 				]
 			},
 			{
-				question: 'How does the price change with more channels?',
+				question: 'Which plan do I need?',
 				answer: [
-					'The first {first} channels are charged at the full rate, and every channel after that costs less. The table on this page lists the rate for each band of channels.'
+					'Essentials is for one person with up to {essentialsChannels} channels. Team adds unlimited team members, access levels, content approval and several workspaces, with {teamChannels} channels. Agency is the same for up to {agencyChannels} channels.'
 				]
 			},
 			{
-				question: 'Should I pay monthly or yearly?',
+				question: 'What if I need more channels?',
 				answer: [
-					'Either works. With yearly billing you pay {paid} months for a full year, so an Essentials channel comes to {yearly} a month instead of {price}.'
+					'Move to the next plan in Settings whenever you like. You only pay the difference for the rest of the period.'
 				]
 			},
 			{
-				question: 'What is the difference between Essentials and Team?',
+				question: 'Can I swap channels later?',
 				answer: [
-					'Essentials is for one person. Team adds unlimited team members, access levels, content approval and several workspaces.'
+					'Yes. Disconnect one and connect another whenever you like. Only the channels connected at the same time count.'
 				]
 			},
 			{
-				question: 'Can I add or remove channels later?',
+				question: 'Is there a limit on posts?',
 				answer: [
-					'Yes. Add or remove channels on your plan whenever you like, and the price changes with their number.'
+					'Only on X, because X charges for every post. Essentials includes {essentialsPosts} a month there, Team {teamPosts} and Agency {agencyPosts}; a trial includes {trialPosts}. X charges more for posts with a link, so those come as a pack: {linkPrice} for {linkPosts}.'
 				]
 			},
 			{
 				question: 'Are AI agents included?',
 				answer: [
-					'Yes, on every plan, Free included. The MCP server, CLI and API have no separate charge, so Claude, ChatGPT or any agent can schedule for you.'
+					'Yes, on every plan. The MCP server, CLI and API have no separate charge, so Claude, ChatGPT or any agent can schedule for you.'
+				]
+			},
+			{
+				question: 'Should I pay monthly or yearly?',
+				answer: [
+					'Either works. With yearly billing you pay {paid} months for a full year, so Essentials is {yearly} a year.'
 				]
 			},
 			{

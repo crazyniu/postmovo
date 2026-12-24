@@ -270,7 +270,7 @@ func TestCreateWorkspaceCountsAgainstThePersonsOwnPlan(t *testing.T) {
 	require.Equal(t, http.StatusOK, first.Code, first.Body.String())
 	second := srv.createWorkspace(t, "Second")
 	require.Equal(t, http.StatusPaymentRequired, second.Code, second.Body.String())
-	require.Contains(t, second.Body.String(), "Your plan has one workspace.")
+	require.Contains(t, second.Body.String(), "More than one workspace comes with Team and Agency.")
 
 	organizations, err := srv.db.NewSelect().Model((*models.Organization)(nil)).Count(t.Context())
 	require.NoError(t, err)

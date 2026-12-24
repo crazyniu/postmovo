@@ -97,7 +97,7 @@ func publicationStatusError(err error) error {
 			return publicationservice.NewError(publicationservice.ErrorAccessDenied, err)
 		case 404:
 			return publicationservice.NewError(publicationservice.ErrorNotFound, err)
-		case 409:
+		case 402, 409: // PostMovo fork: 402 is a plan that lets nothing more out.
 			return publicationservice.NewError(publicationservice.ErrorInvalidLifecycleState, err)
 		}
 	}
@@ -960,6 +960,10 @@ func (commands publicationApplication) retryRenditionTx(
 	if err := lockOrganizationForPublicationMutationTx(ctx, tx, publication.ID); err != nil {
 		return err
 	}
+	// PostMovo fork: a retry goes out too.
+	if err := commands.handler.requirePublishingPlan(ctx, tx, publication.WorkspaceID); err != nil {
+		return err
+	}
 	if err := lockPublicationMutationTx(ctx, tx, publication.ID); err != nil {
 		return err
 	}
@@ -1099,6 +1103,10 @@ func (commands publicationApplication) retryFailedRenditionsTx(
 		"authorization_scheduled_at": now.Format(time.RFC3339Nano),
 	})
 	if err := lockOrganizationForPublicationMutationTx(ctx, tx, publication.ID); err != nil {
+		return err
+	}
+	// PostMovo fork: a retry goes out too.
+	if err := commands.handler.requirePublishingPlan(ctx, tx, publication.WorkspaceID); err != nil {
 		return err
 	}
 	if err := lockPublicationMutationTx(ctx, tx, publication.ID); err != nil {

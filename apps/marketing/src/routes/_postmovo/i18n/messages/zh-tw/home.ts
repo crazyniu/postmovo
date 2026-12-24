@@ -1,18 +1,18 @@
 import type en from '../en/home';
 
-// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{trial}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page; keep them as they are.
 const home: typeof en = {
 	meta: {
-		title: '免費社群排程工具：貼文排程與社群行事曆 - PostMovo',
+		title: '社群排程工具：貼文排程與社群行事曆，{trial} 天免費 - PostMovo',
 		description:
-			'用一個行事曆把貼文和影片排程到 {count} 個社群平台，可以自己動手，也可以透過 ChatGPT 和 Claude。最多 {free} 個頻道免費。'
+			'用一個行事曆把貼文和影片排程到 {count} 個社群平台，可以自己動手，也可以透過 ChatGPT 和 Claude。前 {trial} 天免費。'
 	},
 	hero: {
 		title: '[在一個地方]排程、發佈所有社群貼文',
 		sub: '貼文寫一次，排進 {count} 個社群平台，回覆留言，看出什麼有效。可以自己來，也可以交給 ChatGPT 或 Claude。',
 		cta: '免費開始使用',
-		note: '最多 {free} 個頻道免費',
+		note: '前 {trial} 天免費',
 		channelsLabel: '支援的頻道'
 	},
 	film: {
@@ -110,12 +110,12 @@ const home: typeof en = {
 		button: '查看價格',
 		networks: '個可發佈的社群平台',
 		assistants: '款可連結的 AI 助理與代理',
-		free: '個頻道，免費方案就能用',
-		price: '每個頻道每月，年繳為 {yearly}'
+		trial: '天免費試用',
+		price: '每月，包含 {essentialsChannels} 個頻道；年繳為每年 {yearly}'
 	},
 	cta: {
 		title: '讓社群貼文[按時發出]',
-		note: '不需要信用卡。最多 {free} 個頻道免費。'
+		note: '前 {trial} 天免費，註冊不需要信用卡。'
 	},
 	faq: {
 		title: '常見問題',
@@ -163,7 +163,7 @@ const home: typeof en = {
 			{
 				question: '可以和團隊一起使用嗎？',
 				answer: [
-					'可以。Team 方案提供不限人數的團隊成員、存取權限等級與內容審核，貼文可以先經過審閱再發佈。'
+					'可以。Team 和 Agency 方案提供不限人數的團隊成員、存取權限等級與內容審核，貼文可以先經過審閱再發佈。'
 				]
 			},
 			{

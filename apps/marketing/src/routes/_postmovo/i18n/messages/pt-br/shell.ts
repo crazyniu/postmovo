@@ -1,7 +1,7 @@
 import type en from '../en/shell';
 
 // Texts every page shares: the header, the language menu, the footer and the closing band.
-// `{price}` (a price with its currency sign), `{free}` and `{year}` are filled in by the page.
+// `{price}` (a price with its currency sign), `{trial}` and `{year}` are filled in by the page.
 // "Features" is "Funcionalidades" and "Resources" is "Recursos" everywhere, so the two menus
 // never share a word.
 const shell: typeof en = {
@@ -116,7 +116,7 @@ const shell: typeof en = {
 	},
 	cta: {
 		title: 'Vamos começar?',
-		text: 'Conecte seus canais e agende seu primeiro post em minutos. É grátis para até {free} canais.',
+		text: 'Conecte seus canais e agende seu primeiro post em minutos. Os primeiros {trial} dias são grátis.',
 		button: 'Comece por {price}'
 	}
 };

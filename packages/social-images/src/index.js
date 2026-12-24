@@ -68,11 +68,11 @@ const staticMarketingEntries = [
   {
     path: "/",
     key: "home",
-    title: "Free social media scheduler and planner - PostMovo",
+    title: "Social media scheduler and planner, 14 days free - PostMovo",
     socialTitle: "Every channel, one queue.",
     // The same words as the home page's own texts (apps/marketing .../i18n/messages/en/home.ts,
     // `meta`); a marketing test keeps the two alike.
-    description: `Schedule posts and videos to ${postmovoChannels.length} social networks from one calendar, by hand or through ChatGPT and Claude. Free for up to 3 channels.`,
+    description: `Schedule posts and videos to ${postmovoChannels.length} social networks from one calendar, by hand or through ChatGPT and Claude. Free for the first 14 days.`,
     label: "Social media scheduling for creators and small teams",
     kind: "home",
     agentRepresentation: "static",
@@ -83,10 +83,10 @@ const staticMarketingEntries = [
   {
     path: "/pricing",
     key: "pricing",
-    title: "PostMovo pricing: free for 3 channels, then $6 per channel",
-    socialTitle: "Pay for the channels you use.",
+    title: "PostMovo pricing: from $19 a month for 5 channels",
+    socialTitle: "One flat price for all your channels.",
     description:
-      "PostMovo is free for up to 3 channels. After that, Essentials costs $6 and Team $12 per channel a month, and yearly billing saves 2 months.",
+      "Essentials is $19 a month for 5 channels, Team $39 for 15 and Agency $99 for 100. The first 14 days are free, and yearly billing saves 2 months.",
     label: "Pricing",
     kind: "workflow",
     agentRepresentation: "static",
@@ -239,13 +239,9 @@ const postmovoEntries = [
       key: `pm-channel-${channel.slug}`,
       title: `${channel.name} scheduler: ${channel.formats} - PostMovo`,
       socialTitle: `${channel.name} post scheduler.`,
-      // The Free plan leaves X out.
-      description:
-        channel.slug === "x"
-          ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. ${channel.name} is part of the paid plans.`
-          : channel.insights
-            ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. Free for 3 channels.`
-            : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them for you. Free for up to 3 channels.`,
+      description: channel.insights
+        ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. Free for 14 days.`
+        : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them for you. The first 14 days are free.`,
       label: `${channel.name} scheduler`,
       subject: channel.name,
       platform: channel.slug,

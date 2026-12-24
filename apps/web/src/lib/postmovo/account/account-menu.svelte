@@ -20,7 +20,7 @@
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
+	import { createPlanStanding, planName } from '../billing/plan-standing.svelte.ts';
 	import { workspaceInitials } from './workspace-initials.ts';
 
 	interface Props {
@@ -93,12 +93,14 @@
 		onSelect={() => open('/settings?tab=plans')}
 		data-testid="account-menu-upgrade"
 	>
-		<ThemeIcon role="launch" class="size-4 text-muted-foreground" />{m.postmovo_plan_upgrade()}
+		<ThemeIcon role="launch" class="size-4 text-muted-foreground" />{plan.plan === 'none'
+			? m.postmovo_plan_choose()
+			: m.postmovo_plan_upgrade()}
 		{#if plan.trialActive}
 			<span class="ms-auto text-xs text-muted-foreground"
 				>{plan.trialDaysLeft > 1
-					? m.postmovo_usage_trial({ days: plan.trialDaysLeft })
-					: m.postmovo_usage_trial_one()}</span
+					? m.postmovo_usage_trial({ plan: planName(plan.plan), days: plan.trialDaysLeft })
+					: m.postmovo_usage_trial_one({ plan: planName(plan.plan) })}</span
 			>
 		{/if}
 	</DropdownMenu.Item>

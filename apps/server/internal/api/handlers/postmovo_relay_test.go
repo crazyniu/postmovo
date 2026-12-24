@@ -20,6 +20,7 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/platform/relay"
 	"github.com/openpost/backend/internal/services/crypto"
+	"github.com/openpost/backend/internal/services/postmovoplans"
 )
 
 // relayTestNetwork answers comment calls and remembers what it was asked.
@@ -185,6 +186,22 @@ func TestRelayNeedsAccessToTheWorkspace(t *testing.T) {
 	limited := r.request(http.MethodGet, "acc-1", "")
 	require.Equal(t, http.StatusTooManyRequests, limited.Code)
 	require.Equal(t, "180", limited.Header().Get("Retry-After"))
+}
+
+func TestAServerWithoutAPlanOnlyReadsItsChannels(t *testing.T) {
+	t.Parallel()
+	r := newRelayTest(t)
+	r.account("acc-1", "threads", time.Now().UTC())
+	plans := postmovoplans.NewService(r.db)
+	plans.Sell(time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC))
+	r.handler.WithPlans(plans)
+
+	require.Equal(t, http.StatusOK, r.request(http.MethodGet, "acc-1", "").Code)
+	require.Nil(t, r.call("acc-1/calls/comments", `{"external_id":"post-1"}`).Failure)
+	refused := r.request(http.MethodPost, "acc-1/calls/comment-reply", `{"comment_id":"c1","message":"Thanks"}`)
+	require.Equal(t, http.StatusPaymentRequired, refused.Code, refused.Body.String())
+	require.Contains(t, refused.Body.String(), problemPlanRequired)
+	require.Len(t, r.network.asked, 1, "only the comments were read")
 }
 
 func TestRelayEndsOnlyConnectionsTheOtherServerMade(t *testing.T) {

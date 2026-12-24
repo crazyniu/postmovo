@@ -1,6 +1,6 @@
 import type en from '../en/features';
 
-// Texts of the feature pages at `/features/<slug>`. `{free}` (how many channels are free),
+// Texts of the feature pages at `/features/<slug>`. `{trial}` (how many days are free),
 // `{price}` (a price with its currency sign: never type a number or a sign next to it) and
 // `{name}` (the feature's name: 公開, 作成, コミュニティ, インサイト, コラボレーション) are filled
 // in by the page; keep them as they are. App pages and tabs: Publish 公開, Home ホーム, Review
@@ -10,7 +10,7 @@ const features: typeof en = {
 	page: {
 		cta: '無料で始める',
 		pricing: '料金を見る',
-		note: '{free}チャンネルまで無料、以降は1チャンネル月額{price}',
+		note: '{trial}日間無料、その後は月額{price}から',
 		sectionsLabel: '「{name}」でできること',
 		worksTitle: '「{name}」の対応チャンネル',
 		worksText:
@@ -132,7 +132,7 @@ const features: typeof en = {
 			{
 				question: '投稿ごとに料金はかかりますか？',
 				answer: [
-					'いいえ。PostMovoの料金は接続したチャンネル数で決まり、投稿数に応じた課金はありません。無料プランでは3チャンネルまで使えます。'
+					'いいえ。プランは定額で、投稿をいくつ予約しても料金は変わりません。月ごとの件数が決まっているのはXだけで、Xでは投稿1件ごとに料金がかかるためです。'
 				]
 			},
 			{
@@ -271,11 +271,11 @@ const features: typeof en = {
 			},
 			{
 				question: 'タグとテンプレートは料金に含まれていますか？',
-				answer: ['はい。無料プランを含むすべてのプランで使えます。']
+				answer: ['はい。すべてのプランで使えます。']
 			},
 			{
 				question: 'アイデアボードは無料で使えますか？',
-				answer: ['はい。無料プランでは100件まで保存でき、有料プランは無制限です。']
+				answer: ['はい。アイデアの保存と下書きの作成に費用はかかりません。']
 			}
 		]
 	},
@@ -367,7 +367,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'コミュニティは料金に含まれていますか？',
-				answer: ['はい。無料プランを含むすべてのプランで使えます。']
+				answer: ['はい。すべてのプランで使えます。']
 			}
 		]
 	},
@@ -484,7 +484,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'インサイトは料金に含まれていますか？',
-				answer: ['はい。無料プランを含むすべてのプランで使えます。']
+				answer: ['はい。すべてのプランで使えます。']
 			}
 		]
 	},
@@ -494,18 +494,18 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'チーム全員で使っても料金は同じ',
-				body: 'PostMovoの料金は、人数ではなく接続したチャンネル数で決まります。Teamプランでは必要なだけメンバーを招待でき、請求額が変わるのはプランのチャンネル数を増やしたときだけです。',
+				body: 'PostMovoのプランは定額で、何人で使っても料金は変わりません。TeamプランとAgencyプランでは必要なだけメンバーを招待でき、請求額はそのままです。',
 				points: [
-					'Teamプランはチームメンバー無制限',
+					'TeamとAgencyはチームメンバー無制限',
 					'人数ごとの料金なし',
-					'料金は接続チャンネル単位'
+					'2人でも20人でも同じ料金'
 				],
 				aside: {
 					label: 'Teamプランでは',
 					rows: [
 						{
 							text: '接続チャンネル',
-							note: 'チャンネル単位で課金'
+							note: 'プランに込み'
 						},
 						{
 							text: 'チームメンバー',
@@ -594,9 +594,7 @@ const features: typeof en = {
 		faqs: [
 			{
 				question: 'チームメンバーを追加すると料金はかかりますか？',
-				answer: [
-					'かかりません。料金は接続したチャンネル数で決まり、Teamプランではチームメンバーが無制限です。'
-				]
+				answer: ['かかりません。TeamプランとAgencyプランは定額で、チームメンバーは無制限です。']
 			},
 			{
 				question: '投稿を書けない、承認だけのメンバーを設定できますか？',
@@ -613,7 +611,7 @@ const features: typeof en = {
 			{
 				question: '承認機能はどのプランで使えますか？',
 				answer: [
-					'Teamプランです。無制限のチームメンバー、アクセス権限、投稿の承認、複数のワークスペースが加わります。'
+					'TeamプランとAgencyプランです。どちらにも、無制限のチームメンバー、アクセス権限、投稿の承認、複数のワークスペースが加わります。'
 				]
 			}
 		]

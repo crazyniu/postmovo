@@ -1,16 +1,17 @@
 <script lang="ts">
-	// PostMovo fork: as Buffer, teammates come with the Team plan. On Free and
-	// Essentials the Team page says so, and `locked` keeps back its Invite
-	// button, which would only lead to a refusal.
+	// PostMovo fork: teammates come with the Team and Agency plans. On the others
+	// the Team page says so, and `locked` keeps back its Invite button, which
+	// would only lead to a refusal.
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import PaidFeatureNotice from '../billing/paid-feature-notice.svelte';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
+	import { hasTeam } from '../billing/plans.ts';
 
 	let { locked = $bindable(true) }: { locked?: boolean } = $props();
 
 	const plan = createPlanStanding(() => workspaceCtx.currentWorkspace?.id ?? '');
-	const needsTeam = $derived(plan.enabled && plan.plan !== 'team');
+	const needsTeam = $derived(plan.enabled && !hasTeam(plan.plan));
 	$effect(() => {
 		locked = needsTeam || !(plan.loaded || plan.failed);
 	});

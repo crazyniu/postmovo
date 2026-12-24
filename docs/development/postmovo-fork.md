@@ -65,11 +65,14 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 
 **Plans and API**
 
-- `POSTMOVO_PLANS=on` turns on Buffer's plans. Prices and limits follow Buffer's pricing page: check it before changing them. `postmovobilling/rates.json` and the web's `billing/plans.ts` must match; a test compares them. After a change of rates run `scripts/paddle-catalog.mjs` again.
+- `POSTMOVO_PLANS=on` turns on the plans: Essentials, Team and Agency at one price each, and Free for the organizations that have it. Prices, channels and the length of the trial stand in `postmovoplans/packages.json`, all other limits in `postmovoplans/limits.go`. The web's `billing/plans.ts` repeats the first file; a test compares them. The site reads its prices from there. After a change of prices run `scripts/paddle-catalog.mjs` again.
+- Plans are on sale once Paddle's settings are there. From `POSTMOVO_FREE_PLAN_ENDS` on, new organizations have no plan: they connect channels and write, and the first post asks for a plan. Every way out (publishing, scheduling, replies, the last step before sending) asks `RequirePublishing`, which answers 402 with the code `plan_required`. A new way to publish must ask it too.
+- The free trial belongs to a plan and starts in the checkout. `channel_trials` remembers each channel in it, so a channel has one trial. While nothing is on sale, `claimTrial` gives the Team trial without a card.
+- Payment is off until the owner opens it. On that day set `plansOnSale` in the site's `_postmovo/pricing.ts` as well.
 - Locked channels are computed, never stored: the oldest channels up to the plan's count stay open.
 - Paddle's events only name the subscription. `Sync` reads the state from Paddle, so an event can be repeated or late.
 - The App Store and Google Play work the same way in `postmovostores`: the phone and the notifications only name a purchase, the store says what it pays for. `postmovo_store_check` asks again when a notification is lost.
-- Product IDs such as `team-3-yearly` are App Store products and base plans of the one Google Play subscription `postmovo`. They can never be changed at the stores and stand in `postmovostores/products.go` and in the app's `features/plans/products.dart`.
+- Product IDs such as `teamyearly` are App Store products and base plans of the one Google Play subscription `postmovo`. They can never be changed at the stores and stand in `postmovostores/products.go` and in the app's `features/plans/products.dart`.
 - Google Play starts a smaller plan at once, so `store_subscriptions` keeps the larger one until its paid period ends.
 - A failed usage count never blocks an API request. MCP sign-ins and app tokens do not count as API keys.
 - `POSTMOVO_MCP_URL` gives the MCP endpoint a host of its own (`https://mcp.postmovo.com`, `handlers/postmovo_mcp_host.go`). That host answers nothing else of the app; the app's `/mcp` keeps working. See [MCP](mcp.md#the-endpoints-own-host).

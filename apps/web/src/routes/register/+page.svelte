@@ -14,7 +14,6 @@
 	import AuthShell from '#lib/postmovo/auth/auth-shell.svelte';
 	import AuthDivider from '#lib/postmovo/auth/auth-divider.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { FREE_CHANNEL_LIMIT } from '#lib/postmovo/billing/plans.ts';
 	import { safeSameOriginRedirect } from '#lib/redirects.ts';
 	import { captureTelemetryEvent } from '@openpost/telemetry';
 	import { onDestroy, onMount } from 'svelte';
@@ -240,7 +239,7 @@
 		description={invitation
 			? m.invite_register_description({ inviter: invitation.inviter_name })
 			: authConfiguration?.plans_enabled
-				? m.auth_register_description({ count: FREE_CHANNEL_LIMIT })
+				? m.auth_register_description()
 				: undefined}
 		logoHref="/"
 	>

@@ -28,7 +28,7 @@
 	</div>
 	{#if canManage}
 		<Button variant="focal" size="sm" onclick={() => planDialog.show()}>
-			{trialAvailable ? m.postmovo_usage_try_team() : m.postmovo_plan_upgrade()}
+			{trialAvailable ? m.postmovo_plan_trial_start() : m.postmovo_plan_upgrade()}
 		</Button>
 	{:else}
 		<p class="text-sm text-muted-foreground">{m.postmovo_plan_trial_ask_admin()}</p>

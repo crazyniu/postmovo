@@ -16,7 +16,7 @@ import {
 } from './site';
 import { film, filmShown } from './film';
 import { listPage } from './pages';
-import { freeChannels, planMonthly } from './pricing';
+import { planCards, planTotal, pricingValues } from './pricing';
 import { fill, named } from './i18n/fill';
 import { defaultLocale, localePath } from './i18n/locales';
 import english, { type Messages } from './i18n/messages/en/index';
@@ -26,34 +26,25 @@ const websiteId = `${siteUrl}/#website`;
 const softwareId = `${siteUrl}/#software`;
 const organizationId = `${siteUrl}/#organization`;
 
-// One offer per plan. A paid plan's price is what one channel costs, billed monthly.
+// One offer per plan, at what a month costs.
 function offers() {
-	const base = { '@type': 'Offer', priceCurrency: 'USD', url: `${siteUrl}/pricing` };
-	return [
-		{
-			...base,
-			name: `${brand.name} Free`,
-			description: `Up to ${freeChannels} connected channels.`,
-			price: '0'
-		},
-		...(['essentials', 'team'] as const).map((id) => {
-			const price = String(planMonthly(id, 1, 'monthly'));
-			return {
-				...base,
-				name: `${brand.name} ${id === 'team' ? 'Team' : 'Essentials'}`,
-				description:
-					'Per connected channel per month, billed monthly. Yearly billing saves two months.',
+	return planCards(english.pricing, 'en').map((plan) => {
+		const price = String(planTotal(plan.id, 'monthly'));
+		return {
+			'@type': 'Offer',
+			name: `${brand.name} ${plan.name}`,
+			description: `${plan.channels} connected channels, billed monthly. Yearly billing saves ${pricingValues.months} months.`,
+			url: `${siteUrl}/pricing`,
+			price,
+			priceCurrency: 'USD',
+			priceSpecification: {
+				'@type': 'UnitPriceSpecification',
 				price,
-				priceSpecification: {
-					'@type': 'UnitPriceSpecification',
-					price,
-					priceCurrency: 'USD',
-					unitText: 'MONTH',
-					referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'channel' }
-				}
-			};
-		})
-	];
+				priceCurrency: 'USD',
+				unitText: 'MONTH'
+			}
+		};
+	});
 }
 
 interface Crumb {

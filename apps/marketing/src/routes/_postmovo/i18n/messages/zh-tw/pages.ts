@@ -1,8 +1,8 @@
 import type en from '../en/pages';
 
 // Browser-tab and search-result texts of the feature and channel pages, and the words for what
-// each channel publishes. `{count}` (how many networks), `{name}` (a channel's name), `{free}`
-// (how many channels are free), `{formats}` (from `formats.*.title`) and `{formatsText}` (from
+// each channel publishes. `{count}` (how many networks), `{name}` (a channel's name), `{trial}`
+// (how many days are free), `{formats}` (from `formats.*.title`) and `{formatsText}` (from
 // `formats.*.text`) are filled in by the page; keep them as they are. Channel and product names
 // stay in English.
 const pages: typeof en = {
@@ -49,14 +49,10 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} 排程工具：{formats} - PostMovo',
-		titleShort: '免費的 {name} 排程工具 - PostMovo',
-		description:
-			'用一個行事曆排程 {name} {formatsText}，並讓 AI 代理幫你起草。最多 {free} 個頻道免費。',
+		titleShort: '{name} 排程工具，{trial} 天免費 - PostMovo',
+		description: '用一個行事曆排程 {name} {formatsText}，並讓 AI 代理幫你起草。前 {trial} 天免費。',
 		descriptionWithInsights:
-			'用一個行事曆排程 {name} {formatsText}，讓 AI 代理幫你起草，再到「數據分析」看出什麼有效。最多 {free} 個頻道免費。',
-		// For a channel the Free plan leaves out.
-		descriptionPaid:
-			'用一個行事曆排程 {name} {formatsText}，讓 AI 代理幫你起草，再到「數據分析」看出什麼有效。{name} 需要付費方案。'
+			'用一個行事曆排程 {name} {formatsText}，讓 AI 代理幫你起草，再到「數據分析」看出什麼有效。前 {trial} 天免費。'
 	},
 	// What each channel publishes, in the words each network uses in Taiwan. `title` stands alone
 	// as a label or ends a heading; `text` sits inside a sentence. In Chinese the two are the same.

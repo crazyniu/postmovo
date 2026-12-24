@@ -9,11 +9,10 @@ import { queryGET } from '#lib/query/transport.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { queryClient } from '#lib/query/client.ts';
 import { storePlan } from './plan-standing.svelte.ts';
-import type { BillingCycle, PaidPlanID } from './plans.ts';
+import { paidPlans, type BillingCycle, type PaidPlanID } from './plans.ts';
 
 export interface PlanOrder {
 	plan: PaidPlanID;
-	channels: number;
 	cycle: BillingCycle;
 }
 
@@ -26,21 +25,17 @@ function answer<T>(result: { data?: T } & Problem): T {
 	return result.data;
 }
 
-function order({ plan, channels, cycle }: PlanOrder) {
-	return { plan, channels, billing_cycle: cycle };
+function order({ plan, cycle }: PlanOrder) {
+	return { plan, billing_cycle: cycle };
 }
 
 const inWorkspace = (id: string) => ({ params: { path: { id } } });
 
-export const MAX_CHANNELS = 1000;
-
 /** The order in the payment page's address, or nothing when it names no paid plan. */
 export function orderFromSearch(search: Pick<URLSearchParams, 'get'>): PlanOrder | null {
-	const plan = search.get('plan');
-	const channels = Number(search.get('channels') ?? 1);
-	if (plan !== 'essentials' && plan !== 'team') return null;
-	if (!Number.isInteger(channels) || channels < 1 || channels > MAX_CHANNELS) return null;
-	return { plan, channels, cycle: search.get('cycle') === 'yearly' ? 'yearly' : 'monthly' };
+	const plan = paidPlans.find(({ id }) => id === search.get('plan'));
+	if (!plan) return null;
+	return { plan: plan.id, cycle: search.get('cycle') === 'yearly' ? 'yearly' : 'monthly' };
 }
 
 export async function startCheckout(workspaceId: string, wanted: PlanOrder) {

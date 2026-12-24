@@ -10,7 +10,7 @@
 	import { fill, messages } from './i18n';
 	import { rest, reveal } from './motion';
 	import PlaneTrail from './PlaneTrail.svelte';
-	import { freeChannels, usd } from './pricing';
+	import { pricingValues, usd } from './pricing';
 	import { signupUrl } from './site';
 
 	// Without an image the paper plane flies in beside one button on the end side (channels). With an image the buttons sit under the copy and the art fills the end side.
@@ -33,7 +33,7 @@
 	// What the page does not say itself comes from the page's language.
 	const shell = $derived(messages().shell.cta);
 	const title = $derived(ownTitle ?? shell.title);
-	const text = $derived(ownText ?? fill(shell.text, { free: freeChannels }));
+	const text = $derived(ownText ?? fill(shell.text, pricingValues));
 	const primary = $derived(
 		ownPrimary ?? { label: fill(shell.button, { price: usd(0) }), href: signupUrl }
 	);

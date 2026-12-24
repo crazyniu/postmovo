@@ -8,7 +8,7 @@ import type en from '../en/channels';
 //   {names}        a list of channel names, already joined ("A, B y C")
 //   {open}         the channels open today, already joined with "o"
 //   {count}        how many networks PostMovo publishes to
-//   {free}         how many channels are free
+//   {trial}        how many days are free
 //   {pricing}      the price sentence from `pricing.line`
 // `{name}` never follows "y" or "del" (it would have to be "e Instagram"), and no sentence refers
 // back to `{formatsText}` with a pronoun, because its gender differs from channel to channel.
@@ -23,7 +23,7 @@ const channels: typeof en = {
 		openingSoon: 'Próximamente',
 		band: {
 			title: 'Una publicación, todos los canales',
-			text: 'Conecta tus canales y programa tu primera publicación en minutos. Es gratis hasta {free} canales.'
+			text: 'Conecta tus canales y programa tu primera publicación en minutos. Los primeros {trial} días son gratis.'
 		},
 		faq: [
 			{
@@ -45,7 +45,7 @@ const channels: typeof en = {
 				]
 			},
 			{
-				question: '¿Cuánto cuesta cada canal?',
+				question: '¿Cuánto cuesta PostMovo?',
 				answer: ['{pricing}']
 			},
 			{
@@ -311,10 +311,8 @@ const channels: typeof en = {
 			},
 			free: {
 				question: '¿Hay un programador de {name} gratis?',
-				answer: '{pricing}',
-				// For a channel the Free plan leaves out.
-				answerPaid:
-					'{name} forma parte de los planes de pago, que empiezan en {price} por canal al mes, o {yearly} con facturación anual. El plan Gratis cubre otros {free} canales.'
+				answer:
+					'PostMovo es gratis los primeros {trial} días. Después, los planes empiezan en {price} al mes por {essentialsChannels} canales, {name} incluido.'
 			},
 			analytics: {
 				question: '¿Qué estadísticas de {name} muestra PostMovo?',

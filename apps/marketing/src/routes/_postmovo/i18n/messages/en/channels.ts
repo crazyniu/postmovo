@@ -10,7 +10,7 @@
 //   {names}        a list of channel names joined the way the language joins a list ("A, B and C")
 //   {open}         the channels open today, joined with "or" ("A, B or C")
 //   {count}        how many networks PostMovo publishes to
-//   {free}         how many channels are free
+//   {trial}        how many days are free
 //   {pricing}      the price sentence from `pricing.line`
 // Product and assistant names (PostMovo, Claude, ChatGPT, Codex, MCP, REST API, SDK, CLI) stay
 // as they are. The "Start for $0" buttons and "Channels" label come from `shell`.
@@ -25,7 +25,7 @@ const channels = {
 		openingSoon: 'Opening soon',
 		band: {
 			title: 'One post, every channel',
-			text: 'Connect your channels and schedule your first post in minutes. It is free for up to {free} channels.'
+			text: 'Connect your channels and schedule your first post in minutes. The first {trial} days are free.'
 		},
 		faq: [
 			{
@@ -47,7 +47,7 @@ const channels = {
 				]
 			},
 			{
-				question: 'How much does each channel cost?',
+				question: 'How much does PostMovo cost?',
 				answer: ['{pricing}']
 			},
 			{
@@ -314,10 +314,8 @@ const channels = {
 			},
 			free: {
 				question: 'Is there a free {name} scheduler?',
-				answer: '{pricing}',
-				// For a channel the Free plan leaves out.
-				answerPaid:
-					'{name} is part of the paid plans, which start at {price} per channel a month, or {yearly} with yearly billing. The Free plan covers {free} other channels.'
+				answer:
+					'PostMovo is free for the first {trial} days. After that, plans start at {price} a month for {essentialsChannels} channels, {name} included.'
 			},
 			analytics: {
 				question: 'What {name} analytics does PostMovo show?',

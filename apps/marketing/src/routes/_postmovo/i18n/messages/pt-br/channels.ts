@@ -9,7 +9,7 @@ import type en from '../en/channels';
 //   {names}        channel names joined with "e"
 //   {open}         the channels open today, joined with "ou"
 //   {count}        how many networks PostMovo publishes to
-//   {free}         how many channels are free
+//   {trial}        how many days are free
 //   {pricing}      the price sentence from `pricing.line`
 const channels: typeof en = {
 	index: {
@@ -22,7 +22,7 @@ const channels: typeof en = {
 		openingSoon: 'Em breve',
 		band: {
 			title: 'Um post, todos os canais',
-			text: 'Conecte seus canais e agende seu primeiro post em minutos. É grátis para até {free} canais.'
+			text: 'Conecte seus canais e agende seu primeiro post em minutos. Os primeiros {trial} dias são grátis.'
 		},
 		faq: [
 			{
@@ -44,7 +44,7 @@ const channels: typeof en = {
 				]
 			},
 			{
-				question: 'Quanto custa cada canal?',
+				question: 'Quanto custa o PostMovo?',
 				answer: ['{pricing}']
 			},
 			{
@@ -306,10 +306,8 @@ const channels: typeof en = {
 			},
 			free: {
 				question: 'Existe um agendador gratuito para o {name}?',
-				answer: '{pricing}',
-				// For a channel the Free plan leaves out.
-				answerPaid:
-					'O {name} faz parte dos planos pagos, que começam em {price} por canal ao mês, ou {yearly} na cobrança anual. O plano Grátis cobre outros {free} canais.'
+				answer:
+					'O PostMovo é grátis nos primeiros {trial} dias. Depois, os planos começam em {price} ao mês para {essentialsChannels} canais, com o {name} incluído.'
 			},
 			analytics: {
 				question: 'Quais análises do {name} o PostMovo mostra?',

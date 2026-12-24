@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -22,24 +21,6 @@ import (
 	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/testdb"
 )
-
-func TestVolumeRates(t *testing.T) {
-	t.Parallel()
-	for channels, want := range map[int][]int{
-		1: {1, 0, 0, 0}, 10: {10, 0, 0, 0}, 12: {10, 2, 0, 0}, 30: {10, 15, 5, 0}, 51: {10, 15, 25, 1}, 1000: {10, 15, 25, 950},
-	} {
-		got := tierQuantities(postmovoplans.Team, channels)
-		require.Equal(t, want, got, "%d channels", channels)
-		quantities := map[int]int{}
-		for tier, quantity := range got {
-			quantities[tier] = quantity
-		}
-		require.Equal(t, channels, channelsOf(postmovoplans.Team, quantities))
-	}
-	// Somebody who lowers the first rate in the checkout does not get the
-	// cheap channels behind it.
-	require.Equal(t, 1, channelsOf(postmovoplans.Team, map[int]int{0: 1, 1: 15, 2: 25, 3: 900}))
-}
 
 // fakePaddle answers with Paddle's documented response shapes.
 type fakePaddle struct {
@@ -75,12 +56,10 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	subscription := f.subscriptions[r.PathValue("id")]
 	switch r.Pattern {
 	case "GET /prices":
-		prices := make([]any, 0, 16)
-		for _, plan := range []string{"essentials", "team"} {
+		prices := make([]any, 0, 12)
+		for _, plan := range []string{"essentials", "team", "agency"} {
 			for _, cycle := range []string{"monthly", "yearly"} {
-				for tier := range 4 {
-					prices = append(prices, price(plan, cycle, tier))
-				}
+				prices = append(prices, price(plan+":"+cycle), price(plan+":"+cycle+":trial"))
 			}
 		}
 		reply(http.StatusOK, map[string]any{"data": prices, "meta": map[string]any{"pagination": map[string]any{"per_page": 200, "has_more": false}}})
@@ -99,16 +78,12 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			subscription["scheduled_change"] = nil
 		}
 		if items, ok := body["items"].([]any); ok {
-			next := make([]any, 0, len(items))
-			for _, item := range items {
-				entry := item.(map[string]any)
-				tier, rest, _ := strings.Cut(strings.TrimPrefix(entry["price_id"].(string), "pri_"), "_")
-				plan, cycle, _ := strings.Cut(rest, "-")
-				number, err := strconv.Atoi(tier)
-				require.NoError(f.t, err)
-				next = append(next, map[string]any{"quantity": entry["quantity"], "recurring": true, "price": price(plan, cycle, number)})
+			if trialing := subscription["status"] == "trialing"; trialing != (body["proration_billing_mode"] == "do_not_bill") {
+				reply(http.StatusBadRequest, map[string]any{"error": map[string]any{"type": "request_error", "code": "subscription_trialing_items_update_invalid_options", "detail": "invalid"}})
+				return
 			}
-			subscription["items"] = next
+			entry := items[0].(map[string]any)
+			subscription["items"] = []any{item(strings.ReplaceAll(strings.TrimPrefix(entry["price_id"].(string), "pri_"), "-", ":"))}
 		}
 		f.touch(subscription)
 		reply(http.StatusOK, map[string]any{"data": subscription})
@@ -126,10 +101,10 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func price(plan, cycle string, tier int) map[string]any {
+func price(key string) map[string]any {
 	return map[string]any{
-		"id": fmt.Sprintf("pri_%d_%s-%s", tier, plan, cycle), "status": "active",
-		"custom_data": map[string]any{"postmovo_price": fmt.Sprintf("%s:%s:%d", plan, cycle, tier)},
+		"id": "pri_" + strings.ReplaceAll(key, ":", "-"), "status": "active",
+		"custom_data": map[string]any{"postmovo_price": key},
 	}
 }
 
@@ -140,8 +115,8 @@ func subscription(id, status, updatedAt string, items ...any) map[string]any {
 	}
 }
 
-func item(plan, cycle string, tier, quantity int) map[string]any {
-	return map[string]any{"quantity": quantity, "recurring": true, "price": price(plan, cycle, tier)}
+func item(key string) map[string]any {
+	return map[string]any{"quantity": 1, "recurring": true, "price": price(key)}
 }
 
 const webhookSecret = "webhook-secret"
@@ -168,6 +143,7 @@ func newSellingInstance(t *testing.T) (*Service, *postmovoplans.Service, *fakePa
 	server := httptest.NewServer(mux)
 	t.Cleanup(server.Close)
 	plans := postmovoplans.NewService(db)
+	plans.Sell(time.Time{})
 	service, err := NewService(plans, Config{APIKey: "key", APIBaseURL: server.URL, Environment: "sandbox", ClientToken: "test_token", WebhookSecret: webhookSecret})
 	require.NoError(t, err)
 	return service, plans, fake, db
@@ -193,30 +169,30 @@ func TestSubscriptionWebhooksDecideThePlan(t *testing.T) {
 	event := `{"event_type":"subscription.updated","data":{"id":"sub_1"}}`
 	deliver := func() { t.Helper(); require.NoError(t, service.HandleWebhook(ctx, []byte(event), signed(event))) }
 
-	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T10:00:00Z", item("team", "yearly", 0, 10), item("team", "yearly", 1, 2))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T10:00:00Z", item("team:yearly"))
 	require.ErrorIs(t, service.HandleWebhook(ctx, []byte(event), signed("something else")), ErrInvalidWebhook)
 	require.Equal(t, postmovoplans.Free, standing().Plan, "an unsigned event changes nothing")
 
 	deliver()
 	require.Equal(t, postmovoplans.Team, standing().Plan)
-	require.Equal(t, 12, standing().PaidChannels)
+	require.Equal(t, 15, standing().PaidChannels)
 	require.Equal(t, "yearly", standing().BillingCycle)
 	renewing, err := postmovoplans.RenewingSubscription(ctx, db, "org-1")
 	require.NoError(t, err)
 	require.True(t, renewing)
 
 	// An older answer that arrives late changes nothing.
-	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T09:00:00Z", item("essentials", "monthly", 0, 1))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T09:00:00Z", item("essentials:monthly"))
 	deliver()
 	require.Equal(t, postmovoplans.Team, standing().Plan)
 
 	// Paddle retries a failed payment; the plan stays meanwhile.
-	fake.subscriptions["sub_1"] = subscription("sub_1", "past_due", "2026-12-23T11:00:00Z", item("team", "yearly", 0, 10), item("team", "yearly", 1, 2))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "past_due", "2026-12-23T11:00:00Z", item("team:yearly"))
 	deliver()
 	require.Equal(t, postmovoplans.Team, standing().Plan)
 	require.True(t, standing().Subscription.PastDue())
 
-	fake.subscriptions["sub_1"] = subscription("sub_1", "canceled", "2026-12-23T12:00:00Z", item("team", "yearly", 0, 10), item("team", "yearly", 1, 2))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "canceled", "2026-12-23T12:00:00Z", item("team:yearly"))
 	deliver()
 	require.Equal(t, postmovoplans.Free, standing().Plan)
 }
@@ -225,20 +201,17 @@ func TestCheckoutSellsOneSubscription(t *testing.T) {
 	t.Parallel()
 	service, plans, fake, _ := newSellingInstance(t)
 	ctx := t.Context()
-	order := Order{Plan: postmovoplans.Essentials, Channels: 12, Cycle: "monthly"}
+	order := Order{Plan: postmovoplans.Essentials, Cycle: "monthly"}
 
-	transactionID, err := service.StartCheckout(ctx, "org-1", order)
+	checkout, err := service.StartCheckout(ctx, "org-1", order)
 	require.NoError(t, err)
-	require.Equal(t, "txn_new", transactionID)
+	require.Equal(t, Checkout{TransactionID: "txn_new", Trial: true}, checkout)
 	require.Equal(t, map[string]any{
-		"items": []any{
-			map[string]any{"price_id": "pri_0_essentials-monthly", "quantity": float64(10)},
-			map[string]any{"price_id": "pri_1_essentials-monthly", "quantity": float64(2)},
-		},
+		"items":       []any{map[string]any{"price_id": "pri_essentials-monthly-trial", "quantity": float64(1)}},
 		"custom_data": map[string]any{"organization_id": "org-1"},
 	}, fake.requests["POST /transactions"])
 
-	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T10:00:00Z", item("essentials", "monthly", 0, 10), item("essentials", "monthly", 1, 2))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "trialing", "2026-12-23T10:00:00Z", item("essentials:monthly:trial"))
 	fake.transactions["txn_new"] = map[string]any{"id": "txn_new", "subscription_id": "sub_1", "custom_data": map[string]any{"organization_id": "org-1"}}
 	refusal := (*CustomerError)(nil)
 	require.ErrorAs(t, service.ConfirmCheckout(ctx, "org-2", "txn_new"), &refusal, "another organization's payment")
@@ -246,13 +219,15 @@ func TestCheckoutSellsOneSubscription(t *testing.T) {
 	standing, err := plans.Standing(ctx, "org-1")
 	require.NoError(t, err)
 	require.Equal(t, postmovoplans.Essentials, standing.Plan)
-	require.Equal(t, 12, standing.PaidChannels)
+	require.True(t, standing.TrialActive)
+	require.Equal(t, time.Date(2027, 1, 23, 10, 0, 0, 0, time.UTC), standing.TrialEndsAt.UTC())
+	require.EqualValues(t, 5, standing.Limits.Channels)
 
 	_, err = service.StartCheckout(ctx, "org-1", order)
 	require.ErrorAs(t, err, &refusal, "one subscription per organization")
 
 	// A second checkout that was already open is paid too: it ends at once.
-	fake.subscriptions["sub_2"] = subscription("sub_2", "active", "2026-12-23T10:05:00Z", item("team", "monthly", 0, 1))
+	fake.subscriptions["sub_2"] = subscription("sub_2", "active", "2026-12-23T10:05:00Z", item("team:monthly"))
 	require.NoError(t, service.Sync(ctx, "sub_2"))
 	require.Equal(t, map[string]any{"effective_from": "immediately"}, fake.requests["POST /subscriptions/sub_2/cancel"])
 	require.NoError(t, service.Sync(ctx, "sub_2"))
@@ -260,43 +235,58 @@ func TestCheckoutSellsOneSubscription(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "sub_1", standing.Subscription.ID)
 	require.Equal(t, postmovoplans.Essentials, standing.Plan)
+
+	// It ended with the trial. Coming back later is paid from the first day.
+	fake.subscriptions["sub_1"] = subscription("sub_1", "canceled", "2027-01-23T10:00:00Z", item("essentials:monthly:trial"))
+	require.NoError(t, service.Sync(ctx, "sub_1"))
+	checkout, err = service.StartCheckout(ctx, "org-1", Order{Plan: postmovoplans.Agency, Cycle: "yearly"})
+	require.NoError(t, err)
+	require.False(t, checkout.Trial)
+	require.Equal(t, []any{map[string]any{"price_id": "pri_agency-yearly", "quantity": float64(1)}}, fake.requests["POST /transactions"]["items"])
 }
 
 func TestChangeCancelAndKeep(t *testing.T) {
 	t.Parallel()
 	service, plans, fake, _ := newSellingInstance(t)
 	ctx := t.Context()
-	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-23T10:00:00Z", item("essentials", "monthly", 0, 3))
-	require.NoError(t, service.Sync(ctx, "sub_1"))
-	order := Order{Plan: postmovoplans.Team, Channels: 4, Cycle: "monthly"}
+	standing := func() postmovoplans.Standing {
+		t.Helper()
+		current, err := plans.Standing(ctx, "org-1")
+		require.NoError(t, err)
+		return current
+	}
+	order := Order{Plan: postmovoplans.Team, Cycle: "monthly"}
 
+	// Nothing is due when the plan changes in the free trial.
+	fake.subscriptions["sub_1"] = subscription("sub_1", "trialing", "2026-12-23T10:00:00Z", item("essentials:monthly:trial"))
+	require.NoError(t, service.Sync(ctx, "sub_1"))
+	require.NoError(t, service.ChangePlan(ctx, "org-1", order))
+	require.Equal(t, "do_not_bill", fake.requests["PATCH /subscriptions/sub_1"]["proration_billing_mode"])
+	require.Equal(t, postmovoplans.Team, standing().Plan)
+	require.True(t, standing().TrialActive)
+
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-24T10:01:30Z", item("essentials:monthly"))
+	require.NoError(t, service.Sync(ctx, "sub_1"))
 	refusal := (*CustomerError)(nil)
 	fake.declined = true
 	require.ErrorAs(t, service.ChangePlan(ctx, "org-1", order), &refusal)
 	require.Equal(t, http.StatusPaymentRequired, refusal.Status)
 	fake.declined = false
-	standing, err := plans.Standing(ctx, "org-1")
-	require.NoError(t, err)
-	require.Equal(t, postmovoplans.Essentials, standing.Plan, "a declined payment changes nothing")
+	require.Equal(t, postmovoplans.Essentials, standing().Plan, "a declined payment changes nothing")
 
 	require.NoError(t, service.ChangePlan(ctx, "org-1", order))
 	require.Equal(t, "prorated_immediately", fake.requests["PATCH /subscriptions/sub_1"]["proration_billing_mode"])
-	standing, err = plans.Standing(ctx, "org-1")
-	require.NoError(t, err)
-	require.Equal(t, postmovoplans.Team, standing.Plan)
-	require.Equal(t, 4, standing.PaidChannels)
+	require.Equal(t, postmovoplans.Team, standing().Plan)
+	require.EqualValues(t, 15, standing().Limits.Channels)
+	require.ErrorAs(t, service.ChangePlan(ctx, "org-1", order), &refusal, "the plan they have")
 
 	require.NoError(t, service.Cancel(ctx, "org-1"))
-	standing, err = plans.Standing(ctx, "org-1")
-	require.NoError(t, err)
-	require.Equal(t, postmovoplans.Team, standing.Plan, "the paid period is used up first")
-	require.Equal(t, time.Date(2027, 1, 23, 10, 0, 0, 0, time.UTC), standing.Subscription.EndsAt.UTC())
-	require.ErrorAs(t, service.ChangePlan(ctx, "org-1", Order{Plan: postmovoplans.Team, Channels: 5, Cycle: "monthly"}), &refusal)
+	require.Equal(t, postmovoplans.Team, standing().Plan, "the paid period is used up first")
+	require.Equal(t, time.Date(2027, 1, 23, 10, 0, 0, 0, time.UTC), standing().Subscription.EndsAt.UTC())
+	require.ErrorAs(t, service.ChangePlan(ctx, "org-1", Order{Plan: postmovoplans.Agency, Cycle: "monthly"}), &refusal)
 
 	require.NoError(t, service.Keep(ctx, "org-1"))
-	standing, err = plans.Standing(ctx, "org-1")
-	require.NoError(t, err)
-	require.True(t, standing.Subscription.EndsAt.IsZero())
+	require.True(t, standing().Subscription.EndsAt.IsZero())
 }
 
 func TestAPlanBoughtInThePhoneAppIsNotSoldAgain(t *testing.T) {
@@ -307,8 +297,8 @@ func TestAPlanBoughtInThePhoneAppIsNotSoldAgain(t *testing.T) {
 		Store: postmovoplans.StoreAppStore, ID: "2000000123", Status: "active",
 		UpdatedAt: time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC), RenewsAt: time.Date(2027, 1, 24, 10, 0, 0, 0, time.UTC),
 	}
-	require.NoError(t, plans.ApplySubscription(ctx, "org-1", bought, postmovoplans.Essentials, 4, "monthly"))
-	order := Order{Plan: postmovoplans.Team, Channels: 4, Cycle: "monthly"}
+	require.NoError(t, plans.ApplySubscription(ctx, "org-1", bought, postmovoplans.Essentials, "monthly"))
+	order := Order{Plan: postmovoplans.Team, Cycle: "monthly"}
 
 	refusal := (*CustomerError)(nil)
 	_, err := service.StartCheckout(ctx, "org-1", order)
@@ -328,7 +318,7 @@ func TestAPlanBoughtInThePhoneAppIsNotSoldAgain(t *testing.T) {
 	require.Empty(t, invoices)
 
 	// A web checkout that was already open is paid too: it ends at once.
-	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-24T10:05:00Z", item("team", "monthly", 0, 1))
+	fake.subscriptions["sub_1"] = subscription("sub_1", "active", "2026-12-24T10:05:00Z", item("team:monthly"))
 	require.NoError(t, service.Sync(ctx, "sub_1"))
 	require.Equal(t, map[string]any{"effective_from": "immediately"}, fake.requests["POST /subscriptions/sub_1/cancel"])
 	standing, err := plans.Standing(ctx, "org-1")
@@ -341,10 +331,10 @@ func TestAPlanBoughtInThePhoneAppIsNotSoldAgain(t *testing.T) {
 
 	// Once it has ended, the web sells again.
 	bought.Status, bought.UpdatedAt = "expired", bought.UpdatedAt.Add(time.Hour)
-	require.NoError(t, plans.ApplySubscription(ctx, "org-1", bought, postmovoplans.Essentials, 4, "monthly"))
+	require.NoError(t, plans.ApplySubscription(ctx, "org-1", bought, postmovoplans.Essentials, "monthly"))
 	_, err = service.StartCheckout(ctx, "org-1", order)
 	require.NoError(t, err)
-	fake.subscriptions["sub_2"] = subscription("sub_2", "active", "2026-12-24T12:00:00Z", item("team", "monthly", 0, 4))
+	fake.subscriptions["sub_2"] = subscription("sub_2", "active", "2026-12-24T12:00:00Z", item("team:monthly"))
 	require.NoError(t, service.Sync(ctx, "sub_2"))
 	standing, err = plans.Standing(ctx, "org-1")
 	require.NoError(t, err)

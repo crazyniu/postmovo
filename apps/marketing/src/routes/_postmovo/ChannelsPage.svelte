@@ -10,7 +10,7 @@
 	import { channelFormats } from './i18n/head';
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
 	import { reveal } from './motion';
-	import { freeChannels, localPricingLine, usd } from './pricing';
+	import { localPricingLine, pricingValues, usd } from './pricing';
 	import { channelList, channelName, openChannels, signupUrl } from './site';
 
 	// The page that lists every channel. `texts` is its own words in the page's language
@@ -97,7 +97,7 @@
 		</ul>
 	</section>
 
-	<CtaBand title={texts.band.title} text={fill(texts.band.text, { free: freeChannels })} />
+	<CtaBand title={texts.band.title} text={fill(texts.band.text, pricingValues)} />
 
 	<section class="pm-section pm-section--tight">
 		<div class="pm-wrap">

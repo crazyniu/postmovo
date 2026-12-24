@@ -1,18 +1,18 @@
 import type en from '../en/home';
 
-// Home page texts. `{count}`, `{free}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
+// Home page texts. `{count}`, `{trial}`, `{channels}`, `{mcpUrl}` and `{pricing}` are filled in by
 // the page.
 const home: typeof en = {
 	meta: {
-		title: 'Programar publicaciones en redes sociales gratis - PostMovo',
+		title: 'Programar publicaciones en redes: {trial} días gratis - PostMovo',
 		description:
-			'Programa publicaciones y videos en {count} redes sociales desde un solo calendario, a mano o con ChatGPT y Claude. Gratis hasta {free} canales.'
+			'Programa publicaciones y videos en {count} redes sociales desde un solo calendario, a mano o con ChatGPT y Claude. Los primeros {trial} días son gratis.'
 	},
 	hero: {
 		title: 'Programa y publica en tus redes sociales [desde un solo lugar]',
 		sub: 'Escribe una publicación una vez, ponla en cola para {count} redes, responde comentarios y descubre qué funciona. Hazlo tú o deja que ChatGPT o Claude lo hagan por ti.',
 		cta: 'Empieza gratis',
-		note: 'Gratis hasta {free} canales',
+		note: 'Gratis los primeros {trial} días',
 		channelsLabel: 'Canales compatibles'
 	},
 	film: {
@@ -111,12 +111,12 @@ const home: typeof en = {
 		button: 'Ver precios',
 		networks: 'redes sociales en las que publicar',
 		assistants: 'asistentes y agentes de IA que puedes conectar',
-		free: 'canales en el plan gratuito',
-		price: 'al mes por canal, o {yearly} con facturación anual'
+		trial: 'días gratis para probarlo',
+		price: 'al mes por {essentialsChannels} canales, o {yearly} al año'
 	},
 	cta: {
 		title: 'Pon tus redes sociales [en horario]',
-		note: 'Sin tarjeta. Gratis hasta {free} canales.'
+		note: 'Gratis los primeros {trial} días. Registrarte no pide tarjeta.'
 	},
 	faq: {
 		title: 'Preguntas frecuentes',
@@ -165,7 +165,7 @@ const home: typeof en = {
 			{
 				question: '¿Puedo trabajar en equipo?',
 				answer: [
-					'Sí. El plan Team incluye miembros del equipo ilimitados, niveles de acceso y aprobación de contenido, para que una publicación pueda esperar una revisión antes de salir.'
+					'Sí. Los planes Team y Agency incluyen miembros del equipo ilimitados, niveles de acceso y aprobación de contenido, para que una publicación pueda esperar una revisión antes de salir.'
 				]
 			},
 			{

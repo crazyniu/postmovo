@@ -1,7 +1,7 @@
 import type en from '../en/pages';
 
 // Browser-tab titles, search descriptions and the words for what each channel publishes.
-// `{count}`, `{name}`, `{free}`, `{formats}` (from `formats.*.title`) and `{formatsText}` (from
+// `{count}`, `{name}`, `{trial}`, `{formats}` (from `formats.*.title`) and `{formatsText}` (from
 // `formats.*.text`) are filled in by the page; keep them as they are. Never write "de {name}" or
 // "de {formatsText}": both can start with a vowel.
 const pages: typeof en = {
@@ -48,14 +48,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Programmer sur {name} : {formats} - PostMovo',
-		titleShort: 'Programmer sur {name} gratuitement - PostMovo',
+		titleShort: 'Programmer sur {name}, {trial} jours gratuits - PostMovo',
 		description:
-			'Programmez vos {formatsText} sur {name} depuis un seul calendrier et laissez votre agent IA les rédiger. Gratuit jusqu’à {free} canaux.',
+			'Programmez vos {formatsText} sur {name} depuis un seul calendrier et laissez votre agent IA les rédiger. {trial} jours gratuits.',
 		descriptionWithInsights:
-			'Programmez vos {formatsText} sur {name} avec votre agent IA et voyez ce qui marche. Gratuit jusqu’à {free} canaux.',
-		// For a channel the Free plan leaves out.
-		descriptionPaid:
-			'Programmez vos {formatsText} sur {name} avec votre agent IA et voyez ce qui marche. {name} fait partie des offres payantes.'
+			'Programmez vos {formatsText} sur {name} avec votre agent IA et voyez ce qui marche. {trial} jours gratuits.'
 	},
 	// What each channel publishes. `title` stands alone as a label or follows a colon in a heading;
 	// `text` sits inside a sentence after "vos" ("Programmez vos vidéos et Shorts sur YouTube").

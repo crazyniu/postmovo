@@ -1,6 +1,6 @@
 import type en from '../en/features';
 
-// Feature page texts. `{free}` (how many channels are free), `{price}` (a price with its currency
+// Feature page texts. `{trial}` (how many days are free), `{price}` (a price with its currency
 // sign: never type a number or a sign next to it) and `{name}` (the feature's name, e.g. 發佈) are
 // filled in by the page; keep them as they are. App pages and tabs are written in 「」 with the
 // words of the menus and the pricing page (發佈, 社群, 數據分析, 首頁, 審核, 佇列, 草稿, 已發佈);
@@ -9,7 +9,7 @@ const features: typeof en = {
 	page: {
 		cta: '免費開始使用',
 		pricing: '查看價格',
-		note: '最多 {free} 個頻道免費，之後每個頻道每月 {price}',
+		note: '前 {trial} 天免費，之後每月 {price} 起',
 		sectionsLabel: '「{name}」能做什麼',
 		worksTitle: '「{name}」支援這些頻道',
 		worksText: '部分平台現在就能使用，其他平台會在核准 PostMovo 應用程式後陸續開放。',
@@ -122,7 +122,7 @@ const features: typeof en = {
 			{
 				question: '每則貼文要另外收費嗎？',
 				answer: [
-					'不用。PostMovo 依連結的頻道數計費，絕不按貼文數收費。免費方案最多可使用 3 個頻道。'
+					'不用。每個方案都是固定價格，排多少貼文都一樣。只有 X 有每月則數，因為 X 對每則貼文收費。'
 				]
 			},
 			{
@@ -253,11 +253,11 @@ const features: typeof en = {
 			},
 			{
 				question: '標籤和範本有包含在方案裡嗎？',
-				answer: ['有。每個方案都包含，免費方案也不例外。']
+				answer: ['有。每個方案都包含。']
 			},
 			{
 				question: '點子看板可以免費使用嗎？',
-				answer: ['可以。免費方案最多可存 100 個點子，付費方案沒有上限。']
+				answer: ['可以。儲存點子和撰寫草稿都不用錢。']
 			}
 		]
 	},
@@ -341,7 +341,7 @@ const features: typeof en = {
 			},
 			{
 				question: '「社群」有包含在價格裡嗎？',
-				answer: ['有。每個方案都包含，免費方案也不例外。']
+				answer: ['有。每個方案都包含。']
 			}
 		]
 	},
@@ -456,7 +456,7 @@ const features: typeof en = {
 			},
 			{
 				question: '「數據分析」有包含在價格裡嗎？',
-				answer: ['有。每個方案都包含，免費方案也不例外。']
+				answer: ['有。每個方案都包含。']
 			}
 		]
 	},
@@ -466,14 +466,18 @@ const features: typeof en = {
 		sections: [
 			{
 				title: '一個價格，整個團隊都能用',
-				body: 'PostMovo 依連結的頻道數計費，不按人數。Team 方案需要多少人就能邀請多少人，只有在你為方案增加頻道時，帳單才會改變。',
-				points: ['Team 方案團隊成員人數無上限', '不按人數收費', '依連結的頻道計價'],
+				body: 'PostMovo 的每個方案都是固定價格，多少人一起用都一樣。Team 和 Agency 方案需要多少人就能邀請多少人，帳單不會改變。',
+				points: [
+					'Team 和 Agency 團隊成員人數無上限',
+					'不按人數收費',
+					'兩個人和二十個人，價格都一樣'
+				],
 				aside: {
 					label: 'Team 方案',
 					rows: [
 						{
 							text: '已連結的頻道',
-							note: '依頻道計費'
+							note: '已包含'
 						},
 						{
 							text: '團隊成員',
@@ -554,7 +558,7 @@ const features: typeof en = {
 		faqs: [
 			{
 				question: '多一位團隊成員要多少錢？',
-				answer: ['不用錢。方案依連結的頻道數計價，Team 方案的團隊成員人數無上限。']
+				answer: ['不用錢。Team 和 Agency 方案都是固定價格，團隊成員人數無上限。']
 			},
 			{
 				question: '可以讓某個人只審核貼文、不能撰寫嗎？',
@@ -566,7 +570,9 @@ const features: typeof en = {
 			},
 			{
 				question: '哪個方案包含審核功能？',
-				answer: ['Team 方案。它多了不限人數的團隊成員、存取權限等級、內容審核與多個工作區。']
+				answer: [
+					'Team 和 Agency 方案。兩者都多了不限人數的團隊成員、存取權限等級、內容審核與多個工作區。'
+				]
 			}
 		]
 	}

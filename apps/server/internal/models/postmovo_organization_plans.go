@@ -6,13 +6,15 @@ import (
 	"github.com/uptrace/bun"
 )
 
-// OrganizationPlan is an organization's PostMovo plan and trial. No row is
-// the Free plan with the trial unclaimed.
+// OrganizationPlan is an organization's PostMovo plan and trial. No row is an
+// organization that pays for no plan and had no trial.
 type OrganizationPlan struct {
 	bun.BaseModel `bun:"table:organization_plans"`
 
-	OrganizationID string    `bun:"organization_id,pk"`
-	Plan           string    `bun:"plan,notnull,default:'free'"`
+	OrganizationID string `bun:"organization_id,pk"`
+	Plan           string `bun:"plan,notnull,default:'free'"`
+	// Channels is how many channels an administrator granted beside the plan's
+	// own; the larger number counts.
 	Channels       int       `bun:"channels,notnull,default:0"`
 	BillingCycle   string    `bun:"billing_cycle,notnull,default:'monthly'"`
 	TrialStartedAt time.Time `bun:"trial_started_at,nullzero"`
@@ -32,6 +34,16 @@ type OrganizationPlan struct {
 	RenewsAt              time.Time `bun:"renews_at,nullzero"`
 	// EndsAt is set while a cancellation waits for the end of the period.
 	EndsAt time.Time `bun:"ends_at,nullzero"`
+}
+
+// ChannelTrial remembers that a channel had its free trial, by a fingerprint
+// that does not say whose it is. It outlives the organization.
+type ChannelTrial struct {
+	bun.BaseModel `bun:"table:channel_trials"`
+
+	Channel        string    `bun:"channel,pk"`
+	OrganizationID string    `bun:"organization_id,notnull"`
+	CreatedAt      time.Time `bun:"created_at,notnull"`
 }
 
 // APIUsageBucket counts the API requests a person's keys and AI connections

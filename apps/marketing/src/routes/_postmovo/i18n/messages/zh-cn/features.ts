@@ -1,6 +1,6 @@
 import type en from '../en/features';
 
-// Feature page texts. `{free}` (how many channels are free), `{price}` (a price with its currency
+// Feature page texts. `{trial}` (how many days are free), `{price}` (a price with its currency
 // sign, so never type a number or a sign next to it) and `{name}` (the feature's name, a Chinese
 // word from `shell.nav.features`, so it sits in “” without spaces) are filled in by the page.
 // App pages and tabs are quoted the same way: “发布”, “互动”, “洞察”, “首页”, “审核”, “队列”,
@@ -9,7 +9,7 @@ const features: typeof en = {
 	page: {
 		cta: '免费开始使用',
 		pricing: '查看价格',
-		note: '最多 {free} 个渠道免费，之后每个渠道每月 {price}',
+		note: '前 {trial} 天免费，之后每月 {price} 起',
 		sectionsLabel: '“{name}”能做什么',
 		worksTitle: '“{name}”支持这些渠道',
 		worksText: '部分平台现已开放。其他平台会在审核通过 PostMovo 应用后陆续开放。',
@@ -121,7 +121,9 @@ const features: typeof en = {
 		faqs: [
 			{
 				question: '按帖子数量收费吗？',
-				answer: ['不收。PostMovo 按已连接的渠道计费，从不按帖子收费。免费版最多可连接三个渠道。']
+				answer: [
+					'不收。每个套餐都是固定价格，排多少帖子都一样。只有 X 有每月条数，因为 X 按每条帖子收费。'
+				]
 			},
 			{
 				question: '每个渠道可以有各自的发布时间表吗？',
@@ -247,11 +249,11 @@ const features: typeof en = {
 			},
 			{
 				question: '包含标签和模板吗？',
-				answer: ['包含，所有版本都有，免费版也不例外。']
+				answer: ['包含，每个套餐都有。']
 			},
 			{
 				question: '灵感看板可以免费用吗？',
-				answer: ['可以。免费版最多可存 100 条灵感，付费版不限。']
+				answer: ['可以。保存灵感和写草稿都不花钱。']
 			}
 		]
 	},
@@ -335,7 +337,7 @@ const features: typeof en = {
 			},
 			{
 				question: '“互动”包含在价格里吗？',
-				answer: ['包含，所有版本都有，免费版也不例外。']
+				answer: ['包含，每个套餐都有。']
 			}
 		]
 	},
@@ -450,7 +452,7 @@ const features: typeof en = {
 			},
 			{
 				question: '“洞察”包含在价格里吗？',
-				answer: ['包含，所有版本都有，免费版也不例外。']
+				answer: ['包含，每个套餐都有。']
 			}
 		]
 	},
@@ -460,14 +462,14 @@ const features: typeof en = {
 		sections: [
 			{
 				title: '一个价格，带上整个团队',
-				body: 'PostMovo 按已连接的渠道计费，不按人数。Team 版可以邀请任意数量的成员，只有给套餐增加渠道时，账单才会变化。',
-				points: ['Team 版团队成员数量不限', '不按人数收费', '按已连接的渠道统一计价'],
+				body: 'PostMovo 的每个套餐都是固定价格，多少人一起用都一样。Team 和 Agency 套餐可以邀请任意数量的成员，账单不变。',
+				points: ['Team 和 Agency 团队成员数量不限', '不按人数收费', '两个人和二十个人，价格一样'],
 				aside: {
-					label: 'Team 版',
+					label: 'Team 套餐',
 					rows: [
 						{
 							text: '已连接的渠道',
-							note: '按渠道计费'
+							note: '已包含'
 						},
 						{
 							text: '团队成员',
@@ -548,7 +550,7 @@ const features: typeof en = {
 		faqs: [
 			{
 				question: '增加一位团队成员要多少钱？',
-				answer: ['不要钱。各版本都按已连接的渠道计费，Team 版的团队成员数量不限。']
+				answer: ['不要钱。Team 和 Agency 套餐都是固定价格，团队成员数量不限。']
 			},
 			{
 				question: '可以只让某人审批帖子、不能撰写吗？',
@@ -560,7 +562,9 @@ const features: typeof en = {
 			},
 			{
 				question: '哪个版本包含审批功能？',
-				answer: ['Team 版。它增加了不限数量的团队成员、权限级别、内容审批和多个工作区。']
+				answer: [
+					'Team 和 Agency 套餐。两者都增加了不限数量的团队成员、权限级别、内容审批和多个工作区。'
+				]
 			}
 		]
 	}

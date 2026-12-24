@@ -6,13 +6,12 @@
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { showToast } from '#lib/toast.ts';
-	import { channelCount, moneyFromSmallestUnit } from './billing.ts';
+	import { longDate, moneyFromSmallestUnit } from './billing.ts';
 	import { changePlan, previewChange, type PlanChange, type PlanOrder } from './checkout.ts';
 	import PlanOrderPanel from './plan-order-panel.svelte';
-	import { planName } from './plan-standing.svelte.ts';
+	import { createPlanStanding, planName } from './plan-standing.svelte.ts';
 
 	interface Props {
 		workspaceId: string;
@@ -21,6 +20,7 @@
 		onDone: () => void;
 	}
 	let { workspaceId, order, onBack, onDone }: Props = $props();
+	const plan = createPlanStanding(() => workspaceId);
 
 	let change = $state.raw<PlanChange | null>(null);
 	let changing = $state(false);
@@ -42,13 +42,7 @@
 		failure = '';
 		try {
 			await changePlan(workspaceId, order);
-			showToast(
-				m.postmovo_plan_current_paid({
-					plan: planName(order.plan),
-					channels: channelCount(order.channels)
-				}),
-				'success'
-			);
+			showToast(m.postmovo_subscribe_done_title({ plan: planName(order.plan) }), 'success');
 			onDone();
 		} catch (cause) {
 			failure = toUserMessage(cause, m.postmovo_plan_change_failed());
@@ -59,13 +53,7 @@
 
 	const amount = (value: number) => moneyFromSmallestUnit(value, change?.currency ?? 'USD');
 	const nextPayment = $derived(
-		change?.renews_at
-			? m.postmovo_plan_next_payment({
-					date: new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'long' }).format(
-						new Date(change.renews_at)
-					)
-				})
-			: ''
+		change?.renews_at ? m.postmovo_plan_next_payment({ date: longDate(change.renews_at) }) : ''
 	);
 </script>
 
@@ -74,6 +62,7 @@
 		title={m.postmovo_plan_named({ plan: planName(order.plan) })}
 		{order}
 		place="dialog"
+		connected={plan.usedChannels}
 		locked={changing}
 		onBack={() => onBack(order)}
 	/>

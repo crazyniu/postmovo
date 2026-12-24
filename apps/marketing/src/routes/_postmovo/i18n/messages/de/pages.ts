@@ -1,8 +1,8 @@
 import type en from '../en/pages';
 
 // Browser-tab and search-result texts of the feature and channel pages, and the words for what
-// each channel publishes. `{count}` (how many networks), `{name}` (a channel's name), `{free}`
-// (how many channels are free), `{formats}` (from `formats.*.title`) and `{formatsText}` (from
+// each channel publishes. `{count}` (how many networks), `{name}` (a channel's name), `{trial}`
+// (how many days are free), `{formats}` (from `formats.*.title`) and `{formatsText}` (from
 // `formats.*.text`) are filled in by the page. German nouns keep their capitals inside a
 // sentence, so `title` and `text` are the same words.
 const pages: typeof en = {
@@ -49,14 +49,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Planer für {name}: {formats} - PostMovo',
-		titleShort: 'Kostenloser Planer für {name} - PostMovo',
+		titleShort: 'Planer für {name}, {trial} Tage kostenlos - PostMovo',
 		description:
-			'Plane {formatsText} für {name} in einem Kalender und lass sie von deinem KI-Agenten entwerfen. Bis zu {free} Kanäle kostenlos.',
+			'Plane {formatsText} für {name} in einem Kalender und lass sie von deinem KI-Agenten entwerfen. {trial} Tage kostenlos.',
 		descriptionWithInsights:
-			'Plane {formatsText} für {name} in einem Kalender, mit Entwürfen deines KI-Agenten, und sieh, was ankam. {free} Kanäle kostenlos.',
-		// For a channel the Free plan leaves out.
-		descriptionPaid:
-			'Plane {formatsText} für {name} in einem Kalender, mit Entwürfen deines KI-Agenten, und sieh, was ankam. {name} gehört zu den bezahlten Tarifen.'
+			'Plane {formatsText} für {name} in einem Kalender, mit Entwürfen deines KI-Agenten, und sieh, was ankam. {trial} Tage kostenlos.'
 	},
 	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
 	// inside a sentence ("Plane Videos und Shorts für YouTube gebündelt ein").

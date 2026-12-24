@@ -1,5 +1,5 @@
 <script lang="ts">
-	// PostMovo fork: ends the subscription with the paid period.
+	// PostMovo fork: ends the subscription with the paid period, or with the trial.
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -12,8 +12,15 @@
 		plan: string;
 		/** When the paid period ends, as shown. */
 		until: string;
+		/** What the organization has after that. */
+		after: 'none' | 'free';
 	}
-	let { open = $bindable(), workspaceId, plan, until }: Props = $props();
+	let { open = $bindable(), workspaceId, plan, until, after }: Props = $props();
+	const description = $derived(
+		after === 'free'
+			? m.postmovo_billing_cancel_body({ plan, date: until, count: FREE_CHANNEL_LIMIT })
+			: m.postmovo_billing_cancel_body_none({ plan, date: until })
+	);
 
 	async function cancel() {
 		try {
@@ -31,7 +38,7 @@
 <DestructiveConfirmDialog
 	bind:open
 	title={m.postmovo_billing_cancel_title()}
-	description={m.postmovo_billing_cancel_body({ plan, date: until, count: FREE_CHANNEL_LIMIT })}
+	{description}
 	confirmLabel={m.settings_cancel_subscription()}
 	cancelLabel={m.postmovo_billing_keep()}
 	onConfirm={cancel}

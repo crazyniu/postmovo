@@ -1,29 +1,24 @@
 import type en from '../en/pricing';
 
-// Pricing page texts. Words in braces are filled in by the page (`{free}`, `{price}`, `{total}`,
-// `{essentials}`, `{team}`, `{count}`, `{months}`, `{paid}`, `{first}`, `{posts}`, `{trial}`,
-// `{cta}`, `{plan}`): keep them as they are. Prices arrive with their currency sign ("$5"), so
-// never type a number or a sign next to one. Essentials, Team and product names stay in English;
-// the Free plan is 免費 (免費方案 in a sentence).
+// Pricing page texts. Words in braces are filled in by the page (`{price}`, `{yearly}`,
+// `{essentialsChannels}`, `{trial}`, `{count}`, `{total}`, `{cta}`, `{plan}` and the like): keep them as
+// they are in every language. Prices arrive with their currency sign ("$19"), so never type a number
+// or a sign next to one. Essentials, Team, Agency and product names stay in English.
 const pricing: typeof en = {
 	meta: {
-		title: 'PostMovo 價格：{free} 個頻道免費，之後每個頻道每月 {price}',
+		title: 'PostMovo 價格：{essentialsChannels} 個頻道每月 {price} 起',
 		description:
-			'PostMovo 最多 {free} 個頻道免費。之後 Essentials 每個頻道每月 {essentials}，Team 每個頻道每月 {team}；年繳可省 {months} 個月。'
+			'Essentials 每月 {essentials}，包含 {essentialsChannels} 個頻道；Team 每月 {team}，包含 {teamChannels} 個；Agency 每月 {agency}，包含 {agencyChannels} 個。前 {trial} 天免費，年繳可省 {months} 個月。'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo 最多 {free} 個頻道免費。付費方案每個頻道每月 {price} 起，年繳則為 {yearly} 起。',
+	line: '方案每月 {price} 起，年繳為每年 {yearly}，包含 {essentialsChannels} 個頻道。每個方案的前 {trial} 天都免費。',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
-		title: '跟著頻道數走的[價格]',
-		text: '最多 {free} 個頻道可以免費使用。超過之後依連結的頻道數付費，而且每多一個頻道都更便宜。'
+		title: '所有頻道，[一個固定價]',
+		text: '選一個頻道數夠用的方案就好。所有平台、佇列和 AI 代理每個方案都有，前 {trial} 天免費。'
 	},
 	controls: {
 		plans: '方案',
-		channelCount: '頻道數量',
-		fewer: '減少頻道',
-		more: '增加頻道',
-		oneChannel: '1 個頻道',
 		channels: '{count} 個頻道',
 		billing: '計費週期',
 		monthly: '月繳',
@@ -32,76 +27,70 @@ const pricing: typeof en = {
 	},
 	plans: {
 		recommended: '推薦',
-		freeSub: '最多 {free} 個頻道',
 		perMonth: '/月',
 		billedYearly: '年繳 {total}',
 		billedMonthly: '按月計費',
-		// Read by screen readers on each card's button: "開始使用，方案：Team". The plan name comes
-		// last so no space is left hanging after a Chinese plan name.
+		// Read by screen readers on each card's button: "Get started on the Team plan".
 		ctaLabel: '{cta}，方案：{plan}',
-		note: '每個帳號都從免費方案開始。Team 可免費試用 {trial} 天，不需要信用卡。需要更多頻道或想邀請團隊加入時，在應用程式內升級即可。',
-		free: {
-			name: '免費',
-			tagline: '適合剛起步、想把在意的頻道都試一遍的你。',
-			listLabel: '包含：',
-			features: [
-				'最多 {free} 個頻道，不含 X',
-				'行事曆與佇列排程',
-				'每個頻道 {posts} 則排程貼文',
-				'1 則排程串文',
-				'{ideas} 個點子，以及標籤與範本',
-				'社群收件匣',
-				'數據分析',
-				'透過 MCP 使用 AI 代理',
-				'REST API、CLI 與 SDK，含 1 組 API 金鑰',
-				'1 位使用者'
-			],
-			cta: '免費開始使用'
-		},
+		// Under the cards while plans are not on sale yet, and from the day they are.
+		before:
+			'付費方案即將開放。在那之前，新帳號可以免費使用 {free} 個頻道，還能試用 Team {trial} 天，不需要信用卡。',
+		note: '註冊、連結頻道和撰寫貼文都免費，也不需要信用卡。第一則貼文要發出時，再選方案。',
 		essentials: {
 			name: 'Essentials',
-			tagline: '適合要發佈到更多頻道的創作者與企業。',
-			listLabel: '免費方案的所有功能，再加上：',
+			tagline: '適合一個人經營幾個頻道。',
+			listLabel: '包含：',
 			features: [
-				'付費幾個頻道，就能連結幾個',
-				'X 頻道',
-				'排程貼文、串文與點子無上限',
-				'頻道群組',
-				'1 位使用者',
-				'{essentialsKeys} 個 API 金鑰，API 請求額度更高'
+				'{essentialsChannels} 個頻道',
+				'所有平台，包括 X',
+				'排程貼文與串文無上限',
+				'X 每月 {essentialsPosts} 則貼文',
+				'點子無上限',
+				'數據分析',
+				'社群收件匣',
+				'API、MCP 與 CLI，含 {essentialsKeys} 組 API 金鑰',
+				'{essentialsStorage} 媒體空間',
+				'1 位使用者'
 			],
 			cta: '開始使用'
 		},
 		team: {
 			name: 'Team',
-			tagline: '適合一起規劃、審核與發佈的團隊和代理商。',
+			tagline: '適合一起規劃、審核與發佈的團隊。',
 			listLabel: 'Essentials 的所有功能，再加上：',
 			features: [
+				'{teamChannels} 個頻道',
 				'團隊成員人數無上限',
 				'存取權限等級',
 				'內容審核',
 				'多個工作區',
-				'{teamKeys} 個 API 金鑰，API 請求額度最高'
+				'X 每月 {teamPosts} 則貼文',
+				'{teamKeys} 組 API 金鑰，API 請求額度更高',
+				'{teamStorage} 媒體空間'
+			],
+			cta: '開始使用'
+		},
+		agency: {
+			name: 'Agency',
+			tagline: '適合頻道很多的代理商與品牌。',
+			listLabel: 'Team 的所有功能，再加上：',
+			features: [
+				'{agencyChannels} 個頻道',
+				'X 每月 {agencyPosts} 則貼文',
+				'{agencyKeys} 組 API 金鑰，API 請求額度最高',
+				'{agencyStorage} 媒體空間'
 			],
 			cta: '開始使用'
 		}
 	},
-	volume: {
-		title: '每多一個頻道都更便宜',
-		text: '前幾個頻道以原價計費。超過 {first} 個頻道後，每多加一個都更便宜，所以頻道越多，平均每個頻道的價格就越低。表中費率是月繳時每個頻道每月的價格；年繳可省下 {months} 個月的費用。',
-		channels: '頻道',
-		each: '每個 {price}'
-	},
 	compare: {
 		title: '比較各方案包含的功能',
-		lede: 'AI 代理、API、收件匣和數據分析，每個方案都有。付費方案多了更多頻道、進階發佈功能與團隊協作。',
+		lede: '所有平台、AI 代理、API、收件匣和數據分析，每個方案都有。差別在於頻道、人數與工作區的數量。',
 		feature: '功能',
-		from: '每個頻道每月 {price}',
+		from: '每月 {price}',
 		included: '包含',
 		notIncluded: '不包含',
 		values: {
-			upTo: '最多 {free} 個',
-			perChannel: '依頻道計費',
 			unlimited: '無上限',
 			several: '多個'
 		},
@@ -119,16 +108,16 @@ const pricing: typeof en = {
 				name: '發佈',
 				rows: {
 					channels: '頻道',
-					xChannels: 'X 頻道',
-					posts: '每個頻道的排程貼文數',
-					threads: '排程串文數',
+					networks: '所有平台，包括 X',
+					posts: '排程貼文與串文',
+					xPosts: 'X 每月貼文數',
 					calendar: '可拖放的行事曆',
 					queue: '每個頻道專屬的佇列與發文時段',
 					versions: '每個頻道各有一版貼文',
 					firstComment: '首則留言排程',
 					shortLinks: '可追蹤點擊的短網址',
 					groups: '頻道群組',
-					media: '媒體庫'
+					media: '媒體空間'
 				}
 			},
 			community: {
@@ -162,7 +151,7 @@ const pricing: typeof en = {
 					mcp: '支援 Claude、ChatGPT、Cursor 等的 MCP 伺服器',
 					api: 'REST API 與 TypeScript SDK',
 					apiKeys: '每人的 API 金鑰數',
-					apiRequests: '每個頻道每月的 API 請求數（最多以 10 個頻道累計）',
+					apiRequests: '每月 API 請求數（頻道全部連結時）',
 					cli: 'CLI 與 n8n 節點',
 					webhooks: 'Webhook'
 				}
@@ -181,13 +170,13 @@ const pricing: typeof en = {
 			{
 				question: 'PostMovo 是免費的嗎？',
 				answer: [
-					'是的。免費方案可以連結最多 {free} 個頻道並排程貼文，完全不用付費。付費方案每個頻道每月 {price} 起，年繳則為 {yearly} 起。'
+					'註冊、連結頻道和撰寫貼文都不用錢。發佈在前 {trial} 天也免費；之後方案每月 {price} 起，包含 {essentialsChannels} 個頻道。'
 				]
 			},
 			{
 				question: '有免費試用嗎？',
 				answer: [
-					'有。每個帳號都能在應用程式內啟用一次 {trial} 天的 Team 方案試用，不需要信用卡。試用結束後會回到免費方案：頻道仍保持連結，但超過前 {free} 個的頻道會被鎖定，升級後才能解鎖。'
+					'有，每個方案的前 {trial} 天都免費。選方案時填寫信用卡，當天不會扣款，首次扣款前我們會寄信提醒。在那之前取消，就完全不用付費。'
 				]
 			},
 			{
@@ -197,32 +186,34 @@ const pricing: typeof en = {
 				]
 			},
 			{
-				question: '頻道變多時，價格怎麼算？',
+				question: '我該選哪個方案？',
 				answer: [
-					'前 {first} 個頻道以原價計費，之後每個頻道都更便宜。本頁的表格列出了各級距頻道數的費率。'
+					'Essentials 適合一個人使用，最多 {essentialsChannels} 個頻道。Team 多了不限人數的團隊成員、存取權限等級、內容審核與多個工作區，包含 {teamChannels} 個頻道。Agency 功能相同，最多 {agencyChannels} 個頻道。'
 				]
 			},
 			{
-				question: '該選月繳還是年繳？',
-				answer: [
-					'都可以。年繳只收 {paid} 個月的費用就能用一整年：Essentials 每個頻道換算下來每月 {yearly}，月繳則是 {price}。'
-				]
+				question: '頻道不夠用怎麼辦？',
+				answer: ['隨時可以在「設定」中換到更高的方案，只需補上剩餘週期的差額。']
 			},
 			{
-				question: 'Essentials 和 Team 有什麼不同？',
-				answer: [
-					'Essentials 適合一個人使用。Team 多了不限人數的團隊成員、存取權限等級、內容審核與多個工作區。'
-				]
+				question: '之後可以更換頻道嗎？',
+				answer: ['可以。隨時都能中斷一個，再連結另一個。只計算同時連結的頻道。']
 			},
 			{
-				question: '之後可以增加或移除頻道嗎？',
-				answer: ['可以。你隨時都能增減方案的頻道數，價格會跟著調整。']
+				question: '貼文數量有限制嗎？',
+				answer: [
+					'只有 X 有限制，因為 X 對每則貼文收費。在 X 上，Essentials 每月 {essentialsPosts} 則，Team {teamPosts} 則，Agency {agencyPosts} 則，試用期間 {trialPosts} 則。X 對含連結的貼文收費更高，所以另外以加購包提供：{linkPrice} 可發 {linkPosts} 則。'
+				]
 			},
 			{
 				question: '包含 AI 代理嗎？',
 				answer: [
-					'包含，每個方案都有，免費方案也不例外。MCP 伺服器、CLI 和 API 都不另外收費，Claude、ChatGPT 或任何代理都能幫你排程。'
+					'包含，每個方案都有。MCP 伺服器、CLI 和 API 都不另外收費，Claude、ChatGPT 或任何代理都能幫你排程。'
 				]
+			},
+			{
+				question: '該選月繳還是年繳？',
+				answer: ['都可以。年繳只收 {paid} 個月的費用就能用一整年，Essentials 每年 {yearly}。']
 			},
 			{
 				question: '銷售稅和 VAT 由誰處理？',

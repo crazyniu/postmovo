@@ -7,7 +7,10 @@ export interface TelemetryEventMap {
   "signup started": Record<string, never>;
   /** A new account sees its first page. */
   "welcome opened": Record<string, never>;
-  "checkout opened": { billing_period: "monthly" | "yearly"; plan_id: "essentials" | "team" };
+  "checkout opened": {
+    billing_period: "monthly" | "yearly";
+    plan_id: "essentials" | "team" | "agency";
+  };
   /** Someone leaves for the store that has the phone app. */
   "store opened": { store: "app_store" | "google_play" };
   "docs search used": { result_count?: number };

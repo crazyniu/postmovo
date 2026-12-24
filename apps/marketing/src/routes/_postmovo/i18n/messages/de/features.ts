@@ -1,6 +1,6 @@
 import type en from '../en/features';
 
-// Feature page texts (`/features/<slug>`). `{free}` (how many channels are free), `{price}` (a
+// Feature page texts (`/features/<slug>`). `{trial}` (how many days are free), `{price}` (a
 // price with its currency sign: never type a number or a sign next to it) and `{name}` (the
 // feature's name, e.g. "Analysen") are filled in by the page. `{name}` sits in quotes or before a
 // colon so the sentence needs no verb agreement with it. App pages and tabs: Veröffentlichen,
@@ -10,7 +10,7 @@ const features: typeof en = {
 	page: {
 		cta: 'Kostenlos starten',
 		pricing: 'Preise ansehen',
-		note: 'Kostenlos für bis zu {free} Kanäle, danach {price} pro Kanal und Monat',
+		note: '{trial} Tage kostenlos, danach ab {price} im Monat',
 		sectionsLabel: '{name}: die Funktionen im Überblick',
 		worksTitle: '„{name}“ funktioniert mit diesen Kanälen',
 		worksText:
@@ -136,7 +136,7 @@ const features: typeof en = {
 			{
 				question: 'Zahle ich pro Beitrag?',
 				answer: [
-					'Nein. Bei PostMovo zahlst du pro verbundenem Kanal, nie pro Beitrag. Der kostenlose Tarif deckt bis zu drei Kanäle ab.'
+					'Nein. Ein Tarif hat einen festen Preis, egal wie viele Beiträge du planst. Nur bei X gibt es eine Zahl pro Monat, weil X für jeden Beitrag Geld verlangt.'
 				]
 			},
 			{
@@ -281,13 +281,11 @@ const features: typeof en = {
 			},
 			{
 				question: 'Sind Tags und Vorlagen enthalten?',
-				answer: ['Ja. Sie gehören zu jedem Tarif, auch zum kostenlosen.']
+				answer: ['Ja. Sie gehören zu jedem Tarif.']
 			},
 			{
 				question: 'Kann ich das Ideen-Board kostenlos nutzen?',
-				answer: [
-					'Ja. Der kostenlose Tarif speichert bis zu 100 Ideen, bezahlte Tarife beliebig viele.'
-				]
+				answer: ['Ja. Ideen zu speichern und Entwürfe zu schreiben kostet nichts.']
 			}
 		]
 	},
@@ -389,7 +387,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'Ist Community im Preis enthalten?',
-				answer: ['Ja. Community gehört zu jedem Tarif, auch zum kostenlosen.']
+				answer: ['Ja. Community gehört zu jedem Tarif.']
 			}
 		]
 	},
@@ -514,7 +512,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'Sind die Analysen im Preis enthalten?',
-				answer: ['Ja. Sie gehören zu jedem Tarif, auch zum kostenlosen.']
+				answer: ['Ja. Sie gehören zu jedem Tarif.']
 			}
 		]
 	},
@@ -524,18 +522,18 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Das ganze Team zu einem Preis',
-				body: 'Bei PostMovo zahlst du pro verbundenem Kanal, nicht pro Person. Im Team-Tarif lädst du so viele Personen ein, wie du brauchst, und die Rechnung ändert sich nur, wenn du deinem Tarif Kanäle hinzufügst.',
+				body: 'Ein Tarif hat bei PostMovo einen festen Preis, egal wie viele Personen darin arbeiten. In den Tarifen Team und Agency lädst du so viele Personen ein, wie du brauchst, und die Rechnung bleibt gleich.',
 				points: [
-					'Unbegrenzt viele Teammitglieder im Team-Tarif',
+					'Unbegrenzt viele Teammitglieder in Team und Agency',
 					'Keine Gebühr pro Person',
-					'Ein Preis pro verbundenem Kanal'
+					'Derselbe Preis für zwei Personen oder zwanzig'
 				],
 				aside: {
 					label: 'Im Team-Tarif',
 					rows: [
 						{
 							text: 'Verbundene Kanäle',
-							note: 'Abrechnung pro Kanal'
+							note: 'Inklusive'
 						},
 						{
 							text: 'Teammitglieder',
@@ -629,7 +627,7 @@ const features: typeof en = {
 			{
 				question: 'Was kostet ein Teammitglied?',
 				answer: [
-					'Nichts. Die Tarife richten sich nach den verbundenen Kanälen, und im Team-Tarif gibt es unbegrenzt viele Teammitglieder.'
+					'Nichts. Die Tarife Team und Agency haben einen festen Preis, mit unbegrenzt vielen Teammitgliedern.'
 				]
 			},
 			{
@@ -647,7 +645,7 @@ const features: typeof en = {
 			{
 				question: 'In welchem Tarif sind Freigaben enthalten?',
 				answer: [
-					'Im Team-Tarif. Er bringt zusätzlich unbegrenzt viele Teammitglieder, Zugriffsstufen, die Freigabe von Inhalten und mehrere Workspaces.'
+					'In den Tarifen Team und Agency. Beide bringen zusätzlich unbegrenzt viele Teammitglieder, Zugriffsstufen, die Freigabe von Inhalten und mehrere Workspaces.'
 				]
 			}
 		]

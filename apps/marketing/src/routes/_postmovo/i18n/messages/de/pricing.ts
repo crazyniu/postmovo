@@ -1,28 +1,24 @@
 import type en from '../en/pricing';
 
-// Pricing page texts. Words in braces are filled in by the page (`{free}`, `{price}`, `{total}`,
-// `{essentials}`, `{team}`, `{count}`, `{months}`, `{paid}`, `{first}`, `{posts}`, `{trial}`,
-// `{cta}`, `{plan}`). Prices arrive with their currency sign ("$5"), so never type a number or a
-// sign next to one. Essentials and Team stay in English; the free plan is "der kostenlose Tarif".
+// Pricing page texts. Words in braces are filled in by the page (`{price}`, `{yearly}`,
+// `{essentialsChannels}`, `{trial}`, `{count}`, `{total}`, `{cta}`, `{plan}` and the like): keep them as
+// they are in every language. Prices arrive with their currency sign ("$19"), so never type a number
+// or a sign next to one. Essentials, Team, Agency and product names stay in English.
 const pricing: typeof en = {
 	meta: {
-		title: 'PostMovo-Preise: {free} Kanäle kostenlos, danach {price} pro Kanal',
+		title: 'PostMovo-Preise: ab {price} im Monat für {essentialsChannels} Kanäle',
 		description:
-			'PostMovo ist für bis zu {free} Kanäle kostenlos. Danach kostet Essentials {essentials} und Team {team} pro Kanal und Monat; jährliche Zahlung spart {months} Monate.'
+			'Essentials kostet {essentials} im Monat für {essentialsChannels} Kanäle, Team {team} für {teamChannels}, Agency {agency} für {agencyChannels}. Die ersten {trial} Tage sind kostenlos, jährliche Zahlung spart {months} Monate.'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo ist für bis zu {free} Kanäle kostenlos. Bezahlte Tarife gibt es ab {price} pro Kanal und Monat, bei jährlicher Abrechnung ab {yearly}.',
+	line: 'Die Tarife beginnen bei {price} im Monat oder {yearly} im Jahr für {essentialsChannels} Kanäle. In jedem Tarif sind die ersten {trial} Tage kostenlos.',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
-		title: '[Preise], die sich nach deinen Kanälen richten',
-		text: 'Starte kostenlos mit bis zu {free} Kanälen. Danach zahlst du pro verbundenem Kanal, und jeder weitere Kanal kostet weniger.'
+		title: 'Ein [fester Preis] für alle deine Kanäle',
+		text: 'Wähle den Tarif mit genug Kanälen. Alle Netzwerke, die Warteschlange und KI-Agenten sind in jedem dabei, und die ersten {trial} Tage sind kostenlos.'
 	},
 	controls: {
 		plans: 'Tarife',
-		channelCount: 'Anzahl der Kanäle',
-		fewer: 'Weniger Kanäle',
-		more: 'Mehr Kanäle',
-		oneChannel: '1 Kanal',
 		channels: '{count} Kanäle',
 		billing: 'Abrechnung',
 		monthly: 'Monatlich',
@@ -31,75 +27,70 @@ const pricing: typeof en = {
 	},
 	plans: {
 		recommended: 'Empfohlen',
-		freeSub: 'Bis zu {free} Kanäle',
 		perMonth: '/Monat',
 		billedYearly: '{total} jährlich abgerechnet',
 		billedMonthly: 'monatlich abgerechnet',
-		// Read by screen readers on each card's button: "Jetzt starten im Tarif Team".
+		// Read by screen readers on each card's button: "Get started on the Team plan".
 		ctaLabel: '{cta} im Tarif {plan}',
-		note: 'Jedes Konto startet im kostenlosen Tarif. Team kannst du {trial} Tage lang kostenlos testen, ohne Karte. Wechsle in der App in einen bezahlten Tarif, wenn du mehr Kanäle brauchst oder dein Team dazuholen willst.',
-		free: {
-			name: 'Kostenlos',
-			tagline: 'Für den Einstieg und zum Ausprobieren aller Kanäle, die dir wichtig sind.',
-			listLabel: 'Enthalten:',
-			features: [
-				'Bis zu {free} Kanäle, ohne X',
-				'Planung mit Kalender und Warteschlange',
-				'{posts} geplante Beiträge pro Kanal',
-				'1 geplanter Thread',
-				'{ideas} Ideen, dazu Tags und Vorlagen',
-				'Community-Posteingang',
-				'Analysen',
-				'KI-Agenten über MCP',
-				'REST-API, CLI und SDK mit 1 API-Schlüssel',
-				'1 Nutzer'
-			],
-			cta: 'Kostenlos starten'
-		},
+		// Under the cards while plans are not on sale yet, and from the day they are.
+		before:
+			'Die bezahlten Tarife starten bald. Bis dahin ist ein neues Konto für {free} Kanäle kostenlos und kann Team {trial} Tage lang ohne Karte testen.',
+		note: 'Registrieren, Kanäle verbinden und Beiträge schreiben ist kostenlos und geht ohne Karte. Einen Tarif wählst du, wenn dein erster Beitrag rausgeht.',
 		essentials: {
 			name: 'Essentials',
-			tagline: 'Für Creator und Unternehmen, die auf mehr Kanälen veröffentlichen.',
-			listLabel: 'Alles aus dem kostenlosen Tarif, plus:',
+			tagline: 'Für eine Person, die auf ein paar Kanälen veröffentlicht.',
+			listLabel: 'Enthalten:',
 			features: [
-				'So viele Kanäle, wie du bezahlst',
-				'X-Kanäle',
-				'Unbegrenzt viele geplante Beiträge, Threads und Ideen',
-				'Kanalgruppen',
-				'1 Nutzer',
-				'{essentialsKeys} API-Schlüssel und mehr API-Anfragen'
+				'{essentialsChannels} Kanäle',
+				'Alle Netzwerke, auch X',
+				'Unbegrenzt viele geplante Beiträge und Threads',
+				'{essentialsPosts} Beiträge pro Monat auf X',
+				'Unbegrenzt viele Ideen',
+				'Analysen',
+				'Community-Posteingang',
+				'API, MCP und CLI mit {essentialsKeys} API-Schlüsseln',
+				'{essentialsStorage} für Medien',
+				'1 Nutzer'
 			],
 			cta: 'Jetzt starten'
 		},
 		team: {
 			name: 'Team',
-			tagline: 'Für Teams und Agenturen, die gemeinsam planen, prüfen und veröffentlichen.',
+			tagline: 'Für Teams, die gemeinsam planen, prüfen und veröffentlichen.',
 			listLabel: 'Alles aus Essentials, plus:',
 			features: [
+				'{teamChannels} Kanäle',
 				'Unbegrenzt viele Teammitglieder',
 				'Zugriffsstufen',
 				'Freigabe von Inhalten',
 				'Mehrere Workspaces',
-				'{teamKeys} API-Schlüssel und die meisten API-Anfragen'
+				'{teamPosts} Beiträge pro Monat auf X',
+				'{teamKeys} API-Schlüssel und mehr API-Anfragen',
+				'{teamStorage} für Medien'
+			],
+			cta: 'Jetzt starten'
+		},
+		agency: {
+			name: 'Agency',
+			tagline: 'Für Agenturen und Marken mit vielen Kanälen.',
+			listLabel: 'Alles aus Team, plus:',
+			features: [
+				'{agencyChannels} Kanäle',
+				'{agencyPosts} Beiträge pro Monat auf X',
+				'{agencyKeys} API-Schlüssel und die meisten API-Anfragen',
+				'{agencyStorage} für Medien'
 			],
 			cta: 'Jetzt starten'
 		}
 	},
-	volume: {
-		title: 'Jeder weitere Kanal kostet weniger',
-		text: 'Deine ersten Kanäle kosten den vollen Preis. Über {first} Kanäle hinaus ist jeder weitere Kanal günstiger, sodass der Durchschnittspreis pro Kanal sinkt, je mehr Kanäle du verbindest. Die Preise gelten pro Kanal und Monat bei monatlicher Abrechnung; bei jährlicher Abrechnung sparst du {months} Monate.',
-		channels: 'Kanäle',
-		each: 'je {price}'
-	},
 	compare: {
 		title: 'Alle Tarife im Vergleich',
-		lede: 'KI-Agenten, die API, der Posteingang und die Analysen sind in jedem Tarif dabei. Bezahlte Tarife bringen mehr Kanäle, Extras beim Veröffentlichen und Teamarbeit.',
+		lede: 'Alle Netzwerke, KI-Agenten, die API, der Posteingang und die Analysen sind in jedem Tarif dabei. Der Unterschied liegt bei Kanälen, Personen und Workspaces.',
 		feature: 'Funktion',
-		from: '{price} pro Kanal und Monat',
+		from: '{price} im Monat',
 		included: 'Enthalten',
 		notIncluded: 'Nicht enthalten',
 		values: {
-			upTo: 'Bis zu {free}',
-			perChannel: 'Preis pro Kanal',
 			unlimited: 'Unbegrenzt',
 			several: 'Mehrere'
 		},
@@ -117,16 +108,16 @@ const pricing: typeof en = {
 				name: 'Veröffentlichen',
 				rows: {
 					channels: 'Kanäle',
-					xChannels: 'X-Kanäle',
-					posts: 'Geplante Beiträge pro Kanal',
-					threads: 'Geplante Threads',
+					networks: 'Alle Netzwerke, auch X',
+					posts: 'Geplante Beiträge und Threads',
+					xPosts: 'Beiträge pro Monat auf X',
 					calendar: 'Kalender mit Drag-and-drop',
 					queue: 'Warteschlange und Posting-Zeiten für jeden Kanal',
 					versions: 'Eigene Version jedes Beitrags für jeden Kanal',
 					firstComment: 'Ersten Kommentar planen',
 					shortLinks: 'Kurzlinks mit Klick-Tracking',
 					groups: 'Kanalgruppen',
-					media: 'Mediathek'
+					media: 'Speicher für Medien'
 				}
 			},
 			community: {
@@ -160,7 +151,7 @@ const pricing: typeof en = {
 					mcp: 'MCP-Server für Claude, ChatGPT, Cursor und mehr',
 					api: 'REST-API und TypeScript-SDK',
 					apiKeys: 'API-Schlüssel pro Person',
-					apiRequests: 'API-Anfragen pro Monat für jeden der ersten 10 Kanäle',
+					apiRequests: 'API-Anfragen pro Monat, wenn alle Kanäle verbunden sind',
 					cli: 'CLI und n8n-Node',
 					webhooks: 'Webhooks'
 				}
@@ -179,13 +170,13 @@ const pricing: typeof en = {
 			{
 				question: 'Ist PostMovo kostenlos?',
 				answer: [
-					'Ja. Im kostenlosen Tarif verbindest du bis zu {free} Kanäle und planst Beiträge, ohne etwas zu zahlen. Bezahlte Tarife gibt es ab {price} pro Kanal und Monat, bei jährlicher Abrechnung ab {yearly}.'
+					'Registrieren, Kanäle verbinden und Beiträge schreiben kostet nichts. Veröffentlichen ist in den ersten {trial} Tagen kostenlos; danach beginnen die Tarife bei {price} im Monat für {essentialsChannels} Kanäle.'
 				]
 			},
 			{
 				question: 'Gibt es eine kostenlose Testphase?',
 				answer: [
-					'Ja. Jedes Konto kann in der App einmal eine {trial}-tägige Testphase des Team-Tarifs starten, ohne Kreditkarte. Danach bist du wieder im kostenlosen Tarif: Deine Kanäle bleiben verbunden, und alle über die ersten {free} hinaus sind gesperrt, bis du in einen bezahlten Tarif wechselst.'
+					'Ja, in jedem Tarif sind die ersten {trial} Tage kostenlos. Deine Karte gibst du an, wenn du den Tarif wählst. An dem Tag wird nichts abgebucht, und vor der ersten Zahlung schreiben wir dir eine E-Mail. Kündigst du vorher, zahlst du nichts.'
 				]
 			},
 			{
@@ -195,33 +186,39 @@ const pricing: typeof en = {
 				]
 			},
 			{
-				question: 'Wie ändert sich der Preis mit mehr Kanälen?',
+				question: 'Welcher Tarif passt zu mir?',
 				answer: [
-					'Die ersten {first} Kanäle kosten den vollen Preis, jeder weitere Kanal kostet weniger. Die Tabelle auf dieser Seite zeigt den Preis für jede Staffel.'
+					'Essentials ist für eine Person mit bis zu {essentialsChannels} Kanälen. Team bringt zusätzlich unbegrenzt viele Teammitglieder, Zugriffsstufen, die Freigabe von Inhalten und mehrere Workspaces, mit {teamChannels} Kanälen. Agency bietet dasselbe für bis zu {agencyChannels} Kanäle.'
 				]
 			},
 			{
-				question: 'Soll ich monatlich oder jährlich zahlen?',
+				question: 'Was, wenn ich mehr Kanäle brauche?',
 				answer: [
-					'Beides geht. Bei jährlicher Abrechnung zahlst du {paid} Monate für ein ganzes Jahr. Ein Essentials-Kanal kostet dann umgerechnet {yearly} statt {price} im Monat.'
+					'Wechsle jederzeit in den Einstellungen in den nächsten Tarif. Für den Rest des Zeitraums zahlst du nur die Differenz.'
 				]
 			},
 			{
-				question: 'Was ist der Unterschied zwischen Essentials und Team?',
+				question: 'Kann ich Kanäle später austauschen?',
 				answer: [
-					'Essentials ist für eine Person. Team bringt zusätzlich unbegrenzt viele Teammitglieder, Zugriffsstufen, die Freigabe von Inhalten und mehrere Workspaces.'
+					'Ja. Trenne einen Kanal und verbinde einen anderen, wann immer du willst. Es zählen nur die Kanäle, die gleichzeitig verbunden sind.'
 				]
 			},
 			{
-				question: 'Kann ich später Kanäle hinzufügen oder entfernen?',
+				question: 'Ist die Zahl der Beiträge begrenzt?',
 				answer: [
-					'Ja. Du kannst deinem Tarif jederzeit Kanäle hinzufügen oder welche entfernen. Der Preis richtet sich nach ihrer Zahl.'
+					'Nur auf X, weil X für jeden Beitrag Geld verlangt. Dort umfasst Essentials {essentialsPosts} Beiträge im Monat, Team {teamPosts} und Agency {agencyPosts}; in der Testphase sind es {trialPosts}. Beiträge mit Link sind bei X teurer, deshalb gibt es sie als Paket: {linkPrice} für {linkPosts}.'
 				]
 			},
 			{
 				question: 'Sind KI-Agenten enthalten?',
 				answer: [
-					'Ja, in jedem Tarif, auch im kostenlosen. MCP-Server, CLI und API kosten nichts extra, sodass Claude, ChatGPT oder jeder andere Agent für dich planen kann.'
+					'Ja, in jedem Tarif. MCP-Server, CLI und API kosten nichts extra, sodass Claude, ChatGPT oder jeder andere Agent für dich planen kann.'
+				]
+			},
+			{
+				question: 'Soll ich monatlich oder jährlich zahlen?',
+				answer: [
+					'Beides geht. Bei jährlicher Abrechnung zahlst du {paid} Monate für ein ganzes Jahr, Essentials kostet dann {yearly} im Jahr.'
 				]
 			},
 			{

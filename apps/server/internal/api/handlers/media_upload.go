@@ -155,7 +155,7 @@ func (h *MediaHandler) boundLegacyUploadBody(c echo.Context, userID string, batc
 				return err
 			}
 			if !decision.Unlimited {
-				remaining = min(remaining, max(int64(0), decision.Limit-current))
+				remaining = min(remaining, max(int64(0), decision.Limit-decision.Current))
 			}
 		}
 		allowance = max(allowance, remaining)

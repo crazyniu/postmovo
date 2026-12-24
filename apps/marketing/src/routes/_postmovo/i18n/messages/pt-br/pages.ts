@@ -2,7 +2,7 @@ import type en from '../en/pages';
 
 // Browser-tab and search texts for the feature and channel pages, and the words for what each
 // channel publishes. Filled in by the page: `{count}` (how many networks), `{name}` (a channel's
-// name), `{free}` (how many channels are free), `{formats}` (from `formats.*.title`) and
+// name), `{trial}` (how many days are free), `{formats}` (from `formats.*.title`) and
 // `{formatsText}` (from `formats.*.text`). `{formats}` starts with a capital, so it only follows a
 // colon or opens a sentence; `{formatsText}` goes inside a sentence, before "no {name}".
 const pages: typeof en = {
@@ -49,14 +49,11 @@ const pages: typeof en = {
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Agendador do {name}: {formats} - PostMovo',
-		titleShort: 'Agendador grátis do {name} - PostMovo',
+		titleShort: 'Agendador do {name}, {trial} dias grátis - PostMovo',
 		description:
-			'Agende {formatsText} no {name} em um só calendário e deixe seu agente de IA criar os rascunhos. Grátis para até {free} canais.',
+			'Agende {formatsText} no {name} em um só calendário e deixe seu agente de IA criar os rascunhos. {trial} dias grátis.',
 		descriptionWithInsights:
-			'Agende {formatsText} no {name} em um só calendário, com seu agente de IA, e veja o que funciona. Grátis para até {free} canais.',
-		// For a channel the Free plan leaves out.
-		descriptionPaid:
-			'Agende {formatsText} no {name} em um só calendário, com seu agente de IA, e veja o que funciona. O {name} faz parte dos planos pagos.'
+			'Agende {formatsText} no {name} em um só calendário, com seu agente de IA, e veja o que funciona. {trial} dias grátis.'
 	},
 	// What each channel publishes. `title` is a label or follows a colon; `text` sits inside a
 	// sentence ("Agende vídeos e Shorts no YouTube em massa"). Reels, Stories, Shorts and Pins keep

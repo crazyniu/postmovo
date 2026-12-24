@@ -102,7 +102,8 @@ Every setting comes from the environment or its `_FILE` variant and is read at s
 | `OPENPOST_DECISION_AI_REQUIRE_ZDR` | No | content AI ZDR policy | Require zero-data-retention endpoints for decisions. |
 | `OPENPOST_IMAGE_CAPTION_PROVIDER` | No | empty | Exact OpenRouter provider slug allowed for automatic image alt text. An empty value uses normal eligible-provider routing. |
 | `OPENPOST_IMAGE_CAPTION_REQUIRE_ZDR` | No | `false` | Require OpenRouter to use a zero-data-retention endpoint for automatic image alt text. Verify the configured model/provider pair supports ZDR before enabling. |
-| `POSTMOVO_PLANS` | No | empty | `on` turns on the Free, Essentials and Team plans and their limits. Empty leaves the instance without limits. |
+| `POSTMOVO_PLANS` | No | empty | `on` turns on the Essentials, Team, Agency and Free plans and their limits. Empty leaves the instance without limits. |
+| `POSTMOVO_FREE_PLAN_ENDS` | No | empty | Time such as `2027-01-15T00:00:00Z`. Organizations made from then on have no Free plan and choose a plan for their first post; older ones keep Free. Empty, or an instance without payments, gives Free to everybody. |
 | `POSTMOVO_NETWORKS_IN_REVIEW` | No | empty | Comma-separated networks that still review the app, such as `instagram,threads`. Only the review workspaces can connect them. |
 | `POSTMOVO_REVIEW_WORKSPACES` | No | empty | Comma-separated workspace IDs that may use what is still in review. |
 | `POSTMOVO_TIKTOK_DIRECT_POST_IN_REVIEW` | No | `false` | `true` keeps TikTok Direct Post to the review workspaces; everyone else sends to the TikTok inbox. |

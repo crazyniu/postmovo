@@ -1,7 +1,7 @@
 import type en from '../en/shell';
 
 // Texts every page shares: the header, the language menu, the footer and the closing band.
-// `{price}` (a price with its currency sign), `{free}` and `{year}` are filled in by the page:
+// `{price}` (a price with its currency sign), `{trial}` and `{year}` are filled in by the page:
 // keep them as they are. Product, channel and agent names stay in English.
 const shell: typeof en = {
 	skipToContent: 'Aller au contenu',
@@ -115,7 +115,7 @@ const shell: typeof en = {
 	},
 	cta: {
 		title: 'Prêt à vous lancer ?',
-		text: 'Connectez vos canaux et programmez votre première publication en quelques minutes. C’est gratuit jusqu’à {free} canaux.',
+		text: 'Connectez vos canaux et programmez votre première publication en quelques minutes. Les {trial} premiers jours sont gratuits.',
 		button: 'Commencer pour {price}'
 	}
 };

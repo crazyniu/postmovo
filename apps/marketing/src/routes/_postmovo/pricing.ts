@@ -1,6 +1,7 @@
-// Plans and prices for the marketing pages. The numbers come from the app's own plan source
-// (apps/web/src/lib/postmovo/billing/plans.ts) and the split of features between plans follows
-// its plans panel (plans-panel.svelte). Change a plan there first, then here.
+// Plans and prices for the marketing pages. Prices and channels come from the app's own plan
+// source (apps/web/src/lib/postmovo/billing/plans.ts), and what each plan holds beside them follows
+// the server's limits (apps/server/internal/services/postmovoplans/limits.go). Change a plan there
+// first, then here.
 import {
 	FREE_CHANNEL_LIMIT,
 	TRIAL_DAYS,
@@ -16,115 +17,127 @@ import englishPricing from './i18n/messages/en/pricing';
 
 export type { BillingCycle, PaidPlanID };
 export type PricingMessages = typeof englishPricing;
-export type PlanID = 'free' | PaidPlanID;
 
-export const freeChannels = FREE_CHANNEL_LIMIT;
-export const yearlyPaidMonths = YEARLY_MONTHS;
-export const yearlyFreeMonths = 12 - YEARLY_MONTHS;
-export const trialDays = TRIAL_DAYS;
-export const maxChannels = 100;
-// What the Free plan schedules ahead: posts on each channel, and threads in all.
-export const freeScheduledPosts = 10;
-export const freeScheduledThreads = 1;
-// How many ideas the Free plan keeps, and the API keys each plan gives a person.
-export const freeIdeas = 100;
-export const apiKeys = { free: 1, essentials: 3, team: 5 } as const;
-// API requests in 30 days for each connected channel. Ten channels reach a plan's cap
-// (apps/server/internal/services/postmovoplans/usage.go).
-const apiRequests = { free: 1000, essentials: 3000, team: 10_000 } as const;
-// The one channel the Free plan leaves out.
-export const paidChannel = 'x';
+/**
+ * Whether customers can buy a plan. Until then every new account is on Free, and the pricing page
+ * says so. Turn it on the day payment opens.
+ */
+export const plansOnSale: boolean = false;
+
+// What each plan holds beside its channels: posts a month on X, gigabytes of media and API keys
+// for each person.
+const xPosts = { essentials: 100, team: 300, agency: 1000 } satisfies Record<PaidPlanID, number>;
+const storage = { essentials: 20, team: 100, agency: 500 } satisfies Record<PaidPlanID, number>;
+const apiKeys = { essentials: 3, team: 5, agency: 10 } satisfies Record<PaidPlanID, number>;
+// API requests in 30 days once every channel of the plan is connected: each channel adds its share
+// up to the plan's cap (apps/server/internal/services/postmovoplans/usage.go).
+const apiRequests = {
+	essentials: 15_000,
+	team: 100_000,
+	agency: 300_000
+} satisfies Record<PaidPlanID, number>;
+// Posts on X during a trial, and the pack that pays for posts with a link there.
+const trialXPosts = 10;
+const linkPack = { price: 10, posts: 40 };
 
 const paidPlan = (id: PaidPlanID): PaidPlan => {
 	const plan = paidPlans.find((candidate) => candidate.id === id);
 	if (!plan) throw new Error(`Unknown plan ${id}`);
 	return plan;
 };
+const channels = {
+	essentials: paidPlan('essentials').channels,
+	team: paidPlan('team').channels,
+	agency: paidPlan('agency').channels
+} satisfies Record<PaidPlanID, number>;
 
-/** What the plan costs per billing period for a number of channels. */
-export const planTotal = (id: PaidPlanID, channels: number, cycle: BillingCycle) =>
-	planPrice(paidPlan(id), channels, cycle);
+/** What the plan costs per billing period. */
+export const planTotal = (id: PaidPlanID, cycle: BillingCycle) => planPrice(paidPlan(id), cycle);
 
 /** The same cost spread over each month, rounded to a whole dollar. */
-export const planMonthly = (id: PaidPlanID, channels: number, cycle: BillingCycle) =>
-	Math.round(planTotal(id, channels, cycle) / (cycle === 'yearly' ? 12 : 1));
+export const planMonthly = (id: PaidPlanID, cycle: BillingCycle) =>
+	Math.round(planTotal(id, cycle) / (cycle === 'yearly' ? 12 : 1));
 
-/** What a paid channel costs a month: Essentials, billed monthly, as the app's plans panel opens. */
-export const priceFrom = planMonthly('essentials', 1, 'monthly');
-
-/** The same channel's monthly share when it is billed yearly. Never quote it on its own. */
-export const priceYearly = planMonthly('essentials', 1, 'yearly');
+/** What the smallest plan costs a month, billed monthly, as the app's plans panel opens. */
+export const priceFrom = planTotal('essentials', 'monthly');
 
 export const usd = (amount: number) => `$${amount.toLocaleString('en-US')}`;
 
+/** The numbers any text may quote, under the placeholder names translators see. */
+export const pricingValues = {
+	price: usd(priceFrom),
+	yearly: usd(planTotal('essentials', 'yearly')),
+	essentials: usd(planTotal('essentials', 'monthly')),
+	team: usd(planTotal('team', 'monthly')),
+	agency: usd(planTotal('agency', 'monthly')),
+	essentialsChannels: channels.essentials,
+	teamChannels: channels.team,
+	agencyChannels: channels.agency,
+	free: FREE_CHANNEL_LIMIT,
+	trial: TRIAL_DAYS,
+	months: 12 - YEARLY_MONTHS,
+	paid: YEARLY_MONTHS
+};
+
+const gigabytes = (lang: string) =>
+	new Intl.NumberFormat(lang, { style: 'unit', unit: 'gigabyte' });
+
+/** Those and what each plan holds, for the pricing page, with numbers written the way `lang` does. */
+export const planValues = (lang: string) => {
+	const number = new Intl.NumberFormat(lang);
+	const size = gigabytes(lang);
+	return {
+		...pricingValues,
+		essentialsPosts: number.format(xPosts.essentials),
+		teamPosts: number.format(xPosts.team),
+		agencyPosts: number.format(xPosts.agency),
+		trialPosts: number.format(trialXPosts),
+		linkPosts: number.format(linkPack.posts),
+		linkPrice: usd(linkPack.price),
+		essentialsKeys: apiKeys.essentials,
+		teamKeys: apiKeys.team,
+		agencyKeys: apiKeys.agency,
+		essentialsStorage: size.format(storage.essentials),
+		teamStorage: size.format(storage.team),
+		agencyStorage: size.format(storage.agency)
+	};
+};
+
 /** The price sentence in a language's own words. */
-export const localPricingLine = (texts: PricingMessages) =>
-	fill(texts.line, { free: freeChannels, price: usd(priceFrom), yearly: usd(priceYearly) });
+export const localPricingLine = (texts: PricingMessages) => fill(texts.line, pricingValues);
 
 /** The price sentence in English, for pages that are not translated. */
 export const pricingLine = localPricingLine(englishPricing);
 
-/** Per-channel monthly rates by volume, billed monthly: one row per band of channels. */
-export const volumeBands = paidPlan('essentials').rates.map((rate, index, rates) => {
-	const from = index === 0 ? 1 : (rates[index - 1]?.through ?? 0) + 1;
-	return {
-		through: rate.through,
-		label: Number.isFinite(rate.through) ? `${from}–${rate.through}` : `${from}+`,
-		essentials: rate.monthly,
-		team: paidPlan('team').rates[index]?.monthly ?? rate.monthly
-	};
-});
-
 export interface PlanCard {
-	id: PlanID;
+	id: PaidPlanID;
 	name: string;
+	channels: number;
 	tagline: string;
 	// The line above the list: what the plan adds to the one before it.
 	listLabel: string;
 	features: readonly string[];
 	cta: string;
-	recommended?: boolean;
+	recommended: boolean;
 }
 
-const planOrder: readonly { id: PlanID; recommended?: boolean }[] = [
-	{ id: 'free' },
-	{ id: 'essentials', recommended: true },
-	{ id: 'team' }
-];
-
-/** How many channels are charged at the full rate before the volume discount starts. */
-export const fullRateChannels = volumeBands[0]?.through ?? 10;
-
-/** The numbers every pricing text may quote, under the placeholder names translators see. */
-export const pricingValues = {
-	free: freeChannels,
-	price: usd(priceFrom),
-	yearly: usd(priceYearly),
-	essentials: usd(planMonthly('essentials', 1, 'monthly')),
-	team: usd(planMonthly('team', 1, 'monthly')),
-	essentialsKeys: apiKeys.essentials,
-	teamKeys: apiKeys.team,
-	posts: freeScheduledPosts,
-	ideas: freeIdeas,
-	trial: trialDays,
-	months: yearlyFreeMonths,
-	paid: yearlyPaidMonths,
-	first: fullRateChannels
-};
-
-/** The three plan cards in a language's own words. */
-export const planCards = (texts: PricingMessages): readonly PlanCard[] =>
-	planOrder.map((plan) => {
-		const copy = texts.plans[plan.id];
+/** The plan cards in a language's own words. */
+export const planCards = (texts: PricingMessages, lang: string): readonly PlanCard[] => {
+	const values = planValues(lang);
+	return paidPlans.map(({ id }) => {
+		const copy = texts.plans[id];
 		return {
-			...plan,
+			id,
 			name: copy.name,
+			channels: channels[id],
 			tagline: copy.tagline,
 			listLabel: copy.listLabel,
-			features: copy.features.map((feature) => fill(feature, pricingValues)),
-			cta: copy.cta
+			features: copy.features.map((feature) => fill(feature, values)),
+			cta: copy.cta,
+			recommended: id === 'team'
 		};
 	});
+};
 
 // `true` is included, `false` is not; a string is the value shown in the cell.
 export type PlanValue = boolean | string;
@@ -134,55 +147,49 @@ export interface CompareGroup {
 	rows: readonly { name: string; values: readonly [PlanValue, PlanValue, PlanValue] }[];
 }
 
-type CompareWord = keyof PricingMessages['compare']['values'];
 type CompareGroups = PricingMessages['compare']['groups'];
 type PlanValues = CompareGroup['rows'][number]['values'];
 
 const all = [true, true, true] as const;
-const paid = [false, true, true] as const;
-const teamOnly = [false, false, true] as const;
+const teams = [false, true, true] as const;
 
 // Which plan gets what: one line for every row the messages name, under the same ids.
 const compareCells = (texts: PricingMessages, lang: string) => {
-	const amount = new Intl.NumberFormat(lang);
-	const word = (key: CompareWord) => fill(texts.compare.values[key], pricingValues);
+	const number = new Intl.NumberFormat(lang);
+	const each = (amounts: Record<PaidPlanID, number>, format = number): PlanValues => [
+		format.format(amounts.essentials),
+		format.format(amounts.team),
+		format.format(amounts.agency)
+	];
+	const { unlimited, several } = texts.compare.values;
 	return {
-		create: {
-			ideas: [String(freeIdeas), word('unlimited'), word('unlimited')],
-			tags: all,
-			templates: all,
-			drafts: all
-		},
+		create: { ideas: all, tags: all, templates: all, drafts: all },
 		publish: {
-			channels: [word('upTo'), word('perChannel'), word('perChannel')],
-			xChannels: paid,
-			posts: [String(freeScheduledPosts), word('unlimited'), word('unlimited')],
-			threads: [String(freeScheduledThreads), word('unlimited'), word('unlimited')],
+			channels: each(channels),
+			networks: all,
+			posts: [unlimited, unlimited, unlimited],
+			xPosts: each(xPosts),
 			calendar: all,
 			queue: all,
 			versions: all,
 			firstComment: all,
 			shortLinks: all,
-			groups: paid,
-			media: all
+			groups: all,
+			media: each(storage, gigabytes(lang))
 		},
 		community: { inbox: all, savedReplies: all, score: all },
 		insights: { insights: all, reports: all, goal: all },
 		collaborate: {
-			users: ['1', '1', word('unlimited')],
-			access: teamOnly,
-			approval: teamOnly,
-			workspaces: ['1', '1', word('several')]
+			users: ['1', unlimited, unlimited],
+			access: teams,
+			approval: teams,
+			workspaces: ['1', several, several]
 		},
 		agents: {
 			mcp: all,
 			api: all,
-			apiKeys: [String(apiKeys.free), String(apiKeys.essentials), String(apiKeys.team)],
-			apiRequests: [
-				amount.format(apiRequests.free),
-				amount.format(apiRequests.essentials),
-				amount.format(apiRequests.team)
-			],
+			apiKeys: each(apiKeys),
+			apiRequests: each(apiRequests),
 			cli: all,
 			webhooks: all
 		},
