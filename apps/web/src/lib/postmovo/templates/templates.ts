@@ -1,4 +1,4 @@
-// PostMovo fork: Buffer's built-in post templates. Text starters with
+// The built-in post templates. Text starters with
 // [brackets] to fill in, grouped by what the post is for.
 import type { ThemeIconRole } from '@openpost/ui/themes/index';
 import { m } from '#lib/paraglide/messages.js';
@@ -19,7 +19,7 @@ export const templateNetworks = [
 ] as const;
 export type TemplateNetwork = (typeof templateNetworks)[number];
 
-// Who a template suits, as Buffer's "Made for" filter.
+// Who a template suits.
 export const templateAudiences = ['founders', 'creators', 'businesses'] as const;
 export type TemplateAudience = (typeof templateAudiences)[number];
 

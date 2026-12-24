@@ -1,4 +1,4 @@
-// PostMovo fork: Buffer's curated feeds. Public feeds a founder or creator
+// Suggested feeds. Public feeds a founder or creator
 // might post about, by topic. Addresses checked to serve RSS or Atom on
 // 2026-12-20; a feed that moves fails in the add flow like a typed address.
 export type CuratedTopic = 'startups' | 'marketing' | 'creators' | 'tech' | 'design' | 'games';

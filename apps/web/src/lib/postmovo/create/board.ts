@@ -1,5 +1,5 @@
-// PostMovo fork: Buffer's Ideas board over Scratchpad items. An idea sits in
-// one named group or, without a placement, in Unassigned.
+// The Ideas board over Scratchpad items. An idea sits in one named group or,
+// without a placement, in Unassigned.
 import type { ScratchpadItem } from '@openpost/query-catalog';
 
 type IdeaGroup = { id: string; name: string; position: number };
@@ -92,4 +92,12 @@ export function ideaSummary(item: ScratchpadItem): IdeaSummary {
 // The group an idea sits in, for the gallery and the editor.
 export function ideaColumn(columns: readonly BoardColumn[], itemId: string): string {
 	return columns.find((column) => column.ideas.some((idea) => idea.id === itemId))?.id ?? '';
+}
+
+/** Whether an idea holds the searched words anywhere in its text or where it comes from. */
+export function matchesIdea(item: ScratchpadItem, search: string): boolean {
+	const wanted = search.trim().toLowerCase();
+	return [item.text, item.draft_text, item.source_excerpt, item.source_url].some((words) =>
+		words.toLowerCase().includes(wanted)
+	);
 }

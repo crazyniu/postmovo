@@ -115,6 +115,10 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--theme-card-width)), 1fr));
     gap: var(--theme-page-gutter);
   }
+  /* Cards with and without a picture side by side keep their own heights. */
+  [data-slot="card-grid"][data-mixed] {
+    align-items: start;
+  }
   [data-slot="card-grid-item"] {
     position: relative;
     display: flex;
@@ -184,6 +188,73 @@
   [data-slot="card-grid-item"]:is(:hover, :focus-within, [data-selected]) [data-slot="card-corner"],
   [data-slot="card-grid-item"] [data-slot="card-corner"][data-shown] {
     opacity: 1;
+  }
+
+  /* Board: groups of cards side by side, each scrolling by itself. */
+  [data-slot="board"] {
+    display: flex;
+    flex: 1 1 0%;
+    align-items: flex-start;
+    gap: var(--theme-page-gutter);
+    min-height: 0;
+    overflow-x: auto;
+  }
+  [data-slot="board-column"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    min-width: 15rem;
+    max-width: 22rem;
+    max-height: 100%;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--muted);
+    overflow: hidden;
+  }
+  [data-slot="board-column"][data-over] {
+    border-color: var(--ring);
+  }
+  [data-slot="board-head"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: calc(var(--theme-control-gap) * 0.5);
+    min-height: var(--theme-table-row-height);
+    padding-inline: var(--theme-panel-padding) calc(var(--theme-control-gap) * 0.5);
+    border-bottom: var(--theme-border-width) var(--theme-border-style) var(--border);
+    background: var(--card);
+    color: var(--muted-foreground);
+  }
+  [data-slot="board-head"] > h2 {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  [data-slot="board-cards"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--theme-control-gap);
+    min-height: 4rem;
+    padding: var(--theme-control-gap);
+    overflow-y: auto;
+  }
+  [data-slot="card-grid-item"][draggable="true"] {
+    cursor: grab;
+  }
+  [data-slot="card-grid-item"][data-dragging] {
+    opacity: 0.4;
+  }
+  /* Where a dragged card would land. */
+  [data-slot="card-grid-item"][data-drop-before]::before,
+  [data-slot="board-cards"][data-drop-end]::after {
+    height: 2px;
+    background: var(--ring);
+    content: "";
+  }
+  [data-slot="card-grid-item"][data-drop-before]::before {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--theme-control-gap) * -0.5 - 2px);
   }
 
   /* Segmented: a few choices side by side; the chosen one is filled. */
@@ -1617,6 +1688,16 @@
     border-radius: var(--theme-radius-lg);
     background: var(--muted);
     overflow: hidden;
+  }
+  /* The last one takes another file. */
+  [data-slot="media-tile"][data-add] {
+    border-style: dashed;
+    background: none;
+    color: var(--muted-foreground);
+  }
+  [data-slot="media-tile"][data-add]:hover:not(:disabled) {
+    background: var(--navigation-hover);
+    color: var(--foreground);
   }
   [data-slot="media-tile"] > button:focus-visible {
     outline: 2px solid var(--ring);

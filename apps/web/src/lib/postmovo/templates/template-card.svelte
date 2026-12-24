@@ -1,5 +1,6 @@
 <script lang="ts">
-	// PostMovo fork: one template in the library: what it is for and how it starts.
+	// One template in the library: what it is for and how it starts.
+	import * as CardGrid from '@openpost/ui/components/card-grid';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 
@@ -16,16 +17,18 @@
 	} = $props();
 </script>
 
-<button
-	type="button"
-	class="grid content-start gap-2 rounded-xl border bg-card p-4 text-start transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-ring"
-	onclick={onopen}
->
-	<span class="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
-		<ThemeIcon role={icon} class="size-4" />
-	</span>
-	<span class="font-medium">{title}</span>
-	<span class="line-clamp-5 text-sm break-words whitespace-pre-line text-muted-foreground"
-		>{text}</span
+<CardGrid.Item>
+	<button
+		type="button"
+		data-cover
+		dir="auto"
+		class="flex items-start gap-2 text-start font-medium"
+		onclick={onopen}
 	>
-</button>
+		<ThemeIcon role={icon} class="mt-0.5 size-4 shrink-0 text-primary" />
+		<span class="min-w-0 break-words">{title}</span>
+	</button>
+	<p dir="auto" class="line-clamp-5 break-words whitespace-pre-line text-muted-foreground">
+		{text}
+	</p>
+</CardGrid.Item>

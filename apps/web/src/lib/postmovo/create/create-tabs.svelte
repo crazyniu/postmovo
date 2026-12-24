@@ -1,18 +1,24 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's Create tabs. Each tab is its own page view.
-	import PageTabs from '#lib/components/page-tabs.svelte';
+	// The three parts of Create at the start of their toolbar; each has an
+	// address of its own.
+	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Segmented from '../segmented.svelte';
 	import { createPath } from '../shell.ts';
 
 	let { active }: { active: 'ideas' | 'templates' | 'feeds' } = $props();
 </script>
 
-<PageTabs
-	{active}
-	label={m.common_create()}
-	tabs={[
-		{ id: 'ideas', href: createPath, label: m.common_ideas() },
-		{ id: 'templates', href: `${createPath}?tab=templates`, label: m.common_templates() },
-		{ id: 'feeds', href: `${createPath}?tab=feeds`, label: m.preview_feeds() }
+<Segmented
+	value={active}
+	options={[
+		{ value: 'ideas', label: m.common_ideas(), href: resolveAppPath(createPath) },
+		{
+			value: 'templates',
+			label: m.common_templates(),
+			href: resolveAppPath(`${createPath}?tab=templates`)
+		},
+		{ value: 'feeds', label: m.preview_feeds(), href: resolveAppPath(`${createPath}?tab=feeds`) }
 	]}
+	label={m.common_create()}
 />

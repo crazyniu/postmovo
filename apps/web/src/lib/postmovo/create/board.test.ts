@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { ScratchpadItem } from '@openpost/query-catalog';
-import { boardColumns, ideaColumn, ideaSummary, moveIdea, wholeColumnIndex } from './board.ts';
+import {
+	boardColumns,
+	ideaColumn,
+	ideaSummary,
+	matchesIdea,
+	moveIdea,
+	wholeColumnIndex
+} from './board.ts';
 
 function idea(id: string, created: string, fields: Partial<ScratchpadItem> = {}): ScratchpadItem {
 	return {
@@ -129,5 +136,18 @@ describe('ideaSummary', () => {
 		expect(
 			ideaSummary(idea('x', '', { text: '', source_url: 'https://example.com/post' }))
 		).toEqual({ title: 'https://example.com/post', body: '' });
+	});
+});
+
+describe('matchesIdea', () => {
+	const winter = idea('a', '2026-12-01T00:00:00Z', {
+		text: 'Winter window',
+		draft_text: 'How the paper forest was made.'
+	});
+	it('finds words of the title and of the post text, in any case', () => {
+		expect(matchesIdea(winter, ' winter ')).toBe(true);
+		expect(matchesIdea(winter, 'Paper')).toBe(true);
+		expect(matchesIdea(winter, 'summer')).toBe(false);
+		expect(matchesIdea(winter, '')).toBe(true);
 	});
 });

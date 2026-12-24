@@ -1,7 +1,8 @@
 <script lang="ts">
-	// PostMovo fork: one idea on the board or in the gallery.
+	// One idea on the board or in the gallery. A click anywhere opens it.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { mediaMetadataQueryOptions, type ScratchpadItem } from '@openpost/query-catalog';
+	import * as CardGrid from '@openpost/ui/components/card-grid';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import MediaThumbnail from '#lib/components/media-thumbnail.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -16,6 +17,7 @@
 		tags = [],
 		draggable = false,
 		dragging = false,
+		dropBefore = false,
 		onopen,
 		ondragstart,
 		ondragend
@@ -25,6 +27,8 @@
 		tags?: readonly Tag[];
 		draggable?: boolean;
 		dragging?: boolean;
+		/** A dragged idea would land above this one. */
+		dropBefore?: boolean;
 		onopen: () => void;
 		ondragstart?: (event: DragEvent) => void;
 		ondragend?: () => void;
@@ -37,44 +41,49 @@
 	const cover = $derived(media.data?.media?.[0]);
 </script>
 
-<button
-	type="button"
+<CardGrid.Item
 	data-idea={item.id}
+	data-dragging={dragging || undefined}
+	data-drop-before={dropBefore || undefined}
 	{draggable}
 	{ondragstart}
 	{ondragend}
-	onclick={onopen}
-	class={[
-		'grid w-full gap-1.5 rounded-lg border bg-card p-3 text-start text-sm transition-colors hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-		draggable && 'cursor-grab active:cursor-grabbing',
-		dragging && 'opacity-40'
-	]}
 >
 	{#if cover}
-		<MediaThumbnail
-			item={{ ...cover, url: cover.url ?? '', mime_type: cover.mime_type ?? '' }}
-			class="mb-1 aspect-video w-full rounded-md object-cover"
-		/>
+		<div data-slot="card-picture">
+			<MediaThumbnail
+				item={{ ...cover, url: cover.url ?? '', mime_type: cover.mime_type ?? '' }}
+				class="size-full object-cover"
+			/>
+		</div>
 	{/if}
-	<strong class="line-clamp-2 font-medium break-words">
-		{summary.title || m.scratchpad_untitled()}
-	</strong>
+	<button
+		type="button"
+		data-cover
+		dir="auto"
+		class="line-clamp-2 text-start font-medium break-words"
+		onclick={onopen}>{summary.title || m.scratchpad_untitled()}</button
+	>
 	{#if summary.body}
-		<span class="line-clamp-3 break-words text-muted-foreground">{summary.body}</span>
+		<p dir="auto" class="line-clamp-3 break-words text-muted-foreground">{summary.body}</p>
 	{/if}
 	{#if tags.length}
-		<span class="mt-1 flex flex-wrap gap-1">
+		<div class="flex flex-wrap gap-1">
 			{#each tags as tag (tag.id)}<TagChip name={tag.name} color={tag.color} />{/each}
-		</span>
+		</div>
 	{/if}
 	{#if item.publication_id || group}
-		<span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-			{#if group}<span class="inline-flex items-center gap-1"
-					><ThemeIcon role="folder" class="size-3.5" />{group}</span
-				>{/if}
-			{#if item.publication_id}<span class="inline-flex items-center gap-1"
+		<p class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+			{#if group}
+				<span class="inline-flex min-w-0 items-center gap-1"
+					><ThemeIcon role="folder" class="size-3.5" /><span class="truncate">{group}</span></span
+				>
+			{/if}
+			{#if item.publication_id}
+				<span class="inline-flex items-center gap-1"
 					><ThemeIcon role="publications" class="size-3.5" />{m.postmovo_ideas_made_post()}</span
-				>{/if}
-		</span>
+				>
+			{/if}
+		</p>
 	{/if}
-</button>
+</CardGrid.Item>
