@@ -61,6 +61,7 @@ func TestNothingGoesOutWithoutAPlan(t *testing.T) {
 	require.Equal(t, models.PublicationStatusDraft, test.post().Status)
 	tool := mcpCallToolResult(t, test.srv, "no-plan", mcpToolPublishPubNow, map[string]any{"post_id": test.postID, "expected_revision": test.post().Revision, "confirm": true})
 	require.Contains(t, fmt.Sprint(tool), problemPlanRequired)
+	require.Contains(t, fmt.Sprint(tool), "Choose a plan to publish and schedule posts. Plans and billing: https://app.openpost.test/settings?tab=plans")
 
 	// A whole selection is refused at once, not post by post.
 	for action, body := range map[string]map[string]any{
