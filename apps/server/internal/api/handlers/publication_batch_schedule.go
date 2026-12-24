@@ -66,7 +66,7 @@ func (h *PublicationHandler) registerBatchScheduling(api huma.API) {
 
 func (h *PublicationHandler) previewBatchSchedule(ctx context.Context, input *BatchSchedulePreviewInput) (*BatchSchedulePreviewOutput, error) {
 	userID := middleware.GetUserID(ctx)
-	if err := requireWorkspaceLevel(ctx, h.db, input.Body.WorkspaceID, userID, workspaceaccess.LevelEdit); err != nil {
+	if err := h.requireBatchScheduling(ctx, input.Body.WorkspaceID, userID); err != nil {
 		return nil, err
 	}
 	var workspace models.Workspace
@@ -311,7 +311,21 @@ func (h *PublicationHandler) batchSchedulePreflight(ctx context.Context, post *m
 	// PostMovo fork: the plan, and its scheduled-post limits at the new time.
 	return h.checkPlanScheduling(ctx, post.WorkspaceID, post.ID, at)
 }
+
+// requireBatchScheduling lets an editor of the workspace schedule in bulk.
+// PostMovo fork: without a plan the whole selection is refused at once, so that
+// apps show the plans instead of one refusal per post.
+func (h *PublicationHandler) requireBatchScheduling(ctx context.Context, workspaceID, userID string) error {
+	if err := requireWorkspaceLevel(ctx, h.db, workspaceID, userID, workspaceaccess.LevelEdit); err != nil {
+		return err
+	}
+	return h.requirePublishingPlan(ctx, h.db, workspaceID)
+}
+
 func (h *PublicationHandler) confirmBatchSchedule(ctx context.Context, input *BatchScheduleConfirmInput) (*BatchScheduleConfirmOutput, error) {
+	if err := h.requireBatchScheduling(ctx, input.Body.WorkspaceID, middleware.GetUserID(ctx)); err != nil {
+		return nil, err
+	}
 	output := &BatchScheduleConfirmOutput{Body: make([]BatchScheduleOutcome, 0, len(input.Body.Items))}
 	for _, item := range input.Body.Items {
 		result := BatchScheduleOutcome{PublicationID: item.PublicationID, State: "scheduled"}

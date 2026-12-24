@@ -2,18 +2,21 @@
 	// PostMovo fork: Buffer's "Change your plan" dialog. Its second step takes
 	// the payment, or shows what changing a running subscription costs, so
 	// buying never leaves the page the customer is on.
+	import { onMount } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import PlanChangeReview from './plan-change-review.svelte';
 	import { planDialog } from './plan-dialog-state.svelte.ts';
 	import PlanPayment from './plan-payment.svelte';
-	import { planName } from './plan-standing.svelte.ts';
+	import { createPlanStanding, planName } from './plan-standing.svelte.ts';
 	import PlansPanel from './plans-panel.svelte';
 
 	const step = $derived(planDialog.step);
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
+	const plan = createPlanStanding(() => workspaceId);
 	const close = () => (planDialog.open = false);
+	onMount(planDialog.attach);
 </script>
 
 <Dialog.Root bind:open={planDialog.open}>
@@ -29,7 +32,9 @@
 		{#if step.kind === 'plans'}
 			<Dialog.Header class="sm:text-center">
 				<Dialog.Title class="text-2xl! leading-8! font-bold! tracking-tight"
-					>{m.postmovo_plan_dialog_title()}</Dialog.Title
+					>{plan.plan === 'none'
+						? m.postmovo_plan_choose()
+						: m.postmovo_plan_dialog_title()}</Dialog.Title
 				>
 			</Dialog.Header>
 			<PlansPanel />

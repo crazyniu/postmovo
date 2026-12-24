@@ -3352,6 +3352,7 @@
 	"postmovo_notice_prepared_open": "查看回复",
 	"postmovo_plan_none": "还没有套餐",
 	"postmovo_plan_needed": "选择套餐后即可发布和排期帖子。",
+	"postmovo_plan_ready_to_send": "内容已准备好，选好套餐就会自动发出。",
 	"postmovo_plan_choose": "选择套餐",
 	"postmovo_plan_feature_networks": "所有平台，包括 X",
 	"postmovo_plan_feature_x_posts": "X 每月 {count} 篇帖子",

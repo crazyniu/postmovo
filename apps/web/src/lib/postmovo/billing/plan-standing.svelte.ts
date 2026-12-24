@@ -10,6 +10,7 @@ import { queryAPI } from '#lib/query/api.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { channelCount } from './billing.ts';
+import { planDialog } from './plan-dialog-state.svelte.ts';
 import {
 	TRIAL_DAYS,
 	paidPlans,
@@ -53,6 +54,7 @@ function planQueryOptions(workspaceId: string) {
 /** Shows the plan an action answered with, everywhere at once. */
 export function storePlan(workspaceId: string, plan: PlanData): void {
 	queryClient.setQueryData(planQueryOptions(workspaceId).queryKey, plan);
+	if (plan.plan !== 'none') planDialog.started();
 }
 
 /** Starts the organization's trial without a card and refreshes everything the plan gates. */
