@@ -1571,6 +1571,17 @@
   "paymentStrip": "A payment didn’t go through",
   "isOn": "On",
   "gotIt": "Got it",
+  "yearlyMost": "Yearly goes up to {count} channels, monthly up to {most}.",
+  "@yearlyMost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "most": {
+        "type": "int"
+      }
+    }
+  },
   "storeSoon": "Plans aren’t on sale in {store} yet. Nothing is charged.",
   "@storeSoon": {
     "placeholders": {
