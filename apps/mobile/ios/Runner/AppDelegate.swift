@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import Photos
 import UIKit
@@ -6,6 +7,8 @@ import flutter_local_notifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private let films = DispatchQueue(label: "com.postmovo.film", qos: .userInitiated)
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -38,6 +41,37 @@ import flutter_local_notifications
       default: result(FlutterMethodNotImplemented)
       }
     }
+    let channel = FlutterMethodChannel(
+      name: "postmovo/film",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    channel.setMethodCallHandler { [films] call, result in
+      guard call.method == "frame", let asked = call.arguments as? [String: Any] else {
+        return result(FlutterMethodNotImplemented)
+      }
+      films.async {
+        let picture = AppDelegate.frame(asked)
+        DispatchQueue.main.async { result(picture.map { FlutterStandardTypedData(bytes: $0) }) }
+      }
+    }
+  }
+
+  /// One picture of a film as JPEG, upright, no larger than asked for.
+  private static func frame(_ asked: [String: Any]) -> Data? {
+    guard let film = asked["film"] as? String, let at = asked["at"] as? Int,
+      let size = asked["size"] as? Int,
+      let place = film.hasPrefix("/") ? URL(fileURLWithPath: film) : URL(string: film)
+    else { return nil }
+    let headers = asked["headers"] as? [String: String] ?? [:]
+    let asset = AVURLAsset(url: place, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
+    let reader = AVAssetImageGenerator(asset: asset)
+    reader.appliesPreferredTrackTransform = true
+    reader.maximumSize = CGSize(width: size, height: size)
+    reader.requestedTimeToleranceBefore = .zero
+    reader.requestedTimeToleranceAfter = .zero
+    let time = CMTime(value: CMTimeValue(at), timescale: 1000)
+    guard let picture = try? reader.copyCGImage(at: time, actualTime: nil) else { return nil }
+    return UIImage(cgImage: picture).jpegData(compressionQuality: 0.88)
   }
 }
 

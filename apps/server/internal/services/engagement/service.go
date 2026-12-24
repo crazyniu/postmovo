@@ -261,12 +261,12 @@ func (s *Service) refreshWorkspace(ctx context.Context, workspaceID string, forc
 		if account.ID == "" {
 			continue
 		}
-		if !s.isEngagementEnabled(ctx, account.ID) {
-			_ = s.recordState(ctx, rendition.ID, account, "disabled", "feature_disabled", "Engagement is disabled for this account.", false, 0, 0)
-			continue
-		}
 		engagement := s.adapter(account)
 		if engagement == nil || !engagement.EngagementSupport().Enabled {
+			continue
+		}
+		if !s.isEngagementEnabled(ctx, account.ID) {
+			_ = s.recordState(ctx, rendition.ID, account, "disabled", "feature_disabled", "Engagement is disabled for this account.", false, 0, 0)
 			continue
 		}
 		support := engagement.EngagementSupport()
@@ -1668,26 +1668,46 @@ func engagementFilters(query *bun.SelectQuery, input Query) *bun.SelectQuery {
 	return query
 }
 
+// ListEngagementSyncStates tells how reading comments and mentions goes for the
+// connected channels. Disconnected channels and networks without comments are
+// left out: nothing can be done about them.
 func (s *Service) ListEngagementSyncStates(ctx context.Context, actor Actor, workspaceID string) ([]models.EngagementSyncState, error) {
 	if err := s.authorize(ctx, workspaceID, actor, workspaceaccess.LevelRead); err != nil {
 		return nil, err
 	}
-	var states []models.EngagementSyncState
-	err := s.db.NewSelect().Model(&states).
+	var accounts []models.SocialAccount
+	if err := s.db.NewSelect().Model(&accounts).Where("workspace_id = ?", workspaceID).Where("is_active = ?", true).Scan(ctx); err != nil {
+		return nil, err
+	}
+	connected := make(map[string]bool, len(accounts))
+	readable := make(map[string]bool, len(accounts))
+	for _, account := range accounts {
+		connected[account.ID] = true
+		adapter := s.adapter(account)
+		readable[account.ID] = adapter != nil && adapter.EngagementSupport().Enabled
+	}
+	var stored []models.EngagementSyncState
+	if err := s.db.NewSelect().Model(&stored).
 		Where("workspace_id = ?", workspaceID).
 		Order("platform ASC", "social_account_id ASC").
-		Scan(ctx)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return states, err
+		Scan(ctx); err != nil {
+		return nil, err
 	}
-	for i := range states {
-		states[i].Feed = "comments"
+	states := make([]models.EngagementSyncState, 0, len(stored))
+	for _, state := range stored {
+		if readable[state.SocialAccountID] {
+			state.Feed = "comments"
+			states = append(states, state)
+		}
 	}
 	var feeds []models.EngagementAccountSyncState
 	if err := s.db.NewSelect().Model(&feeds).Where("workspace_id=?", workspaceID).Order("platform ASC", "social_account_id ASC", "feed ASC").Scan(ctx); err != nil {
 		return nil, err
 	}
 	for _, feed := range feeds {
+		if !connected[feed.SocialAccountID] {
+			continue
+		}
 		states = append(states, models.EngagementSyncState{ID: "engagement:account:" + feed.SocialAccountID + ":" + feed.Feed, Feed: feed.Feed, WorkspaceID: feed.WorkspaceID, SocialAccountID: feed.SocialAccountID, Platform: feed.Platform, Status: feed.Status, ErrorCode: feed.ErrorCode, ErrorMessage: feed.ErrorMessage, LastAttemptedAt: feed.LastAttemptedAt, LastSuccessAt: feed.LastSuccessAt, NextSyncAt: feed.NextSyncAt})
 	}
 	return states, nil

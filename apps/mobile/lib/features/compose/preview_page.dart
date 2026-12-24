@@ -77,11 +77,18 @@ class _PreviewPageState extends State<PreviewPage> {
                         24 + MediaQuery.paddingOf(context).bottom,
                       ),
                       children: [
-                        Rise(
-                          dy: 28,
-                          from: .96,
-                          child: _Look(post: widget.post, channel: ch),
-                        ),
+                        for (final part
+                            in widget.post.threaded(ch.id) ? widget.post.parts : const [null])
+                          Padding(
+                            padding: EdgeInsets.only(
+                              top: part == null || part == widget.post.first ? 0 : 10,
+                            ),
+                            child: Rise(
+                              dy: 28,
+                              from: .96,
+                              child: _Look(post: widget.post, channel: ch, part: part),
+                            ),
+                          ),
                         const SizedBox(height: 18),
                         Text(
                           channels.length > 1
@@ -110,18 +117,21 @@ class _PreviewPageState extends State<PreviewPage> {
 
 /// Picture networks show the picture first, the others the text.
 class _Look extends StatelessWidget {
-  const _Look({required this.post, required this.channel});
+  const _Look({required this.post, required this.channel, this.part});
 
   final Composer post;
   final Channel channel;
+
+  /// One part of a thread; null shows the whole post.
+  final Part? part;
 
   static const _pictureFirst = {'instagram', 'pinterest', 'pixelfed', 'dribbble'};
   static const _tall = {'tiktok', 'youtube'};
 
   @override
   Widget build(BuildContext context) {
-    final c = context.c, text = post.textOf(channel.id).trim();
-    final media = post.parts.expand((p) => p.media).toList(),
+    final c = context.c, text = (part?.text ?? post.textOf(channel.id)).trim();
+    final media = part?.media ?? post.parts.expand((p) => p.media).toList(),
         format = post.fits[channel.id]?.format ?? '';
     final tall =
         media.isNotEmpty &&
@@ -173,7 +183,7 @@ class _Look extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: _pictureFirst.contains(channel.platform)
-            ? [head, ?pictures, const _Acts(), words]
+            ? [head, ?pictures, const _Acts(end: 4), words]
             : [head, if (text.isNotEmpty) words, ?pictures, const _Acts()],
       ),
     );
@@ -184,12 +194,14 @@ class _Look extends StatelessWidget {
 }
 
 class _Acts extends StatelessWidget {
-  const _Acts();
+  const _Acts({this.end = 14});
+
+  final double end;
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.fromLTRB(14, 12, 14, 4),
-    child: Row(
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(14, 12, 14, end),
+    child: const Row(
       spacing: 14,
       children: [
         Rise.pop(order: 4, child: PmIcon('heart', size: 24)),
@@ -319,15 +331,12 @@ class AnyPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (item) {
+    Attachment(photo: final photo?) => AnyPicture(photo),
     Attachment(media: final media?) => LayoutBuilder(
       builder: (_, box) =>
           media.isVideo ? Cover(media, size: box.maxWidth, radius: 0) : Picture(media.thumb),
     ),
-    Attachment(isVideo: true) => Container(
-      color: context.c.fill,
-      alignment: Alignment.center,
-      child: PmIcon('play', size: 40, color: context.c.ink2),
-    ),
+    Attachment(isVideo: true) => FilmStill(item.file!, at: item.cover ?? 0),
     _ => LocalPicture(item.file!),
   };
 }

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="widget_today">今天</string>
-    <string name="widget_today_text">接下来的帖子和空档</string>
-    <string name="widget_new">新帖子</string>
-    <string name="widget_new_text">写帖子或记下灵感</string>
-    <string name="widget_idea">记下灵感</string>
-    <string name="widget_photo">用照片发帖</string>
-</resources>

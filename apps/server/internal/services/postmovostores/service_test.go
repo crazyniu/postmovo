@@ -322,15 +322,19 @@ func TestProductIDs(t *testing.T) {
 			for channels := 1; channels <= MostChannels; channels++ {
 				product := Product{Plan: plan, Channels: channels, Cycle: cycle}
 				read, ok := ParseProduct(product.ID())
+				if plan == postmovoplans.Team && cycle == "yearly" && channels > 8 {
+					require.False(t, ok, "above the App Store's highest price")
+					continue
+				}
 				require.True(t, ok)
 				require.Equal(t, product, read)
 				seen[product.ID()] = true
 			}
 		}
 	}
-	require.Len(t, seen, 40)
-	require.True(t, seen["team-3-yearly"], "the app has the same names")
-	for _, id := range []string{"", "team-0-yearly", "team-11-yearly", "team-03-yearly", "team-3-weekly", "free-3-monthly", "team-3-yearly-x"} {
+	require.Len(t, seen, 38)
+	require.True(t, seen["team3yearly"], "the app has the same names")
+	for _, id := range []string{"", "team0yearly", "team11yearly", "team03yearly", "team3weekly", "free3monthly", "team3yearlyx", "team-3-yearly"} {
 		_, ok := ParseProduct(id)
 		require.False(t, ok, id)
 	}
@@ -339,7 +343,7 @@ func TestProductIDs(t *testing.T) {
 func TestOnlyTextsSignedByTheAppStoreCount(t *testing.T) {
 	t.Parallel()
 	s := newShop(t)
-	good := s.apple("100", orgOne, "team-3-monthly", appleActive, start.AddDate(0, 1, 0), nil)
+	good := s.apple("100", orgOne, "team3monthly", appleActive, start.AddDate(0, 1, 0), nil)
 
 	payload := s.fake.apple["100"].transaction
 	parts := strings.Split(good, ".")
@@ -370,16 +374,16 @@ func TestOnlyTextsSignedByTheAppStoreCount(t *testing.T) {
 
 	require.ErrorIs(t, s.service.AppStoreNotification(t.Context(), []byte(`{"signedPayload":"a.b.c"}`)), ErrInvalidNotification)
 	require.NoError(t, s.claim(orgOne, postmovoplans.StoreAppStore, good))
-	s.has(orgOne, "team-3-monthly@active", "the real one counts")
+	s.has(orgOne, "team3monthly@active", "the real one counts")
 }
 
 func TestAppStoreSubscriptionThroughItsLife(t *testing.T) {
 	t.Parallel()
 	s := newShop(t)
 	month := start.AddDate(0, 1, 0)
-	proof := s.apple("100", orgOne, "essentials-3-monthly", appleActive, month, nil)
+	proof := s.apple("100", orgOne, "essentials3monthly", appleActive, month, nil)
 	require.NoError(t, s.claim(orgOne, postmovoplans.StoreAppStore, proof))
-	require.WithinDuration(t, month, s.has(orgOne, "essentials-3-monthly@active", "bought").Subscription.RenewsAt, 0)
+	require.WithinDuration(t, month, s.has(orgOne, "essentials3monthly@active", "bought").Subscription.RenewsAt, 0)
 
 	step := func(want, why string, product string, status int, until time.Time, change func(*appleSubscription)) postmovoplans.Standing {
 		t.Helper()
@@ -387,32 +391,32 @@ func TestAppStoreSubscriptionThroughItsLife(t *testing.T) {
 		require.NoError(t, s.appleNotifies(s.apple("100", orgOne, product, status, until, change)))
 		return s.has(orgOne, want, why)
 	}
-	step("team-3-monthly@active", "an upgrade counts at once", "team-3-monthly", appleActive, month, nil)
+	step("team3monthly@active", "an upgrade counts at once", "team3monthly", appleActive, month, nil)
 
-	standing := step("team-3-monthly@active", "a smaller plan waits for the end", "team-3-monthly", appleActive, month, func(a *appleSubscription) { a.renewal["autoRenewProductId"] = "essentials-2-yearly" })
+	standing := step("team3monthly@active", "a smaller plan waits for the end", "team3monthly", appleActive, month, func(a *appleSubscription) { a.renewal["autoRenewProductId"] = "essentials2yearly" })
 	offer, err := s.service.Offer(t.Context(), standing)
 	require.NoError(t, err)
-	require.Equal(t, "essentials-2-yearly", offer.Next.ID())
+	require.Equal(t, "essentials2yearly", offer.Next.ID())
 	require.WithinDuration(t, month, offer.Next.At, 0)
 
 	s.now = month
 	year := month.AddDate(1, 0, 0)
-	standing = step("essentials-2-yearly@active", "the smaller plan has begun", "essentials-2-yearly", appleActive, year, nil)
+	standing = step("essentials2yearly@active", "the smaller plan has begun", "essentials2yearly", appleActive, year, nil)
 	offer, err = s.service.Offer(t.Context(), standing)
 	require.NoError(t, err)
 	require.Nil(t, offer.Next)
 
-	standing = step("essentials-2-yearly@active", "canceled but paid for", "essentials-2-yearly", appleActive, year, func(a *appleSubscription) { a.renewal["autoRenewStatus"] = 0 })
+	standing = step("essentials2yearly@active", "canceled but paid for", "essentials2yearly", appleActive, year, func(a *appleSubscription) { a.renewal["autoRenewStatus"] = 0 })
 	require.WithinDuration(t, year, standing.Subscription.EndsAt, 0)
 	require.True(t, standing.Subscription.RenewsAt.IsZero())
 
-	step("essentials-2-yearly@past_due", "the plan stays in the grace period", "essentials-2-yearly", appleGrace, year, func(a *appleSubscription) {
+	step("essentials2yearly@past_due", "the plan stays in the grace period", "essentials2yearly", appleGrace, year, func(a *appleSubscription) {
 		a.renewal["gracePeriodExpiresDate"] = year.AddDate(0, 0, 16).UnixMilli()
 	})
-	step("free", "Apple gives no access while it only retries", "essentials-2-yearly", appleRetry, year, nil)
-	step("essentials-2-yearly@active", "the payment came through", "essentials-2-yearly", appleActive, year.AddDate(1, 0, 0), nil)
-	step("free", "refunded", "essentials-2-yearly", appleRevoked, year, func(a *appleSubscription) { a.transaction["revocationDate"] = s.now.UnixMilli() })
-	step("free", "expired", "essentials-2-yearly", 2, year, nil)
+	step("free", "Apple gives no access while it only retries", "essentials2yearly", appleRetry, year, nil)
+	step("essentials2yearly@active", "the payment came through", "essentials2yearly", appleActive, year.AddDate(1, 0, 0), nil)
+	step("free", "refunded", "essentials2yearly", appleRevoked, year, func(a *appleSubscription) { a.transaction["revocationDate"] = s.now.UnixMilli() })
+	step("free", "expired", "essentials2yearly", 2, year, nil)
 	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreAppStore, proof), ErrEnded)
 }
 
@@ -420,27 +424,27 @@ func TestAPurchasePaysForOneOrganization(t *testing.T) {
 	t.Parallel()
 	s := newShop(t)
 	month := start.AddDate(0, 1, 0)
-	proof := s.apple("100", orgOne, "team-3-monthly", appleActive, month, nil)
+	proof := s.apple("100", orgOne, "team3monthly", appleActive, month, nil)
 	require.ErrorIs(t, s.claim(orgTwo, postmovoplans.StoreAppStore, proof), ErrElsewhere, "it names the organization it was bought for")
 	s.has(orgTwo, "free", "refused")
-	s.has(orgOne, "team-3-monthly@active", "the right one still gets it")
+	s.has(orgOne, "team3monthly@active", "the right one still gets it")
 
 	// The same Apple ID buys for another organization: one subscription, so it moves.
 	s.now = s.now.Add(time.Hour)
-	proof = s.apple("100", orgTwo, "team-4-monthly", appleActive, month, nil)
+	proof = s.apple("100", orgTwo, "team4monthly", appleActive, month, nil)
 	require.NoError(t, s.claim(orgTwo, postmovoplans.StoreAppStore, proof))
 	s.has(orgOne, "free", "moved away")
-	s.has(orgTwo, "team-4-monthly@active", "moved here")
+	s.has(orgTwo, "team4monthly@active", "moved here")
 
 	// Shared by the family: somebody else paid.
-	shared := s.apple("200", orgOne, "team-3-monthly", appleActive, month, func(a *appleSubscription) { a.transaction["inAppOwnershipType"] = "FAMILY_SHARED" })
+	shared := s.apple("200", orgOne, "team3monthly", appleActive, month, func(a *appleSubscription) { a.transaction["inAppOwnershipType"] = "FAMILY_SHARED" })
 	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreAppStore, shared), ErrNotAPurchase)
 
 	// Its organization is gone: the buyer may use it for the next one.
-	s.play("lost", "44444444-4444-4444-8444-444444444444", "essentials-1-monthly", "ACTIVE", month, nil)
+	s.play("lost", "44444444-4444-4444-8444-444444444444", "essentials1monthly", "ACTIVE", month, nil)
 	require.NoError(t, s.googleNotifies("lost", nil), "a notification alone gives it to nobody")
 	require.NoError(t, s.claim(orgOne, postmovoplans.StoreGooglePlay, "lost"))
-	s.has(orgOne, "essentials-1-monthly@active", "restored")
+	s.has(orgOne, "essentials1monthly@active", "restored")
 	require.ErrorIs(t, s.claim(orgTwo, postmovoplans.StoreGooglePlay, "lost"), ErrElsewhere)
 }
 
@@ -451,20 +455,20 @@ func TestAnOrganizationNeverPaysTwice(t *testing.T) {
 	web := postmovoplans.Subscription{Store: postmovoplans.StorePaddle, ID: "sub_1", Status: "active", UpdatedAt: start, RenewsAt: month}
 	require.NoError(t, s.plans.ApplySubscription(t.Context(), orgOne, web, postmovoplans.Team, 12, "monthly"))
 
-	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreAppStore, s.apple("100", orgOne, "team-3-monthly", appleActive, month, nil)), ErrPaidElsewhere)
-	s.play("second", orgOne, "team-3-monthly", "ACTIVE", month, nil)
+	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreAppStore, s.apple("100", orgOne, "team3monthly", appleActive, month, nil)), ErrPaidElsewhere)
+	s.play("second", orgOne, "team3monthly", "ACTIVE", month, nil)
 	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreGooglePlay, "second"), ErrPaidElsewhere)
 	require.Equal(t, []string{"second"}, s.fake.refunded, "Google gives the money back")
 	require.Empty(t, s.fake.acknowledged)
-	s.has(orgOne, "team-12-monthly@active", "the web's plan stays")
+	s.has(orgOne, "team12monthly@active", "the web's plan stays")
 
 	// A phone subscription that ended without a notification is in nobody's way.
-	require.NoError(t, s.claim(orgTwo, postmovoplans.StoreAppStore, s.apple("200", orgTwo, "team-3-monthly", appleActive, month, nil)))
+	require.NoError(t, s.claim(orgTwo, postmovoplans.StoreAppStore, s.apple("200", orgTwo, "team3monthly", appleActive, month, nil)))
 	s.now = month.Add(time.Minute)
-	s.apple("200", orgTwo, "team-3-monthly", 2, month, nil)
-	s.play("new", orgTwo, "essentials-2-monthly", "ACTIVE", month.AddDate(0, 1, 0), nil)
+	s.apple("200", orgTwo, "team3monthly", 2, month, nil)
+	s.play("new", orgTwo, "essentials2monthly", "ACTIVE", month.AddDate(0, 1, 0), nil)
 	require.NoError(t, s.claim(orgTwo, postmovoplans.StoreGooglePlay, "new"))
-	s.has(orgTwo, "essentials-2-monthly@active", "bought anew")
+	s.has(orgTwo, "essentials2monthly@active", "bought anew")
 	require.Equal(t, []string{"new"}, s.fake.acknowledged)
 }
 
@@ -474,21 +478,21 @@ func TestTestPurchasesNeedANamedOrganization(t *testing.T) {
 	month := start.AddDate(0, 1, 0)
 	sandbox := func(a *appleSubscription) { a.transaction["environment"] = "Sandbox" }
 	testCard := func(p map[string]any) { p["testPurchase"] = map[string]any{} }
-	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreAppStore, s.apple("100", orgOne, "team-3-monthly", appleActive, month, sandbox)), ErrTest)
-	s.play("free-lunch", orgOne, "team-3-monthly", "ACTIVE", month, testCard)
+	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreAppStore, s.apple("100", orgOne, "team3monthly", appleActive, month, sandbox)), ErrTest)
+	s.play("free-lunch", orgOne, "team3monthly", "ACTIVE", month, testCard)
 	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreGooglePlay, "free-lunch"), ErrTest)
 	require.NoError(t, s.googleNotifies("free-lunch", nil))
 	s.has(orgOne, "free", "tests give nothing")
 
-	require.NoError(t, s.claim(orgTest, postmovoplans.StoreAppStore, s.apple("200", orgTest, "team-3-monthly", appleActive, month, sandbox)))
-	s.has(orgTest, "team-3-monthly@active", "the reviewers' organization")
+	require.NoError(t, s.claim(orgTest, postmovoplans.StoreAppStore, s.apple("200", orgTest, "team3monthly", appleActive, month, sandbox)))
+	s.has(orgTest, "team3monthly@active", "the reviewers' organization")
 }
 
 func TestGooglePlaySubscriptionThroughItsLife(t *testing.T) {
 	t.Parallel()
 	s := newShop(t)
 	month := start.AddDate(0, 1, 0)
-	s.play("a", orgOne, "essentials-3-monthly", "PENDING", time.Time{}, nil)
+	s.play("a", orgOne, "essentials3monthly", "PENDING", time.Time{}, nil)
 	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreGooglePlay, "a"), ErrPending)
 	s.has(orgOne, "free", "nothing is paid yet")
 	require.ErrorIs(t, s.claim(orgOne, postmovoplans.StoreGooglePlay, "made-up"), ErrNotAPurchase)
@@ -504,20 +508,20 @@ func TestGooglePlaySubscriptionThroughItsLife(t *testing.T) {
 	step := func(want, why, status string, until time.Time, change func(map[string]any)) postmovoplans.Standing {
 		t.Helper()
 		s.now = s.now.Add(time.Hour)
-		s.play("a", orgOne, "essentials-3-monthly", status, until, change)
+		s.play("a", orgOne, "essentials3monthly", status, until, change)
 		require.NoError(t, s.googleNotifies("a", nil))
 		return s.has(orgOne, want, why)
 	}
-	step("essentials-3-monthly@active", "paid", "ACTIVE", month, nil)
+	step("essentials3monthly@active", "paid", "ACTIVE", month, nil)
 	require.Equal(t, []string{"a"}, s.fake.acknowledged, "or Google refunds it")
-	require.WithinDuration(t, month, step("essentials-3-monthly@active", "canceled but paid for", "CANCELED", month, nil).Subscription.EndsAt, 0)
-	step("essentials-3-monthly@past_due", "grace period", "IN_GRACE_PERIOD", month, nil)
+	require.WithinDuration(t, month, step("essentials3monthly@active", "canceled but paid for", "CANCELED", month, nil).Subscription.EndsAt, 0)
+	step("essentials3monthly@past_due", "grace period", "IN_GRACE_PERIOD", month, nil)
 	step("free", "account hold", "ON_HOLD", start, nil)
-	step("essentials-3-monthly@active", "recovered", "ACTIVE", month, nil)
+	step("essentials3monthly@active", "recovered", "ACTIVE", month, nil)
 	step("free", "paused", "PAUSED", start, func(p map[string]any) {
 		p["pausedStateContext"] = map[string]any{"autoResumeTime": month.Format(time.RFC3339)}
 	})
-	step("essentials-3-monthly@active", "resumed", "ACTIVE", month, nil)
+	step("essentials3monthly@active", "resumed", "ACTIVE", month, nil)
 	step("free", "canceled after a hold", "CANCELED", start, nil)
 	step("free", "expired or refunded", "EXPIRED", start, nil)
 }
@@ -534,38 +538,38 @@ func TestGooglePlayChangesOfPlan(t *testing.T) {
 	t.Parallel()
 	s := newShop(t)
 	month := start.AddDate(0, 1, 0)
-	s.play("a", orgOne, "essentials-3-monthly", "ACTIVE", month, nil)
+	s.play("a", orgOne, "essentials3monthly", "ACTIVE", month, nil)
 	require.NoError(t, s.claim(orgOne, postmovoplans.StoreGooglePlay, "a"))
 
 	// Google ends the old purchase first; the plan must not fall to Free between.
 	s.now = s.now.Add(time.Hour)
-	s.play("a", orgOne, "essentials-3-monthly", "EXPIRED", s.now, replaced)
+	s.play("a", orgOne, "essentials3monthly", "EXPIRED", s.now, replaced)
 	require.NoError(t, s.googleNotifies("a", nil))
-	s.has(orgOne, "essentials-3-monthly@active", "waiting for the new purchase")
-	s.play("b", orgOne, "team-4-monthly", "ACTIVE", month, replacing("a"))
+	s.has(orgOne, "essentials3monthly@active", "waiting for the new purchase")
+	s.play("b", orgOne, "team4monthly", "ACTIVE", month, replacing("a"))
 	require.NoError(t, s.googleNotifies("b", nil))
-	s.has(orgOne, "team-4-monthly@active", "an upgrade counts at once")
+	s.has(orgOne, "team4monthly@active", "an upgrade counts at once")
 
 	// A smaller plan: Google starts it now, the larger one is paid for until the end.
 	// The purchase in between never reached the server.
 	s.now = s.now.Add(time.Hour)
-	s.play("b", orgOne, "team-4-monthly", "EXPIRED", s.now, replaced)
-	s.play("between", orgOne, "team-3-monthly", "EXPIRED", s.now, replacing("b"))
-	s.play("c", orgOne, "essentials-1-monthly", "ACTIVE", month, replacing("between"))
+	s.play("b", orgOne, "team4monthly", "EXPIRED", s.now, replaced)
+	s.play("between", orgOne, "team3monthly", "EXPIRED", s.now, replacing("b"))
+	s.play("c", orgOne, "essentials1monthly", "ACTIVE", month, replacing("between"))
 	require.NoError(t, s.claim(orgOne, postmovoplans.StoreGooglePlay, "c"))
 	require.NoError(t, s.googleNotifies("b", nil), "late news about the old one")
 	require.NoError(t, s.googleNotifies("c", nil))
-	standing := s.has(orgOne, "team-4-monthly@active", "paid for until the end")
+	standing := s.has(orgOne, "team4monthly@active", "paid for until the end")
 	offer, err := s.service.Offer(t.Context(), standing)
 	require.NoError(t, err)
-	require.Equal(t, "essentials-1-monthly", offer.Next.ID())
+	require.Equal(t, "essentials1monthly", offer.Next.ID())
 	require.Empty(t, s.fake.refunded)
 
 	// No notification comes at the renewal; the check finds it.
 	s.now = month.Add(checkAfterEnd + time.Minute)
-	s.play("c", orgOne, "essentials-1-monthly", "ACTIVE", month.AddDate(0, 1, 0), replacing("between"))
+	s.play("c", orgOne, "essentials1monthly", "ACTIVE", month.AddDate(0, 1, 0), replacing("between"))
 	require.NoError(t, s.service.Check(t.Context()))
-	s.has(orgOne, "essentials-1-monthly@active", "the smaller plan has begun")
+	s.has(orgOne, "essentials1monthly@active", "the smaller plan has begun")
 }
 
 func TestLostNotificationsAreCaughtUp(t *testing.T) {
@@ -573,18 +577,18 @@ func TestLostNotificationsAreCaughtUp(t *testing.T) {
 	s := newShop(t)
 	ctx := t.Context()
 	month := start.AddDate(0, 1, 0)
-	require.NoError(t, s.claim(orgOne, postmovoplans.StoreAppStore, s.apple("100", orgOne, "team-3-monthly", appleActive, month, nil)))
-	s.play("a", orgTwo, "team-2-monthly", "ACTIVE", month, nil)
+	require.NoError(t, s.claim(orgOne, postmovoplans.StoreAppStore, s.apple("100", orgOne, "team3monthly", appleActive, month, nil)))
+	s.play("a", orgTwo, "team2monthly", "ACTIVE", month, nil)
 	require.NoError(t, s.claim(orgTwo, postmovoplans.StoreGooglePlay, "a"))
 
 	s.now = month.Add(checkAfterEnd + time.Minute)
 	s.fake.down = true
 	require.NoError(t, s.service.Check(ctx), "a silent store is asked again")
-	s.has(orgOne, "team-3-monthly@active", "no answer is no end")
+	s.has(orgOne, "team3monthly@active", "no answer is no end")
 
 	s.fake.down = false
 	s.now = s.now.Add(checkRetry + time.Minute)
-	s.apple("100", orgOne, "team-3-monthly", 2, month, nil)
+	s.apple("100", orgOne, "team3monthly", 2, month, nil)
 	s.fake.gone["a"] = true
 	require.NoError(t, s.service.Check(ctx))
 	s.has(orgOne, "free", "expired at Apple")

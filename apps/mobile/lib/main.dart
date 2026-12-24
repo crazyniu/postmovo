@@ -10,10 +10,16 @@ import 'features/start/launch_curtain.dart';
 import 'l10n/strings.dart';
 import 'ui/tokens.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  runApp(const ProviderScope(child: PostMovo()));
+  final settings = await Settings.load();
+  runApp(
+    ProviderScope(
+      overrides: [settingsProvider.overrideWith(() => SettingsNotifier(settings))],
+      child: const PostMovo(),
+    ),
+  );
 }
 
 class PostMovo extends ConsumerWidget {

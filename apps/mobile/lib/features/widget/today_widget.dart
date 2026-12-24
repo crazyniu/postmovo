@@ -8,6 +8,7 @@ import '../../core/api.dart';
 import '../../core/days.dart';
 import '../../core/push.dart';
 import '../../core/session.dart';
+import '../../core/settings.dart';
 import '../../l10n/strings.dart';
 import '../../models/post.dart';
 import '../posts/posts_data.dart';
@@ -143,7 +144,10 @@ Future<void> showToday(Today today) async {
 
 /// The same without the app on screen, after a push.
 Future<void> refreshTodayWidget() async {
-  final own = ProviderContainer();
+  final settings = await Settings.load();
+  final own = ProviderContainer(
+    overrides: [settingsProvider.overrideWith(() => SettingsNotifier(settings))],
+  );
   try {
     await prepareTodayWidget();
     own.listen(todayProvider, (_, _) {});

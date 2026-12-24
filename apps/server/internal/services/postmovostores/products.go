@@ -2,8 +2,8 @@ package postmovostores
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
-	"strings"
 
 	"github.com/openpost/backend/internal/services/postmovobilling"
 	"github.com/openpost/backend/internal/services/postmovoplans"
@@ -19,7 +19,14 @@ const (
 	PlaySubscription = "postmovo"
 	// MostChannels is the largest channel count the phone stores sell.
 	MostChannels = 10
+	// highestPrice is the App Store's highest one, in US dollars. Team by the
+	// year reaches it above eight channels.
+	highestPrice = 1000
+	// yearlyMonths is what a yearly plan costs, as in postmovobilling's rates.json.
+	yearlyMonths = 10
 )
+
+var productID = regexp.MustCompile(`^(essentials|team)([1-9][0-9]?)(monthly|yearly)$`)
 
 // Product is what one store product pays for.
 type Product struct {
@@ -28,22 +35,28 @@ type Product struct {
 	Cycle    string
 }
 
-// ID is the product's name in both stores, such as team-3-yearly.
-func (p Product) ID() string { return fmt.Sprintf("%s-%d-%s", p.Plan, p.Channels, p.Cycle) }
+// ID is the product's name in both stores, such as team3yearly. Apple refuses
+// hyphens and Google anything but hyphens, so it has only letters and digits.
+func (p Product) ID() string { return fmt.Sprintf("%s%d%s", p.Plan, p.Channels, p.Cycle) }
+
+// sold reports that the phone stores sell the product.
+func (p Product) sold() bool {
+	price := postmovobilling.MonthlyPrice(p.Plan, p.Channels)
+	if p.Cycle == "yearly" {
+		price *= yearlyMonths
+	}
+	return p.Channels <= MostChannels && price <= highestPrice
+}
 
 // ParseProduct reads a product ID. It answers false for anything else.
 func ParseProduct(id string) (Product, bool) {
-	parts := strings.Split(id, "-")
-	if len(parts) != 3 {
+	parts := productID.FindStringSubmatch(id)
+	if parts == nil {
 		return Product{}, false
 	}
-	channels, err := strconv.Atoi(parts[1])
-	product := Product{Plan: postmovoplans.Plan(parts[0]), Channels: channels, Cycle: parts[2]}
-	switch {
-	case err != nil, channels < 1, channels > MostChannels,
-		product.Plan != postmovoplans.Essentials && product.Plan != postmovoplans.Team,
-		product.Cycle != "monthly" && product.Cycle != "yearly",
-		product.ID() != id:
+	channels, err := strconv.Atoi(parts[2])
+	product := Product{Plan: postmovoplans.Plan(parts[1]), Channels: channels, Cycle: parts[3]}
+	if err != nil || !product.sold() {
 		return Product{}, false
 	}
 	return product, true

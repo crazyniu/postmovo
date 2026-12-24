@@ -651,6 +651,21 @@ export class ComposerMedia {
 		return null;
 	};
 
+	/**
+	 * Whether a picture's problem goes away by itself: a smaller copy for this
+	 * channel is on its way, or has already taken the picture's place.
+	 */
+	fitsItself = (account: SocialAccount, mediaId = ''): boolean => {
+		const fitting = this.fittingImageId;
+		if (!this.mediaMimeTypes.get(mediaId)?.startsWith('image/')) return false;
+		const used = this.host.posts.some((post) =>
+			(this.host.getVariantMediaIds(account.id, post.key) ?? post.mediaIds).includes(mediaId)
+		);
+		return (
+			!used || fitting === mediaId || !this.autoFitAttempts.has(this.autoFitKey(account, mediaId))
+		);
+	};
+
 	/** Fits one candidate for its account. Failed attempts stay recorded until media or limits change. */
 	autoFitNext = async () => {
 		const next = this.nextAutoFit();

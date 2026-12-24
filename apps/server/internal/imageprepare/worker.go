@@ -93,10 +93,10 @@ func RunWorker(args []string, input io.Reader, output io.Writer) (bool, error) {
 	if err != nil || len(data) > maxWorkerInput {
 		return true, ErrCannotFit
 	}
-	data, mime, err := fit(context.Background(), data, limits)
+	copied, err := fit(context.Background(), data, limits)
 	var prepared *Prepared
 	if err == nil {
-		prepared, err = completePreparation(data, mime)
+		prepared, err = completePreparation(copied)
 	}
 	if err != nil {
 		kind := "cannot_fit"
@@ -144,7 +144,7 @@ func readPreparedWorkerOutput(input io.Reader, result workerResult) (*Prepared, 
 	prepared := &Prepared{Content: content, MIME: result.MIME, Width: result.Width, Height: result.Height, receipt: sha256.Sum256(content)}
 	for index, thumbnail := range result.Thumbnails {
 		expected := []string{"sm", "md"}[index]
-		if thumbnail.Size != expected || thumbnail.Length <= 0 || thumbnail.Length > 1024*1024 || thumbnail.MIME != "image/png" && thumbnail.MIME != "image/jpeg" {
+		if thumbnail.Size != expected || thumbnail.Length <= 0 || thumbnail.Length > 1024*1024 || thumbnail.MIME != mimePNG && thumbnail.MIME != mimeJPEG {
 			return nil, ErrCannotFit
 		}
 		data := make([]byte, thumbnail.Length)
