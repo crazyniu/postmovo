@@ -1,4 +1,5 @@
-import type { ObjectMenuEntry } from '#lib/components/object-menu-entries.svelte';
+import type { ThemeIconRole } from '@openpost/ui/themes/index';
+import type { MoreAction } from '#lib/postmovo/kit/actions.ts';
 import { writeClipboardText } from '#lib/clipboard.ts';
 import { get } from 'svelte/store';
 import { auth } from '#lib/stores/auth.ts';
@@ -14,7 +15,7 @@ import {
 	type TrackedLinkStatus
 } from '#lib/query/tracked-links.ts';
 
-interface LinkMenuOptions {
+interface LinkActionOptions {
 	canEdit: boolean;
 	busy: boolean;
 	onEdit: () => void;
@@ -31,47 +32,33 @@ export async function copyShortLink(link: TrackedLink): Promise<void> {
 	}
 }
 
-/**
- * One action list for the library row and the link page. Both show a copy
- * button beside the menu, so copying is not repeated here.
- */
-export function linkMenuEntries(link: TrackedLink, options: LinkMenuOptions): ObjectMenuEntry[] {
+/** What can be done with one link, in its row's menu and at the head of its drawer. */
+export function linkActions(link: TrackedLink, options: LinkActionOptions): MoreAction[] {
 	const { canEdit, busy, onEdit, onQR, onStatus } = options;
-	const entries: ObjectMenuEntry[] = [
-		{ kind: 'item', id: 'qr', label: m.links_qr(), icon: 'image', run: onQR },
+	const actions: MoreAction[] = [
+		{ id: 'copy', label: m.common_copy_link(), icon: 'copy', run: () => void copyShortLink(link) },
+		{ id: 'qr', label: m.links_qr(), icon: 'image', run: onQR },
 		{
-			kind: 'item',
 			id: 'open',
 			label: m.links_open_destination(),
 			icon: 'external-link',
 			run: () => void window.open(link.destination, '_blank', 'noopener,noreferrer')
 		}
 	];
-	if (!canEdit) return entries;
-	entries.unshift({ kind: 'item', id: 'edit', label: m.common_edit(), icon: 'edit', run: onEdit });
-	const change = (
-		id: string,
-		icon: 'lock' | 'refresh' | 'archive',
-		status: TrackedLinkStatus
-	): ObjectMenuEntry => ({
-		kind: 'item',
+	if (!canEdit) return actions;
+	const change = (id: string, icon: ThemeIconRole, status: TrackedLinkStatus): MoreAction => ({
 		id,
 		label: statusActionLabel(link.status, status),
 		icon,
-		disabled: busy,
 		reason: busy ? m.common_saving() : undefined,
 		run: () => onStatus(status)
 	});
-	entries.push({ kind: 'separator', id: 'status' });
-	if (link.status === 'active') entries.push(change('pause', 'lock', 'paused'));
-	if (link.status === 'paused') entries.push(change('resume', 'refresh', 'active'));
-	if (link.status !== 'paused')
-		entries.push(
-			link.status === 'archived'
-				? change('restore', 'refresh', 'active')
-				: change('archive', 'archive', 'archived')
-		);
-	return entries;
+	actions.unshift({ id: 'edit', label: m.common_edit(), icon: 'edit', run: onEdit });
+	if (link.status === 'active') actions.push(change('pause', 'time', 'paused'));
+	if (link.status === 'paused') actions.push(change('resume', 'launch', 'active'));
+	else if (link.status === 'archived') actions.push(change('restore', 'refresh', 'active'));
+	if (link.status === 'active') actions.push(change('archive', 'archive', 'archived'));
+	return actions;
 }
 
 function statusActionLabel(previous: TrackedLinkStatus, next: TrackedLinkStatus) {

@@ -3,7 +3,7 @@
 	import FileUploadButton from '#lib/components/file-upload-button.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { Button } from '@openpost/ui/components/button';
-	import * as Dialog from '@openpost/ui/components/dialog';
+	import * as Drawer from '@openpost/ui/components/drawer';
 	import { m } from '#lib/paraglide/messages.js';
 	import { runScopedMutation } from '#lib/query/run-mutation.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -97,17 +97,13 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content
-		class="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-lg"
+<Drawer.Root bind:open>
+	<Drawer.Content
 		escapeKeydownBehavior={busy ? 'ignore' : 'close'}
 		interactOutsideBehavior={busy ? 'ignore' : 'close'}
 	>
-		<Dialog.Header>
-			<Dialog.Title>{m.links_import()}</Dialog.Title>
-			<Dialog.Description>{m.links_import_columns()}</Dialog.Description>
-		</Dialog.Header>
-		<div class="min-h-0 flex-1 space-y-4 overflow-y-auto">
+		<Drawer.Header title={m.links_import()} description={m.links_import_columns()} />
+		<Drawer.Body>
 			<div class="flex min-w-0 items-center gap-3">
 				<FileUploadButton
 					label={m.links_import_choose()}
@@ -152,8 +148,8 @@
 					</div>
 				{/if}
 			{/if}
-		</div>
-		<Dialog.Footer>
+		</Drawer.Body>
+		<Drawer.Footer>
 			<Button variant="outline" disabled={busy} onclick={() => (open = false)}
 				>{m.common_cancel()}</Button
 			>
@@ -164,6 +160,6 @@
 				label={m.links_import_action()}
 				onclick={() => void importLinks()}
 			/>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+		</Drawer.Footer>
+	</Drawer.Content>
+</Drawer.Root>

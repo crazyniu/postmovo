@@ -1,11 +1,12 @@
 <!-- Tracked clicks for one published post. Its network numbers stand above. -->
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
+	import { Panel } from '@openpost/ui/components/panel';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
-	import SectionHeading from '#lib/components/section-heading.svelte';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
@@ -33,7 +34,6 @@
 		reusing = false
 	}: Props = $props();
 
-	const uid = $props.id();
 	let days = $state(30);
 	const query = createQuery(() => ({
 		...linkReportQuery(workspaceId, { publication_id: publicationId, days }),
@@ -51,6 +51,8 @@
 	function destination(placement: { account_id: string; platform: string }) {
 		return accountLabel(placement.account_id) || getPlatformName(placement.platform);
 	}
+	const linkPath = (id: string) => resolveAppPath(`/analytics/links/${encodeURIComponent(id)}`);
+	const openLink = (id: string) => void goto(linkPath(id));
 	function placementURL(placement: TrackedLinkPlacement) {
 		const link = report?.links.find((item) => item.id === placement.link_id);
 		return link ? shortLabel(link) : '';
@@ -58,58 +60,53 @@
 </script>
 
 {#if placements.length || (hasLinks && !report && (query.isPending || query.isError))}
-	<ClickReport
-		{report}
-		{days}
-		ondays={(value) => (days = value)}
-		error={query.isError ? query.error : undefined}
-		onretry={() => void query.refetch()}
-		filename={`post-${publicationId}`}
-		attributable={attributable || !report}
-	/>
-	{#if placements.length}
-		<section aria-labelledby={`${uid}-placements`}>
-			<SectionHeading id={`${uid}-placements`} class="mb-2"
-				>{m.compose_ai_context_links()}</SectionHeading
-			>
-			<ul class="divide-y border-y">
-				{#each placements as placement, index (`${placement.link_id}:${placement.account_id}:${index}`)}
-					<li>
-						<a
-							class="flex min-h-14 items-center gap-3 py-2 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring"
-							href={resolveAppPath(
-								`/analytics/links/${placement.link_id}?post=${encodeURIComponent(publicationId)}`
-							)}
-						>
-							<PlatformIcon platform={placement.platform} class="size-5 shrink-0" />
-							<span class="min-w-0 flex-1">
-								<span class="block truncate text-sm font-medium">{destination(placement)}</span>
-								<span class="block truncate text-xs text-muted-foreground"
-									><bdi>{placementURL(placement)}</bdi></span
-								>
-							</span>
-							{#if placement.shared}
-								<Badge>{m.links_shared()}</Badge>
-							{:else}
-								<span class="text-sm font-medium tabular-nums"
-									>{report?.partial && placement.clicks === 0
-										? '-'
-										: formatClicks(placement.clicks)}</span
-								>
-							{/if}
-							<ThemeIcon role="chevron-right" class="size-4 shrink-0 text-muted-foreground" />
-						</a>
-					</li>
-				{/each}
-			</ul>
+	<div data-slot="page-stack">
+		<ClickReport
+			{report}
+			{days}
+			ondays={(value) => (days = value)}
+			error={query.isError ? query.error : undefined}
+			onretry={() => void query.refetch()}
+			filename={`post-${publicationId}`}
+			attributable={attributable || !report}
+			onlink={openLink}
+		/>
+		{#if placements.length}
+			<Panel title={m.compose_ai_context_links()}>
+				<ul data-slot="choice-list" data-plain>
+					{#each placements as placement, index (`${placement.link_id}:${placement.account_id}:${index}`)}
+						<li>
+							<a data-slot="choice" href={linkPath(placement.link_id)}>
+								<PlatformIcon platform={placement.platform} class="size-5 shrink-0" />
+								<span class="min-w-0 flex-1">
+									<span class="block truncate font-medium">{destination(placement)}</span>
+									<span class="block truncate text-muted-foreground"
+										><bdi>{placementURL(placement)}</bdi></span
+									>
+								</span>
+								{#if placement.shared}
+									<Badge>{m.links_shared()}</Badge>
+								{:else}
+									<span class="font-medium tabular-nums"
+										>{report?.partial && placement.clicks === 0
+											? '-'
+											: formatClicks(placement.clicks)}</span
+									>
+								{/if}
+								<ThemeIcon role="chevron-right" class="size-4 shrink-0 text-muted-foreground" />
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</Panel>
 			{#if placements.some((placement) => placement.shared)}
-				<p class="mt-2 text-xs text-muted-foreground">{m.links_shared_reason()}</p>
+				<p class="text-xs text-muted-foreground">{m.links_shared_reason()}</p>
 			{/if}
 			{#if attributable && networkClicks}
-				<p class="mt-2 text-xs text-muted-foreground">{m.links_click_counts()}</p>
+				<p class="text-xs text-muted-foreground">{m.links_click_counts()}</p>
 			{/if}
-		</section>
-	{/if}
+		{/if}
+	</div>
 {:else if report && hasLinks}
 	<section class="flex flex-wrap items-center justify-between gap-3 border-y py-4">
 		<p class="text-sm">{m.links_untracked()}</p>

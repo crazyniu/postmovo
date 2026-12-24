@@ -5,13 +5,16 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import AppSelect from '#lib/components/app-select.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import SectionHeading from '#lib/components/section-heading.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
-	import Breakdown from './breakdown.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import ChartCard from '#lib/postmovo/kit/chart-card.svelte';
+	import ListHeading from '#lib/postmovo/kit/list-heading.svelte';
+	import PickMenu from '#lib/postmovo/kit/pick-menu.svelte';
+	import StatStrip from '#lib/postmovo/kit/stat-strip.svelte';
+	import type { Stat } from '#lib/postmovo/kit/stats.ts';
+	import Breakdown from './breakdown.svelte';
 	import type { TrackedLinkReport } from '#lib/query/tracked-links.ts';
 	import { writeCSV } from './csv.ts';
 	import { formatClicks, formatDay, formatMoment } from './format.ts';
@@ -25,16 +28,29 @@
 		onretry: () => void;
 		/** Names the downloaded file. */
 		filename: string;
+		/** Opens a link of the breakdown. */
+		onlink?: (id: string) => void;
 		/** False when no measured link belongs to this view alone, so a total would mislead. */
 		attributable?: boolean;
 	}
 
-	let { report, days, ondays, error, onretry, filename, attributable = true }: Props = $props();
+	let {
+		report,
+		days,
+		ondays,
+		error,
+		onretry,
+		filename,
+		onlink,
+		attributable = true
+	}: Props = $props();
 
 	const uid = $props.id();
 	const dimensions = $derived(
 		BREAKDOWN_DIMENSIONS.filter((dimension) => {
 			const rows = report?.breakdowns.filter((item) => item.dimension === dimension).length ?? 0;
+			// Which links were opened matters where there is a list of them to go to.
+			if (dimension === 'link') return Boolean(onlink) && rows > 0;
 			// One destination says nothing; it only counts once a link had several.
 			return dimension === 'target' ? rows > 1 : rows > 0;
 		})
@@ -50,9 +66,42 @@
 	// A partial zero means "not counted yet", never "nobody clicked".
 	const total = $derived(
 		!report || report.days !== days || !attributable || (report.partial && report.clicks === 0)
-			? '-'
+			? ''
 			: formatClicks(report.clicks)
 	);
+	const stats = $derived.by((): Stat[] => {
+		const clicks: Stat = { id: 'clicks', label: m.common_clicks(), value: total };
+		if (!report || !attributable || !best?.clicks || report.partial) return [clicks];
+		const perDay = report.clicks / report.days;
+		return [
+			clicks,
+			{
+				id: 'average',
+				label: m.links_daily_average(),
+				value: perDay < 0.1 ? '<' + average.format(0.1) : average.format(perDay)
+			},
+			{
+				id: 'best',
+				label: m.links_best_day(),
+				value: formatDay(best.day),
+				note:
+					best.clicks === 1
+						? m.links_one_click()
+						: m.links_click_total({ count: formatClicks(best.clicks) })
+			}
+		];
+	});
+	type Day = TrackedLinkReport['daily'][number];
+	const chart = {
+		x: (item: Day) => formatDay(item.day),
+		series: [
+			{ label: m.common_clicks(), value: (item: Day) => item.clicks, color: 'var(--chart-1)' }
+		] as const,
+		height: 192,
+		format: formatClicks,
+		locale: getLocaleTag(),
+		ariaLabel: m.links_tracked_clicks()
+	};
 	const ranges = $derived([
 		...[7, 30, 90].map((value) => ({
 			value: String(value),
@@ -78,48 +127,19 @@
 </script>
 
 <section
-	class="@container space-y-4"
+	data-slot="page-stack"
 	aria-busy={report && report.days !== days}
 	aria-labelledby={`${uid}-clicks`}
 	data-testid="click-report"
 >
-	<div class="flex flex-wrap items-end gap-x-6 gap-y-3">
-		<div>
-			<SectionHeading id={`${uid}-clicks`}>{m.links_tracked_clicks()}</SectionHeading>
-			<p class="mt-1 text-3xl font-semibold tabular-nums" aria-live="polite">{total}</p>
-		</div>
-		{#if report && report.days === days && attributable && best?.clicks && !report.partial}
-			<dl
-				class="order-last flex w-full flex-wrap items-end gap-x-5 gap-y-1 @2xl:order-none @2xl:w-auto"
-			>
-				<div>
-					<dt class="text-xs text-muted-foreground @2xl:text-sm">{m.links_daily_average()}</dt>
-					<dd class="text-base font-medium tabular-nums @2xl:mt-1 @2xl:text-xl">
-						{report.clicks / report.days < 0.1
-							? '<' + average.format(0.1)
-							: average.format(report.clicks / report.days)}
-					</dd>
-				</div>
-				<div>
-					<dt class="text-xs text-muted-foreground @2xl:text-sm">{m.links_best_day()}</dt>
-					<dd class="text-base font-medium tabular-nums @2xl:mt-1 @2xl:text-xl">
-						{formatDay(best.day)}
-						<span class="text-sm font-normal text-muted-foreground"
-							>· {best.clicks === 1
-								? m.links_one_click()
-								: m.links_click_total({ count: formatClicks(best.clicks) })}</span
-						>
-					</dd>
-				</div>
-			</dl>
-		{/if}
-		<div class="ms-auto flex items-center gap-2">
-			<AppSelect
-				class="w-28 @sm:w-32"
+	<ListHeading id={`${uid}-clicks`} title={m.links_tracked_clicks()}>
+		<div class="flex gap-2">
+			<PickMenu
+				label={m.analytics_range_label()}
 				value={String(days)}
 				options={ranges}
-				ariaLabel={m.analytics_range_label()}
-				onValueChange={(value) => ondays(Number(value))}
+				onpick={(value) => ondays(Number(value))}
+				testId="clicks-period"
 			/>
 			<Button
 				variant="outline"
@@ -132,62 +152,47 @@
 				<ThemeIcon role="download" class="size-4" />
 			</Button>
 		</div>
-	</div>
+	</ListHeading>
 
 	{#if error}
 		<InlineNotice tone="error" message={toUserMessage(error, m.links_report_failed())}>
 			{#snippet actions()}
-				<Button size="sm" variant="outline" onclick={onretry}>{m.common_retry()}</Button>
+				<Button variant="outline" onclick={onretry}>{m.common_retry()}</Button>
 			{/snippet}
 		</InlineNotice>
 	{/if}
 
 	{#if !report || report.days !== days}
-		{#if !error}<Skeleton class="h-56 w-full rounded-md" />{/if}
+		{#if !error}<Skeleton class="h-64 w-full" />{/if}
 	{:else}
-		{#if report.daily.some((item) => item.clicks > 0)}
-			{#if days > 30}
-				<AreaChart
-					data={report.daily}
-					x={(item) => formatDay(item.day)}
-					series={[{ label: m.common_clicks(), value: 'clicks', color: 'var(--chart-1)' }]}
-					height={192}
-					format={formatClicks}
-					locale={getLocaleTag()}
-					ariaLabel={m.links_tracked_clicks()}
-				/>
-			{:else}
-				<BarChart
-					data={report.daily}
-					x={(item) => formatDay(item.day)}
-					series={[{ label: m.common_clicks(), value: 'clicks', color: 'var(--chart-1)' }]}
-					height={192}
-					format={formatClicks}
-					locale={getLocaleTag()}
-					ariaLabel={m.links_tracked_clicks()}
-				/>
-			{/if}
-		{:else if attributable}
-			<p class="border-y py-12 text-center text-sm text-muted-foreground">
-				{report.partial ? m.links_counting() : m.links_no_clicks()}
-			</p>
+		<div aria-live="polite"><StatStrip {stats} testId="clicks-numbers" /></div>
+		{@const clicked = report.daily.some((item) => item.clicks > 0)}
+		{#if clicked || attributable}
+			<ChartCard
+				title={m.common_clicks()}
+				description={m.postmovo_analytics_per_day()}
+				empty={!clicked}
+				emptyText={report.partial ? m.links_counting() : m.links_no_clicks()}
+			>
+				{#if days > 30}
+					<AreaChart data={report.daily} {...chart} />
+				{:else}
+					<BarChart data={report.daily} {...chart} labels="all" />
+				{/if}
+			</ChartCard>
 		{/if}
 
 		{#if dimensions.length}
-			<div
-				class="grid items-start gap-x-8 gap-y-5 @2xl:grid-cols-2"
-				role="group"
-				aria-label={m.links_breakdown()}
-			>
+			<div data-slot="chart-grid" role="group" aria-label={m.links_breakdown()}>
 				{#each dimensions as dimension (dimension)}
-					<Breakdown {dimension} {report} />
+					<Breakdown {dimension} {report} {onlink} />
 				{/each}
 			</div>
 		{/if}
 		{#if days > 30 && report.clicks > 0}
-			<div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+			<div class="flex flex-wrap items-center gap-2 text-muted-foreground">
 				{m.links_breakdown_window()}
-				<Button variant="outline" size="sm" onclick={() => ondays(30)}
+				<Button variant="outline" onclick={() => ondays(30)}
 					>{m.analytics_range_days({ days: 30 })}</Button
 				>
 			</div>

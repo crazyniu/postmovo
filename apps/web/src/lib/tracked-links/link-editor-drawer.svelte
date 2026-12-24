@@ -5,7 +5,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import AsyncActionButton from '#lib/components/async-action-button.svelte';
 	import { Button } from '@openpost/ui/components/button';
-	import * as Dialog from '@openpost/ui/components/dialog';
+	import * as Drawer from '@openpost/ui/components/drawer';
 	import { Input } from '@openpost/ui/components/input';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -219,27 +219,24 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content
-		class="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-lg"
+<Drawer.Root bind:open>
+	<Drawer.Content
 		escapeKeydownBehavior={saving ? 'ignore' : 'close'}
 		interactOutsideBehavior={saving ? 'ignore' : 'close'}
 	>
-		<Dialog.Header>
-			<Dialog.Title>{link ? m.links_edit() : m.links_new()}</Dialog.Title>
-			{#if link}
-				<Dialog.Description class="break-all" dir="ltr">{shortLabel(link)}</Dialog.Description>
-			{/if}
-		</Dialog.Header>
+		<Drawer.Header
+			title={link ? m.links_edit() : m.links_new()}
+			description={link ? shortLabel(link) : ''}
+		/>
 		<form
-			class="flex min-h-0 flex-1 flex-col gap-4"
+			class="contents"
 			novalidate
 			onsubmit={(event) => {
 				event.preventDefault();
 				void save();
 			}}
 		>
-			<div class="-mx-1 min-h-0 flex-1 space-y-4 overflow-y-auto px-1 pb-1">
+			<Drawer.Body>
 				<FormField
 					id="link-destination"
 					label={m.links_destination()}
@@ -306,7 +303,7 @@
 						type="button"
 						variant="link"
 						size="sm"
-						class="-mt-2 px-0"
+						class="justify-self-start px-0"
 						disabled={saving}
 						onclick={onmanagedomains}
 					>
@@ -337,7 +334,6 @@
 
 				{#if !link?.locked}
 					<Disclosure
-						class="-mt-1"
 						summary={m.links_utm()}
 						open={Object.values(link ? readUTM(link.destination) : {}).some(Boolean)}
 					>
@@ -359,7 +355,6 @@
 				{/if}
 
 				<Disclosure
-					class="-mt-4"
 					summary={m.common_more_options()}
 					open={Boolean(link?.expires_at || link?.switch_at || link?.targets) ||
 						(submitted && Boolean(switchError || splitError))}
@@ -464,9 +459,9 @@
 						{/if}
 					</div>
 				</Disclosure>
-			</div>
-			{#if error}<InlineNotice tone="error" message={error} />{/if}
-			<Dialog.Footer>
+				{#if error}<InlineNotice tone="error" message={error} />{/if}
+			</Drawer.Body>
+			<Drawer.Footer>
 				<Button type="button" variant="outline" disabled={saving} onclick={() => (open = false)}>
 					{m.common_cancel()}
 				</Button>
@@ -477,7 +472,7 @@
 					disabled={!link && choices.length === 0}
 					label={link ? m.common_save() : m.links_create()}
 				/>
-			</Dialog.Footer>
+			</Drawer.Footer>
 		</form>
-	</Dialog.Content>
-</Dialog.Root>
+	</Drawer.Content>
+</Drawer.Root>

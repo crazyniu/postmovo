@@ -16,6 +16,14 @@ export function formatDay(day: string): string {
 	}).format(date);
 }
 
+/** The day something was made, in the viewer's time zone. */
+export function formatDate(value: string): string {
+	const date = new Date(value);
+	return Number.isFinite(date.getTime())
+		? new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'medium' }).format(date)
+		: '';
+}
+
 export function formatMoment(value: string): string {
 	const date = new Date(value);
 	// Go sends the zero time when nothing has been processed yet.

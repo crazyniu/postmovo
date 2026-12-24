@@ -10,7 +10,7 @@
 	import OverflowMenu from '#lib/components/overflow-menu.svelte';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
-	import * as Dialog from '@openpost/ui/components/dialog';
+	import * as Drawer from '@openpost/ui/components/drawer';
 	import { Input } from '@openpost/ui/components/input';
 	import { m } from '#lib/paraglide/messages.js';
 	import { runScopedMutation } from '#lib/query/run-mutation.ts';
@@ -192,17 +192,15 @@
 	</div>
 {/snippet}
 
-<Dialog.Root bind:open>
-	<Dialog.Content class="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-lg">
-		<Dialog.Header>
-			<Dialog.Title>{m.links_domains()}</Dialog.Title>
-			{#if !library.can_administer}
-				<Dialog.Description>{m.links_domain_admin_only()}</Dialog.Description>
-			{/if}
-		</Dialog.Header>
-		<div class="-mx-1 min-h-0 flex-1 space-y-4 overflow-y-auto px-1 pb-1">
+<Drawer.Root bind:open>
+	<Drawer.Content>
+		<Drawer.Header
+			title={m.links_domains()}
+			description={library.can_administer ? '' : m.links_domain_admin_only()}
+		/>
+		<Drawer.Body>
 			{#if domains.length}
-				<ul class="divide-y border-y">
+				<ul class="-mt-3 divide-y border-b">
 					{#each domains as domain (domain.id)}
 						{@const menu = library.can_administer ? entries(domain) : []}
 						{@const pending = domain.status === 'pending' && library.can_administer}
@@ -302,7 +300,6 @@
 							<div class="flex gap-2">
 								<Input
 									{id}
-									class="h-11 md:h-[var(--theme-control-height)]"
 									dir="ltr"
 									autocomplete="off"
 									autocapitalize="none"
@@ -324,12 +321,12 @@
 					</FormField>
 				</form>
 			{/if}
-		</div>
-		<Dialog.Footer>
+		</Drawer.Body>
+		<Drawer.Footer>
 			<Button variant="outline" onclick={() => (open = false)}>{m.common_done()}</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+		</Drawer.Footer>
+	</Drawer.Content>
+</Drawer.Root>
 
 {#if disabling}
 	{@const target = disabling}
