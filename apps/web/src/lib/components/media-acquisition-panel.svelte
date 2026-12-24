@@ -10,6 +10,7 @@
 	import {
 		MEDIA_IMAGE_MAX_BYTES,
 		MEDIA_VIDEO_MAX_BYTES,
+		fileDialogTypes,
 		isVideoMediaFile as isVideoFile,
 		mediaFileSignature,
 		mediaInputRejection,
@@ -17,6 +18,7 @@
 		type MediaInputRejectionReason,
 		type MediaInputRules
 	} from '#lib/media-input.ts';
+	import { isHeicFile } from '#lib/media/heic.ts';
 	import { formatBytes } from '#lib/video/constraints.ts';
 	import { videoPreparationErrorMessage } from '#lib/video/errors.ts';
 	import type { VideoPreparationProgress, VideoPreparationStage } from '#lib/video/types.ts';
@@ -187,7 +189,9 @@
 			id: crypto.randomUUID(),
 			file,
 			previewURL:
-				file.type.startsWith('image/') || isVideoFile(file) ? URL.createObjectURL(file) : '',
+				isVideoFile(file) || (file.type.startsWith('image/') && !isHeicFile(file))
+					? URL.createObjectURL(file)
+					: '',
 			status,
 			progress: 0,
 			progressIndeterminate: false,
@@ -484,7 +488,7 @@
 			bind:ref={fileInput}
 			type="file"
 			multiple={maxFiles > 1}
-			accept={accept.join(',')}
+			accept={fileDialogTypes(accept)}
 			class="sr-only"
 			onchange={handleFileInput}
 		/>

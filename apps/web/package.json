@@ -85,6 +85,7 @@
 		"cuelume": "0.2.8",
 		"emojibase-data": "18.0.0",
 		"idb-keyval": "^6.2.2",
+		"libheif-js": "1.23.7",
 		"mediabunny": "1.54.0",
 		"mode-watcher": "^1.1.0",
 		"openapi-fetch": "^0.17.0",
