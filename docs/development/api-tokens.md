@@ -29,6 +29,8 @@ The API is at `https://api.postmovo.com/v1` (since 2026-12-24), set by `POSTMOVO
 
 `handlers/postmovo_api_host.go` runs before routing. On that host it maps `/v1/...` to the app's `/api/v1/...`. It also serves `/api/v1/...` and `/media/...` unchanged, because answers name the next upload step, schemas and media files relative to the host that was asked, and because the SDK and the n8n node add `/api/v1` to their base URL. `/openapi.json`, the API catalogue and `robots.txt` answer too. A person who opens any other address in a browser is sent to the guide; everything else answers 404.
 
+Both addresses are one OAuth resource: an app with REST scopes may name either in a token request, and its token works on both. Without `resource` it gets the app's address.
+
 The app and the API catalogue show `POSTMOVO_API_URL` when it is set (`api_url` in `GET /api/v1/feature-visibility`).
 
 ## MCP and CLI scopes

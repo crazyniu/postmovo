@@ -309,6 +309,7 @@ func main() {
 	mcpOAuthService := mcpoauth.NewService(db, apiTokenService)
 	externalApplicationService := externalapps.NewService(db, apiTokenService, cfg.PublicURL)
 	externalApplicationService.SetDynamicRegistrationEnabled(cfg.OAuthDCR)
+	externalApplicationService.SetAPIURL(cfg.PostmovoAPIURL)
 	externalWebhookService := externalwebhooks.NewService(db, tokenEncryptor)
 	mediaSigner := mediasigner.New(cfg.MediaSigningKey)
 	mfaService, err := mfa.NewService("PostMovo", mfa.RelyingPartyConfig{
