@@ -111,12 +111,12 @@
 	import { channelSelection, channelSelectionParams } from './channel-filter.ts';
 	import { inChannels } from './calendar.ts';
 	import { postMatchesSearch, searchWords } from './post-search.ts';
+	import { postName } from './post-title.ts';
 	import ListSearch from '#lib/components/list-search.svelte';
 	import {
 		createdWith,
 		dayInZone,
 		newPostHref,
-		postText,
 		awaitsApproval,
 		publishTabFromURL,
 		freeTimesOf,
@@ -936,7 +936,7 @@
 			id: publication.id,
 			workspaceId: publication.workspace_id,
 			revision: publication.revision,
-			title: publication.title.trim() || m.common_untitled_post(),
+			title: postName(publication) || m.common_untitled_post(),
 			scheduledAt: publication.scheduled_at ?? ''
 		};
 		drawerOpen = false;
@@ -1056,7 +1056,7 @@
 		channelAccount ? channelName(channelAccount) : m.postmovo_nav_publish()
 	);
 	function menuLabel(publication: Publication) {
-		const title = postText(publication) || m.common_untitled_post();
+		const title = postName(publication) || m.common_untitled_post();
 		return m.publication_menu_actions_for({
 			title: title.length > 40 ? `${title.slice(0, 40).trim()}…` : title
 		});

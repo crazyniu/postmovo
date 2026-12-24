@@ -5,6 +5,7 @@
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Input } from '@openpost/ui/components/input';
+	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import Disclosure from '#lib/components/disclosure.svelte';
 	import { countPlatformText, YOUTUBE_DESCRIPTION_MAX_BYTES } from '@openpost/platform-text';
@@ -65,6 +66,8 @@
 		mediaValues?: Record<string, DestinationSettings>;
 		optionGroups?: Record<string, DestinationOption[]>;
 		optionNextCursors?: Record<string, string>;
+		/** The account's settings are still being read. */
+		loading?: boolean;
 		optionsLoading?: boolean;
 		optionsError?: string;
 		scopeLabel?: string;
@@ -112,6 +115,7 @@
 		mediaValues = {},
 		optionGroups = {},
 		optionNextCursors = {},
+		loading = false,
 		optionsLoading = false,
 		optionsError = '',
 		scopeLabel = '',
@@ -558,6 +562,17 @@
 </script>
 
 {#snippet body()}
+	{#if loading && settings.length === 0}
+		<div class="space-y-5" role="status" data-testid="destination-settings-loading">
+			<span class="sr-only">{m.common_loading()}</span>
+			{#each ['w-24', 'w-32', 'w-20'] as width (width)}
+				<div class="space-y-2">
+					<Skeleton class={['h-3', width]} />
+					<Skeleton class="h-9 w-full rounded-md" />
+				</div>
+			{/each}
+		</div>
+	{/if}
 	{#if emptySettingsHint}
 		<InlineNotice tone="info" message={emptySettingsHint}>
 			{#snippet actions()}

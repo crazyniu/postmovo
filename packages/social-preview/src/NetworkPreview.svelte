@@ -24,6 +24,8 @@
   import { previewLabels } from "./labels";
   import "./brand-accents.css";
   import { previewEditing } from "./editing";
+  import { usesMarkdown } from "./markdown-marks";
+  import MarkdownText from "./MarkdownText.svelte";
   import type { PreviewModel } from "./model";
   import PreviewAttachment from "./PreviewAttachment.svelte";
   import PreviewAvatar from "./PreviewAvatar.svelte";
@@ -63,7 +65,9 @@
 {/snippet}
 
 {#snippet body()}
-  {#if editing()?.text}{@render editing()!.text(primary)}{:else if primary.text}<p dir="auto"><RichText text={primary.text} {platform} mentions={primary.mentions} /></p>{/if}
+  {#if editing()?.text}{@render editing()!.text(primary)}{:else if primary.text && usesMarkdown(platform)}
+    <div class="words"><MarkdownText text={primary.text} {platform} mentions={primary.mentions} /></div>
+  {:else if primary.text}<p class="words" dir="auto"><RichText text={primary.text} {platform} mentions={primary.mentions} /></p>{/if}
 {/snippet}
 
 <article class={["network-preview", kind, compact && "compact"]}>
@@ -145,9 +149,12 @@
   }
 
   p {
+    white-space: pre-wrap;
+  }
+
+  .words {
     font-size: 0.94rem;
     line-height: 1.55;
-    white-space: pre-wrap;
   }
 
   .byline {

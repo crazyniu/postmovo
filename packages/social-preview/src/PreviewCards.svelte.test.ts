@@ -293,3 +293,42 @@ it("highlights Discord mentions as blurple pills and renders markdown links", as
   expect(getComputedStyle(role).backgroundColor).toBe("rgba(88, 101, 242, 0.3)");
   expect(link.getAttribute("href")).toBe("https://postmovo.com/docs");
 });
+
+describe("networks that render Markdown", () => {
+  const text =
+    "## What changed\nFirst line\nSecond line with **bold** and [a link](https://postmovo.com)\n\n- One\n- Two";
+
+  it.each(["wordpress", "lemmy"] as const)(
+    "shows a %s post as its readers see it",
+    async (platform) => {
+      const screen = render(SocialPreview, {
+        model: createPreviewModel({
+          platform,
+          title: "Release notes",
+          segments: [{ id: "one", text }],
+        }),
+      });
+      await expect.element(screen.getByRole("heading", { name: "What changed" })).toBeVisible();
+      await expect.element(screen.getByRole("link", { name: "a link" })).toBeVisible();
+      expect(screen.getByRole("listitem").elements()).toHaveLength(2);
+      expect(screen.container.querySelector("strong:not(.byline strong)")?.textContent).toBe(
+        "bold",
+      );
+      const paragraph = screen.container.querySelector(".markdown p");
+      expect(paragraph?.textContent).toBe("First line\nSecond line with bold and a link");
+      expect(getComputedStyle(paragraph!).whiteSpace).toBe("pre-wrap");
+    },
+  );
+
+  it("names a community by its short address", async () => {
+    const screen = render(SocialPreview, {
+      model: createPreviewModel({
+        platform: "lemmy",
+        title: "Release notes",
+        subtitle: "https://lemmy.example/c/makers",
+        segments: [{ id: "one", text: "Hello" }],
+      }),
+    });
+    await expect.element(screen.getByText("!makers@lemmy.example")).toBeVisible();
+  });
+});

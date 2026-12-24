@@ -286,35 +286,15 @@ func (p *PeerTubeAdapter) SelectAccount(ctx context.Context, token *TokenResult,
 	return nil, fmt.Errorf("unknown peertube channel selection")
 }
 
-// SearchPublishingOptions serves the composer pickers for channels,
-// categories, and licences from the connected instance.
+// SearchPublishingOptions serves the composer pickers for categories and
+// licences from the connected instance.
 func (p *PeerTubeAdapter) SearchPublishingOptions(ctx context.Context, accessToken string, input PublishingOptionsInput) (PublishingOptionsPage, error) {
-	query := strings.TrimSpace(textutil.FirstNonEmpty(input.Search, input.Context["value"], input.Context["query"]))
+	query := strings.TrimSpace(input.Search)
 	limit := input.Limit
 	if limit <= 0 || limit > 50 {
 		limit = 25
 	}
 	switch strings.TrimSpace(input.Source) {
-	case "peertube_channels", "":
-		channels, err := p.listOwnChannels(ctx, accessToken)
-		if err != nil {
-			return PublishingOptionsPage{}, err
-		}
-		page := PublishingOptionsPage{}
-		for _, channel := range channels {
-			name := strings.TrimSpace(channel.Name)
-			if name == "" || (query != "" && !strings.Contains(strings.ToLower(textutil.FirstNonEmpty(channel.DisplayName, name)), strings.ToLower(query))) {
-				continue
-			}
-			page.Options = append(page.Options, DestinationOption{
-				Value: name,
-				Label: textutil.FirstNonEmpty(channel.DisplayName, name),
-			})
-			if len(page.Options) >= limit {
-				break
-			}
-		}
-		return page, nil
 	case "peertube_categories":
 		return p.searchPeerTubeStaticOptions(ctx, accessToken, "categories", query, limit)
 	case "peertube_licences":
@@ -391,20 +371,6 @@ func (p *PeerTubeAdapter) ResolveAccountPublishingCapabilities(_ context.Context
 			"thumbnail": true,
 		},
 	}, nil
-}
-
-// ValidatePublishingTarget rejects a publish before any bytes move when the
-// destination channel is unresolved. A publication with an unresolved
-// channel must not be schedulable.
-func (p *PeerTubeAdapter) ValidatePublishingTarget(_ context.Context, _, accountID string, settings map[string]interface{}) error {
-	if strings.TrimSpace(textutil.FirstNonEmpty(settingString(settings, "channel"), accountID)) == "" {
-		return fmt.Errorf("peertube publish requires a channel: connect a channel or set one for this post")
-	}
-	return nil
-}
-
-func peertubeChannelForRequest(accountID string, settings map[string]interface{}) string {
-	return strings.TrimSpace(textutil.FirstNonEmpty(settingString(settings, "channel"), accountID))
 }
 
 func peertubePrivacy(settings map[string]interface{}) (int, error) {
@@ -541,10 +507,7 @@ func (p *PeerTubeAdapter) reconcileUploadedVideo(ctx context.Context, accessToke
 	}, nil
 }
 
-func (p *PeerTubeAdapter) Publish(ctx context.Context, accessToken, accountID string, req *PublishRequest) (PublishResult, error) {
-	if err := p.ValidatePublishingTarget(ctx, accessToken, accountID, req.Settings); err != nil {
-		return PublishResult{}, err
-	}
+func (p *PeerTubeAdapter) Publish(ctx context.Context, accessToken, _ string, req *PublishRequest) (PublishResult, error) {
 	if len(req.PlatformMediaIDs) == 0 {
 		return PublishResult{}, fmt.Errorf("peertube publish requires an uploaded video")
 	}

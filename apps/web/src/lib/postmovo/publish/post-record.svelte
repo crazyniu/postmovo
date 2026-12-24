@@ -8,6 +8,8 @@
 	import type { components } from '#lib/api/types.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { publicationStatusLabel, publicationStatusTone } from '#lib/publication-status.ts';
+	import { sharedTitle } from './post-title.ts';
+	import PostWords from './post-words.svelte';
 
 	type Publication = components['schemas']['PublicationResponse'];
 	type Rendition = NonNullable<Publication['renditions']>[number];
@@ -35,6 +37,7 @@
 	// The log is long and rarely needed: it loads when first opened.
 	let historyOpen = $state(false);
 	const renditions = $derived(publication.renditions ?? []);
+	const title = $derived(sharedTitle(publication));
 </script>
 
 <div
@@ -57,12 +60,12 @@
 			<div class="mt-3 space-y-4">
 				{#each blocks as block, index (block.id)}
 					<div class={[index > 0 && 'border-t pt-4']}>
-						{#if block.title && block.title !== publication.title}
-							<h2 class="font-semibold">{block.title}</h2>
+						{#if index === 0 && title}
+							<h2 dir="auto" class="mb-1 font-semibold">{title}</h2>
+						{:else if block.title && block.title !== publication.title}
+							<h2 dir="auto" class="mb-1 font-semibold">{block.title}</h2>
 						{/if}
-						{#if block.body}
-							<p class="leading-7 [overflow-wrap:anywhere] whitespace-pre-wrap">{block.body}</p>
-						{/if}
+						{#if block.body}<PostWords {publication} text={block.body} />{/if}
 					</div>
 				{/each}
 			</div>

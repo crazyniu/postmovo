@@ -12,8 +12,6 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
-
-	"github.com/openpost/backend/internal/textutil"
 )
 
 // PieFedAdapter publishes to PieFed communities through the account's home
@@ -70,7 +68,10 @@ func piefedPersonDisplayName(person piefedPerson) string {
 
 type piefedSiteResponse struct {
 	Version string `json:"version"`
-	MyUser  *struct {
+	Site    struct {
+		AllLanguages []communityLanguage `json:"all_languages"`
+	} `json:"site"`
+	MyUser *struct {
 		LocalUserView struct {
 			Person piefedPerson `json:"person"`
 		} `json:"local_user_view"`
@@ -183,38 +184,14 @@ func (p *PieFedAdapter) resolveCommunity(ctx context.Context, jwt, ref string) (
 	return resolveCommunity(ctx, providerPieFed, p.instanceURL, "/api/alpha/resolve_object", jwt, ref, "piefed community resolution", piefedCommunityIdentity)
 }
 
-// SearchPublishingOptions searches communities on the connected instance for
-// the composer destination picker. Values are canonical actor IDs.
+// SearchPublishingOptions serves the composer's community and language
+// pickers. A community's value is its canonical actor ID.
 func (p *PieFedAdapter) SearchPublishingOptions(ctx context.Context, accessToken string, input PublishingOptionsInput) (PublishingOptionsPage, error) {
-	query := strings.TrimSpace(textutil.FirstNonEmpty(input.Search, input.Context["value"], input.Context["query"]))
-	limit := input.Limit
-	if limit <= 0 || limit > 25 {
-		limit = 10
+	if input.Source == "piefed_languages" {
+		site, err := p.fetchSite(ctx, accessToken)
+		return communityLanguageOptions(site.Site.AllLanguages, input), err
 	}
-	// The community list has no search filter and drops unknown parameters,
-	// so the query goes through the search endpoint.
-	response, err := communityJSONGet[struct {
-		Communities []piefedCommunityView `json:"communities"`
-	}](ctx, p.instanceURL, "/api/alpha/search", url.Values{
-		"q":     {query},
-		"type_": {"Communities"},
-		"limit": {strconv.Itoa(limit)},
-	}, accessToken, "piefed community search")
-	if err != nil {
-		return PublishingOptionsPage{}, err
-	}
-	page := PublishingOptionsPage{}
-	for _, view := range response.Communities {
-		identity := piefedCommunityIdentity(view)
-		if identity.ActorID == "" {
-			continue
-		}
-		page.Options = append(page.Options, DestinationOption{
-			Value: identity.ActorID,
-			Label: CommunityDisplayRef(identity.Name, identity.Host) + " — " + identity.Title,
-		})
-	}
-	return page, nil
+	return searchCommunities(ctx, providerPieFed, p.instanceURL, "/api/alpha", accessToken, input, piefedCommunityIdentity)
 }
 
 // ValidatePublishingTarget rechecks the destination before any provider

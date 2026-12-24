@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { postMatchesSearch, searchWords } from './post-search.ts';
 
-const trailer = { title: 'Level 20 trailer', body: '', segments: null };
-const instagram = { title: '', body: 'Swipe for the boss fight', segments: null };
+const trailer = {
+	platform: 'youtube',
+	title: 'Level 20 trailer',
+	settings: {},
+	body: '',
+	segments: null
+};
+const instagram = {
+	platform: 'instagram',
+	title: '',
+	settings: {},
+	body: 'Swipe for the boss fight',
+	segments: null
+};
 const publication = {
 	source_text: 'New levels are out',
 	title: '',

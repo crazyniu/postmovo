@@ -117,13 +117,8 @@ func (p *PeerTubeAdapter) UploadMediaWithMetadata(ctx context.Context, accessTok
 	if total <= 0 {
 		return "", fmt.Errorf("peertube upload requires a non-empty video")
 	}
-	// The account ID is the connected channel; an explicit setting wins
-	// when one post targets a different channel on the same account.
-	channel := peertubeChannelForRequest(accountID, req.Settings)
-	if channel == "" {
-		return "", fmt.Errorf("peertube upload requires a channel: set one for this post")
-	}
-	metadata, err := p.peertubeUploadPreparation(ctx, accessToken, channel, req)
+	// The account ID is the connected channel.
+	metadata, err := p.peertubeUploadPreparation(ctx, accessToken, accountID, req)
 	if err != nil {
 		return "", err
 	}
@@ -275,10 +270,6 @@ func (p *PeerTubeAdapter) UploadMediaResumable(
 	if total <= 0 {
 		return "", fmt.Errorf("peertube resumable upload requires a known non-empty video size")
 	}
-	channel := peertubeChannelForRequest(accountID, req.Settings)
-	if channel == "" {
-		return "", fmt.Errorf("peertube resumable upload requires a channel in settings")
-	}
 	session, err := decodePeerTubeUploadSession(state.OpaqueState)
 	if err != nil {
 		return "", err
@@ -291,7 +282,7 @@ func (p *PeerTubeAdapter) UploadMediaResumable(
 		// The video is there; only its cover or captions may be missing.
 		return state.ProviderMediaID, p.finalizePeerTubeUpload(ctx, accessToken, state.ProviderMediaID, req, &session, &state, checkpoint)
 	}
-	metadata, err := p.peertubeUploadPreparation(ctx, accessToken, channel, req)
+	metadata, err := p.peertubeUploadPreparation(ctx, accessToken, accountID, req)
 	if err != nil {
 		return "", err
 	}

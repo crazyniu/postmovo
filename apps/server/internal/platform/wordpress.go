@@ -11,8 +11,10 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
+	"sync/atomic"
 
 	"github.com/openpost/backend/internal/textutil"
 )
@@ -23,6 +25,8 @@ import (
 type WordPressAdapter struct {
 	BaseAdapter
 	siteURL string
+	// restRoot is where the site takes REST calls, once it is known.
+	restRoot atomic.Pointer[string]
 }
 
 func NewWordPressAdapter(siteURL string) *WordPressAdapter {
@@ -52,6 +56,10 @@ func (*WordPressAdapter) ConnectWithCredentials(ctx context.Context, values map[
 	if username == "" || password == "" {
 		return nil, &CredentialError{Message: "Enter the WordPress username and an application password."}
 	}
+	siteURL, err = wordpressHome(ctx, siteURL)
+	if err != nil {
+		return nil, err
+	}
 	token := base64.StdEncoding.EncodeToString([]byte(username + ":" + password))
 	profile, err := NewWordPressAdapter(siteURL).GetProfile(ctx, token)
 	if err != nil {
@@ -64,12 +72,65 @@ func (*WordPressAdapter) ConnectWithCredentials(ctx context.Context, values map[
 	return &CredentialConnection{InstanceURL: siteURL, Token: &TokenResult{AccessToken: token, TokenType: "Basic"}, Profile: profile}, nil
 }
 
+var wordpressRESTLink = regexp.MustCompile(`<https?://([^>]+?)/(?:wp-json|index\.php|\?rest_route)[^>]*>;\s*rel="https://api\.w\.org/"`)
+
+// wordpressHome is the address the site itself uses. People type example.com
+// for a site at www.example.com, or the address of one of its pages, and a
+// request that carries a password never follows a redirect. WordPress names
+// its REST address in a header of every page.
+func wordpressHome(ctx context.Context, siteURL string) (string, error) {
+	page, header, err := openSite(ctx, siteURL+"/")
+	if err != nil {
+		return siteURL, nil //nolint:nilerr // Signing in reports what is wrong with the address.
+	}
+	typed, err := url.Parse(siteURL)
+	if err != nil {
+		return "", err
+	}
+	home := page.Host + typed.EscapedPath()
+	if link := wordpressRESTLink.FindStringSubmatch(strings.Join(header.Values("Link"), ", ")); link != nil {
+		home = link[1]
+	}
+	host, _, _ := strings.Cut(strings.ToLower(home), "/")
+	if strings.TrimPrefix(host, "www.") != strings.TrimPrefix(strings.ToLower(typed.Host), "www.") {
+		// The password goes only where the person means it to go.
+		return "", &CredentialError{Message: "This address leads to " + host + ". Enter that address if it is your site."}
+	}
+	return normalizeSiteURL(home)
+}
+
+// root is where the site takes REST calls. With "plain" permalinks WordPress
+// answers /wp-json with a web page and only listens at index.php. This is
+// settled before the first call, since a write must reach the site only once.
+func (w *WordPressAdapter) root(ctx context.Context) string {
+	if known := w.restRoot.Load(); known != nil {
+		return *known
+	}
+	roots := []string{w.siteURL + "/wp-json/wp/v2", w.siteURL + "/index.php?rest_route=/wp/v2"}
+	for _, root := range roots {
+		body, _, _ := sendProviderRequest(ctx, httpClient, http.MethodGet, root+"/types/post", nil, map[string]string{"User-Agent": credentialNetworkUserAgent})
+		if json.Valid(body) {
+			w.restRoot.Store(&root)
+			return root
+		}
+	}
+	return roots[0]
+}
+
+func (w *WordPressAdapter) address(ctx context.Context, path string) string {
+	root := w.root(ctx)
+	if strings.Contains(root, "?") {
+		path = strings.Replace(path, "?", "&", 1)
+	}
+	return root + path
+}
+
 func wordpressHeaders(token string) map[string]string {
 	return map[string]string{headerAuthorization: "Basic " + token, "User-Agent": credentialNetworkUserAgent}
 }
 
 func (w *WordPressAdapter) call(ctx context.Context, token, method, path string, payload, out any) error {
-	body, err := DoJSON(ctx, method, w.siteURL+"/wp-json/wp/v2"+path, payload, wordpressHeaders(token))
+	body, err := DoJSON(ctx, method, w.address(ctx, path), payload, wordpressHeaders(token))
 	if err != nil {
 		return err
 	}
@@ -138,7 +199,7 @@ func (w *WordPressAdapter) UploadMedia(ctx context.Context, token, _ string, mim
 	headers := wordpressHeaders(token)
 	headers[headerContentType] = mimeType
 	headers["Content-Disposition"] = `attachment; filename="postmovo` + wordpressExtension(mimeType) + `"`
-	body, err := DoRequest(ctx, http.MethodPost, w.siteURL+"/wp-json/wp/v2/media", bytes.NewReader(data), headers)
+	body, err := DoRequest(ctx, http.MethodPost, w.address(ctx, "/media"), bytes.NewReader(data), headers)
 	if err != nil {
 		return "", fmt.Errorf("WordPress media upload: %w", err)
 	}

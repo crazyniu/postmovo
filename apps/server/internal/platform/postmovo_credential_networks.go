@@ -85,6 +85,29 @@ func normalizeSiteURL(raw string, adminPaths ...string) (string, error) {
 	return "https://" + strings.ToLower(parsed.Host) + strings.TrimRight(path, "/"), nil
 }
 
+// openSite loads a public page the way a browser does, redirects included, and
+// tells where it ended. It never carries a credential.
+func openSite(ctx context.Context, address string) (*url.URL, http.Header, error) {
+	client := *httpClient
+	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+		if len(via) >= 5 || next.URL.Scheme != "https" {
+			return http.ErrUseLastResponse
+		}
+		return nil
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, http.NoBody)
+	if err != nil {
+		return nil, nil, err
+	}
+	req.Header.Set("User-Agent", credentialNetworkUserAgent)
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, nil, sanitizeTransportError(err)
+	}
+	defer resp.Body.Close()
+	return resp.Request.URL, resp.Header, nil
+}
+
 // credentialRequestError turns a failed sign-in into advice. Other failures
 // name the site as the problem without repeating its answer.
 func credentialRequestError(err error, rejected string) error {
@@ -119,8 +142,7 @@ func articleTitle(req *PublishRequest) string {
 	if title := textutil.FirstNonEmpty(settingString(req.Settings, CommunitySettingTitle), req.Title); title != "" {
 		return title
 	}
-	first, _, _ := strings.Cut(strings.TrimSpace(req.Content), "\n")
-	return strings.TrimSpace(strings.TrimLeft(first, "# "))
+	return plainFirstLine(req.Content)
 }
 
 // optionalTitle is the title of a post that may go out without one: the one
@@ -131,7 +153,8 @@ func optionalTitle(req *PublishRequest) string {
 		return title
 	}
 	title := strings.TrimSpace(req.Title)
-	if strings.HasPrefix(strings.TrimSpace(req.Content), strings.TrimRight(title, "….")) {
+	start := strings.TrimRight(title, "….")
+	if strings.HasPrefix(strings.TrimSpace(req.Content), start) || strings.HasPrefix(plainFirstLine(req.Content), start) {
 		return ""
 	}
 	return title

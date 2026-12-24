@@ -411,7 +411,7 @@ func (p *PinterestAdapter) SearchPublishingOptions(ctx context.Context, accessTo
 			if err != nil {
 				return PublishingOptionsPage{}, err
 			}
-			return paginatePinterestOptions(pinterestBoardOptions(boards), input.Search, input.Cursor, input.Limit), nil
+			return paginateOptions(pinterestBoardOptions(boards), input.Search, input.Cursor, input.Limit), nil
 		}
 		page, err := p.listBoardsPage(ctx, accessToken, input.Cursor, input.Limit)
 		if err != nil {
@@ -428,7 +428,7 @@ func (p *PinterestAdapter) SearchPublishingOptions(ctx context.Context, accessTo
 			if err != nil {
 				return PublishingOptionsPage{}, err
 			}
-			return paginatePinterestOptions(pinterestSectionOptions(sections), input.Search, input.Cursor, input.Limit), nil
+			return paginateOptions(pinterestSectionOptions(sections), input.Search, input.Cursor, input.Limit), nil
 		}
 		page, err := p.listSectionsPage(ctx, accessToken, boardID, input.Cursor, input.Limit)
 		if err != nil {
@@ -1432,7 +1432,7 @@ func pinterestBoundedLimit(limit int) int {
 	return limit
 }
 
-func paginatePinterestOptions(options []DestinationOption, search, cursor string, limit int) PublishingOptionsPage {
+func paginateOptions(options []DestinationOption, search, cursor string, limit int) PublishingOptionsPage {
 	query := strings.ToLower(strings.TrimSpace(search))
 	filtered := make([]DestinationOption, 0, len(options))
 	for _, option := range options {

@@ -15,7 +15,8 @@
 	import { cardKeys, type PostNumbers } from './post-numbers.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import type { PostChannel } from './post-views.ts';
-	import { postText, postVideo, type Publication } from './queue.ts';
+	import { excerptText, sharedTitle } from './post-title.ts';
+	import { postVideo, type Publication } from './queue.ts';
 
 	let {
 		publication,
@@ -49,7 +50,8 @@
 	} = $props();
 
 	const shown = 4;
-	const text = $derived(postText(publication) || publication.title || m.common_untitled_post());
+	const title = $derived(sharedTitle(publication));
+	const text = $derived(excerptText(publication) || (title ? '' : m.common_untitled_post()));
 	const video = $derived(Boolean(postVideo(publication)));
 	// Without a picture the text starts at the card's edge.
 	const thumb = $derived(video || Boolean(postCover(publication)));
@@ -113,7 +115,9 @@
 				{/if}
 			</span>
 		{/if}
-		<span dir="auto" class="line-clamp-3 min-w-0 flex-1 text-sm leading-5 break-words">{text}</span>
+		<span dir="auto" class="line-clamp-3 min-w-0 flex-1 text-sm leading-5 break-words"
+			>{#if title}<span class="block truncate font-medium">{title}</span>{/if}{text}</span
+		>
 	</button>
 	<div class="mt-auto flex min-w-0 flex-col gap-3">
 		{#if numbers}

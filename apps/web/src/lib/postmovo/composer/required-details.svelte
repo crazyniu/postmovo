@@ -10,7 +10,7 @@
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import { SvelteMap } from 'svelte/reactivity';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
@@ -101,6 +101,8 @@
 	// field someone is typing in.
 	const firstSeen = new Map<string, boolean>();
 	const toggled = new SvelteMap<string, boolean>();
+	// A field is only marked wrong once its author has left it empty.
+	const left = new SvelteSet<string>();
 	function isOpen(accountId: string, missing: number) {
 		if (!firstSeen.has(accountId)) firstSeen.set(accountId, missing > 0);
 		return toggled.get(accountId) ?? firstSeen.get(accountId) ?? true;
@@ -284,7 +286,8 @@
 												id="required-{account.id}-{setting.key}"
 												value={valueAsString(account.id, setting.key)}
 												class="min-h-24"
-												aria-invalid={missing}
+												aria-invalid={missing && left.has(`${account.id}:${setting.key}`)}
+												onblur={() => left.add(`${account.id}:${setting.key}`)}
 												oninput={(event) =>
 													onChange(account, setting.key, event.currentTarget.value)}
 											/>
@@ -298,7 +301,8 @@
 														: 'text'}
 												value={valueAsString(account.id, setting.key)}
 												class="h-11 w-full"
-												aria-invalid={missing}
+												aria-invalid={missing && left.has(`${account.id}:${setting.key}`)}
+												onblur={() => left.add(`${account.id}:${setting.key}`)}
 												oninput={(event) =>
 													onChange(account, setting.key, event.currentTarget.value)}
 											/>

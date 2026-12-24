@@ -1,5 +1,6 @@
 import type { MentionMetadata } from '@openpost/platform-text/mentions';
 import type { components } from '@openpost/api-contract';
+import { withoutMarks } from '@openpost/social-preview/markdown-marks';
 import { linkDraftSchema, stripsLegacyMediaTextLink, type LinkDraft } from './links';
 import { sharedPollSchema, type SharedPoll } from './polls';
 import type { ComposerTrackedLink } from './tracked-links';
@@ -546,8 +547,9 @@ function parseComposerSettingNumber(value: ComposerSettingValue | undefined): nu
 	return typeof value === 'number' ? value : Number(value ?? 0);
 }
 
+// Names the post in lists, so Markdown marks have no place in it.
 function firstLine(value?: string): string {
-	return value?.trim().split(/\r?\n/, 1)[0] ?? '';
+	return withoutMarks(value?.trim().split(/\r?\n/, 1)[0] ?? '');
 }
 
 function firstNonEmpty(...values: Array<string | undefined>): string {

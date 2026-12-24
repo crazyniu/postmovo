@@ -12,8 +12,6 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
-
-	"github.com/openpost/backend/internal/textutil"
 )
 
 // lemmyAPIVersionBoundary is the newest Lemmy line OpenPost publishes
@@ -62,8 +60,9 @@ type lemmyLoginResponse struct {
 }
 
 type lemmySiteResponse struct {
-	Version string `json:"version"`
-	MyUser  *struct {
+	Version      string              `json:"version"`
+	AllLanguages []communityLanguage `json:"all_languages"`
+	MyUser       *struct {
 		LocalUserView struct {
 			Person lemmyPerson `json:"person"`
 		} `json:"local_user_view"`
@@ -206,37 +205,14 @@ func (l *LemmyAdapter) resolveCommunity(ctx context.Context, jwt, ref string) (C
 	return resolveCommunity(ctx, providerLemmy, l.instanceURL, "/api/v3/resolve_object", jwt, ref, "lemmy community resolution", lemmyCommunityIdentity)
 }
 
-// SearchPublishingOptions searches communities on the connected instance for
-// the composer destination picker. Values are canonical actor IDs.
+// SearchPublishingOptions serves the composer's community and language
+// pickers. A community's value is its canonical actor ID.
 func (l *LemmyAdapter) SearchPublishingOptions(ctx context.Context, accessToken string, input PublishingOptionsInput) (PublishingOptionsPage, error) {
-	query := strings.TrimSpace(textutil.FirstNonEmpty(input.Search, input.Context["value"], input.Context["query"]))
-	limit := input.Limit
-	if limit <= 0 || limit > 25 {
-		limit = 10
+	if input.Source == "lemmy_languages" {
+		site, err := l.fetchSite(ctx, accessToken)
+		return communityLanguageOptions(site.AllLanguages, input), err
 	}
-	params := url.Values{
-		"q":     {query},
-		"type_": {"Communities"},
-		"limit": {strconv.Itoa(limit)},
-	}
-	response, err := communityJSONGet[struct {
-		Communities []lemmyCommunityView `json:"communities"`
-	}](ctx, l.instanceURL, "/api/v3/search", params, accessToken, "lemmy community search")
-	if err != nil {
-		return PublishingOptionsPage{}, err
-	}
-	page := PublishingOptionsPage{}
-	for _, view := range response.Communities {
-		identity := lemmyCommunityIdentity(view)
-		if identity.ActorID == "" {
-			continue
-		}
-		page.Options = append(page.Options, DestinationOption{
-			Value: identity.ActorID,
-			Label: CommunityDisplayRef(identity.Name, identity.Host) + " — " + identity.Title,
-		})
-	}
-	return page, nil
+	return searchCommunities(ctx, providerLemmy, l.instanceURL, "/api/v3", accessToken, input, lemmyCommunityIdentity)
 }
 
 // ValidatePublishingTarget rechecks the destination before any provider

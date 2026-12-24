@@ -192,6 +192,7 @@
 	"This address has no API to connect to. Check it and try again.": "这个地址没有可连接的接口。请检查后重试。",
 	"The network is limiting requests. Try again in a few minutes.": "该平台暂时限制了请求次数。请几分钟后再试。",
 	"Could not reach the network. Check the details and try again.": "无法连接到该平台。请检查填写的信息后重试。",
+	"This address leads to %s. Enter that address if it is your site.": "这个地址会跳转到 $1。如果那就是你的网站，请填写该地址。",
 	"The server refused this username or password.": "服务器不接受这个用户名或密码。",
 	"Enter your DEV API key.": "请输入你的 DEV API 密钥。",
 	"DEV refused this API key. Create a new one under Settings › Extensions.": "DEV 不接受这个 API 密钥。请在 Settings › Extensions 中新建一个。",

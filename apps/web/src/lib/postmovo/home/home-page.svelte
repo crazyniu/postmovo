@@ -32,10 +32,10 @@
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import { channelFreeSlotsQueryOptions, loadWholeQueue } from '#lib/postmovo/publish/api.ts';
 	import PostThumbnail from '#lib/postmovo/publish/post-thumbnail.svelte';
+	import { excerptText, renditionTitle } from '#lib/postmovo/publish/post-title.ts';
 	import {
 		dayInZone,
 		newPostHref,
-		postText,
 		queueDays,
 		type Publication,
 		type Rendition
@@ -364,7 +364,8 @@
 											{timeLabel(entry.at)} · {accountName(entry.rendition.social_account_id)}
 										</span>
 										<span class="block truncate text-sm">
-											{postText(entry.publication, entry.rendition)}
+											{renditionTitle(entry.rendition) ||
+												excerptText(entry.publication, entry.rendition)}
 										</span>
 									</span>
 									<PostThumbnail

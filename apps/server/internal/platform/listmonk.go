@@ -125,7 +125,7 @@ func (l *ListmonkAdapter) Publish(ctx context.Context, token, _ string, req *Pub
 	if subject == "" || strings.TrimSpace(req.Content) == "" {
 		return PublishResult{}, errors.New("a listmonk email needs a subject and text")
 	}
-	campaign := map[string]any{"name": subject, "subject": subject, "lists": []int64{list}, "type": "regular", "content_type": "markdown", "body": req.Content}
+	campaign := map[string]any{"name": subject, "subject": subject, "lists": []int64{list}, "type": "regular", "content_type": "markdown", "body": keepLineBreaks(req.Content)}
 	if template, err := strconv.ParseInt(settingString(req.Settings, "template"), 10, 64); err == nil && template > 0 {
 		campaign["template_id"] = template
 	}

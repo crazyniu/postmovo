@@ -8,7 +8,6 @@ import {
 	type CalendarPost,
 	hourInZone,
 	quarterFromOffset,
-	renditionTitle,
 	shiftAnchor,
 	zonedDayStart,
 	zonedInstant
@@ -259,14 +258,6 @@ describe('Publish calendar', () => {
 		});
 
 		expect(days.get('2026-12-18')?.map((entry) => entry.key)).toEqual(['p1:r2']);
-	});
-
-	it('heads a card with the video title, else nothing', () => {
-		expect(renditionTitle({ title: ' Level 20 ', segments: [] })).toBe('Level 20');
-		expect(renditionTitle({ title: '', segments: [{ title: '' }, { title: 'Second' }] })).toBe(
-			'Second'
-		);
-		expect(renditionTitle({ segments: null })).toBe('');
 	});
 
 	it('shows a post once with every channel that shares its minute and state', () => {
