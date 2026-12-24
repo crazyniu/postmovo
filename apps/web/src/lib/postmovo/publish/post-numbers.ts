@@ -51,3 +51,28 @@ export function engagementRate(numbers: PostNumbers): number | undefined {
 	if (!seen || numbers.engagement === undefined) return undefined;
 	return numbers.engagement / seen;
 }
+
+/** Every number a post can have, in reading order: who saw it, then what they did. */
+export const numberKeys = [
+	'views',
+	'impressions',
+	'reach',
+	'likes',
+	'comments',
+	'shares',
+	'saves',
+	'clicks'
+] as const;
+export type NumberKey = (typeof numberKeys)[number];
+
+/** The numbers at least one network reported. */
+export function reportedKeys(numbers: PostNumbers): NumberKey[] {
+	return numberKeys.filter((key) => numbers[key] !== undefined);
+}
+
+/** The few a card shows. A network that counts impressions has no views. */
+export function cardKeys(numbers: PostNumbers): NumberKey[] {
+	const seen =
+		numbers.views === undefined && numbers.impressions !== undefined ? 'impressions' : 'views';
+	return [seen, 'likes', 'comments', 'shares'];
+}

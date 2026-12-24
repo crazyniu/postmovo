@@ -22,6 +22,13 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageLoading from '#lib/components/page-loading.svelte';
 	import { toSchedulePhrase } from '#lib/postmovo/composer/schedule-phrases.ts';
+	import { resolveAppPath } from '#lib/app-path.ts';
+	import { browserTimezone } from '#lib/browser-timezone.ts';
+	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
+	import { zoneCity, zoneElsewhere } from '#lib/postmovo/publish/time-zone.ts';
+	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
+	import { getTimezoneLabel } from '#lib/settings/settings-data.ts';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { parseNaturalScheduleInput } from './compose/schedule-language';
 	import {
 		workspaceClock,
@@ -79,6 +86,7 @@
 		parseNaturalScheduleInput(toSchedulePhrase(input, getLocaleTag()), new Date(), timezone);
 
 	let scheduleInput = $state('');
+	let scheduleField = $state<HTMLInputElement | null>(null);
 	let inputError = $state('');
 	const parsedPreview = $derived.by(() => {
 		if (!scheduleInput.trim()) return '';
@@ -96,6 +104,33 @@
 				})
 			: '';
 	});
+	// PostMovo fork: posts go out in the workspace's zone. Someone who views
+	// Publish in another one, or sits in another one, reads the time there too.
+	const elsewhere = $derived.by(() => {
+		const at =
+			selectedDate && selectedTime
+				? workspaceScheduleToISO(selectedDate, selectedTime, timezone)
+				: undefined;
+		if (!at) return '';
+		const zone = zoneElsewhere(at, timezone, [publishTimeZone() ?? timezone, browserTimezone()]);
+		if (!zone) return '';
+		const time = new Date(at).toLocaleString(timeLocale(), {
+			weekday: 'short',
+			day: 'numeric',
+			month: 'short',
+			hour: 'numeric',
+			minute: '2-digit',
+			timeZone: zone
+		});
+		return m.postmovo_schedule_time_in_zone({ time, zone: zoneCity(zone) });
+	});
+	// The zone is changed in another tab, so the draft stays; coming back reads it again.
+	let zoneOpened = false;
+	function readZone() {
+		if (!zoneOpened) return;
+		zoneOpened = false;
+		void workspaceCtx.refreshSettings();
+	}
 	let timeSlotsOpen = $state(false);
 	let browsedDate = $state<CalendarDate>();
 	let visibleMonth = $state<DateValue>();
@@ -270,9 +305,12 @@
 	}
 </script>
 
+<svelte:window onfocus={readZone} />
+
 <Dialog.Root bind:open>
 	<Dialog.Content
 		data-testid="schedule-dialog-shell"
+		onOpenAutoFocus={() => scheduleField?.focus()}
 		class="flex max-h-[calc(100dvh-1rem)] max-w-[calc(100%-0.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[44rem]"
 	>
 		<Dialog.Header
@@ -280,7 +318,15 @@
 		>
 			<Dialog.Title>{m.compose_schedule()}</Dialog.Title>
 			<Dialog.Description class="text-sm text-muted-foreground">
-				{m.compose_schedule_timezone({ timezone })}
+				{m.compose_schedule_timezone({ timezone: getTimezoneLabel(timezone, getLocaleTag()) })}
+				{#if workspaceCtx.currentWorkspace?.role === 'admin'}
+					<a
+						href={resolveAppPath('/settings?tab=preferences')}
+						target="_blank"
+						class="ms-1 rounded-sm whitespace-nowrap text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+						onclick={() => (zoneOpened = true)}>{m.postmovo_schedule_change_zone()}</a
+					>
+				{/if}
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -299,6 +345,7 @@
 				}}
 			>
 				<Input
+					bind:ref={scheduleField}
 					bind:value={scheduleInput}
 					placeholder={m.compose_schedule_input_placeholder()}
 					class="bg-muted/40 text-base sm:text-sm"
@@ -442,6 +489,10 @@
 							{#if needsDateTime}
 								<p id="composer-schedule-time-hint" class="text-xs text-muted-foreground">
 									{m.compose_select_date_time()}
+								</p>
+							{:else if elsewhere}
+								<p class="text-xs text-muted-foreground" data-testid="schedule-elsewhere">
+									{elsewhere}
 								</p>
 							{/if}
 						</div>

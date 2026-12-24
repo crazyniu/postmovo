@@ -9,9 +9,9 @@
 	import * as Table from '@openpost/ui/components/table';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { PostNumbers } from './post-numbers.ts';
+	import { numberLabels, shortNumber } from './number-labels.ts';
+	import { numberKeys, type PostNumbers } from './post-numbers.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import type { PostRow } from './post-views.ts';
 	import { postText, postVideo, type Publication } from './queue.ts';
@@ -36,17 +36,6 @@
 		menu?: Snippet<[Publication]>;
 	} = $props();
 
-	const count = new Intl.NumberFormat(getLocaleTag(), { notation: 'compact' });
-	const metrics: { key: keyof PostNumbers; label: () => string }[] = [
-		{ key: 'likes', label: m.analytics_likes },
-		{ key: 'comments', label: m.common_comments },
-		{ key: 'shares', label: m.common_shares },
-		{ key: 'saves', label: m.analytics_saves },
-		{ key: 'clicks', label: m.common_clicks },
-		{ key: 'views', label: m.analytics_views },
-		{ key: 'impressions', label: m.analytics_impressions },
-		{ key: 'reach', label: m.common_reach }
-	];
 	const shown = 3;
 	const ticks = $derived(selected !== undefined && onselect !== undefined);
 	const ids = $derived(rows.map((row) => row.publication.id));
@@ -55,10 +44,6 @@
 
 	function toggle(id: string, on: boolean) {
 		onselect?.(on ? [...picked, id] : picked.filter((value) => value !== id));
-	}
-	function value(numbers: PostNumbers | undefined, key: keyof PostNumbers) {
-		const number = numbers?.[key];
-		return number === undefined ? '–' : count.format(number);
 	}
 	const head = 'h-9 text-[11px] font-medium tracking-wide whitespace-nowrap uppercase';
 </script>
@@ -81,8 +66,8 @@
 				<Table.Head class={head}>{m.calendar_platform_filter()}</Table.Head>
 				<Table.Head class={head}>{m.workflows_date_only()}</Table.Head>
 				<Table.Head class={head}>{m.common_status()}</Table.Head>
-				{#each metrics as metric (metric.key)}
-					<Table.Head class={[head, 'text-end']}>{metric.label()}</Table.Head>
+				{#each numberKeys as key (key)}
+					<Table.Head class={[head, 'text-end']}>{numberLabels[key].label()}</Table.Head>
 				{/each}
 				{#if menu}<Table.Head class="w-10"
 						><span class="sr-only">{m.sidebar_more()}</span></Table.Head
@@ -171,9 +156,9 @@
 						>{row.at ? formatWhen(row.at) : '–'}</Table.Cell
 					>
 					<Table.Cell><Badge tone={row.tone}>{row.status}</Badge></Table.Cell>
-					{#each metrics as metric (metric.key)}
+					{#each numberKeys as key (key)}
 						<Table.Cell class="text-end text-sm tabular-nums"
-							>{value(numbers, metric.key)}</Table.Cell
+							>{shortNumber(numbers, key)}</Table.Cell
 						>
 					{/each}
 					{#if menu}
