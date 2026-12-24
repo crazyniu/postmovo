@@ -19,7 +19,7 @@ const home: typeof en = {
 		watch: 'Video ansehen',
 		title: 'PostMovo in {seconds} Sekunden',
 		description:
-			'Ein kurzes Video ohne Sprache: einen Beitrag einmal schreiben, für jedes Netzwerk anpassen, die Woche im Kalender planen, einen KI-Assistenten bitten, Kommentare beantworten und sehen, was funktioniert hat.'
+			'Ein kurzes Video ohne Sprache: einen Beitrag einmal schreiben, für jedes Netzwerk anpassen, alle über einen Kalender erreichen, einen KI-Assistenten Videos planen und Kommentare beantworten lassen, dasselbe vom Handy aus tun, sehen, was funktioniert hat, und alles auf dem eigenen Server betreiben.'
 	},
 	core: {
 		heading: 'Die wichtigsten Funktionen',

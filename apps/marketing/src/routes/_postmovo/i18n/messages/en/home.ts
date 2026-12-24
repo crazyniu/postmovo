@@ -17,7 +17,7 @@ const home = {
 		watch: 'Watch the video',
 		title: 'PostMovo in {seconds} seconds',
 		description:
-			'A short film without speech: write a post once, adjust it for each network, plan the week on a calendar, ask an AI assistant, then answer comments and see what worked.'
+			'A short film without speech: write a post once, adjust it for each network, reach all of them from one calendar, let an AI assistant plan your videos and answer your comments, do the same from your phone, see what worked, and run it on your own server.'
 	},
 	core: {
 		heading: 'Core features',

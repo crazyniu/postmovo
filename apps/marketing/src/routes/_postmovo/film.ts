@@ -5,17 +5,17 @@
 export const filmShown: boolean = false;
 
 export const film = {
-	seconds: 46,
-	uploaded: '2026-12-23T12:00:00+00:00',
+	seconds: 76,
+	uploaded: '2026-12-24T14:00:00+00:00',
 	width: 1920,
 	height: 1080,
 	/** The whole film with sound, and a smaller one for phones. */
-	src: '/film/postmovo.mp4',
-	srcSmall: '/film/postmovo-720.mp4',
+	src: '/film/postmovo-76.mp4',
+	srcSmall: '/film/postmovo-76-720.mp4',
 	/** A few silent moments of it, for the still page. */
-	preview: '/film/postmovo-preview.mp4',
-	poster: '/film/poster.webp',
-	posterSmall: '/film/poster-960.webp'
+	preview: '/film/postmovo-76-preview.mp4',
+	poster: '/film/poster-76.webp',
+	posterSmall: '/film/poster-76-960.webp'
 } as const;
 
 /** The film's length as players write it. */

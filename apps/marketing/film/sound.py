@@ -241,11 +241,33 @@ CHORDS = [
     (48, [55, 60, 64, 67, 71]),
     (43, [55, 59, 62, 64, 71]),
 ]
+# The middle of the film climbs instead: Fmaj9, G6, Em7, Am9.
+CLIMB = [CHORDS[1], CHORDS[3], (40, [55, 59, 62, 64, 67]), CHORDS[0]]
 ARP = [0, 2, 4, 1, 3, 4, 2, 3, 0, 3, 4, 1, 2, 4, 3, 1]
+
+# What each bar of two seconds plays, scene by scene. `tune` is the full groove with the melody,
+# `lift` holds the drums back and rolls into the next scene.
+PLAN = [
+    *("intro", "intro", "groove", "lift"),  # too many tabs, the mark
+    *("groove", "groove", "groove"),  # written once
+    *("tune", "tune", "tune"),  # every network
+    *("groove", "groove", "lift"),  # the calendar
+    *("calm", "calm", "calm", "calm"),  # AI plans the videos
+    *("tune", "tune", "tune", "lift"),  # AI answers the comments
+    *("groove", "groove", "groove", "lift"),  # the phone
+    *("build", "tune", "tune", "tune", "tune"),  # everything goes out, the numbers
+    *("calm", "groove", "groove", "lift"),  # open source
+    *("tune", "tune", "ending", "ending"),  # the end
+]
+CLIMBING = {*range(17, 25), *range(31, 34)}
 
 
 def chord(bar):
-    return CHORDS[bar % 4]
+    return CLIMB[(bar - 17) % 4] if bar in CLIMBING else CHORDS[(bar - 2) % 4]
+
+
+# Three notes a bar, by the bar's lowest note.
+MELODY = {45: (76, 79), 41: (81, 79), 48: (79, 76), 43: (74, 71), 40: (79, 83)}
 
 
 def compose(length):
@@ -264,9 +286,9 @@ def compose(length):
     bars = int(length // 2)
     for bar in range(bars):
         at = bar * 2.0
-        root, notes = chord(bar - 2)
-        intro, lift, calm, build, last = bar < 2, bar == 3, bar in (10, 11, 12, 13), bar in (14, 15), bar >= 20
-        ending = bar >= 21
+        root, notes = chord(bar)
+        part = PLAN[bar]
+        intro, lift, calm, ending = (part == name for name in ("intro", "lift", "calm", "ending"))
 
         if intro:
             # A pulse and a chord that slowly opens.
@@ -279,8 +301,8 @@ def compose(length):
 
         tune.add(at, pad(notes, 2.5, 1100 if calm else 1700), 0.26 if calm else 0.3)
         if ending:
-            if bar == 21:
-                tune.add(at, keys([n for n in chord(2)[1]] + [72, 76], 4.0, 1.2), 0.75)
+            if PLAN[bar - 1] != "ending":
+                tune.add(at, keys([*CHORDS[2][1], 72, 76], 4.0, 1.2), 0.75)
                 low_end.add(at, bass(36, 2.6), 0.5)
                 hit(at)
             continue
@@ -306,7 +328,7 @@ def compose(length):
             for beat in (1, 3):
                 drums.add(at + beat * BEAT, hat(0.05), 0.34, 0.2)
             drums.add(at + 1.0, CLAP, 0.22)
-            if bar == 10:
+            if PLAN[bar - 1] != "calm":
                 hit(at)
             continue
 
@@ -315,13 +337,13 @@ def compose(length):
                 pitch = root + (12 if eighth in (3, 7) else 0)
                 low_end.add(at + eighth * 0.25, bass(pitch, 0.23), 0.46)
         if lift:
-            # The bar before the picture turns purple: the drums hold back, then roll.
+            # The bar before a new scene: the drums hold back, then roll.
             for beat in (0, 1):
                 hit(at + beat * BEAT, 0.7)
             for i in range(8):
                 drums.add(at + 1 + i * 0.125, CLAP, 0.1 + i * 0.045)
             continue
-        if build and bar == 14:
+        if part == "build":
             for beat in range(2, 4):
                 hit(at + beat * BEAT, 0.8)
         else:
@@ -335,9 +357,9 @@ def compose(length):
             elif sixteenth % 2 == 1:
                 drums.add(at + sixteenth * 0.125, hat(0.02), 0.24, -0.3)
 
-        # A small tune over the two loudest parts.
-        if bar in (7, 8, 9, 16, 17, 18, 19):
-            line = {0: (76, 79), 1: (81, 79), 2: (79, 76), 3: (74, 71)}[(bar - 2) % 4]
+        # A small tune over the loudest parts.
+        if part == "tune":
+            line = MELODY[root]
             tune.add(at, pluck(line[0] + 12, 1.2, 0.5), 0.2, -0.2)
             tune.add(at + 0.75, pluck(line[1] + 12, 1.2, 0.5), 0.2, 0.2)
             tune.add(at + 1.5, pluck(line[0] + 7, 0.9, 0.5), 0.15, 0.1)
