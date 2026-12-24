@@ -3,6 +3,7 @@ package database_test
 import (
 	"context"
 	"fmt"
+	"os"
 	"sync"
 	"testing"
 	"time"
@@ -76,6 +77,29 @@ func TestMigrateCreatesTheSchemaOnAnEmptyDatabase(t *testing.T) {
 
 	require.NoError(t, database.Migrate(t.Context(), db), "a second run is a no-op")
 	require.Equal(t, latestVersions(t), appliedSchemaVersions(t, db))
+}
+
+// The server stays down while a schema file fails, and an empty database hides
+// what rows refuse: a trigger against updates, a new column without a default.
+func TestMigrateRunsOnADatabaseInUse(t *testing.T) {
+	t.Parallel()
+	db := testdb.Open(t, testdb.NewEmptyURL(t))
+	require.NoError(t, database.MigrateUpTo(t.Context(), db, 9036))
+	rows, err := os.ReadFile("testdata/database_in_use_at_9036.sql")
+	require.NoError(t, err)
+	require.NoError(t, db.RunInTx(t.Context(), nil, func(ctx context.Context, tx bun.Tx) error {
+		_, err := tx.ExecContext(ctx, string(rows))
+		return err
+	}))
+
+	require.NoError(t, database.Migrate(t.Context(), db))
+
+	// 9037 tells older receipts whether their sender could approve.
+	var approving []string
+	require.NoError(t, db.NewRaw("SELECT id FROM publication_authorizations WHERE actor_approves").Scan(t.Context(), &approving))
+	require.Equal(t, []string{"by-admin"}, approving)
+	_, err = db.ExecContext(t.Context(), "UPDATE publication_authorizations SET actor_approves = true")
+	require.ErrorContains(t, err, "receipts are immutable")
 }
 
 func TestMigrateRollsBackAFailingFile(t *testing.T) {

@@ -23,6 +23,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 ## Database
 
 - PostMovo's schema files start at 9001. Applied files are never edited.
+- A schema file runs on filled tables when the server starts, and the app stays down while one fails. `TestMigrateRunsOnADatabaseInUse` runs every new file on a database with a row in each table: give it the rows your file changes. Publication receipts and provider records refuse `UPDATE` or `DELETE` by trigger.
 - Deleting a feature does not drop its tables: no migration removes data. Tables without code are left alone.
 
 ## Look
