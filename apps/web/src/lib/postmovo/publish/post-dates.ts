@@ -23,10 +23,17 @@ export function createPostDates(timeZone: string): PostDates {
 		day: 'numeric',
 		hour: 'numeric',
 		minute: '2-digit',
-		timeZoneName: 'shortOffset',
 		timeZone
 	});
+	const offset = new Intl.DateTimeFormat('en', { timeZoneName: 'shortOffset', timeZone });
+	// Some languages write the zone between the day and the time; it reads better last.
+	const zone = (date: Date) =>
+		offset.formatToParts(date).find((part) => part.type === 'timeZoneName')?.value ?? '';
 	const write = (format: Intl.DateTimeFormat) => (at: string | undefined) =>
 		at ? format.format(new Date(at)) : '';
-	return { day: write(day), time: write(time), moment: write(moment) };
+	return {
+		day: write(day),
+		time: write(time),
+		moment: (at) => (at ? `${moment.format(new Date(at))} ${zone(new Date(at))}`.trimEnd() : '')
+	};
 }

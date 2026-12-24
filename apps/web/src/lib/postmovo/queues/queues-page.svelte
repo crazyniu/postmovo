@@ -190,7 +190,7 @@
 				</Toolbar.Fill>
 				{#if groups.length}
 					<PickMenu
-						label={m.preview_groups()}
+						label={m.postmovo_connections_groups()}
 						value={group}
 						options={groupOptions}
 						onpick={(value) => (group = value)}

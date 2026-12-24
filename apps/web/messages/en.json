@@ -2641,6 +2641,7 @@
 	"postmovo_first_channel_body": "Choose a network you post to. You can add more later.",
 	"postmovo_connections_new": "New connection",
 	"postmovo_connections_all_groups": "All groups",
+	"postmovo_connections_groups": "Groups",
 	"postmovo_connections_account_id": "Account ID",
 	"postmovo_connections_needs_reconnect": "Needs reconnection",
 	"postmovo_connections_healthy": "Healthy",

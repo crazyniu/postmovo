@@ -282,7 +282,9 @@
 
 	const columns: TableColumn<SocialAccount>[] = $derived([
 		{ id: 'account', label: m.common_account(), cell: accountCell, fill: true },
-		...(canEdit ? [{ id: 'groups', label: m.preview_groups(), cell: groupsCell }] : []),
+		...(canEdit
+			? [{ id: 'groups', label: m.postmovo_connections_groups(), cell: groupsCell }]
+			: []),
 		{ id: 'id', label: m.postmovo_connections_account_id(), cell: idCell },
 		{ id: 'status', label: m.common_status(), cell: statusCell },
 		{ id: 'connected', label: m.postmovo_tools_connected(), cell: connectedCell }
@@ -362,7 +364,7 @@
 					{#if canEdit}
 						<PickMenu
 							icon="layout"
-							heading={m.preview_groups()}
+							heading={m.postmovo_connections_groups()}
 							label={m.postmovo_groups_title()}
 							value={filter.group}
 							options={groupOptions}

@@ -99,7 +99,7 @@
 				{#if kind}
 					<PanelRow icon="user" label={m.media_type()}>{kind}</PanelRow>
 				{/if}
-				<PanelRow icon="layout" label={m.preview_groups()}
+				<PanelRow icon="layout" label={m.postmovo_connections_groups()}
 					>{groups.map((group) => group.name).join(', ') || m.common_none()}</PanelRow
 				>
 				<PanelRow icon="code" label={m.postmovo_connections_account_id()}

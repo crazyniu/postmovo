@@ -76,7 +76,7 @@ export function postFilterGroups({
 		},
 		{
 			id: 'groups',
-			label: m.preview_groups(),
+			label: m.postmovo_connections_groups(),
 			options: groups.map((group) => ({ value: group.id, label: group.name })),
 			chosen: filter.groupIds,
 			onchange: (ids) => filter.set({ groups: ids })
