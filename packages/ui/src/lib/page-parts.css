@@ -926,6 +926,80 @@
     user-select: all;
   }
 
+  /* Split view: a list, and beside it what is open from it, over the whole page. */
+  [data-slot="panes"] {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(20rem, 1fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  [data-slot="panes"] > section {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+  }
+  [data-slot="panes"] > section + section {
+    border-inline-start: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="pane-bar"],
+  [data-slot="pane-title"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--theme-control-gap);
+    border-block-end: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="pane-bar"] {
+    min-height: calc(var(--theme-control-height) + 1rem);
+    padding-inline: var(--theme-page-gutter);
+  }
+  [data-slot="pane-title"] {
+    justify-content: space-between;
+    min-height: calc(var(--theme-control-height) + 0.5rem);
+    padding-inline: var(--theme-page-gutter);
+    background: var(--background);
+  }
+  [data-slot="pane-title"] > h2 {
+    color: var(--muted-foreground);
+    font-size: var(--theme-type-metadata-size);
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+  [data-slot="pane-scroll"] {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-slot="pane-row"] {
+    display: flex;
+    align-items: center;
+    gap: var(--theme-page-gutter);
+    width: 100%;
+    padding: var(--theme-page-gutter);
+    border-block-end: var(--theme-border-width) var(--theme-border-style) var(--border);
+    text-align: start;
+  }
+  button[data-slot="pane-row"]:is(:hover, [aria-current="true"]) {
+    background: var(--muted);
+  }
+  button[data-slot="pane-row"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  /* Split part: one piece of the open thing, such as a comment with its replies. */
+  [data-slot="pane-part"] {
+    padding: var(--theme-page-gutter);
+    border-block-end: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="pane-part"]:empty {
+    display: none;
+  }
+
   /* Stat strip: numbers side by side in one frame, each with its name above it. */
   [data-slot="stat-strip"] {
     display: grid;

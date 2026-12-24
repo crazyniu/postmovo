@@ -6,6 +6,7 @@ import { m } from '#lib/paraglide/messages.js';
 type ExampleValue =
 	| string
 	| number
+	| boolean
 	| readonly ExampleValue[]
 	| { readonly [field: string]: ExampleValue };
 
@@ -31,6 +32,7 @@ export type ApiPageID =
 	| 'posts'
 	| 'queues'
 	| 'analytics'
+	| 'inbox'
 	| 'links'
 	| 'media'
 	| 'webhooks'
@@ -249,6 +251,41 @@ export const apiPages = {
 			method: 'POST',
 			path: '/analytics/refresh',
 			title: m.postmovo_api_do_analytics_refresh,
+			body: workspace
+		}
+	]),
+	inbox: apiPage(m.common_inbox, [
+		{
+			operation: 'list-engagement',
+			folder: 'engagement',
+			method: 'GET',
+			path: '/engagement',
+			title: m.postmovo_api_do_comments,
+			query: { ...workspace, kind: 'comment', unread_only: 'true' }
+		},
+		{
+			operation: 'queue-engagement-action',
+			folder: 'engagement',
+			method: 'POST',
+			path: '/engagement/{item_id}/actions',
+			title: m.postmovo_api_do_comment_reply,
+			id: 'COMMENT_ID',
+			body: { ...workspace, action: 'reply', message: 'Thank you!' }
+		},
+		{
+			operation: 'set-engagement-state',
+			folder: 'engagement',
+			method: 'POST',
+			path: '/engagement/state',
+			title: m.postmovo_api_do_comment_answered,
+			body: { ...workspace, ids: ['COMMENT_ID'], read: true }
+		},
+		{
+			operation: 'refresh-engagement',
+			folder: 'engagement',
+			method: 'POST',
+			path: '/engagement/refresh',
+			title: m.postmovo_api_do_comments_refresh,
 			body: workspace
 		}
 	]),

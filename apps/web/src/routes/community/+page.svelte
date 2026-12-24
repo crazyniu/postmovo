@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
-	import CommunityPage from '#lib/postmovo/community/community-page.svelte';
+	import InboxPage from '#lib/postmovo/community/inbox-page.svelte';
 </script>
 
 <svelte:head>
-	<title>{m.common_inbox()} - PostMovo</title>
+	<title>{m.common_comments()} - PostMovo</title>
 </svelte:head>
 
-<CommunityPage />
+<InboxPage kind="comment" />

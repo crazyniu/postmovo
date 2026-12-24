@@ -41,7 +41,7 @@ const (
 	// ErrPersonDeletes refuses deleting a published video.
 	ErrPersonDeletes refusal = "A video on YouTube can only be deleted by a person: open the post in PostMovo and delete it there."
 	// ErrPersonModerates refuses hiding, deleting or liking a comment.
-	ErrPersonModerates refusal = "On YouTube a person hides, deletes and likes comments themselves: open the comment in Community in PostMovo."
+	ErrPersonModerates refusal = "On YouTube a person hides, deletes and likes comments themselves: open the comment in the Inbox in PostMovo."
 	// ErrNoStoredComment refuses a reply that has no comment to wait under.
 	ErrNoStoredComment refusal = "A YouTube reply waits under its comment until a person sends it, and PostMovo does not have this comment yet. Refresh Community, then reply to the comment there."
 )

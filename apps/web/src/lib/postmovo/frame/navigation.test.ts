@@ -49,6 +49,9 @@ describe('the sidebar', () => {
 		expect(framePageOf(posts, '/channels/abc')?.id).toBe('queues');
 		expect(framePageOf(posts, '/calendar')?.id).toBe('all');
 		expect(framePages(posts, client)).toEqual([]);
+		const inbox = frameEntryOf('/community/mentions');
+		expect(framePageOf(inbox, '/community/mentions')?.id).toBe('mentions');
+		expect(framePageOf(inbox, '/community')?.id).toBe('comments');
 		expect(framePages(frameEntryOf('/media'), editor)).toEqual([]);
 	});
 

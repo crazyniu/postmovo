@@ -16,7 +16,7 @@ function requestURL(endpoint: Endpoint, api: string, workspaceId: string): strin
 	const path = endpoint.path
 		.replace('{workspace_id}', workspaceId || 'WORKSPACE_ID')
 		.replace('{account_id}', 'CHANNEL_ID')
-		.replace('{id}', endpoint.id ?? 'ID');
+		.replace(/\{(?:id|item_id)\}/, endpoint.id ?? 'ID');
 	const query = Object.entries(endpoint.query ?? {}).map(
 		([name, value]) => `${name}=${encodeURIComponent(fill(value, workspaceId))}`
 	);

@@ -30,8 +30,8 @@
 		loadingItems?: number;
 		/** Mount content during its first load so child reads can start behind the page placeholder. */
 		mountWhileLoading?: boolean;
-		/** Let a canvas or calendar own scrolling within the remaining page height. */
-		contentLayout?: 'document' | 'fill';
+		/** Let a canvas or calendar own scrolling within the remaining page height; two panes also take the page's edges. */
+		contentLayout?: 'document' | 'fill' | 'split';
 		children?: Snippet;
 	}
 

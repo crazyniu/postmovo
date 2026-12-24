@@ -256,7 +256,7 @@ var pushWordsEnglish = pushWords{
 	failed: "A post didn’t go out", failedOn: "Not on %s",
 	risk: "A planned post is at risk", signedOut: "%s signed you out", signedOutText: "%s waits until you sign in again",
 	comment: "New comment", mention: "Someone mentioned you", review: "New review", by: "%s on %s",
-	replyFailed: "Your reply wasn’t sent", replyFailedText: "Open Community and try again.",
+	replyFailed: "Your reply wasn’t sent", replyFailedText: "Open the Inbox and try again.",
 	turn: "Your turn on %s", turnText: "Tap, and we copy the text and save your media for you.",
 	slots: "%s free slots tomorrow", slot: "A free slot tomorrow", slotsText: "Fill one with an idea you already have.",
 	toReview: "A post needs your OK", toReviewText: "Look at it and approve it, or ask for a change.",

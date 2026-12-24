@@ -122,6 +122,11 @@
 		}
 	}
 
+	/* Two panes reach the edges of the page. */
+	[data-slot='page-container'][data-theme-content][data-content-layout='split'] {
+		padding: 0;
+	}
+
 	/* The section picker shows on phones only; its empty row must not add a gap. */
 	@media (min-width: 48rem) {
 		[data-slot='page-navigation']:has(> [data-testid='settings-navigation']) {

@@ -55,9 +55,9 @@ describe('localizeNotification', () => {
 				actions: [{ label: 'Open item', href, kind: 'primary' }]
 			})
 		);
-		expect(result.href).toBe('/community?tab=mentions');
+		expect(result.href).toBe('/community/mentions');
 		expect(result.actions).toEqual([
-			{ label: 'Open Community', href: '/community?tab=mentions', kind: 'primary' }
+			{ label: 'Open Inbox', href: '/community/mentions', kind: 'primary' }
 		]);
 	});
 

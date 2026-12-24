@@ -26,9 +26,9 @@ const tagSavedViews = "Saved views"
 // savedViewLimit is Buffer's limit of views a person keeps.
 const savedViewLimit = 25
 
-// savedViewPages are the pages a view can point at: Publish (list and
-// calendar), Create, Community and Insights.
-var savedViewPages = []string{"/publications", "/calendar", "/create", "/community", "/insights"}
+// savedViewPages are the pages a view can point at: Posts (list and
+// calendar), Create, Inbox (comments and mentions) and Analytics.
+var savedViewPages = []string{"/publications", "/calendar", "/create", "/community", "/community/mentions", "/insights"}
 
 // SavedViewsHandler serves a person's saved views.
 type SavedViewsHandler struct {
@@ -252,7 +252,7 @@ func savedViewName(raw string) (string, error) {
 // savedViewPath accepts only a local path to one of the pages a view can
 // point at, so a stored view can never lead outside the app.
 func savedViewPath(raw string) (string, error) {
-	invalid := huma.Error400BadRequest("path must be a Publish, Create, Community or Insights page")
+	invalid := huma.Error400BadRequest("path must be a Posts, Create, Inbox or Analytics page")
 	parsed, err := url.Parse(raw)
 	if err != nil || parsed.Scheme != "" || parsed.Host != "" || parsed.Fragment != "" || strings.Contains(raw, "\\") {
 		return "", invalid

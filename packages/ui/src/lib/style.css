@@ -234,11 +234,11 @@ svg[data-mirror-rtl]:dir(rtl) {
     padding-block: calc(var(--theme-space) * 5);
   }
 
-  [data-slot="page-container"][data-content-layout="fill"] {
+  [data-slot="page-container"]:is([data-content-layout="fill"], [data-content-layout="split"]) {
     min-height: 0;
   }
 
-  [data-content-layout="fill"] > [data-slot="page-content"] {
+  :is([data-content-layout="fill"], [data-content-layout="split"]) > [data-slot="page-content"] {
     display: flex;
     flex: 1;
     min-height: 0;

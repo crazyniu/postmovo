@@ -1,6 +1,6 @@
 <script lang="ts">
 	// PostMovo fork: X bills every reply that is read there, so a plan holds a
-	// number of them. Community says so once they are used up.
+	// number of them. The Inbox says so once they are used up.
 	import { Button } from '@openpost/ui/components/button';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
