@@ -1290,18 +1290,16 @@ class _Issues extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (post.empty) return const SizedBox();
     final c = context.c;
     final words = ref.watch(wordsProvider(Localizations.localeOf(context).languageCode)).value;
     final rows = <(Channel, Json)>[
-      for (final ch in chosen)
-        for (final issue in post.fits[ch.id]?.errors ?? const <Json>[]) (ch, issue),
+      if (!post.empty)
+        for (final ch in chosen)
+          for (final issue in post.fits[ch.id]?.errors ?? const <Json>[]) (ch, issue),
     ];
-    return AnimatedSize(
-      duration: Motion.tab,
-      alignment: Alignment.topCenter,
+    return Reveal(
       child: rows.isEmpty
-          ? const SizedBox(width: double.infinity)
+          ? null
           : Container(
               margin: const EdgeInsets.only(top: 16),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),

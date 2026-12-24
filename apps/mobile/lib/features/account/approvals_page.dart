@@ -47,6 +47,13 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
     super.dispose();
   }
 
+  /// A light tick in the hand when letting go would decide, and when it no longer would.
+  void _drag(double by) {
+    final before = _dx.abs() >= _throw;
+    setState(() => _dx += by);
+    if (before != _dx.abs() >= _throw) HapticFeedback.selectionClick();
+  }
+
   Future<void> _go(double to) async {
     _from = _dx;
     _to = to;
@@ -166,7 +173,7 @@ class _ApprovalsPageState extends ConsumerState<ApprovalsPage> with SingleTicker
                   ),
                 ),
               GestureDetector(
-                onHorizontalDragUpdate: _busy ? null : (d) => setState(() => _dx += d.delta.dx),
+                onHorizontalDragUpdate: _busy ? null : (d) => _drag(d.delta.dx),
                 onHorizontalDragEnd: _busy
                     ? null
                     : (d) {
@@ -298,11 +305,16 @@ class _Card extends StatelessWidget {
             right: lean < 0 ? 30 : null,
             child: Opacity(
               opacity: lean.abs().clamp(0, 1),
-              child: Pill(
-                lean > 0 ? t.approve : t.sendBack,
-                icon: lean > 0 ? 'check' : 'undo-2',
-                color: lean > 0 ? c.ok : c.bad,
-                ground: lean > 0 ? c.okSoft : c.badSoft,
+              child: AnimatedScale(
+                scale: lean.abs() >= 1 ? 1.18 : .9,
+                duration: context.calm ? Duration.zero : const Duration(milliseconds: 220),
+                curve: Motion.spring,
+                child: Pill(
+                  lean > 0 ? t.approve : t.sendBack,
+                  icon: lean > 0 ? 'check' : 'undo-2',
+                  color: lean > 0 ? c.ok : c.bad,
+                  ground: lean > 0 ? c.okSoft : c.badSoft,
+                ),
               ),
             ),
           ),
