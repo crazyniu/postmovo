@@ -1,15 +1,29 @@
-// PostMovo fork: Buffer's Insights ranges and the numbers it derives from
-// upstream's analytics overview.
+// The ranges of the Analytics page and the numbers it derives from the
+// analytics overview.
 import type { AnalyticsRangeDays } from '@openpost/query-catalog';
 import { dayInZone } from '../publish/queue.ts';
 
-export type InsightsRange = '7' | '30' | 'mtd' | 'custom';
+export const insightsRanges = ['7', '30', '90', '365', 'mtd', 'all'] as const;
+export type InsightsRange = (typeof insightsRanges)[number] | 'custom';
 export type RangeFilters = { days: AnalyticsRangeDays; from?: string; to?: string };
 export type RangeSelection = { range: InsightsRange; from: string; to: string };
+/** What the page asks the overview for. */
+export type InsightsFilters = RangeFilters & {
+	accountIds: readonly string[];
+	tagIds: readonly string[];
+};
+/** Posts read at a time; the page and its table ask for the same first ones. */
+export const postListSize = 10;
 type Measured = { value: number; measured: number };
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
-const dayMs = 86_400_000;
+const fixedDays = new Map<InsightsRange, AnalyticsRangeDays>([
+	['7', 7],
+	['30', 30],
+	['90', 90],
+	['365', 365],
+	['all', 0]
+]);
 
 export function rangeFromURL(url: { searchParams: Pick<URLSearchParams, 'get'> }): RangeSelection {
 	const from = url.searchParams.get('from') ?? '';
@@ -18,8 +32,7 @@ export function rangeFromURL(url: { searchParams: Pick<URLSearchParams, 'get'> }
 	if (range === 'custom' && isoDate.test(from) && isoDate.test(to) && from <= to) {
 		return { range, from, to };
 	}
-	if (range === '7' || range === 'mtd') return { range, from: '', to: '' };
-	return { range: '30', from: '', to: '' };
+	return { range: insightsRanges.find((id) => id === range) ?? '30', from: '', to: '' };
 }
 
 // Dates are days in the workspace's time zone: the server cuts ranges there.
@@ -33,7 +46,7 @@ export function rangeFilters(
 		const today = dayInZone(now, timeZone);
 		return { days: 0, from: `${today.slice(0, 8)}01`, to: today };
 	}
-	return { days: selection.range === '7' ? 7 : 30 };
+	return { days: fixedDays.get(selection.range) ?? 30 };
 }
 
 // The first and last day of a reported range, in the workspace's time zone. The
@@ -47,18 +60,6 @@ export function rangeDays(
 	return {
 		start: dayInZone(start, timeZone),
 		end: dayInZone(new Date(Date.parse(end) - 1), timeZone)
-	};
-}
-
-// The period before a range, the same number of days long.
-export function previousPeriod(start: string, end: string): { start: string; end: string } | null {
-	const from = Date.parse(start);
-	const to = Date.parse(end);
-	if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return null;
-	const days = Math.round((to - from) / dayMs) + 1;
-	return {
-		start: new Date(from - days * dayMs).toISOString().slice(0, 10),
-		end: new Date(from - dayMs).toISOString().slice(0, 10)
 	};
 }
 

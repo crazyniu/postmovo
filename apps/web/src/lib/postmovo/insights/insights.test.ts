@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
 	channelNumbers,
 	engagementRate,
-	previousPeriod,
 	rangeDays,
 	rangeFilters,
 	rangeFromURL,
@@ -26,6 +25,7 @@ describe('Insights ranges', () => {
 	it('turns a range into overview filters', () => {
 		const now = new Date('2026-12-18T10:00:00Z');
 		expect(rangeFilters({ range: '7', from: '', to: '' }, 'UTC', now)).toEqual({ days: 7 });
+		expect(rangeFilters({ range: 'all', from: '', to: '' }, 'UTC', now)).toEqual({ days: 0 });
 		expect(rangeFilters({ range: 'mtd', from: '', to: '' }, 'UTC', now)).toEqual({
 			days: 0,
 			from: '2026-12-01',
@@ -57,14 +57,6 @@ describe('Insights ranges', () => {
 			end: '2026-12-10'
 		});
 		expect(rangeDays(undefined, undefined, 'UTC')).toBeNull();
-	});
-
-	it('compares with the period just before, of the same length', () => {
-		expect(previousPeriod('2026-11-19', '2026-12-18')).toEqual({
-			start: '2026-10-20',
-			end: '2026-11-18'
-		});
-		expect(previousPeriod('2026-12-18', '2026-12-01')).toBeNull();
 	});
 });
 

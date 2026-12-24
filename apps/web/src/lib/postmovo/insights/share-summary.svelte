@@ -1,5 +1,5 @@
 <script lang="ts">
-	// PostMovo fork: share the period's headline numbers as a post. The server's
+	// Share the period's headline numbers as a post. The server's
 	// text-card renderer draws the picture, as for every recipe visual; Create
 	// post opens the composer with the text and the picture attached.
 	import { Button } from '@openpost/ui/components/button';
@@ -75,13 +75,10 @@
 				<Button
 					{...props}
 					variant="outline"
-					size="icon-sm"
-					class="size-11 md:size-8"
-					aria-label={m.postmovo_insights_share()}
 					title={m.postmovo_insights_share()}
 					data-testid="insights-share"
 				>
-					<ThemeIcon role="share" class="size-4" />
+					<ThemeIcon role="share" class="size-4" />{m.chart_share()}
 				</Button>
 			{/snippet}
 		</Popover.Trigger>
