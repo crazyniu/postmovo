@@ -61,7 +61,10 @@ const pages = {
 		description:
 			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them for you. Free for up to {free} channels.',
 		descriptionWithInsights:
-			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Insights. Free for {free} channels.'
+			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Insights. Free for {free} channels.',
+		// For a channel the Free plan leaves out.
+		descriptionPaid:
+			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Insights. {name} is part of the paid plans.'
 	},
 	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
 	// inside a sentence ("Schedule YouTube videos & shorts in bulk"). Use the words each network

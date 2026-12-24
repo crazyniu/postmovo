@@ -93,7 +93,7 @@ const home: typeof en = {
 		networks: '個可發佈的社群平台',
 		assistants: '款可連結的 AI 助理與代理',
 		free: '個頻道，免費方案就能用',
-		price: '每個頻道每月，年繳'
+		price: '每個頻道每月，年繳為 {yearly}'
 	},
 	cta: {
 		title: '讓社群貼文[按時發出]',

@@ -9,7 +9,7 @@ const features: typeof en = {
 	page: {
 		cta: 'Commencer gratuitement',
 		pricing: 'Voir les tarifs',
-		note: 'Gratuit jusqu’à {free} canaux, puis à partir de {price} par canal et par mois',
+		note: 'Gratuit jusqu’à {free} canaux, puis {price} par canal et par mois',
 		sectionsLabel: '{name} en détail',
 		worksTitle: 'Canaux compatibles avec {name}',
 		worksText:

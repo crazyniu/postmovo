@@ -7,12 +7,12 @@ import type en from '../en/pricing';
 // is "l’offre gratuite".
 const pricing: typeof en = {
 	meta: {
-		title: 'Tarifs PostMovo : gratuit pour {free} canaux, dès {price} par canal',
+		title: 'Tarifs PostMovo : {free} canaux gratuits, puis {price} par canal',
 		description:
-			'PostMovo est gratuit jusqu’à {free} canaux. Essentials dès {essentials} et Team dès {team} par canal et par mois, facturés à l’année ; chaque canal de plus coûte moins cher.'
+			'PostMovo est gratuit jusqu’à {free} canaux. Ensuite, Essentials coûte {essentials} et Team {team} par canal et par mois. La facturation annuelle offre {months} mois.'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo est gratuit jusqu’à {free} canaux. Les offres payantes démarrent à {price} par canal et par mois, en facturation annuelle.',
+	line: 'PostMovo est gratuit jusqu’à {free} canaux. Les offres payantes démarrent à {price} par canal et par mois, ou {yearly} en facturation annuelle.',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
 		title: 'Des [tarifs] qui suivent vos canaux',
@@ -38,7 +38,7 @@ const pricing: typeof en = {
 		billedMonthly: 'facturation mensuelle',
 		// Read by screen readers on each card's button: "Commencer avec l’offre Team".
 		ctaLabel: '{cta} avec l’offre {plan}',
-		note: 'Chaque compte démarre avec l’offre gratuite. Passez à une offre payante dans l’application quand il vous faut plus de canaux ou que vous voulez faire venir votre équipe.',
+		note: 'Chaque compte démarre avec l’offre gratuite. Vous pouvez essayer Team gratuitement pendant {trial} jours, sans carte. Passez à une offre payante dans l’application quand il vous faut plus de canaux ou que vous voulez faire venir votre équipe.',
 		free: {
 			name: 'Gratuit',
 			tagline: 'Pour démarrer et essayer tous les canaux qui comptent pour vous.',
@@ -66,7 +66,8 @@ const pricing: typeof en = {
 				'Canaux X',
 				'Publications programmées, threads et idées illimités',
 				'Groupes de canaux',
-				'1 utilisateur'
+				'1 utilisateur',
+				'{essentialsKeys} clés API et plus de requêtes API'
 			],
 			cta: 'Commencer'
 		},
@@ -78,7 +79,8 @@ const pricing: typeof en = {
 				'Membres d’équipe illimités',
 				'Niveaux d’accès',
 				'Validation des contenus',
-				'Plusieurs espaces de travail'
+				'Plusieurs espaces de travail',
+				'{teamKeys} clés API et le maximum de requêtes API'
 			],
 			cta: 'Commencer'
 		}
@@ -93,7 +95,7 @@ const pricing: typeof en = {
 		title: 'Comparez ce qu’inclut chaque offre',
 		lede: 'Les agents IA, l’API, la boîte de réception et les Statistiques sont inclus dans toutes les offres. Les offres payantes ajoutent des canaux, des options de publication et le travail en équipe.',
 		feature: 'Fonctionnalité',
-		from: 'À partir de {price} par canal',
+		from: '{price} par canal et par mois',
 		included: 'Inclus',
 		notIncluded: 'Non inclus',
 		values: {
@@ -159,6 +161,7 @@ const pricing: typeof en = {
 					mcp: 'Serveur MCP pour Claude, ChatGPT, Cursor et d’autres',
 					api: 'API REST et SDK TypeScript',
 					apiKeys: 'Clés API par personne',
+					apiRequests: 'Requêtes API par mois pour chacun des 10 premiers canaux',
 					cli: 'CLI et nœud n8n',
 					webhooks: 'Webhooks'
 				}
@@ -177,7 +180,7 @@ const pricing: typeof en = {
 			{
 				question: 'PostMovo est-il gratuit ?',
 				answer: [
-					'Oui. L’offre gratuite vous permet de connecter jusqu’à {free} canaux et de programmer des publications sans rien payer. Les offres payantes démarrent à {price} par canal et par mois, en facturation annuelle.'
+					'Oui. L’offre gratuite vous permet de connecter jusqu’à {free} canaux et de programmer des publications sans rien payer. Les offres payantes démarrent à {price} par canal et par mois, ou {yearly} en facturation annuelle.'
 				]
 			},
 			{
@@ -201,7 +204,7 @@ const pricing: typeof en = {
 			{
 				question: 'Vaut-il mieux payer au mois ou à l’année ?',
 				answer: [
-					'Les deux sont possibles. En facturation annuelle, vous payez {paid} mois pour une année complète : vous économisez donc {months} mois.'
+					'Les deux sont possibles. En facturation annuelle, vous payez {paid} mois pour une année complète : un canal Essentials revient alors à {yearly} par mois au lieu de {price}.'
 				]
 			},
 			{

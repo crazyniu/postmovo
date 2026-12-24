@@ -26,7 +26,7 @@ const websiteId = `${siteUrl}/#website`;
 const softwareId = `${siteUrl}/#software`;
 const organizationId = `${siteUrl}/#organization`;
 
-// One offer per plan. A paid plan's price is its lowest rate: one channel, billed yearly.
+// One offer per plan. A paid plan's price is what one channel costs, billed monthly.
 function offers() {
 	const base = { '@type': 'Offer', priceCurrency: 'USD', url: `${siteUrl}/pricing` };
 	return [
@@ -37,11 +37,12 @@ function offers() {
 			price: '0'
 		},
 		...(['essentials', 'team'] as const).map((id) => {
-			const price = String(planMonthly(id, 1, 'yearly'));
+			const price = String(planMonthly(id, 1, 'monthly'));
 			return {
 				...base,
 				name: `${brand.name} ${id === 'team' ? 'Team' : 'Essentials'}`,
-				description: 'Per connected channel per month, billed yearly.',
+				description:
+					'Per connected channel per month, billed monthly. Yearly billing saves two months.',
 				price,
 				priceSpecification: {
 					'@type': 'UnitPriceSpecification',

@@ -52,7 +52,10 @@ const pages: typeof en = {
 		description:
 			'Programmez vos {formatsText} sur {name} depuis un seul calendrier et laissez votre agent IA les rédiger. Gratuit jusqu’à {free} canaux.',
 		descriptionWithInsights:
-			'Programmez vos {formatsText} sur {name} avec votre agent IA et voyez ce qui marche. Gratuit jusqu’à {free} canaux.'
+			'Programmez vos {formatsText} sur {name} avec votre agent IA et voyez ce qui marche. Gratuit jusqu’à {free} canaux.',
+		// For a channel the Free plan leaves out.
+		descriptionPaid:
+			'Programmez vos {formatsText} sur {name} avec votre agent IA et voyez ce qui marche. {name} fait partie des offres payantes.'
 	},
 	// What each channel publishes. `title` stands alone as a label or follows a colon in a heading;
 	// `text` sits inside a sentence after "vos" ("Programmez vos vidéos et Shorts sur YouTube").

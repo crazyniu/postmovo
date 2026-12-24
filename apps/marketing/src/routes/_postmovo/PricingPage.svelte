@@ -5,7 +5,8 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Doodle from './Doodle.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
-	import { fill, localize, messages } from './i18n';
+	import { currentLocale, fill, localize, messages } from './i18n';
+	import { siteLocale } from './i18n/locales';
 	import { reveal } from './motion';
 	import {
 		comparison,
@@ -22,12 +23,13 @@
 
 	// Buffer's pricing layout: one channel count and one billing choice drive every card.
 	let channels = $state(1);
-	let cycle = $state<BillingCycle>('yearly');
+	// It opens on monthly billing, like the plans panel in the app.
+	let cycle = $state<BillingCycle>('monthly');
 
 	// Every text comes from the page's language; every number comes from pricing.ts.
 	const t = $derived(messages().pricing);
 	const cards = $derived(planCards(t));
-	const compare = $derived(comparison(t));
+	const compare = $derived(comparison(t, siteLocale(currentLocale()).lang));
 	const say = (text: string) => fill(text, pricingValues);
 
 	// Set by the first change, so prices tick and the saving pops only in answer to the visitor.
@@ -152,7 +154,7 @@
 				</article>
 			{/each}
 		</div>
-		<p class="pm-prc-note">{t.plans.note}</p>
+		<p class="pm-prc-note">{say(t.plans.note)}</p>
 	</section>
 
 	<section class="pm-section pm-section--tight" aria-labelledby="pm-vol-title">
@@ -207,7 +209,7 @@
 										>{plan.id === 'free'
 											? usd(0)
 											: fill(t.compare.from, {
-													price: usd(planMonthly(plan.id, 1, 'yearly'))
+													price: usd(planMonthly(plan.id, 1, cycle))
 												})}</span
 									>
 								</th>

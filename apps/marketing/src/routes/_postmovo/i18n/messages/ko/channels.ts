@@ -293,7 +293,10 @@ const channels: typeof en = {
 			},
 			free: {
 				question: '무료 {name} 예약 게시 도구가 있나요?',
-				answer: '{pricing}'
+				answer: '{pricing}',
+				// For a channel the Free plan leaves out.
+				answerPaid:
+					'{name} 채널은 유료 플랜에 포함됩니다. 요금은 채널당 월 {price}부터이며, 연간 결제 시 월 {yearly}부터입니다. 무료 플랜으로는 다른 채널을 {free}개까지 연결할 수 있습니다.'
 			},
 			analytics: {
 				question: 'PostMovo는 어떤 {name} 분석 데이터를 보여 주나요?',

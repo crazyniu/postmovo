@@ -6,12 +6,12 @@ import type en from '../en/pricing';
 // sign next to one. Essentials and Team stay in English; the free plan is "Grátis".
 const pricing: typeof en = {
 	meta: {
-		title: 'Preços do PostMovo: {free} canais grátis, desde {price} por canal',
+		title: 'Preços do PostMovo: {free} canais grátis, depois {price} por canal',
 		description:
-			'O PostMovo é grátis para até {free} canais. O Essentials começa em {essentials} e o Team em {team} por canal ao mês, com cobrança anual, e cada canal extra custa menos.'
+			'O PostMovo é grátis para até {free} canais. Depois, o Essentials custa {essentials} e o Team {team} por canal ao mês. A cobrança anual economiza {months} meses.'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'O PostMovo é grátis para até {free} canais. Os planos pagos começam em {price} por canal ao mês, com cobrança anual.',
+	line: 'O PostMovo é grátis para até {free} canais. Os planos pagos começam em {price} por canal ao mês, ou {yearly} na cobrança anual.',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
 		title: '[Preços] que acompanham seus canais',
@@ -37,7 +37,7 @@ const pricing: typeof en = {
 		billedMonthly: 'cobrança mensal',
 		// Read by screen readers on each card's button: "Começar no plano Team".
 		ctaLabel: '{cta} no plano {plan}',
-		note: 'Toda conta começa no plano Grátis. Faça upgrade no app quando precisar de mais canais ou quiser trazer sua equipe.',
+		note: 'Toda conta começa no plano Grátis. Você pode testar o Team de graça por {trial} dias, sem cartão. Faça upgrade no app quando precisar de mais canais ou quiser trazer sua equipe.',
 		free: {
 			name: 'Grátis',
 			tagline: 'Para começar e testar todos os canais que importam para você.',
@@ -65,7 +65,8 @@ const pricing: typeof en = {
 				'Canais do X',
 				'Posts agendados, threads e ideias sem limite',
 				'Grupos de canais',
-				'1 usuário'
+				'1 usuário',
+				'{essentialsKeys} chaves de API e mais requisições'
 			],
 			cta: 'Começar'
 		},
@@ -77,7 +78,8 @@ const pricing: typeof en = {
 				'Membros de equipe ilimitados',
 				'Níveis de acesso',
 				'Aprovação de conteúdo',
-				'Vários espaços de trabalho'
+				'Vários espaços de trabalho',
+				'{teamKeys} chaves de API e o máximo de requisições'
 			],
 			cta: 'Começar'
 		}
@@ -92,7 +94,7 @@ const pricing: typeof en = {
 		title: 'Compare o que cada plano inclui',
 		lede: 'Agentes de IA, API, caixa de entrada e Análises estão em todos os planos. Os planos pagos adicionam canais, extras de publicação e trabalho em equipe.',
 		feature: 'Funcionalidade',
-		from: 'A partir de {price} por canal',
+		from: '{price} por canal ao mês',
 		included: 'Incluído',
 		notIncluded: 'Não incluído',
 		values: {
@@ -159,6 +161,7 @@ const pricing: typeof en = {
 					mcp: 'Servidor MCP para Claude, ChatGPT, Cursor e outros',
 					api: 'API REST e SDK para TypeScript',
 					apiKeys: 'Chaves de API por pessoa',
+					apiRequests: 'Requisições de API por mês para cada um dos 10 primeiros canais',
 					cli: 'CLI e node do n8n',
 					webhooks: 'Webhooks'
 				}
@@ -177,7 +180,7 @@ const pricing: typeof en = {
 			{
 				question: 'O PostMovo é grátis?',
 				answer: [
-					'Sim. No plano Grátis, você conecta até {free} canais e agenda posts sem pagar nada. Os planos pagos começam em {price} por canal ao mês, com cobrança anual.'
+					'Sim. No plano Grátis, você conecta até {free} canais e agenda posts sem pagar nada. Os planos pagos começam em {price} por canal ao mês, ou {yearly} na cobrança anual.'
 				]
 			},
 			{
@@ -201,7 +204,7 @@ const pricing: typeof en = {
 			{
 				question: 'Devo pagar por mês ou por ano?',
 				answer: [
-					'Como preferir. Na cobrança anual, você paga {paid} meses e usa o ano inteiro, ou seja, economiza {months} meses.'
+					'Como preferir. Na cobrança anual, você paga {paid} meses e usa o ano inteiro: um canal do Essentials sai por {yearly} ao mês em vez de {price}.'
 				]
 			},
 			{

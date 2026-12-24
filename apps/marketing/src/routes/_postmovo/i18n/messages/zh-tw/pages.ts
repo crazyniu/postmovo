@@ -53,7 +53,10 @@ const pages: typeof en = {
 		description:
 			'用一個行事曆排程 {name} {formatsText}，並讓 AI 代理幫你起草。最多 {free} 個頻道免費。',
 		descriptionWithInsights:
-			'用一個行事曆排程 {name} {formatsText}，讓 AI 代理幫你起草，再到「數據分析」看出什麼有效。最多 {free} 個頻道免費。'
+			'用一個行事曆排程 {name} {formatsText}，讓 AI 代理幫你起草，再到「數據分析」看出什麼有效。最多 {free} 個頻道免費。',
+		// For a channel the Free plan leaves out.
+		descriptionPaid:
+			'用一個行事曆排程 {name} {formatsText}，讓 AI 代理幫你起草，再到「數據分析」看出什麼有效。{name} 需要付費方案。'
 	},
 	// What each channel publishes, in the words each network uses in Taiwan. `title` stands alone
 	// as a label or ends a heading; `text` sits inside a sentence. In Chinese the two are the same.

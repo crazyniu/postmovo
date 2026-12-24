@@ -11,7 +11,7 @@ const features: typeof en = {
 	page: {
 		cta: '무료로 시작하기',
 		pricing: '요금제 보기',
-		note: '채널 {free}개까지 무료, 이후 채널당 월 {price}부터',
+		note: '채널 {free}개까지 무료, 이후 채널당 월 {price}',
 		sectionsLabel: '{name} 기능 소개',
 		worksTitle: '{name} 기능을 지원하는 채널',
 		worksText:

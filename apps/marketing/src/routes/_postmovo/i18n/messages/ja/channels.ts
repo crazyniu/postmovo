@@ -292,7 +292,10 @@ const channels: typeof en = {
 			},
 			free: {
 				question: '無料で使える{name}予約投稿ツールはありますか？',
-				answer: '{pricing}'
+				answer: '{pricing}',
+				// For a channel the Free plan leaves out.
+				answerPaid:
+					'{name}は有料プランで使えます。料金は1チャンネルあたり月額{price}から、年払いなら{yearly}からです。無料プランでは、ほかのチャンネルを{free}つまで接続できます。'
 			},
 			analytics: {
 				question: 'PostMovoでは{name}のどんな分析データを見られますか？',

@@ -54,7 +54,10 @@ const pages: typeof en = {
 		description:
 			'Programa {formatsText} de {name} desde un solo calendario y deja los borradores a tu agente de IA. Gratis hasta {free} canales.',
 		descriptionWithInsights:
-			'Programa {formatsText} de {name} en un solo calendario, con tu agente de IA, y mira qué funciona. Gratis hasta {free} canales.'
+			'Programa {formatsText} de {name} en un solo calendario, con tu agente de IA, y mira qué funciona. Gratis hasta {free} canales.',
+		// For a channel the Free plan leaves out.
+		descriptionPaid:
+			'Programa {formatsText} de {name} en un solo calendario, con tu agente de IA, y mira qué funciona. {name} forma parte de los planes de pago.'
 	},
 	// What each channel publishes. `title` stands alone as a label or follows a colon; `text` sits
 	// inside a sentence ("Programa videos y Shorts de YouTube en bloque"). Reels, Shorts and Pines

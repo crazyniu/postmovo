@@ -1,4 +1,4 @@
-Our pick among the Metricool alternatives is PostMovo. Its Free plan includes LinkedIn and has no monthly limit on posts, where Metricool's free plan stops at 20 and leaves LinkedIn and X out. On paid plans there is no surcharge for X, and approvals cost $10 per channel for any number of people.
+Our pick among the Metricool alternatives is PostMovo. Its Free plan includes LinkedIn and has no monthly limit on posts, where Metricool's free plan stops at 20 and leaves LinkedIn and X out. On paid plans there is no surcharge for X, and approvals cost $12 per channel for any number of people.
 
 We make PostMovo. The prices of all tools come from the makers' own pages, opened in December 2026.
 

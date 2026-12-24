@@ -94,7 +94,7 @@ const home: typeof en = {
 		networks: '개 소셜 네트워크에 게시',
 		assistants: '개 AI 어시스턴트와 에이전트 연결 가능',
 		free: '개 채널까지 무료 플랜으로 사용',
-		price: '채널당 월 요금, 연간 결제 기준'
+		price: '채널당 월 요금, 연간 결제 시 {yearly}'
 	},
 	cta: {
 		title: '소셜 미디어를 [일정대로] 게시하세요',

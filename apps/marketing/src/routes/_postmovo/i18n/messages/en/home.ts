@@ -89,11 +89,11 @@ const home = {
 		title: 'The numbers, up front',
 		text: 'What PostMovo covers and what it costs, before you sign up.',
 		button: 'See pricing',
-		// Each line stands under a big number: 26, 20, 3, $5.
+		// Each line stands under a big number: channels, assistants, free channels, the monthly price.
 		networks: 'social networks to publish to',
 		assistants: 'AI assistants and agents you can connect',
 		free: 'channels on the free plan',
-		price: 'a month per channel, billed yearly'
+		price: 'a month per channel, or {yearly} billed yearly'
 	},
 	cta: {
 		title: 'Put your social media [on a schedule]',

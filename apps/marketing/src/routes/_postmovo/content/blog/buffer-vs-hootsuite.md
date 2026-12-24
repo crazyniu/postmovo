@@ -1,4 +1,4 @@
-Buffer charges per channel and has no private messages or listening. Hootsuite charges per user and starts at $69 a month. If you want Buffer's price without its short list of networks, look at PostMovo as the third option: $5 per channel, 27 networks, approvals for any number of people.
+Buffer charges per channel and has no private messages or listening. Hootsuite charges per user and starts at $69 a month. If you want Buffer's price without its short list of networks, look at PostMovo as the third option: $6 per channel, or $5 with yearly billing, 27 networks, approvals for any number of people.
 
 We make PostMovo. The numbers for the other two come from the [Buffer](https://buffer.com/pricing) and [Hootsuite](https://www.hootsuite.com/plans) pricing pages, opened in December 2026.
 
@@ -88,7 +88,7 @@ If you move from another tool, delete each post there once it is in the new queu
 
 ### Is Buffer or Hootsuite better for small businesses?
 
-Between the two, the sums favor Buffer: five accounts cost $25 a month against $69. For the same $25, PostMovo adds 16 networks that Buffer does not list, and full-length YouTube videos.
+Between the two, the sums favor Buffer: with yearly billing, five accounts cost $25 a month against $69. For the same $25, PostMovo adds 16 networks that Buffer does not list, and full-length YouTube videos.
 
 ### Is Hootsuite more expensive than Buffer?
 

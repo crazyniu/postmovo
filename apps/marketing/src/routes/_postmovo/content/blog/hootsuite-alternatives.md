@@ -1,4 +1,4 @@
-For a small team, our pick among the Hootsuite alternatives is PostMovo: five accounts cost $25 a month instead of $69, three channels are free, and approvals cost $10 per channel for any number of people instead of $399 per user. It publishes to 27 networks and shows comments and numbers on every plan.
+For a small team, our pick among the Hootsuite alternatives is PostMovo: with yearly billing, five accounts cost $25 a month instead of $69 and approvals cost $10 per channel for any number of people instead of $399 per user. Three channels are free. It publishes to 27 networks and shows comments and numbers on every plan.
 
 We make PostMovo. Hootsuite's prices are from [its plans page](https://www.hootsuite.com/plans), the others from the makers' own pages, all opened in December 2026. They are per month with yearly billing.
 

@@ -53,7 +53,10 @@ const pages: typeof en = {
 		description:
 			'Plane {formatsText} für {name} in einem Kalender und lass sie von deinem KI-Agenten entwerfen. Bis zu {free} Kanäle kostenlos.',
 		descriptionWithInsights:
-			'Plane {formatsText} für {name} in einem Kalender, mit Entwürfen deines KI-Agenten, und sieh, was ankam. {free} Kanäle kostenlos.'
+			'Plane {formatsText} für {name} in einem Kalender, mit Entwürfen deines KI-Agenten, und sieh, was ankam. {free} Kanäle kostenlos.',
+		// For a channel the Free plan leaves out.
+		descriptionPaid:
+			'Plane {formatsText} für {name} in einem Kalender, mit Entwürfen deines KI-Agenten, und sieh, was ankam. {name} gehört zu den bezahlten Tarifen.'
 	},
 	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
 	// inside a sentence ("Plane Videos und Shorts für YouTube gebündelt ein").

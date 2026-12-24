@@ -7,12 +7,12 @@ import type en from '../en/pricing';
 // is 無料プラン in running text.
 const pricing: typeof en = {
 	meta: {
-		title: 'PostMovoの料金：{free}チャンネルまで無料、以降は1チャンネル{price}から',
+		title: 'PostMovoの料金：{free}チャンネルまで無料、以降は1チャンネル{price}',
 		description:
-			'PostMovoは{free}チャンネルまで無料です。年払いの場合、1チャンネルあたり月額でEssentialsは{essentials}から、Teamは{team}から。チャンネルを増やすほど、追加分の単価は下がります。'
+			'PostMovoは{free}チャンネルまで無料です。以降は1チャンネルあたり月額で、Essentialsが{essentials}、Teamが{team}。年払いなら{months}か月分お得です。'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovoは{free}チャンネルまで無料です。有料プランは、年払いで1チャンネルあたり月額{price}からです。',
+	line: 'PostMovoは{free}チャンネルまで無料です。有料プランは1チャンネルあたり月額{price}から、年払いなら{yearly}からです。',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
 		title: 'チャンネル数で決まる[料金]',
@@ -38,7 +38,7 @@ const pricing: typeof en = {
 		billedMonthly: '月払い',
 		// Read by screen readers on each card's button: "Teamプランで始める".
 		ctaLabel: '{plan}プランで{cta}',
-		note: 'すべてのアカウントは無料プランから始まります。チャンネルを増やしたいときや、チームを招待したいときは、アプリ内でアップグレードできます。',
+		note: 'すべてのアカウントは無料プランから始まります。Teamはカード登録なしで{trial}日間、無料で試せます。チャンネルを増やしたいときや、チームを招待したいときは、アプリ内でアップグレードできます。',
 		free: {
 			name: '無料',
 			tagline: 'まず使い始めて、気になるチャンネルをすべて試したい方に。',
@@ -66,7 +66,8 @@ const pricing: typeof en = {
 				'Xチャンネル',
 				'予約投稿、スレッド、アイデアが無制限',
 				'チャンネルグループ',
-				'1ユーザー'
+				'1ユーザー',
+				'APIキー{essentialsKeys}個と、より多くのAPIリクエスト'
 			],
 			cta: '始める'
 		},
@@ -74,7 +75,13 @@ const pricing: typeof en = {
 			name: 'Team',
 			tagline: '一緒に計画、レビュー、公開するチームや代理店の方に。',
 			listLabel: 'Essentialsのすべてに加えて：',
-			features: ['チームメンバー無制限', 'アクセス権限', '投稿の承認', '複数のワークスペース'],
+			features: [
+				'チームメンバー無制限',
+				'アクセス権限',
+				'投稿の承認',
+				'複数のワークスペース',
+				'APIキー{teamKeys}個と、最も多いAPIリクエスト'
+			],
 			cta: '始める'
 		}
 	},
@@ -88,7 +95,7 @@ const pricing: typeof en = {
 		title: 'プランごとの機能を比較',
 		lede: 'AIエージェント、API、受信トレイ、インサイトはすべてのプランで使えます。有料プランでは、チャンネル数、公開まわりの機能、チームでの共同作業が加わります。',
 		feature: '機能',
-		from: '1チャンネル{price}から',
+		from: '1チャンネル月額{price}',
 		included: '利用可',
 		notIncluded: '利用不可',
 		values: {
@@ -154,6 +161,7 @@ const pricing: typeof en = {
 					mcp: 'Claude、ChatGPT、Cursorなどに対応するMCPサーバー',
 					api: 'REST APIとTypeScript SDK',
 					apiKeys: '1人あたりのAPIキー',
+					apiRequests: '1チャンネルあたりの月間APIリクエスト数（10チャンネルまで加算）',
 					cli: 'CLIとn8nノード',
 					webhooks: 'Webhook'
 				}
@@ -172,7 +180,7 @@ const pricing: typeof en = {
 			{
 				question: 'PostMovoは無料ですか？',
 				answer: [
-					'はい。無料プランでは、{free}チャンネルまで接続して、費用なしで投稿を予約できます。有料プランは、年払いで1チャンネルあたり月額{price}からです。'
+					'はい。無料プランでは、{free}チャンネルまで接続して、費用なしで投稿を予約できます。有料プランは1チャンネルあたり月額{price}から、年払いなら{yearly}からです。'
 				]
 			},
 			{
@@ -196,7 +204,7 @@ const pricing: typeof en = {
 			{
 				question: '月払いと年払い、どちらがよいですか？',
 				answer: [
-					'どちらでも大丈夫です。年払いなら{paid}か月分の料金で1年間使えるので、{months}か月分お得です。'
+					'どちらでも大丈夫です。年払いなら{paid}か月分の料金で1年間使えます。Essentialsの1チャンネルは、月払いの{price}に対して月あたり{yearly}になります。'
 				]
 			},
 			{

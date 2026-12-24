@@ -93,7 +93,7 @@ const home: typeof en = {
 		networks: '个可发布的平台',
 		assistants: '款可连接的 AI 助手与智能体',
 		free: '个渠道，免费版就能用',
-		price: '每个渠道每月，按年付费'
+		price: '每个渠道每月，按年付费为 {yearly}'
 	},
 	cta: {
 		title: '让社交媒体[按时发布]',

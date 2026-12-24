@@ -55,7 +55,10 @@ const pages: typeof en = {
 		description:
 			'在一个日历上定时发布 {name} {formatsText}，草稿交给 AI 智能体来写。最多 {free} 个渠道免费。',
 		descriptionWithInsights:
-			'在一个日历上定时发布 {name} {formatsText}，草稿交给 AI 智能体来写，再到“洞察”里看清什么内容有效。最多 {free} 个渠道免费。'
+			'在一个日历上定时发布 {name} {formatsText}，草稿交给 AI 智能体来写，再到“洞察”里看清什么内容有效。最多 {free} 个渠道免费。',
+		// For a channel the Free plan leaves out.
+		descriptionPaid:
+			'在一个日历上定时发布 {name} {formatsText}，草稿交给 AI 智能体来写，再到“洞察”里看清什么内容有效。{name} 需要付费版。'
 	},
 	// What each channel publishes, in the words the networks use in Simplified Chinese. `title`
 	// and `text` are the same here: Chinese has no capitals to tell them apart.

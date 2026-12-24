@@ -59,7 +59,7 @@ Customers who left Facebook need the opening hours too. Add [Instagram](/channel
 
 [Connect your Facebook Page for free](https://app.postmovo.com/register)
 
-The Free plan holds 10 scheduled posts per channel, which is five weeks at two posts a week. [Paid plans](/pricing) start at $5 per channel a month, billed yearly, and have no such limit.
+The Free plan holds 10 scheduled posts per channel, which is five weeks at two posts a week. [Paid plans](/pricing) start at $6 per channel a month, or $5 with yearly billing, and have no such limit.
 
 ### Plan further ahead than 29 days
 

@@ -300,7 +300,10 @@ const channels: typeof en = {
 			},
 			free: {
 				question: 'Existe um agendador gratuito para o {name}?',
-				answer: '{pricing}'
+				answer: '{pricing}',
+				// For a channel the Free plan leaves out.
+				answerPaid:
+					'O {name} faz parte dos planos pagos, que começam em {price} por canal ao mês, ou {yearly} na cobrança anual. O plano Grátis cobre outros {free} canais.'
 			},
 			analytics: {
 				question: 'Quais análises do {name} o PostMovo mostra?',

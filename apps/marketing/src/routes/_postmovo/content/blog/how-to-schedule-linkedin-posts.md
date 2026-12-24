@@ -44,7 +44,7 @@ A good LinkedIn post is often the best thing you wrote that week, and other netw
 
 [Connect your LinkedIn account for free](https://app.postmovo.com/register)
 
-The Free plan has 10 scheduled posts per channel, which is three weeks at three posts a week. X is part of the [paid plans](/pricing), which start at $5 per channel a month, billed yearly.
+The Free plan has 10 scheduled posts per channel, which is three weeks at three posts a week. X is part of the [paid plans](/pricing), which start at $6 per channel a month, or $5 with yearly billing.
 
 After a few weeks, [Insights](/features/insights) lists your posts with the numbers LinkedIn reports. Sort them by engagement and look at the first lines of the top three. That is your next subject. Comments from both the profile and the page arrive in [Community](/features/community), so nothing waits unseen on the page.
 

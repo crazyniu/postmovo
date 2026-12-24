@@ -96,4 +96,4 @@ Yes. In Studio, open the video's visibility and pick a new date. In PostMovo, dr
 
 ### Is there a free way to schedule YouTube videos?
 
-Studio is free. PostMovo's Free plan covers three channels with 10 scheduled posts each. Paid plans start at $5 per channel a month, billed yearly, with no limit on scheduled posts.
+Studio is free. PostMovo's Free plan covers three channels with 10 scheduled posts each. Paid plans start at $6 per channel a month, or $5 with yearly billing, and have no limit on scheduled posts.

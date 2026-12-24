@@ -32,7 +32,7 @@
 	import { siteLocale } from './i18n/locales';
 	import type { ChannelsMessages } from './i18n/messages/en/channels';
 	import { play, reveal } from './motion';
-	import { localPricingLine, usd } from './pricing';
+	import { localPricingLine, paidChannel, pricingValues, usd } from './pricing';
 	import {
 		channelList,
 		channelName,
@@ -60,6 +60,7 @@
 	);
 	// What the sentences may name: the channel, what it publishes and the price.
 	const values = $derived({
+		...pricingValues,
 		name,
 		...channelFormats(channel, messages().pages),
 		names: listNames([name, ...crossTargets.map((target) => channelName(target))]),
@@ -128,7 +129,10 @@
 						? texts.faq.available.answerDraft
 						: texts.faq.available.answerOpen
 			},
-			texts.faq.free,
+			{
+				question: texts.faq.free.question,
+				answer: channel.slug === paidChannel ? texts.faq.free.answerPaid : texts.faq.free.answer
+			},
 			...(channel.insights ? [texts.faq.analytics] : []),
 			texts.faq.assistant,
 			texts.faq.api

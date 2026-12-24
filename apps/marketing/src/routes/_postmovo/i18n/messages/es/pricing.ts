@@ -6,12 +6,12 @@ import type en from '../en/pricing';
 // sign next to one. Essentials and Team stay in English; the free plan is "Gratis" in running text.
 const pricing: typeof en = {
 	meta: {
-		title: 'Precios de PostMovo: {free} canales gratis, desde {price} por canal',
+		title: 'Precios de PostMovo: {free} canales gratis, después {price} por canal',
 		description:
-			'PostMovo es gratis hasta {free} canales. Essentials empieza en {essentials} y Team en {team} por canal al mes, con facturación anual, y cada canal adicional cuesta menos.'
+			'PostMovo es gratis hasta {free} canales. Después, Essentials cuesta {essentials} y Team {team} por canal al mes. La facturación anual te ahorra {months} meses.'
 	},
 	// One sentence other pages quote when they mention the price.
-	line: 'PostMovo es gratis hasta {free} canales. Los planes de pago empiezan en {price} por canal al mes, con facturación anual.',
+	line: 'PostMovo es gratis hasta {free} canales. Los planes de pago empiezan en {price} por canal al mes, o {yearly} con facturación anual.',
 	hero: {
 		// The words in square brackets get the hand-drawn underline. Keep one bracketed part.
 		title: '[Precios] que se adaptan a tus canales',
@@ -37,7 +37,7 @@ const pricing: typeof en = {
 		billedMonthly: 'facturación mensual',
 		// Read by screen readers on each card's button: "Empezar con el plan Team".
 		ctaLabel: '{cta} con el plan {plan}',
-		note: 'Todas las cuentas empiezan en el plan Gratis. Mejora tu plan desde la aplicación cuando necesites más canales o quieras sumar a tu equipo.',
+		note: 'Todas las cuentas empiezan en el plan Gratis. Puedes probar Team gratis durante {trial} días, sin tarjeta. Mejora tu plan desde la aplicación cuando necesites más canales o quieras sumar a tu equipo.',
 		free: {
 			name: 'Gratis',
 			tagline: 'Para empezar y probar todos los canales que te interesan.',
@@ -65,7 +65,8 @@ const pricing: typeof en = {
 				'Canales de X',
 				'Publicaciones programadas, hilos e ideas sin límite',
 				'Grupos de canales',
-				'1 usuario'
+				'1 usuario',
+				'{essentialsKeys} claves de API y más solicitudes a la API'
 			],
 			cta: 'Empezar'
 		},
@@ -77,7 +78,8 @@ const pricing: typeof en = {
 				'Miembros del equipo ilimitados',
 				'Niveles de acceso',
 				'Aprobación de contenido',
-				'Varios espacios de trabajo'
+				'Varios espacios de trabajo',
+				'{teamKeys} claves de API y el máximo de solicitudes a la API'
 			],
 			cta: 'Empezar'
 		}
@@ -92,7 +94,7 @@ const pricing: typeof en = {
 		title: 'Compara lo que incluye cada plan',
 		lede: 'Los agentes de IA, la API, la bandeja de entrada y Estadísticas están en todos los planes. Los planes de pago añaden canales, extras de publicación y trabajo en equipo.',
 		feature: 'Función',
-		from: 'Desde {price} por canal',
+		from: '{price} por canal al mes',
 		included: 'Incluido',
 		notIncluded: 'No incluido',
 		values: {
@@ -158,6 +160,7 @@ const pricing: typeof en = {
 					mcp: 'Servidor MCP para Claude, ChatGPT, Cursor y más',
 					api: 'API REST y SDK de TypeScript',
 					apiKeys: 'Claves de API por persona',
+					apiRequests: 'Solicitudes a la API al mes por cada uno de los 10 primeros canales',
 					cli: 'CLI y nodo de n8n',
 					webhooks: 'Webhooks'
 				}
@@ -176,7 +179,7 @@ const pricing: typeof en = {
 			{
 				question: '¿PostMovo es gratis?',
 				answer: [
-					'Sí. Con el plan Gratis puedes conectar hasta {free} canales y programar publicaciones sin pagar nada. Los planes de pago empiezan en {price} por canal al mes, con facturación anual.'
+					'Sí. Con el plan Gratis puedes conectar hasta {free} canales y programar publicaciones sin pagar nada. Los planes de pago empiezan en {price} por canal al mes, o {yearly} con facturación anual.'
 				]
 			},
 			{
@@ -200,7 +203,7 @@ const pricing: typeof en = {
 			{
 				question: '¿Me conviene pagar al mes o al año?',
 				answer: [
-					'Como prefieras. Con la facturación anual pagas {paid} meses por un año completo, así que ahorras {months} meses.'
+					'Como prefieras. Con la facturación anual pagas {paid} meses por un año completo: un canal de Essentials sale entonces a {yearly} al mes en lugar de {price}.'
 				]
 			},
 			{

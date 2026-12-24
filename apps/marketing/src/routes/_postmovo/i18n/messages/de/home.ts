@@ -94,7 +94,7 @@ const home: typeof en = {
 		networks: 'soziale Netzwerke zum Veröffentlichen',
 		assistants: 'KI-Assistenten und -Agenten zum Verbinden',
 		free: 'Kanäle im kostenlosen Tarif',
-		price: 'pro Kanal und Monat bei jährlicher Abrechnung'
+		price: 'pro Kanal und Monat, bei jährlicher Abrechnung {yearly}'
 	},
 	cta: {
 		title: 'Bring deine Social-Media-Beiträge [in den Zeitplan]',

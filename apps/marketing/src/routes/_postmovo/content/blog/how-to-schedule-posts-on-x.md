@@ -1,4 +1,4 @@
-To schedule a post on X, write it at x.com, click the calendar icon below the text, choose a time and confirm. It is free, and the phone apps have the icon since late 2026. A thread, a poll or a post over 280 characters cannot be scheduled there. PostMovo schedules all three, from $5 per channel a month, and sends the same text to Bluesky, Threads or Mastodon.
+To schedule a post on X, write it at x.com, click the calendar icon below the text, choose a time and confirm. It is free, and the phone apps have the icon since late 2026. A thread, a poll or a post over 280 characters cannot be scheduled there. PostMovo schedules all three, for $6 per channel a month, and sends the same text to Bluesky, Threads or Mastodon.
 
 ## Schedule a post on X in the browser
 
@@ -58,7 +58,7 @@ If someone has to read the posts first, or several people write, that is a case 
 
 Other networks let approved apps publish at no cost. X charges per request. [The price list for its API](https://docs.x.com/x-api/getting-started/pricing) names $0.015 for creating a post and $0.20 for a post that contains a link.
 
-That sounds small until you count. Thirty posts with a link in a month cost the tool about six dollars, for one account. This is why several schedulers leave X out of their free plan or sell it separately. PostMovo does the same: no X on Free, and [paid plans](/pricing) from $5 per channel a month, billed yearly.
+That sounds small until you count. Thirty posts with a link in a month cost the tool about six dollars, for one account. This is why several schedulers leave X out of their free plan or sell it separately. PostMovo does the same: no X on Free, and [paid plans](/pricing) from $6 per channel a month, or $5 with yearly billing.
 
 X's own scheduler costs nothing and handles single posts. PostMovo pays off as soon as you write threads and polls, run a second account, or want the same thought on LinkedIn and Threads as well.
 

@@ -21,7 +21,7 @@
 	import { currentLocale, fill, localize, messages } from './i18n';
 	import { siteLocale } from './i18n/locales';
 	import { countUp, demo, play, reveal } from './motion';
-	import { freeChannels, localPricingLine, priceFrom, usd } from './pricing';
+	import { freeChannels, localPricingLine, priceFrom, pricingValues, usd } from './pricing';
 	import {
 		agents,
 		channelList,
@@ -108,7 +108,7 @@
 		{ value: String(channelList.length), label: t.facts.networks },
 		{ value: String(agents.length), label: t.facts.assistants },
 		{ value: String(freeChannels), label: t.facts.free },
-		{ value: usd(priceFrom), label: t.facts.price }
+		{ value: usd(priceFrom), label: fill(t.facts.price, pricingValues) }
 	]);
 
 	const faqs: FaqItem[] = $derived(

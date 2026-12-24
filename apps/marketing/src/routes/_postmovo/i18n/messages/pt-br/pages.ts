@@ -53,7 +53,10 @@ const pages: typeof en = {
 		description:
 			'Agende {formatsText} no {name} em um só calendário e deixe seu agente de IA criar os rascunhos. Grátis para até {free} canais.',
 		descriptionWithInsights:
-			'Agende {formatsText} no {name} em um só calendário, com seu agente de IA, e veja o que funciona. Grátis para até {free} canais.'
+			'Agende {formatsText} no {name} em um só calendário, com seu agente de IA, e veja o que funciona. Grátis para até {free} canais.',
+		// For a channel the Free plan leaves out.
+		descriptionPaid:
+			'Agende {formatsText} no {name} em um só calendário, com seu agente de IA, e veja o que funciona. O {name} faz parte dos planos pagos.'
 	},
 	// What each channel publishes. `title` is a label or follows a colon; `text` sits inside a
 	// sentence ("Agende vídeos e Shorts no YouTube em massa"). Reels, Stories, Shorts and Pins keep

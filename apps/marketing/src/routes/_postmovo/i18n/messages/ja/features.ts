@@ -10,7 +10,7 @@ const features: typeof en = {
 	page: {
 		cta: '無料で始める',
 		pricing: '料金を見る',
-		note: '{free}チャンネルまで無料、以降は1チャンネル月額{price}から',
+		note: '{free}チャンネルまで無料、以降は1チャンネル月額{price}',
 		sectionsLabel: '「{name}」でできること',
 		worksTitle: '「{name}」の対応チャンネル',
 		worksText:

@@ -93,7 +93,7 @@ const home: typeof en = {
 		networks: 'のSNSに投稿できます',
 		assistants: 'のAIアシスタントとエージェントを接続できます',
 		free: 'チャンネルまで無料プランで使えます',
-		price: '1チャンネルあたりの月額（年払い）'
+		price: '1チャンネルあたりの月額（年払いなら{yearly}）'
 	},
 	cta: {
 		title: 'SNSの投稿を[予定どおりに]',
