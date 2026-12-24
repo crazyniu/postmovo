@@ -52,7 +52,9 @@
 		>
 			{#if canSetGoal}
 				<a
-					href={resolveAppPath(`/channels/${encodeURIComponent(goalChannelId ?? '')}?goal=set`)}
+					href={resolveAppPath(
+						`/queues?channel=${encodeURIComponent(goalChannelId ?? '')}&goal=set`
+					)}
 					class="font-medium text-primary hover:underline"
 					data-testid="home-set-goal">{m.postmovo_goal_set()}</a
 				>

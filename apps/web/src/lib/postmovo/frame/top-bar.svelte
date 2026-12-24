@@ -43,9 +43,8 @@
 		aria-hidden="true"
 		data-testid="top-bar-title"
 	>
-		{#if section}<span class="font-normal text-muted-foreground"
-				>{section.label()} /
-			</span>{/if}{title}
+		{#if section}<span class="font-normal text-muted-foreground">{`${section.label()} / `}</span
+			>{/if}{title}
 	</p>
 	<div class="flex shrink-0 items-center gap-1.5">
 		{#if searchable}

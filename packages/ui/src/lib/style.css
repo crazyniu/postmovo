@@ -324,6 +324,11 @@ svg[data-mirror-rtl]:dir(rtl) {
     animation-timing-function: var(--theme-motion-exit-easing);
   }
 
+  /* An empty box is only its edge, so on dark it gets a clearer one than a field. */
+  .dark :is([data-slot="checkbox"], [data-slot="radio-group-item"]) {
+    --field-border: color-mix(in oklab, var(--muted-foreground) 55%, var(--field));
+  }
+
   [data-theme-switch="solid"] [role="switch"][data-state="checked"],
   [data-theme-checkbox="solid"] [data-slot="checkbox"][data-state="checked"],
   [data-theme-radio="solid"] [data-slot="radio-group-item"][data-state="checked"] {
