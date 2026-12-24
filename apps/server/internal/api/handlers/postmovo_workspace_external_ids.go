@@ -17,7 +17,7 @@ import (
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 )
 
-// PostMovo, as Zernio: API customers keep their own ID on a workspace, such as
+// PostMovo: API customers keep their own ID on a workspace, such as
 // the ID of the customer it serves, and find the workspace by it. Admins set
 // it; anyone who can read the workspace can find it by its ID.
 

@@ -444,8 +444,9 @@ func (s *Service) recordCredentialFailureTransition(ctx context.Context, db bun.
 	if !failureAt.IsZero() {
 		claim = claim.Where("(preflight_success_at IS NULL OR preflight_success_at < ?)", failureAt.UTC())
 	}
+	// The table has columns the model no longer lists, so name the model's own.
 	var account models.SocialAccount
-	if err := claim.Model(&account).Returning("*").Scan(ctx); err != nil {
+	if err := claim.Model(&account).Returning("?TableColumns").Scan(ctx); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
 		}

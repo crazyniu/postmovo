@@ -59,7 +59,6 @@ function renderPanel(fields: Partial<SocialAccount>, access: Partial<Workspace> 
 }
 
 it.each([
-	['a Zernio channel', { publishing_backend: 'zernio' }, '/accounts/{account_id}'],
 	['a channel that shares its sign-in', { grant_destination_count: 2 }, '/accounts/{account_id}'],
 	['a channel with its own sign-in', {}, '/accounts/{account_id}/grant']
 ] as const)('disconnects %s through the operation that accepts it', async (_name, fields, path) => {
@@ -71,11 +70,8 @@ it.each([
 	expect(remove).toHaveBeenCalledWith(path, { params: { path: { account_id: 'ch-1' } } });
 });
 
-it.each([
-	['an editor a Zernio channel', { publishing_backend: 'zernio' }, 'editor', true],
-	['an approver any channel', {}, 'approver', false]
-] as const)('does not offer %s to disconnect', async (_name, fields, role, canEdit) => {
-	renderPanel(fields, { role, can_edit: canEdit });
+it('does not offer an approver to disconnect a channel', async () => {
+	renderPanel({}, { role: 'approver', can_edit: false });
 	await page.getByRole('button', { name: 'More actions' }).click();
 	await expect.element(page.getByRole('menuitem', { name: 'Pause queue' })).toBeVisible();
 	await expect.element(page.getByRole('menuitem', { name: 'Disconnect' })).not.toBeInTheDocument();

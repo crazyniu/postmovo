@@ -32,7 +32,6 @@ import (
 )
 
 type Service struct {
-	connectionPublisher          func(context.Context, models.SocialAccount) (platform.Publisher, error)
 	db                           *bun.DB
 	tm                           *tokenmanager.TokenManager
 	providerMu                   sync.RWMutex
@@ -104,11 +103,6 @@ func (s *Service) SetProvider(platformName string, publisher platform.Publisher)
 	s.providerMu.Lock()
 	defer s.providerMu.Unlock()
 	s.providers[platformName] = publisher
-}
-
-// SetConnectionPublisher installs the workspace publishing connection resolver.
-func (s *Service) SetConnectionPublisher(resolve func(context.Context, models.SocialAccount) (platform.Publisher, error)) {
-	s.connectionPublisher = resolve
 }
 
 type publishJobTargets struct {

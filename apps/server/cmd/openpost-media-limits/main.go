@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -49,12 +48,7 @@ Sizes are exact bytes, durations are seconds, and attachment counts apply to eac
 | --- | --- | --- | --- | --- | --- | --- |
 `)
 	seenRows := make(map[string]bool)
-	// The native catalogue only: the Zernio route is hidden from customers
-	// (PostMovo fork), so its limits would describe a choice they don't have.
-	catalog := slices.DeleteFunc(slices.Clone(capabilities.All()), func(c capabilities.Capability) bool {
-		return c.Provider == capabilities.ProviderSnapchat
-	})
-	for _, capability := range catalog {
+	for _, capability := range capabilities.All() {
 		media := capability.Media
 		if len(media.AllowedMIMEs) == 0 {
 			continue

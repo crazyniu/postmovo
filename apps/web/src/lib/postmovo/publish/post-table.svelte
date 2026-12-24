@@ -1,5 +1,5 @@
 <script lang="ts">
-	// PostMovo fork: the Posts table, as Zernio's list view: one row per post
+	// PostMovo fork: the Posts table: one row per post
 	// with its channels, date and state, then its numbers from Insights. A
 	// number the networks have not reported shows as a dash. A click on a row
 	// opens the post's details.

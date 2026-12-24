@@ -1014,13 +1014,10 @@ func (h *PublicationHandler) resolveRenditionCapability(
 	return resolveStoredAccountCapability(account, resolveInput)
 }
 
-// resolveStoredAccountCapability picks the account's publishing backend from
-// stored state only: Zernio or the native catalog. Mutations must not make live
-// provider requests; the interactive capability resolver owns those.
+// resolveStoredAccountCapability resolves an account from stored state only.
+// Mutations must not make live provider requests; the interactive capability
+// resolver owns those.
 func resolveStoredAccountCapability(account models.SocialAccount, input capabilities.ResolveInput) capabilities.ResolvedCapability {
-	if account.PublishingConnectionID != "" {
-		return capabilities.ResolveZernio(account.Platform, input)
-	}
 	return capabilities.Resolve(account.Platform, input)
 }
 

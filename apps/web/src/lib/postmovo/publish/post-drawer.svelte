@@ -1,5 +1,5 @@
 <script lang="ts">
-	// PostMovo fork: a post's details in a side drawer, as Zernio's: what was
+	// PostMovo fork: a post's details in a side drawer: what was
 	// written, how it stands on each channel, each channel's own settings, and
 	// the numbers once it is out. It opens over the Posts page from any view,
 	// so the list stays where it was. Numbers are the stored ones Insights

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// PostMovo fork: the Posts page's three views, as Zernio's switch: a grid
+	// PostMovo fork: the Posts page's three views: a grid
 	// of post cards, a table with each post's numbers, and the calendar. The
 	// choice carries the page's filters and is remembered for the workspace.
 	import { page } from '$app/state';

@@ -157,7 +157,7 @@ func loadDestination(ctx context.Context, db bun.IDB, where string, args ...any)
 
 // Support reports whether the account can delete its posts.
 func Support(account models.SocialAccount, grantedScopes string) platform.PostDeleteSupport {
-	return platform.PostDeleteSupportFor(account.Platform, account.CapabilityState, account.PublishingConnectionID, grantedScopes)
+	return platform.PostDeleteSupportFor(account.Platform, account.CapabilityState, grantedScopes)
 }
 
 // Request queues deleting one published destination of a publication. The

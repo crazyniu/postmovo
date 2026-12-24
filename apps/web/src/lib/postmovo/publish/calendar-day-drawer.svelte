@@ -1,7 +1,6 @@
 <script lang="ts">
-	// PostMovo fork: one day of the Publish calendar in a side drawer, as
-	// Zernio's "+N more": every post of the day under the hour it goes out, as
-	// the cards of the Posts grid.
+	// PostMovo fork: one day of the Publish calendar in a side drawer: every
+	// post of the day under the hour it goes out, as the cards of the Posts grid.
 	import type { Snippet } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Sheet from '@openpost/ui/components/sheet';

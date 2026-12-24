@@ -206,7 +206,7 @@ func textCardSettingsEnabled(settingsJSON string) bool {
 }
 
 func accountSupportsTextCards(account models.SocialAccount, profile string) bool {
-	return account.PublishingConnectionID == "" && textcards.Supported(account.Platform, profile)
+	return textcards.Supported(account.Platform, profile)
 }
 
 func newAccountTextCardDefaults(account models.SocialAccount, settings map[string]any) map[string]any {

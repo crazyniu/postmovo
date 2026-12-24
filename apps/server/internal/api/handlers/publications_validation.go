@@ -67,7 +67,6 @@ func (h *PublicationHandler) refreshPublicationPublicMedia(ctx context.Context, 
 		ColumnExpr("DISTINCT m.*").
 		Join("JOIN rendition_media AS rm ON rm.media_id = m.id").
 		Join("JOIN renditions AS r ON r.id = rm.rendition_id").
-		Join("JOIN social_accounts AS a ON a.id = r.social_account_id AND a.publishing_connection_id IS NULL").
 		Where("r.publication_id = ?", publicationID).
 		Scan(ctx, &media); err != nil {
 		return huma.Error500InternalServerError("failed to load public media status")
@@ -88,7 +87,7 @@ func (h *PublicationHandler) validateDynamicPublicationCapabilities(ctx context.
 		if destination.rendition.ByPerson() {
 			continue
 		}
-		if destination.account.ID == "" || (destination.account.PublishingConnectionID != "" && destination.account.Platform != capabilities.ProviderTikTok) {
+		if destination.account.ID == "" {
 			continue
 		}
 		result, problem := h.refreshDestinationCapabilities(ctx, destination)
@@ -109,14 +108,6 @@ func (h *PublicationHandler) validateDynamicPublicationCapabilities(ctx context.
 
 func (h *PublicationHandler) refreshDestinationCapabilities(ctx context.Context, destination *validationDestination) (*platform.AccountCapabilityResult, *capabilities.ValidationIssue) {
 	account, rendition := destination.account, destination.rendition
-	if account.PublishingConnectionID != "" {
-		result := h.ConnectionCapabilities.tikTok(ctx, account, renditionCapability(account, rendition).OutputProfile)
-		if result.UnavailableReason != "" {
-			problem := dynamicPublicationIssue(rendition, "account_capability_refresh_failed", result.UnavailableReason, "privacy_level")
-			return nil, &problem
-		}
-		return &result, nil
-	}
 	// X can still check a post against its standard limits if a live lookup fails.
 	failure := func(code, message, field string) (*platform.AccountCapabilityResult, *capabilities.ValidationIssue) {
 		problem := dynamicPublicationIssue(rendition, code, message, field)
@@ -365,7 +356,7 @@ func validatePublicationSnapshot(snapshot publicationValidationSnapshot) []capab
 			segment = projectSegmentMentionText(segment, rendition, account, canonicalSegments, len(segments))
 			segmentSettings := mergePublicationSettings(destination.settings, segment.Settings)
 			issues = append(issues, validateTextCardOutput(rendition, segment, segmentSettings)...)
-			segmentIssues := validateRenditionOutput(account, rendition, segment, len(segments), capabilityMediaFromSummaries(segmentMedia[segmentIndex]), destinationMedia, segmentSettings)
+			segmentIssues := validateRenditionOutput(account, rendition, segment, capabilityMediaFromSummaries(segmentMedia[segmentIndex]), destinationMedia, segmentSettings)
 			for index := range segmentIssues {
 				setIssueSegmentPosition(&segmentIssues[index], segment.ID, segmentIndex)
 				segmentIssues[index].Scope = capabilities.SettingScopeSegment
@@ -421,9 +412,6 @@ func instagramLoginSettingsIssues(account models.SocialAccount, rendition models
 
 func accountMediaSettingsIssues(account models.SocialAccount, rendition models.Rendition, media MediaSummary) []capabilities.ValidationIssue {
 	issues := instagramLoginSettingsIssues(account, rendition, media.Settings)
-	if account.PublishingConnectionID != "" {
-		issues = capabilities.ZernioSettingsIssues(capabilities.Capability{Provider: account.Platform, Profile: rendition.Profile}, media.Settings)
-	}
 	for index := range issues {
 		issues[index].MediaID = media.ID
 		issues[index].ScopeID = media.ID
@@ -493,9 +481,6 @@ func (h *PublicationHandler) loadValidationAccountsWithDB(ctx context.Context, d
 }
 
 func renditionScopeIssues(rendition models.Rendition, account models.SocialAccount) []capabilities.ValidationIssue {
-	if account.PublishingConnectionID != "" {
-		return nil
-	}
 	granted := splitScopes(account.GrantedScopes)
 	capability, found := capabilities.FindOutput(account.Platform, rendition.OutputProfile)
 	if !found {
@@ -593,12 +578,6 @@ func (h *PublicationHandler) requireRenditionReadinessWithDB(
 	operation providerreadiness.Operation,
 	intent providerreadiness.ExecutionIntent,
 ) error {
-	if account.PublishingConnectionID != "" {
-		_, supported := capabilities.ZernioCapability(account.Platform, rendition.Profile, rendition.OutputProfile)
-		if rendition.Platform != account.Platform || !supported {
-			return fmt.Errorf("publishing connection does not support this output")
-		}
-	}
 	if h.readiness == nil {
 		return &providerreadiness.NotReadyError{Decision: providerreadiness.UnavailableDecision(operation)}
 	}
@@ -623,10 +602,6 @@ func (h *PublicationHandler) requireRenditionReadinessWithDB(
 }
 
 func renditionCapability(account models.SocialAccount, rendition models.Rendition) capabilities.Capability {
-	if account.PublishingConnectionID != "" {
-		capability, _ := capabilities.ZernioCapability(account.Platform, rendition.Profile, rendition.OutputProfile)
-		return capability
-	}
 	if capability, found := capabilities.FindOutput(account.Platform, rendition.OutputProfile); found {
 		return capability
 	}
@@ -705,12 +680,9 @@ func hasBlockingIssues(issues []capabilities.ValidationIssue) bool {
 	return false
 }
 
-func validateRenditionOutput(account models.SocialAccount, rendition models.Rendition, segment RenditionSegmentResponse, count int, media, destinationMedia []capabilities.MediaItem, settings map[string]any) []capabilities.ValidationIssue {
+func validateRenditionOutput(account models.SocialAccount, rendition models.Rendition, segment RenditionSegmentResponse, media, destinationMedia []capabilities.MediaItem, settings map[string]any) []capabilities.ValidationIssue {
 	title := publicationFirstNonEmpty(segment.Title, rendition.Title)
 	description := publicationFirstNonEmpty(segment.Description, rendition.Description)
-	if account.PublishingConnectionID != "" {
-		return capabilities.ValidateZernioSegment(rendition, count, segment.Body, title, description, media, settings)
-	}
 	issues := capabilities.ValidateSegmentOutput(rendition.Platform, rendition.OutputProfile, rendition.Profile, segment.Body, title, description, media, destinationMedia, settings)
 	return append(issues, instagramLoginSettingsIssues(account, rendition, settings)...)
 }
