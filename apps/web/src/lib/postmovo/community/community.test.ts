@@ -5,6 +5,7 @@ import {
 	communityViewFromURL,
 	groupByPost,
 	isUnanswered,
+	preparedReply,
 	sortGroups
 } from './community.ts';
 
@@ -42,6 +43,13 @@ describe('community', () => {
 		expect(isUnanswered({ is_ours: false, read_at: undefined })).toBe(true);
 		expect(isUnanswered({ is_ours: false, read_at: '2026-12-18T00:00:00Z' })).toBe(false);
 		expect(isUnanswered({ is_ours: true, read_at: undefined })).toBe(false);
+	});
+
+	it('offers the answer an app wrote only while the comment waits for one', () => {
+		const comment = { is_ours: false, read_at: undefined, prepared_reply: 'Thanks!' };
+		expect(preparedReply(comment)).toBe('Thanks!');
+		expect(preparedReply({ ...comment, read_at: '2026-12-18T00:00:00Z' })).toBe('');
+		expect(preparedReply({ ...comment, prepared_reply: undefined })).toBe('');
 	});
 
 	it('groups comments by post, newest post first', () => {

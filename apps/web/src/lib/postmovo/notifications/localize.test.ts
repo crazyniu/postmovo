@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { components } from '#lib/api/types.js';
+import { m } from '#lib/paraglide/messages.js';
 import { localizeNotification } from './localize.ts';
 
 type Notification = components['schemas']['UserNotification'];
@@ -93,7 +94,7 @@ describe('localizeNotification', () => {
 	});
 
 	it('says the other events from their facts and keeps their page', () => {
-		const said = (type: string, facts: Record<string, string | string[]>) => {
+		const said = (type: string, facts: Record<string, string | string[] | boolean>) => {
 			const href = '/somewhere?id=1';
 			const {
 				title,
@@ -128,6 +129,19 @@ describe('localizeNotification', () => {
 			'View posts'
 		]);
 		expect(said('post_review', { state: 'changes_requested' })[0]).toBe('Changes requested');
+		expect(said('post_review', { state: 'youtube_video' })).toEqual([
+			m.postmovo_notice_video(),
+			m.postmovo_notice_video_body(),
+			m.postmovo_notice_video_open()
+		]);
+		expect(said('post_review', { state: 'youtube_video', due: true })[1]).toBe(
+			m.postmovo_notice_video_due()
+		);
+		expect(said('post_review', { state: 'youtube_reply' })).toEqual([
+			m.postmovo_notice_prepared(),
+			m.postmovo_notice_prepared_body(),
+			m.postmovo_notice_prepared_open()
+		]);
 		expect(said('free_slots', { count: '1' })[0]).toBe('A free slot tomorrow');
 		expect(said('free_slots', { count: '3' })[0]).toBe('3 free slots tomorrow');
 		expect(said('post_reminder', { provider: 'youtube', text: 'Opening day' })).toEqual([

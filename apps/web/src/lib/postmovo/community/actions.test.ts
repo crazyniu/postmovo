@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { client } from '#lib/api/client.ts';
-import { commentAction, markAnswered } from './actions.ts';
+import { commentAction, discardPreparedReply, markAnswered } from './actions.ts';
 
 const post = vi.fn();
 const sent = { data: {}, response: new Response(null, { status: 200 }) };
@@ -40,6 +40,15 @@ describe('community actions', () => {
 
 		expect(await commentAction('user', 'ws', { id: 'c2' }, 'reply', 'Hello')).toEqual({ ok: true });
 		expect(post.mock.calls.map(([path]) => path)).toEqual(['/engagement/{item_id}/actions']);
+	});
+
+	it('throws away a prepared reply without marking its comment answered', async () => {
+		post.mockResolvedValueOnce(sent);
+
+		expect(await discardPreparedReply('ws', 'c4')).toEqual({ ok: true });
+		expect(post).toHaveBeenCalledWith('/engagement/state', {
+			body: { workspace_id: 'ws', ids: ['c4'], discard_reply: true }
+		});
 	});
 
 	it('reports a failed mark instead of throwing', async () => {

@@ -59,6 +59,18 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 			TypePostReview, facts{"state": "changes_requested"},
 			notice{"Changes requested", "Read the feedback and send a new version for review.", "View post", ""},
 		},
+		"a YouTube video to approve": {
+			TypePostReview, facts{"state": "youtube_video"},
+			notice{"A YouTube video needs your OK", "Look at it and approve it. It then goes out at its time.", "Look at the video", ""},
+		},
+		"a YouTube video whose time has come": {
+			TypePostReview, facts{"state": "youtube_video", "due": true},
+			notice{"A YouTube video needs your OK", "Its time has come. Approve it, and it goes out right away.", "Look at the video", ""},
+		},
+		"a YouTube reply to send": {
+			TypePostReview, facts{"state": "youtube_reply"},
+			notice{"A YouTube reply needs your OK", "It waits under its comment in Community until you send it.", "Look at the reply", ""},
+		},
 		"a free slot": {
 			TypeFreeSlots, facts{"count": "1"},
 			notice{"A free slot tomorrow", "Tomorrow’s queue has room for another post.", "Open calendar", ""},
