@@ -235,7 +235,7 @@ func runReviewOnlySweep(t *testing.T) map[string]sweepResult {
 		APITokenService:     tokens,
 		SessionService:      sessions.NewService(db),
 		CLIAuthService:      cliauth.NewService(db, tokens),
-		MCPOAuthService:     mcpoauth.NewService(db, tokens),
+		MCPOAuthService:     mcpoauth.NewService(db, tokens, "client-key"),
 		ExternalApps:        externalapps.NewService(db, tokens, "https://app.example.test"),
 		NotificationService: notificationService,
 		AnalyticsService:    analyticsservice.NewService(db, nil),

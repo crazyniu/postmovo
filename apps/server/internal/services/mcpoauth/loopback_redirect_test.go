@@ -25,7 +25,7 @@ func TestMetadataClientsUseAnyLoopbackPort(t *testing.T) {
 			`"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none"}`))
 	}))
 	t.Cleanup(client.Close)
-	service := NewService(db, apitokens.NewService(db))
+	service := NewService(db, apitokens.NewService(db), "client-key")
 	service.SetHTTPClient(client.Client())
 	verifier := strings.Repeat("c", 43)
 	authorize := func(redirectURI string) (*AuthorizationResult, error) {

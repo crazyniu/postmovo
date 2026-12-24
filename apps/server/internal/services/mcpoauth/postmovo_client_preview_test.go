@@ -22,7 +22,7 @@ func TestPreviewNamesTheClientAndWhereItReturns(t *testing.T) {
 			`"grant_types":["authorization_code"],"response_types":["code"],"token_endpoint_auth_method":"none"}`))
 	}))
 	t.Cleanup(client.Close)
-	service := NewService(db, apitokens.NewService(db))
+	service := NewService(db, apitokens.NewService(db), "client-key")
 	service.SetHTTPClient(client.Client())
 
 	preview, err := service.PreviewClient(ctx, client.URL+"/client.json", "http://127.0.0.1:53682/callback", "mcp:full")

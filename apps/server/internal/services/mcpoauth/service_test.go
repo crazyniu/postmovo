@@ -43,7 +43,7 @@ func TestCreateAndExchangeCodeWithClientMetadata(t *testing.T) {
 	t.Cleanup(client.Close)
 
 	verifier := strings.Repeat("a", 43)
-	service := NewService(db, apitokens.NewService(db))
+	service := NewService(db, apitokens.NewService(db), "client-key")
 	service.SetHTTPClient(client.Client())
 	created, err := service.CreateAuthorizationCode(ctx, AuthorizationRequest{
 		Actor:               workspaceaccess.ActorFacts{UserID: "user-1"},
@@ -119,7 +119,7 @@ func TestCreateAuthorizationCodeRejectsRedirectOutsideClientMetadata(t *testing.
 	}))
 	t.Cleanup(client.Close)
 
-	service := NewService(db, apitokens.NewService(db))
+	service := NewService(db, apitokens.NewService(db), "client-key")
 	service.SetHTTPClient(client.Client())
 	_, err := service.CreateAuthorizationCode(ctx, AuthorizationRequest{
 		UserID:              "user-1",
@@ -140,7 +140,7 @@ func TestExchangeCodeRejectsWrongVerifierAndResource(t *testing.T) {
 	db := newMCPOAuthTestDB(t)
 	seedMCPOAuthUser(ctx, t, db)
 	verifier := strings.Repeat("c", 43)
-	service := NewService(db, apitokens.NewService(db))
+	service := NewService(db, apitokens.NewService(db), "client-key")
 	created, err := service.CreateAuthorizationCode(ctx, AuthorizationRequest{
 		UserID:              "user-1",
 		ResponseType:        "code",

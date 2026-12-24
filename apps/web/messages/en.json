@@ -2372,6 +2372,7 @@
 	"postmovo_consent_no_channels": "Connect or remove channels",
 	"postmovo_consent_no_changes": "Change anything in {app}",
 	"postmovo_consent_all_workspaces": "All my workspaces",
+	"postmovo_consent_open": "Open {client}",
 	"postmovo_consent_returns_web": "After you allow, you go back to {host}.",
 	"postmovo_consent_returns_local": "After you allow, you go back to {client} on this computer.",
 	"postmovo_consent_disconnect": "Disconnect {client} anytime in Settings.",

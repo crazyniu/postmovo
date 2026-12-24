@@ -2,7 +2,8 @@ package mcpoauth
 
 import (
 	"context"
-	"net/url"
+
+	"github.com/openpost/backend/internal/oauthredirect"
 )
 
 // ClientPreview is what a consent screen shows about an MCP client before the
@@ -10,7 +11,7 @@ import (
 type ClientPreview struct {
 	Name         string
 	RedirectHost string
-	// Local reports a loopback redirect: the app runs on this computer.
+	// Local reports that the app runs on this computer.
 	Local bool
 }
 
@@ -22,9 +23,9 @@ func (s *Service) PreviewClient(ctx context.Context, clientID, redirectURI, scop
 		return ClientPreview{}, err
 	}
 	preview := ClientPreview{Name: name}
-	if parsed, err := url.Parse(redirectURI); err == nil {
+	if parsed, ok := oauthredirect.Parse(redirectURI); ok {
 		preview.RedirectHost = parsed.Hostname()
-		preview.Local = parsed.Scheme == "http" && isLoopbackHost(parsed.Hostname())
+		preview.Local = oauthredirect.OnComputer(parsed)
 	}
 	return preview, nil
 }
