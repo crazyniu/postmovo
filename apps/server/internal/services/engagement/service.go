@@ -274,7 +274,7 @@ func (s *Service) refreshWorkspace(ctx context.Context, workspaceID string, forc
 			continue
 		}
 		state := s.loadState(ctx, rendition.ID)
-		if !force && state != nil && state.NextSyncAt.After(now) {
+		if !force && state != nil && notDue(state.Status, state.NextSyncAt, now) {
 			continue
 		}
 		if account.Platform == "x" {

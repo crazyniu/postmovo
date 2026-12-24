@@ -93,6 +93,7 @@
 			captioningIds={media.captioningMediaIds}
 			failedCaptionIds={media.failedCaptionMediaIds}
 			editing={media.editingAltMediaId === mediaId}
+			status={media.fittingImageId === mediaId ? m.common_preparing_image() : ''}
 			onAltText={media.setMediaAltText}
 			onRetryCaption={media.retryMediaAltText}
 			onToggleAlt={() =>

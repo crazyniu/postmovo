@@ -256,6 +256,10 @@ export class ComposerMedia {
 		return this.pasteMediaUploadIssue() || m.tip_wait_for_uploads();
 	};
 
+	/** What sending still waits for: files on their way, or a smaller copy of a picture. */
+	waitReason = (): string =>
+		this.pasteMediaUploadBlocker() || (this.fittingImageId ? m.common_preparing_image() : '');
+
 	pasteMediaUploadIssue = (): string => {
 		const failedUpload = firstFailedPasteMediaUpload(this.pasteMediaUploads);
 		return failedUpload?.error || (failedUpload ? m.compose_upload_failed() : '');

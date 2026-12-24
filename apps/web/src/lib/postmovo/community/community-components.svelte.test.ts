@@ -109,4 +109,18 @@ it('marks a comment answered from its round button and links it on its network',
 		item: comment('1', '2026-12-19T10:00:00Z', { read_at: '2026-12-19T11:00:00Z' })
 	});
 	await expect.element(answered).toHaveAttribute('aria-pressed', 'true');
+
+	// Lemmy turns Markdown into bold text, so it is shown that way here too.
+	const words = { body: 'Also with **pictures**?', reply_body: 'Yes, with **pictures**.' };
+	await screen.rerender({
+		item: comment('1', '2026-12-19T10:00:00Z', { platform: 'lemmy', ...words })
+	});
+	await expect
+		.poll(() =>
+			page
+				.getByText('pictures', { exact: true })
+				.elements()
+				.map((element) => element.localName)
+		)
+		.toEqual(['strong', 'strong']);
 });

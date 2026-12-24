@@ -84,7 +84,7 @@ func (s *Service) refreshAccountActivity(ctx context.Context, workspaceID string
 			if err != nil {
 				return queued, err
 			}
-			if state.Status == "permission_required" || (!force && state.NextSyncAt.After(s.now())) {
+			if state.Status == "permission_required" || (!force && notDue(state.Status, state.NextSyncAt, s.now())) {
 				continue
 			}
 			payload, _ := json.Marshal(accountActivityJob{AccountID: account.ID, Feed: support.Feed, Generation: state.Generation})
