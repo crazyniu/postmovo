@@ -102,6 +102,7 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
     final foreign = _foreign(prices, _order), price = foreign ?? usd(_order.price);
     final abroad = foreign != null && prices?[_order.id]?.currency != 'USD';
     final closed = prices != null && (prices.isEmpty || !plan.openStores.contains(storeKey));
+    final most = mostSold(_order, prices?.keys ?? const []), sold = _order.channels <= most;
     final lost = plan.used - _order.channels;
     final same =
         widget.start != null &&
@@ -294,7 +295,7 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                                 ? t.getYearly(_order.name, price)
                                 : t.getMonthly(_order.name, price),
                             busy: _busy,
-                            onTap: plan.canManage && !same && _order.sold ? _buy : null,
+                            onTap: plan.canManage && !same && sold ? _buy : null,
                           ),
                           if (plan.trialOpen && plan.canManage)
                             Center(
@@ -320,8 +321,8 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
                           Text(
                             !plan.canManage
                                 ? t.ownerBuys
-                                : !_order.sold
-                                ? t.yearlyMost(_order.most, mostChannels)
+                                : !sold
+                                ? t.yearlyMost(most, mostChannels)
                                 : closed
                                 ? t.storeSoon(storeName)
                                 : _order.yearly
@@ -347,7 +348,8 @@ class _ChoosePlanPageState extends ConsumerState<ChoosePlanPage> {
   Widget _step(String icon, String label, int by) {
     final next = _order.channels + by;
     // One that is too dear by the year can still be made smaller.
-    final open = by < 0 ? next >= 1 : _order.copyWith(channels: next).sold;
+    final here = ref.watch(pricesProvider).value?.keys ?? const <String>[];
+    final open = by < 0 ? next >= 1 : next <= mostSold(_order, here);
     return Opacity(
       opacity: open ? 1 : .4,
       child: RoundButton(

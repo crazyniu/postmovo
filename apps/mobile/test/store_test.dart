@@ -125,6 +125,14 @@ void main() {
     expect(orderOf('postmovo'), isNull);
   });
 
+  test('a country without the dearest yearly plans stops at the ones it has', () {
+    const yearly = Order('team', 1, yearly: true);
+    expect(mostSold(yearly, const []), 8);
+    expect(mostSold(yearly, allProducts.map((o) => o.id)), 8);
+    expect(mostSold(yearly, const ['team6yearly', 'team7yearly', 'team10monthly']), 7);
+    expect(mostSold(yearly.copyWith(yearly: false), const ['team7yearly', 'team10monthly']), 10);
+  });
+
   test('only a larger plan starts at once', () {
     const team2 = Order('team', 2), essentials4 = Order('essentials', 4);
     expect(const Order('essentials', 5).outranks(team2), isTrue);
