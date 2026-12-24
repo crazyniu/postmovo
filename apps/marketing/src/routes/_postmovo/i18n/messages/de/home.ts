@@ -76,10 +76,28 @@ const home: typeof en = {
 		learnMore: 'Mehr erfahren',
 		docs: 'Zur Doku',
 		chatPrompt:
-			'Plane die drei Shorts dieser Woche für YouTube, TikTok und Instagram, eins pro Tag um 18 Uhr.',
+			'Plane die drei Videos dieser Woche für TikTok, Instagram und Facebook, eins pro Tag um 18 Uhr.',
 		chatReply:
 			'Erledigt. Ich habe deine drei Videos gefunden, für jedes Netzwerk eine Caption geschrieben und sie für Mo, Mi und Fr um 18:00 Uhr eingeplant.',
 		chatDone: 'In PostMovo geplant'
+	},
+	youtube: {
+		title: 'Jeder YouTube-Upload braucht deine Freigabe',
+		text: 'PostMovo nutzt YouTube API Services, um deine Videos zu veröffentlichen und ihre Kommentare und Zahlen zu zeigen. Ein Video geht nur raus, wenn du es sagst.',
+		approve: {
+			title: 'Du gibst jedes Video frei',
+			text: 'Du meldest dich bei PostMovo an, prüfst den Beitrag und planst oder veröffentlichst ihn. Ohne diesen Schritt geht nichts an YouTube.'
+		},
+		drafts: {
+			title: 'KI-Assistenten und Apps bereiten nur Entwürfe vor',
+			text: 'ChatGPT, Claude, API-Schlüssel, die CLI, n8n und andere verbundene Apps können kein YouTube-Video hochladen oder einplanen und keinen YouTube-Kommentar beantworten.'
+		},
+		data: {
+			title: 'Deine YouTube-Daten bleiben in PostMovo',
+			text: 'Nur du und dein Team seht die Kanaldetails, Video-Links, Kommentare und Zahlen von YouTube. Verbundene Apps bekommen sie nie.'
+		},
+		privacy: 'Datenschutzerklärung lesen',
+		docs: 'So läuft die Freigabe ab'
 	},
 	resources: {
 		eyebrow: 'Ressourcen',
@@ -126,13 +144,15 @@ const home: typeof en = {
 			{
 				question: 'Können KI-Assistenten wie ChatGPT oder Claude über PostMovo posten?',
 				answer: [
-					'Ja. Füge deinem Assistenten eine MCP-URL ({mcpUrl}) hinzu, melde dich bei PostMovo an und erlaube einen Workspace oder alle. Danach kann der Assistent deine Kanäle auflisten, Beiträge entwerfen, sie einplanen und über die Ergebnisse berichten.'
+					'Ja. Füge deinem Assistenten eine MCP-URL ({mcpUrl}) hinzu, melde dich bei PostMovo an und erlaube einen Workspace oder alle. Danach kann der Assistent deine Kanäle auflisten, Beiträge entwerfen, sie einplanen und über die Ergebnisse berichten.',
+					'Bei YouTube ist das anders: Der Assistent bereitet nur einen Entwurf vor, und du gibst jeden Upload in PostMovo frei. Deine YouTube-Kommentare, Zahlen und Kanaldetails sieht er nicht.'
 				]
 			},
 			{
 				question: 'Hat PostMovo eine API und Webhooks?',
 				answer: [
-					'Ja. Zu jedem Konto gehören die REST-API für Beiträge, Medien und Kanäle, Webhooks für Ereignisse bei Beiträgen und Kanälen, ein TypeScript-SDK, eine CLI und ein n8n-Node.'
+					'Ja. Zu jedem Konto gehören die REST-API für Beiträge, Medien und Kanäle, Webhooks für Ereignisse bei Beiträgen und Kanälen, ein TypeScript-SDK, eine CLI und ein n8n-Node.',
+					'Für YouTube bereitet die API nur Entwürfe vor, und du gibst jeden Upload in PostMovo frei.'
 				]
 			},
 			{

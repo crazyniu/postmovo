@@ -75,10 +75,28 @@ const home: typeof en = {
 		post: '投稿は、設定した時間どおりにキューに入ります。',
 		learnMore: '詳しく見る',
 		docs: 'ドキュメントを読む',
-		chatPrompt: '今週のShortsを3本、YouTube・TikTok・Instagramに予約して。1日1本、18時で。',
+		chatPrompt: '今週の動画を3本、TikTok・Instagram・Facebookに予約して。1日1本、18時で。',
 		chatReply:
 			'完了しました。動画を3本見つけ、SNSごとにキャプションを書いて、月・水・金の18:00に予約しました。',
 		chatDone: 'PostMovoで予約済み'
+	},
+	youtube: {
+		title: 'YouTubeへのアップロードは、毎回あなたが承認',
+		text: 'PostMovoはYouTube API Servicesを使って、動画を公開し、コメントや数字を表示します。動画が公開されるのは、あなたが決めたときだけです。',
+		approve: {
+			title: '動画は1本ずつ自分で承認',
+			text: 'PostMovoにログインして投稿を確認し、予約または公開します。この操作をしない限り、YouTubeには何も送られません。'
+		},
+		drafts: {
+			title: 'AIアシスタントやアプリは下書きまで',
+			text: 'ChatGPT、Claude、APIキー、CLI、n8nなどの連携アプリは、YouTubeの動画のアップロードも予約も、コメントへの返信もできません。'
+		},
+		data: {
+			title: 'YouTubeのデータはPostMovoの中だけ',
+			text: 'YouTubeのチャンネル情報、動画のリンク、コメント、数字を見られるのは、あなたとチームだけです。連携アプリには渡しません。'
+		},
+		privacy: 'プライバシーポリシーを読む',
+		docs: '承認のしくみを見る'
 	},
 	resources: {
 		eyebrow: 'リソース',
@@ -125,13 +143,15 @@ const home: typeof en = {
 			{
 				question: 'ChatGPTやClaudeなどのAIアシスタントは、PostMovo経由で投稿できますか？',
 				answer: [
-					'はい。MCPのURL（{mcpUrl}）を1つアシスタントに追加し、PostMovoにログインして、1つまたはすべてのワークスペースへのアクセスを許可します。あとはアシスタントが、チャンネルの一覧表示、投稿の下書き、予約、成果の報告まで行えます。'
+					'はい。MCPのURL（{mcpUrl}）を1つアシスタントに追加し、PostMovoにログインして、1つまたはすべてのワークスペースへのアクセスを許可します。あとはアシスタントが、チャンネルの一覧表示、投稿の下書き、予約、成果の報告まで行えます。',
+					'YouTubeは例外です。アシスタントができるのは下書きの準備までで、アップロードは毎回あなたがPostMovoで承認します。YouTubeのコメント、数字、チャンネル情報は、アシスタントには見えません。'
 				]
 			},
 			{
 				question: 'PostMovoにAPIやWebhookはありますか？',
 				answer: [
-					'はい。すべてのアカウントで、投稿・メディア・チャンネルを扱うREST API、投稿とチャンネルのイベントを受け取るWebhook、TypeScript SDK、CLI、n8nノードが使えます。'
+					'はい。すべてのアカウントで、投稿・メディア・チャンネルを扱うREST API、投稿とチャンネルのイベントを受け取るWebhook、TypeScript SDK、CLI、n8nノードが使えます。',
+					'YouTubeの場合、APIでできるのは下書きの準備までで、アップロードは毎回あなたがPostMovoで承認します。'
 				]
 			},
 			{

@@ -75,10 +75,28 @@ const home: typeof en = {
 		post: '貼文會進入你的佇列，在你設定的時間發出。',
 		learnMore: '了解更多',
 		docs: '閱讀文件',
-		chatPrompt: '把這週的三支 Shorts 排到 YouTube、TikTok 和 Instagram，每天一支，晚上 6 點發佈。',
+		chatPrompt: '把這週的三支影片排到 TikTok、Instagram 和 Facebook，每天一支，晚上 6 點發佈。',
 		chatReply:
 			'完成。我找到了你的三支影片，為每個平台各寫了一段說明文字，並排在週一、週三、週五晚上 6:00 發佈。',
 		chatDone: '已在 PostMovo 排程'
+	},
+	youtube: {
+		title: '每支 YouTube 影片都要你親自核准',
+		text: 'PostMovo 使用 YouTube API Services 發佈你的影片，並顯示影片的留言和數據。只有你決定了，影片才會發出去。',
+		approve: {
+			title: '每支影片都由你核准',
+			text: '你登入 PostMovo，檢查貼文，再排程或直接發佈。沒有這一步，什麼都不會傳到 YouTube。'
+		},
+		drafts: {
+			title: 'AI 助理和應用程式只能準備草稿',
+			text: 'ChatGPT、Claude、API 金鑰、CLI、n8n 和其他已連結的應用程式，都不能上傳 YouTube 影片、排程發佈，也不能回覆 YouTube 留言。'
+		},
+		data: {
+			title: 'YouTube 資料只留在 PostMovo',
+			text: 'YouTube 的頻道資訊、影片連結、留言和數據，只有你和你的團隊看得到，不會交給任何已連結的應用程式。'
+		},
+		privacy: '閱讀隱私權政策',
+		docs: '了解核准流程'
 	},
 	resources: {
 		eyebrow: '資源',
@@ -125,13 +143,15 @@ const home: typeof en = {
 			{
 				question: 'ChatGPT 或 Claude 這類 AI 助理可以透過 PostMovo 發文嗎？',
 				answer: [
-					'可以。把一個 MCP URL（{mcpUrl}）加到你的助理裡，登入 PostMovo，再允許它使用一個工作區或全部工作區。之後助理就能列出你的頻道、起草貼文、排程發佈，並回報成效。'
+					'可以。把一個 MCP URL（{mcpUrl}）加到你的助理裡，登入 PostMovo，再允許它使用一個工作區或全部工作區。之後助理就能列出你的頻道、起草貼文、排程發佈，並回報成效。',
+					'YouTube 不一樣：助理只能準備草稿，每次上傳都要你在 PostMovo 裡核准。它看不到你的 YouTube 留言、數據和頻道資訊。'
 				]
 			},
 			{
 				question: 'PostMovo 有 API 和 webhook 嗎？',
 				answer: [
-					'有。每個帳號都包含可管理貼文、媒體與頻道的 REST API、貼文與頻道事件的 webhook、TypeScript SDK、CLI 和 n8n 節點。'
+					'有。每個帳號都包含可管理貼文、媒體與頻道的 REST API、貼文與頻道事件的 webhook、TypeScript SDK、CLI 和 n8n 節點。',
+					'對於 YouTube，API 只能準備草稿，每次上傳都要你在 PostMovo 裡核准。'
 				]
 			},
 			{

@@ -7,9 +7,14 @@
 		<p class="mt-5 text-lg leading-8 text-muted-foreground">
 			How PostMovo uses your information and how to delete it.
 		</p>
-		<a href="#data-deletion" class="focus-ring mt-5 inline-flex text-sm font-medium text-primary">
-			Data deletion instructions
-		</a>
+		<p class="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+			<a href="#youtube" class="focus-ring inline-flex text-sm font-medium text-primary">
+				YouTube and Google user data
+			</a>
+			<a href="#data-deletion" class="focus-ring inline-flex text-sm font-medium text-primary">
+				Data deletion instructions
+			</a>
+		</p>
 	</div>
 </header>
 
@@ -50,6 +55,11 @@
 				activity or conversation data. Workspace members see records according to their permissions.
 			</li>
 			<li>
+				<strong>AI assistants and other apps you connect.</strong> An AI assistant, an API key or
+				another app reads and changes what you allow, in the workspaces you choose, until you remove
+				its access. YouTube is excluded: see <a href="#youtube-connected-apps">below</a>.
+			</li>
+			<li>
 				<strong>Security and support.</strong> Request and error information, such as IP address, time
 				and browser or app details, helps us protect the service, diagnose issues, and respond to support
 				requests.
@@ -87,7 +97,7 @@
 				>.
 			</li>
 		</ul>
-		<h2>YouTube and Google user data</h2>
+		<h2 id="youtube">YouTube and Google user data</h2>
 		<p>
 			PostMovo uses YouTube API Services. When you connect a channel, Google asks you to allow each
 			use below. We read and change only the channel you connect, and only for the features you use:
@@ -98,8 +108,8 @@
 				your playlists, and the details and status of your videos.
 			</li>
 			<li>
-				<strong>Publish videos:</strong> we send YouTube the video, title, description, cover and visibility
-				you choose.
+				<strong>Publish videos:</strong> after you approve an upload, we send YouTube the video, title,
+				description, cover and visibility you chose.
 			</li>
 			<li>
 				<strong>Manage videos and comments:</strong> we add captions, a playlist or a first comment when
@@ -111,10 +121,38 @@
 				you see.
 			</li>
 		</ul>
+		<h3 id="youtube-approval">You approve every YouTube upload and reply</h3>
 		<p>
-			Members of your workspace see this data according to their role, and so do the apps and AI
-			assistants you connect to PostMovo. We store the access Google gives us encrypted, and share
-			YouTube data only with the providers that host PostMovo.
+			A video goes to YouTube only after a person signed in to PostMovo schedules or publishes that
+			post. A comment is answered, hidden or deleted, and a video is deleted, only when a signed-in
+			person asks for it.
+		</p>
+		<h3 id="youtube-connected-apps">AI assistants, API keys and other connected apps</h3>
+		<p>
+			You can connect AI assistants to PostMovo through our MCP server, and other programs through
+			our API, command-line tool, SDK, n8n node or webhooks. None of them can use YouTube through
+			PostMovo:
+		</p>
+		<ul>
+			<li>
+				They cannot upload, schedule, change or delete a YouTube video, or read, answer, hide or
+				delete a YouTube comment. They can prepare a draft, and it stays a draft until you approve
+				it in PostMovo.
+			</li>
+			<li>
+				They receive no data from YouTube: no channel name or picture, video links, playlists,
+				comments or numbers. They see only what PostMovo itself holds: that a YouTube channel is
+				connected, the name you gave it in PostMovo, the posts you wrote, and whether a post has
+				gone out.
+			</li>
+		</ul>
+		<h3 id="youtube-storage">Who sees YouTube data and how long we keep it</h3>
+		<p>
+			Members of your workspace see YouTube data in PostMovo according to their role. We store the
+			access Google gives us encrypted, and share YouTube data only with the providers that host
+			PostMovo and deliver its notifications. We do not send it to providers of AI models. We
+			refresh or delete the YouTube data we store within 30 days. When you disconnect a channel in
+			PostMovo, we delete its YouTube data within 7 days.
 		</p>
 		<p>
 			Use and transfer of information received from Google APIs is subject to the
@@ -204,9 +242,10 @@
 			</li>
 		</ol>
 		<p>
-			Removing a connection does not itself erase all previously saved data. Account deletion does
-			not automatically delete posts already published on a social network, and data owned by a
-			shared workspace may remain. Use the social network to remove posts there.
+			Removing a connection does not itself erase all previously saved data; data from YouTube is
+			deleted as <a href="#youtube-storage">described above</a>. Account deletion does not
+			automatically delete posts already published on a social network, and data owned by a shared
+			workspace may remain. Use the social network to remove posts there.
 		</p>
 
 		<h2>Changes to this policy</h2>

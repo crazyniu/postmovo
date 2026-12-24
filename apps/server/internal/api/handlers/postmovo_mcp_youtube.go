@@ -40,6 +40,6 @@ func (h *MCPHandler) linkYouTubePost(toolErr *mcpError, args map[string]any) *mc
 		return toolErr
 	}
 	linked := *toolErr
-	linked.Message += ". The post is here: " + origin + "/publications/" + url.PathEscape(strings.TrimSpace(postID))
+	linked.Message += " The post is here: " + origin + "/publications/" + url.PathEscape(strings.TrimSpace(postID))
 	return &linked
 }

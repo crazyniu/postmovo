@@ -1,7 +1,10 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import FilePen from '@lucide/svelte/icons/file-pen';
+	import Lock from '@lucide/svelte/icons/lock';
 	import Mail from '@lucide/svelte/icons/mail';
 	import Play from '@lucide/svelte/icons/play';
 	import Plug from '@lucide/svelte/icons/plug';
@@ -108,6 +111,12 @@
 	}));
 	const latestNews = newest(news, 4);
 	const setupIcons = [...new Set(agents.map((agent) => agent.icon))].slice(0, 8);
+
+	const youtubeRules = $derived([
+		{ icon: CircleCheck, ...t.youtube.approve },
+		{ icon: FilePen, ...t.youtube.drafts },
+		{ icon: Lock, ...t.youtube.data }
+	]);
 
 	const facts = $derived([
 		{ value: String(channelList.length), label: t.facts.networks },
@@ -287,7 +296,7 @@
 							lines={[
 								'{',
 								'  "source_text": "Our new feature is live",',
-								'  "social_account_ids": ["youtube", "tiktok"],',
+								'  "social_account_ids": ["tiktok", "mastodon"],',
 								'  "scheduled_at": "2027-01-12T09:00:00Z"',
 								'}'
 							]}
@@ -369,6 +378,29 @@
 					/>
 				</div>
 			</div>
+		</div>
+	</section>
+
+	<section class="pm-home-block" aria-labelledby="pm-youtube-title" id="youtube">
+		<div class="pm-wrap">
+			<header class="pm-home-head" use:reveal>
+				<ChannelTile platform="youtube" size={46} />
+				<h2 id="pm-youtube-title" class="pm-home-h2">{t.youtube.title}</h2>
+				<p>{t.youtube.text}</p>
+			</header>
+			<ul class="pm-home-rules">
+				{#each youtubeRules as rule, index (index)}
+					<li class="pm-card" use:reveal={{ delay: index * 80 }}>
+						<rule.icon aria-hidden="true" />
+						<h3>{rule.title}</h3>
+						<p>{rule.text}</p>
+					</li>
+				{/each}
+			</ul>
+			<p class="pm-home-rules-links" use:reveal>
+				<a href="/privacy#youtube">{t.youtube.privacy}</a>
+				<a href={docsLinks.youtube}>{t.youtube.docs}</a>
+			</p>
 		</div>
 	</section>
 
@@ -1020,6 +1052,66 @@
 		box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.8);
 	}
 
+	/* YouTube: three rules under its mark. */
+	#youtube {
+		scroll-margin-top: 80px;
+	}
+	#youtube .pm-home-head {
+		gap: 18px;
+	}
+	#youtube .pm-home-head p {
+		margin-top: 0;
+	}
+	.pm-home-rules {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.pm-home-rules li {
+		display: grid;
+		align-content: start;
+		gap: 10px;
+		padding: 28px 26px 30px;
+		border: 1px solid var(--pm-line);
+		border-radius: var(--pm-radius);
+		background: var(--pm-card);
+	}
+	.pm-home-rules li > :global(svg) {
+		width: 26px;
+		height: 26px;
+		margin-bottom: 6px;
+		color: var(--pm-pink);
+	}
+	.pm-home-rules h3 {
+		font-family: var(--pm-font-display);
+		font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+		font-weight: 700;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+	}
+	.pm-home-rules li p {
+		color: var(--pm-muted);
+		font-size: 1.02rem;
+		line-height: 1.55;
+	}
+	.pm-home-rules-links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 10px 28px;
+		margin-top: 24px;
+	}
+	.pm-home-rules-links a {
+		color: var(--pm-fg);
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-color: var(--pm-line-strong);
+		text-underline-offset: 5px;
+	}
+	.pm-home-rules-links a:hover {
+		text-decoration-color: var(--pm-pink);
+	}
+
 	/* Resources: five cards, each one link. */
 	.pm-home-bento {
 		display: grid;
@@ -1475,6 +1567,7 @@
 	@media (max-width: 980px) {
 		.pm-home-core,
 		.pm-home-trio,
+		.pm-home-rules,
 		.pm-home-assistant {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -1566,6 +1659,10 @@
 		.pm-home-facts {
 			gap: 12px;
 		}
+		.pm-home-rules {
+			gap: 12px;
+		}
+		.pm-home-rules li,
 		.pm-home-facts li {
 			padding: 20px 18px 22px;
 		}

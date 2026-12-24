@@ -11,7 +11,6 @@ package youtubepolicy
 
 import (
 	"context"
-	"errors"
 	"strings"
 )
 
@@ -21,22 +20,21 @@ const Platform = "youtube"
 // Label stands in for the channel's own name where a program asks.
 const Label = "YouTube"
 
-// The answers a program gets. They are shown to people by AI apps, so they
-// say what to do instead.
-const (
-	refusedMessage = "This post goes to YouTube, so a person has to approve it: open it in PostMovo and schedule or publish it there. To edit an already scheduled post from here, cancel its schedule first"
-	dataMessage    = "YouTube comments, numbers and channel details are only available to a person signed in to PostMovo"
-	connectMessage = "A YouTube channel can only be connected by a person signed in to PostMovo"
-	failedMessage  = "This video did not go out on YouTube. Open the post in PostMovo to see why."
-)
+const failedMessage = "This video did not go out on YouTube. Open the post in PostMovo to see why."
 
-var (
+// refusal is an answer a program gets. AI apps show it to people, so it is
+// written in full sentences and says what to do instead.
+type refusal string
+
+func (r refusal) Error() string { return string(r) }
+
+const (
 	// ErrPersonRequired refuses a YouTube write that a program asked for.
-	ErrPersonRequired = errors.New(refusedMessage)
+	ErrPersonRequired refusal = "This post goes to YouTube, so a person has to approve it: open it in PostMovo and schedule or publish it there. To edit an already scheduled post from here, cancel its schedule first."
 	// ErrDataUnavailable refuses YouTube data to a program.
-	ErrDataUnavailable = errors.New(dataMessage)
+	ErrDataUnavailable refusal = "YouTube comments, numbers and channel details are only available to a person signed in to PostMovo."
 	// ErrPersonConnects refuses a YouTube connection that a program starts.
-	ErrPersonConnects = errors.New(connectMessage)
+	ErrPersonConnects refusal = "A YouTube channel can only be connected by a person signed in to PostMovo."
 )
 
 type outsideKey struct{}
