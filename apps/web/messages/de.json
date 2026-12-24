@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "Nächster Beitrag",
 	"postmovo_post_no_numbers": "Noch keine Zahlen von der Plattform.",
 	"postmovo_numbers_none": "{network} gibt PostMovo keine Zahlen zu Beiträgen.",
+	"postmovo_numbers_not_public": "{network} liefert Zahlen nur zu Beiträgen, die alle sehen können.",
 	"postmovo_numbers_later": "Die Zahlen konnten gerade nicht gelesen werden. PostMovo versucht es von selbst noch einmal.",
 	"postmovo_numbers_first": "Die ersten Zahlen kommen innerhalb einer Stunde.",
 	"postmovo_numbers_by_you": "Diesen Beitrag hast du selbst gepostet, deshalb kann PostMovo seine Zahlen nicht lesen.",

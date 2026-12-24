@@ -910,15 +910,8 @@ func allTikTokMediaImages(media []MediaItem) bool {
 }
 
 func (t *TikTokAdapter) waitForPublishID(ctx context.Context, accessToken, publishID string, req *PublishRequest) (string, error) {
-	body, err := DoJSON(ctx, http.MethodPost, tiktokPublishStatusURL, map[string]any{"publish_id": publishID}, map[string]string{headerAuthorization: bearerPrefix + accessToken})
+	response, err := t.publishStatus(ctx, accessToken, publishID)
 	if err != nil {
-		return "", fmt.Errorf("tiktok publish status: %w", err)
-	}
-	var response tiktokPublishStatusResponse
-	if err := json.Unmarshal(body, &response); err != nil {
-		return "", fmt.Errorf("decoding tiktok publish status: %w", err)
-	}
-	if err := response.Error.err("tiktok publish status"); err != nil {
 		return "", err
 	}
 	switch response.Data.Status {
@@ -982,13 +975,13 @@ type tiktokPublishStatusResponse struct {
 // Public identities must come from TikTok's publish-status receipt. Captions
 // and nearby timestamps cannot prove which public post belongs to this upload.
 func (t *TikTokAdapter) completedPublishID(publishID string, req *PublishRequest, statusResp tiktokPublishStatusResponse) (string, error) {
-	if ids := firstNonEmptyStringSlice(statusResp.Data.PubliclyAvailablePostID, statusResp.Data.PublicalyAvailablePostID); len(ids) > 0 {
+	if ids := statusResp.publicIDs(); len(ids) > 0 {
 		return ids[0], nil
 	}
 	if req != nil && settingString(req.Settings, "privacy_level") == "SELF_ONLY" {
 		return publishID, nil
 	}
-	return pendingTikTokPublication(req, publishID, "published_unresolved")
+	return pendingTikTokPublication(req, publishID, ProviderStateUnlisted)
 }
 
 func validateTikTokMedia(media []MediaItem) error {

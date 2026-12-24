@@ -49,6 +49,8 @@ A sweep looks at every post of the first week and takes at most 100 older ones t
 
 An explicit Workspace refresh collects published renditions of any age through the permission, readiness, deduplication, and rate-limit gates. A refresh of one post leaves out networks asked within the last five minutes, and X until its next turn.
 
+A post its network cannot find is looked for every 3 hours during its first two days, because a new post can take a while to appear, and counts as gone after that. TikTok names a public video only once everyone can see it. `platform.PublicIDResolver` asks for that id before a read, once a day while there is none (`post_not_public`), and keeps it together with the link (`postmovo_public_ids.go`).
+
 Permission and unsupported states do not consume provider quota. PostMovo re-evaluates them during sweeps so reconnects and newly added adapter support recover without manual database changes. Rate limits preserve the last successful values and use the provider's retry hint when available.
 
 The sweep uniqueness rule applies to pending sweeps. A running sweep can queue its successor, and worker recovery marks a stale running sweep complete when that successor already exists. Do not broaden the sweep index to pending and processing rows without changing this lifecycle.

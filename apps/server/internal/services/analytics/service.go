@@ -485,6 +485,16 @@ func (s *Service) syncRendition(ctx context.Context, renditionID string) error {
 	if err != nil {
 		return s.recordFailure(ctx, subjectRendition, rendition.ID, account, adapter, err)
 	}
+	publicID, err := publicPostID(ctx, adapter, token, rendition)
+	if err != nil {
+		return s.recordFailure(ctx, subjectRendition, rendition.ID, account, adapter, err)
+	}
+	if publicID != rendition.ExternalID {
+		if err := s.keepPublicID(ctx, account, &rendition, publicID); err != nil {
+			return err
+		}
+		externalIDs = []string{publicID}
+	}
 	s.resolveAndStoreContentURL(ctx, adapter, token, account, &rendition)
 	providerReferences, err := s.analyticsProviderReferences(ctx, adapter, rendition, account, externalIDs)
 	if err != nil {
@@ -707,19 +717,21 @@ func (s *Service) recordFailure(ctx context.Context, subjectType, subjectID stri
 		// Provider errors carry status, code and trace only, never response bodies or tokens.
 		log.Printf("analytics %s sync for %s account %s failed: %v", subjectType, account.Platform, account.ID, cause)
 	}
+	state, err := s.loadState(ctx, subjectType, subjectID)
+	if err != nil {
+		return fmt.Errorf("load failed analytics sync state: %w", err)
+	}
 	now := s.now()
 	next := now.Add(time.Hour)
 	switch status {
 	case platform.AnalyticsStatusRateLimited:
 		next = now.Add(max(sweepInterval, retryAfter))
-	case platform.AnalyticsStatusPermissionRequired:
+	case platform.AnalyticsStatusPermissionRequired, platform.AnalyticsStatusPending:
 		next = now.Add(accountCadence)
-	case platform.AnalyticsStatusUnsupported, platform.AnalyticsStatusNotFound:
+	case platform.AnalyticsStatusUnsupported:
 		next = time.Time{}
-	}
-	state, err := s.loadState(ctx, subjectType, subjectID)
-	if err != nil {
-		return fmt.Errorf("load failed analytics sync state: %w", err)
+	case platform.AnalyticsStatusNotFound:
+		next = nextLook(subjectType, state, now)
 	}
 	metricsJSON := "{}"
 	metadataJSON := "{}"

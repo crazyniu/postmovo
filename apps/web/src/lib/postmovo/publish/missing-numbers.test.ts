@@ -4,7 +4,14 @@ import { missingNumbers } from './missing-numbers.ts';
 
 const reel = { platform: 'instagram', delivery_mode: 'automatic' as const };
 const because = (
-	report: { status: string; error_code?: string; metrics?: Record<string, number> } | undefined,
+	report:
+		| {
+				status: string;
+				error_code?: string;
+				metrics?: Record<string, number>;
+				collected_at?: string;
+		  }
+		| undefined,
 	rendition: Parameters<typeof missingNumbers>[0] = reel
 ) => missingNumbers(rendition, 'Acme', report && { metrics: {}, ...report });
 
@@ -36,6 +43,9 @@ describe('missingNumbers', () => {
 			m.postmovo_numbers_none({ network: 'Instagram' })
 		);
 		expect(because({ status: 'ok' })?.text).toBe(m.postmovo_post_no_numbers());
+		expect(because({ status: 'pending', error_code: 'post_not_public' })?.text).toBe(
+			m.postmovo_numbers_not_public({ network: 'Instagram' })
+		);
 	});
 
 	it('knows a post its author sent by hand and one that is off its network', () => {
@@ -47,8 +57,10 @@ describe('missingNumbers', () => {
 		};
 		// The channel row says so already.
 		expect(because({ status: 'not_found' }, deleted)).toBeNull();
-		expect(because({ status: 'not_found' })?.text).toBe(
+		expect(because({ status: 'not_found', collected_at: '2026-12-20T08:00:00Z' })?.text).toBe(
 			m.postmovo_off_network({ network: 'Instagram' })
 		);
+		// Never read: its network may not have found it yet.
+		expect(because({ status: 'not_found' })?.text).toBe(m.postmovo_post_no_numbers());
 	});
 });

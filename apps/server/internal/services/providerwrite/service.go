@@ -203,7 +203,7 @@ func (s *Service) reconciliationExpired(attempt *models.ProviderWriteAttempt) bo
 	if attempt.SafeErrorCode == reconciliationExpiredCode {
 		return true
 	}
-	if attempt.ProviderState == "scheduled" || attempt.ProviderState == DeliveryProviderScheduled {
+	if attempt.ProviderState == "scheduled" || attempt.ProviderState == DeliveryProviderScheduled || publishedUnlisted(attempt) {
 		return false
 	}
 	limit := 24 * time.Hour
@@ -437,7 +437,7 @@ func (s *Service) reconcile(ctx context.Context, attempt *models.ProviderWriteAt
 		return platform.PublishResult{}, pendingError(resultFromAttempt(attempt))
 	}
 	result, reconcileErr := reconcile(ctx, attempt.ProviderReference)
-	result = mergeResult(resultFromAttempt(attempt), result)
+	result, reconcileErr = waitForAddress(attempt, mergeResult(resultFromAttempt(attempt), result), reconcileErr)
 	switch result.SubmissionState {
 	case platform.PublishSubmissionAccepted:
 		if err := s.persistResult(ctx, attempt, result, reconcileErr, true); err != nil {

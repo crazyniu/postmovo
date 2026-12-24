@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "次の投稿",
 	"postmovo_post_no_numbers": "プラットフォームからの数値はまだありません。",
 	"postmovo_numbers_none": "{network} は投稿の数値を PostMovo に提供していません。",
+	"postmovo_numbers_not_public": "{network} が数値を提供するのは、全員に公開されている投稿だけです。",
 	"postmovo_numbers_later": "現在、数値を取得できませんでした。PostMovo が自動で再試行します。",
 	"postmovo_numbers_first": "最初の数値は 1 時間以内に届きます。",
 	"postmovo_numbers_by_you": "ご自身で投稿したため、PostMovo は数値を取得できません。",

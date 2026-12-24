@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "Publicación siguiente",
 	"postmovo_post_no_numbers": "La plataforma aún no ha enviado cifras.",
 	"postmovo_numbers_none": "{network} no da a PostMovo cifras de las publicaciones.",
+	"postmovo_numbers_not_public": "{network} solo da cifras de las publicaciones que puede ver todo el mundo.",
 	"postmovo_numbers_later": "Ahora no se han podido leer las cifras. PostMovo volverá a intentarlo solo.",
 	"postmovo_numbers_first": "Las primeras cifras llegan en menos de una hora.",
 	"postmovo_numbers_by_you": "Esta la publicaste tú, así que PostMovo no puede leer sus cifras.",

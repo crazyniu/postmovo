@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "Следующий пост",
 	"postmovo_post_no_numbers": "Соцсеть ещё не передала данные.",
 	"postmovo_numbers_none": "{network} не передаёт PostMovo данные о постах.",
+	"postmovo_numbers_not_public": "{network} даёт данные только о постах, которые видны всем.",
 	"postmovo_numbers_later": "Сейчас не удалось получить данные. PostMovo повторит попытку сам.",
 	"postmovo_numbers_first": "Первые данные появятся в течение часа.",
 	"postmovo_numbers_by_you": "Вы опубликовали этот пост сами, поэтому PostMovo не может получить его данные.",

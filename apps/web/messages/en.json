@@ -2955,6 +2955,7 @@
 	"postmovo_post_next": "Next post",
 	"postmovo_post_no_numbers": "No numbers from the network yet.",
 	"postmovo_numbers_none": "{network} gives PostMovo no numbers for posts.",
+	"postmovo_numbers_not_public": "{network} gives numbers only for posts everyone can see.",
 	"postmovo_numbers_later": "The numbers could not be read just now. PostMovo tries again by itself.",
 	"postmovo_numbers_first": "The first numbers arrive within an hour.",
 	"postmovo_numbers_by_you": "You posted this one yourself, so PostMovo can’t read its numbers.",
