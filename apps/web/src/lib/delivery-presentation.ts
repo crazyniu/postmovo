@@ -28,6 +28,7 @@ export function deliveryStateLabel(state: string) {
 	if (state === 'live' || state === 'published' || state === 'success')
 		return m.activity_status_published();
 	if (state === 'publishing') return m.activity_status_publishing();
+	if (state === 'retrying') return m.app_error_retrying();
 	if (state === 'failed') return m.activity_status_failed();
 	if (state === 'scheduled') return m.activity_status_scheduled();
 	if (state === 'draft') return m.activity_status_draft();

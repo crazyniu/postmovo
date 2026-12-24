@@ -112,20 +112,20 @@ type publishJobTargets struct {
 	AuthorizationBatchID string `json:"authorization_batch_id"`
 }
 
-// updateRetryableFailures applies a change to the retryable failed outputs a
-// publish job owns: its explicit rendition, or otherwise its authorization
-// targets within its batch. Reply jobs never own their rendition's delivery
-// state.
-func updateRetryableFailures(ctx context.Context, db bun.IDB, jobID, jobType, jobPayload string, change func(*bun.UpdateQuery) *bun.UpdateQuery) error {
+// jobRenditions selects the IDs of the renditions a publish job owns: its
+// explicit rendition, or otherwise its authorization targets within its batch.
+// It returns nil for any other job; reply jobs never own their rendition's
+// delivery state.
+func jobRenditions(db bun.IDB, jobID, jobType, jobPayload string) (*bun.SelectQuery, error) {
 	if jobType != jobregistry.TypePublishPublication {
-		return nil
+		return nil, nil
 	}
 	var targets publishJobTargets
 	if err := json.Unmarshal([]byte(jobPayload), &targets); err != nil {
-		return err
+		return nil, err
 	}
 	if targets.PublicationID == "" || targets.Action == "reply" {
-		return nil
+		return nil, nil
 	}
 	renditions := db.NewSelect().Model((*models.Rendition)(nil)).Column("id").Where("publication_id = ?", targets.PublicationID)
 	batchID := strings.TrimSpace(targets.AuthorizationBatchID)
@@ -145,6 +145,12 @@ func updateRetryableFailures(ctx context.Context, db bun.IDB, jobID, jobType, jo
 		}
 		renditions = renditions.Where("id IN (?)", authorized)
 	}
+	return renditions, nil
+}
+
+// updateRetryableFailures applies a change to the retryable failed outputs of
+// the given renditions and their segments.
+func updateRetryableFailures(ctx context.Context, db bun.IDB, renditions *bun.SelectQuery, change func(*bun.UpdateQuery) *bun.UpdateQuery) error {
 	for _, model := range []any{(*models.Rendition)(nil), (*models.RenditionSegment)(nil)} {
 		query := change(db.NewUpdate().Model(model)).
 			Where("status = ? AND error_retryable = ?", models.RenditionStatusFailed, true)
@@ -165,7 +171,11 @@ func updateRetryableFailures(ctx context.Context, db bun.IDB, jobID, jobType, jo
 // same transaction as its lease-fenced failure write, so a lost lease cannot
 // change the retry time shown for a newer attempt.
 func (s *Service) UpdateJobRetryAt(ctx context.Context, db bun.IDB, jobID, jobType, jobPayload string, retryAt time.Time) error {
-	return updateRetryableFailures(ctx, db, jobID, jobType, jobPayload, func(query *bun.UpdateQuery) *bun.UpdateQuery {
+	renditions, err := jobRenditions(db, jobID, jobType, jobPayload)
+	if err != nil || renditions == nil {
+		return err
+	}
+	return updateRetryableFailures(ctx, db, renditions, func(query *bun.UpdateQuery) *bun.UpdateQuery {
 		return query.Set("error_retry_at = ?", retryAt.UTC())
 	})
 }
@@ -174,9 +184,26 @@ func (s *Service) UpdateJobRetryAt(ctx context.Context, db bun.IDB, jobID, jobTy
 // worker has exhausted a publish job's attempts. The worker calls it in the
 // same transaction as its lease-fenced terminal failure write.
 func (s *Service) MarkTerminalPublishFailure(ctx context.Context, db bun.IDB, jobID, jobType, jobPayload string) error {
-	return updateRetryableFailures(ctx, db, jobID, jobType, jobPayload, func(query *bun.UpdateQuery) *bun.UpdateQuery {
-		return query.Set("error_retryable = ?", false).Set("error_retry_at = NULL")
-	})
+	renditions, err := jobRenditions(db, jobID, jobType, jobPayload)
+	if err != nil || renditions == nil {
+		return err
+	}
+	var ended []models.Rendition
+	if err := db.NewSelect().Model(&ended).
+		Where("id IN (?)", renditions).
+		Where("status = ? AND error_retryable = ?", models.RenditionStatusFailed, true).
+		Order("position ASC", "id ASC").
+		Scan(ctx); err != nil {
+		return err
+	}
+	if err := updateRetryableFailures(ctx, db, renditions, func(query *bun.UpdateQuery) *bun.UpdateQuery {
+		return query.Set("error_retryable = ?", false).Set("error_retry_at = NULL").
+			// PostMovo: the reason promised another try.
+			Set("error_message = regexp_replace(error_message, ?, ?)", deliveryfailure.PromisedTry, deliveryfailure.LastTryAdvice)
+	}); err != nil {
+		return err
+	}
+	return s.reportLastTry(ctx, db, jobID, ended)
 }
 
 func (s *Service) HandlePublishPublicationJob(ctx context.Context, jobPayload string) error {
@@ -348,7 +375,17 @@ func (s *Service) recordRenditionFailure(ctx context.Context, publication *model
 	if detail := providerwrite.MediaFailure(err); detail != nil {
 		metadata["media_failure"] = detail
 	}
-	s.recordPublicationLifecycleEvent(ctx, publication.WorkspaceID, publication.ID, rendition.ID, lifecycle.EventFailed, lifecycle.StatusFailed, "rendition publish failed", metadata)
+	event := lifecycle.EventInput{
+		WorkspaceID: publication.WorkspaceID, PublicationID: publication.ID, RenditionID: rendition.ID,
+		Type: lifecycle.EventFailed, Status: lifecycle.StatusFailed, Message: failure.Message, Metadata: metadata,
+	}
+	// PostMovo: "retryable" tells the post's webhooks that another try follows.
+	if execution, last := lastTry(ctx); last {
+		metadata["retryable"] = false
+		event.Message = deliveryfailure.AfterLastTry(failure.Message)
+		event.IdempotencyKey = lastTryKey(execution.ID, rendition.ID)
+	}
+	s.recordLifecycleEvent(ctx, event)
 }
 
 // handlePreflightError persists terminal authorization preflight failures
@@ -499,10 +536,7 @@ func (s *Service) recordUsage(ctx context.Context, workspaceID string, metric en
 }
 
 func (s *Service) recordPublicationLifecycleEvent(ctx context.Context, workspaceID, publicationID, renditionID, eventType, status, message string, metadata map[string]any) {
-	if s == nil || s.db == nil {
-		return
-	}
-	_, err := lifecycle.NewService(s.db).Record(ctx, lifecycle.EventInput{
+	s.recordLifecycleEvent(ctx, lifecycle.EventInput{
 		WorkspaceID:   workspaceID,
 		PublicationID: publicationID,
 		RenditionID:   renditionID,
@@ -511,8 +545,14 @@ func (s *Service) recordPublicationLifecycleEvent(ctx context.Context, workspace
 		Message:       message,
 		Metadata:      metadata,
 	})
-	if err != nil {
-		log.Printf("[Publisher] Failed to record lifecycle event %s for publication %s rendition %s: %v", eventType, publicationID, renditionID, err)
+}
+
+func (s *Service) recordLifecycleEvent(ctx context.Context, event lifecycle.EventInput) {
+	if s == nil || s.db == nil {
+		return
+	}
+	if _, err := lifecycle.NewService(s.db).Record(ctx, event); err != nil {
+		log.Printf("[Publisher] Failed to record lifecycle event %s for publication %s rendition %s: %v", event.Type, event.PublicationID, event.RenditionID, err)
 	}
 }
 

@@ -30,6 +30,16 @@ export function readWords(words: Record<string, string>): Words {
 }
 
 export function translate(text: string, words: Words): string {
+	const whole = lookUp(text, words);
+	if (whole) return whole;
+	// What happened and what follows can be sentences of their own: "Pixelfed is
+	// not available right now." and "PostMovo will try again."
+	const parts = text.split(/(?<=\.) /).map((sentence) => lookUp(sentence, words));
+	if (!parts.every(Boolean)) return text;
+	return parts.reduce((before, part) => (/[。！？]$/.test(before) ? before : `${before} `) + part);
+}
+
+function lookUp(text: string, words: Words): string {
 	const exact = words.exact.get(text);
 	if (exact) return exact;
 	for (const { match, words: translated } of words.patterns) {
@@ -41,7 +51,7 @@ export function translate(text: string, words: Words): string {
 				return words.exact.get(value) ?? value;
 			});
 	}
-	return text;
+	return '';
 }
 
 /** Call before anything renders: a sentence shown earlier is English. */

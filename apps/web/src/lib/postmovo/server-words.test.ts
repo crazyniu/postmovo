@@ -30,6 +30,20 @@ describe('the words of the server', () => {
 		);
 	});
 
+	it('joins what happened and what follows, unless one of them is unknown', async () => {
+		await loadServerWords('zh');
+		expect(serverWords('Pixelfed is not available right now. PostMovo will try again.')).toBe(
+			'Pixelfed 暂时无法访问。PostMovo 会自动重试。'
+		);
+		expect(
+			serverWords(
+				'Pixelfed could not be reached. Several tries failed, so publish the post again later.'
+			)
+		).toBe('暂时连不上 Pixelfed。多次重试仍未成功，请稍后重新发布。');
+		const half = 'Pixelfed is not available right now. The moon is full.';
+		expect(serverWords(half)).toBe(half);
+	});
+
 	it('gives the reason a post failed in the reader’s language', async () => {
 		await loadServerWords('zh');
 		expect(serverWords('TikTok signed this channel out. Reconnect it, then publish again.')).toBe(
