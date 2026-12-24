@@ -217,6 +217,7 @@ const searchTitles = {
   "/api-reference": "Social media API reference",
   "/api-reference/analytics/export-analytics": "Export analytics as CSV, Excel or JSON (API)",
   "/api-reference/analytics/get-analytics-overview": "Get content analytics (API)",
+  "/api-reference/analytics/get-publication-analytics": "Get the numbers of one post (API)",
   "/api-reference/channels/list-accounts": "List connected channels (API)",
   "/api-reference/channels/lookup-account-mentions": "Find an account to mention (API)",
   "/api-reference/comments/get-engagement-item": "Read a comment and its thread (API)",

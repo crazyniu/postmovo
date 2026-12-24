@@ -16,6 +16,7 @@
 	let {
 		data,
 		x,
+		at,
 		series,
 		height = 240,
 		format,
@@ -24,6 +25,8 @@
 	}: {
 		data: readonly T[];
 		x: Accessor<T, string | number>;
+		/** Where a point stands on the x axis, such as its time; without it points are evenly spaced. */
+		at?: Accessor<T, number>;
 		series: NonEmpty<ChartSeries<T>>;
 		height?: number;
 		format?: ValueFormat;
@@ -64,6 +67,7 @@
 <CartesianChart
 	{data}
 	{x}
+	{at}
 	{series}
 	{scale}
 	layout="point"

@@ -86,7 +86,6 @@
 		postedByPerson,
 		postTone,
 		sortPosts,
-		sumNumbers,
 		tabDate,
 		tabDestinations,
 		type PostRow,
@@ -97,11 +96,10 @@
 	import {
 		networkDeleteMenuEntry,
 		networkPresence,
-		offNetwork,
 		offNetworkStatus,
 		withNetworkDeleteEntry
 	} from './network-deletion.ts';
-	import { numbersByRendition, reportedKeys } from './post-numbers.ts';
+	import { numberKeys, numbersByRendition, reportedKeys, sumNumbers } from './post-numbers.ts';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { isConfinedApprover } from '#lib/app-navigation.ts';
@@ -123,7 +121,6 @@
 		publishTabFromURL,
 		freeTimesOf,
 		queueDays,
-		type QueueEntry,
 		renditionSentTime,
 		type Publication,
 		type PublishTab,
@@ -427,7 +424,7 @@
 		if (tab !== 'sent' || !publication.renditions?.some((item) => item.status === 'published'))
 			return undefined;
 		const numbers = numbersOf(publication);
-		return numbersReading || reportedKeys(numbers).length ? numbers : undefined;
+		return numbersReading || reportedKeys(numbers, numberKeys).length ? numbers : undefined;
 	}
 
 	// One row or card per post, with what its chip and warning lines say. A tab
@@ -1640,11 +1637,11 @@
 	bind:open={drawerOpen}
 	row={drawerRow}
 	workspaceId={openWorkspaceId}
-	{timeZone}
 	{accountByID}
 	{formatDateTime}
 	tags={drawerRow ? tagsFor(postTags.get(drawerRow.publication.id), tagList) : []}
 	numbers={sentNumbers}
+	canRefresh={canEdit}
 	previous={drawerStep(-1)}
 	next={drawerStep(1)}
 	destination={destinationActions}

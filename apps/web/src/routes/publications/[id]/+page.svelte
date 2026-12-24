@@ -15,7 +15,7 @@
 	import { buildDeliveryReport } from '#lib/delivery-report.ts';
 	import { formatSocialAccountName } from '#lib/utils.ts';
 	import { goto } from '$app/navigation';
-	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { resolve } from '$app/paths';
 	import { onDestroy } from 'svelte';
 	import { loadPublicationDetail } from '#lib/api/performance-cache.ts';
@@ -46,7 +46,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { isConfinedApprover } from '#lib/app-navigation.ts';
 	import { auth, type AuthIdentityToken } from '#lib/stores/auth.ts';
-	import { openPostQueryKeys, seedPublicationDetail } from '@openpost/query-catalog';
+	import { openPostQueryKeys } from '@openpost/query-catalog';
 	import { publicationActivityOccurrence } from '#lib/publication-calendar.ts';
 	import { queryClient } from '#lib/query/client.ts';
 	import {
@@ -546,6 +546,8 @@
 				{publication}
 				when={formatDateTime(publicationActivityOccurrence(publication))}
 				blocks={postBlocks}
+				showNumbers={resultsAvailable}
+				canRefresh={canEdit}
 				preview={!canEdit || (accountsQuery.data?.length ?? 0) > 0 ? recordPreview : undefined}
 				results={resultsAvailable ? recordResults : undefined}
 			>

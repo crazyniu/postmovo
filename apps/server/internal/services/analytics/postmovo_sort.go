@@ -16,6 +16,10 @@ func postmovoContentSortValue(item ContentOverview, order string) (float64, bool
 	switch order {
 	case "likes":
 		value, ok := count(platform.MetricLikes)
+		if !ok {
+			// Facebook videos and Discord have reactions instead.
+			value, ok = count(platform.MetricReactions)
+		}
 		return float64(value), ok
 	case "comments":
 		value, ok := count(platform.MetricComments)

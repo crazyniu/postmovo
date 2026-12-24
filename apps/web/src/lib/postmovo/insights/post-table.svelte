@@ -19,11 +19,14 @@
 	import ObjectMenuEntries, {
 		type ObjectMenuEntry
 	} from '#lib/components/object-menu-entries.svelte';
+	import { commentsHref } from '#lib/postmovo/community/comments-href.ts';
 	import CommunityPostThumb from '#lib/postmovo/community/community-post-thumb.svelte';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import Segmented from '../segmented.svelte';
 	import { duplicatePublicationAsDraft } from '#lib/publications/post-actions.ts';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
+	import { formatShare, numberLabel, shortNumber } from '../publish/number-labels.ts';
+	import { contentNumbers, engagementRate, type PostNumbers } from '../publish/post-numbers.ts';
 	import { dayInZone } from '../publish/queue.ts';
 	import { previousPeriod, type RangeFilters } from './insights.ts';
 
@@ -43,7 +46,8 @@
 		timeZone,
 		accountName,
 		avatarUrl,
-		canEdit
+		canEdit,
+		onopen
 	}: {
 		workspaceId: string;
 		channel: string;
@@ -55,6 +59,8 @@
 		accountName: string;
 		avatarUrl?: string | null;
 		canEdit: boolean;
+		/** Opens a post's details; the ids are the listed posts in order. */
+		onopen: (publicationId: string, listed: string[]) => void;
 	} = $props();
 
 	const locale = getLocaleTag();
@@ -78,6 +84,13 @@
 	);
 	const rows = $derived((query.data?.pages ?? []).flatMap((part) => part.content ?? []));
 	const total = $derived(query.data?.pages[0]?.content_total ?? rows.length);
+	function openPost(item: Content) {
+		if (!item.publication_id) return;
+		onopen(
+			item.publication_id,
+			rows.flatMap((row) => row.publication_id ?? [])
+		);
+	}
 
 	function longDate(day: string) {
 		return new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, {
@@ -94,51 +107,50 @@
 			: '';
 	});
 
-	const count = new Intl.NumberFormat(locale, { notation: 'compact' });
-	const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
-	function views(item: Content) {
-		return item.visibility?.value;
-	}
-	function numberCell(value: number | undefined) {
-		return value === undefined ? '–' : count.format(value);
-	}
-	function rateCell(item: Content) {
-		const seen = views(item);
-		return seen ? percent.format(item.engagement / seen) : '–';
+	function rateCell(numbers: PostNumbers) {
+		const rate = engagementRate(numbers);
+		return rate === undefined ? '–' : formatShare(rate);
 	}
 	function dateCell(value: string | undefined) {
 		return value ? longDate(dayInZone(value, timeZone)) : '';
 	}
 
-	// shortLabel fits the two-column phone rows.
-	const columns: {
-		sort: Sort;
-		label: () => string;
-		shortLabel?: () => string;
-		value: (item: Content) => string;
-	}[] = [
-		{ sort: 'visibility', label: m.analytics_views, value: (item) => numberCell(views(item)) },
+	// shortLabel fits the two-column phone rows. Every row is of one network, so
+	// the first tells whether it counts views or impressions.
+	const columns = $derived<
+		{
+			sort: Sort;
+			label: string;
+			shortLabel?: string;
+			value: (numbers: PostNumbers) => string;
+		}[]
+	>([
+		{
+			sort: 'visibility',
+			label: numberLabel(rows[0] ? contentNumbers(rows[0]) : {}, 'seen'),
+			value: (numbers) => shortNumber(numbers, 'seen')
+		},
 		{
 			sort: 'likes',
-			label: m.analytics_likes,
-			value: (item) => numberCell(item.metrics?.likes)
+			label: m.analytics_likes(),
+			value: (numbers) => shortNumber(numbers, 'likes')
 		},
 		{
 			sort: 'comments',
-			label: m.common_comments,
-			value: (item) => numberCell(item.metrics?.comments)
+			label: m.common_comments(),
+			value: (numbers) => shortNumber(numbers, 'comments')
 		},
 		{
 			sort: 'engagement_rate',
-			label: m.analytics_engagement_rate,
-			shortLabel: m.postmovo_insights_engagement_rate_short,
+			label: m.analytics_engagement_rate(),
+			shortLabel: m.postmovo_insights_engagement_rate_short(),
 			value: rateCell
 		}
-	];
+	]);
 
 	const sortOptions = $derived([
 		{ value: 'newest', label: m.common_newest() },
-		...columns.map((column) => ({ value: column.sort, label: column.label() }))
+		...columns.map((column) => ({ value: column.sort, label: column.label }))
 	]);
 	function sortFrom(value: string): Sort {
 		return columns.find((column) => column.sort === value)?.sort ?? 'newest';
@@ -184,18 +196,17 @@
 			});
 		}
 		if (item.rendition_id) {
-			const params = new URLSearchParams({
+			const href = commentsHref({
 				channel,
-				show: 'all',
-				post: item.rendition_id,
-				publication: item.publication_id ?? ''
+				publicationId: item.publication_id ?? '',
+				renditionId: item.rendition_id
 			});
 			entries.push({
 				kind: 'item',
 				id: 'comments',
 				label: m.postmovo_insights_open_comments(),
 				icon: 'communications',
-				run: () => void goto(resolveAppPath(`/community?${params}`))
+				run: () => void goto(href)
 			});
 		}
 		if (canEdit && item.publication_id) {
@@ -216,7 +227,7 @@
 {#snippet sortHeader(label: string, key: Sort, align: 'start' | 'end')}
 	<th
 		scope="col"
-		class="py-2 font-medium {align === 'end' ? 'text-end' : 'text-start'}"
+		class="py-2 font-medium {align === 'end' ? 'ps-5 text-end whitespace-nowrap' : 'text-start'}"
 		aria-sort={sort === key ? 'descending' : 'none'}
 	>
 		<button
@@ -232,6 +243,21 @@
 			{#if sort === key}<ThemeIcon role="arrow-down" class="size-3.5" />{/if}
 		</button>
 	</th>
+{/snippet}
+
+{#snippet postName(item: Content, size = '')}
+	{#if item.publication_id}
+		<button
+			type="button"
+			class="line-clamp-2 rounded-sm text-start font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none {size}"
+			onclick={(event) => {
+				event.stopPropagation();
+				openPost(item);
+			}}>{item.title || item.excerpt}</button
+		>
+	{:else}
+		<p class="line-clamp-2 font-medium {size}">{item.title || item.excerpt}</p>
+	{/if}
 {/snippet}
 
 <section
@@ -278,6 +304,7 @@
 			/>
 			<ol class="mt-2 divide-y">
 				{#each rows as item, index (`${item.rendition_id ?? item.publication_id}:${index}`)}
+					{@const numbers = contentNumbers(item)}
 					<li class="flex items-start gap-3 py-3" data-testid="post-table-item">
 						<span class="w-6 shrink-0 pt-1 text-sm text-muted-foreground tabular-nums"
 							>#{index + 1}</span
@@ -290,16 +317,16 @@
 							{avatarUrl}
 						/>
 						<div class="min-w-0 flex-1">
-							<p class="line-clamp-2 text-sm font-medium">{item.title || item.excerpt}</p>
+							{@render postName(item, 'text-sm')}
 							<p class="text-xs text-muted-foreground">{dateCell(item.published_at)}</p>
 							<dl class="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs">
 								{#each columns as column (column.sort)}
 									<div class="flex min-w-0 gap-1">
 										<dt class="truncate text-muted-foreground">
-											{(column.shortLabel ?? column.label)()}
+											{column.shortLabel ?? column.label}
 										</dt>
 										<dd class="tabular-nums {sort === column.sort ? 'font-semibold' : ''}">
-											{column.value(item)}
+											{column.value(numbers)}
 										</dd>
 									</div>
 								{/each}
@@ -327,7 +354,7 @@
 							'start'
 						)}
 						{#each columns as column (column.sort)}
-							{@render sortHeader(column.label(), column.sort, 'end')}
+							{@render sortHeader(column.label, column.sort, 'end')}
 						{/each}
 						<th scope="col" class="w-12 py-2 text-end font-medium">
 							<span class="sr-only">{m.common_actions()}</span>
@@ -336,7 +363,15 @@
 				</thead>
 				<tbody>
 					{#each rows as item, index (`${item.rendition_id ?? item.publication_id}:${index}`)}
-						<tr class="border-b last:border-0" data-testid="post-table-row">
+						{@const numbers = contentNumbers(item)}
+						<tr
+							class={[
+								'border-b last:border-0',
+								item.publication_id && 'cursor-pointer hover:bg-muted/40'
+							]}
+							onclick={() => openPost(item)}
+							data-testid="post-table-row"
+						>
 							<td class="py-2.5 text-muted-foreground tabular-nums">#{index + 1}</td>
 							<td class="py-2.5 pe-4">
 								<div class="flex min-w-0 items-center gap-3">
@@ -348,18 +383,19 @@
 										{avatarUrl}
 									/>
 									<div class="min-w-0">
-										<p class="line-clamp-2 font-medium">{item.title || item.excerpt}</p>
+										{@render postName(item)}
 										<p class="text-xs text-muted-foreground">{dateCell(item.published_at)}</p>
 									</div>
 								</div>
 							</td>
 							{#each columns as column (column.sort)}
 								<td
-									class="py-2.5 text-end tabular-nums {sort === column.sort ? 'font-semibold' : ''}"
-									>{column.value(item)}</td
+									class="py-2.5 ps-5 text-end whitespace-nowrap tabular-nums {sort === column.sort
+										? 'font-semibold'
+										: ''}">{column.value(numbers)}</td
 								>
 							{/each}
-							<td class="py-2.5 text-end">
+							<td class="py-2.5 text-end" onclick={(event) => event.stopPropagation()}>
 								{#if menuEntries(item).length > 0}
 									<OverflowMenu label={m.common_actions()}>
 										{#snippet items()}

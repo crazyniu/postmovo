@@ -56,6 +56,18 @@ func TestOverviewSortsPostsByLikesCommentsAndEngagementRate(t *testing.T) {
 	require.Equal(t, []string{"loved", "steady", "popular"}, order("engagement_rate"))
 }
 
+func TestReactionsStandInForLikesWhenSorting(t *testing.T) {
+	t.Parallel()
+	value, ok := postmovoContentSortValue(ContentOverview{
+		Metrics: platform.AnalyticsValues{platform.MetricReactions: 7},
+		MetricMetadata: map[string]platform.AnalyticsMetricMetadata{
+			platform.MetricReactions: {Unit: platform.AnalyticsMetricUnitCount, Aggregation: platform.AnalyticsMetricAggregationLifetimeTotal},
+		},
+	}, "likes")
+	require.True(t, ok)
+	require.InDelta(t, 7, value, 0)
+}
+
 // X and LinkedIn report impressions, never views, and Telegram reports neither.
 func TestEngagementRateCoversOnlyPostsThatReportVisibility(t *testing.T) {
 	t.Parallel()

@@ -7,10 +7,11 @@
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import * as Table from '@openpost/ui/components/table';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import PlayMark from '../play-mark.svelte';
 	import { numberLabels, shortNumber } from './number-labels.ts';
+	import { postCover } from './post-cover.ts';
 	import { numberKeys, type PostNumbers } from './post-numbers.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import type { PostRow } from './post-views.ts';
@@ -106,21 +107,17 @@
 								onopen(publication);
 							}}
 						>
-							<span class="relative shrink-0">
-								<PostThumbnail {publication} class="size-9">
-									{#snippet fallback()}
-										{#if video}<span class="block size-9 rounded-lg border bg-foreground/70"
-											></span>{/if}
-									{/snippet}
-								</PostThumbnail>
-								{#if video}
-									<span
-										class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
-										aria-hidden="true"
-										><ProtectedIcon icon="play" class="size-3 fill-current" /></span
-									>
-								{/if}
-							</span>
+							{#if video || postCover(publication)}
+								<span class="relative shrink-0">
+									<PostThumbnail {publication} class="size-9">
+										{#snippet fallback()}
+											{#if video}<span class="block size-9 rounded-lg border bg-foreground/70"
+												></span>{/if}
+										{/snippet}
+									</PostThumbnail>
+									{#if video}<PlayMark size={18} />{/if}
+								</span>
+							{/if}
 							<span class="min-w-0 flex-1">
 								<span dir="auto" class="block truncate text-sm">{text}</span>
 								<!-- On a phone the other columns scroll out of sight. -->

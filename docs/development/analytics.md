@@ -15,6 +15,8 @@ PostMovo only tracks content published through PostMovo. There is no inventory f
 - **Visibility** is one lifetime count per published output: post impressions when the network reports them, else views; YouTube always uses video views. It counts displays and plays, repeats included, not people.
 - A measured zero is a number. A missing measurement stays missing, shows as `-` and never outranks a zero.
 - A date range selects posts published in it. Their totals are lifetime totals and are never labelled as received in that range. Follower changes come from daily snapshots.
+- Every channel counts for itself: a destination has its own publishing time, and one that failed takes nothing from the others.
+- A post is read less often as it ages, so one read can bring the views of a fortnight. Trends share a gain evenly over the days since the read before it (`postmovo_post_gains.go`); booked on the day of the read it would look like a sudden success.
 - Totals, rankings and channel rows cover the whole filtered set, never only the page that is loaded. A post sent to several channels takes one place among the top posts.
 - Do not claim causes, unique audiences or benchmarks against other customers.
 
@@ -30,9 +32,22 @@ Snapshots include workspace and provider identity for scoped queries and deletio
 
 The worker handles `analytics_sweep`, `analytics_account_sync`, and `analytics_rendition_sync`. A partial unique job index prevents duplicate active work for the same subject. The sweep runs every 15 minutes, queues only due subjects, and always schedules its successor.
 
-Explicit Workspace refreshes can collect published renditions of any age through the existing permission, readiness, deduplication, and rate-limit gates. Background collection retains its seven-day eligibility window.
+Account checks start on a daily cadence. `postmovo_read_times.go` owns when a post is read:
 
-Account checks start on a daily cadence. Rendition checks use 1, 3, 12, and 24 hour bands until day 7. Repeated unchanged results can increase the current interval to 8× its base cadence. Stored backoff and `Retry-After` apply to scheduled and manual refresh alike.
+| Age of the post | Pause between reads |
+| --------------- | ------------------- |
+| under 6 hours   | 1 hour              |
+| under 1 day     | 3 hours             |
+| under 3 days    | 12 hours            |
+| under 1 week    | 1 day               |
+| under 30 days   | 3 days              |
+| older           | 14 days             |
+
+Reading ends after a year. X ends after a week, once a day, because every read is paid for. Pinterest answers for 90 days and stories for one day; both are never asked after that, not even by hand, because a failed read would replace their last numbers. YouTube never ends: its numbers must be deleted when they are not renewed (`dataretention.YouTubeCacheAge`).
+
+A sweep looks at every post of the first week and takes at most 100 older ones that are due per Workspace, those that waited longest first. Repeated unchanged results stretch the pause up to 8×, but never beyond 20 days, so YouTube's numbers do not expire between two reads. Stored backoff and `Retry-After` apply to scheduled and manual refresh alike.
+
+An explicit Workspace refresh collects published renditions of any age through the permission, readiness, deduplication, and rate-limit gates. A refresh of one post leaves out networks asked within the last five minutes, and X until its next turn.
 
 Permission and unsupported states do not consume provider quota. PostMovo re-evaluates them during sweeps so reconnects and newly added adapter support recover without manual database changes. Rate limits preserve the last successful values and use the provider's retry hint when available.
 
@@ -42,7 +57,9 @@ The sweep uniqueness rule applies to pending sweeps. A running sweep can queue i
 
 `GET /api/v1/analytics` reads stored data only. The account, sort, range, and offset are bound into the opaque next cursor. It returns flat content references for publications, metric metadata, and totals and trends calculated before content pagination. Account growth remains explicitly account-wide. Page reads never call a provider.
 
-`POST /api/v1/analytics/refresh` requires editor access and reconsiders collection without bypassing provider gates.
+`GET /api/v1/analytics/publications/{id}` answers for one post: every destination it went out on, also those without numbers and those the network no longer has, how its views grew, and whether a read is under way. The post's details in the app use it.
+
+`POST /api/v1/analytics/refresh` requires editor access and reconsiders collection without bypassing provider gates. With `publication_id` it asks for that post only.
 
 The API preserves engagement and exposure types. The frontend declarations are regenerated from Huma through OpenAPI. Analytics is intentionally not a first-class CLI or MCP workflow; their parity documentation continues to mark it unavailable rather than publishing a divergent contract.
 
@@ -50,4 +67,4 @@ The API preserves engagement and exposure types. The frontend declarations are r
 
 Overview and exports share the same range contract. `days` accepts 7, 30, 90, 365, or 0 for all time. Existing requests still default to 30 days. A custom range supplies both `from` and `to` as inclusive UTC calendar dates and takes precedence over `days`. The server resolves an inclusive start and exclusive end, caps the interval at the current time, and rejects incomplete, inverted, or invalid dates. Pagination binds the requested dates as well as the preset and account.
 
-All time begins at the earliest stored published post or analytics snapshot in the Workspace. It does not initiate provider history reads. Published-content inventory follows its original publication time; trends include only measurements captured within the selected interval. Lifetime counters and account-wide current measurements retain their existing scope labels, so choosing a historical interval never relabels a lifetime total as activity during that interval. Exports use the resolved interval, and the web URL preserves the selected preset or custom dates.
+All time begins at the earliest stored published post or analytics snapshot in the Workspace. It does not initiate provider history reads. Published-content inventory follows the time each destination went out; trends include only measurements captured within the selected interval. Lifetime counters and account-wide current measurements retain their existing scope labels, so choosing a historical interval never relabels a lifetime total as activity during that interval. Exports use the resolved interval, and the web URL preserves the selected preset or custom dates.

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// PostMovo fork: the record of a post that is out, going out or failed. One
-	// readable column (what was posted, how it went on each channel, results)
-	// beside a compact preview, with the activity log closed until asked for.
+	// readable column (what was posted, its numbers, how it went on each channel,
+	// its links) beside a compact preview, with the activity log closed until
+	// asked for.
 	import type { Snippet } from 'svelte';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -9,6 +10,12 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { triesAgain } from '#lib/delivery-outcome.ts';
 	import { publicationStatusLabel, publicationStatusTone } from '#lib/publication-status.ts';
+	import { commentsHref } from '../community/comments-href.ts';
+	import { renditionChannel } from './channel-name.ts';
+	import ChannelNumbers from './channel-numbers.svelte';
+	import { missingNumbers } from './missing-numbers.ts';
+	import NumbersSection from './numbers-section.svelte';
+	import { createPostAnalytics } from './post-analytics.svelte.ts';
 	import { sharedTitle } from './post-title.ts';
 	import PostWords from './post-words.svelte';
 
@@ -19,6 +26,8 @@
 		publication,
 		when,
 		blocks,
+		showNumbers = false,
+		canRefresh = false,
 		notices,
 		results,
 		channel,
@@ -28,6 +37,9 @@
 		publication: Publication;
 		when: string;
 		blocks: { id: string; title: string; body: string }[];
+		/** Clients who only approve posts cannot read numbers. */
+		showNumbers?: boolean;
+		canRefresh?: boolean;
 		notices: Snippet;
 		results?: Snippet;
 		channel: Snippet<[Rendition]>;
@@ -43,7 +55,41 @@
 		failures.length > 0 && failures.every(triesAgain) ? 'retrying' : publication.status
 	);
 	const title = $derived(sharedTitle(publication));
+	const sent = $derived(
+		showNumbers ? renditions.filter((rendition) => rendition.status === 'published') : []
+	);
+	const analytics = createPostAnalytics(() => ({
+		workspaceId: publication.workspace_id,
+		publicationId: publication.id,
+		renditionIds: sent.map((rendition) => rendition.id),
+		sentAt: publication.actual_run_at ?? '',
+		enabled: showNumbers
+	}));
+	const missingOn = (rendition: Rendition) =>
+		missingNumbers(
+			rendition,
+			renditionChannel(rendition, undefined).name,
+			analytics.reportByRendition.get(rendition.id)
+		);
+	const commentsOf = (rendition: Rendition) =>
+		commentsHref({ publicationId: publication.id, renditionId: rendition.id });
+	// The numbers of a post on one channel are its totals.
+	const only = $derived(sent.length === 1 ? sent[0] : undefined);
+	const failed = $derived(renditions.some((rendition) => rendition.status === 'failed'));
 </script>
+
+{#snippet numbers()}
+	{#if sent.length > 0}
+		<NumbersSection
+			{analytics}
+			missing={only && missingOn(only)}
+			accountId={only?.social_account_id}
+			commentsHref={only && commentsOf(only)}
+			{canRefresh}
+			headingLevel={2}
+		/>
+	{/if}
+{/snippet}
 
 <div
 	class={[
@@ -74,16 +120,32 @@
 			</div>
 		</section>
 
+		{#if !failed}{@render numbers()}{/if}
+
 		<section aria-labelledby="post-record-channels">
 			<h2 id="post-record-channels" class="mb-2 text-sm font-semibold">
 				{m.postmovo_sidebar_channels()}
 			</h2>
 			<div class="divide-y rounded-xl border bg-card px-4" data-testid="post-record-channels">
 				{#each renditions as rendition (rendition.id)}
-					{@render channel(rendition)}
+					<div>
+						{@render channel(rendition)}
+						{#if !only && sent.includes(rendition)}
+							<div class="-mt-2 pb-3">
+								<ChannelNumbers
+									numbers={analytics.byRendition.get(rendition.id)}
+									missing={missingOn(rendition)}
+									accountId={rendition.social_account_id}
+									commentsHref={commentsOf(rendition)}
+								/>
+							</div>
+						{/if}
+					</div>
 				{/each}
 			</div>
 		</section>
+
+		{#if failed}{@render numbers()}{/if}
 
 		{@render results?.()}
 

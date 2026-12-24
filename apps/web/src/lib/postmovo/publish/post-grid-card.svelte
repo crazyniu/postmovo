@@ -3,14 +3,14 @@
 	// it goes to, a thumbnail beside three lines of text, when it goes out and
 	// its state. A click anywhere opens the post's details.
 	import type { Snippet } from 'svelte';
-	import { Eye } from '@lucide/svelte';
 	import { Badge, type BadgeTone } from '@openpost/ui/components/badge';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
-	import { numberLabels, shortNumber } from './number-labels.ts';
+	import PlayMark from '../play-mark.svelte';
+	import { numberLabel, numberLabels, shortNumber } from './number-labels.ts';
 	import { postCover } from './post-cover.ts';
 	import { cardKeys, type PostNumbers } from './post-numbers.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
@@ -107,12 +107,7 @@
 						{#if video}<span class="block size-14 rounded-lg border bg-foreground/70"></span>{/if}
 					{/snippet}
 				</PostThumbnail>
-				{#if video}
-					<span
-						class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
-						aria-hidden="true"><ProtectedIcon icon="play" class="size-4 fill-current" /></span
-					>
-				{/if}
+				{#if video}<PlayMark />{/if}
 			</span>
 		{/if}
 		<span dir="auto" class="line-clamp-3 min-w-0 flex-1 text-sm leading-5 break-words"
@@ -122,12 +117,11 @@
 	<div class="mt-auto flex min-w-0 flex-col gap-3">
 		{#if numbers}
 			<ul class="flex flex-wrap gap-x-3 gap-y-1 text-xs" data-testid="post-grid-numbers">
-				{#each cardKeys(numbers) as key, index (key)}
-					<!-- The first tells how many saw it, by whichever name the network counts. -->
-					{@const Icon = index === 0 ? Eye : numberLabels[key].icon}
+				{#each cardKeys as key (key)}
+					{@const Icon = numberLabels[key].icon}
 					<li class="flex items-center gap-1 tabular-nums">
 						<Icon class="size-3.5 text-muted-foreground" aria-hidden="true" />
-						<span class="sr-only">{numberLabels[key].label()}</span>
+						<span class="sr-only">{numberLabel(numbers, key)}</span>
 						{shortNumber(numbers, key)}
 					</li>
 				{/each}

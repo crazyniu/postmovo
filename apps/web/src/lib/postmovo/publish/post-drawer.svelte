@@ -1,56 +1,45 @@
 <script lang="ts">
-	// PostMovo fork: a post's details in a side drawer: what was
-	// written, how it stands on each channel, each channel's own settings, and
-	// the numbers once it is out. It opens over the Posts page from any view,
-	// so the list stays where it was. Numbers are the stored ones Insights
-	// already holds; opening the drawer asks no network for anything.
+	// PostMovo fork: a post's details in a side drawer: what was written, the
+	// numbers once it is out, how it stands on each channel, and each channel's
+	// own settings. It opens over the Posts page from any view and over
+	// Insights, so the list stays where it was. Opening it asks no network for
+	// anything; its refresh button does.
 	import type { Snippet } from 'svelte';
-	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
-	import {
-		analyticsOverviewQueryOptions,
-		capabilityCatalogQueryOptions
-	} from '@openpost/query-catalog';
+	import { createQuery } from '@tanstack/svelte-query';
+	import { capabilityCatalogQueryOptions } from '@openpost/query-catalog';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Sheet from '@openpost/ui/components/sheet';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
-	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import MediaPreviewImage from '#lib/components/media-preview-image.svelte';
-	import { resolveAppPath } from '#lib/app-path.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { triesAgain } from '#lib/delivery-outcome.ts';
 	import { publicationStatusLabel } from '#lib/publication-status.ts';
-	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { settingLabel } from '#lib/setting-label.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { commentsHref } from '../community/comments-href.ts';
 	import { catalogWords, loadCatalogWords } from '../composer/catalog-words.svelte.ts';
 	import { choiceLabel, plainWords, settingText } from '../composer/option-labels.ts';
 	import PlatformTile from '../platform-tile.svelte';
 	import { serverWords } from '../server-words.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
-	import { addDays } from './calendar.ts';
 	import { renditionChannel } from './channel-name.ts';
+	import ChannelNumbers from './channel-numbers.svelte';
+	import { missingNumbers } from './missing-numbers.ts';
 	import { offNetwork } from './network-deletion.ts';
+	import NumbersSection from './numbers-section.svelte';
+	import { createPostAnalytics } from './post-analytics.svelte.ts';
 	import { videoFormat } from './post-details.ts';
-	import { renditionTitle, sharedTitle } from './post-title.ts';
-	import PostWords from './post-words.svelte';
 	import PostIdChip from './post-id-chip.svelte';
-	import { numberLabels, shortNumber } from './number-labels.ts';
+	import type { PostNumbers } from './post-numbers.ts';
+	import PostSummary from './post-summary.svelte';
+	import { renditionTitle } from './post-title.ts';
+	import { handedOver, postedByPerson, postTone, type PostRow } from './post-views.ts';
 	import {
-		numbersByRendition,
-		reportedKeys,
-		type NumberKey,
-		type PostNumbers
-	} from './post-numbers.ts';
-	import { handedOver, postedByPerson, postTone, sumNumbers, type PostRow } from './post-views.ts';
-	import {
-		dayInZone,
 		postText,
 		postVideo,
 		renditionSentTime,
@@ -63,25 +52,27 @@
 		open = $bindable(false),
 		row,
 		workspaceId,
-		timeZone,
 		accountByID,
 		formatDateTime,
 		tags = [],
 		numbers,
+		canRefresh = false,
 		previous,
 		next,
 		destination,
 		footer
 	}: {
 		open?: boolean;
+		/** Null while the post is still being read. */
 		row: PostRow<Publication> | null;
 		workspaceId: string;
-		timeZone: string;
 		accountByID: ReadonlyMap<string, SocialAccount>;
 		formatDateTime: (at: string | undefined) => string;
 		tags?: readonly Tag[];
 		/** Numbers the page already read, by rendition: shown until the post's own arrive. */
 		numbers?: ReadonlyMap<string, PostNumbers>;
+		/** Whether this person may ask the networks for newer numbers. */
+		canRefresh?: boolean;
 		/** Open the listed post before or after this one. */
 		previous?: () => void;
 		next?: () => void;
@@ -95,33 +86,6 @@
 	const renditions = $derived(publication?.renditions ?? []);
 	const channelOf = (rendition: Rendition) =>
 		renditionChannel(rendition, accountByID.get(rendition.social_account_id));
-	const blocks = $derived.by(() => {
-		if (!publication) return [];
-		const segments = (publication.segments ?? []).filter(
-			(segment) => segment.title?.trim() || segment.body.trim()
-		);
-		if (segments.length) {
-			return segments.map((segment) => ({
-				id: segment.id,
-				title: segment.title?.trim() ?? '',
-				body: segment.body.trim()
-			}));
-		}
-		const text = postText(publication);
-		return text ? [{ id: 'source', title: '', body: text }] : [];
-	});
-	const media = $derived.by(() => {
-		if (!publication) return [];
-		const seen = new Set<string>();
-		return [
-			...(publication.media ?? []),
-			...(publication.segments ?? []).flatMap((segment) => segment.media ?? [])
-		].filter((item) => {
-			if (seen.has(item.id)) return false;
-			seen.add(item.id);
-			return true;
-		});
-	});
 	const hasVideo = $derived(Boolean(publication && postVideo(publication)));
 
 	function when(rendition: Rendition) {
@@ -175,52 +139,28 @@
 		return rows;
 	}
 
-	// Numbers come from Insights for the days around the post going out; its
-	// channels can go out on different days.
 	const sent = $derived(renditions.filter((rendition) => rendition.status === 'published'));
-	const sentDays = $derived.by(() => {
-		if (!publication) return [];
-		const post = publication;
-		return sent
-			.map((rendition) => dayInZone(renditionSentTime(post, rendition) || new Date(), timeZone))
-			.sort();
-	});
-	const numbersQuery = createInfiniteQuery(() => ({
-		...analyticsOverviewQueryOptions(analyticsQueryAPI, workspaceId, {
-			days: 0,
-			from: sentDays.length ? addDays(sentDays[0], -1) : '',
-			to: sentDays.length ? addDays(sentDays[sentDays.length - 1], 1) : '',
-			accountIds: sent.map((rendition) => rendition.social_account_id),
-			sort: 'newest',
-			limit: 100
-		}),
-		enabled: Boolean(workspaceId) && open && sentDays.length > 0
+	const analytics = createPostAnalytics(() => ({
+		workspaceId,
+		publicationId: publication?.id ?? '',
+		renditionIds: sent.map((rendition) => rendition.id),
+		sentAt: row?.at ?? '',
+		held: numbers,
+		enabled: open
 	}));
-	// Until this post's numbers are read, and when reading fails, the ones the
-	// page has stand in. The query itself holds the last post's meanwhile.
-	const read = $derived(numbersQuery.isPlaceholderData ? undefined : numbersQuery.data?.pages);
-	const byRendition = $derived(
-		read ? numbersByRendition(read) : (numbers ?? new Map<string, PostNumbers>())
-	);
-	const totals = $derived(
-		sumNumbers(
-			sent.map((rendition) => rendition.id),
-			byRendition
-		)
-	);
-	const reported = $derived(reportedKeys(totals));
-	// A failure is what someone opens the details for, so it stays above the numbers.
-	const numbersFirst = $derived(!renditions.some((rendition) => rendition.status === 'failed'));
-	// Community opens on the post's comments, as Insights links them.
-	function commentsHref(rendition: Rendition | undefined) {
-		if (!publication || !rendition || !byRendition.get(rendition.id)?.comments) return '';
-		const query = new URLSearchParams({
-			show: 'all',
-			post: rendition.id,
-			publication: publication.id
-		});
-		return resolveAppPath(`/community?${query}`);
-	}
+	const missingOn = (rendition: Rendition) =>
+		missingNumbers(
+			rendition,
+			channelOf(rendition).name,
+			analytics.reportByRendition.get(rendition.id)
+		);
+	// The numbers of a post on one channel are its totals.
+	const only = $derived(sent.length === 1 ? sent[0] : undefined);
+	// A failure is what someone opens the details for, so its channel comes first.
+	const failed = $derived(renditions.some((rendition) => rendition.status === 'failed'));
+	const commentsOf = (rendition: Rendition) =>
+		commentsHref({ publicationId: publication?.id ?? '', renditionId: rendition.id });
+	const leave = () => (open = false);
 	const heading = 'mb-2 text-sm font-semibold';
 	let sheet = $state<HTMLElement | null>(null);
 </script>
@@ -237,89 +177,16 @@
 	>
 {/snippet}
 
-{#snippet value(from: PostNumbers | undefined, key: NumberKey, rendition: Rendition | undefined)}
-	{@const href = key === 'comments' ? commentsHref(rendition) : ''}
-	{#if href}
-		<a
-			{href}
-			class="rounded-sm underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-			onclick={() => (open = false)}>{shortNumber(from, key)}</a
-		>
-	{:else}{shortNumber(from, key)}{/if}
-{/snippet}
-
-{#snippet analytics()}
+{#snippet numbersOf()}
 	{#if sent.length > 0}
-		<section aria-labelledby="post-drawer-analytics" data-testid="post-drawer-analytics">
-			<h3 id="post-drawer-analytics" class={heading}>{m.common_analytics()}</h3>
-			{#if reported.length > 0}
-				<dl class="grid grid-cols-2 overflow-hidden rounded-xl border bg-card sm:grid-cols-4">
-					{#each reported as key (key)}
-						{@const Icon = numberLabels[key].icon}
-						<div class="-me-px -mb-px border-e border-b p-3">
-							<dt class="text-xs text-muted-foreground">{numberLabels[key].label()}</dt>
-							<dd class="mt-1 flex items-center gap-2 text-lg font-semibold tabular-nums">
-								<Icon class="size-4 text-muted-foreground" aria-hidden="true" />
-								{@render value(totals, key, sent.length === 1 ? sent[0] : undefined)}
-							</dd>
-						</div>
-					{/each}
-				</dl>
-				<!-- One channel's numbers are the totals above. -->
-				{#if sent.length > 1}
-					<div class="mt-3 overflow-x-auto rounded-xl border bg-card">
-						<table class="w-full text-sm">
-							<thead class="bg-muted/40 text-xs text-muted-foreground">
-								<tr>
-									<th scope="col" class="py-2 ps-3 pe-2 text-start font-medium"
-										>{m.common_channel()}</th
-									>
-									{#each reported as key (key)}
-										<th
-											scope="col"
-											class="px-2 py-2 text-end font-medium whitespace-nowrap last:pe-3"
-											>{numberLabels[key].label()}</th
-										>
-									{/each}
-								</tr>
-							</thead>
-							<tbody class="divide-y">
-								{#each sent as rendition (rendition.id)}
-									<tr>
-										<th scope="row" class="py-2 ps-3 pe-2 text-start font-normal whitespace-nowrap">
-											<span class="flex items-center gap-2">
-												<PlatformTile
-													platform={rendition.platform}
-													glyph={12}
-													class="size-5 shrink-0 rounded"
-												/>{getPlatformName(rendition.platform)}
-											</span>
-										</th>
-										{#each reported as key (key)}
-											<td class="px-2 py-2 text-end tabular-nums last:pe-3"
-												>{@render value(byRendition.get(rendition.id), key, rendition)}</td
-											>
-										{/each}
-									</tr>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-				{/if}
-			{:else if numbersQuery.isError}
-				<InlineNotice tone="error" message={m.analytics_failed_load()}>
-					{#snippet actions()}
-						<Button variant="outline" size="sm" onclick={() => void numbersQuery.refetch()}
-							>{m.common_retry()}</Button
-						>
-					{/snippet}
-				</InlineNotice>
-			{:else if !read}
-				<Skeleton class="h-[4.5rem] rounded-xl" />
-			{:else}
-				<p class="text-muted-foreground">{m.postmovo_post_no_numbers()}</p>
-			{/if}
-		</section>
+		<NumbersSection
+			{analytics}
+			missing={only && missingOn(only)}
+			accountId={only?.social_account_id}
+			commentsHref={only && commentsOf(only)}
+			onleave={leave}
+			{canRefresh}
+		/>
 	{/if}
 {/snippet}
 
@@ -357,60 +224,11 @@
 						<span class="ms-auto"><PostIdChip id={publication.id} /></span>
 					</div>
 
-					{#if numbersFirst}{@render analytics()}{/if}
-
-					<section aria-labelledby="post-drawer-content" data-testid="post-drawer-content">
-						<h3 id="post-drawer-content" class={heading}>{m.settings_instance_content()}</h3>
-						<div class="space-y-3 rounded-xl border bg-card p-3">
-							{#each blocks as block, index (block.id)}
-								{@const title = index === 0 ? sharedTitle(publication) || block.title : block.title}
-								<div class={[index > 0 && 'border-t pt-3']}>
-									{#if title}<p dir="auto" class="mb-1 font-semibold">{title}</p>{/if}
-									{#if block.body}<PostWords {publication} text={block.body} />{/if}
-								</div>
-							{:else}
-								<p class="text-muted-foreground">{m.common_untitled_post()}</p>
-							{/each}
-							{#if media.length}
-								<ul class="flex flex-wrap gap-2">
-									{#each media as item (item.id)}
-										<li
-											class="relative size-20 overflow-hidden rounded-lg border bg-muted"
-											title={item.original_filename}
-										>
-											{#if item.poster_thumbnail_url}
-												<img
-													src={getAuthenticatedMediaURL(item.poster_thumbnail_url)}
-													alt={item.alt_text ?? ''}
-													loading="lazy"
-													class="size-full object-cover"
-													onerror={(event) => {
-														// A poster whose file is gone leaves the plain tile, not a broken image.
-														event.currentTarget.setAttribute('hidden', '');
-													}}
-												/>
-											{:else if item.mime_type?.startsWith('image/')}
-												<MediaPreviewImage
-													mediaId={item.id}
-													alt={item.alt_text ?? ''}
-													class="size-full object-cover"
-												/>
-											{:else}
-												<span class="block size-full bg-foreground/70"></span>
-											{/if}
-											{#if item.mime_type?.startsWith('video/')}
-												<span
-													class="pointer-events-none absolute inset-0 grid place-items-center text-white drop-shadow"
-													aria-hidden="true"
-													><ProtectedIcon icon="play" class="size-5 fill-current" /></span
-												>
-											{/if}
-										</li>
-									{/each}
-								</ul>
-							{/if}
-						</div>
+					<section aria-label={m.settings_instance_content()} data-testid="post-drawer-content">
+						<PostSummary {publication} />
 					</section>
+
+					{#if !failed}{@render numbersOf()}{/if}
 
 					<section aria-labelledby="post-drawer-platforms" data-testid="post-drawer-platforms">
 						<h3 id="post-drawer-platforms" class={heading}>{m.postmovo_sidebar_channels()}</h3>
@@ -486,6 +304,15 @@
 											{serverWords(rendition.error_message)}
 										</p>
 									{/if}
+									{#if !only && rendition.status === 'published'}
+										<ChannelNumbers
+											numbers={analytics.byRendition.get(rendition.id)}
+											missing={missingOn(rendition)}
+											accountId={rendition.social_account_id}
+											commentsHref={commentsOf(rendition)}
+											onleave={leave}
+										/>
+									{/if}
 									{#if destination}{@render destination(publication, rendition)}{/if}
 								</li>
 							{:else}
@@ -493,6 +320,8 @@
 							{/each}
 						</ul>
 					</section>
+
+					{#if failed}{@render numbersOf()}{/if}
 
 					{#if renditions.length}
 						<section aria-labelledby="post-drawer-settings" data-testid="post-drawer-settings">
@@ -537,8 +366,6 @@
 							</div>
 						</section>
 					{/if}
-
-					{#if !numbersFirst}{@render analytics()}{/if}
 				</div>
 			{/key}
 			{#if footer}
@@ -549,6 +376,12 @@
 					{@render footer(publication)}
 				</div>
 			{/if}
+		{:else}
+			<div class="space-y-6 px-4 py-4 sm:px-5" role="status" aria-label={m.common_loading()}>
+				<Skeleton class="h-5 w-40" />
+				<Skeleton class="h-36 rounded-xl" />
+				<Skeleton class="h-56 rounded-xl" />
+			</div>
 		{/if}
 	</Sheet.Content>
 </Sheet.Root>

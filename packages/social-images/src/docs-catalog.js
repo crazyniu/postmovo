@@ -678,7 +678,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "examples/get-post-metrics.mdx",
     "title": "Get post metrics",
-    "description": "Read a PostMovo workspace's stored results for a period: totals with their change, and each published post's views and engagement.",
+    "description": "Read a PostMovo workspace's stored results for a period: the totals, and each published post's views and engagement.",
     "route": "/examples/get-post-metrics",
     "agentRepresentation": {
       "membership": "ordinary"

@@ -11,6 +11,8 @@ import type { Publication, Rendition } from './queue.ts';
 import '../../../routes/layout.css';
 
 const wrapper = { wrapper: QueryClientProvider, wrapperProps: { client: queryClient } };
+// Too new for a curve, whose place would be kept while it loads.
+const sentAt = new Date(Date.now() - 3_600_000).toISOString();
 
 function sentPost(platforms: string[], statuses: string[] = []): PostRow<Publication> {
 	// SAFETY: the fixtures set every field the drawer reads; the others stay unset.
@@ -19,7 +21,7 @@ function sentPost(platforms: string[], statuses: string[] = []): PostRow<Publica
 		workspace_id: 'w',
 		status: 'published',
 		source_text: 'The timer that starts itself',
-		actual_run_at: '2026-12-20T09:00:00Z',
+		actual_run_at: sentAt,
 		renditions: platforms.map(
 			(platform, index) =>
 				({
@@ -27,7 +29,7 @@ function sentPost(platforms: string[], statuses: string[] = []): PostRow<Publica
 					platform,
 					social_account_id: `a-${platform}`,
 					status: statuses[index] ?? 'published',
-					published_at: '2026-12-20T09:00:00Z',
+					published_at: sentAt,
 					settings: {}
 				}) as Rendition
 		)
@@ -37,14 +39,14 @@ function sentPost(platforms: string[], statuses: string[] = []): PostRow<Publica
 		channels: [],
 		status: 'Published',
 		tone: 'success',
-		at: '2026-12-20T09:00:00Z',
+		at: sentAt,
 		error: '',
 		warning: ''
 	};
 }
 
 const numbers = new Map<string, PostNumbers>([
-	['r-youtube', { views: 18_037, likes: 239, comments: 907 }],
+	['r-youtube', { seen: 18_037, views: 18_037, likes: 239, comments: 907, engagement: 1_146 }],
 	['r-x', { likes: 12, comments: 0 }]
 ]);
 
@@ -55,7 +57,6 @@ function open(row: PostRow<Publication>, extra: { previous?: () => void; next?: 
 			open: true,
 			row,
 			workspaceId: 'w',
-			timeZone: 'UTC',
 			accountByID: new Map(),
 			formatDateTime: (at) => at ?? '',
 			numbers,
@@ -70,16 +71,30 @@ const sections = () =>
 		section.getAttribute('data-testid')
 	);
 
-it('leads a sent post with the numbers its networks reported', async () => {
+it('shows the numbers under what was posted, and each channel’s own below', async () => {
 	await page.viewport(1280, 900);
 	await open(sentPost(['youtube', 'x']));
-	const analytics = page.getByTestId('post-drawer-analytics');
+	const analytics = page.getByTestId('post-numbers');
 	await expect.element(analytics).toBeVisible();
-	expect(sections()[0]).toBe('post-drawer-analytics');
+	expect(sections()).toEqual([
+		'post-drawer-content',
+		'post-numbers',
+		'post-drawer-platforms',
+		'post-drawer-settings'
+	]);
 	const labels = [...analytics.element().querySelectorAll('dt')].map((item) => item.textContent);
-	expect(labels).toEqual([m.analytics_views(), m.analytics_likes(), m.common_comments()]);
+	expect(labels).toEqual([
+		m.analytics_views(),
+		m.analytics_likes(),
+		m.common_comments(),
+		m.analytics_engagement_rate()
+	]);
+	await expect.element(analytics.getByText('251', { exact: true })).toBeVisible();
+	const channels = page.getByTestId('channel-numbers');
+	await expect.element(channels.first()).toHaveTextContent('239');
+	await expect.element(channels.last()).toHaveTextContent('12');
 	// Only a channel with comments leads to them.
-	const links = [...analytics.element().querySelectorAll('a')];
+	const links = channels.elements().flatMap((list) => [...list.querySelectorAll('a')]);
 	expect(links).toHaveLength(1);
 	const target = new URL(links[0]?.href ?? '');
 	expect(target.pathname).toBe('/community');
@@ -89,8 +104,13 @@ it('leads a sent post with the numbers its networks reported', async () => {
 
 it('keeps a failure above the numbers', async () => {
 	await open(sentPost(['youtube', 'x'], ['published', 'failed']));
-	await expect.element(page.getByTestId('post-drawer-analytics')).toBeVisible();
-	expect(sections().at(-1)).toBe('post-drawer-analytics');
+	await expect.element(page.getByTestId('post-numbers')).toBeVisible();
+	expect(sections()).toEqual([
+		'post-drawer-content',
+		'post-drawer-platforms',
+		'post-numbers',
+		'post-drawer-settings'
+	]);
 });
 
 it('says the numbers could not be read instead of that there are none', async () => {

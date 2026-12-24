@@ -3,7 +3,6 @@
 // menu over the Publish tabs.
 import { dayInZone, renditionTime, type PublishTab } from './queue.ts';
 import type { ChannelSelection } from './channel-filter.ts';
-import type { PostNumbers } from './post-numbers.ts';
 
 export type PostLayout = 'grid' | 'table';
 export type PostSort = 'newest' | 'oldest';
@@ -212,36 +211,6 @@ export function platformChannels(
 // The platforms the workspace has channels on, each once, in channel order.
 export function platformsOf(accounts: readonly { platform: string }[]): string[] {
 	return [...new Set(accounts.map((account) => account.platform).filter(Boolean))];
-}
-
-const summed = [
-	'likes',
-	'comments',
-	'shares',
-	'saves',
-	'clicks',
-	'views',
-	'impressions',
-	'reach',
-	'engagement'
-] as const;
-
-// A post's numbers across its destinations. A number stays undefined until
-// one destination reports it, so the table can show a dash instead of zero.
-export function sumNumbers(
-	renditionIds: readonly string[],
-	byRendition: ReadonlyMap<string, PostNumbers>
-): PostNumbers {
-	const total: PostNumbers = {};
-	for (const id of renditionIds) {
-		const numbers = byRendition.get(id);
-		if (!numbers) continue;
-		for (const key of summed) {
-			const value = numbers[key];
-			if (value !== undefined) total[key] = (total[key] ?? 0) + value;
-		}
-	}
-	return total;
 }
 
 // The start of a post's id, as the copy chip shows it.

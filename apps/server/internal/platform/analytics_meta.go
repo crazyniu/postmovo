@@ -38,6 +38,13 @@ var metaInsightMetricByName = map[string]string{
 	"post_video_likes_by_reaction_type":           MetricReactions,
 	"story_interaction":                           MetricEngagements,
 	"post_video_social_actions":                   MetricEngagements,
+	// Milliseconds.
+	"ig_reels_avg_watch_time":        MetricAverageViewDuration,
+	"ig_reels_video_view_total_time": MetricEstimatedWatchTime,
+	"post_video_avg_time_watched":    MetricAverageViewDuration,
+	"post_video_view_time":           MetricEstimatedWatchTime,
+	"total_video_avg_time_watched":   MetricAverageViewDuration,
+	"total_video_view_total_time":    MetricEstimatedWatchTime,
 }
 
 func (f *FacebookAdapter) AnalyticsSupport() AnalyticsSupport {
@@ -110,12 +117,19 @@ func facebookContentInsightRequest(input ContentAnalyticsRequest, externalID str
 			"post_clicks",
 		}, true
 	}
-	viewMetric := "fb_reels_total_plays"
 	if input.Profile == "long_video" || input.OutputProfile == "facebook.video" {
-		viewMetric = "total_video_views"
+		return "video_insights", []string{
+			"total_video_views",
+			"total_video_avg_time_watched",
+			"total_video_view_total_time",
+			"post_video_likes_by_reaction_type",
+			"post_video_social_actions",
+		}, false
 	}
 	return "video_insights", []string{
-		viewMetric,
+		"fb_reels_total_plays",
+		"post_video_avg_time_watched",
+		"post_video_view_time",
 		"post_video_likes_by_reaction_type",
 		"post_video_social_actions",
 	}, false
@@ -186,6 +200,10 @@ func (i *InstagramAdapter) FetchAccountAnalytics(ctx context.Context, accessToke
 
 func (i *InstagramAdapter) FetchContentAnalytics(ctx context.Context, accessToken string, input ContentAnalyticsRequest) (_ AnalyticsValues, err error) {
 	defer func() { err = metaContentReadError(ctx, i.graphURL, accessToken, input.AccountID+"/media", err) }() // PostMovo fork
+	metrics := []string{"views", "reach", "saved", "shares"}
+	if input.Profile == "short_video" || input.OutputProfile == "instagram.reel" {
+		metrics = append(metrics, "ig_reels_avg_watch_time", "ig_reels_video_view_total_time")
+	}
 	total := AnalyticsValues{}
 	for _, externalID := range uniqueNonEmpty(input.ExternalIDs) {
 		baseQuery := url.Values{
@@ -210,7 +228,7 @@ func (i *InstagramAdapter) FetchContentAnalytics(ctx context.Context, accessToke
 			ctx,
 			i.graphURL(externalID+"/insights"),
 			accessToken,
-			[]string{"views", "reach", "saved", "shares"},
+			metrics,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("instagram content insights: %w", err)

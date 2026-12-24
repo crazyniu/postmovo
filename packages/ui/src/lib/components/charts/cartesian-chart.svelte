@@ -27,6 +27,7 @@
 	let {
 		data,
 		x,
+		at,
 		series,
 		scale,
 		layout,
@@ -38,6 +39,8 @@
 	}: {
 		data: readonly T[];
 		x: Accessor<T, string | number>;
+		/** Where a point stands on the x axis, such as its time; without it points are evenly spaced. */
+		at?: Accessor<T, number>;
 		series: NonEmpty<ChartSeries<T>>;
 		scale: Scale;
 		/** `point`: marks on the ticks, read with a line. `band`: marks between them, read with a column. */
@@ -69,8 +72,9 @@
 	});
 
 	const count = $derived(data.length);
+	const positions = $derived(at && data.map((datum) => readValue(datum, at)));
 	const frame = $derived(
-		layoutPlot({ count, formatTick: formatValue, height, layout, scale, width })
+		layoutPlot({ count, formatTick: formatValue, height, layout, positions, scale, width })
 	);
 	const focus = $derived(hoveredSeries ?? lockedSeries);
 	const scrubbing = $derived(scrub?.visible === true);
@@ -134,6 +138,7 @@
 	const xShown = $derived(
 		xLabelIndices({
 			count,
+			evenlySpaced: positions === undefined,
 			layout,
 			plotWidth: frame.plotWidth,
 			widthOf: (index) => {
@@ -164,9 +169,14 @@
 	let pointerX: number | null = null;
 	let pointerFrame = 0;
 	const indexAt = (px: number) => {
-		const offset = (px - frame.plot.left) / frame.band;
-		const raw = layout === 'band' ? Math.floor(offset) : Math.round(offset);
-		return Math.min(count - 1, Math.max(0, raw));
+		if (layout === 'point') {
+			let nearest = 0;
+			for (let index = 1; index < count; index += 1) {
+				if (Math.abs(frame.xAt(index) - px) < Math.abs(frame.xAt(nearest) - px)) nearest = index;
+			}
+			return nearest;
+		}
+		return Math.min(count - 1, Math.max(0, Math.floor((px - frame.plot.left) / frame.band)));
 	};
 	const hide = () => {
 		if (scrub) scrub = { ...scrub, glide: false, visible: false };

@@ -43,13 +43,14 @@
 	import ReportExportDialog from './report-export-dialog.svelte';
 	import { reportMarkdown } from './report-markdown.ts';
 	import type { ReportContent } from './report-pdf.ts';
+	import { formatWatchTime } from '../watch-time.ts';
+	import PostDetails from './post-details.svelte';
 	import PostTable from './post-table.svelte';
 	import ShareSummary from './share-summary.svelte';
 	import TopPostCard from './top-post-card.svelte';
 	import {
 		channelNumbers,
 		engagementRate,
-		formatWatchTime,
 		previousPeriod,
 		rangeDays,
 		rangeFilters,
@@ -266,6 +267,8 @@
 		action: string;
 		href: string;
 		newPost?: boolean;
+		/** The post the words are from. */
+		postId?: string;
 	};
 	const best = $derived(
 		(overview?.highlights ?? []).find((item) => item.engagement > 0) ??
@@ -300,7 +303,8 @@
 						body: best.title || best.excerpt,
 						action: m.common_create_post(),
 						href: '/',
-						newPost: true
+						newPost: true,
+						postId: best.publication_id
 					}
 				]
 			: []),
@@ -341,6 +345,7 @@
 		}
 	}
 
+	let postDetails = $state<PostDetails>();
 	let exportOpen = $state(false);
 	const exportAccounts = $derived(
 		accounts.map(({ id, username, platform, avatar_url }) => ({
@@ -616,6 +621,8 @@
 	{/if}
 </PageContainer>
 
+<PostDetails bind:this={postDetails} {workspaceId} {timeZone} canRefresh={canEdit} />
+
 {#snippet report()}
 	<!-- Until a new channel, tag or range has loaded, the numbers on screen are the old ones. -->
 	<div
@@ -645,7 +652,18 @@
 								<p class="flex items-center gap-2 font-medium">
 									<ThemeIcon role={takeaway.icon} class="size-4 text-primary" />{takeaway.title}
 								</p>
-								<p class="line-clamp-2 flex-1 text-sm text-muted-foreground">{takeaway.body}</p>
+								<div class="flex-1 text-sm text-muted-foreground">
+									{#if takeaway.postId}
+										{@const postId = takeaway.postId}
+										<button
+											type="button"
+											class="line-clamp-2 rounded-sm text-start hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+											onclick={() => postDetails?.open(postId, [postId])}>{takeaway.body}</button
+										>
+									{:else}
+										<p class="line-clamp-2">{takeaway.body}</p>
+									{/if}
+								</div>
 								<div>
 									<Button
 										variant="outline"
@@ -758,6 +776,7 @@
 					accountName={accountLabel(selectedAccount)}
 					avatarUrl={selectedAccount?.avatar_url}
 					{canEdit}
+					onopen={(id, listed) => postDetails?.open(id, listed)}
 				/>
 			{:else}
 				<section aria-labelledby="insights-top">
@@ -801,6 +820,11 @@
 									publicationId={item.publication_id ?? ''}
 									postKey={item.rendition_id || item.publication_id || ''}
 									url={item.external_url ?? ''}
+									onopen={() =>
+										postDetails?.open(
+											item.publication_id ?? '',
+											content.flatMap((post) => post.publication_id ?? [])
+										)}
 								/>
 							{/each}
 						</ol>

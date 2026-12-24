@@ -1,0 +1,138 @@
+package analytics
+
+import (
+	"testing"
+	"time"
+
+	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/platform"
+	"github.com/stretchr/testify/require"
+)
+
+func TestContentCadenceSlowsDownAndEndsPerNetwork(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		rendition models.Rendition
+		age, want time.Duration
+	}{
+		"new post":                     {models.Rendition{Platform: "bluesky"}, time.Hour, time.Hour},
+		"first day":                    {models.Rendition{Platform: "bluesky"}, 10 * time.Hour, 3 * time.Hour},
+		"first days":                   {models.Rendition{Platform: "bluesky"}, 2 * day, 12 * time.Hour},
+		"first week":                   {models.Rendition{Platform: "bluesky"}, 5 * day, day},
+		"first month":                  {models.Rendition{Platform: "bluesky"}, 20 * day, 3 * day},
+		"first year":                   {models.Rendition{Platform: "bluesky"}, 100 * day, 14 * day},
+		"last read of the first year":  {models.Rendition{Platform: "bluesky"}, 352 * day, 0},
+		"X is read once a day":         {models.Rendition{Platform: "x"}, time.Hour, day},
+		"X ends after a week":          {models.Rendition{Platform: "x"}, 6 * day, 0},
+		"YouTube never ends":           {models.Rendition{Platform: "youtube"}, 800 * day, 14 * day},
+		"Pinterest within its 90 days": {models.Rendition{Platform: "pinterest"}, 60 * day, 14 * day},
+		"Pinterest ends with them":     {models.Rendition{Platform: "pinterest"}, 80 * day, 0},
+		"a story in its day":           {models.Rendition{Platform: "instagram", Profile: "story"}, 10 * time.Hour, 3 * time.Hour},
+		"a story ends with its day":    {models.Rendition{Platform: "facebook", OutputProfile: "facebook.story"}, 21 * time.Hour, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			require.Equal(t, test.want, contentCadence(test.rendition, test.age))
+		})
+	}
+}
+
+func TestLaterPostsAreReadWhenTheirTurnComes(t *testing.T) {
+	t.Parallel()
+	db := newAnalyticsTestDB(t)
+	now := time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)
+	seeded := map[string]models.SocialAccount{}
+	for _, network := range []string{"test", "x", "youtube", "unreadable"} {
+		account := models.SocialAccount{ID: network + "-account", WorkspaceID: "workspace-1", Slug: network, Platform: network, AccountID: network, AccessTokenEnc: []byte("encrypted"), IsActive: true}
+		_, err := db.NewInsert().Model(&account).Exec(t.Context())
+		require.NoError(t, err)
+		seeded[network] = account
+	}
+	for _, post := range []struct {
+		id, network, delivery, profile string
+		age                            time.Duration
+		next                           time.Time
+		unread                         bool
+	}{
+		{id: "due", network: "test", age: 40 * day, next: now.Add(-time.Hour)},
+		{id: "waits-longest", network: "test", age: 40 * day, next: now.Add(-day)},
+		{id: "never-read", network: "test", age: 9 * day, unread: true},
+		{id: "not-yet", network: "test", age: 40 * day, next: now.Add(time.Hour)},
+		{id: "finished", network: "test", age: 40 * day},
+		{id: "older-than-a-year", network: "test", age: 400 * day, next: now.Add(-time.Hour)},
+		{id: "first-week", network: "test", age: 2 * day, next: now.Add(-time.Hour)},
+		{id: "by-a-person", network: "test", delivery: models.DeliveryReminder, age: 40 * day, unread: true},
+		{id: "a-story", network: "test", profile: "story", age: 40 * day, unread: true},
+		{id: "paid-reads", network: "x", age: 9 * day, next: now.Add(-time.Hour)},
+		{id: "old-video", network: "youtube", age: 700 * day, next: now.Add(-2 * day)},
+		{id: "no-numbers-here", network: "unreadable", age: 40 * day, unread: true},
+	} {
+		account := seeded[post.network]
+		publication := models.Publication{ID: post.id, WorkspaceID: "workspace-1", CreatedByID: "user-1", Status: models.PublicationStatusPublished, ActualRunAt: now.Add(-post.age)}
+		rendition := models.Rendition{ID: post.id, PublicationID: post.id, SocialAccountID: account.ID, Platform: account.Platform, Profile: post.profile, DeliveryMode: post.delivery, Status: models.RenditionStatusPublished, PublishedAt: now.Add(-post.age)}
+		rows := []any{&publication, &rendition}
+		if !post.unread {
+			rows = append(rows, &models.AnalyticsSyncState{ID: stateID(subjectRendition, post.id), WorkspaceID: "workspace-1", SubjectType: subjectRendition, SubjectID: post.id, SocialAccountID: account.ID, Platform: account.Platform, Status: string(platform.AnalyticsStatusOK), NextSyncAt: post.next})
+		}
+		for _, row := range rows {
+			_, err := db.NewInsert().Model(row).Exec(t.Context())
+			require.NoError(t, err)
+		}
+	}
+	service := NewService(db, staticTokenSource{})
+	service.SetFeatureGate(alwaysEnabledGate{})
+	readable := &fakeAnalyticsAdapter{support: platform.AnalyticsSupport{Content: true}}
+	for _, network := range []string{"test", "x", "youtube"} {
+		service.SetProvider(network, readable)
+	}
+	service.SetProvider("unreadable", &fakeAnalyticsAdapter{support: platform.AnalyticsSupport{Account: true}})
+
+	accounts := make([]models.SocialAccount, 0, len(seeded))
+	for _, account := range seeded {
+		accounts = append(accounts, account)
+	}
+	later, err := service.listLaterRenditions(t.Context(), "workspace-1", accounts, now)
+	require.NoError(t, err)
+	ids := make([]string, 0, len(later))
+	for _, rendition := range later {
+		ids = append(ids, rendition.ID)
+	}
+	require.Equal(t, []string{"never-read", "old-video", "waits-longest", "due"}, ids)
+}
+
+func TestARestingPostKeepsWithinTheRetentionOfItsNumbers(t *testing.T) {
+	t.Parallel()
+	db := newAnalyticsTestDB(t)
+	account := seedAnalyticsAccount(t, db, "")
+	service := NewService(db, staticTokenSource{})
+	now := time.Date(2026, 9, 1, 12, 0, 0, 0, time.UTC)
+	service.now = func() time.Time { return now }
+	for range 4 {
+		require.NoError(t, service.recordSuccess(t.Context(), subjectAccount, account.ID, account, "", "", platform.AnalyticsValues{platform.MetricViews: 7}, nil, 14*day))
+		now = now.Add(longestPause)
+	}
+	state, err := service.loadState(t.Context(), subjectAccount, account.ID)
+	require.NoError(t, err)
+	require.Equal(t, 3, state.UnchangedStreak)
+	require.Equal(t, now, state.NextSyncAt)
+}
+
+func TestNetworksAreNotAskedAfterTheirWindow(t *testing.T) {
+	t.Parallel()
+	db := newAnalyticsTestDB(t)
+	account := seedAnalyticsAccount(t, db, "")
+	now := time.Date(2026, 9, 1, 12, 0, 0, 0, time.UTC)
+	post := seedAnalyticsPublication(t, db, account.WorkspaceID, "story", now.Add(-day))
+	_, err := db.NewInsert().Model(&models.Rendition{ID: "story", PublicationID: post.ID, SocialAccountID: account.ID, Platform: account.Platform, Profile: "story", Status: models.RenditionStatusPublished, ExternalID: "1"}).Exec(t.Context())
+	require.NoError(t, err)
+	adapter := &fakeAnalyticsAdapter{support: platform.AnalyticsSupport{Content: true}, content: platform.AnalyticsValues{platform.MetricViews: 3}}
+	service := NewService(db, staticTokenSource{})
+	service.now = func() time.Time { return now }
+	service.SetFeatureGate(alwaysEnabledGate{})
+	service.SetProvider("test", adapter)
+
+	require.NoError(t, service.syncRendition(t.Context(), "story"))
+	require.Zero(t, adapter.contentCalls, "a story's numbers are gone after a day")
+	queued, err := service.RefreshPost(t.Context(), account.WorkspaceID, post.ID)
+	require.NoError(t, err)
+	require.Zero(t, queued)
+}

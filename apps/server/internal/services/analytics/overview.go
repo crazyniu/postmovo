@@ -39,11 +39,10 @@ type Summary struct {
 	// PostMovo fork: shares and milliseconds watched (postmovo_summary_extra.go).
 	Shares    MetricSummary `json:"shares"`
 	WatchTime MetricSummary `json:"watch_time" doc:"Milliseconds watched, where the network reports it"`
-	// Published counts published destination outputs (renditions where both
-	// the publication and the rendition are published), not publications.
-	// One publication delivered to three destinations contributes 3. Use
-	// Overview.PublicationTotal for the distinct-post count when reconciling
-	// with the Posts "Published" tab, which filters by publication status.
+	// Published counts published destination outputs, not publications. One
+	// publication delivered to three destinations contributes 3, and one that
+	// reached two of them contributes 2. Overview.PublicationTotal is the
+	// distinct-post count.
 	Published int `json:"published"`
 }
 
@@ -159,9 +158,8 @@ type Overview struct {
 	ContentMetricKeys  []string `json:"content_metric_keys,omitempty"`
 	AccountGrowthScope string   `json:"account_growth_scope" enum:"account_wide"`
 	// PublicationTotal is the distinct-post count behind Content: the number
-	// of publications with at least one published rendition in range. It is
-	// the field to compare against the Posts "Published" tab (after aligning
-	// date range and account scope); Summary.Published counts destinations.
+	// of publications with at least one published rendition in range.
+	// Summary.Published counts destinations.
 	PublicationTotal      int    `json:"publication_total"`
 	PublicationNextCursor string `json:"publication_next_cursor,omitempty"`
 	ContentNextCursor     string `json:"content_next_cursor,omitempty"`
@@ -544,10 +542,6 @@ func buildContentOverview(
 	state models.AnalyticsSyncState,
 	now time.Time,
 ) ContentOverview {
-	publishedAt := publication.ActualRunAt
-	if publishedAt.IsZero() {
-		publishedAt = publication.UpdatedAt
-	}
 	externalURL := rendition.ExternalURL
 	if !platform.IsSafeContentURL(externalURL) {
 		externalURL = ""
@@ -565,7 +559,7 @@ func buildContentOverview(
 		AccountID:          account.ID,
 		Username:           account.AccountUsername,
 		ExternalURL:        externalURL,
-		PublishedAt:        publishedAt,
+		PublishedAt:        channelPublishedAt(rendition, publication),
 		Status:             string(platform.AnalyticsStatusPending),
 		MetricAvailability: "pending",
 		Metrics:            platform.AnalyticsValues{},
@@ -613,6 +607,9 @@ func buildPublicationOverviews(content []ContentOverview) []PublicationOverview 
 			order = append(order, item.PublicationID)
 		}
 		publication.Renditions = append(publication.Renditions, item)
+		if item.PublishedAt.Before(publication.PublishedAt) {
+			publication.PublishedAt = item.PublishedAt
+		}
 		addVisibility(&publication.Visibility, projectedVisibility(item))
 		compatible := compatibleContentValues(item.Metrics, item.MetricMetadata)
 		publication.Engagement += platform.EngagementTotal(compatible)
@@ -674,9 +671,19 @@ func overviewPopulationRevision(content []ContentOverview) string {
 }
 
 func combinedFollowerSeries(accounts []AccountOverview) []SeriesPoint {
-	dateSet := map[string]struct{}{}
+	series := make([][]SeriesPoint, 0, len(accounts))
 	for _, account := range accounts {
-		for _, point := range account.FollowerSeries {
+		series = append(series, account.FollowerSeries)
+	}
+	return sumSeries(series)
+}
+
+// sumSeries adds up series read on different days. Each keeps its last value
+// until its next one.
+func sumSeries(series [][]SeriesPoint) []SeriesPoint {
+	dateSet := map[string]struct{}{}
+	for _, points := range series {
+		for _, point := range points {
 			dateSet[point.Date] = struct{}{}
 		}
 	}
@@ -686,30 +693,21 @@ func combinedFollowerSeries(accounts []AccountOverview) []SeriesPoint {
 	}
 	sort.Strings(dates)
 
-	latest := make([]int64, len(accounts))
-	known := make([]bool, len(accounts))
-	indexes := make([]int, len(accounts))
-	series := make([]SeriesPoint, 0, len(dates))
+	indexes := make([]int, len(series))
+	result := make([]SeriesPoint, 0, len(dates))
 	for _, date := range dates {
 		var total int64
-		measured := 0
-		for accountIndex, account := range accounts {
-			for indexes[accountIndex] < len(account.FollowerSeries) &&
-				account.FollowerSeries[indexes[accountIndex]].Date <= date {
-				latest[accountIndex] = account.FollowerSeries[indexes[accountIndex]].Value
-				known[accountIndex] = true
-				indexes[accountIndex]++
+		for index, points := range series {
+			for indexes[index] < len(points) && points[indexes[index]].Date <= date {
+				indexes[index]++
 			}
-			if known[accountIndex] {
-				total += latest[accountIndex]
-				measured++
+			if indexes[index] > 0 {
+				total += points[indexes[index]-1].Value
 			}
 		}
-		if measured > 0 {
-			series = append(series, SeriesPoint{Date: date, Value: total})
-		}
+		result = append(result, SeriesPoint{Date: date, Value: total})
 	}
-	return series
+	return result
 }
 
 func followerSeriesDelta(points []SeriesPoint) ([]SeriesPoint, *int64) {
@@ -741,10 +739,9 @@ func addMeasuredSummary(summary *MetricSummary, values platform.AnalyticsValues,
 }
 
 // loadManagedContent returns one entry per published destination output in
-// range: it joins renditions to publications and requires both the
-// publication and the rendition to be published. A publication with three
-// successfully published destinations yields three entries; a failed
-// rendition yields none. Callers needing the post-level count use
+// range. A publication with three successfully published destinations yields
+// three entries. One that failed or still waits on another day yields none and
+// takes nothing from the others. Callers needing the post-level count use
 // uniquePublicationCount over the result (exposed as PublicationTotal).
 func (s *Service) loadManagedContent(
 	ctx context.Context,
@@ -758,10 +755,9 @@ func (s *Service) loadManagedContent(
 	query := s.db.NewSelect().Model(&renditions).
 		Join("JOIN publications AS publication ON publication.id = rendition.publication_id").
 		Where("publication.workspace_id = ?", workspaceID).
-		Where("publication.status = ?", models.PublicationStatusPublished).
 		Where("rendition.status = ?", models.RenditionStatusPublished).
-		Where("COALESCE(publication.actual_run_at, publication.updated_at) >= ?", start).
-		Where("COALESCE(publication.actual_run_at, publication.updated_at) < ?", end)
+		Where(renditionPublishedSQL+" >= ?", start).
+		Where(renditionPublishedSQL+" < ?", end)
 	if len(accountIDs) > 0 {
 		query = query.Where("rendition.social_account_id IN (?)", bun.List(accountIDs))
 	}
