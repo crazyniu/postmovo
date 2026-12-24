@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
 	agentGuideURL,
 	apiBaseURL,
-	firstCall,
-	isCallLanguage,
-	isManualAgent,
+	assistantPrompt,
+	chatAgents,
 	manualInstall,
 	mcpServerURL
 } from './guide.ts';
@@ -36,20 +35,9 @@ describe('home guide', () => {
 		});
 	});
 
-	it('reads the key from the environment in every first call', () => {
-		const base = apiBaseURL(undefined, origin);
-		for (const language of ['node', 'python', 'curl'] as const) {
-			const call = firstCall(language, base);
-			expect(call).toContain('https://app.example.test/api/v1/workspaces');
-			expect(call).toContain('POSTMOVO_TOKEN');
-			expect(call).toContain('Bearer');
-		}
-	});
-
-	it('accepts only the agents and languages it knows', () => {
-		expect(isManualAgent('cursor')).toBe(true);
-		expect(isManualAgent('emacs')).toBe(false);
-		expect(isCallLanguage('python')).toBe(true);
-		expect(isCallLanguage('ruby')).toBe(false);
+	it('gives an assistant the guide it can read and the server’s address', () => {
+		const prompt = assistantPrompt(chatAgents[1], 'https://mcp.example.test');
+		expect(prompt).toContain('https://postmovo.com/agents/chatgpt.md');
+		expect(prompt).toContain('https://mcp.example.test');
 	});
 });

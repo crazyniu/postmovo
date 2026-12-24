@@ -19,8 +19,8 @@
 	</Avatar.Root>
 	<span class="grid min-w-0 leading-5">
 		<span class="truncate"
-			>{name}{#if you}
-				<span class="text-muted-foreground">{m.settings_member_you()}</span>{/if}</span
+			>{name}{#if you}<span class="ms-1 text-muted-foreground">{m.settings_member_you()}</span
+				>{/if}</span
 		>
 		{#if detail}<span class="truncate text-muted-foreground">{detail}</span>{/if}
 	</span>

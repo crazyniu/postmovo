@@ -1,14 +1,16 @@
-// PostMovo fork: the facts behind Home's guide. Every address is one the
+// PostMovo fork: the facts behind Home's first steps. Every address is one the
 // public site or this instance really serves; nothing here names a package or
 // a command PostMovo does not offer.
 
-const agentsSite = 'https://postmovo.com/agents';
+import { m } from '#lib/paraglide/messages.js';
+
+/** Every agent PostMovo works with, for people. */
+export const agentsPageURL = 'https://postmovo.com/agents';
 
 // The page an agent reads to set PostMovo up by itself.
-export const agentsGuideURL = `${agentsSite}.md`;
+export const agentsGuideURL = `${agentsPageURL}.md`;
 // The docs index written for coding agents.
 export const docsIndexURL = 'https://postmovo.com/docs/llms.txt';
-export const apiReferenceURL = 'https://postmovo.com/docs/api-reference';
 
 // The endpoint's own host where the instance has one (`mcp_url` of the feature visibility read).
 export function mcpServerURL(ownHost: string | undefined, origin: string): string {
@@ -31,7 +33,16 @@ export const chatAgents = [
 export type ChatAgent = (typeof chatAgents)[number];
 
 export function agentGuideURL(id: string): string {
-	return `${agentsSite}/${id}`;
+	return `${agentsPageURL}/${id}`;
+}
+
+/** What to paste into an assistant so that it explains its own setup. */
+export function assistantPrompt(agent: ChatAgent, server: string): string {
+	return m.postmovo_home_agent_prompt({
+		agent: agent.name,
+		guide: `${agentGuideURL(agent.id)}.md`,
+		server
+	});
 }
 
 // Coding agents set up by hand: one command, or a few lines in a config file.
@@ -42,10 +53,6 @@ export const manualAgents = [
 	{ id: 'vs-code', name: 'VS Code' }
 ] as const;
 export type ManualAgentID = (typeof manualAgents)[number]['id'];
-
-export function isManualAgent(value: string): value is ManualAgentID {
-	return manualAgents.some((agent) => agent.id === value);
-}
 
 // What to paste for one agent. The server is always named `postmovo`.
 export function manualInstall(agent: ManualAgentID, serverURL: string): string {
@@ -58,43 +65,5 @@ export function manualInstall(agent: ManualAgentID, serverURL: string): string {
 			return JSON.stringify({ mcpServers: { postmovo: { url: serverURL } } }, null, 2);
 		case 'vs-code':
 			return JSON.stringify({ servers: { postmovo: { type: 'http', url: serverURL } } }, null, 2);
-	}
-}
-
-export const callLanguages = [
-	{ id: 'node', name: 'Node' },
-	{ id: 'python', name: 'Python' },
-	{ id: 'curl', name: 'cURL' }
-] as const;
-export type CallLanguage = (typeof callLanguages)[number]['id'];
-
-export function isCallLanguage(value: string): value is CallLanguage {
-	return callLanguages.some((language) => language.id === value);
-}
-
-// A first request that changes nothing: it lists the caller's workspaces. The
-// key is read from the environment so it never lands in a file.
-export function firstCall(language: CallLanguage, apiBase: string): string {
-	const url = `${apiBase}/workspaces`;
-	switch (language) {
-		case 'node':
-			return [
-				`const response = await fetch('${url}', {`,
-				'  headers: { Authorization: `Bearer ${process.env.POSTMOVO_TOKEN}` }',
-				'});',
-				'console.log(await response.json());'
-			].join('\n');
-		case 'python':
-			return [
-				'import json, os, urllib.request',
-				'',
-				'request = urllib.request.Request(',
-				`    '${url}',`,
-				`    headers={'Authorization': 'Bearer ' + os.environ['POSTMOVO_TOKEN']},`,
-				')',
-				'print(json.load(urllib.request.urlopen(request)))'
-			].join('\n');
-		case 'curl':
-			return [`curl ${url} \\`, '  -H "Authorization: Bearer $POSTMOVO_TOKEN"'].join('\n');
 	}
 }
