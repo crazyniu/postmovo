@@ -32,7 +32,9 @@ type User struct {
 	// says why it withdrew the last request.
 	DeletionRequestedAt time.Time `bun:"deletion_requested_at,nullzero" json:"-"`
 	DeletionRefusal     string    `bun:"deletion_refusal" json:"-"`
-	CreatedAt           time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
+	// Language is the one the person reads the app in, empty until known (PostMovo).
+	Language  string    `bun:"language,notnull,default:''" json:"-"`
+	CreatedAt time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 }
 
 type EmailVerificationChallenge struct {

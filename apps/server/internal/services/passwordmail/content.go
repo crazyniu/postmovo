@@ -8,11 +8,13 @@ import (
 	"strings"
 
 	"github.com/openpost/backend/internal/services/transactionalmail"
+	"github.com/openpost/backend/internal/wording"
 )
 
 var verificationCodePattern = regexp.MustCompile(`^[0-9]{6}$`)
 
 type messageContent struct {
+	Words   wording.Words
 	Subject string
 	Text    string
 	// Preview is the line an inbox shows after the subject.
@@ -21,7 +23,7 @@ type messageContent struct {
 }
 
 func (c messageContent) html(appURL string) string {
-	return mailPage(appURL, c.Preview, c.Parts...)
+	return mailPage(c.Words, appURL, c.Preview, c.Parts...)
 }
 
 func resetContent(message ResetMessage) (messageContent, error) {
@@ -29,19 +31,18 @@ func resetContent(message ResetMessage) (messageContent, error) {
 	if resetURL == "" {
 		return messageContent{}, fmt.Errorf("password reset URL is required")
 	}
-	expires := mailTime(message.ExpiresAt)
-	text := "A password reset was requested for your PostMovo account.\n\n" +
-		"Open this link to choose a new password:\n" + resetURL + "\n\n" +
-		"This single-use link expires on " + expires + ".\n" +
-		"If you did not request this change, you can ignore this email.\n"
-	parts := []string{
-		mailHeading("Reset your password"),
-		mailText("A password reset was requested for your PostMovo account.", ""),
-		mailButton("Choose a new password", resetURL),
-		mailNote("This single-use link expires on " + expires + "."),
-		mailNote("If you did not request this change, you can ignore this email."),
-	}
-	return messageContent{Subject: "Reset your PostMovo password", Text: text, Preview: "Choose a new password.", Parts: parts}, nil
+	words := wording.In(message.Language)
+	body, button := words.Say("postmovo_mail_reset_body"), words.Say("auth_reset_heading")
+	expires := words.Say("postmovo_mail_link_expires", "time", words.Time(message.ExpiresAt))
+	ignore := words.Say("postmovo_mail_ignore")
+	return messageContent{
+		Words: words, Subject: words.Say("postmovo_mail_reset_subject"), Preview: body,
+		Text: plainText(body, button+":\n"+resetURL, expires+"\n"+ignore),
+		Parts: []string{
+			mailHeading(words.Say("auth_forgot_heading")), mailText(words, body, ""),
+			mailButton(button, resetURL), mailNote(expires), mailNote(ignore),
+		},
+	}, nil
 }
 
 func verificationContent(message VerificationMessage) (messageContent, error) {
@@ -49,18 +50,18 @@ func verificationContent(message VerificationMessage) (messageContent, error) {
 	if !verificationCodePattern.MatchString(code) {
 		return messageContent{}, fmt.Errorf("email verification code must contain six digits")
 	}
-	expires := mailTime(message.ExpiresAt)
-	text := "Use this code to verify your PostMovo email address:\n\n" + code + "\n\n" +
-		"This code expires on " + expires + ".\n" +
-		"If you did not create a PostMovo account, you can ignore this email.\n"
-	parts := []string{
-		mailHeading("Verify your email"),
-		mailText("Use this code to verify your PostMovo email address:", ""),
-		mailCode(code),
-		mailNote("This code expires on " + expires + "."),
-		mailNote("If you did not create a PostMovo account, you can ignore this email."),
-	}
-	return messageContent{Subject: "Verify your PostMovo email", Text: text, Preview: codeSentence(code), Parts: parts}, nil
+	words := wording.In(message.Language)
+	body := words.Say("postmovo_mail_code_body")
+	expires := words.Say("postmovo_mail_code_expires", "time", words.Time(message.ExpiresAt))
+	ignore := words.Say("postmovo_mail_ignore")
+	return messageContent{
+		Words: words, Subject: words.Say("postmovo_mail_code_subject"), Preview: codeSentence(words, code),
+		Text: plainText(body, code, expires+"\n"+ignore),
+		Parts: []string{
+			mailHeading(words.Say("postmovo_mail_code_heading")), mailText(words, body, ""),
+			mailCode(code), mailNote(expires), mailNote(ignore),
+		},
+	}, nil
 }
 
 func notificationContent(message notificationMessage) (messageContent, error) {
@@ -88,9 +89,14 @@ func notificationContent(message notificationMessage) (messageContent, error) {
 	if code != "" && !verificationCodePattern.MatchString(code) {
 		return messageContent{}, fmt.Errorf("confirmation code must contain six digits")
 	}
+	words := wording.In(message.Language)
 	preview, _, _ := strings.Cut(body, "\n")
 	if code != "" {
-		preview = codeSentence(code)
+		preview = codeSentence(words, code)
+	}
+	action := strings.TrimSpace(message.ActionLabel)
+	if action == "" {
+		action = words.Say("postmovo_mail_open")
 	}
 
 	subject := title
@@ -98,50 +104,63 @@ func notificationContent(message notificationMessage) (messageContent, error) {
 		subject = "PostMovo: " + title
 	}
 	return messageContent{
+		Words:   words,
 		Subject: subject,
-		Text:    notificationText(title, code, body, actionURL, preferencesURL),
+		Text:    notificationText(words, title, code, body, action, actionURL, preferencesURL),
 		Preview: preview,
-		Parts:   notificationParts(title, code, body, actionURL, preferencesURL),
+		Parts:   notificationParts(words, title, code, body, action, actionURL, preferencesURL),
 	}, nil
 }
 
-func notificationText(title, code, body, actionURL, preferencesURL string) string {
+func notificationText(words wording.Words, title, code, body, action, actionURL, preferencesURL string) string {
 	parts := []string{title}
 	if code != "" {
-		parts = append(parts, codeSentence(code))
+		parts = append(parts, codeSentence(words, code))
 	}
 	if body != "" {
 		parts = append(parts, body)
 	}
 	if actionURL != "" {
-		parts = append(parts, "Review in PostMovo:\n"+actionURL)
+		parts = append(parts, action+":\n"+actionURL)
 	}
 	if preferencesURL != "" {
-		parts = append(parts, "Manage notification preferences:\n"+preferencesURL)
+		parts = append(parts, words.Say("notifications_open_settings")+":\n"+preferencesURL)
 	}
-	return strings.Join(parts, "\n\n") + "\n"
+	return plainText(parts...)
 }
 
-func notificationParts(title, code, body, actionURL, preferencesURL string) []string {
+func notificationParts(words wording.Words, title, code, body, action, actionURL, preferencesURL string) []string {
 	parts := []string{mailHeading(title)}
 	if code != "" {
 		parts = append(parts, mailCode(code))
 	}
 	if body != "" {
-		parts = append(parts, mailText(body, webOrigin(preferencesURL)))
+		parts = append(parts, mailText(words, body, webOrigin(preferencesURL)))
 	}
 	if actionURL != "" {
-		parts = append(parts, mailButton("Review in PostMovo", actionURL))
+		parts = append(parts, mailButton(action, actionURL))
 	}
 	if preferencesURL != "" {
 		parts = append(parts, `<p style="margin:0 0 8px;font-size:14px"><a href="`+
-			html.EscapeString(preferencesURL)+`" style="color:`+mailQuiet+`">Manage notification preferences</a></p>`)
+			html.EscapeString(preferencesURL)+`" style="color:`+mailQuiet+`">`+
+			html.EscapeString(words.Say("notifications_open_settings"))+`</a></p>`)
 	}
 	return parts
 }
 
-func codeSentence(code string) string {
-	return "Your code is " + code + "."
+func codeSentence(words wording.Words, code string) string {
+	return words.Say("postmovo_mail_code_sentence", "code", code)
+}
+
+func plainText(paragraphs ...string) string {
+	return strings.Join(paragraphs, "\n\n") + "\n"
+}
+
+var roleNames = map[string]wording.Key{
+	"admin":    wording.Key("settings_role_admin"),
+	"editor":   wording.Key("settings_role_editor"),
+	"approver": wording.Key("settings_role_approver"),
+	"viewer":   wording.Key("settings_role_viewer"),
 }
 
 func workspaceInvitationContent(message transactionalmail.WorkspaceInvitationMessage) (messageContent, error) {
@@ -153,9 +172,8 @@ func workspaceInvitationContent(message transactionalmail.WorkspaceInvitationMes
 	if inviterName == "" {
 		return messageContent{}, fmt.Errorf("workspace invitation inviter is required")
 	}
-	role := strings.ToLower(strings.TrimSpace(message.Role))
-	roleLabel := map[string]string{"admin": "Administrator", "editor": "Editor", "approver": "Approver", "viewer": "Viewer"}[role]
-	if roleLabel == "" {
+	role, known := roleNames[strings.ToLower(strings.TrimSpace(message.Role))]
+	if !known {
 		return messageContent{}, fmt.Errorf("workspace invitation role is invalid")
 	}
 	acceptURL, err := absoluteHTTPURL(message.AcceptURL)
@@ -165,21 +183,20 @@ func workspaceInvitationContent(message transactionalmail.WorkspaceInvitationMes
 	if message.ExpiresAt.IsZero() {
 		return messageContent{}, fmt.Errorf("workspace invitation expiry is required")
 	}
-	expires := mailTime(message.ExpiresAt)
-	subject := "You are invited to " + workspaceName + " on PostMovo"
-	text := inviterName + " invited you to join " + workspaceName + " on PostMovo.\n\n" +
-		"Role: " + roleLabel + "\n" +
-		"Accept the invitation:\n" + acceptURL + "\n\n" +
-		"This single-use link expires on " + expires + ".\n" +
-		"If you were not expecting this invitation, you can ignore this email.\n"
-	parts := []string{
-		mailHeading("Join " + workspaceName),
-		mailText(inviterName+" invited you to join "+workspaceName+" on PostMovo as "+roleLabel+".", ""),
-		mailButton("Accept invitation", acceptURL),
-		mailNote("This single-use link expires on " + expires + "."),
-		mailNote("If you were not expecting this invitation, you can ignore this email."),
-	}
-	return messageContent{Subject: subject, Text: text, Preview: inviterName + " invited you as " + roleLabel + ".", Parts: parts}, nil
+	words := wording.In(message.Language)
+	body := words.Say("postmovo_mail_invite_body", "inviter", inviterName, "workspace", workspaceName)
+	yourRole := words.Say("postmovo_mail_invite_role", "role", words.Say(role))
+	accept := words.Say("postmovo_mail_invite_accept")
+	expires := words.Say("postmovo_mail_link_expires", "time", words.Time(message.ExpiresAt))
+	ignore := words.Say("postmovo_mail_invite_ignore")
+	return messageContent{
+		Words: words, Subject: words.Say("postmovo_mail_invite_subject", "workspace", workspaceName), Preview: body,
+		Text: plainText(body+"\n"+yourRole, accept+":\n"+acceptURL, expires+"\n"+ignore),
+		Parts: []string{
+			mailHeading(words.Say("invite_landing_heading", "workspace", workspaceName)),
+			mailText(words, body+"\n"+yourRole, ""), mailButton(accept, acceptURL), mailNote(expires), mailNote(ignore),
+		},
+	}, nil
 }
 
 func absoluteHTTPURL(value string) (string, error) {

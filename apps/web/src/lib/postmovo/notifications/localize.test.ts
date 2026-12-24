@@ -92,6 +92,59 @@ describe('localizeNotification', () => {
 		}
 	});
 
+	it('says the other events from their facts and keeps their page', () => {
+		const said = (type: string, facts: Record<string, string | string[]>) => {
+			const href = '/somewhere?id=1';
+			const {
+				title,
+				body,
+				actions,
+				href: opens
+			} = localizeNotification(
+				notification({
+					type,
+					title: 'What the server stored',
+					href,
+					actions: [{ label: 'Open', href, kind: 'primary' }],
+					payload_json: JSON.stringify(facts)
+				})
+			);
+			expect([opens, actions?.[0]?.href]).toEqual([href, href]);
+			return [title, body, actions?.[0]?.label];
+		};
+		expect(said('post_review', { state: 'pending', review_id: 'r1' })).toEqual([
+			'Post ready for your review',
+			'Approve it or ask for changes.',
+			'Review now'
+		]);
+		expect(said('post_review', { state: 'pending', review_ids: ['r1', 'r2'] })[0]).toBe(
+			'2 posts ready for your review'
+		);
+		expect(
+			said('post_review', { state: 'approved', review_ids: ['r1', 'r2'], actor_name: 'Mia' })
+		).toEqual([
+			'2 posts approved',
+			'Mia approved them. You can now schedule or publish them.',
+			'View posts'
+		]);
+		expect(said('post_review', { state: 'changes_requested' })[0]).toBe('Changes requested');
+		expect(said('free_slots', { count: '1' })[0]).toBe('A free slot tomorrow');
+		expect(said('free_slots', { count: '3' })[0]).toBe('3 free slots tomorrow');
+		expect(said('post_reminder', { provider: 'youtube', text: 'Opening day' })).toEqual([
+			'Your turn on YouTube',
+			'Opening day',
+			'Open post'
+		]);
+		expect(said('webhook_failing', { url: 'https://hooks.example.com/in?key=1' })[1]).toContain(
+			' to hooks.example.com several times'
+		);
+		expect(said('workspace_invite', { workspace_name: 'Studio' })).toEqual([
+			'Workspace invitation',
+			'You were invited to Studio.',
+			'View invitation'
+		]);
+	});
+
 	it('leaves a notification it has no words for untouched', () => {
 		const invite = notification({ type: 'workspace_invite', title: 'Publication needs attention' });
 		expect(localizeNotification(invite)).toBe(invite);

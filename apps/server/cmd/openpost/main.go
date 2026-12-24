@@ -803,6 +803,7 @@ func main() {
 		apiGroup := e.Group("/api/v1")
 		humaConfig := apiroutes.OpenAPIConfig("1.0.0")
 		api := humaecho.NewV4WithGroup(e, apiGroup, humaConfig)
+		api.UseMiddleware(apimiddleware.ReaderLanguageMiddleware)
 		registerMetaInbox(e, inboxIngress, providerAppConfigs)
 		if telegramConnectionService != nil {
 			telegramConnectionService.RegisterWebhook(e, botIngressService)

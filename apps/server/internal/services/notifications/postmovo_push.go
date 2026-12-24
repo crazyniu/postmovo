@@ -17,6 +17,7 @@ import (
 	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/wording"
 )
 
 // PostMovo: every notification stored for a person also goes to their phones,
@@ -78,6 +79,16 @@ func (s *Service) SavePushDevice(ctx context.Context, input PushDeviceInput) err
 			Set("language = EXCLUDED.language").Set("app_version = EXCLUDED.app_version").
 			Set("updated_at = EXCLUDED.updated_at").
 			Exec(ctx)
+		if err != nil {
+			return err
+		}
+		// Mails to somebody who only uses the phone app take the phone's language.
+		language := wording.Spoken(input.Language)
+		if language == "" {
+			return nil
+		}
+		_, err = tx.NewUpdate().Model((*models.User)(nil)).Set("language = ?", language).
+			Where("id = ? AND language = ''", input.UserID).Exec(ctx)
 		return err
 	})
 }
@@ -190,7 +201,13 @@ func (f facts) text(key string) string {
 	return value
 }
 
-func (f facts) list(key string) string {
+func (f facts) list(key string) string { return strings.Join(f.names(key), ", ") }
+
+// names reads a list from a new event as well as from a stored one.
+func (f facts) names(key string) []string {
+	if names, ok := f[key].([]string); ok {
+		return names
+	}
 	items, _ := f[key].([]any)
 	names := make([]string, 0, len(items))
 	for _, item := range items {
@@ -198,7 +215,7 @@ func (f facts) list(key string) string {
 			names = append(names, name)
 		}
 	}
-	return strings.Join(names, ", ")
+	return names
 }
 
 // appPath is the phone app's page for a notification, the one its
