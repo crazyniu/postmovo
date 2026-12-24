@@ -1,0 +1,57 @@
+---
+title: Connect Manus to PostMovo
+description: Add PostMovo to Manus as a custom MCP server with an API key, then let Manus review your queue and draft or schedule social media posts in a task.
+icon: manus
+---
+
+<BeforeYouStart>
+
+- A Manus account
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Add the custom server
+
+<Steps>
+  <Step title="Create an API key.">
+    In PostMovo, open **Settings → API** and create a key with **CLI and automation** access. The
+    key can do everything you can, so give Manus its own key.
+  </Step>
+  <Step title="Add the server in Manus.">
+    Open **Settings → Integrations → Custom MCP Servers** and choose **Add Server**. Name it
+    `PostMovo` and enter `https://mcp.postmovo.com`.
+  </Step>
+  <Step title="Enter the key.">
+    As authentication, enter the key as a Bearer token. If Manus asks for a header, use the name
+    `Authorization` and the value `Bearer`, a space and your key.
+  </Step>
+  <Step title="Check the connection.">
+    Test the connection, then start a task with "List my PostMovo workspaces and change nothing."
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The server answers with 401.** Check that the header value starts with `Bearer` and that the key still exists in **Settings → API**.
+
+**Manus publishes too early.** Ask for drafts: "Create a draft for my review. Do not schedule or publish it."
+
+**You want to stop access.** Delete the key in **Settings → API**.
+
+See [Manus custom MCP servers](https://manus.im/docs/integrations/custom-mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

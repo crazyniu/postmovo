@@ -9,9 +9,10 @@ import (
 	"strings"
 )
 
-// editorSchemes are the links editors register on a computer to get a sign-in
-// back without a local port. Others, such as javascript:, never leave here.
-var editorSchemes = []string{"cursor"}
+// editorSchemes are the links editors and terminals register on a computer to
+// get a sign-in back without a local port: Cursor, extensions of VS Code such as
+// Cline, and Warp. Others, such as javascript:, never leave here.
+var editorSchemes = []string{"cursor", "vscode", "warp"}
 
 // Parse accepts an HTTPS address, an HTTP address on this computer and the
 // link of a known editor, without credentials or a fragment.

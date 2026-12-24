@@ -57,7 +57,7 @@ const labels: Record<string, string> = {
   "/automate/n8n/reliability": "Retries and failures",
   "/mcp": "Overview",
   "/mcp/mcp-guide": "Server and access",
-  "/mcp/mcp-guide/use-cases": "Prompts and troubleshooting",
+  "/mcp/mcp-guide/use-cases": "Prompts and fixes",
   "/mcp/mcp-guide/media": "Upload media",
   "/mcp/mcp-guide/tool-reference": "Tool reference",
   "/mcp/grok-bot": "Grok Bot",

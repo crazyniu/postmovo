@@ -1,0 +1,68 @@
+---
+title: Connect LM Studio to PostMovo
+description: Add PostMovo's MCP server to LM Studio with an API key, so a model on your own computer can review your queue and draft social media posts.
+icon: lmstudio
+---
+
+<BeforeYouStart>
+
+- LM Studio 0.3.17 or later, and a model that can use tools
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Configure the server
+
+<Steps>
+  <Step title="Create an API key.">
+    In PostMovo, open **Settings → API** and create a key with **CLI and automation** access.
+  </Step>
+  <Step title="Edit the MCP file.">
+
+In the **Program** tab of the right sidebar, choose **Install > Edit mcp.json** and add the server with your key:
+
+```json
+{
+  "mcpServers": {
+    "postmovo": {
+      "url": "https://mcp.postmovo.com",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+The key can do everything you can, so do not share this file.
+
+  </Step>
+  <Step title="Check the connection.">
+    Turn the server on for a chat and ask, "List my PostMovo workspaces," then ask for the queue of a workspace you name.
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The server answers with 401.** Check that the header starts with `Bearer`, a space and the full key.
+
+**The model ignores the tools.** Load a model that supports tool use, or a larger one.
+
+**The tool list fills the context.** Use `https://mcp.postmovo.com/code`, which lists far fewer tools.
+
+See [MCP in LM Studio](https://lmstudio.ai/docs/app/mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

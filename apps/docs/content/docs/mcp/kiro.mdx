@@ -1,0 +1,63 @@
+---
+title: Connect Kiro to PostMovo
+description: Add PostMovo's MCP server to the Kiro IDE or Kiro CLI with one JSON entry and browser sign-in, then draft and schedule social media posts from chat.
+icon: kiro
+---
+
+<BeforeYouStart>
+
+- Kiro IDE or Kiro CLI. Kiro Web does not support this sign-in.
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Configure the server
+
+<Steps>
+  <Step title="Edit the MCP file.">
+
+Open the command palette and choose **Kiro: Open user MCP config (JSON)**, or edit `~/.kiro/settings/mcp.json`. For one project, use `.kiro/settings/mcp.json`.
+
+```json
+{
+  "mcpServers": {
+    "postmovo": {
+      "url": "https://mcp.postmovo.com"
+    }
+  }
+}
+```
+
+  </Step>
+  <Step title="Sign in.">
+    Save the file. Kiro connects and opens the PostMovo page, where you approve access.
+  </Step>
+  <Step title="Check the connection.">
+    In Kiro CLI, run `/mcp` to see the server. Then ask, "List my PostMovo workspaces."
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**Nothing happens after saving.** Search the settings for "MCP" and turn MCP support on.
+
+**Kiro asks you to sign in twice.** The home file and a project file each keep their own sign-in. Keep the server in one of them.
+
+**Kiro reports a scope error.** Add `"oauth": { "oauthScopes": [] }` beside the URL.
+
+See [Kiro MCP configuration](https://kiro.dev/docs/mcp/configuration).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

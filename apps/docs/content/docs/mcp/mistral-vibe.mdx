@@ -1,0 +1,56 @@
+---
+title: Connect Mistral Vibe to PostMovo
+description: Add PostMovo's MCP server to Mistral Vibe, formerly Le Chat, as a custom connector, then review your queue and draft or schedule posts from a chat.
+icon: mistral
+---
+
+<BeforeYouStart>
+
+- A Mistral account. In an organization, an administrator adds the connector; on Free, Pro and Max you do it yourself.
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Add the connector
+
+<Steps>
+  <Step title="Open the connectors.">
+    Open **Connectors**, choose **+ Add Connector**, and switch to the **Custom MCP Connector** tab.
+  </Step>
+  <Step title="Enter the server.">
+    Set the connector name to `postmovo` and the server URL to `https://mcp.postmovo.com`, then
+    choose **Connect**.
+  </Step>
+  <Step title="Sign in to PostMovo.">
+    Mistral finds the sign-in by itself. Choose a workspace and **Allow access**.
+  </Step>
+  <Step title="Check the connection.">
+    Turn the connector on in a chat and ask, "List my PostMovo workspaces," then ask for the queue
+    of a workspace you name.
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**You cannot add a connector.** Ask an administrator of your Mistral organization to add it.
+
+**The name is refused.** Use `postmovo`, without spaces or special characters.
+
+**The tools are missing in a chat.** Check that the connector is turned on for this chat.
+
+See [Mistral MCP connectors](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

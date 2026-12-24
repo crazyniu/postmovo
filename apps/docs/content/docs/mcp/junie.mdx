@@ -1,0 +1,63 @@
+---
+title: Connect Junie to PostMovo
+description: Add PostMovo's MCP server to Junie, the JetBrains coding agent, sign in through the browser, and draft or schedule social media posts from your IDE.
+icon: junie
+---
+
+<BeforeYouStart>
+
+- Junie CLI, or Junie in a JetBrains IDE
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Configure the server
+
+<Steps>
+  <Step title="Edit the MCP file.">
+
+Add this to `~/.junie/mcp/mcp.json` for every project, or to `.junie/mcp/mcp.json` for one project:
+
+```json
+{
+  "mcpServers": {
+    "postmovo": {
+      "url": "https://mcp.postmovo.com"
+    }
+  }
+}
+```
+
+  </Step>
+  <Step title="Sign in.">
+    Run `/mcp` in Junie CLI, select `postmovo` and choose **Authorize**. In a JetBrains IDE, run `/mcp authorize postmovo`. Approve access in the browser.
+  </Step>
+  <Step title="Check the connection.">
+    The status changes to **Active**. Ask, "List my PostMovo workspaces," then ask for the queue of a workspace you name.
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The status says Authorization required.** Authorize the server again and finish the page in the browser.
+
+**The server is not in the list.** Check the JSON and the file name, then run `/mcp` again.
+
+**A different PostMovo server appears.** Keep one entry named `postmovo`; a project file and your home folder can both hold one.
+
+See [Junie MCP configuration](https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

@@ -1,0 +1,55 @@
+---
+title: Connect Amp to PostMovo
+description: Add PostMovo's MCP server to Amp with one command and browser sign-in, then review your queue and draft or schedule social media posts from a thread.
+icon: amp
+---
+
+<BeforeYouStart>
+
+- The Amp CLI
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Add the server
+
+<Steps>
+  <Step title="Add PostMovo.">
+
+```sh
+amp mcp add postmovo https://mcp.postmovo.com
+```
+
+  </Step>
+  <Step title="Sign in.">
+    Start `amp`. It opens the PostMovo page, where you approve access.
+  </Step>
+  <Step title="Check the connection.">
+    Ask, "List my PostMovo workspaces," then ask for the queue of a workspace you name.
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The sign-in expired.** Run `amp mcp oauth logout postmovo`, then start `amp` and sign in again.
+
+**You want it in every Amp client.** Run `amp mcp remote --personal add PostMovo https://mcp.postmovo.com` instead. Amp then keeps the server in your personal settings.
+
+**A runner has no browser.** Add the server with `amp mcp remote`, which signs in through ampcode.com.
+
+See [Amp MCP documentation](https://ampcode.com/docs/customize/mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

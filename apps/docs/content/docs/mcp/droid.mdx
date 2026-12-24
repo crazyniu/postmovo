@@ -1,0 +1,62 @@
+---
+title: Connect Droid to PostMovo
+description: Add PostMovo's MCP server to Droid, Factory's coding agent, with two commands, then review your queue and draft or schedule social media posts.
+icon: factory
+---
+
+<BeforeYouStart>
+
+- Droid, installed and signed in
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Add the server
+
+<Steps>
+  <Step title="Add PostMovo.">
+
+```sh
+droid mcp add postmovo https://mcp.postmovo.com --type http
+```
+
+  </Step>
+  <Step title="Sign in.">
+
+```sh
+droid mcp auth
+droid mcp list
+```
+
+Approve access on the PostMovo page. The list then shows `postmovo` as **connected**.
+
+  </Step>
+  <Step title="Check the connection.">
+    Start `droid` and ask, "List my PostMovo workspaces," then ask for the queue of a workspace you name.
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The server needs authentication.** Run `droid mcp auth` again, or type `/mcp` in a session and choose **Authenticate**.
+
+**The sign-in is stale.** Type `/mcp`, choose **Clear auth** for `postmovo`, then authenticate again.
+
+**Your organization blocks the server.** Ask a Factory administrator to allow `mcp.postmovo.com`.
+
+See [Factory MCP documentation](https://docs.factory.com/harness/mcp).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>

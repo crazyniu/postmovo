@@ -1,0 +1,55 @@
+---
+title: Connect Qwen Code to PostMovo
+description: Add PostMovo's MCP server to Qwen Code with one command and browser sign-in, then review your queue and draft or schedule social media posts.
+icon: qwen
+---
+
+<BeforeYouStart>
+
+- Qwen Code on a computer with a browser
+- A PostMovo account with access to the workspace you want to use
+
+</BeforeYouStart>
+
+## Add the server
+
+<Steps>
+  <Step title="Add PostMovo.">
+
+```sh
+qwen mcp add --scope user --transport http postmovo https://mcp.postmovo.com
+```
+
+  </Step>
+  <Step title="Sign in.">
+    Start `qwen`, type `/mcp`, select `postmovo` and authenticate. Approve access in the browser.
+  </Step>
+  <Step title="Check the connection.">
+    Ask, "List my PostMovo workspaces," then ask for the queue of a workspace you name.
+  </Step>
+</Steps>
+
+## If it does not connect
+
+**The server shows as Disconnected.** Run `qwen mcp list` to check the URL, then authenticate again with `/mcp`.
+
+**You work on a remote server.** The sign-in returns to `localhost:7777`, which a remote machine cannot receive. Send an [API key](/mcp/mcp-guide#connect-without-oauth) in an `Authorization` header instead.
+
+**Other people use the same computer.** Set `QWEN_CODE_FORCE_ENCRYPTED_FILE_STORAGE=true`, because Qwen Code stores sign-ins unencrypted by default.
+
+See [Qwen Code MCP documentation](https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/).
+
+<WhatsNext>
+  <Card
+    href="/mcp/mcp-guide/use-cases"
+    icon="ListChecks"
+    title="Prompts to try"
+    description="Reviews, drafts, scheduling and failed posts."
+  />
+  <Card
+    href="/mcp/mcp-guide"
+    icon="Plug"
+    title="MCP server guide"
+    description="Access levels and safety."
+  />
+</WhatsNext>
