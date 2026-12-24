@@ -166,7 +166,8 @@ func (c *Cloud) Connected(ctx context.Context, workspaceID, linkID, state, netwo
 			return nil, errSignIn
 		}
 		channels = append(channels, platform.SelectedAccount{
-			AccountID: info.ExternalID, AccountUsername: info.Username, AccountAvatarURL: info.AvatarURL, InstanceURL: info.InstanceURL,
+			AccountID: info.ExternalID, AccountUsername: info.Username, DisplayName: info.DisplayName,
+			AccountAvatarURL: info.AvatarURL, InstanceURL: info.InstanceURL,
 			Token: &platform.TokenResult{
 				AccessToken: channelRef{workspaceID: workspaceID, accountID: accountID}.token(),
 				TokenType:   platform.ConnectionModePostMovo,

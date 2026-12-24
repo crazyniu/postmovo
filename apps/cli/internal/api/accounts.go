@@ -18,6 +18,8 @@ type SocialAccount struct {
 	Alias                  string `json:"alias,omitempty"`
 	AccountUsername        string `json:"account_username"`
 	AccountAvatarURL       string `json:"account_avatar_url"`
+	DisplayName            string `json:"display_name,omitempty"`
+	ConnectedAt            string `json:"connected_at,omitempty"`
 	InstanceURL            string `json:"instance_url"`
 	IsActive               bool   `json:"is_active"`
 	NeedsReconnect         bool   `json:"needs_reconnect,omitempty"`

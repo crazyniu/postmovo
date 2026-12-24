@@ -192,6 +192,8 @@ const settingsDestinationDefinitions = [
 
 export type SettingsTabID = (typeof settingsDestinationDefinitions)[number]['id'];
 export type SettingsDestinationID = SettingsTabID;
+/** Everything the Settings page can show itself; Connections is a page apart. */
+export type SettingsPanelID = Exclude<SettingsTabID, 'channels'>;
 type DeclaredSettingsDestination = (typeof settingsDestinationDefinitions)[number];
 
 export interface SettingsDestination {
@@ -274,9 +276,12 @@ export function canOpenSettings(id: SettingsTabID, context: SettingsAccess): boo
  * The section of Settings a `?tab=` value opens. A section this person cannot
  * use, and any other value, opens Profile.
  */
-export function normalizeSettingsTab(value: string | null, context: SettingsAccess): SettingsTabID {
+export function normalizeSettingsTab(
+	value: string | null,
+	context: SettingsAccess
+): SettingsPanelID {
 	const destination = declaredDestination(value);
-	if (destination && !ownPath(destination) && isVisible(destination, context))
+	if (destination && !('path' in destination) && isVisible(destination, context))
 		return destination.id;
 	return 'profile';
 }

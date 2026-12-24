@@ -35,6 +35,7 @@
 	} from './api.ts';
 	import { dayIsOn, daysFor, daysMissingTime, slotsByDay } from './schedule.ts';
 	import QueuePauseSection from './queue-pause-section.svelte';
+	import { socialAccountName } from '#lib/utils.ts';
 
 	let { channelId }: { channelId: string } = $props();
 
@@ -146,7 +147,7 @@
 		<div class="flex flex-col gap-8">
 			<div class="flex items-center gap-3">
 				<SocialAccountAvatar
-					name={account.account_username || account.slug}
+					name={socialAccountName(account)}
 					platform={account.platform}
 					avatarUrl={account.account_avatar_url}
 				/>

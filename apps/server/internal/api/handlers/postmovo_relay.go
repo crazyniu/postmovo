@@ -118,7 +118,7 @@ func (h *RelayHandler) describe(ctx context.Context, input *RelayChannelInput) (
 	}
 	return &RelayChannelOutput{Body: relay.ChannelInfo{
 		ID: account.ID, Platform: account.Platform, ExternalID: account.AccountID, Username: account.AccountUsername,
-		AvatarURL: picture, InstanceURL: account.InstanceURL, GrantedScopes: account.GrantedScopes,
+		DisplayName: account.DisplayName, AvatarURL: picture, InstanceURL: account.InstanceURL, GrantedScopes: account.GrantedScopes,
 		CapabilityState: accountCapabilityState(account), NeedsReconnect: needsReconnect(account),
 	}}, nil
 }

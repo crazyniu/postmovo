@@ -311,6 +311,7 @@ func (f *FacebookAdapter) SelectAccount(ctx context.Context, token *TokenResult,
 		return &SelectedAccount{
 			AccountID:        page.ID,
 			AccountUsername:  textutil.FirstNonEmpty(page.Username, page.Name),
+			DisplayName:      page.Name,
 			AccountAvatarURL: page.Picture.Data.URL,
 			Token:            &pageToken,
 		}, nil

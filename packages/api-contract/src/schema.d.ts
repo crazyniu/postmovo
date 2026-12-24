@@ -300,6 +300,23 @@ export interface paths {
         patch: operations["update-account"];
         trace?: never;
     };
+    "/accounts/{account_id}/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show how an account is connected */
+        get: operations["get-account-connection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts/{account_id}/destination-options": {
         parameters: {
             query?: never;
@@ -5192,6 +5209,41 @@ export interface components {
             /** @description Name of the joined workspace */
             workspace_name: string;
         };
+        AccountConnectionDetails: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/AccountConnectionDetails.json
+             */
+            readonly $schema?: string;
+            account_id: string;
+            /**
+             * Format: date-time
+             * @description When the sign-in was last checked
+             */
+            checked_at?: string;
+            /**
+             * Format: date-time
+             * @description When the account was first connected
+             */
+            connected_at: string;
+            /**
+             * Format: date-time
+             * @description When the current sign-in ends. Missing when it does not end or renews itself
+             */
+            expires_at?: string;
+            /** @description Whether the sign-in stopped working */
+            needs_reconnect: boolean;
+            /** @description What the network allows PostMovo to do with the account */
+            permissions: string[] | null;
+            /**
+             * Format: date-time
+             * @description When someone last signed in to the network for this account
+             */
+            renewed_at?: string;
+            /** @description Whether PostMovo renews the sign-in without anyone signing in again */
+            renews_itself: boolean;
+        };
         AccountConnectionResponse: {
             /**
              * Format: uri
@@ -5328,6 +5380,7 @@ export interface components {
             account_username: string;
             /** Format: date-time */
             created_at: string;
+            display_name?: string;
             granted_scopes?: string;
             id: string;
             instance_url?: string;
@@ -5450,6 +5503,13 @@ export interface components {
              * @description When account-specific publishing limits were last verified
              */
             capability_checked_at?: string;
+            /**
+             * Format: date-time
+             * @description When the account was first connected
+             */
+            connected_at?: string;
+            /** @description The name the network shows for the account, as opposed to its username */
+            display_name?: string;
             /** @description Detected Fediverse server software (mastodon, pixelfed, peertube, lemmy, piefed, or a compatible implementation) */
             fediverse_software?: string;
             /**
@@ -5503,6 +5563,13 @@ export interface components {
              * @description When account-specific publishing limits were last verified
              */
             capability_checked_at?: string;
+            /**
+             * Format: date-time
+             * @description When the account was first connected
+             */
+            connected_at?: string;
+            /** @description The name the network shows for the account, as opposed to its username */
+            display_name?: string;
             /** @description Detected Fediverse server software (mastodon, pixelfed, peertube, lemmy, piefed, or a compatible implementation) */
             fediverse_software?: string;
             /**
@@ -11804,6 +11871,7 @@ export interface components {
             default_settings?: {
                 [key: string]: unknown;
             };
+            display_name?: string;
             /** Format: int64 */
             display_order: number;
             platform: string;
@@ -14026,6 +14094,64 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-account-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountConnectionDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

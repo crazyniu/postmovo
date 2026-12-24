@@ -13,7 +13,7 @@
 	import DestinationOptionCombobox from './destination-option-combobox.svelte';
 	import SocialAccountIdentity from './social-account-identity.svelte';
 	import { destinationPlatformName } from './account-presentation';
-	import { formatSocialAccountName, getPlatformKey } from '#lib/utils.ts';
+	import { getPlatformKey, socialAccountName } from '#lib/utils.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { onDestroy } from 'svelte';
@@ -146,13 +146,7 @@
 	let validationKey = $state('');
 	let validationMessage = $state('');
 
-	const accountName = $derived(
-		account
-			? formatSocialAccountName(account.account_username, account.platform, account.alias) ||
-					account.slug ||
-					destinationPlatformName(account)
-			: ''
-	);
+	const accountName = $derived(account ? socialAccountName(account) : '');
 
 	const groupOrder: SettingGroup[] = [
 		'content',

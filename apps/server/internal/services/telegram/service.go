@@ -359,7 +359,7 @@ func (service *Service) saveConnection(ctx context.Context, workspaceID string, 
 			account = models.SocialAccount{
 				ID: uuid.NewString(), WorkspaceID: workspaceID,
 				Slug:     slug,
-				Platform: "telegram", AccountID: chatID, AccountUsername: name,
+				Platform: "telegram", AccountID: chatID, AccountUsername: name, DisplayName: name,
 				AccessTokenEnc: []byte{}, CapabilityState: string(capability),
 				CapabilityCheckedAt: now, IsActive: true, CreatedAt: now,
 			}
@@ -368,12 +368,13 @@ func (service *Service) saveConnection(ctx context.Context, workspaceID string, 
 			}
 		} else {
 			account.AccountUsername = name
+			account.DisplayName = name
 			account.CapabilityState = string(capability)
 			account.CapabilityCheckedAt = now
 			account.IsActive = true
 			account.ErrorMessage = ""
 			if _, err := tx.NewUpdate().Model(&account).
-				Column("account_username", "capability_state_json", "capability_checked_at", "is_active", "error_message").
+				Column("account_username", "display_name", "capability_state_json", "capability_checked_at", "is_active", "error_message").
 				WherePK().Exec(txCtx); err != nil {
 				return ErrPersistenceFailed
 			}

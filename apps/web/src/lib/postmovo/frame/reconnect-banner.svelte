@@ -14,7 +14,7 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
-	import { getPlatformName } from '#lib/utils.ts';
+	import { socialAccountName } from '#lib/utils.ts';
 	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
 	import { channelNeedsReconnect } from '../shell.ts';
 
@@ -49,8 +49,7 @@
 		<p class="min-w-0 flex-1 truncate">
 			{broken.length === 1
 				? m.postmovo_publish_reconnect_banner({
-						channel:
-							broken[0].alias || broken[0].account_username || getPlatformName(broken[0].platform)
+						channel: socialAccountName(broken[0])
 					})
 				: m.postmovo_frame_reconnect_many({ count: broken.length })}
 		</p>

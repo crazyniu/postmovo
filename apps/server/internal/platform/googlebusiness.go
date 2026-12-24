@@ -353,6 +353,7 @@ func (g *GoogleBusinessAdapter) SelectAccount(ctx context.Context, token *TokenR
 		return &SelectedAccount{
 			AccountID:        location.Name,
 			AccountUsername:  textutil.FirstNonEmpty(location.Title, location.Name),
+			DisplayName:      location.Title,
 			AccountAvatarURL: "",
 			Token:            &selectedToken,
 			CapabilityState: map[string]string{

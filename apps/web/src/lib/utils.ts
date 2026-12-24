@@ -140,6 +140,35 @@ export function formatSocialAccountName(
 		: normalizedUsername;
 }
 
+interface NamedSocialAccount {
+	platform: string;
+	alias?: string | null;
+	display_name?: string | null;
+	account_username?: string | null;
+	slug?: string | null;
+}
+
+/**
+ * The name shown for a connected account: the customer's own label, the name
+ * the network shows for it, its handle, and only then the network's name.
+ */
+export function socialAccountName(account: NamedSocialAccount): string {
+	return (
+		account.alias?.trim() ||
+		account.display_name?.trim() ||
+		formatSocialAccountName(account.account_username, account.platform) ||
+		account.slug?.trim() ||
+		getPlatformName(account.platform)
+	);
+}
+
+/** The handle to show beside the name, empty when it would repeat the name. */
+export function socialAccountHandle(account: NamedSocialAccount): string {
+	const handle = formatSocialAccountName(account.account_username, account.platform);
+	const bare = (value: string) => value.replace(/^@+/, '').toLowerCase();
+	return bare(handle) === bare(socialAccountName(account)) ? '' : handle;
+}
+
 export function formatSocialAccountLabel(
 	username: string | null | undefined,
 	platform: string,

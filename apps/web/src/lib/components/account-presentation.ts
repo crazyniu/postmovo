@@ -4,21 +4,14 @@ import {
 	presentProviderReadiness,
 	type ProviderReadinessPresentation
 } from '#lib/provider-readiness.ts';
-import {
-	formatAccountPlatformLabel,
-	formatSocialAccountName,
-	getPlatformName
-} from '#lib/utils.ts';
+import { formatAccountPlatformLabel, getPlatformName, socialAccountName } from '#lib/utils.ts';
 
 export type ProviderEntry = ProviderInfo;
 
 function accountDisplayName(account: SocialAccount): string {
-	const displayName = formatSocialAccountName(
-		account.account_username,
-		account.platform,
-		account.alias
-	);
-	if (displayName) return displayName;
+	if (account.alias || account.display_name || account.account_username) {
+		return socialAccountName(account);
+	}
 	if (account.instance_url) return account.instance_url.replace('https://', '');
 	return account.account_id || account.platform;
 }
@@ -34,15 +27,10 @@ export function destinationPlatformName(account: Pick<SocialAccount, 'platform'>
 }
 
 export function destinationAccountLabel(
-	account: Pick<SocialAccount, 'account_username' | 'platform' | 'slug' | 'account_id'>
+	account: Pick<SocialAccount, 'account_username' | 'platform' | 'slug' | 'account_id'> &
+		Partial<Pick<SocialAccount, 'alias' | 'display_name'>>
 ): string {
-	return formatAccountPlatformLabel(
-		formatSocialAccountName(account.account_username, account.platform) ||
-			account.slug ||
-			account.account_id ||
-			'',
-		destinationPlatformName(account)
-	);
+	return formatAccountPlatformLabel(socialAccountName(account), destinationPlatformName(account));
 }
 
 function accountPlatformName(account: SocialAccount, entries: ProviderEntry[]): string {

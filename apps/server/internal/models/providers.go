@@ -221,6 +221,7 @@ type SocialAccount struct {
 	Platform         string    `bun:",notnull" json:"platform"` // 'x', 'threads', 'linkedin', 'mastodon', 'bluesky', 'instagram', 'facebook', 'youtube', 'tiktok'
 	AccountID        string    `bun:",notnull" json:"account_id"`
 	AccountUsername  string    `json:"account_username"`
+	DisplayName      string    `bun:",notnull,default:''" json:"display_name,omitempty"` // PostMovo: the name the network shows, not the @username
 	AccountAvatarURL string    `json:"account_avatar_url"`
 	ProfileFetchedAt time.Time `bun:"profile_fetched_at,nullzero" json:"-"`
 	InstanceURL      string    `json:"instance_url"` // Used for Mastodon domains and Bluesky PDS

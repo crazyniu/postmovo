@@ -303,6 +303,21 @@ export interface ThemeShellTokens {
   mobileNavigationHeight: string;
 }
 
+/** The sizes of what every page is put together from: toolbar, table, drawer and panel. */
+export interface ThemePartsTokens {
+  /** Between the controls of a toolbar, and between a panel's rows. */
+  controlGap: string;
+  panelPadding: string;
+  tableHeadHeight: string;
+  tableRowHeight: string;
+  /** Details and short forms. */
+  drawerWidth: string;
+  /** A post with its networks. */
+  drawerWideWidth: string;
+  /** A form with its preview beside it. */
+  drawerFullWidth: string;
+}
+
 export interface ThemeSchemeManifest {
   colors: ThemeColorTokens;
   protectedEditor: ThemeProtectedEditorTokens;
@@ -312,4 +327,5 @@ export interface ThemeSchemeManifest {
   elevation: ThemeElevationTokens;
   motion: ThemeMotionTokens;
   shell: ThemeShellTokens;
+  parts: ThemePartsTokens;
 }

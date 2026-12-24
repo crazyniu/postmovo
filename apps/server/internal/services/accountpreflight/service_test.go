@@ -60,7 +60,7 @@ func seedPreflightCandidate(t *testing.T, db *bun.DB, runAt time.Time) {
 	require.NoError(t, err)
 	_, err = db.NewInsert().Model(&models.SocialAccount{
 		ID: "account-1", WorkspaceID: "workspace-1", Slug: "account", Platform: "x",
-		AccountID: "provider-account-1", AccountUsername: "Founder", CapabilityState: "{}",
+		AccountID: "provider-account-1", AccountUsername: "Founder", DisplayName: "Founder", CapabilityState: "{}",
 		AccessTokenEnc: []byte("test-token"), IsActive: true, CreatedAt: now,
 	}).Exec(t.Context())
 	require.NoError(t, err)

@@ -272,7 +272,7 @@ func (s *SlackAdapter) SelectAccount(ctx context.Context, token *TokenResult, se
 	if team := token.Extra["slack_team"]; team != "" {
 		channel.CapabilityState["slack_team"] = team
 	}
-	return &SelectedAccount{AccountID: channel.ID, AccountUsername: channel.Username, Token: token, CapabilityState: channel.CapabilityState}, nil
+	return &SelectedAccount{AccountID: channel.ID, AccountUsername: channel.Username, DisplayName: channel.Username, Token: token, CapabilityState: channel.CapabilityState}, nil
 }
 
 func (s *SlackAdapter) Publish(ctx context.Context, token, channel string, req *PublishRequest) (PublishResult, error) {

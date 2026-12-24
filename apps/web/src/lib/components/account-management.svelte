@@ -24,7 +24,7 @@
 	} from './account-presentation';
 	import { m } from '#lib/paraglide/messages.js';
 	import { offeredNetworks } from '#lib/postmovo/channel-networks.ts';
-	import ConnectGrid from '#lib/postmovo/channels/connect-grid.svelte';
+	import ConnectList from '#lib/postmovo/channels/connect-list.svelte';
 	import FirstNetworks from '#lib/postmovo/channels/first-networks.svelte';
 	import NetworkTilesPending from '#lib/postmovo/channels/network-tiles-pending.svelte';
 	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
@@ -987,7 +987,7 @@
 			{/if}
 		{:else if providersReady && providerEntries.length > 0}
 			{#if directProviders.length > 0}
-				<!-- PostMovo fork: the connect dialog offers networks as a grid. -->
+				<!-- PostMovo fork: the New connection drawer lists the networks. -->
 				{#if planChannelsFull}
 					<div class="mb-3" data-testid="connect-plan-full">
 						<InlineNotice
@@ -1006,7 +1006,7 @@
 						onselect={handleProviderAction}
 					/>
 				{:else}
-					<ConnectGrid
+					<ConnectList
 						providers={[...directProviders, ...comingSoonProviders]}
 						title={providerTitle}
 						enabled={providerActionEnabled}

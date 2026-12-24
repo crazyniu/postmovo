@@ -79,7 +79,7 @@ func (s *Service) HandleJob(ctx context.Context, jobType string) error {
 	if err != nil {
 		return err
 	}
-	var checkErr error
+	checkErr := s.fillDisplayNames(ctx)
 	for _, group := range groupByAccount(candidates) {
 		if err := s.checkAccount(ctx, group, now); err != nil {
 			checkErr = errors.Join(checkErr, err)
@@ -111,6 +111,7 @@ type upcomingCandidate struct {
 	WorkspaceID         string    `bun:"workspace_id"`
 	Platform            string    `bun:"platform"`
 	ProviderAccountID   string    `bun:"provider_account_id"`
+	DisplayName         string    `bun:"display_name"`
 	AccountUsername     string    `bun:"account_username"`
 	InstanceURL         string    `bun:"instance_url"`
 	CapabilityState     string    `bun:"capability_state"`
@@ -157,6 +158,7 @@ func (s *Service) upcomingCandidates(ctx context.Context, start, end time.Time) 
 		ColumnExpr("account.workspace_id AS workspace_id").
 		ColumnExpr("account.platform AS platform").
 		ColumnExpr("account.account_id AS provider_account_id").
+		ColumnExpr("account.display_name AS display_name").
 		ColumnExpr("account.account_username AS account_username").
 		ColumnExpr("account.instance_url AS instance_url").
 		ColumnExpr("account.capability_state_json AS capability_state").
@@ -245,7 +247,7 @@ func (s *Service) warnScheduledCreatorsWithDB(ctx context.Context, tx bun.Tx, gr
 			AccountID:          destination.SocialAccountID,
 			PublicationID:      destination.PublicationID,
 			Provider:           destination.Platform,
-			AccountLabel:       firstPreflightValue(destination.AccountUsername, destination.ProviderAccountID, destination.Platform),
+			AccountLabel:       firstPreflightValue(destination.DisplayName, destination.AccountUsername, destination.ProviderAccountID, destination.Platform),
 			ScheduledAtRisk:    true,
 			ScheduleOccurrence: occurrence,
 		})
@@ -329,7 +331,7 @@ func (s *Service) recordCredentialFailureTransitions(ctx context.Context, db bun
 	if err != nil {
 		return err
 	}
-	label := firstPreflightValue(candidate.AccountUsername, candidate.ProviderAccountID, candidate.Platform)
+	label := firstPreflightValue(candidate.DisplayName, candidate.AccountUsername, candidate.ProviderAccountID, candidate.Platform)
 	for _, recipientID := range recipients {
 		outcome, outcomeErr := notifications.NewAccountCredentialFailureOutcome(notifications.AccountCredentialFailureFacts{
 			RecipientUserID: recipientID,

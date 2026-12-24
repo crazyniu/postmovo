@@ -168,7 +168,7 @@
 		withTextCardImages,
 		type TextCardResult
 	} from '#lib/text-cards.ts';
-	import { formatSocialAccountName, getPlatformKey } from '#lib/utils.ts';
+	import { getPlatformKey, socialAccountName } from '#lib/utils.ts';
 	import { CalendarDate, isEqualDay } from '@internationalized/date';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { ui } from '#lib/stores/ui.svelte.ts';
@@ -3208,11 +3208,7 @@
 	}
 
 	function accountLabel(account: SocialAccount): string {
-		return (
-			formatSocialAccountName(account.account_username, account.platform, account.alias) ||
-			account.slug ||
-			destinationPlatformName(account)
-		);
+		return socialAccountName(account);
 	}
 
 	function blockingIssueSummary(issue: ComposerIssue | null): string {

@@ -1,6 +1,6 @@
 <script lang="ts">
-	// PostMovo fork: the sections of Settings. The four that have a page of
-	// their own in the sidebar (Connections, Members, API keys, Webhooks) open
+	// PostMovo fork: the sections of Settings. Those that have a page of
+	// their own in the sidebar (Members, API keys, Webhooks) open
 	// through it too, with `tab` fixed by their route.
 	import { onDestroy } from 'svelte';
 	import { get } from 'svelte/store';
@@ -22,7 +22,7 @@
 		normalizeSettingsTab,
 		settingsDestinationIcons,
 		type SettingsAccess,
-		type SettingsTabID
+		type SettingsPanelID
 	} from '#lib/settings-navigation.ts';
 	import {
 		getSettingsInitialLoadPlan,
@@ -36,7 +36,7 @@
 	import { provideSettingsHeading } from '#lib/postmovo/settings/heading-slot.svelte.ts';
 	import { createSettingsAccess } from '#lib/postmovo/settings-access.svelte.ts';
 
-	let { tab: ownTab }: { tab?: SettingsTabID } = $props();
+	let { tab: ownTab }: { tab?: SettingsPanelID } = $props();
 
 	const settingsPanelLoaders = {
 		profile: () => import('#lib/components/settings/ProfileSettingsTab.svelte'),
@@ -51,14 +51,13 @@
 		apps: () => import('#lib/postmovo/apps/apps-panel.svelte'),
 		general: () => import('#lib/components/settings/WorkspacePreferencesSettings.svelte'),
 		members: () => import('#lib/components/workspace-team-settings.svelte'),
-		channels: () => import('#lib/postmovo/channels/channels-panel.svelte'),
 		'channel-groups': () => import('#lib/postmovo/channel-groups/channel-groups-panel.svelte'),
 		tags: () => import('#lib/postmovo/tags/tags-panel.svelte'),
 		'saved-replies': () => import('#lib/postmovo/replies/saved-replies-panel.svelte'),
 		snippets: () => import('#lib/postmovo/snippets/snippets-panel.svelte'),
 		webhooks: () => import('#lib/postmovo/webhooks/webhooks-panel.svelte'),
 		plans: () => import('#lib/postmovo/billing/billing-panel.svelte')
-	} satisfies Record<SettingsTabID, () => Promise<object>>;
+	} satisfies Record<SettingsPanelID, () => Promise<object>>;
 
 	type SettingsPanels = {
 		[Key in keyof typeof settingsPanelLoaders]?: Awaited<
@@ -66,8 +65,8 @@
 		>;
 	};
 	let panels = $state.raw<SettingsPanels>({});
-	let panelFailure = $state<{ tab: SettingsTabID; message: string } | null>(null);
-	const pendingPanels = new Set<SettingsTabID>();
+	let panelFailure = $state<{ tab: SettingsPanelID; message: string } | null>(null);
+	const pendingPanels = new Set<SettingsPanelID>();
 	const authState = $derived($auth);
 	// PostMovo fork: one access rule for this page and the Settings menu in the sidebar.
 	const settingsAccessState = createSettingsAccess();
@@ -297,11 +296,6 @@
 								{#if panels['developer']}
 									{@const DeveloperSettingsTab = panels['developer'].default}
 									<DeveloperSettingsTab />
-								{/if}
-							{:else if activeSettingsTab === 'channels'}
-								{#if panels['channels']}
-									{@const ChannelsPanel = panels['channels'].default}
-									<ChannelsPanel />
 								{/if}
 							{:else if activeSettingsTab === 'channel-groups'}
 								{#if panels['channel-groups']}

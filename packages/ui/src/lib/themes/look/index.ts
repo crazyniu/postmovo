@@ -80,6 +80,15 @@ const structure: Omit<ThemeSchemeManifest, "colors" | "protectedEditor"> = {
     headerHeight: "3.5rem",
     mobileNavigationHeight: "4.5rem",
   },
+  parts: {
+    controlGap: "0.5rem",
+    panelPadding: "0.5rem",
+    tableHeadHeight: "2.25rem",
+    tableRowHeight: "3.25rem",
+    drawerWidth: "28rem",
+    drawerWideWidth: "42rem",
+    drawerFullWidth: "84rem",
+  },
 };
 
 /** The one look of the app. People choose between light and dark, nothing else. */

@@ -5,10 +5,6 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
-	import { Checkbox } from '@openpost/ui/components/checkbox';
-	import * as Dialog from '@openpost/ui/components/dialog';
-	import { Input } from '@openpost/ui/components/input';
-	import { Label } from '@openpost/ui/components/label';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
@@ -24,9 +20,11 @@
 	import PaidFeatureNotice from '../billing/paid-feature-notice.svelte';
 	import { planDialog } from '../billing/plan-dialog-state.svelte.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
-	import { channelGroupsQueryOptions, deleteChannelGroup, saveChannelGroup } from './api.ts';
+	import { channelGroupsQueryOptions, deleteChannelGroup } from './api.ts';
+	import GroupDrawer from './group-drawer.svelte';
 	import { groupAccountIds, type ChannelGroup } from './groups.ts';
 	import SettingsHeading from '../settings/settings-heading.svelte';
+	import { socialAccountName } from '#lib/utils.ts';
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
@@ -48,10 +46,6 @@
 
 	let editorOpen = $state(false);
 	let editing = $state.raw<ChannelGroup>();
-	let name = $state('');
-	let chosen = $state<string[]>([]);
-	let busy = $state(false);
-	let failure = $state('');
 	let deleting = $state.raw<ChannelGroup>();
 	let deleteOpen = $state(false);
 
@@ -61,34 +55,7 @@
 
 	function openEditor(group?: ChannelGroup) {
 		editing = group;
-		name = group?.name ?? '';
-		// Channels removed from the workspace drop out when the group is saved.
-		chosen = group ? groupAccountIds(group).filter((id) => accountById.has(id)) : [];
-		failure = '';
 		editorOpen = true;
-	}
-
-	function choose(id: string, on: boolean) {
-		chosen = on
-			? accounts
-					.filter((account) => account.id === id || chosen.includes(account.id))
-					.map((a) => a.id)
-			: chosen.filter((existing) => existing !== id);
-	}
-
-	async function save(event: SubmitEvent) {
-		event.preventDefault();
-		if (busy || !name.trim() || !chosen.length) return;
-		busy = true;
-		failure = '';
-		try {
-			await saveChannelGroup(workspaceId, editing, name.trim(), chosen);
-			editorOpen = false;
-		} catch (cause) {
-			failure = toUserMessage(cause, m.postmovo_groups_save_failed());
-		} finally {
-			busy = false;
-		}
 	}
 
 	async function confirmDelete(): Promise<DestructiveActionOutcome> {
@@ -150,7 +117,7 @@
 						{#each channels as account (account.id)}
 							<span title={destinationAccountLabel(account)}>
 								<SocialAccountAvatar
-									name={account.account_username || account.slug}
+									name={socialAccountName(account)}
 									platform={account.platform}
 									avatarUrl={account.account_avatar_url}
 									size="sm"
@@ -185,58 +152,7 @@
 	</ul>
 {/if}
 
-<Dialog.Root bind:open={editorOpen}>
-	<Dialog.Content class="sm:max-w-lg">
-		<Dialog.Header>
-			<Dialog.Title
-				>{editing ? m.postmovo_groups_edit() : m.postmovo_ideas_new_group()}</Dialog.Title
-			>
-		</Dialog.Header>
-		<form class="grid gap-4" onsubmit={save}>
-			<div class="grid gap-1.5">
-				<Label for="channel-group-name">{m.postmovo_ideas_group_name()}</Label>
-				<Input
-					id="channel-group-name"
-					bind:value={name}
-					maxlength={100}
-					placeholder={m.postmovo_groups_name_placeholder()}
-					required
-				/>
-			</div>
-			<fieldset class="grid gap-1.5">
-				<legend class="mb-1.5 text-sm font-medium">{m.postmovo_sidebar_channels()}</legend>
-				<div class="grid max-h-72 gap-0.5 overflow-y-auto rounded-lg border p-1">
-					{#each accounts as account (account.id)}
-						<label
-							class="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 text-sm hover:bg-muted [@media(pointer:coarse)]:min-h-11"
-						>
-							<Checkbox
-								checked={chosen.includes(account.id)}
-								onCheckedChange={(on) => choose(account.id, on === true)}
-							/>
-							<SocialAccountAvatar
-								name={account.account_username || account.slug}
-								platform={account.platform}
-								avatarUrl={account.account_avatar_url}
-								size="sm"
-							/>
-							<span class="min-w-0 truncate">{destinationAccountLabel(account)}</span>
-						</label>
-					{/each}
-				</div>
-			</fieldset>
-			{#if failure}<InlineNotice tone="error" message={failure} />{/if}
-			<Dialog.Footer class="gap-2">
-				<Button type="button" variant="outline" onclick={() => (editorOpen = false)}
-					>{m.common_cancel()}</Button
-				>
-				<Button type="submit" variant="focal" disabled={busy || !name.trim() || !chosen.length}
-					>{m.common_save()}</Button
-				>
-			</Dialog.Footer>
-		</form>
-	</Dialog.Content>
-</Dialog.Root>
+<GroupDrawer bind:open={editorOpen} {workspaceId} {accounts} group={editing} />
 
 <DestructiveConfirmDialog
 	bind:open={deleteOpen}

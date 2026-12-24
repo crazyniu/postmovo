@@ -14,7 +14,7 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { buildDeliveryReport } from '#lib/delivery-report.ts';
 	import { unsentPart } from '#lib/delivery-presentation.ts';
-	import { formatSocialAccountName } from '#lib/utils.ts';
+	import { socialAccountName } from '#lib/utils.ts';
 	import { goto } from '$app/navigation';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { resolve } from '$app/paths';
@@ -134,11 +134,7 @@
 	function renditionLabel(rendition: Rendition) {
 		const account = renditionAccount(rendition);
 
-		return (
-			account?.alias ||
-			formatSocialAccountName(account?.account_username, account?.platform ?? rendition.platform) ||
-			undefined
-		);
+		return account ? socialAccountName(account) : undefined;
 	}
 	// Segments are canonical; the source text is only the fallback, so the same
 	// words never appear twice.
