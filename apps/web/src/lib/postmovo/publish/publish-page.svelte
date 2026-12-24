@@ -579,6 +579,8 @@
 	// Filters and views wait until they are known to be of use.
 	const frameQuiet = $derived(newcomer || standing.unknown);
 	const tabsShown = $derived(newcomer ? total(draftQuery) > 0 : !frameQuiet && view === 'list');
+	const saveViewShown = $derived(!confined && !frameQuiet);
+	const channelSettingsShown = $derived(Boolean(channelAccount) && canEdit);
 	const shownTabs = $derived(
 		newcomer ? tabs.filter(({ id }) => id === 'queue' || tabCounts[id]) : tabs
 	);
@@ -1317,10 +1319,10 @@
 {/snippet}
 
 {#snippet titleTools()}
-	{#if !confined && !frameQuiet}
+	{#if saveViewShown}
 		<SaveViewButton channelName={channelAccount ? channelName(channelAccount) : ''} />
 	{/if}
-	{#if channelAccount && canEdit}{@render channelSettings()}{/if}
+	{#if channelSettingsShown}{@render channelSettings()}{/if}
 {/snippet}
 
 {#snippet newPostAction()}
@@ -1520,7 +1522,7 @@
 	loading={initialLoading}
 	loadingLayout="list"
 	leading={channelAccount ? channelAvatar : undefined}
-	trailing={titleTools}
+	trailing={saveViewShown || channelSettingsShown ? titleTools : undefined}
 	meta={channelAccount ? channelGoal : undefined}
 	actions={canEdit && standing.some ? newPostAction : undefined}
 >

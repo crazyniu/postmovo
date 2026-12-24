@@ -58,7 +58,7 @@
 			data-app-title
 			class={[
 				'flex min-h-9 items-center gap-2.5 [@media(pointer:coarse)]:min-h-11',
-				!leading && !trailing ? 'md:sr-only' : 'md:min-h-8!'
+				!leading && !trailing ? 'md:sr-only' : 'md:min-h-8! md:min-w-px'
 			]}
 		>
 			{#if leading}
