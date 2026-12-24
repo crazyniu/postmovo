@@ -47,6 +47,9 @@ type IdentityMessage struct {
 	IdempotencyKey string
 	// Code is a six-digit code to show on its own above the text.
 	Code string
+	// SecondLabel and SecondURL are a quiet link below the button.
+	SecondLabel string
+	SecondURL   string
 }
 
 type notificationMessage struct {
@@ -60,12 +63,16 @@ type notificationMessage struct {
 	IdempotencyKey string
 	// Code is a six-digit code to show on its own above the text.
 	Code string
+	// SecondLabel and SecondURL are a quiet link below the button.
+	SecondLabel string
+	SecondURL   string
 }
 
 func deliveredNotification(message notifications.EmailMessage) notificationMessage {
 	return notificationMessage{
 		Language: message.Language, Recipient: message.Recipient, Title: message.Title, Body: message.Body,
-		ActionLabel: message.ActionLabel, ActionURL: message.ActionURL, PreferencesURL: message.PreferencesURL, IdempotencyKey: message.IdempotencyKey,
+		ActionLabel: message.ActionLabel, ActionURL: message.ActionURL, SecondLabel: message.SecondLabel, SecondURL: message.SecondURL,
+		PreferencesURL: message.PreferencesURL, IdempotencyKey: message.IdempotencyKey,
 	}
 }
 

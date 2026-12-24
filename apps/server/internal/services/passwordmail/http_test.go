@@ -70,6 +70,23 @@ func TestDigestKeepsItsLinesAndHidesOnlyTheAppsOwnAddresses(t *testing.T) {
 	require.Contains(t, page, `>Open</a><br>2. &lt;i&gt;New reply&lt;/i&gt; https://elsewhere.example/x</p>`)
 }
 
+func TestANoticeCanHaveASecondLinkBelowItsButton(t *testing.T) {
+	message := notificationMessage{
+		Title: "Your free trial ends on January 21, 2027", ActionLabel: "See my plan", ActionURL: "https://app.example.com/settings?tab=plans",
+		SecondLabel: "Cancel before then & pay nothing", SecondURL: "https://app.example.com/settings?tab=plans&cancel=1",
+	}
+	content, err := notificationContent(message)
+	require.NoError(t, err)
+	require.Contains(t, content.Text, "Cancel before then & pay nothing:\nhttps://app.example.com/settings?tab=plans&cancel=1")
+	page := content.html("")
+	require.Contains(t, page, `href="https://app.example.com/settings?tab=plans&amp;cancel=1"`)
+	require.Contains(t, page, "Cancel before then &amp; pay nothing</a>")
+
+	message.SecondURL = "javascript:alert(1)"
+	_, err = notificationContent(message)
+	require.Error(t, err)
+}
+
 func TestApproverInvitationIncludesRoleAndAcceptanceLink(t *testing.T) {
 	content, err := workspaceInvitationContent(transactionalmail.WorkspaceInvitationMessage{WorkspaceName: "Agency client", InviterName: "Agency", Role: "approver", ExpiresAt: time.Now().Add(time.Hour), AcceptURL: "https://openpost.test/invite/example"})
 	require.NoError(t, err)

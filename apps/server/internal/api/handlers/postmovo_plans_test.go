@@ -83,9 +83,9 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	require.Equal(t, 6, plan.ConnectedChannels)
 	require.Equal(t, []string{"channel-2", "channel-5", "channel-6"}, plan.LockedAccountIDs)
 
-	locked, err := plans.ChannelLocked(ctx, "channel-5")
+	covered, err := plans.ChannelPaid(ctx, "channel-5")
 	require.NoError(t, err)
-	require.True(t, locked)
+	require.False(t, covered)
 	channels, err := plans.Check(ctx, entitlements.Request{WorkspaceID: "ws-1", Limit: entitlements.LimitSocialAccounts, Amount: 1})
 	require.NoError(t, err)
 	require.False(t, channels.Allowed, "a full Free plan connects no more channels")

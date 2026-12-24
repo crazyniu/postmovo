@@ -70,6 +70,36 @@ func (test *planTest) subscribe(organization, status string, plan Plan) {
 	}, plan, "monthly"))
 }
 
+func TestAChangedPlanIsFollowedOnce(t *testing.T) {
+	t.Parallel()
+	test := newPlanTest(t)
+	test.organization("one", testNow)
+	followed := func() int {
+		t.Helper()
+		count, err := test.db.NewSelect().Model((*models.Job)(nil)).
+			Where("type = 'postmovo_plan_changed' AND payload::jsonb->>'organization_id' = 'one'").Count(t.Context())
+		require.NoError(t, err)
+		return int(count)
+	}
+	for _, step := range []struct {
+		name, status string
+		plan         Plan
+		want         int
+	}{
+		{"it begins", StatusTrialing, Essentials, 1},
+		{"it is paid", "active", Essentials, 1},
+		{"it grows", "active", Team, 2},
+		{"a payment fails", "past_due", Team, 2},
+		{"it ends", "canceled", Team, 3},
+	} {
+		test.subscribe("one", step.status, step.plan)
+		require.Equal(t, step.want, followed(), step.name)
+	}
+	_, err := test.plans.SetPlan(t.Context(), "one", Agency, 0, "monthly")
+	require.NoError(t, err)
+	require.Equal(t, 4, followed(), "an administrator gives one")
+}
+
 func TestOnlyOlderOrganizationsKeepTheFreePlan(t *testing.T) {
 	t.Parallel()
 	test := newPlanTest(t)

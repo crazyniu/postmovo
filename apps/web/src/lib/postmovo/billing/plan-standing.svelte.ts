@@ -242,6 +242,19 @@ export function createPlanStanding(workspaceId: () => string) {
 		get pastDue(): boolean {
 			return data?.subscription?.status === 'past_due';
 		},
+		/** There was a plan, and none came after it: planned posts wait for the next one. */
+		get ended(): boolean {
+			return plan === 'none' && !data?.trial.available && !data?.trial.used_channel;
+		},
+		/** A free trial that can be ended early by paying now. */
+		get canStart(): boolean {
+			return Boolean(
+				data?.can_manage &&
+				data.trial.active &&
+				data.subscription?.store === 'paddle' &&
+				!data.subscription.ends_at
+			);
+		},
 		get renewsAt(): string | undefined {
 			return data?.subscription?.renews_at;
 		},

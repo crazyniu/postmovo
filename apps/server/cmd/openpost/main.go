@@ -72,6 +72,7 @@ import (
 	"github.com/openpost/backend/internal/services/passwordmail"
 	"github.com/openpost/backend/internal/services/planningruns"
 	"github.com/openpost/backend/internal/services/postgeneration"
+	"github.com/openpost/backend/internal/services/postmovoplanwatch"
 	"github.com/openpost/backend/internal/services/postmovopostdelete"
 	"github.com/openpost/backend/internal/services/postmovopush"
 	"github.com/openpost/backend/internal/services/postmovostores"
@@ -731,6 +732,14 @@ func main() {
 			}
 			break
 		}
+		// PostMovo fork: posts that waited for a plan get their new times from
+		// the code behind the app's button.
+		waitingPosts := handlers.NewPublicationHandler(db, nil, entitlementService)
+		waitingPosts.SetTextCardStorage(storage)
+		waitingPosts.SetCapabilityDependencies(providers, tokenManager)
+		waitingPosts.SetPublicMediaVerifier(publicMediaVerifier)
+		waitingPosts.SetProviderReadiness(providerReadinessService)
+		waitingPosts.SetNotificationService(notificationService)
 		workerServices := queue.Services{
 			TrackedLinks: linkConfig,
 			Publisher:    publishSvc, Tokens: tokenManager, Storage: storage,
@@ -746,6 +755,7 @@ func main() {
 			PostDeletes:       postDeleteService,
 			AccountDeletions:  accountdeletion.NewService(db, storage, tokenEncryptor),
 			PhoneStores:       phoneStores,
+			PlanWatch:         postmovoplanwatch.New(db, sellablePlans, planBilling, notificationService, waitingPosts.ResumeForPlan),
 		}
 		// Each lane claims its registered job kinds one at a time, so scheduled
 		// posts and inbox replies never wait behind builds, probes or sweeps.
@@ -772,6 +782,9 @@ func main() {
 		}
 		if err := postmovostores.Schedule(context.Background(), db); err != nil {
 			fatalf("failed to schedule store subscription checks: %v", err)
+		}
+		if err := postmovoplanwatch.Schedule(context.Background(), db); err != nil {
+			fatalf("failed to schedule the look at plans: %v", err)
 		}
 		if err := trackedlinks.Schedule(context.Background(), db); err != nil {
 			fatalf("failed to schedule link analytics: %v", err)

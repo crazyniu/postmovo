@@ -84,6 +84,10 @@ func notificationContent(message notificationMessage) (messageContent, error) {
 	if err != nil {
 		return messageContent{}, fmt.Errorf("invalid notification preferences URL: %w", err)
 	}
+	secondURL, err := absoluteHTTPURL(message.SecondURL)
+	if err != nil {
+		return messageContent{}, fmt.Errorf("invalid second notification URL: %w", err)
+	}
 
 	code := strings.TrimSpace(message.Code)
 	if code != "" && !verificationCodePattern.MatchString(code) {
@@ -99,6 +103,14 @@ func notificationContent(message notificationMessage) (messageContent, error) {
 		action = words.Say("postmovo_mail_open")
 	}
 
+	var links []quietLink
+	if secondURL != "" {
+		links = append(links, quietLink{strings.TrimSpace(message.SecondLabel), secondURL})
+	}
+	if preferencesURL != "" {
+		links = append(links, quietLink{words.Say("notifications_open_settings"), preferencesURL})
+	}
+
 	subject := title
 	if !strings.Contains(title, "PostMovo") {
 		subject = "PostMovo: " + title
@@ -106,13 +118,16 @@ func notificationContent(message notificationMessage) (messageContent, error) {
 	return messageContent{
 		Words:   words,
 		Subject: subject,
-		Text:    notificationText(words, title, code, body, action, actionURL, preferencesURL),
+		Text:    notificationText(words, title, code, body, action, actionURL, links),
 		Preview: preview,
-		Parts:   notificationParts(words, title, code, body, action, actionURL, preferencesURL),
+		Parts:   notificationParts(words, title, code, body, webOrigin(preferencesURL), action, actionURL, links),
 	}, nil
 }
 
-func notificationText(words wording.Words, title, code, body, action, actionURL, preferencesURL string) string {
+// quietLink is a small link below a mail's button.
+type quietLink struct{ label, url string }
+
+func notificationText(words wording.Words, title, code, body, action, actionURL string, links []quietLink) string {
 	parts := []string{title}
 	if code != "" {
 		parts = append(parts, codeSentence(words, code))
@@ -123,27 +138,26 @@ func notificationText(words wording.Words, title, code, body, action, actionURL,
 	if actionURL != "" {
 		parts = append(parts, action+":\n"+actionURL)
 	}
-	if preferencesURL != "" {
-		parts = append(parts, words.Say("notifications_open_settings")+":\n"+preferencesURL)
+	for _, link := range links {
+		parts = append(parts, link.label+":\n"+link.url)
 	}
 	return plainText(parts...)
 }
 
-func notificationParts(words wording.Words, title, code, body, action, actionURL, preferencesURL string) []string {
+func notificationParts(words wording.Words, title, code, body, appOrigin, action, actionURL string, links []quietLink) []string {
 	parts := []string{mailHeading(title)}
 	if code != "" {
 		parts = append(parts, mailCode(code))
 	}
 	if body != "" {
-		parts = append(parts, mailText(words, body, webOrigin(preferencesURL)))
+		parts = append(parts, mailText(words, body, appOrigin))
 	}
 	if actionURL != "" {
 		parts = append(parts, mailButton(action, actionURL))
 	}
-	if preferencesURL != "" {
+	for _, link := range links {
 		parts = append(parts, `<p style="margin:0 0 8px;font-size:14px"><a href="`+
-			html.EscapeString(preferencesURL)+`" style="color:`+mailQuiet+`">`+
-			html.EscapeString(words.Say("notifications_open_settings"))+`</a></p>`)
+			html.EscapeString(link.url)+`" style="color:`+mailQuiet+`">`+html.EscapeString(link.label)+`</a></p>`)
 	}
 	return parts
 }

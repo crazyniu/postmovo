@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -109,6 +110,14 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "GET /transactions/{id}":
 		reply(http.StatusOK, map[string]any{"data": f.transactions[r.PathValue("id")]})
 	case "GET /subscriptions/{id}":
+		if r.URL.Query().Get("include") == "next_transaction" && subscription["scheduled_change"] == nil {
+			subscription = maps.Clone(subscription)
+			subscription["next_transaction"] = map[string]any{"details": map[string]any{"totals": map[string]any{"grand_total": "1995"}}}
+		}
+		reply(http.StatusOK, map[string]any{"data": subscription})
+	case "POST /subscriptions/{id}/activate":
+		subscription["status"], subscription["next_billed_at"] = "active", "2027-01-24T10:00:00Z"
+		f.touch(subscription)
 		reply(http.StatusOK, map[string]any{"data": subscription})
 	case "PATCH /subscriptions/{id}":
 		if f.declined {
@@ -151,7 +160,7 @@ func price(key string) map[string]any {
 
 func subscription(id, status, updatedAt string, items ...any) map[string]any {
 	return map[string]any{
-		"id": id, "status": status, "customer_id": "ctm_1", "updated_at": updatedAt, "next_billed_at": "2027-01-23T10:00:00Z",
+		"id": id, "status": status, "customer_id": "ctm_1", "updated_at": updatedAt, "next_billed_at": "2027-01-23T10:00:00Z", "currency_code": "USD",
 		"custom_data": map[string]any{"organization_id": "org-1"}, "scheduled_change": nil, "items": items,
 	}
 }
@@ -177,7 +186,8 @@ func newSellingInstance(t *testing.T) (*Service, *postmovoplans.Service, *fakePa
 	mux := http.NewServeMux()
 	for _, pattern := range []string{
 		"GET /prices", "POST /transactions", "GET /transactions", "GET /transactions/{id}", "GET /subscriptions/{id}",
-		"PATCH /subscriptions/{id}", "POST /subscriptions/{id}/cancel", "POST /subscriptions/{id}/charge", "POST /subscriptions/{id}/charge/preview",
+		"PATCH /subscriptions/{id}", "POST /subscriptions/{id}/cancel", "POST /subscriptions/{id}/activate",
+		"POST /subscriptions/{id}/charge", "POST /subscriptions/{id}/charge/preview",
 	} {
 		mux.Handle(pattern, fake)
 	}
@@ -284,6 +294,47 @@ func TestCheckoutSellsOneSubscription(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, checkout.Trial)
 	require.Equal(t, []any{map[string]any{"price_id": "pri_agency-yearly", "quantity": float64(1)}}, fake.requests["POST /transactions"]["items"])
+}
+
+func TestTheEndOfAFreeTrial(t *testing.T) {
+	t.Parallel()
+	service, plans, fake, _ := newSellingInstance(t)
+	ctx := t.Context()
+	charge := func() *Charge {
+		t.Helper()
+		next, err := service.FirstCharge(ctx, "org-1")
+		require.NoError(t, err)
+		return next
+	}
+	require.Nil(t, charge(), "no subscription")
+	refusal := (*CustomerError)(nil)
+	require.ErrorAs(t, service.Start(ctx, "org-1"), &refusal, "no subscription")
+
+	fake.subscriptions["sub_1"] = subscription("sub_1", "trialing", "2026-12-23T10:00:00Z", item("essentials:monthly:trial"))
+	require.NoError(t, service.Sync(ctx, "sub_1"))
+	cost := Cost{Currency: "USD", Total: 1995}
+	require.Equal(t, &Charge{Cost: cost, At: time.Date(2027, 1, 23, 10, 0, 0, 0, time.UTC)}, charge())
+	due, err := service.PreviewStart(ctx, "org-1")
+	require.NoError(t, err)
+	require.Equal(t, cost, due)
+
+	require.NoError(t, service.Cancel(ctx, "org-1"))
+	require.Nil(t, charge(), "a canceled trial costs nothing")
+	require.ErrorAs(t, service.Start(ctx, "org-1"), &refusal, "a canceled trial is kept first")
+	require.NoError(t, service.Keep(ctx, "org-1"))
+
+	require.NoError(t, service.Start(ctx, "org-1"))
+	standing, err := plans.Standing(ctx, "org-1")
+	require.NoError(t, err)
+	require.False(t, standing.TrialActive)
+	require.True(t, standing.Paid())
+	require.Equal(t, time.Date(2027, 1, 24, 10, 0, 0, 0, time.UTC), standing.Subscription.RenewsAt.UTC())
+	require.Nil(t, charge(), "a paid plan renews without a warning")
+	_, err = service.PreviewStart(ctx, "org-1")
+	require.ErrorAs(t, err, &refusal, "nothing is left to start")
+	delete(fake.requests, "POST /subscriptions/sub_1/activate")
+	require.NoError(t, service.Start(ctx, "org-1"))
+	require.NotContains(t, fake.requests, "POST /subscriptions/sub_1/activate", "it is started once")
 }
 
 func TestChangeCancelAndKeep(t *testing.T) {

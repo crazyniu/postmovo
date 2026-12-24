@@ -3,6 +3,8 @@
 	// the plan in a card of rows, where invoices go, and the invoices. Changing
 	// the plan opens the "Change your plan" dialog instead of another page. The
 	// payment method is changed on Paddle's page.
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { CreditCard, LayoutGrid, Layers, ShoppingCart, Sparkles, Users } from '@lucide/svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { Button } from '@openpost/ui/components/button';
@@ -24,6 +26,7 @@
 		setBillingEmail
 	} from './plan-standing.svelte.ts';
 	import { FREE_CHANNEL_LIMIT, planPrice } from './plans.ts';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import NetworkMark from '../network-mark.svelte';
 	import {
 		billingEmailChanged,
@@ -37,6 +40,7 @@
 	import { keepPlan, openLink, paymentMethodURL } from './checkout.ts';
 	import InvoiceList from './invoice-list.svelte';
 	import PhoneStoreNotice from './phone-store-notice.svelte';
+	import StartPlanDialog from './start-plan-dialog.svelte';
 	import { SUPPORT_URL } from '../support.ts';
 
 	const PRICING_URL = 'https://postmovo.com/pricing';
@@ -118,7 +122,17 @@
 		}
 	}
 
+	let starting = $state(false);
 	let canceling = $state(false);
+	const cancelable = $derived(plan.subscribed && plan.canManage && !plan.endsAt);
+	// The mail before a free trial ends links to its cancellation.
+	const link = followLinkWorkspace();
+	$effect(() => {
+		if (page.url.searchParams.get('cancel') !== '1' || !link.arrived || !plan.loaded) return;
+		canceling = cancelable;
+		void goto(resolveAppPath('/settings?tab=plans'), { replace: true, reset: false });
+	});
+
 	let working = $state(false);
 	async function run(action: () => Promise<void>, fallback: string) {
 		if (working) return;
@@ -223,7 +237,7 @@
 								<a {...props} href={SUPPORT_URL}>{m.app_error_support()}</a>
 							{/snippet}
 						</DropdownMenu.Item>
-						{#if plan.subscribed && plan.canManage && !plan.endsAt}
+						{#if cancelable}
 							<DropdownMenu.Separator />
 							<DropdownMenu.Item
 								variant="destructive"
@@ -302,14 +316,23 @@
 					</div>
 				{/if}
 				{#if firstBill}
-					<div class="flex items-center gap-4 p-3">
+					<div class="flex flex-wrap items-center gap-4 p-3">
 						{@render mark(ShoppingCart)}
-						<div class="min-w-0 flex-1">
+						<div class="min-w-0 flex-1 basis-40">
 							<h3 class="font-medium">{m.postmovo_billing_first_bill()}</h3>
 							<p class="mt-0.5 text-sm text-muted-foreground" data-testid="billing-first-bill">
 								{firstBill}
 							</p>
 						</div>
+						{#if plan.canStart}
+							<Button
+								variant="outline"
+								size="sm"
+								class="[@media(pointer:coarse)]:min-h-11"
+								onclick={() => (starting = true)}
+								data-testid="billing-start">{m.postmovo_plan_pay_now()}</Button
+							>
+						{/if}
 					</div>
 				{:else if plan.trialAvailable}
 					<div class="flex flex-wrap items-center gap-4 p-3" data-testid="billing-trial-offer">
@@ -463,6 +486,7 @@
 					<InvoiceList workspaceId={workspace.id} available={plan.checkoutAvailable} />
 				{/if}
 			</section>
+			<StartPlanDialog bind:open={starting} workspaceId={workspace.id} />
 			<CancelSubscriptionDialog
 				bind:open={canceling}
 				workspaceId={workspace.id}

@@ -85,6 +85,15 @@ func (w Words) Time(moment time.Time) string {
 	return moment.UTC().Format("2006-01-02 15:04 UTC")
 }
 
+// Date writes the moment's day, in the time zone it carries, so that no reader
+// takes the day for the month.
+func (w Words) Date(moment time.Time) string {
+	if w.language == English {
+		return moment.Format("January 2, 2006")
+	}
+	return moment.Format(time.DateOnly)
+}
+
 // List joins names the way the language separates them.
 func (w Words) List(names []string) string {
 	switch w.language {

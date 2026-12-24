@@ -14,9 +14,7 @@
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
 	import ConnectDialogHost from '#lib/postmovo/channels/connect-dialog-host.svelte';
 	import ConnectionArrival from '#lib/postmovo/channels/connection-arrival.svelte';
-	import ReconnectBanner, {
-		reconnectBannerHeight
-	} from '#lib/postmovo/frame/reconnect-banner.svelte';
+	import AppStrip, { appStripHeight } from '#lib/postmovo/frame/app-strip.svelte';
 	import TopBar from '#lib/postmovo/frame/top-bar.svelte';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
@@ -30,7 +28,7 @@
 		confined ? '' : (workspaceCtx.currentWorkspace?.id ?? '')
 	);
 
-	let bannerShown = $state(false);
+	let stripShown = $state(false);
 
 	$effect(() => trackOnScreenKeyboard());
 
@@ -52,16 +50,20 @@
 >
 	{m.common_skip_to_content()}
 </a>
-{#if workspaceCtx.currentWorkspace?.can_connect}
-	<ReconnectBanner workspaceId={workspaceCtx.currentWorkspace.id} bind:shown={bannerShown} />
+{#if workspaceCtx.currentWorkspace && !confined}
+	<AppStrip
+		workspaceId={workspaceCtx.currentWorkspace.id}
+		canConnect={workspaceCtx.currentWorkspace.can_connect}
+		bind:shown={stripShown}
+	/>
 {/if}
 <!-- Phones scroll the document so pull to refresh, tap to top and collapsing browser bars work;
 	from md up the shell keeps a fixed frame and the content scrolls inside it. -->
 <Sidebar.Provider
 	data-document-scroll
 	class="max-md:h-auto max-md:min-h-svh md:h-[calc(100svh-var(--frame-banner-height))] md:pt-[env(safe-area-inset-top)]"
-	style="--sidebar-width-icon: 3.5rem; --frame-banner-height: {bannerShown
-		? reconnectBannerHeight
+	style="--sidebar-width-icon: 3.5rem; --frame-banner-height: {stripShown
+		? appStripHeight
 		: '0px'}; --mobile-bottom-nav-height: 3.5rem; --mobile-bottom-nav-clearance: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom));"
 >
 	<PostMovoSidebar />
