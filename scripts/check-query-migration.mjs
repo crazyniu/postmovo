@@ -106,12 +106,6 @@ const imperativeReadAllowlist = [
     reason: "public hosted connect page, polled by its token without a session",
   },
   {
-    file: "apps/web/src/lib/postmovo/insights/post-table.svelte",
-    endpoint: "/publications/{id}",
-    count: 1,
-    reason: "user-triggered read of the post being duplicated",
-  },
-  {
     file: "apps/web/src/lib/postmovo/publish/network-deletion.ts",
     endpoint: "/publications/{id}",
     count: 1,

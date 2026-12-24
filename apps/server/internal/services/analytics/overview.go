@@ -270,10 +270,8 @@ func (s *Service) OverviewWithOptions(ctx context.Context, workspaceID string, d
 	contentSummary.FollowerScope = "account_wide"
 	result.Summary = contentSummary
 
-	if options.Cursor == "" && !options.Unpaged {
-		if err := s.addPostmovoBreakdown(ctx, workspaceID, days, options, accountByID, allContent, location, &result); err != nil {
-			return Overview{}, err
-		}
+	if err := s.addPostmovoBreakdown(ctx, workspaceID, days, options, accountByID, allContent, location, &result); err != nil {
+		return Overview{}, err
 	}
 	if options.Unpaged {
 		result.Content = allContent

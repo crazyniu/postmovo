@@ -287,6 +287,10 @@ func (s *Service) addPostmovoBreakdown(
 	location *time.Location,
 	result *Overview,
 ) error {
+	// Further pages of posts and exports have no use for it.
+	if options.Cursor != "" || options.Unpaged {
+		return nil
+	}
 	breakdown := buildPostBreakdown(content, location)
 	var err error
 	if breakdown.Pace, breakdown.PacePosts, err = s.engagementPace(ctx, workspaceID, content, result.GeneratedAt); err != nil {
