@@ -50,7 +50,7 @@ func (h *OAuthHandler) ListAccounts(api huma.API) {
 			})
 		}
 		grantCounts := countGrantDestinations(accounts)
-		response := buildListResponses(accounts, grantCounts, h.disableLinkedInThreadReplies)
+		response := buildListResponses(ctx, accounts, grantCounts, h.disableLinkedInThreadReplies)
 		return &ListAccountsOutput{Body: response}, nil
 	})
 }
@@ -74,10 +74,10 @@ func countGrantDestinations(accounts []models.SocialAccount) map[string]int {
 	return counts
 }
 
-func buildListResponses(accounts []models.SocialAccount, grantCounts map[string]int, disableLinkedInReplies bool) []AccountResponse {
+func buildListResponses(ctx context.Context, accounts []models.SocialAccount, grantCounts map[string]int, disableLinkedInReplies bool) []AccountResponse {
 	response := make([]AccountResponse, len(accounts))
 	for i, acc := range accounts {
-		resp := accountResponse(acc, disableLinkedInReplies)
+		resp := accountResponse(visibleAccount(ctx, acc), disableLinkedInReplies)
 		resp.GrantDestinationCount = max(grantCounts[acc.OAuthGrantID], 1)
 		resp.SharedGrant = resp.GrantDestinationCount > 1
 		response[i] = resp
@@ -113,7 +113,7 @@ func (h *OAuthHandler) UpdateAccount(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		resp := accountResponse(updated, h.disableLinkedInThreadReplies)
+		resp := accountResponse(visibleAccount(ctx, updated), h.disableLinkedInThreadReplies)
 		return &UpdateAccountOutput{Body: resp}, nil
 	})
 }
@@ -148,7 +148,7 @@ func (h *OAuthHandler) RefreshAccountMetadata(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		resp := accountResponse(updated, h.disableLinkedInThreadReplies)
+		resp := accountResponse(visibleAccount(ctx, updated), h.disableLinkedInThreadReplies)
 		return &RefreshAccountMetadataOutput{Body: resp}, nil
 	})
 }

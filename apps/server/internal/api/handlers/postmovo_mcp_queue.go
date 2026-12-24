@@ -15,7 +15,7 @@ func mcpAddToQueueTool() mcpOperationDefinition {
 		"name":  mcpToolAddToQueue,
 		"title": "Add post to queue",
 		"description": "Schedule a draft in its channels' queues: each destination gets its channel's next free posting slot. " +
-			"Use this when the user wants to queue a post rather than pick an exact time. Returns the scheduled post and its publishing job ID.",
+			"Use this when the user wants to queue a post rather than pick an exact time. Returns the scheduled post and its publishing job ID." + mcpYouTubeSendRule,
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{

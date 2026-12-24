@@ -24,6 +24,7 @@ import (
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/voiceprofiles"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -964,6 +965,9 @@ func publicationBuildVoiceSnapshot(profile voiceprofiles.Profile) publicationbui
 }
 
 func publicationBuildAccountLabel(account models.SocialAccount) string {
+	if youtubepolicy.IsYouTube(account.Platform) {
+		return youtubepolicy.Label // A channel's name does not go to the AI provider.
+	}
 	for _, value := range []string{account.AccountUsername, account.Slug, account.Platform} {
 		if value = strings.TrimSpace(value); value != "" {
 			return value

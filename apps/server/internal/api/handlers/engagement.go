@@ -13,6 +13,7 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/engagement"
+	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 type EngagementHandler struct {
@@ -241,7 +242,7 @@ func (h *EngagementHandler) queueEngagementAction(ctx context.Context, input *En
 		if errors.Is(err, engagement.ErrOperationConflict) || errors.Is(err, engagement.ErrReviewReplyBusy) {
 			return nil, huma.Error409Conflict(err.Error())
 		}
-		if errors.Is(err, engagement.ErrAccessDenied) || errors.Is(err, engagement.ErrNotFound) {
+		if errors.Is(err, engagement.ErrAccessDenied) || errors.Is(err, engagement.ErrNotFound) || errors.Is(err, youtubepolicy.ErrDataUnavailable) {
 			return nil, engagementHTTPError(err, "failed to queue engagement action")
 		}
 		return nil, huma.Error400BadRequest(err.Error())
@@ -282,6 +283,8 @@ func engagementHTTPError(err error, fallback string) error {
 	switch {
 	case errors.Is(err, engagement.ErrAccessDenied):
 		return huma.Error403Forbidden("workspace access denied")
+	case errors.Is(err, youtubepolicy.ErrDataUnavailable):
+		return huma.Error403Forbidden(err.Error())
 	case errors.Is(err, engagement.ErrNotFound):
 		return huma.Error404NotFound("engagement item not found")
 	default:

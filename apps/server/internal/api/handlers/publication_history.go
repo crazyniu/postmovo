@@ -204,7 +204,7 @@ func (h *PublicationHandler) loadLifecycleHistoryItems(
 			deliveries[event.RenditionID],
 		)
 		items = append(items, publicationHistoryItem{
-			response: response,
+			response: hideYouTubeEvent(ctx, response),
 			rank:     publicationHistoryLifecycleRank,
 			sortID:   event.ID,
 			actorID:  authorization.ActorUserID,
@@ -517,7 +517,7 @@ func (h *PublicationHandler) loadHistoryAccounts(
 	}
 	out := make(map[string]models.SocialAccount, len(rows))
 	for _, row := range rows {
-		out[row.ID] = row
+		out[row.ID] = visibleAccount(ctx, row)
 	}
 	return out, nil
 }

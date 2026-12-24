@@ -153,6 +153,7 @@ func (h *MCPHandler) listAccounts(ctx context.Context, userID string, args map[s
 	accounts := make([]mcpAccount, 0, len(rows))
 	labels := make([]string, 0, len(rows))
 	for _, row := range rows {
+		row = visibleAccount(ctx, row)
 		accounts = append(accounts, mcpAccount{
 			ID:              row.ID,
 			Platform:        row.Platform,

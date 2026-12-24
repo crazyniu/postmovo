@@ -122,7 +122,7 @@ func mcpCreatePublicationTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolCreatePub,
 		"title":       "Create post",
-		"description": "Create a format-first post draft when one source needs provider-specific outputs, such as a YouTube title and TikTok caption. Returns the post ID, profile, state, schedule, and variant count. The optional scheduled_at value only stores a desired time and never enqueues the post; call schedule_post after create_post to validate and enqueue, or publish_post_now to queue immediately.",
+		"description": "Create a format-first post draft when one source needs provider-specific outputs, such as a YouTube title and TikTok caption. Returns the post ID, profile, state, schedule, and variant count. The optional scheduled_at value only stores a desired time and never enqueues the post; call schedule_post after create_post to validate and enqueue, or publish_post_now to queue immediately." + mcpYouTubeDraftRule,
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -347,7 +347,7 @@ func mcpSchedulePublicationTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolSchedulePub,
 		"title":       "Schedule post",
-		"description": "Validate and enqueue a post after its future scheduled_at value is set. Returns the scheduled post state and durable publishing job ID.",
+		"description": "Validate and enqueue a post after its future scheduled_at value is set. Returns the scheduled post state and durable publishing job ID." + mcpYouTubeSendRule,
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -399,7 +399,7 @@ func mcpPublishPublicationNowTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolPublishPubNow,
 		"title":       "Publish post now",
-		"description": "Validate and queue a post when it should publish as soon as a worker is available. Returns the queued post state and durable publishing job ID. This action is irreversible once a worker picks it up; repeat the call with confirm=true to proceed.",
+		"description": "Validate and queue a post when it should publish as soon as a worker is available. Returns the queued post state and durable publishing job ID. This action is irreversible once a worker picks it up; repeat the call with confirm=true to proceed." + mcpYouTubeSendRule,
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{

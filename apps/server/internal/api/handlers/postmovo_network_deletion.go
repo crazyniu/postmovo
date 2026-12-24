@@ -54,6 +54,9 @@ func (h *PublicationHandler) RegisterNetworkDeletionRoutes(api huma.API) {
 		if err := requireWorkspaceLevel(ctx, h.db, publication.WorkspaceID, userID, workspaceaccess.LevelEdit); err != nil {
 			return nil, err
 		}
+		if err := h.requirePersonToDeleteFromYouTube(ctx, publication.ID, input.AccountID); err != nil {
+			return nil, err
+		}
 		deletion, err := postmovopostdelete.New(h.db, nil).Request(ctx, publication.WorkspaceID, publication.ID, input.AccountID, userID)
 		var unsupported *postmovopostdelete.UnsupportedError
 		var reconnect *postmovopostdelete.ReconnectError

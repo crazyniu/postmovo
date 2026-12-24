@@ -311,6 +311,9 @@ func (h *CommentHandler) loadCommentContext(ctx context.Context, renditionID, us
 	if err := h.db.NewSelect().Model(&account).Where("id = ? AND workspace_id = ? AND is_active = ?", rendition.SocialAccountID, publication.WorkspaceID, true).Scan(ctx); err != nil {
 		return nil, nil, nil, huma.Error404NotFound("social account not found")
 	}
+	if err := refuseYouTubeData(ctx, account.Platform); err != nil {
+		return nil, nil, nil, err
+	}
 	return &rendition, &publication, &account, nil
 }
 

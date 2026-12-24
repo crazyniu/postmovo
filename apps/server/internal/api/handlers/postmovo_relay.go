@@ -26,6 +26,7 @@ import (
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/settingx"
+	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 const (
@@ -107,6 +108,9 @@ func (h *RelayHandler) describe(ctx context.Context, input *RelayChannelInput) (
 	if err != nil {
 		return nil, err
 	}
+	if err := refuseYouTubeData(ctx, account.Platform); err != nil {
+		return nil, err
+	}
 	return &RelayChannelOutput{Body: relay.ChannelInfo{
 		ID: account.ID, Platform: account.Platform, ExternalID: account.AccountID, Username: account.AccountUsername,
 		AvatarURL: account.AccountAvatarURL, InstanceURL: account.InstanceURL, GrantedScopes: account.GrantedScopes,
@@ -132,9 +136,9 @@ func (h *RelayHandler) call(ctx context.Context, input *RelayCallInput) (*RelayC
 		return nil, err
 	}
 	// X bills every read and write, so its numbers and comments stay in the
-	// cloud app, which budgets them.
+	// cloud app, which budgets them. YouTube does not allow passing it on.
 	adapter := h.channels.adapterForDestinationAccount(account)
-	if adapter == nil || h.channels.tokenSource == nil || account.Platform == capabilities.ProviderX {
+	if adapter == nil || h.channels.tokenSource == nil || account.Platform == capabilities.ProviderX || youtubepolicy.IsYouTube(account.Platform) {
 		return relayFailed(relay.FailureFrom(relay.ErrUnsupported)), nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, relayCallTimeout)

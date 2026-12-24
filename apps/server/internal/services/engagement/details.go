@@ -8,6 +8,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/dataretention"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/youtubepolicy"
 )
 
 //nolint:revive // This name identifies the detail in the shared API schema.
@@ -28,6 +29,9 @@ func (s *Service) GetEngagement(ctx context.Context, actor Actor, workspaceID, i
 		return result, ErrNotFound
 	} else if err != nil {
 		return result, err
+	}
+	if youtubepolicy.Hides(ctx, result.Item.Platform) {
+		return EngagementDetail{Parents: []models.EngagementItem{}}, youtubepolicy.ErrDataUnavailable
 	}
 	all := []models.EngagementItem{result.Item}
 	seen := map[string]bool{result.Item.RemoteID: true}

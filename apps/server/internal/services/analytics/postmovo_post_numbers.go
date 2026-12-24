@@ -116,7 +116,7 @@ func (s *Service) publishedRenditions(ctx context.Context, workspaceID, publicat
 		Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("list the destinations of a post: %w", err)
 	}
-	return renditions, nil
+	return readableRenditions(ctx, renditions), nil
 }
 
 // isReading reports whether numbers of these destinations are on their way.

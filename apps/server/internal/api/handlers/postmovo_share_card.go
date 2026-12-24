@@ -58,6 +58,9 @@ func (h *PublicationHandler) shareCardForUser(ctx context.Context, userID string
 	if err := requireWorkspaceLevel(ctx, h.db, account.WorkspaceID, userID, workspaceaccess.LevelRead); err != nil {
 		return nil, err
 	}
+	if err := refuseYouTubeData(ctx, account.Platform); err != nil {
+		return nil, err
+	}
 	if h.textCards == nil {
 		return nil, huma.Error503ServiceUnavailable("Image rendering is unavailable")
 	}

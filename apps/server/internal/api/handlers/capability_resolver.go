@@ -22,6 +22,7 @@ import (
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -575,7 +576,8 @@ func (h *CapabilityResolverHandler) mergeAccountCapability(
 	}
 	adapter := h.adapterForResolveAccount(account)
 	provider, ok := adapter.(platform.AccountCapabilityProvider)
-	if !ok || h.tokenSource == nil {
+	// A channel's playlists are YouTube data.
+	if !ok || h.tokenSource == nil || youtubepolicy.Hides(ctx, account.Platform) {
 		return
 	}
 	capabilityInput := platform.AccountCapabilityInput{

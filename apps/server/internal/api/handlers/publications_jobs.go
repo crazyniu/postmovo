@@ -18,6 +18,7 @@ import (
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/openpost/backend/internal/services/publicationauth"
+	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -302,6 +303,9 @@ func (h *PublicationHandler) loadRenditionActionOutcomes(
 			if outcome.Delivery.RecoveryAction == providerwrite.RecoveryRetry &&
 				rendition.Status != models.RenditionStatusFailed {
 				outcome.Delivery.RecoveryAction = providerwrite.RecoveryNone
+			}
+			if youtubepolicy.Hides(ctx, rendition.Platform) {
+				hideYouTubeDelivery(outcome.Delivery)
 			}
 		}
 		outcomes = append(outcomes, outcome)

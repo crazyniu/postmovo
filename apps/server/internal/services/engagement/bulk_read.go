@@ -8,6 +8,7 @@ import (
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -19,6 +20,7 @@ func (s *Service) MarkAllRead(ctx context.Context, actor Actor, input Query) ([]
 	if err := s.authorize(ctx, input.WorkspaceID, actor, workspaceaccess.LevelEdit); err != nil {
 		return nil, err
 	}
+	input.withoutYouTube = youtubepolicy.Outside(ctx)
 	var changed []string
 	err := s.db.RunInTx(ctx, &sql.TxOptions{}, func(ctx context.Context, tx bun.Tx) error {
 		if err := organizationguard.LockWorkspace(ctx, tx, input.WorkspaceID); err != nil {

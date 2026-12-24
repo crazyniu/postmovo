@@ -24,6 +24,7 @@ import (
 	publicationservice "github.com/openpost/backend/internal/services/publications"
 	"github.com/openpost/backend/internal/services/publicationtracking"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -75,7 +76,7 @@ func knownPublicationApplicationError(err error) error {
 	case errors.Is(err, errPublicationNotFound):
 		return publicationservice.NewError(publicationservice.ErrorNotFound, err)
 	case errors.Is(err, publicationauth.ErrReviewRequired), errors.Is(err, publicationtracking.ErrUnavailable), errors.Is(err, errPublicationNotEditable), errors.Is(err, errPublicationNotScheduled),
-		errors.Is(err, errPublicationAlreadyProcessing):
+		errors.Is(err, errPublicationAlreadyProcessing), errors.Is(err, youtubepolicy.ErrPersonRequired):
 		return publicationservice.NewError(publicationservice.ErrorInvalidLifecycleState, err)
 	case errors.Is(err, errPublicationScheduleConflict), errors.Is(err, errPublicationScheduleFuture),
 		errors.Is(err, errPublicationValidationBlocked), errors.Is(err, errPublicationScheduleRequired):

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -208,5 +209,5 @@ func (out *TrackedLinkReport) related(ctx context.Context, db bun.IDB, f ReportF
  FROM renditions r LEFT JOIN LATERAL (
   SELECT metrics_json::jsonb AS metrics FROM analytics_rendition_snapshots WHERE rendition_id=r.id AND workspace_id=? AND publication_id=r.publication_id
   ORDER BY captured_at DESC,id DESC LIMIT 1
- ) s ON true WHERE r.publication_id=? AND r.status='published' ORDER BY r.position`, f.WorkspaceID, f.PublicationID).Scan(ctx, &out.Network)
+ ) s ON true WHERE r.publication_id=? AND r.status='published' AND (NOT ? OR r.platform<>?) ORDER BY r.position`, f.WorkspaceID, f.PublicationID, youtubepolicy.Outside(ctx), youtubepolicy.Platform).Scan(ctx, &out.Network)
 }

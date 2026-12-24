@@ -149,6 +149,9 @@ func (h *OAuthHandler) GetAuthURL(api huma.API) {
 		if input.Platform == "devnull" {
 			return nil, huma.Error400BadRequest("dev/null uses SSH keys, not OAuth redirect")
 		}
+		if err := requirePersonToConnect(ctx, input.Platform); err != nil {
+			return nil, err
+		}
 		if input.WorkspaceID == "" {
 			return nil, huma.Error400BadRequest(errWorkspaceIDRequired)
 		}

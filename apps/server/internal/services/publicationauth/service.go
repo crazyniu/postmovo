@@ -98,6 +98,9 @@ func CreateBatch(ctx context.Context, db bun.IDB, input BatchInput) (string, []m
 	for _, target := range resolved {
 		renditionIDs = append(renditionIDs, target.RenditionID)
 	}
+	if err := requirePersonForYouTube(ctx, db, input, renditionIDs); err != nil {
+		return "", nil, err
+	}
 	// Freeze tracked destinations before they are fingerprinted.
 	runAt := make(map[string]time.Time, len(resolved))
 	for _, target := range resolved {
@@ -158,6 +161,9 @@ func CreateExplicit(ctx context.Context, db bun.IDB, input ExplicitInput) (strin
 		return "", nil, err
 	}
 	if err := requireReviewAdmission(ctx, db, input.BatchInput); err != nil {
+		return "", nil, err
+	}
+	if err := requirePersonForYouTube(ctx, db, input.BatchInput, []string{input.RenditionID}); err != nil {
 		return "", nil, err
 	}
 	snapshot, err := explicitSnapshot(ctx, db, input.PublicationID, input.RenditionID, input.Content, input.Media, input.Settings)
@@ -254,6 +260,9 @@ func ValidateBatch(ctx context.Context, db bun.IDB, input ValidateInput) ([]mode
 		if err := validateReceipt(ctx, db, input, receipt, snapshotInputs, snapshotErr); err != nil {
 			return nil, err
 		}
+	}
+	if err := requirePersonReceipts(ctx, db, input.Action, receipts); err != nil {
+		return nil, err
 	}
 	return receipts, nil
 }

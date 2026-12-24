@@ -20,6 +20,7 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/postmovoplans"
 	"github.com/openpost/backend/internal/textcards"
+	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -638,6 +639,9 @@ func loadSocialSetResponses(ctx context.Context, db bun.IDB, sets []models.Socia
 	}
 	bySet := map[string][]SocialSetAccountResponse{}
 	for _, row := range rows {
+		if youtubepolicy.Hides(ctx, row.Platform) {
+			row.AccountUsername, row.AccountAvatarURL = youtubepolicy.Label, ""
+		}
 		defaultSettings, err := decodeSocialSetDefaults(row.DefaultSettingsJSON)
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to decode Social Set settings")

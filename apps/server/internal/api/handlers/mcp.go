@@ -27,6 +27,7 @@ import (
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/usage"
+	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
 
@@ -703,7 +704,7 @@ func (h *MCPHandler) mcpActiveToolMode() mcpToolMode {
 }
 
 func (h *MCPHandler) mcpInstructions(scope string, mode mcpToolMode) string {
-	const shared = " Use get_content_week for tentative dates, drafts and delivery status, then list_scratchpad to find notes and inspiration. Resolve the author’s voice and examples with get_writing_context. Scratchpad dates are tentative. All delegated operations retain the same authorization, workspace scoping, schema validation, quota, and audit controls."
+	const shared = " Use get_content_week for tentative dates, drafts and delivery status, then list_scratchpad to find notes and inspiration. Resolve the author’s voice and examples with get_writing_context. Scratchpad dates are tentative. All delegated operations retain the same authorization, workspace scoping, schema validation, quota, and audit controls." + mcpYouTubeInstructions
 	var base string
 	switch mode {
 	case mcpToolModeSearch:
@@ -728,6 +729,8 @@ func contextWithMCPPrincipal(ctx context.Context, principal *middleware.Principa
 	if principal == nil {
 		return ctx
 	}
+	// Whatever credential it holds, an AI app is a program outside PostMovo.
+	ctx = youtubepolicy.WithOutside(ctx)
 	ctx = context.WithValue(ctx, middleware.UserIDKey, principal.UserID)
 	ctx = context.WithValue(ctx, middleware.EmailKey, principal.Email)
 	if principal.WorkspaceID != "" {
