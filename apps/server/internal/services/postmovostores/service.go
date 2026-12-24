@@ -76,15 +76,17 @@ var (
 	errPurchaseGone    = errors.New("the store has forgotten the purchase")
 )
 
-// The states of a subscription. Only active and past_due keep the plan.
+// The states of a subscription. Only the first three keep the plan.
 const (
-	statusActive  = "active"
-	statusPastDue = "past_due"
-	statusOnHold  = "on_hold"
-	statusPaused  = "paused"
-	statusExpired = "expired"
-	statusRevoked = "revoked"
-	statusPending = "pending"
+	statusActive = "active"
+	// statusTrialing is the store's free trial at the start of a subscription.
+	statusTrialing = postmovoplans.StatusTrialing
+	statusPastDue  = "past_due"
+	statusOnHold   = "on_hold"
+	statusPaused   = "paused"
+	statusExpired  = "expired"
+	statusRevoked  = "revoked"
+	statusPending  = "pending"
 	// statusReplaced is a Google purchase whose successor is not known yet. The
 	// plan stays meanwhile.
 	statusReplaced = "replaced"
@@ -128,7 +130,10 @@ type state struct {
 	readAt         time.Time
 }
 
-func (s state) live() bool { return s.Status == statusActive || s.Status == statusPastDue }
+// liveStatuses keep the plan.
+var liveStatuses = []string{statusActive, statusTrialing, statusPastDue}
+
+func (s state) live() bool { return slices.Contains(liveStatuses, s.Status) }
 
 type row struct {
 	bun.BaseModel `bun:"table:store_subscriptions,alias:stored"`
@@ -148,7 +153,7 @@ type row struct {
 }
 
 func (r *row) live() bool {
-	return r != nil && slices.Contains([]string{statusActive, statusPastDue, statusReplaced}, r.Status)
+	return r != nil && (r.Status == statusReplaced || slices.Contains(liveStatuses, r.Status))
 }
 
 func (r *row) reference() reference {
@@ -481,7 +486,7 @@ func nextCheck(current state, changesAt time.Time) time.Time {
 	soonest := current.readAt.Add(checkWaiting)
 	at := latest
 	switch current.Status {
-	case statusActive, statusPastDue:
+	case statusActive, statusTrialing, statusPastDue:
 		for _, moment := range []time.Time{current.PaidUntil, changesAt} {
 			if !moment.IsZero() && moment.Add(checkAfterEnd).Before(at) {
 				at = moment.Add(checkAfterEnd)

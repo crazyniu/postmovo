@@ -30,6 +30,8 @@ const (
 	storeCallTimeout = 20 * time.Second
 	// maxReplacements bounds the walk back through replaced purchases.
 	maxReplacements = 5
+	// googleFreeTrial names a free trial that a change of plan carried over.
+	googleFreeTrial = "FREE_TRIAL"
 )
 
 var errNotSentByGoogle = errors.New("not sent by Google Pub/Sub")
@@ -148,7 +150,25 @@ type playPurchase struct {
 		Offer struct {
 			BasePlanID string `json:"basePlanId"`
 		} `json:"offerDetails"`
+		Phase playPhase `json:"offerPhase"`
 	} `json:"lineItems"`
+}
+
+// playPhase says what the present period costs.
+type playPhase struct {
+	FreeTrial *struct{} `json:"freeTrial"`
+	// Rest is what a change of plan left of an earlier period.
+	Rest struct {
+		Of string `json:"originalOfferPhaseType"`
+	} `json:"prorationPeriod"`
+}
+
+// status is the state of a subscription that is in use.
+func (p playPhase) status() string {
+	if p.FreeTrial != nil || p.Rest.Of == googleFreeTrial {
+		return statusTrialing
+	}
+	return statusActive
 }
 
 func (g *googlePlay) address(rest string) string {
@@ -187,16 +207,18 @@ func playState(ref reference, purchase playPurchase, now time.Time) state {
 		Replaced:       purchase.Canceled != nil && purchase.Canceled.Replaced != nil,
 	}
 	current.Test = purchase.Test != nil
+	inUse := statusActive
 	for _, item := range purchase.Items {
 		if item.ProductID != PlaySubscription || item.Expires.Before(current.PaidUntil) {
 			continue
 		}
 		current.ProductID, current.PaidUntil = item.Offer.BasePlanID, item.Expires.UTC()
 		current.Renews = item.Renewing != nil && item.Renewing.Enabled
+		inUse = item.Phase.status()
 	}
 	switch purchase.State {
 	case "SUBSCRIPTION_STATE_ACTIVE":
-		current.Status = statusActive
+		current.Status = inUse
 	case "SUBSCRIPTION_STATE_IN_GRACE_PERIOD":
 		current.Status = statusPastDue
 	case "SUBSCRIPTION_STATE_ON_HOLD":
@@ -212,7 +234,7 @@ func playState(ref reference, purchase playPurchase, now time.Time) state {
 		// Canceled by the person; the paid period still runs.
 		current.Renews = false
 		if current.PaidUntil.After(now) {
-			current.Status = statusActive
+			current.Status = inUse
 		}
 	}
 	return current

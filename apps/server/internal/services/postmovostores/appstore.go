@@ -103,6 +103,7 @@ type appleTransaction struct {
 	Environment           string       `json:"environment"`
 	AppAccountToken       string       `json:"appAccountToken"`
 	Ownership             string       `json:"inAppOwnershipType"`
+	Offer                 string       `json:"offerDiscountType"`
 	ExpiresDate           milliseconds `json:"expiresDate"`
 	RevocationDate        milliseconds `json:"revocationDate"`
 }
@@ -260,6 +261,9 @@ const (
 	appleRevoked = 5
 )
 
+// appleFreeTrial marks the transaction of a free trial.
+const appleFreeTrial = "FREE_TRIAL"
+
 // read asks Apple for the subscription's present state.
 func (a *appStore) read(ctx context.Context, ref reference) (state, error) {
 	base := a.liveURL
@@ -317,6 +321,9 @@ func appleState(ref reference, status int, transaction appleTransaction, renewal
 	switch status {
 	case appleActive:
 		current.Status = statusActive
+		if transaction.Offer == appleFreeTrial {
+			current.Status = statusTrialing
+		}
 	case appleGrace:
 		current.Status = statusPastDue
 		if until := renewal.GracePeriodExpires.time(); !until.IsZero() {
