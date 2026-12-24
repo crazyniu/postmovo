@@ -437,8 +437,7 @@ class _PostPageState extends ConsumerState<PostPage> {
         ],
       ),
       for (final o in bad) _failure(post, o, only: bad.length == 1),
-      if (bad.length > 1 && ref.watch(canWriteProvider))
-        Center(child: _skip(post, t.skipFailed)),
+      if (bad.length > 1 && ref.watch(canWriteProvider)) Center(child: _skip(post, t.skipFailed)),
       if (good.isNotEmpty) _liveCard(good, null),
       if (post.text.isNotEmpty) ...[
         Text(t.whatWeSent, style: Ty.subS.on(c.ink2)),
