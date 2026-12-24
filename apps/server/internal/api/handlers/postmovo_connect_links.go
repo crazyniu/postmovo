@@ -48,9 +48,9 @@ const (
 )
 
 // connectLinkPlatforms are the networks an end user can connect from a hosted
-// link: Buffer's networks that sign in through an OAuth redirect.
+// link: Buffer's networks that sign in through an OAuth redirect, and Slack.
 var connectLinkPlatforms = []string{
-	"facebook", "googlebusiness", "instagram", "linkedin", "pinterest", "threads", "tiktok", "x", "youtube",
+	"facebook", "googlebusiness", "instagram", "linkedin", "pinterest", "slack", "threads", "tiktok", "x", "youtube",
 }
 
 // ConnectLinksHandler serves the customer API and the public hosted page.
