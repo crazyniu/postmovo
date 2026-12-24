@@ -25,7 +25,6 @@
 	import SaveViewButton from '../views/save-view-button.svelte';
 	import { ideaBoardQueryOptions } from './api.ts';
 	import { boardColumns, ideaColumn, matchesIdea, unassigned } from './board.ts';
-	import CreateTabs from './create-tabs.svelte';
 	import GenerateIdeas from './generate-ideas.svelte';
 	import IdeaBoard from './idea-board.svelte';
 	import IdeaCard from './idea-card.svelte';
@@ -110,7 +109,7 @@
 </script>
 
 <PageContainer
-	title={m.common_create()}
+	title={m.common_ideas()}
 	themeIconRole="idea"
 	{loading}
 	loadingLayout="list"
@@ -118,7 +117,6 @@
 >
 	{#snippet navigation()}
 		<Toolbar.Root data-testid="ideas-toolbar">
-			<CreateTabs active="ideas" />
 			<Toolbar.Fill>
 				<ListSearch
 					label={m.postmovo_ideas_search()}

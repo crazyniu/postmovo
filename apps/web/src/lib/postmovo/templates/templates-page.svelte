@@ -17,7 +17,6 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
-	import CreateTabs from '../create/create-tabs.svelte';
 	import FilterMenu from '../kit/filter-menu.svelte';
 	import type { FilterGroup, PickOption } from '../kit/options.ts';
 	import PickMenu from '../kit/pick-menu.svelte';
@@ -163,14 +162,13 @@
 {/snippet}
 
 <PageContainer
-	title={m.common_create()}
+	title={m.common_templates()}
 	themeIconRole="idea"
 	loading={mine && ownQuery.isPending}
 	loadingLayout="gallery"
 >
 	{#snippet navigation()}
 		<Toolbar.Root data-testid="templates-toolbar">
-			<CreateTabs active="templates" />
 			<Toolbar.Fill>
 				<ListSearch
 					label={m.common_search_templates()}

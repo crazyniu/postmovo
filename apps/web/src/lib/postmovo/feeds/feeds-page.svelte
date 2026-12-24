@@ -18,7 +18,6 @@
 	import { formatActivityTime } from '#lib/relative-time.ts';
 	import { saveNote } from '#lib/scratchpad/client.ts';
 	import { showToast } from '#lib/toast.ts';
-	import CreateTabs from '../create/create-tabs.svelte';
 	import DataTable from '../kit/data-table.svelte';
 	import LoadMore from '../kit/load-more.svelte';
 	import MoreMenu from '../kit/more-menu.svelte';
@@ -188,60 +187,58 @@
 	</span>
 {/snippet}
 
+{#snippet toolbar()}
+	<Toolbar.Root data-testid="feeds-toolbar">
+		<Toolbar.Fill>
+			<PickMenu
+				label={m.preview_feeds()}
+				value={selected?.id ?? ''}
+				options={feedOptions}
+				onpick={showFeed}
+				align="start"
+				testId="feeds-pick"
+			/>
+		</Toolbar.Fill>
+		{#if selected}
+			{@const feed = selected}
+			{#if feed.fetched_at}
+				<span class="text-muted-foreground"
+					>{m.links_updated({ time: formatActivityTime(feed.fetched_at) })}</span
+				>
+			{/if}
+			<Button variant="outline" disabled={Boolean(busy)} onclick={() => check(feed)}>
+				<ThemeIcon role="refresh" class="size-4" />{m.common_refresh()}
+			</Button>
+			<SaveViewButton />
+			<MoreMenu
+				label={m.common_actions_for({ name: feedName(feed) })}
+				actions={[
+					{
+						id: 'remove',
+						label: m.postmovo_feeds_remove(),
+						icon: 'delete',
+						destructive: true,
+						run: () => {
+							removing = feed;
+							removeOpen = true;
+						}
+					}
+				]}
+			/>
+		{/if}
+		<Button variant="focal" onclick={() => (addOpen = true)}>
+			<ThemeIcon role="add" class="size-4" />{m.postmovo_feeds_add()}
+		</Button>
+	</Toolbar.Root>
+{/snippet}
+
 <PageContainer
-	title={m.common_create()}
+	title={m.preview_feeds()}
 	themeIconRole="idea"
 	loading={Boolean(workspaceId) && feedsQuery.isPending}
 	loadingLayout="list"
+	navigation={feeds.length ? toolbar : undefined}
 >
-	{#snippet navigation()}
-		<Toolbar.Root data-testid="feeds-toolbar">
-			<CreateTabs active="feeds" />
-			{#if feeds.length}
-				<Toolbar.Fill>
-					<PickMenu
-						label={m.preview_feeds()}
-						value={selected?.id ?? ''}
-						options={feedOptions}
-						onpick={showFeed}
-						align="start"
-						testId="feeds-pick"
-					/>
-				</Toolbar.Fill>
-				{#if selected}
-					{@const feed = selected}
-					{#if feed.fetched_at}
-						<span class="text-muted-foreground"
-							>{m.links_updated({ time: formatActivityTime(feed.fetched_at) })}</span
-						>
-					{/if}
-					<Button variant="outline" disabled={Boolean(busy)} onclick={() => check(feed)}>
-						<ThemeIcon role="refresh" class="size-4" />{m.common_refresh()}
-					</Button>
-					<SaveViewButton />
-					<MoreMenu
-						label={m.common_actions_for({ name: feedName(feed) })}
-						actions={[
-							{
-								id: 'remove',
-								label: m.postmovo_feeds_remove(),
-								icon: 'delete',
-								destructive: true,
-								run: () => {
-									removing = feed;
-									removeOpen = true;
-								}
-							}
-						]}
-					/>
-				{/if}
-				<Button variant="focal" onclick={() => (addOpen = true)}>
-					<ThemeIcon role="add" class="size-4" />{m.postmovo_feeds_add()}
-				</Button>
-			{/if}
-		</Toolbar.Root>
-	{/snippet}
-
 	<div data-slot="page-stack">
 		{#if feedsQuery.error}
 			<InlineNotice

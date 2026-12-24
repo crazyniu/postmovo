@@ -9,6 +9,8 @@ export interface PostDates {
 	time: (at: string | undefined) => string;
 	/** "Dec 23, 10:52 PM GMT+8". */
 	moment: (at: string | undefined) => string;
+	/** "Dec 23, 2026, 10:52 PM GMT+8". */
+	full: (at: string | undefined) => string;
 }
 
 /** Without a zone, the browser's. */
@@ -26,15 +28,23 @@ export function createPostDates(timeZone: string | undefined): PostDates {
 		minute: '2-digit',
 		timeZone
 	});
+	const full = new Intl.DateTimeFormat(timeLocale(), {
+		dateStyle: 'medium',
+		timeStyle: 'short',
+		timeZone
+	});
 	const offset = new Intl.DateTimeFormat('en', { timeZoneName: 'shortOffset', timeZone });
 	// Some languages write the zone between the day and the time; it reads better last.
 	const zone = (date: Date) =>
 		offset.formatToParts(date).find((part) => part.type === 'timeZoneName')?.value ?? '';
 	const write = (format: Intl.DateTimeFormat) => (at: string | undefined) =>
 		at ? format.format(new Date(at)) : '';
+	const withZone = (format: Intl.DateTimeFormat) => (at: string | undefined) =>
+		at ? `${format.format(new Date(at))} ${zone(new Date(at))}`.trimEnd() : '';
 	return {
 		day: write(day),
 		time: write(time),
-		moment: (at) => (at ? `${moment.format(new Date(at))} ${zone(new Date(at))}`.trimEnd() : '')
+		moment: withZone(moment),
+		full: withZone(full)
 	};
 }
