@@ -151,13 +151,17 @@ func (s *Service) price(ctx context.Context, order Order, trial bool) (string, e
 	if err := order.validate(); err != nil {
 		return "", err
 	}
-	prices, err := s.prices(ctx)
-	if err != nil {
-		return "", err
-	}
 	key := string(order.Plan) + ":" + order.Cycle
 	if trial {
 		key += ":" + trialKey
+	}
+	return s.priceOf(ctx, key)
+}
+
+func (s *Service) priceOf(ctx context.Context, key string) (string, error) {
+	prices, err := s.prices(ctx)
+	if err != nil {
+		return "", err
 	}
 	if prices[key] == "" {
 		return "", fmt.Errorf("paddle has no active price %s: run scripts/paddle-catalog.mjs", key)
@@ -173,7 +177,7 @@ func (s *Service) prices(ctx context.Context) (map[string]string, error) {
 		return s.catalogue.prices, nil
 	}
 	pages, err := s.paddle.ListPrices(ctx, &paddle.ListPricesRequest{
-		Status: []string{"active"}, Recurring: paddle.PtrTo(true), PerPage: paddle.PtrTo(200),
+		Status: []string{"active"}, PerPage: paddle.PtrTo(200),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("loading Paddle prices: %w", err)
@@ -335,20 +339,30 @@ func (s *Service) ChangePlan(ctx context.Context, organizationID string, order O
 }
 
 func (s *Service) changeable(ctx context.Context, organizationID string, order Order) (subscription postmovoplans.Subscription, price string, err error) {
-	standing, err := s.live(ctx, organizationID)
+	standing, err := s.chargeable(ctx, organizationID)
 	if err != nil {
 		return subscription, "", err
 	}
-	switch {
-	case standing.Subscription.PastDue():
-		return subscription, "", refuse(http.StatusConflict, "The last payment failed. Update your payment method first.")
-	case !standing.Subscription.EndsAt.IsZero():
-		return subscription, "", refuse(http.StatusConflict, "Your subscription is set to end. Keep it first, then change it.")
-	case standing.Plan == order.Plan && standing.BillingCycle == order.Cycle:
+	if standing.Plan == order.Plan && standing.BillingCycle == order.Cycle {
 		return subscription, "", refuse(http.StatusConflict, "This is the plan you have.")
 	}
 	price, err = s.price(ctx, order, false)
 	return standing.Subscription, price, err
+}
+
+// chargeable returns the plan when its subscription takes a change or a
+// further charge.
+func (s *Service) chargeable(ctx context.Context, organizationID string) (postmovoplans.Standing, error) {
+	standing, err := s.live(ctx, organizationID)
+	switch {
+	case err != nil:
+		return postmovoplans.Standing{}, err
+	case standing.Subscription.PastDue():
+		return postmovoplans.Standing{}, refuse(http.StatusConflict, "The last payment failed. Update your payment method first.")
+	case !standing.Subscription.EndsAt.IsZero():
+		return postmovoplans.Standing{}, refuse(http.StatusConflict, "Your subscription is set to end. Keep it first, then change it.")
+	}
+	return standing, nil
 }
 
 func (s *Service) live(ctx context.Context, organizationID string) (postmovoplans.Standing, error) {
@@ -508,9 +522,9 @@ func (s *Service) InvoiceURL(ctx context.Context, organizationID, transactionID 
 	return invoice.URL, nil
 }
 
-// HandleWebhook acts on a signed Paddle event. Only the subscription's id is
-// taken from it: the state comes from Paddle, so repeated and late events are
-// harmless. An error asks Paddle to send the event again.
+// HandleWebhook acts on a signed Paddle event. Only the id is taken from it: the
+// state comes from Paddle, so repeated and late events are harmless. An error
+// asks Paddle to send the event again.
 func (s *Service) HandleWebhook(ctx context.Context, body []byte, signature string) error {
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(string(body)))
 	if err != nil {
@@ -529,10 +543,15 @@ func (s *Service) HandleWebhook(ctx context.Context, body []byte, signature stri
 	if err := json.Unmarshal(body, &event); err != nil {
 		return ErrInvalidWebhook
 	}
-	if !strings.HasPrefix(event.Type, "subscription.") || event.Data.ID == "" {
+	switch {
+	case event.Data.ID == "":
 		return nil
+	case strings.HasPrefix(event.Type, "subscription."):
+		return s.Sync(ctx, event.Data.ID)
+	case event.Type == "transaction.completed":
+		return s.syncXLinks(ctx, event.Data.ID)
 	}
-	return s.Sync(ctx, event.Data.ID)
+	return nil
 }
 
 // Sync reads a subscription from Paddle and stores the plan it pays for.
@@ -550,18 +569,11 @@ func (s *Service) apply(ctx context.Context, subscription *paddle.Subscription) 
 		slog.WarnContext(ctx, "Paddle subscription is not a PostMovo plan", "subscription", subscription.ID)
 		return nil
 	}
-	organizationID, err := s.plans.OrganizationOfSubscription(ctx, subscription.ID)
+	organizationID, err := s.organization(ctx, subscription.ID, subscription.CustomData)
 	if err != nil {
 		return err
 	}
 	if organizationID == "" {
-		organizationID = text(subscription.CustomData, organizationField)
-	}
-	exists, err := s.plans.OrganizationExists(ctx, organizationID)
-	if err != nil {
-		return err
-	}
-	if !exists {
 		slog.ErrorContext(ctx, "Paddle subscription belongs to no organization", "subscription", subscription.ID, "status", subscription.Status)
 		return nil
 	}
@@ -583,6 +595,23 @@ func (s *Service) apply(ctx context.Context, subscription *paddle.Subscription) 
 		return paddleError("canceling second Paddle subscription", err)
 	}
 	return nil
+}
+
+// organization returns who pays: the organization the subscription is stored
+// for, or the one the checkout was opened for. It is empty when there is none.
+func (s *Service) organization(ctx context.Context, subscriptionID string, data paddle.CustomData) (string, error) {
+	organizationID, err := s.plans.OrganizationOfSubscription(ctx, subscriptionID)
+	if err != nil {
+		return "", err
+	}
+	if organizationID == "" {
+		organizationID = text(data, organizationField)
+	}
+	exists, err := s.plans.OrganizationExists(ctx, organizationID)
+	if err != nil || !exists {
+		return "", err
+	}
+	return organizationID, nil
 }
 
 // paidFor reads the plan and its billing cycle from the subscription's price. It

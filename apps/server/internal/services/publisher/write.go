@@ -218,6 +218,9 @@ func (s *Service) executeProviderWrite(
 		if readinessErr := s.requireProviderWriteReadiness(dispatchCtx, scope); readinessErr != nil {
 			return platform.PublishResult{}, readinessErr
 		}
+		if takeErr := s.takeXPost(dispatchCtx, scope, req); takeErr != nil {
+			return platform.PublishResult{}, takeErr
+		}
 		reservation, reserveErr := s.reserveProviderDispatch(dispatchCtx, scope, dispatchPhase, req)
 		if reserveErr != nil {
 			return platform.PublishResult{}, reserveErr
@@ -257,6 +260,9 @@ func (s *Service) executeProviderWrite(
 	defer cancel()
 	if settleErr := s.settleProviderUsage(settleCtx, workspaceID, scope); settleErr != nil {
 		log.Printf("[Publisher] monthly usage settlement failed; reservation retained: %v", settleErr)
+	}
+	if settleErr := s.settleXPost(settleCtx, scope); settleErr != nil {
+		log.Printf("[Publisher] a post on X stays counted: %v", settleErr)
 	}
 	return result, err
 }

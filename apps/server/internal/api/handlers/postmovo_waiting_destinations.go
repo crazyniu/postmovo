@@ -98,6 +98,10 @@ func (h *PublicationHandler) scheduleWaitingDestinationsTx(ctx context.Context, 
 		}
 		targets = append(targets, publicationauth.JobTarget{JobID: jobID, RenditionID: id, RunAt: at})
 	}
+	// The new times are stored now, and may lie in another month.
+	if err := h.checkXPosts(ctx, tx, post.WorkspaceID, post.ID, post.ScheduledAt); err != nil {
+		return err
+	}
 	if _, _, err := publicationauth.CreateBatch(ctx, tx, publicationauth.BatchInput{
 		BatchID: batchID, PublicationID: post.ID, Actor: publicationAuthorizationActor(ctx, post.CreatedByID),
 		Action: publicationauth.ActionPublish, PolicyMode: publicationauth.PolicyScheduled,

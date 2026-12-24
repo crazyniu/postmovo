@@ -117,6 +117,16 @@ func (h *MCPHandler) postmovoUsage(ctx context.Context, plans *postmovoplans.Ser
 	if standing.Limits.Users != postmovoplans.Unlimited {
 		limits[string(entitlements.LimitTeamMembers)] = standing.Limits.Users
 	}
+	if standing.Limits.XPosts > 0 {
+		onX, err := plans.XPosts(ctx, standing)
+		if err != nil {
+			return mcpUsage{}, err
+		}
+		used["x_posts"], limits["x_posts"] = onX.Used, onX.Limit
+		if onX.Packs {
+			used["x_posts_with_link"], limits["x_posts_with_link"] = onX.LinksUsed, onX.LinksBought
+		}
+	}
 	status := standing.Subscription.Status
 	if standing.TrialActive {
 		status = "trialing"

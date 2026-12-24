@@ -23,6 +23,9 @@ type Limits struct {
 	StorageBytes int64
 	// X reports whether the plan connects X channels.
 	X bool
+	// XPosts is how many posts go to X in a calendar month, without those of
+	// a pack. A free trial has TrialXPosts instead.
+	XPosts int64
 	// ChannelGroups reports whether the plan makes new channel groups.
 	ChannelGroups bool
 	// APIKeys and AppClients are how many of each a person keeps.
@@ -30,9 +33,10 @@ type Limits struct {
 	AppClients int64
 }
 
-// planLimits is what each plan allows. The channels of the paid plans stand in
-// packages.json. Somebody without a plan can connect channels and prepare
-// posts; nothing goes out until they pick one, see RequirePublishing.
+// planLimits is what each plan allows. The channels and X posts of the paid
+// plans stand in packages.json. Somebody without a plan can connect channels
+// and prepare posts; nothing goes out until they pick one, see
+// RequirePublishing.
 var planLimits = map[Plan]Limits{
 	None: {
 		Channels: 15, ScheduledPostsPerChannel: Unlimited, ScheduledThreads: Unlimited,
@@ -67,6 +71,7 @@ func limitsFor(plan Plan, grantedChannels int) Limits {
 	limits := planLimits[plan]
 	if sold, paid := PackageOf(plan); paid {
 		limits.Channels = max(sold.Channels, int64(grantedChannels))
+		limits.XPosts = sold.XPosts
 	}
 	return limits
 }

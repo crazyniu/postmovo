@@ -7,6 +7,7 @@ const appURL = "https://app.example.com";
 const catalog = (essentials) => ({
   yearly_months: 10,
   trial_days: 14,
+  x_link_pack: { price: 10, posts: 40 },
   packages: {
     essentials: { monthly: essentials, channels: 5 },
     team: { monthly: 39, channels: 15 },
@@ -18,13 +19,17 @@ function fakePaddle() {
   const call = async (method, route, body) => {
     const [, kind, id] = route.split("?")[0].split("/");
     if (method === "GET") return stored[kind].filter((entry) => entry.status !== "archived");
+    // Paddle answers with more about each event than its name.
+    const change = body.subscribed_events
+      ? { ...body, subscribed_events: body.subscribed_events.map((name) => ({ name })) }
+      : body;
     if (method === "PATCH") {
       return Object.assign(
         stored[kind].find((entry) => entry.id === id),
-        body,
+        change,
       );
     }
-    const entry = { ...body, id: `${kind}_${stored[kind].length + 1}`, active: true };
+    const entry = { ...change, id: `${kind}_${stored[kind].length + 1}`, active: true };
     if (kind === "client-tokens") entry.token = "live_browser";
     if (kind === "notification-settings") entry.endpoint_secret_key = "pdl_ntfset_secret";
     stored[kind].push(entry);
@@ -38,7 +43,7 @@ const active = (stored) => stored.prices.filter((price) => price.status !== "arc
 test("creates the catalog once and keeps it on the next run", async () => {
   const { stored, call } = fakePaddle();
   const first = await syncCatalog({ call, catalog: catalog(19), appURL });
-  assert.deepEqual(first.done, { products: 2, prices: 8, replaced: 0, webhook: true, token: true });
+  assert.deepEqual(first.done, { products: 3, prices: 9, replaced: 0, webhook: true, token: true });
   assert.equal(first.clientToken, "live_browser");
   assert.equal(first.webhookSecret, "pdl_ntfset_secret");
   assert.equal(
@@ -59,6 +64,10 @@ test("creates the catalog once and keeps it on the next run", async () => {
     frequency: 14,
     requires_payment_method: true,
   });
+
+  assert.equal(priced.x_links.unit_price.amount, "1000");
+  assert.equal(priced.x_links.billing_cycle, null);
+  assert.equal(priced.x_links.name, "40 posts");
 
   const second = await syncCatalog({ call, catalog: catalog(19), appURL });
   assert.deepEqual(second.done, {
@@ -94,4 +103,15 @@ test("archives the prices of a plan that is no longer sold and leaves other prod
   assert.equal(done.replaced, 1);
   assert.equal(stored.prices.find((price) => price.id === "old").status, "archived");
   assert.equal(stored.prices.find((price) => price.id === "foreign").status, undefined);
+});
+
+test("subscribes an older webhook to the events that came later", async () => {
+  const { stored, call } = fakePaddle();
+  await syncCatalog({ call, catalog: catalog(19), appURL });
+  const [webhook] = stored["notification-settings"];
+  const all = webhook.subscribed_events;
+  webhook.subscribed_events = all.filter(({ name }) => name !== "transaction.completed");
+  const { done } = await syncCatalog({ call, catalog: catalog(19), appURL });
+  assert.equal(done.webhook, false);
+  assert.deepEqual(webhook.subscribed_events, all);
 });

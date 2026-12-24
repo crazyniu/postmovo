@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Sets a Paddle account up for selling PostMovo's plans: a product for each
-// plan, its prices, the webhook and the browser token. Safe to run again: it
-// keeps what matches, replaces a price that changed and archives the prices of
-// plans that are no longer sold.
+// plan and for the pack of X posts with a link, their prices, the webhook and
+// the browser token. Safe to run again: it keeps what matches, replaces a price
+// that changed and archives the prices of what is no longer sold.
 //
 //   OPENPOST_PADDLE_API_KEY=... OPENPOST_PADDLE_ENVIRONMENT=sandbox \
 //     node scripts/paddle-catalog.mjs --app https://app.postmovo.com --out <file outside the repository>
@@ -19,17 +19,19 @@ const API = {
   sandbox: "https://sandbox-api.paddle.com",
   production: "https://api.paddle.com",
 };
-// The server reads the subscription again on every event, so all of them do the same.
-export const SUBSCRIPTION_EVENTS = [
-  "activated",
-  "canceled",
-  "created",
-  "past_due",
-  "paused",
-  "resumed",
-  "trialing",
-  "updated",
-].map((event) => `subscription.${event}`);
+// The server reads the subscription again on every event of it, so all of them do
+// the same. A completed payment adds a pack.
+const EVENTS = [
+  "subscription.activated",
+  "subscription.canceled",
+  "subscription.created",
+  "subscription.past_due",
+  "subscription.paused",
+  "subscription.resumed",
+  "subscription.trialing",
+  "subscription.updated",
+  "transaction.completed",
+];
 
 const PRODUCTS = {
   essentials: {
@@ -49,9 +51,12 @@ const PRODUCTS = {
   },
 };
 
+// The pack that adds X posts with a link to any plan.
+const X_LINKS = "x_links";
+
 /** The products as the server's own package list describes them. */
-export function catalogProducts({ packages }) {
-  return Object.entries(packages).map(([plan, { channels }]) => ({
+function catalogProducts({ packages }) {
+  const plans = Object.entries(packages).map(([plan, { channels }]) => ({
     plan,
     body: {
       name: PRODUCTS[plan].name,
@@ -59,10 +64,39 @@ export function catalogProducts({ packages }) {
       custom_data: { postmovo_plan: plan },
     },
   }));
+  const pack = {
+    plan: X_LINKS,
+    body: {
+      name: "PostMovo X posts with a link",
+      description: "Posts on X that contain a link, added to a plan. They do not expire.",
+      custom_data: { postmovo_plan: X_LINKS },
+    },
+  };
+  return [...plans, pack];
 }
 
-/** Every price the server asks Paddle for: each plan by the month and by the year, with the free trial and without. */
-export function catalogPrices({ yearly_months: yearlyMonths, trial_days: trialDays, packages }) {
+/** Every price the server asks Paddle for. */
+function catalogPrices(catalog) {
+  const { price, posts } = catalog.x_link_pack;
+  const pack = {
+    key: X_LINKS,
+    plan: X_LINKS,
+    body: {
+      name: `${posts} posts`,
+      description: `${posts} X posts with a link, paid once`,
+      unit_price: { amount: String(price * 100), currency_code: "USD" },
+      billing_cycle: null,
+      trial_period: null,
+      quantity: { minimum: 1, maximum: 1 },
+      tax_mode: "external",
+      custom_data: { postmovo_price: X_LINKS },
+    },
+  };
+  return [...planPrices(catalog), pack];
+}
+
+/** Each plan by the month and by the year, with the free trial and without. */
+function planPrices({ yearly_months: yearlyMonths, trial_days: trialDays, packages }) {
   return Object.entries(packages).flatMap(([plan, { monthly }]) =>
     ["monthly", "yearly"].flatMap((cycle) =>
       [false, true].map((trial) => {
@@ -94,10 +128,11 @@ export function catalogPrices({ yearly_months: yearlyMonths, trial_days: trialDa
 
 function samePrice(existing, body) {
   return (
+    existing.name === body.name &&
     existing.unit_price.amount === body.unit_price.amount &&
     existing.unit_price.currency_code === body.unit_price.currency_code &&
-    existing.billing_cycle?.interval === body.billing_cycle.interval &&
-    existing.billing_cycle?.frequency === body.billing_cycle.frequency &&
+    existing.billing_cycle?.interval === body.billing_cycle?.interval &&
+    existing.billing_cycle?.frequency === body.billing_cycle?.frequency &&
     existing.trial_period?.interval === body.trial_period?.interval &&
     existing.trial_period?.frequency === body.trial_period?.frequency &&
     existing.trial_period?.requires_payment_method === body.trial_period?.requires_payment_method &&
@@ -156,10 +191,14 @@ export async function syncCatalog({ call, catalog, appURL }) {
       description: "PostMovo plans",
       type: "url",
       destination,
-      subscribed_events: SUBSCRIPTION_EVENTS,
+      subscribed_events: EVENTS,
       api_version: 1,
     });
     done.webhook = true;
+  } else if (
+    EVENTS.some((event) => !webhook.subscribed_events.some(({ name }) => name === event))
+  ) {
+    await call("PATCH", `/notification-settings/${webhook.id}`, { subscribed_events: EVENTS });
   }
 
   const tokenName = "PostMovo checkout";
@@ -191,7 +230,7 @@ export function paddleCaller(base, apiKey, request = fetch) {
         `Paddle refused ${method} ${route.split("?")[0]}: ${response.status} ${code} ${detail}`,
       );
     }
-    // The lists here never pass one page: 3 products, 12 prices, a handful of settings.
+    // The lists here never pass one page: 4 products, 13 prices, a handful of settings.
     if (answer.meta?.pagination?.has_more) throw new Error(`${route} has more than one page`);
     return answer.data;
   };

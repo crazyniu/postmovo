@@ -13,25 +13,42 @@ import (
 //go:embed packages.json
 var packagesJSON []byte
 
-// Package is what a paid plan costs and how many channels it connects.
+// Package is what a paid plan costs and what it holds.
 type Package struct {
 	// Monthly is the price of a month in US dollars, before tax.
 	Monthly int `json:"monthly"`
 	// Channels is how many channels the plan connects.
 	Channels int64 `json:"channels"`
+	// XPosts is how many posts go to X in a calendar month, see Limits.
+	XPosts int64 `json:"x_posts"`
+}
+
+// LinkPack is a number of X posts with a link, bought once beside a plan.
+type LinkPack struct {
+	// Price is in US dollars, before tax.
+	Price int   `json:"price"`
+	Posts int64 `json:"posts"`
 }
 
 type packageList struct {
 	// YearlyMonths is how many months a year costs.
 	YearlyMonths int              `json:"yearly_months"`
 	TrialDays    int              `json:"trial_days"`
+	TrialXPosts  int64            `json:"trial_x_posts"`
+	XLinkPack    LinkPack         `json:"x_link_pack"`
 	Packages     map[Plan]Package `json:"packages"`
 }
 
 var onSale = readPackages()
 
-// TrialDays is how long the free trial of a plan runs.
-var TrialDays = onSale.TrialDays
+var (
+	// TrialDays is how long the free trial of a plan runs.
+	TrialDays = onSale.TrialDays
+	// TrialXPosts is how many posts go to X during a whole trial.
+	TrialXPosts = onSale.TrialXPosts
+	// XLinkPack is what adds X posts with a link to any plan.
+	XLinkPack = onSale.XLinkPack
+)
 
 func readPackages() packageList {
 	var list packageList

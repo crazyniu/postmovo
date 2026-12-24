@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -29,8 +30,22 @@ type fakePaddle struct {
 	subscriptions map[string]map[string]any
 	transactions  map[string]map[string]any
 	requests      map[string]map[string]any
-	declined      bool
-	changes       int
+	// charges are the one-time payments, newest first.
+	charges  []any
+	declined bool
+	changes  int
+}
+
+var declinedPayment = map[string]any{"error": map[string]any{"type": "request_error", "code": "subscription_payment_declined", "detail": "declined"}}
+
+func listed(entries ...any) map[string]any {
+	return map[string]any{"data": entries, "meta": map[string]any{"pagination": map[string]any{"per_page": 200, "has_more": false}}}
+}
+
+func transaction(id, status, key string) map[string]any {
+	return map[string]any{
+		"id": id, "status": status, "subscription_id": "sub_1", "custom_data": map[string]any{"organization_id": "org-1"}, "items": []any{item(key)},
+	}
 }
 
 // touch gives a changed subscription a later updated_at, as Paddle does.
@@ -62,16 +77,36 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				prices = append(prices, price(plan+":"+cycle), price(plan+":"+cycle+":trial"))
 			}
 		}
-		reply(http.StatusOK, map[string]any{"data": prices, "meta": map[string]any{"pagination": map[string]any{"per_page": 200, "has_more": false}}})
+		reply(http.StatusOK, listed(append(prices, price("x_links"))...))
 	case "POST /transactions":
 		reply(http.StatusCreated, map[string]any{"data": map[string]any{"id": "txn_new", "status": "draft"}})
+	case "GET /transactions":
+		reply(http.StatusOK, listed(f.charges...))
+	case "POST /subscriptions/{id}/charge/preview":
+		reply(http.StatusOK, map[string]any{"data": map[string]any{"currency_code": "USD", "immediate_transaction": map[string]any{
+			"details": map[string]any{"totals": map[string]any{"subtotal": "1000", "tax": "50", "grand_total": "1050"}},
+		}}})
+	case "POST /subscriptions/{id}/charge":
+		if f.declined {
+			reply(http.StatusBadRequest, declinedPayment)
+			return
+		}
+		require.Equal(f.t, map[string]any{
+			"effective_from": "immediately", "on_payment_failure": "prevent_change",
+			"items": []any{map[string]any{"price_id": "pri_x_links", "quantity": float64(1)}},
+		}, body)
+		charge := transaction(fmt.Sprintf("txn_charge%d", len(f.charges)+1), "billed", "x_links")
+		charge["payments"] = []any{map[string]any{"status": "captured"}}
+		f.transactions[charge["id"].(string)] = charge
+		f.charges = append([]any{charge}, f.charges...)
+		reply(http.StatusCreated, map[string]any{"data": subscription})
 	case "GET /transactions/{id}":
 		reply(http.StatusOK, map[string]any{"data": f.transactions[r.PathValue("id")]})
 	case "GET /subscriptions/{id}":
 		reply(http.StatusOK, map[string]any{"data": subscription})
 	case "PATCH /subscriptions/{id}":
 		if f.declined {
-			reply(http.StatusBadRequest, map[string]any{"error": map[string]any{"type": "request_error", "code": "subscription_payment_declined", "detail": "declined"}})
+			reply(http.StatusBadRequest, declinedPayment)
 			return
 		}
 		if _, changed := body["scheduled_change"]; changed {
@@ -135,8 +170,8 @@ func newSellingInstance(t *testing.T) (*Service, *postmovoplans.Service, *fakePa
 	fake := &fakePaddle{t: t, subscriptions: map[string]map[string]any{}, transactions: map[string]map[string]any{}, requests: map[string]map[string]any{}}
 	mux := http.NewServeMux()
 	for _, pattern := range []string{
-		"GET /prices", "POST /transactions", "GET /transactions/{id}", "GET /subscriptions/{id}",
-		"PATCH /subscriptions/{id}", "POST /subscriptions/{id}/cancel",
+		"GET /prices", "POST /transactions", "GET /transactions", "GET /transactions/{id}", "GET /subscriptions/{id}",
+		"PATCH /subscriptions/{id}", "POST /subscriptions/{id}/cancel", "POST /subscriptions/{id}/charge", "POST /subscriptions/{id}/charge/preview",
 	} {
 		mux.Handle(pattern, fake)
 	}
@@ -340,4 +375,59 @@ func TestAPlanBoughtInThePhoneAppIsNotSoldAgain(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, postmovoplans.Team, standing.Plan)
 	require.Equal(t, postmovoplans.StorePaddle, standing.Subscription.Store)
+}
+
+func TestAPackOfXPostsWithALinkIsPaidAndAddedOnce(t *testing.T) {
+	t.Parallel()
+	service, plans, fake, _ := newSellingInstance(t)
+	ctx := t.Context()
+	bought := func() int64 {
+		t.Helper()
+		standing, err := plans.Standing(ctx, "org-1")
+		require.NoError(t, err)
+		posts, err := plans.XPosts(ctx, standing)
+		require.NoError(t, err)
+		return posts.LinksBought
+	}
+	completed := func(id string) {
+		t.Helper()
+		event := `{"event_type":"transaction.completed","data":{"id":"` + id + `"}}`
+		require.NoError(t, service.HandleWebhook(ctx, []byte(event), signed(event)))
+	}
+	refusal := (*CustomerError)(nil)
+	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal, "there is no card to charge")
+
+	fake.subscriptions["sub_1"] = subscription("sub_1", "trialing", "2026-12-23T10:00:00Z", item("essentials:monthly:trial"))
+	require.NoError(t, service.Sync(ctx, "sub_1"))
+	cost, err := service.PreviewXLinks(ctx, "org-1")
+	require.NoError(t, err)
+	require.Equal(t, Cost{Currency: "USD", Total: 1050}, cost)
+
+	fake.declined = true
+	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal)
+	require.Equal(t, http.StatusPaymentRequired, refusal.Status)
+	require.Zero(t, bought())
+	fake.declined = false
+
+	require.NoError(t, service.BuyXLinks(ctx, "org-1"))
+	require.EqualValues(t, 40, bought())
+	completed("txn_charge1")
+	require.EqualValues(t, 40, bought(), "the webhook of the same payment adds nothing")
+	require.NoError(t, service.BuyXLinks(ctx, "org-1"))
+	require.EqualValues(t, 80, bought())
+
+	// The webhook alone adds a pack whose charge nobody waited for. A renewal
+	// has none, and an unpaid charge is not worth one.
+	fake.transactions["txn_late"] = transaction("txn_late", "completed", "x_links")
+	completed("txn_late")
+	require.EqualValues(t, 120, bought())
+	fake.transactions["txn_renewal"] = transaction("txn_renewal", "completed", "essentials:monthly")
+	completed("txn_renewal")
+	fake.transactions["txn_unpaid"] = transaction("txn_unpaid", "past_due", "x_links")
+	completed("txn_unpaid")
+	require.EqualValues(t, 120, bought())
+
+	require.NoError(t, service.Cancel(ctx, "org-1"))
+	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal, "a plan that ends gets no more")
+	require.Len(t, fake.charges, 2)
 }

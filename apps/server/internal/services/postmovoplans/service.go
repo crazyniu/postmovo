@@ -62,9 +62,10 @@ type Standing struct {
 	// a trial without a card.
 	Plan Plan
 	// TrialActive reports a running trial; TrialClaimed one that was ever started.
-	TrialActive  bool
-	TrialClaimed bool
-	TrialEndsAt  time.Time
+	TrialActive    bool
+	TrialClaimed   bool
+	TrialStartedAt time.Time
+	TrialEndsAt    time.Time
 	// PaidChannels is how many channels a plan with a price connects, zero
 	// without one.
 	PaidChannels int
@@ -138,6 +139,7 @@ func (s *Service) standingWithDB(ctx context.Context, db bun.IDB, organizationID
 		standing.BillingCycle = row.BillingCycle
 		standing.BillingEmail = row.BillingEmail
 		standing.TrialClaimed = !row.TrialStartedAt.IsZero()
+		standing.TrialStartedAt = row.TrialStartedAt
 		standing.TrialEndsAt = row.TrialEndsAt
 		standing.Subscription = subscriptionOf(row)
 		switch {

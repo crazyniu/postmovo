@@ -34,21 +34,12 @@ func (p *EntitlementPlanPolicy) WithDB(db bun.IDB) PlanPolicy {
 	return &EntitlementPlanPolicy{Entitlements: p.Entitlements, DB: db}
 }
 
-// publishingPlan is a plan service that knows workspaces without a plan.
-type publishingPlan interface {
-	RequirePublishing(ctx context.Context, db bun.IDB, workspaceID string) error
-}
-
-// RequirePublishing rejects sending anything to a network for a workspace
-// whose organization has not picked a plan (PostMovo).
-func (s *Service) RequirePublishing(ctx context.Context, db bun.IDB, workspaceID string) error {
+// Plans is the service that knows the workspaces' plans (PostMovo), for those
+// who ask it more than whether a feature is allowed. It can be nil.
+func (s *Service) Plans() any {
 	policy, ok := s.planPolicy.(*EntitlementPlanPolicy)
 	if !ok {
 		return nil
 	}
-	plans, ok := policy.Entitlements.(publishingPlan)
-	if !ok {
-		return nil
-	}
-	return plans.RequirePublishing(ctx, db, workspaceID)
+	return policy.Entitlements
 }

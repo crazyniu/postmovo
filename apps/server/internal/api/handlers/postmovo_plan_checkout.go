@@ -110,6 +110,10 @@ func (h *PlansHandler) registerCheckoutRoutes(api huma.API) {
 		"Preview changing the plan", "What moving the subscription to another plan or billing cycle costs now and at each renewal. In the free trial nothing is due before it ends."), h.previewChange)
 	huma.Register(api, operation("change-plan", http.MethodPost, "/workspaces/{id}/plan/change",
 		"Change the plan", "Moves the subscription at once and charges or credits the rest of the period. A declined payment changes nothing."), h.changePlan)
+	huma.Register(api, operation("preview-x-links", http.MethodPost, "/workspaces/{id}/plan/x-links/preview",
+		"Preview more X posts with a link", "What a pack of X posts with a link costs the organization."), h.previewXLinks)
+	huma.Register(api, operation("buy-x-links", http.MethodPost, "/workspaces/{id}/plan/x-links",
+		"Buy more X posts with a link", "Charges a pack once to the subscription's payment method, also in the free trial, and adds it. A declined payment changes nothing."), h.buyXLinks)
 	huma.Register(api, operation("cancel-plan", http.MethodPost, "/workspaces/{id}/plan/cancel",
 		"Cancel the subscription", "The plan stays until the paid period or the free trial ends. Nothing is charged afterwards."), h.cancelPlan)
 	huma.Register(api, operation("keep-plan", http.MethodPost, "/workspaces/{id}/plan/keep",

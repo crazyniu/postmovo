@@ -86,19 +86,20 @@ type PlanLimits struct {
 }
 
 type PlanBody struct {
-	Enabled           bool       `json:"enabled" doc:"False when this instance has no plans or limits"`
-	Plan              string     `json:"plan" enum:"none,free,essentials,team,agency" doc:"The plan in effect. With none, nothing is published until the organization picks a plan."`
-	PlanAfter         string     `json:"plan_after,omitempty" enum:"none,free" doc:"The plan once this one ends and no other is paid for. Absent when this instance has no plans."`
-	PaidChannels      int        `json:"paid_channels" doc:"Channels a plan with a price connects; 0 without one"`
-	BillingCycle      string     `json:"billing_cycle" enum:"monthly,yearly"`
-	Trial             PlanTrial  `json:"trial"`
-	Limits            PlanLimits `json:"limits"`
-	ConnectedChannels int        `json:"connected_channels" doc:"Channels connected across the organization"`
-	LockedAccountIDs  []string   `json:"locked_account_ids" doc:"Channels the plan locks: nothing publishes to them until the plan covers them"`
-	CanManage         bool       `json:"can_manage" doc:"Whether the caller may change the plan"`
-	CheckoutAvailable bool       `json:"checkout_available" doc:"Whether paid plans can be bought here"`
-	Members           int        `json:"members" doc:"People in the organization"`
-	BillingEmail      string     `json:"billing_email,omitempty" doc:"Where invoices go; the organization owner's address until one is set. Only for callers who can manage the plan."`
+	Enabled           bool        `json:"enabled" doc:"False when this instance has no plans or limits"`
+	Plan              string      `json:"plan" enum:"none,free,essentials,team,agency" doc:"The plan in effect. With none, nothing is published until the organization picks a plan."`
+	PlanAfter         string      `json:"plan_after,omitempty" enum:"none,free" doc:"The plan once this one ends and no other is paid for. Absent when this instance has no plans."`
+	PaidChannels      int         `json:"paid_channels" doc:"Channels a plan with a price connects; 0 without one"`
+	BillingCycle      string      `json:"billing_cycle" enum:"monthly,yearly"`
+	Trial             PlanTrial   `json:"trial"`
+	Limits            PlanLimits  `json:"limits"`
+	XPosts            *PlanXPosts `json:"x_posts,omitempty" doc:"Posts on X, across the organization. Absent on a plan without them."`
+	ConnectedChannels int         `json:"connected_channels" doc:"Channels connected across the organization"`
+	LockedAccountIDs  []string    `json:"locked_account_ids" doc:"Channels the plan locks: nothing publishes to them until the plan covers them"`
+	CanManage         bool        `json:"can_manage" doc:"Whether the caller may change the plan"`
+	CheckoutAvailable bool        `json:"checkout_available" doc:"Whether paid plans can be bought here"`
+	Members           int         `json:"members" doc:"People in the organization"`
+	BillingEmail      string      `json:"billing_email,omitempty" doc:"Where invoices go; the organization owner's address until one is set. Only for callers who can manage the plan."`
 
 	Subscription *PlanSubscription `json:"subscription,omitempty" doc:"The subscription that pays for the plan, also during its free trial. Absent without one and on a plan set by an instance admin."`
 
@@ -308,6 +309,9 @@ func (h *PlansHandler) output(ctx context.Context, workspaceID, userID string, s
 		ConnectedChannels: connected, LockedAccountIDs: locked,
 		CanManage:         requireWorkspaceLevel(ctx, h.db, workspaceID, userID, workspaceaccess.LevelAdminister) == nil,
 		CheckoutAvailable: h.billing != nil,
+	}
+	if body.XPosts, err = planXPosts(ctx, h.plans, standing); err != nil {
+		return nil, huma.Error500InternalServerError("failed to load the posts on X")
 	}
 	if subscription := standing.Subscription; subscription.Live() {
 		body.Subscription = &PlanSubscription{Store: string(subscription.Store), Status: subscription.Status, RenewsAt: planTime(subscription.RenewsAt), EndsAt: planTime(subscription.EndsAt)}
