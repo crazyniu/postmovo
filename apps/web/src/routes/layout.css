@@ -122,11 +122,6 @@
 		}
 	}
 
-	/* The sections of Settings read as one centred column. */
-	[data-slot='page-container'][data-theme-content]:has([data-postmovo-reading-width]) {
-		max-width: 48rem;
-	}
-
 	/* The section picker shows on phones only; its empty row must not add a gap. */
 	@media (min-width: 48rem) {
 		[data-slot='page-navigation']:has(> [data-testid='settings-navigation']) {

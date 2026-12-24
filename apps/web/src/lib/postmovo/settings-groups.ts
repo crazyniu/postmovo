@@ -14,7 +14,6 @@ const order = [
 	'notifications',
 	'integrations',
 	'preferences',
-	'apps',
 	'refer',
 	'general',
 	'plans',

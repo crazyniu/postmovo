@@ -21,7 +21,7 @@ const imperativeReadAllowlist = [
     reason: "user-triggered analytics file download, not render-path state",
   },
   {
-    file: "apps/web/src/lib/components/account-data-card.svelte",
+    file: "apps/web/src/lib/postmovo/account/data-sections.svelte",
     endpoint: "/auth/account/deletion-impact",
     count: 1,
     reason: "one-shot deletion-impact preview for the account delete confirmation",

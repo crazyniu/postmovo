@@ -530,6 +530,83 @@
     color: var(--muted-foreground);
   }
 
+  /* Settings: a centred column of sections. A section is its name, a line about it and one box
+     of rows; a row names a setting at the start and holds its control at the end. */
+  [data-slot="setting-stack"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--theme-page-gutter) * 2.75);
+    width: 100%;
+    max-width: var(--theme-settings-width);
+    margin-inline: auto;
+  }
+  [data-slot="setting-section"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--theme-page-gutter) * 0.8);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    scroll-margin-top: calc(var(--theme-header-height) + var(--theme-page-gutter));
+  }
+  [data-slot="setting-head"] {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--theme-page-gutter);
+  }
+  [data-slot="setting-box"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--theme-page-gutter);
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  [data-slot="setting-box"][data-tone="danger"] {
+    border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
+  }
+  [data-slot="setting-row"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--theme-page-gutter);
+    min-width: 0;
+    padding-block: var(--theme-page-gutter);
+  }
+  [data-slot="setting-row"] + [data-slot="setting-row"],
+  li + li > [data-slot="setting-row"] {
+    border-top: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="setting-line"] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--theme-page-gutter) * 1.35);
+    min-width: 0;
+    min-height: var(--theme-control-height);
+  }
+  [data-slot="setting-text"] {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  [data-slot="setting-control"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--theme-control-gap);
+    max-width: 62%;
+  }
+  /* Names of the controls below, over their columns. */
+  [data-slot="setting-columns"] {
+    display: flex;
+    flex: none;
+    gap: var(--theme-control-gap);
+    padding-inline-end: calc(var(--theme-page-gutter) + var(--theme-border-width));
+    color: var(--muted-foreground);
+  }
+
   /* Icon tile: stands for a thing without a picture, at the head of its drawer. */
   [data-slot="icon-tile"] {
     display: inline-grid;

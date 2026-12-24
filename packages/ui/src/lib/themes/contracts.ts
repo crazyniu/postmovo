@@ -320,6 +320,8 @@ export interface ThemePartsTokens {
   drawerWideWidth: string;
   /** A form with its preview beside it. */
   drawerFullWidth: string;
+  /** The column the sections of Settings stand in. */
+  settingsWidth: string;
 }
 
 export interface ThemeSchemeManifest {

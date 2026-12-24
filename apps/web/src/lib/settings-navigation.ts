@@ -3,7 +3,7 @@ import type { ThemeIconRole } from '@openpost/ui/themes/index';
 import { isSettingsTabAvailable } from '#lib/app-navigation.ts';
 
 export type SettingsDestinationGroup = 'you' | 'workspace' | 'organization';
-export type SettingsLoadingVariant = 'profile' | 'cards' | 'list' | 'form';
+export type SettingsLoadingVariant = 'sections' | 'list';
 
 /**
  * Who can use a destination, matching what the server refuses:
@@ -51,7 +51,7 @@ const settingsDestinationDefinitions = [
 		id: 'profile',
 		group: 'you',
 		label: m.common_profile,
-		loadingVariant: 'profile',
+		loadingVariant: 'sections',
 		access: 'everyone',
 		aliases: ['account']
 	},
@@ -59,7 +59,7 @@ const settingsDestinationDefinitions = [
 		id: 'preferences',
 		group: 'you',
 		label: m.common_preferences,
-		loadingVariant: 'form',
+		loadingVariant: 'sections',
 		access: 'everyone',
 		// PostMovo fork: light and dark are the only appearance choice.
 		aliases: ['appearance']
@@ -68,14 +68,14 @@ const settingsDestinationDefinitions = [
 		id: 'notifications',
 		group: 'you',
 		label: m.common_notifications,
-		loadingVariant: 'cards',
+		loadingVariant: 'sections',
 		access: 'everyone'
 	},
 	{
 		id: 'security',
 		group: 'you',
 		label: m.settings_security,
-		loadingVariant: 'cards',
+		loadingVariant: 'sections',
 		access: 'everyone'
 	},
 	{
@@ -92,30 +92,23 @@ const settingsDestinationDefinitions = [
 		id: 'integrations',
 		group: 'you',
 		label: m.postmovo_settings_integrations,
-		loadingVariant: 'cards',
-		access: 'everyone'
+		loadingVariant: 'sections',
+		access: 'everyone',
+		aliases: ['apps']
 	},
 	// PostMovo fork: Buffer's Refer a Friend.
 	{
 		id: 'refer',
 		group: 'you',
 		label: m.postmovo_settings_refer,
-		loadingVariant: 'cards',
-		access: 'everyone'
-	},
-	// PostMovo fork: Buffer's Apps & Extras.
-	{
-		id: 'apps',
-		group: 'you',
-		label: m.postmovo_settings_apps,
-		loadingVariant: 'cards',
+		loadingVariant: 'sections',
 		access: 'everyone'
 	},
 	{
 		id: 'general',
 		group: 'workspace',
 		label: m.common_general,
-		loadingVariant: 'form',
+		loadingVariant: 'sections',
 		access: 'workspace-admin',
 		aliases: ['workspace', 'media']
 	},
@@ -123,7 +116,7 @@ const settingsDestinationDefinitions = [
 		id: 'members',
 		group: 'workspace',
 		label: m.settings_members,
-		loadingVariant: 'cards',
+		loadingVariant: 'sections',
 		access: 'everyone',
 		aliases: ['team'],
 		path: '/members'
@@ -184,7 +177,7 @@ const settingsDestinationDefinitions = [
 		id: 'plans',
 		group: 'organization',
 		label: m.postmovo_settings_billing,
-		loadingVariant: 'cards',
+		loadingVariant: 'sections',
 		access: 'organization-admin',
 		aliases: ['billing', 'plan', 'organization']
 	}
@@ -307,7 +300,6 @@ export const settingsDestinationIcons = {
 	developer: 'code',
 	integrations: 'sparkles',
 	refer: 'share',
-	apps: 'devices',
 	general: 'settings',
 	members: 'users',
 	channels: 'plugin',

@@ -90,6 +90,7 @@ const structure: Omit<ThemeSchemeManifest, "colors" | "protectedEditor"> = {
     drawerWidth: "28rem",
     drawerWideWidth: "42rem",
     drawerFullWidth: "84rem",
+    settingsWidth: "48rem",
   },
 };
 

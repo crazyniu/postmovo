@@ -31,9 +31,9 @@
 </script>
 
 {#if available && invoices.isPending}
-	<Skeleton class="mt-3 h-24 rounded-xl" />
+	<Skeleton class="h-24" />
 {:else if invoices.isError && invoices.data === undefined}
-	<InlineNotice tone="error" message={m.postmovo_billing_invoices_failed()} class="mt-3">
+	<InlineNotice tone="error" message={m.postmovo_billing_invoices_failed()}>
 		{#snippet actions()}
 			<Button variant="outline" size="sm" onclick={() => invoices.refetch()}
 				>{m.common_retry()}</Button
@@ -42,15 +42,15 @@
 	</InlineNotice>
 {:else if list.length === 0}
 	<p
-		class="mt-3 rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
+		class="border border-dashed p-6 text-center text-sm text-muted-foreground"
 		data-testid="billing-invoices-empty"
 	>
 		{m.postmovo_billing_invoices_empty()}
 	</p>
 {:else}
-	<ul class="mt-3 divide-y rounded-xl border" data-testid="billing-invoice-list">
+	<ul class="divide-y border bg-card" data-testid="billing-invoice-list">
 		{#each list as invoice (invoice.id)}
-			<li class="flex items-center gap-3 px-4 py-2.5 text-sm">
+			<li class="flex items-center gap-3 px-3 py-2.5 text-sm">
 				<div class="min-w-0 flex-1">
 					<p class="truncate font-medium">{invoice.number}</p>
 					<p class="text-muted-foreground">

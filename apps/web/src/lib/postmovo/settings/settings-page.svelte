@@ -1,6 +1,6 @@
 <script lang="ts">
-	// PostMovo fork: the sections of Settings. Members, API keys and Webhooks
-	// are pages of their own.
+	// The sections of Settings. Members, API keys and Webhooks are pages of
+	// their own.
 	import { onDestroy } from 'svelte';
 	import { get } from 'svelte/store';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -31,19 +31,16 @@
 	import { showToast } from '#lib/toast.ts';
 	import SaveIndicator from '#lib/components/save-indicator.svelte';
 	import { SettingsAutosave, setSettingsAutosave } from '#lib/settings-autosave.svelte.ts';
-	import { provideSettingsHeading } from '#lib/postmovo/settings/heading-slot.svelte.ts';
 	import { createSettingsAccess } from '#lib/postmovo/settings-access.svelte.ts';
 
 	const settingsPanelLoaders = {
-		profile: () => import('#lib/components/settings/ProfileSettingsTab.svelte'),
-		// PostMovo fork: Buffer's Preferences layout and settings.
+		profile: () => import('#lib/postmovo/account/profile-panel.svelte'),
 		preferences: () => import('#lib/postmovo/preferences/preferences-panel.svelte'),
 		notifications: () => import('#lib/components/notification-preferences.svelte'),
-		security: () => import('#lib/components/settings/SecuritySettingsTab.svelte'),
+		security: () => import('#lib/postmovo/account/security-panel.svelte'),
 		integrations: () => import('#lib/postmovo/integrations/integrations-panel.svelte'),
 		refer: () => import('#lib/postmovo/referral/referral-panel.svelte'),
-		apps: () => import('#lib/postmovo/apps/apps-panel.svelte'),
-		general: () => import('#lib/components/settings/WorkspacePreferencesSettings.svelte'),
+		general: () => import('#lib/postmovo/settings/general-panel.svelte'),
 		'channel-groups': () => import('#lib/postmovo/channel-groups/channel-groups-panel.svelte'),
 		tags: () => import('#lib/postmovo/tags/tags-panel.svelte'),
 		'saved-replies': () => import('#lib/postmovo/replies/saved-replies-panel.svelte'),
@@ -60,7 +57,7 @@
 	let panelFailure = $state<{ tab: SettingsPanelID; message: string } | null>(null);
 	const pendingPanels = new Set<SettingsPanelID>();
 	const authState = $derived($auth);
-	// PostMovo fork: one access rule for this page and the Settings menu in the sidebar.
+	// One access rule for this page and the Settings menu in the sidebar.
 	const settingsAccessState = createSettingsAccess();
 	const settingsAccess: SettingsAccess = $derived(settingsAccessState.current);
 	const requestedTab = $derived(
@@ -92,8 +89,6 @@
 	});
 
 	const autosave = setSettingsAutosave(new SettingsAutosave());
-	// PostMovo fork: the open panel's introduction and main action sit in the title bar.
-	const heading = provideSettingsHeading();
 
 	let destructiveDialogOpen = $state(false);
 	let workspaceDeletionRequestSequence = 0;
@@ -207,12 +202,10 @@
 			loadingItems={8}
 			mountWhileLoading
 			headerActionLayout="inline"
-			description={heading.parts?.meta ? undefined : heading.parts?.intro}
-			meta={heading.parts?.meta}
 			leading={phone.current ? backToMenu : undefined}
-			actions={heading.parts?.actions}
 		>
-			<div class="min-w-0 space-y-8">
+			<!-- Lists take the page's width, everything else Settings' column. -->
+			<div data-slot={settingsLoadingVariant === 'list' ? 'page-stack' : 'setting-stack'}>
 				{#if panelError}
 					<InlineNotice tone="error" message={panelError}>
 						{#snippet actions()}
@@ -230,93 +223,84 @@
 						{/snippet}
 					</InlineNotice>
 				{:else}
-					<div class="min-w-0 space-y-8">
-						{#if workspaceSettingsRequired && workspaceCtx.settingsBackgroundError}
-							<InlineNotice tone="warning" message={m.settings_workspace_load_failed()}>
-								{#snippet actions()}
-									<Button
-										variant="outline"
-										size="sm"
-										onclick={() => void workspaceCtx.loadSettings()}
-									>
-										{m.common_retry()}
-									</Button>
-								{/snippet}
-							</InlineNotice>
-						{/if}
+					{#if workspaceSettingsRequired && workspaceCtx.settingsBackgroundError}
+						<InlineNotice tone="warning" message={m.settings_workspace_load_failed()}>
+							{#snippet actions()}
+								<Button
+									variant="outline"
+									size="sm"
+									onclick={() => void workspaceCtx.loadSettings()}
+								>
+									{m.common_retry()}
+								</Button>
+							{/snippet}
+						</InlineNotice>
+					{/if}
 
-						<div class="min-w-0 space-y-6" data-postmovo-reading-width>
-							{#if activeSettingsTab === 'profile'}
-								{#if panels['profile']}
-									{@const ProfileSettingsTab = panels['profile'].default}
-									<ProfileSettingsTab />
-								{/if}
-							{:else if activeSettingsTab === 'preferences'}
-								{#if panels['preferences']}
-									{@const PreferencesSettingsTab = panels['preferences'].default}
-									<PreferencesSettingsTab />
-								{/if}
-							{:else if activeSettingsTab === 'notifications'}
-								{#if panels['notifications']}
-									{@const NotificationPreferences = panels['notifications'].default}
-									<NotificationPreferences
-										workspaceID={workspaceCtx.currentWorkspace?.id ?? ''}
-										workspaceName={workspaceCtx.currentWorkspace?.name ?? ''}
-									/>
-								{/if}
-							{:else if activeSettingsTab === 'security'}
-								{#if panels['security']}
-									{@const SecuritySettingsTab = panels['security'].default}
-									<SecuritySettingsTab />
-								{/if}
-							{:else if activeSettingsTab === 'channel-groups'}
-								{#if panels['channel-groups']}
-									{@const ChannelGroupsPanel = panels['channel-groups'].default}
-									<ChannelGroupsPanel />
-								{/if}
-							{:else if activeSettingsTab === 'tags'}
-								{#if panels['tags']}
-									{@const TagsPanel = panels['tags'].default}
-									<TagsPanel />
-								{/if}
-							{:else if activeSettingsTab === 'saved-replies'}
-								{#if panels['saved-replies']}
-									{@const SavedRepliesPanel = panels['saved-replies'].default}
-									<SavedRepliesPanel />
-								{/if}
-							{:else if activeSettingsTab === 'snippets'}
-								{#if panels['snippets']}
-									{@const SnippetsPanel = panels['snippets'].default}
-									<SnippetsPanel />
-								{/if}
-							{:else if activeSettingsTab === 'integrations'}
-								{#if panels['integrations']}
-									{@const IntegrationsPanel = panels['integrations'].default}
-									<IntegrationsPanel />
-								{/if}
-							{:else if activeSettingsTab === 'refer'}
-								{#if panels['refer']}
-									{@const ReferralPanel = panels['refer'].default}
-									<ReferralPanel />
-								{/if}
-							{:else if activeSettingsTab === 'apps'}
-								{#if panels['apps']}
-									{@const AppsPanel = panels['apps'].default}
-									<AppsPanel />
-								{/if}
-							{:else if activeSettingsTab === 'general'}
-								{#if panels['general']}
-									{@const WorkspacePreferencesSettings = panels['general'].default}
-									<WorkspacePreferencesSettings onDelete={() => (destructiveDialogOpen = true)} />
-								{/if}
-							{:else if activeSettingsTab === 'plans'}
-								{#if panels['plans']}
-									{@const PlansPanel = panels['plans'].default}
-									<PlansPanel />
-								{/if}
-							{/if}
-						</div>
-					</div>
+					{#if activeSettingsTab === 'profile'}
+						{#if panels['profile']}
+							{@const ProfilePanel = panels['profile'].default}
+							<ProfilePanel />
+						{/if}
+					{:else if activeSettingsTab === 'preferences'}
+						{#if panels['preferences']}
+							{@const PreferencesPanel = panels['preferences'].default}
+							<PreferencesPanel />
+						{/if}
+					{:else if activeSettingsTab === 'notifications'}
+						{#if panels['notifications']}
+							{@const NotificationsPanel = panels['notifications'].default}
+							<NotificationsPanel
+								workspaceID={workspaceCtx.currentWorkspace?.id ?? ''}
+								workspaceName={workspaceCtx.currentWorkspace?.name ?? ''}
+							/>
+						{/if}
+					{:else if activeSettingsTab === 'security'}
+						{#if panels['security']}
+							{@const SecurityPanel = panels['security'].default}
+							<SecurityPanel />
+						{/if}
+					{:else if activeSettingsTab === 'channel-groups'}
+						{#if panels['channel-groups']}
+							{@const ChannelGroupsPanel = panels['channel-groups'].default}
+							<ChannelGroupsPanel />
+						{/if}
+					{:else if activeSettingsTab === 'tags'}
+						{#if panels['tags']}
+							{@const TagsPanel = panels['tags'].default}
+							<TagsPanel />
+						{/if}
+					{:else if activeSettingsTab === 'saved-replies'}
+						{#if panels['saved-replies']}
+							{@const SavedRepliesPanel = panels['saved-replies'].default}
+							<SavedRepliesPanel />
+						{/if}
+					{:else if activeSettingsTab === 'snippets'}
+						{#if panels['snippets']}
+							{@const SnippetsPanel = panels['snippets'].default}
+							<SnippetsPanel />
+						{/if}
+					{:else if activeSettingsTab === 'integrations'}
+						{#if panels['integrations']}
+							{@const IntegrationsPanel = panels['integrations'].default}
+							<IntegrationsPanel />
+						{/if}
+					{:else if activeSettingsTab === 'refer'}
+						{#if panels['refer']}
+							{@const ReferralPanel = panels['refer'].default}
+							<ReferralPanel />
+						{/if}
+					{:else if activeSettingsTab === 'general'}
+						{#if panels['general']}
+							{@const GeneralPanel = panels['general'].default}
+							<GeneralPanel onDelete={() => (destructiveDialogOpen = true)} />
+						{/if}
+					{:else if activeSettingsTab === 'plans'}
+						{#if panels['plans']}
+							{@const PlansPanel = panels['plans'].default}
+							<PlansPanel />
+						{/if}
+					{/if}
 				{/if}
 			</div>
 		</PageContainer>

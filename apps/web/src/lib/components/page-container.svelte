@@ -48,7 +48,7 @@
 		loading = false,
 		loadingMessage = m.common_loading(),
 		loadingLayout = 'list',
-		loadingVariant = 'profile',
+		loadingVariant = 'sections',
 		loadingItems = 4,
 		mountWhileLoading = false,
 		contentLayout = 'document',

@@ -160,7 +160,7 @@
 	>
 {/snippet}
 
-<div class="flex flex-col gap-8" data-testid="billing-panel">
+<div class="contents" data-testid="billing-panel">
 	{#if plan.loaded && !plan.enabled}
 		<InlineNotice tone="info" message={m.postmovo_plan_no_limits()} />
 	{:else if plan.failed}
@@ -169,9 +169,9 @@
 		<!-- Until the plan arrives, say nothing: a paid workspace must not read "Free". -->
 		<Skeleton class="h-64 rounded-xl" />
 	{:else}
-		<section aria-labelledby="billing-plan">
-			<div class="mb-3 flex items-center gap-2">
-				<h2 id="billing-plan" class="min-w-0 flex-1 text-base font-semibold">
+		<section data-slot="setting-section" aria-labelledby="billing-plan">
+			<div class="flex items-center gap-2">
+				<h2 id="billing-plan" class="min-w-0 flex-1 font-medium">
 					{m.purchase_choice_heading()}
 				</h2>
 				{#if !plan.phoneStore}
@@ -222,13 +222,12 @@
 			</div>
 
 			{#if plan.phoneStore}
-				<PhoneStoreNotice store={plan.phoneStore} class="mb-3" />
+				<PhoneStoreNotice store={plan.phoneStore} />
 			{/if}
 			{#if plan.pastDue}
 				<InlineNotice
 					tone="error"
 					message={m.postmovo_billing_past_due({ plan: planName(plan.plan) })}
-					class="mb-3"
 				>
 					{#snippet actions()}
 						{#if plan.canManage && plan.subscribed}
@@ -239,8 +238,8 @@
 					{/snippet}
 				</InlineNotice>
 			{/if}
-			<div class="divide-y rounded-xl border" data-testid="billing-plan-card">
-				<div class="flex items-center gap-4 p-4">
+			<div class="divide-y border bg-card" data-testid="billing-plan-card">
+				<div class="flex items-center gap-4 p-3">
 					{@render mark(Layers)}
 					<div class="min-w-0 flex-1">
 						<h3 class="flex flex-wrap items-center gap-2 font-medium">
@@ -270,7 +269,7 @@
 					{/if}
 				</div>
 				{#if plan.subscribed && plan.canManage}
-					<div class="flex flex-wrap items-center gap-4 p-4">
+					<div class="flex flex-wrap items-center gap-4 p-3">
 						{@render mark(CreditCard)}
 						<div class="min-w-0 flex-1 basis-40">
 							<h3 class="font-medium">{m.postmovo_billing_payment_method()}</h3>
@@ -289,7 +288,7 @@
 					</div>
 				{/if}
 				{#if firstBill}
-					<div class="flex items-center gap-4 p-4">
+					<div class="flex items-center gap-4 p-3">
 						{@render mark(ShoppingCart)}
 						<div class="min-w-0 flex-1">
 							<h3 class="font-medium">{m.postmovo_billing_first_bill()}</h3>
@@ -299,7 +298,7 @@
 						</div>
 					</div>
 				{:else if plan.trialAvailable}
-					<div class="flex flex-wrap items-center gap-4 p-4" data-testid="billing-trial-offer">
+					<div class="flex flex-wrap items-center gap-4 p-3" data-testid="billing-trial-offer">
 						{@render mark(Sparkles)}
 						<div class="min-w-0 flex-1 basis-56">
 							<h3 class="font-medium">
@@ -326,7 +325,7 @@
 						{/if}
 					</div>
 				{/if}
-				<div class="flex flex-wrap items-center gap-4 p-4">
+				<div class="flex flex-wrap items-center gap-4 p-3">
 					{@render mark(LayoutGrid)}
 					<div class="min-w-0 flex-1 basis-40">
 						<h3 class="font-medium">{m.postmovo_sidebar_channels()}</h3>
@@ -341,7 +340,7 @@
 						href={resolveAppPath('/connections')}>{m.postmovo_billing_manage_channels()}</Button
 					>
 				</div>
-				<div class="flex flex-wrap items-center gap-4 p-4">
+				<div class="flex flex-wrap items-center gap-4 p-3">
 					{@render mark(Users)}
 					<div class="min-w-0 flex-1 basis-40">
 						<h3 class="font-medium">{m.settings_instance_users()}</h3>
@@ -358,14 +357,14 @@
 				</div>
 			</div>
 			{#if failure}
-				<InlineNotice tone="error" message={failure} class="mt-3" />
+				<InlineNotice tone="error" message={failure} />
 			{/if}
 			{#if plan.trialEndsByItself}
-				<p class="mt-3 text-sm text-muted-foreground">
+				<p class="text-sm text-muted-foreground">
 					{m.postmovo_plan_trial_after({ count: FREE_CHANNEL_LIMIT })}
 				</p>
 			{/if}
-			<p class="mt-4 text-sm text-muted-foreground">
+			<p class="text-sm text-muted-foreground">
 				{m.postmovo_billing_need_help()}
 				<a
 					class="font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -375,11 +374,11 @@
 		</section>
 
 		{#if plan.canManage && !plan.phoneStore}
-			<section class="border-t pt-8" aria-labelledby="billing-email">
-				<h2 id="billing-email" class="text-base font-semibold">
+			<section data-slot="setting-section" aria-labelledby="billing-email">
+				<h2 id="billing-email" class="font-medium">
 					{m.postmovo_billing_email_title()}
 				</h2>
-				<form class="mt-3 rounded-xl border p-4" onsubmit={saveEmail}>
+				<form class="border bg-card p-3" onsubmit={saveEmail}>
 					<p class="text-sm text-muted-foreground">{m.postmovo_billing_email_body()}</p>
 					<Label class="sr-only" for="billing-email-input">{m.postmovo_billing_email_label()}</Label
 					>
@@ -410,12 +409,12 @@
 		{/if}
 
 		{#if plan.canManage && workspace}
-			<section class="border-t pt-8" aria-labelledby="billing-invoices">
-				<h2 id="billing-invoices" class="text-base font-semibold">
+			<section data-slot="setting-section" aria-labelledby="billing-invoices">
+				<h2 id="billing-invoices" class="font-medium">
 					{m.postmovo_billing_invoices()}
 				</h2>
 				{#if plan.phoneStore}
-					<p class="mt-3 text-sm text-muted-foreground">{plan.phoneStore.receipts()}</p>
+					<p class="text-sm text-muted-foreground">{plan.phoneStore.receipts()}</p>
 				{:else}
 					<InvoiceList workspaceId={workspace.id} available={plan.checkoutAvailable} />
 				{/if}

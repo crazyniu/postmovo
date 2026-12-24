@@ -12,7 +12,7 @@
 		| 'settings'
 		| 'composer'
 		| 'calendar';
-	type LoadingVariant = 'profile' | 'form' | 'cards' | 'list';
+	type LoadingVariant = 'sections' | 'list';
 
 	interface Props {
 		layout?: LoadingLayout;
@@ -24,7 +24,7 @@
 
 	let {
 		layout = 'list',
-		variant = 'profile',
+		variant = 'sections',
 		label = 'Loading content',
 		items = 4,
 		defer = true
@@ -157,55 +157,27 @@
 					{/each}
 				</div>
 			</div>
-		{:else if layout === 'settings'}
-			<div class="flex min-w-0 flex-col gap-5">
-				{#if variant === 'profile'}
-					<div class="flex items-center gap-4">
-						<Skeleton class="size-20 shrink-0 rounded-full" />
-						<div class="min-w-0 flex-1 space-y-3">
-							<Skeleton class="h-4 w-32" />
-							<Skeleton class="h-9 w-full" />
-						</div>
-					</div>
-					<Skeleton class="h-px w-full" />
-					<div class="grid gap-4 sm:grid-cols-2">
-						<Skeleton class="h-20" />
-						<Skeleton class="h-20" />
-					</div>
-				{:else if variant === 'cards'}
-					<Skeleton class="h-5 w-44" />
-					<Skeleton class="h-4 w-64 max-w-full" />
-					<div class="grid gap-3 sm:grid-cols-2">
-						<Skeleton class="h-28 rounded-lg" />
-						<Skeleton class="h-28 rounded-lg" />
-					</div>
-					<Skeleton class="mt-3 h-24 rounded-lg" />
-				{:else if variant === 'list'}
-					<Skeleton class="h-5 w-44" />
-					<Skeleton class="h-4 w-64 max-w-full" />
-					<div class="divide-y border-y">
-						{#each itemKeys.slice(0, 3) as key (`setting-${key}`)}
-							<div class="flex items-center gap-3 py-4">
-								<Skeleton class="size-9 shrink-0 rounded-md" />
-								<div class="min-w-0 flex-1 space-y-2">
-									<Skeleton class="h-4 w-2/5" />
-									<Skeleton class="h-3 w-4/5" />
-								</div>
-							</div>
-						{/each}
-					</div>
-				{:else}
-					{#each ['primary', 'secondary'] as section (section)}
-						<div class="space-y-3">
-							<Skeleton class="h-5 w-44" />
-							<Skeleton class="h-4 w-64 max-w-full" />
-							<div class="grid gap-4 sm:grid-cols-2">
-								<Skeleton class="h-16 rounded-md" />
-								<Skeleton class="h-16 rounded-md" />
-							</div>
-						</div>
+		{:else if layout === 'settings' && variant === 'list'}
+			<div data-slot="page-stack">
+				<Skeleton class="h-8 w-64 max-w-full" />
+				<div class="divide-y border bg-card">
+					{#each itemKeys.slice(0, 4) as key (`setting-${key}`)}
+						<div class="p-3"><Skeleton class="h-4 w-2/5" /></div>
 					{/each}
-				{/if}
+				</div>
+			</div>
+		{:else if layout === 'settings'}
+			<div data-slot="setting-stack">
+				{#each ['first', 'second'] as section (section)}
+					<div data-slot="setting-section">
+						<Skeleton class="h-5 w-44" />
+						<div data-slot="setting-box">
+							{#each ['first', 'second'] as row (row)}
+								<div data-slot="setting-row"><Skeleton class="h-8 w-3/5" /></div>
+							{/each}
+						</div>
+					</div>
+				{/each}
 			</div>
 		{:else if layout === 'composer'}
 			<div class="flex min-h-[28rem] flex-col">

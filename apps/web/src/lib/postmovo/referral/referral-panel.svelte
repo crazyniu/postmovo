@@ -1,15 +1,10 @@
 <script lang="ts">
-	// PostMovo fork: Settings › Refer a Friend, after Buffer's page without a
-	// reward: the person's sign-up link to copy or post, how many accounts
-	// joined through it, and the three steps.
+	// Settings › Refer a friend: the person's sign-up link to copy or post, how
+	// many accounts joined through it, and how that works.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Button } from '@openpost/ui/components/button';
-	import { Input } from '@openpost/ui/components/input';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { client } from '#lib/api/client.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
-	import { writeClipboardText } from '#lib/clipboard.ts';
-	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
@@ -17,8 +12,10 @@
 	import { queryTransportRequest } from '#lib/query/transport.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
+	import CopyLine from '../kit/copy-line.svelte';
+	import SettingRow from '../kit/setting-row.svelte';
+	import SettingSection from '../kit/setting-section.svelte';
 	import { referralLink } from './referral.ts';
-	import SettingsHeading from '../settings/settings-heading.svelte';
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
@@ -51,16 +48,7 @@
 		{ title: m.postmovo_refer_step_count, body: m.postmovo_refer_step_count_body }
 	];
 
-	async function copy() {
-		try {
-			await writeClipboardText(link);
-			showToast(m.common_copied(), 'success');
-		} catch {
-			showToast(m.postmovo_integrations_copy_failed(), 'error');
-		}
-	}
-
-	// Buffer's Share Now: a draft with the link, opened in the post dialog.
+	// A draft with the link, opened in the post editor.
 	let sharing = $state(false);
 	async function share() {
 		if (sharing || !link || !workspaceId) return;
@@ -87,62 +75,47 @@
 	}
 </script>
 
-<SettingsHeading intro={m.postmovo_refer_intro()} />
-
-<div class="flex flex-col gap-6" data-testid="referral-panel">
-	<section class="rounded-xl border p-4 sm:p-5" aria-labelledby="referral-link">
-		<h2 id="referral-link" class="text-base font-semibold">{m.postmovo_refer_link_title()}</h2>
-		{#if loadError}
-			<InlineNotice tone="error" message={loadError} class="mt-3" />
-		{:else}
-			<div class="mt-3 flex flex-col gap-2 sm:flex-row">
-				<Input
-					readonly
-					value={link}
-					aria-labelledby="referral-link"
-					class="min-w-0 flex-1 font-mono text-sm"
-					onfocus={(event) => event.currentTarget.select()}
-					data-testid="referral-link"
-				/>
-				<Button disabled={!link} onclick={copy} data-testid="referral-copy"
-					><ThemeIcon role="copy" class="size-4" />{m.common_copy_link()}</Button
+<SettingSection
+	title={m.postmovo_settings_refer()}
+	description={m.postmovo_refer_intro()}
+	testId="referral-panel"
+>
+	{#if loadError}
+		<SettingRow label={loadError}>
+			<Button variant="outline" onclick={() => void referralQuery.refetch()}
+				>{m.common_retry()}</Button
+			>
+		</SettingRow>
+	{:else}
+		<SettingRow label={m.postmovo_refer_link_title()}>
+			{#if canEdit}
+				<Button
+					variant="outline"
+					disabled={!link || sharing}
+					onclick={share}
+					data-testid="referral-share">{m.postmovo_refer_share_post()}</Button
 				>
-				{#if canEdit}
-					<Button
-						variant="outline"
-						disabled={!link || sharing}
-						onclick={share}
-						data-testid="referral-share">{m.postmovo_refer_share_post()}</Button
-					>
-				{/if}
-			</div>
-		{/if}
-	</section>
+			{/if}
+			{#snippet below()}
+				<CopyLine value={link} label={m.postmovo_refer_link_title()} testId="referral-link" />
+			{/snippet}
+		</SettingRow>
+		<SettingRow label={m.postmovo_refer_joined()}>
+			<span class="font-medium tabular-nums" data-testid="referral-joined"
+				>{referralQuery.data?.joined ?? '–'}</span
+			>
+		</SettingRow>
+	{/if}
+</SettingSection>
 
-	<dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-		<div class="rounded-xl bg-muted/60 px-4 py-3">
-			<dt class="text-sm text-muted-foreground">{m.postmovo_refer_joined()}</dt>
-			<dd class="mt-0.5 text-2xl font-semibold tabular-nums" data-testid="referral-joined">
-				{referralQuery.data?.joined ?? '–'}
-			</dd>
-		</div>
-	</dl>
-
-	<section aria-labelledby="referral-how">
-		<h2 id="referral-how" class="mb-3 text-base font-semibold">{m.postmovo_refer_how()}</h2>
-		<ol class="grid gap-3 sm:grid-cols-3">
-			{#each steps as step, index (index)}
-				<li class="flex gap-3 rounded-xl border p-4">
-					<span
-						class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary tabular-nums"
-						aria-hidden="true">{index + 1}</span
-					>
-					<div class="min-w-0">
-						<h3 class="text-sm font-semibold">{step.title()}</h3>
-						<p class="mt-0.5 text-sm text-muted-foreground">{step.body()}</p>
-					</div>
-				</li>
-			{/each}
-		</ol>
-	</section>
-</div>
+<SettingSection title={m.postmovo_refer_how()}>
+	{#each steps as step, index (index)}
+		<SettingRow label={step.title()} description={step.body()}>
+			{#snippet lead()}
+				<span class="w-5 text-center font-medium text-muted-foreground tabular-nums"
+					>{index + 1}</span
+				>
+			{/snippet}
+		</SettingRow>
+	{/each}
+</SettingSection>
