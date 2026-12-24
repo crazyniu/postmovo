@@ -12,6 +12,7 @@ import {
 	paidPlans,
 	planPrice,
 	type BillingCycle,
+	type PaidPlan,
 	type PaidPlanID
 } from '#lib/postmovo/billing/plans.ts';
 import { fill } from './i18n/fill';
@@ -37,11 +38,13 @@ const apiRequests = {
 	agency: 300_000
 } satisfies Record<PaidPlanID, number>;
 
-const channels = {
-	essentials: paidPlan('essentials').channels,
-	team: paidPlan('team').channels,
-	agency: paidPlan('agency').channels
-} satisfies Record<PaidPlanID, number>;
+const ofEach = (amount: (plan: PaidPlan) => number): Record<PaidPlanID, number> => ({
+	essentials: amount(paidPlan('essentials')),
+	team: amount(paidPlan('team')),
+	agency: amount(paidPlan('agency'))
+});
+const channels = ofEach((plan) => plan.channels);
+const xPosts = ofEach((plan) => plan.xPosts);
 
 /** What the plan costs per billing period. */
 export const planTotal = (id: PaidPlanID, cycle: BillingCycle) => planPrice(paidPlan(id), cycle);
@@ -80,9 +83,9 @@ export const planValues = (lang: string) => {
 	const size = gigabytes(lang);
 	return {
 		...pricingValues,
-		essentialsPosts: number.format(paidPlan('essentials').xPosts),
-		teamPosts: number.format(paidPlan('team').xPosts),
-		agencyPosts: number.format(paidPlan('agency').xPosts),
+		essentialsPosts: number.format(xPosts.essentials),
+		teamPosts: number.format(xPosts.team),
+		agencyPosts: number.format(xPosts.agency),
 		trialPosts: number.format(TRIAL_X_POSTS),
 		linkPosts: number.format(X_LINK_PACK.posts),
 		linkPrice: usd(X_LINK_PACK.price),
