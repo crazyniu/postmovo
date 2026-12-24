@@ -84,6 +84,15 @@ func (h *PublicationHandler) RegisterNetworkDeletionRoutes(api huma.API) {
 	})
 }
 
+// attachPostMovoState adds what the web app shows beside a destination's
+// result: a YouTube video that waits for a person, and deletion on the network.
+func attachPostMovoState(ctx context.Context, db bun.IDB, responses []PublicationResponse) ([]PublicationResponse, error) {
+	if err := attachAwaitingApproval(ctx, db, responses); err != nil {
+		return nil, err
+	}
+	return attachNetworkDeletions(ctx, db, responses)
+}
+
 // attachNetworkDeletions adds the deletion view to published destinations.
 func attachNetworkDeletions(ctx context.Context, db bun.IDB, responses []PublicationResponse) ([]PublicationResponse, error) {
 	ids := make([]string, 0, len(responses))

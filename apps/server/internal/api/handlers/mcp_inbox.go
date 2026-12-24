@@ -86,10 +86,7 @@ func (h *MCPHandler) callInboxTool(ctx context.Context, userID, name string, arg
 	if err != nil {
 		return nil, &mcpError{Code: -32603, Message: "could not encode Inbox result"}
 	}
-	content := []mcpContent{{Type: "text", Text: string(encoded)}}
-	if action, ok := body.(EngagementActionOutputBody); ok && action.AwaitingApproval {
-		content = append(content, mcpContent{Type: "text", Text: h.inboxReplyWaits(ctx, input.ItemID)})
-	}
+	content := append([]mcpContent{{Type: "text", Text: string(encoded)}}, h.inboxReplyWaits(ctx, input.ItemID, body)...)
 	return map[string]any{"content": content, "structuredContent": body}, nil
 }
 

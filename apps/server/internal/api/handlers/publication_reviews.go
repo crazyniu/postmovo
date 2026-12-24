@@ -204,20 +204,8 @@ func (h *PublicationHandler) decidePublicationReviewTx(ctx context.Context, tx b
 		return PublicationReviewResponse{}, false, huma.Error400BadRequest("describe the changes you need")
 	}
 	if input.Decision == "approved" {
-		// An approval must cover what would publish; RequireReview rejects
-		// any other version, so refuse it here rather than record a dead grant.
-		same, err := reviewFingerprintsMatch(ctx, tx, post.ID, review.FingerprintsJSON)
-		if err != nil {
+		if err := approveReviewedVersionTx(ctx, tx, post.ID, review.FingerprintsJSON, userID); err != nil {
 			return PublicationReviewResponse{}, false, err
-		}
-		if !same {
-			return PublicationReviewResponse{}, false, errReviewSuperseded
-		}
-		// PostMovo: a person who approves a post approves its YouTube video.
-		if !youtubepolicy.Outside(ctx) {
-			if err := publicationauth.ApproveUpload(ctx, tx, post.ID, "", userID); err != nil {
-				return PublicationReviewResponse{}, false, err
-			}
 		}
 	}
 	review.Decision = input.Decision
@@ -239,6 +227,24 @@ func (h *PublicationHandler) decidePublicationReviewTx(ctx context.Context, tx b
 	}
 	response, err := reviewResponse(review, post)
 	return response, true, err
+}
+
+// approveReviewedVersionTx makes sure an approval covers what would publish.
+// RequireReview rejects any other version, so refuse it here rather than record
+// a dead grant.
+func approveReviewedVersionTx(ctx context.Context, tx bun.Tx, publicationID, submitted, userID string) error {
+	same, err := reviewFingerprintsMatch(ctx, tx, publicationID, submitted)
+	if err != nil {
+		return err
+	}
+	if !same {
+		return errReviewSuperseded
+	}
+	// PostMovo: a person who approves a post approves its YouTube video.
+	if youtubepolicy.Outside(ctx) {
+		return nil
+	}
+	return publicationauth.ApproveUpload(ctx, tx, publicationID, "", userID)
 }
 
 func reviewFingerprintsMatch(ctx context.Context, tx bun.Tx, publicationID, stored string) (bool, error) {

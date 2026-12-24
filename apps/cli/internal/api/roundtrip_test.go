@@ -310,6 +310,7 @@ const fullPublicationFixture = `{
 			"error_action": "retry",
 			"delivery_mode": "reminder",
 			"remind_at": "2026-07-04T21:30:00Z",
+			"awaiting_approval": true,
 			"network_deletion": {"supported": true, "reconnect_required": false, "state": "deleted", "at": "2026-07-04T21:20:00Z"}
 		}
 	],

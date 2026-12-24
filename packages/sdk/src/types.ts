@@ -312,6 +312,8 @@ export interface PostVariant {
   delivery_mode: "automatic" | "reminder";
   /** A later reminder the person asked for. */
   remind_at?: string;
+  /** A YouTube video goes out once a person approves it in PostMovo. */
+  awaiting_approval?: boolean;
   segments?: PostVariantSegment[];
   media?: MediaSummary[];
   delivery?: ProviderDelivery;

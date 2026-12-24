@@ -44,19 +44,28 @@ func (h *MCPHandler) replyWaits(path string) string {
 	return h.inApp("The YouTube reply waits under its comment until the user sends it in PostMovo", path)
 }
 
-// inboxReplyWaits is the same for a comment named by its ID. Without its post
-// the link opens Community itself.
-func (h *MCPHandler) inboxReplyWaits(ctx context.Context, itemID string) string {
+// inboxReplyWaits adds the same to an Inbox result when it is about a reply
+// that waits.
+func (h *MCPHandler) inboxReplyWaits(ctx context.Context, itemID string, result any) []mcpContent {
+	action, ok := result.(EngagementActionOutputBody)
+	if !ok || !action.AwaitingApproval {
+		return nil
+	}
+	return []mcpContent{{Type: "text", Text: h.replyWaits(h.commentPath(ctx, itemID))}}
+}
+
+// commentPath opens a comment named by its ID. Without its post the link opens
+// Community itself.
+func (h *MCPHandler) commentPath(ctx context.Context, itemID string) string {
 	var comment models.EngagementItem
-	err := h.db.NewSelect().Model(&comment).Column("id", "rendition_id").Where("id = ?", itemID).Scan(ctx)
-	if err != nil {
-		return h.replyWaits("/community")
+	if err := h.db.NewSelect().Model(&comment).Column("id", "rendition_id").Where("id = ?", itemID).Scan(ctx); err != nil {
+		return "/community"
 	}
 	path, err := notifications.CommentPath(ctx, h.db, comment)
 	if err != nil {
-		return h.replyWaits("/community")
+		return "/community"
 	}
-	return h.replyWaits(path)
+	return path
 }
 
 // mcpCommentResult answers a comment action on a post. Without a job, the

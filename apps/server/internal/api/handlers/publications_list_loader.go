@@ -130,10 +130,7 @@ func (h *PublicationHandler) loadPublicationResponsesWithDB(
 		}
 		body = append(body, response)
 	}
-	if err := attachAwaitingApproval(ctx, db, body); err != nil {
-		return nil, err
-	}
-	return attachNetworkDeletions(ctx, db, body)
+	return attachPostMovoState(ctx, db, body)
 }
 
 // loadRenditionAccounts resolves destination account identity for publication

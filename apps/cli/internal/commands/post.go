@@ -205,7 +205,7 @@ func newPostViewCmd() *cobra.Command {
 				{"destination_count", strconv.Itoa(len(publication.Renditions))},
 			})
 			for _, rendition := range publication.Renditions {
-				p.Printf("variant %s\t%s\t%s\t%s", rendition.SocialAccountID, rendition.Platform, rendition.Status, emptyDash(rendition.ErrorMessage))
+				p.Printf("variant %s\t%s\t%s\t%s", rendition.SocialAccountID, rendition.Platform, rendition.Status, renditionNote(rendition))
 			}
 			return nil
 		},

@@ -49,7 +49,7 @@ func newYouTubeApproval(t *testing.T) *youTubeApproval {
 	for _, row := range []any{
 		&models.SocialAccount{
 			ID: "account-yt", WorkspaceID: "ws-1", Platform: youtubepolicy.Platform, AccountID: "UC-1", AccountUsername: "launch",
-			Slug: "youtube-launch", AccessTokenEnc: []byte("token"), IsActive: true,
+			Slug: "youtube-launch", AccessTokenEnc: []byte("token"), GrantedScopes: "https://www.googleapis.com/auth/youtube.upload", IsActive: true,
 		},
 		&models.MediaAttachment{
 			ID: "video", WorkspaceID: "ws-1", FilePath: "video.mp4", FileHash: "video", MimeType: "video/mp4", Size: 1024,
@@ -71,7 +71,11 @@ func newYouTubeApproval(t *testing.T) *youTubeApproval {
 	at := time.Now().UTC().Add(48 * time.Hour).Truncate(time.Second)
 	post, err := handler.publicationApplication().Create(t.Context(), "user-1", CreatePublicationBody{
 		WorkspaceID: "ws-1", Title: "Launch", SourceText: "The launch video", ScheduledAt: &at,
-		SocialAccountIDs: []string{"account-1", "account-yt"}, Media: []PublicationMediaInput{{MediaID: "video"}},
+		Media: []PublicationMediaInput{{MediaID: "video"}},
+		Renditions: []RenditionInput{
+			{SocialAccountID: "account-1"},
+			{SocialAccountID: "account-yt", Settings: map[string]any{"privacy": "private", "category_id": "22"}},
+		},
 	})
 	require.NoError(t, err)
 	return &youTubeApproval{T: t, srv: srv, api: server, postID: post.ID, at: at}

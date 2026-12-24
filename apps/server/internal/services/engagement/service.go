@@ -1727,6 +1727,35 @@ type StateChange struct {
 	DiscardReply bool
 }
 
+// apply writes the changed fields into an update of inbox items.
+func (change StateChange) apply(query *bun.UpdateQuery, now time.Time) *bun.UpdateQuery {
+	if change.Read != nil {
+		if *change.Read {
+			query = query.Set("read_at = ?", now)
+		} else {
+			query = query.Set("read_at = NULL")
+		}
+	}
+	if change.Archived != nil {
+		if *change.Archived {
+			query = query.Set("archived_at = ?", now)
+		} else {
+			query = query.Set("archived_at = NULL")
+		}
+	}
+	if change.FollowUp != nil {
+		if *change.FollowUp {
+			query = query.Set("follow_up_at = COALESCE(follow_up_at, ?)", now)
+		} else {
+			query = query.Set("follow_up_at = NULL")
+		}
+	}
+	if change.DiscardReply {
+		query = withoutPreparedReply(query)
+	}
+	return query
+}
+
 func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspaceID string, ids []string, change StateChange) error {
 	if err := s.authorize(ctx, workspaceID, actor, workspaceaccess.LevelEdit); err != nil {
 		return err
@@ -1745,38 +1774,13 @@ func (s *Service) SetEngagementState(ctx context.Context, actor Actor, workspace
 		if !decision.Allowed {
 			return ErrAccessDenied
 		}
-		query := tx.NewUpdate().Model((*models.EngagementItem)(nil)).
+		query := change.apply(tx.NewUpdate().Model((*models.EngagementItem)(nil)), s.now()).
 			Where("workspace_id = ? AND id IN (?)", workspaceID, bun.List(ids))
-		read, archived := change.Read, change.Archived
-		if read != nil {
-			if *read {
-				query = query.Set("read_at = ?", s.now())
-			} else {
-				query = query.Set("read_at = NULL")
-			}
-		}
-		if archived != nil {
-			if *archived {
-				query = query.Set("archived_at = ?", s.now())
-			} else {
-				query = query.Set("archived_at = NULL")
-			}
-		}
-		if change.FollowUp != nil {
-			if *change.FollowUp {
-				query = query.Set("follow_up_at = COALESCE(follow_up_at, ?)", s.now())
-			} else {
-				query = query.Set("follow_up_at = NULL")
-			}
-		}
-		if change.DiscardReply {
-			query = withoutPreparedReply(query)
-		}
 		var changed []string
 		if err = query.Returning("id").Scan(txCtx, &changed); err != nil {
 			return err
 		}
-		if read == nil || !*read {
+		if change.Read == nil || !*change.Read {
 			return nil
 		}
 		return notifications.MarkEngagementRead(txCtx, tx, actor.UserID, workspaceID, changed)
