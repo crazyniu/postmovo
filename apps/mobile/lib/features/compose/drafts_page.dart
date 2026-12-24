@@ -10,6 +10,7 @@ import '../../models/people.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../posts/post_card.dart';
@@ -84,6 +85,8 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
     ];
     return PmPage(
       gap: 12,
+      show: all == null,
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       onRefresh: () {
         unawaited(ref.read(outboxProvider.notifier).send());
         return ref.refresh(draftsProvider.future);
@@ -111,13 +114,19 @@ class _DraftsPageState extends ConsumerState<DraftsPage> {
         ],
       ),
       children: [
-        if (_searching)
-          SearchField(
-            controller: _search,
-            hint: t.search,
-            autofocus: true,
-            onChanged: (_) => setState(() {}),
-          ),
+        Reveal(
+          child: !_searching
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SearchField(
+                    controller: _search,
+                    hint: t.search,
+                    autofocus: true,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+        ),
         if (torn.isNotEmpty)
           PmCard(
             color: context.c.warnSoft,

@@ -14,6 +14,7 @@ import '../../core/session.dart';
 import '../../models/people.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import 'channel_settings.dart';
@@ -205,15 +206,24 @@ class _VideoPageState extends ConsumerState<VideoPage> {
               ),
           ],
         ),
+        show: ready,
         children: [
           SizedBox(
             height: (MediaQuery.sizeOf(context).height * .42).clamp(220, 420),
             child: Center(
-              child: _broken
-                  ? Text(t.filmBroken, textAlign: TextAlign.center, style: Ty.sub.on(c.ink3))
-                  : !ready
-                  ? const CircularProgressIndicator(strokeWidth: 2.5)
-                  : _screen(player),
+              child: Swap(
+                from: .94,
+                child: _broken
+                    ? Text(
+                        t.filmBroken,
+                        key: const ValueKey(0),
+                        textAlign: TextAlign.center,
+                        style: Ty.sub.on(c.ink3),
+                      )
+                    : !ready
+                    ? const CircularProgressIndicator(key: ValueKey(1), strokeWidth: 2.5)
+                    : KeyedSubtree(key: ObjectKey(player), child: _screen(player)),
+              ),
             ),
           ),
           if (ready) ...[
@@ -300,19 +310,27 @@ class _VideoPageState extends ConsumerState<VideoPage> {
                   ),
                 ),
               VideoPlayer(player),
-              if (!playing)
-                Center(
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0x8C120A26),
+              Center(
+                child: AnimatedOpacity(
+                  opacity: playing ? 0 : 1,
+                  duration: Motion.tab,
+                  child: AnimatedScale(
+                    scale: playing && !context.calm ? 1.4 : 1,
+                    duration: const Duration(milliseconds: 260),
+                    curve: Motion.settle,
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(0x8C120A26),
+                      ),
+                      child: const PmIcon('play', size: 28, color: Color(0xFFFFFFFF)),
                     ),
-                    child: const PmIcon('play', size: 28, color: Color(0xFFFFFFFF)),
                   ),
                 ),
+              ),
               PositionedDirectional(
                 end: 10,
                 bottom: 10,
@@ -439,13 +457,21 @@ class _VideoPageState extends ConsumerState<VideoPage> {
                 t.photoOnly,
             ].join('\n'),
       subColor: long || needsPhoto ? c.bad : null,
-      end: fit == null
-          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-          : PmIcon(
-              long || needsPhoto ? 'triangle-alert' : 'circle-check',
-              size: 20,
-              color: long || needsPhoto ? c.bad : c.ok,
-            ),
+      end: Swap(
+        from: .4,
+        child: fit == null
+            ? const SizedBox.square(
+                key: ValueKey(0),
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : PmIcon(
+                long || needsPhoto ? 'triangle-alert' : 'circle-check',
+                key: ValueKey(long || needsPhoto),
+                size: 20,
+                color: long || needsPhoto ? c.bad : c.ok,
+              ),
+      ),
     );
   }
 }

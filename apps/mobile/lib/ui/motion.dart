@@ -508,6 +508,65 @@ class Swap extends StatelessWidget {
   );
 }
 
+/// A ring spreads from its child again and again: this is going on right now.
+class Ripple extends StatefulWidget {
+  const Ripple({super.key, required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  State<Ripple> createState() => _RippleState();
+}
+
+class _RippleState extends State<Ripple> with SingleTickerProviderStateMixin {
+  late final _clock = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (context.calm) {
+      _clock.stop();
+    } else if (!_clock.isAnimating) {
+      _clock.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _Ring(_clock, widget.color), child: widget.child);
+}
+
+class _Ring extends CustomPainter {
+  _Ring(this.clock, this.color) : super(repaint: clock);
+
+  final Animation<double> clock;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (clock.value == 0) return;
+    final t = Curves.easeOut.transform(clock.value);
+    canvas.drawCircle(
+      size.center(Offset.zero),
+      size.shortestSide / 2 * (1 + 1.6 * t),
+      Paint()..color = color.withValues(alpha: .35 * (1 - t)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Ring old) => old.color != color;
+}
+
 /// Floats a few pixels up and down, each in its own time.
 class Bob extends StatefulWidget {
   const Bob({super.key, this.order = 0, this.by = 5, required this.child});

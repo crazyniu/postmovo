@@ -8,6 +8,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 
@@ -235,16 +236,19 @@ class _SpeakSheetState extends State<_SpeakSheet> with WidgetsBindingObserver {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+          children: risen([
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 8,
               children: [
                 if (on)
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: c.bad),
+                  Ripple(
+                    color: c.bad,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: c.bad),
+                    ),
                   ),
                 Text(
                   _mode == _Mode.closed || _mode == _Mode.silent
@@ -285,38 +289,54 @@ class _SpeakSheetState extends State<_SpeakSheet> with WidgetsBindingObserver {
                     ),
             ),
             const SizedBox(height: 18),
-            if (_mode != _Mode.closed && _mode != _Mode.silent)
-              Row(
-                spacing: 16,
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 56,
-                      child: CustomPaint(
-                        painter: _Wave(_levels, on ? c.brand : c.line, on ? c.trail : c.line),
-                      ),
+            Reveal(
+              child: _mode == _Mode.closed || _mode == _Mode.silent
+                  ? null
+                  : Row(
+                      spacing: 16,
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 56,
+                            child: CustomPaint(
+                              painter: _Wave(_levels, on ? c.brand : c.line, on ? c.trail : c.line),
+                            ),
+                          ),
+                        ),
+                        Press(
+                          label: on ? t.stop : t.goOnSpeaking,
+                          onTap: _mode == _Mode.starting ? null : (on ? _stop : _begin),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // The key hears: its ring swells with the voice.
+                              AnimatedScale(
+                                scale: on && !context.calm ? 1 + .3 * _levels.last : 1,
+                                duration: const Duration(milliseconds: 140),
+                                child: Container(
+                                  width: 56,
+                                  height: 56,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: on ? c.badSoft : c.soft,
+                                  ),
+                                ),
+                              ),
+                              Swap(
+                                from: .4,
+                                child: PmIcon(
+                                  on ? 'square' : 'mic',
+                                  key: ValueKey(on),
+                                  size: 22,
+                                  color: on ? c.bad : c.brandText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  Press(
-                    label: on ? t.stop : t.goOnSpeaking,
-                    onTap: _mode == _Mode.starting ? null : (on ? _stop : _begin),
-                    child: Container(
-                      width: 56,
-                      height: 56,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: on ? c.badSoft : c.soft,
-                      ),
-                      child: PmIcon(
-                        on ? 'square' : 'mic',
-                        size: 22,
-                        color: on ? c.bad : c.brandText,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            ),
             const SizedBox(height: 16),
             Text(note, textAlign: TextAlign.center, style: Ty.sub.on(c.ink3)),
             const SizedBox(height: 16),
@@ -329,7 +349,7 @@ class _SpeakSheetState extends State<_SpeakSheet> with WidgetsBindingObserver {
                 Expanded(child: BigButton(widget.keep, onTap: empty ? null : _keep)),
               ],
             ),
-          ],
+          ]),
         ),
       ),
     );

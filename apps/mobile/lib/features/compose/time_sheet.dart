@@ -6,6 +6,7 @@ import '../../core/days.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../../ui/wheel.dart';
@@ -164,7 +165,7 @@ class _TimeSheetState extends ConsumerState<_TimeSheet> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: risen([
         SheetTitle(t.whenTitle),
         Row(
           spacing: 8,
@@ -233,7 +234,7 @@ class _TimeSheetState extends ConsumerState<_TimeSheet> {
             Text(t.phoneTime(_zone(now)), style: Ty.cap.on(c.ink3)),
           ],
         ),
-      ],
+      ]),
     );
   }
 

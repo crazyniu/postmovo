@@ -5,6 +5,7 @@ import '../../core/api.dart';
 import '../../models/people.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import 'composer.dart';
@@ -168,7 +169,7 @@ class _HelpSheetState extends ConsumerState<_HelpSheet> {
     final same = _found.length == 1 && _found.values.first.trim() == widget.text.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: risen([
         SheetTitle(t.helpTitle),
         Wrap(
           spacing: 8,
@@ -178,32 +179,37 @@ class _HelpSheetState extends ConsumerState<_HelpSheet> {
               PmChip(value, on: _task == key, onTap: () => _start(key)),
           ],
         ),
-        if (_task == 'translate') ...[
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 38,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final MapEntry(:key, :value) in _languages.entries)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: PmChip(
-                      value,
-                      on: _language == key,
-                      onTap: () {
-                        _language = key;
-                        _start('translate');
-                      },
-                    ),
+        Reveal(
+          child: _task != 'translate'
+              ? null
+              : Container(
+                  height: 52,
+                  padding: const EdgeInsets.only(top: 14),
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final MapEntry(:key, :value) in _languages.entries)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: PmChip(
+                            value,
+                            on: _language == key,
+                            onTap: () {
+                              _language = key;
+                              _start('translate');
+                            },
+                          ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
-          ),
-        ],
+                ),
+        ),
         const SizedBox(height: 16),
         AnimatedSize(
-          duration: context.calm ? Duration.zero : Motion.tab,
+          duration: context.calm
+              ? const Duration(milliseconds: 1)
+              : const Duration(milliseconds: 320),
+          curve: Motion.glide,
           alignment: Alignment.topCenter,
           child: _error != null
               ? _Card(
@@ -220,56 +226,64 @@ class _HelpSheetState extends ConsumerState<_HelpSheet> {
               : Column(
                   spacing: 10,
                   children: [
-                    for (final MapEntry(:key, :value) in _found.entries)
-                      _Card(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 8,
-                          children: [
-                            if (_task == 'fit' && one == null)
-                              if (widget.channels.where((ch) => ch.id == key).firstOrNull
-                                  case final ch?)
-                                Row(
-                                  spacing: 8,
-                                  children: [
-                                    NetworkMark(ch.platform, size: 20),
-                                    Text(networkName(ch.platform), style: Ty.subS.on(c.ink)),
-                                  ],
-                                ),
-                            SelectableText(value, style: Ty.body.on(c.ink)),
-                            Text(
-                              same
-                                  ? t.helpSame
-                                  : t.helpLength(value.runes.length, widget.text.runes.length),
-                              style: Ty.cap.on(c.brandText),
-                            ),
-                          ],
+                    for (final (i, MapEntry(:key, :value)) in _found.entries.indexed)
+                      Rise(
+                        key: ValueKey(value),
+                        order: i,
+                        child: _Card(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 8,
+                            children: [
+                              if (_task == 'fit' && one == null)
+                                if (widget.channels.where((ch) => ch.id == key).firstOrNull
+                                    case final ch?)
+                                  Row(
+                                    spacing: 8,
+                                    children: [
+                                      NetworkMark(ch.platform, size: 20),
+                                      Text(networkName(ch.platform), style: Ty.subS.on(c.ink)),
+                                    ],
+                                  ),
+                              SelectableText(value, style: Ty.body.on(c.ink)),
+                              Text(
+                                same
+                                    ? t.helpSame
+                                    : t.helpLength(value.runes.length, widget.text.runes.length),
+                                style: Ty.cap.on(c.brandText),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                   ],
                 ),
         ),
-        if (_found.isNotEmpty || _error != null) ...[
-          const SizedBox(height: 14),
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: BigButton(t.tryAgain, kind: Kind.plain, onTap: _busy ? null : _ask),
-              ),
-              if (_error == null)
-                Expanded(
-                  child: BigButton(
-                    t.helpUse,
-                    onTap: _busy || same ? null : () => Navigator.of(context).pop(_found),
+        Reveal(
+          child: _found.isEmpty && _error == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(
+                        child: BigButton(t.tryAgain, kind: Kind.plain, onTap: _busy ? null : _ask),
+                      ),
+                      if (_error == null)
+                        Expanded(
+                          child: BigButton(
+                            t.helpUse,
+                            onTap: _busy || same ? null : () => Navigator.of(context).pop(_found),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-            ],
-          ),
-        ],
+        ),
         const SizedBox(height: 12),
         Text(t.helpNote, textAlign: TextAlign.center, style: Ty.cap.on(c.ink3)),
-      ],
+      ]),
     );
   }
 }

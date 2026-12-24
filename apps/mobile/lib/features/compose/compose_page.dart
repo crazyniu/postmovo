@@ -10,12 +10,13 @@ import '../../core/api.dart';
 import '../../core/days.dart';
 import '../../core/offline.dart';
 import '../../core/session.dart';
-import '../../core/words.dart';
+import '../../core/words.dart' hide Words;
 import '../../l10n/strings.dart';
 import '../../models/people.dart';
 import '../../models/post.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
@@ -384,10 +385,11 @@ class _ComposePageState extends ConsumerState<ComposePage> {
               },
             ),
             _Notice(post, onVersions: _versions, onTime: _time),
-            if (chosen.length > 1 || (chosen.length == 1 && _tab != null))
-              _Tabs(post: post, chosen: chosen, tab: _tab, onTab: _show)
-            else if (chosen.length == 1)
-              const SizedBox(height: 4),
+            Reveal(
+              child: chosen.length > 1 || (chosen.length == 1 && _tab != null)
+                  ? _Tabs(post: post, chosen: chosen, tab: _tab, onTab: _show)
+                  : null,
+            ),
             Expanded(
               child: AnimatedSwitcher(
                 duration: Motion.tab,
@@ -521,11 +523,14 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                       children: [
                         PmIcon('calendar-clock', size: 18, color: c.brandText),
                         Expanded(
-                          child: Text(
-                            at == null ? t.pickTime : context.dayAndTime(at),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Ty.subS.on(c.ink),
+                          child: Words(
+                            at ?? 0,
+                            child: Text(
+                              at == null ? t.pickTime : context.dayAndTime(at),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Ty.subS.on(c.ink),
+                            ),
                           ),
                         ),
                         PmIcon('chevron-down', size: 16, color: c.ink3),
@@ -548,18 +553,21 @@ class _ComposePageState extends ConsumerState<ComposePage> {
                       color: c.brand,
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: _busy
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Palette.onBrand,
+                    child: Swap(
+                      child: _busy
+                          ? const SizedBox.square(
+                              key: ValueKey(true),
+                              dimension: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Palette.onBrand,
+                              ),
+                            )
+                          : Text(
+                              post.planned ? t.save : t.schedule,
+                              style: Ty.bodyS.on(Palette.onBrand),
                             ),
-                          )
-                        : Text(
-                            post.planned ? t.save : t.schedule,
-                            style: Ty.bodyS.on(Palette.onBrand),
-                          ),
+                    ),
                   ),
                 ),
               ),
@@ -739,14 +747,7 @@ class _Saved extends StatelessWidget {
       _ when post.empty => '',
       _ => t.saving,
     };
-    return AnimatedSwitcher(
-      duration: Motion.tab,
-      child: Align(
-        key: ValueKey(words),
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(words, style: Ty.cap.on(bad ? context.c.bad : context.c.ink3)),
-      ),
-    );
+    return Words(words, child: Text(words, style: Ty.cap.on(bad ? context.c.bad : context.c.ink3)));
   }
 }
 
@@ -777,27 +778,30 @@ class _Notice extends StatelessWidget {
       ),
       _ => ('', null, null),
     };
-    if (text.isEmpty) return const SizedBox();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-      child: Press(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: c.warnSoft,
-            borderRadius: BorderRadius.circular(Radii.m),
-          ),
-          child: Row(
-            spacing: 10,
-            children: [
-              Expanded(child: Text(text, style: Ty.subM.on(c.warn))),
-              if (act != null) Text(act, style: Ty.subS.on(c.warn)),
-              if (act != null) PmIcon('chevron-right', size: 16, color: c.warn, flip: true),
-            ],
-          ),
-        ),
-      ),
+    return Reveal(
+      child: text.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+              child: Press(
+                onTap: onTap,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: c.warnSoft,
+                    borderRadius: BorderRadius.circular(Radii.m),
+                  ),
+                  child: Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(child: Text(text, style: Ty.subM.on(c.warn))),
+                      if (act != null) Text(act, style: Ty.subS.on(c.warn)),
+                      if (act != null) PmIcon('chevron-right', size: 16, color: c.warn, flip: true),
+                    ],
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -855,49 +859,57 @@ class _ChannelRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
         children: [
-          for (final ch in all)
+          for (final (i, ch) in all.indexed)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 10),
-              child: Semantics(
-                selected: post.channels.contains(ch.id),
-                child: Press(
-                  label: '${ch.name}, ${networkName(ch.platform)}',
-                  onTap: () => onTap(ch),
-                  child: () {
-                    final on = post.channels.contains(ch.id);
-                    final trouble =
-                        on && (post.fits[ch.id]?.errors.isNotEmpty ?? false) && !post.empty;
-                    return AnimatedContainer(
-                      duration: Motion.tab,
-                      width: 56,
-                      height: 56,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: trouble ? c.bad : (on ? c.brand : c.brand.withValues(alpha: 0)),
-                          width: 2.5,
-                        ),
-                      ),
-                      child: Stack(
+              child: Rise.pop(
+                order: i,
+                child: Semantics(
+                  selected: post.channels.contains(ch.id),
+                  child: Press(
+                    label: '${ch.name}, ${networkName(ch.platform)}',
+                    onTap: () => onTap(ch),
+                    child: () {
+                      final on = post.channels.contains(ch.id);
+                      final trouble =
+                          on && (post.fits[ch.id]?.errors.isNotEmpty ?? false) && !post.empty;
+                      return AnimatedContainer(
+                        duration: Motion.tab,
+                        width: 56,
+                        height: 56,
                         alignment: Alignment.center,
-                        children: [
-                          AnimatedOpacity(
-                            duration: Motion.tab,
-                            opacity: on ? 1 : .42,
-                            child: Avatar(
-                              url: ch.avatar,
-                              name: ch.name,
-                              platform: ch.platform,
-                              size: 44,
-                              ring: c.bg,
-                            ),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: trouble ? c.bad : (on ? c.brand : c.brand.withValues(alpha: 0)),
+                            width: 2.5,
                           ),
-                          if (locked.contains(ch.id)) PmIcon('lock', size: 18, color: c.ink),
-                        ],
-                      ),
-                    );
-                  }(),
+                        ),
+                        child: AnimatedScale(
+                          scale: on || context.calm ? 1 : .88,
+                          duration: const Duration(milliseconds: 320),
+                          curve: Motion.spring,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              AnimatedOpacity(
+                                duration: Motion.tab,
+                                opacity: on ? 1 : .42,
+                                child: Avatar(
+                                  url: ch.avatar,
+                                  name: ch.name,
+                                  platform: ch.platform,
+                                  size: 44,
+                                  ring: c.bg,
+                                ),
+                              ),
+                              if (locked.contains(ch.id)) PmIcon('lock', size: 18, color: c.ink),
+                            ],
+                          ),
+                        ),
+                      );
+                    }(),
+                  ),
                 ),
               ),
             ),
@@ -1063,12 +1075,15 @@ class _MediaRow extends StatelessWidget {
             Padding(
               key: ObjectKey(m),
               padding: const EdgeInsetsDirectional.only(end: 10),
-              child: MediaTile(
-                m,
-                onChanged: post.touch,
-                onOpen: m.isVideo ? () => onFilm(m) : null,
-                onRetry: () => post.upload(m),
-                onRemove: () => post.remove(m),
+              child: Rise.pop(
+                always: true,
+                child: MediaTile(
+                  m,
+                  onChanged: post.touch,
+                  onOpen: m.isVideo ? () => onFilm(m) : null,
+                  onRetry: () => post.upload(m),
+                  onRemove: () => post.remove(m),
+                ),
               ),
             ),
         ],
@@ -1170,41 +1185,50 @@ class MediaTile extends StatelessWidget {
                 : (onChanged == null ? null : onOpen ?? () => describe(context, item, onChanged!)),
             child: AttachmentCover(item, size: size, radius: 20),
           ),
-          if (item.id == null)
-            IgnorePointer(
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0x73120A26),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: item.failed || item.waiting
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 4,
-                        children: [
-                          PmIcon(
-                            item.failed ? 'refresh-cw' : 'smartphone',
-                            size: 20,
-                            color: const Color(0xFFFFFFFF),
-                          ),
-                          Text(
-                            item.failed ? t.tryAgain : t.waits,
-                            style: Ty.capS.on(const Color(0xFFFFFFFF)),
-                          ),
-                        ],
-                      )
-                    : SizedBox.square(
-                        dimension: 34,
-                        child: CircularProgressIndicator(
-                          value: item.progress > .02 && item.progress < 1 ? item.progress : null,
-                          strokeWidth: 3,
-                          color: const Color(0xFFFFFFFF),
-                          backgroundColor: const Color(0x40FFFFFF),
-                        ),
+          // It clears up when the picture has arrived.
+          AnimatedSwitcher(
+            duration: Motion.push,
+            layoutBuilder: (now, before) =>
+                Stack(fit: StackFit.expand, children: [...before, ?now]),
+            child: item.id != null
+                ? const SizedBox()
+                : IgnorePointer(
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0x73120A26),
+                        borderRadius: BorderRadius.circular(20),
                       ),
-              ),
-            ),
+                      child: item.failed || item.waiting
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: 4,
+                              children: [
+                                PmIcon(
+                                  item.failed ? 'refresh-cw' : 'smartphone',
+                                  size: 20,
+                                  color: const Color(0xFFFFFFFF),
+                                ),
+                                Text(
+                                  item.failed ? t.tryAgain : t.waits,
+                                  style: Ty.capS.on(const Color(0xFFFFFFFF)),
+                                ),
+                              ],
+                            )
+                          : SizedBox.square(
+                              dimension: 34,
+                              child: CircularProgressIndicator(
+                                value: item.progress > .02 && item.progress < 1
+                                    ? item.progress
+                                    : null,
+                                strokeWidth: 3,
+                                color: const Color(0xFFFFFFFF),
+                                backgroundColor: const Color(0x40FFFFFF),
+                              ),
+                            ),
+                    ),
+                  ),
+          ),
           if (item.alt.isNotEmpty)
             PositionedDirectional(
               start: 7,

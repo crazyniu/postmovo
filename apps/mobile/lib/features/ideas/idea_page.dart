@@ -11,6 +11,7 @@ import '../../core/offline.dart';
 import '../../core/session.dart';
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
@@ -271,6 +272,7 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
         if (!done) _close();
       },
       child: PmPage(
+        show: _ready,
         bar: NavBar(
           close: true,
           title: widget.id == null ? t.newIdea : t.idea,
@@ -296,31 +298,42 @@ class _IdeaPageState extends ConsumerState<IdeaPage> {
               alignment: AlignmentDirectional.centerStart,
               child: SmallButton(t.speakIt, icon: 'mic', onTap: _speak),
             ),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final m in _media)
-                  MediaTile(
-                    m,
-                    onRetry: () => _send(m),
-                    onRemove: () {
-                      _media.remove(m);
-                      _touch();
-                    },
-                  ),
-                Press(
-                  label: t.addPhotos,
-                  onTap: _pick,
-                  child: CustomPaint(
-                    painter: DashedFrame(color: c.ink3.withValues(alpha: .5), radius: 20),
-                    child: const SizedBox.square(
-                      dimension: 112,
-                      child: Center(child: PmIcon('plus', size: 22)),
+            AnimatedSize(
+              duration: context.calm
+                  ? const Duration(milliseconds: 1)
+                  : const Duration(milliseconds: 320),
+              curve: Motion.glide,
+              alignment: Alignment.topCenter,
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final m in _media)
+                    Rise.pop(
+                      key: ObjectKey(m),
+                      always: true,
+                      child: MediaTile(
+                        m,
+                        onRetry: () => _send(m),
+                        onRemove: () {
+                          _media.remove(m);
+                          _touch();
+                        },
+                      ),
+                    ),
+                  Press(
+                    label: t.addPhotos,
+                    onTap: _pick,
+                    child: CustomPaint(
+                      painter: DashedFrame(color: c.ink3.withValues(alpha: .5), radius: 20),
+                      child: const SizedBox.square(
+                        dimension: 112,
+                        child: Center(child: PmIcon('plus', size: 22)),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             if ((board?.groups.length ?? 0) > 1) ...[
               Text(t.ideaGroup, style: Ty.subS.on(c.ink2)),

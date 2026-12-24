@@ -491,19 +491,26 @@ class PmChip extends StatelessWidget {
           color: on ? c.solid : c.card,
           borderRadius: BorderRadius.circular(19),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 7,
-          children: [
-            if (mark != null) NetworkMark(mark!, size: 20),
-            if (icon != null) PmIcon(icon!, size: 16, color: on ? c.onSolid : c.ink2),
-            if (!iconOnly)
-              AnimatedDefaultTextStyle(
-                duration: Motion.tab,
-                style: Ty.subS.on(on ? c.onSolid : c.ink2),
-                child: Text(label),
-              ),
-          ],
+        child: AnimatedSize(
+          duration: context.calm
+              ? const Duration(milliseconds: 1)
+              : const Duration(milliseconds: 240),
+          curve: Motion.glide,
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 7,
+            children: [
+              if (mark != null) NetworkMark(mark!, size: 20),
+              if (icon != null) PmIcon(icon!, size: 16, color: on ? c.onSolid : c.ink2),
+              if (!iconOnly)
+                AnimatedDefaultTextStyle(
+                  duration: Motion.tab,
+                  style: Ty.subS.on(on ? c.onSolid : c.ink2),
+                  child: Text(label),
+                ),
+            ],
+          ),
         ),
       ),
     );

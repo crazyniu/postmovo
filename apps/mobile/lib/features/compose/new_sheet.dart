@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ui/controls.dart';
 import '../../ui/marks.dart';
+import '../../ui/motion.dart';
 import '../../ui/parts.dart';
 import '../../ui/tokens.dart';
 import '../ideas/kept_idea.dart';
@@ -68,7 +69,7 @@ class _NewSheet extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PmIcon(icon, size: 26, color: ink),
+              Rise.pop(order: 3, child: PmIcon(icon, size: 26, color: ink)),
               const Spacer(),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -93,7 +94,7 @@ class _NewSheet extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 7,
             children: [
-              PmIcon(icon, size: 24, color: c.ink),
+              Rise.pop(order: 5, child: PmIcon(icon, size: 24, color: c.ink)),
               Text(title, style: Ty.subS.on(c.ink2)),
             ],
           ),
@@ -102,7 +103,7 @@ class _NewSheet extends ConsumerWidget {
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: risen([
         Row(
           spacing: 12,
           children: [
@@ -151,7 +152,7 @@ class _NewSheet extends ConsumerWidget {
                 ),
           onTap: () => _go(context, '/drafts'),
         ),
-      ],
+      ]),
     );
   }
 }
