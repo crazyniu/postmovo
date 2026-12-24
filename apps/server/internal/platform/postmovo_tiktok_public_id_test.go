@@ -19,9 +19,9 @@ func TestTikTokNamesAPostOnlyOnceItIsPublic(t *testing.T) {
 	}{
 		{name: "public video", id: "7522222222222222222", want: "7522222222222222222"},
 		{name: "became public", id: submission, status: http.StatusOK, calls: 1, want: "7522222222222222222",
-			answer: `{"data":{"status":"PUBLISH_COMPLETE","publicaly_available_post_id":[7522222222222222222]},"error":{"code":"ok"}}`},
+			answer: `{"data":{"status":"PUBLISH_COMPLETE","publicaly_available_post_id":[7522222222222222222]},"error":{"code":"ok"}}`}, //nolint:misspell
 		{name: "only me", id: submission, status: http.StatusOK, calls: 1, notPublic: true,
-			answer: `{"data":{"status":"PUBLISH_COMPLETE","publicaly_available_post_id":[]},"error":{"code":"ok"}}`},
+			answer: `{"data":{"status":"PUBLISH_COMPLETE","publicly_available_post_id":[]},"error":{"code":"ok"}}`},
 		{name: "forgotten submission", id: submission, status: http.StatusBadRequest, calls: 1, notPublic: true,
 			answer: `{"data":{},"error":{"code":"invalid_publish_id","message":"gone"}}`},
 	} {
