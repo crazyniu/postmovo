@@ -244,6 +244,7 @@ type PublicationAuthorization struct {
 	ActorTokenID        string    `bun:"actor_token_id,notnull,default:''" json:"-"`
 	ActorClientID       string    `bun:"actor_client_id,notnull,default:''" json:"-"`
 	ActorClientName     string    `bun:"actor_client_name,notnull,default:''" json:"-"`
+	ActorApproves       bool      `bun:"actor_approves,notnull,default:false" json:"-"` // a signed-in person who could approve posts then
 	PublicationRevision int       `bun:"publication_revision,notnull" json:"publication_revision"`
 	SocialAccountID     string    `bun:"social_account_id,notnull" json:"social_account_id"`
 	TargetKey           string    `bun:"target_key,notnull" json:"target_key"`

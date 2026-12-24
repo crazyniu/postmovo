@@ -8,6 +8,7 @@ import (
 	"github.com/uptrace/bun"
 
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/publicationauth"
 	"github.com/openpost/backend/internal/testdb"
 )
 
@@ -84,6 +85,47 @@ func TestDeleteHandsOverWorkspacesThatWouldLoseTheirOnlyAdmin(t *testing.T) {
 		access = append(access, member.WorkspaceID+" "+member.UserID+" "+member.Role)
 	}
 	require.Equal(t, []string{"alone user-2 admin", "shared user-3 admin", "viewed user-2 admin"}, access)
+}
+
+// The worker sends a scheduled post only with the authorization its sender left.
+func TestWhatSomebodyScheduledStillGoesOutAfterTheirAccountIsGone(t *testing.T) {
+	t.Parallel()
+
+	db := testdb.New(t)
+	now := time.Now().UTC()
+	customer(t, db, "teammate", func(*models.User) {})
+	leaving := models.User{ID: "leaving", Email: "leaving@example.com", CreatedAt: now}
+	for _, model := range []any{
+		&leaving,
+		&models.OrganizationMember{OrganizationID: "teammate-org", UserID: "leaving", Role: models.OrganizationRoleMember, CreatedAt: now},
+		&models.WorkspaceMember{WorkspaceID: "teammate-workspace", UserID: "leaving", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusActive},
+		&[]models.Publication{
+			{ID: "scheduled", WorkspaceID: "teammate-workspace", CreatedByID: "leaving", Status: models.PublicationStatusScheduled},
+			{ID: "waiting", WorkspaceID: "teammate-workspace", CreatedByID: "teammate", Status: models.PublicationStatusDraft, ReviewEpoch: 1, ReviewState: "pending"},
+		},
+		&models.PublicationAuthorization{
+			ID: "receipt", BatchID: "batch", JobID: "job", WorkspaceID: "teammate-workspace", PublicationID: "scheduled", RenditionID: "rendition",
+			Action: publicationauth.ActionPublish, ActorOrigin: publicationauth.OriginBrowser, ActorUserID: "leaving", ActorSessionID: "session",
+			PublicationRevision: 1, SocialAccountID: "account", TargetKey: "account", ScheduledAt: now.Add(time.Hour),
+			ContentHash: "sha256:content", MediaHash: "sha256:media", SettingsHash: "sha256:settings", PolicyMode: publicationauth.PolicyScheduled,
+			ProviderPolicyMode: "provider.unspecified", ExecutionIntent: "production", ConfirmedAt: now,
+		},
+		&models.PublicationReview{ID: "request", PublicationID: "waiting", WorkspaceID: "teammate-workspace", RequestedBy: "teammate", ReviewerID: "leaving", Epoch: 1, SnapshotJSON: "{}", FingerprintsJSON: "{}", CreatedAt: now},
+	} {
+		_, err := db.NewInsert().Model(model).Exec(t.Context())
+		require.NoError(t, err)
+	}
+	_, err := db.NewUpdate().Model((*models.Publication)(nil)).Set("review_id = 'request'").Where("id = 'waiting'").Exec(t.Context())
+	require.NoError(t, err)
+
+	require.NoError(t, NewService(db, nil, nil).Delete(t.Context(), &leaving))
+
+	kept, err := db.NewSelect().Model((*models.PublicationAuthorization)(nil)).Where("id = 'receipt'").Exists(t.Context())
+	require.NoError(t, err)
+	require.True(t, kept)
+	var waiting models.Publication
+	require.NoError(t, db.NewSelect().Model(&waiting).Where("id = 'waiting'").Scan(t.Context()))
+	require.Equal(t, "needs_review", waiting.ReviewState, "nobody waits for somebody who is gone")
 }
 
 // customer has a workspace of their own, as after signing up.

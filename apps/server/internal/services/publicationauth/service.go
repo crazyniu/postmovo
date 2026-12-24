@@ -90,7 +90,8 @@ func CreateBatch(ctx context.Context, db bun.IDB, input BatchInput) (string, []m
 		return "", nil, err
 	}
 
-	if err := requireReviewAdmission(ctx, db, input); err != nil {
+	approves, err := requireReviewAdmission(ctx, db, input)
+	if err != nil {
 		return "", nil, err
 	}
 	resolved, err := resolveBatchTargets(ctx, db, input.PublicationID, input.Targets)
@@ -115,7 +116,9 @@ func CreateBatch(ctx context.Context, db bun.IDB, input BatchInput) (string, []m
 	}
 	receipts := make([]models.PublicationAuthorization, 0, len(resolved))
 	for index, target := range resolved {
-		receipts = append(receipts, receiptFromSnapshot(input, target, snapshots[index]))
+		receipt := receiptFromSnapshot(input, target, snapshots[index])
+		receipt.ActorApproves = approves
+		receipts = append(receipts, receipt)
 	}
 	if len(receipts) == 0 {
 		return "", nil, fmt.Errorf("publication has no destinations to authorize")
@@ -163,7 +166,8 @@ func CreateExplicit(ctx context.Context, db bun.IDB, input ExplicitInput) (strin
 	if err != nil {
 		return "", nil, err
 	}
-	if err := requireReviewAdmission(ctx, db, input.BatchInput); err != nil {
+	approves, err := requireReviewAdmission(ctx, db, input.BatchInput)
+	if err != nil {
 		return "", nil, err
 	}
 	snapshot, err := explicitSnapshot(ctx, db, input.PublicationID, input.RenditionID, input.Content, input.Media, input.Settings)
@@ -173,6 +177,7 @@ func CreateExplicit(ctx context.Context, db bun.IDB, input ExplicitInput) (strin
 	receipt := receiptFromSnapshot(input.BatchInput, JobTarget{
 		JobID: input.JobID, RenditionID: input.RenditionID, RunAt: input.RunAt,
 	}, snapshot)
+	receipt.ActorApproves = approves
 	if _, err := db.NewInsert().Model(&receipt).Exec(ctx); err != nil {
 		return "", nil, fmt.Errorf("store explicit publication authorization receipt: %w", err)
 	}
