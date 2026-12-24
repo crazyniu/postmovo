@@ -1149,7 +1149,9 @@ func pinterestPinURL(pinID string) string {
 // https://github.com/pinterest/api-description/blob/main/v5/openapi.yaml
 const pinterestDefaultCoverSecond = 1
 
-func pinterestVideoPinPayload(req *PublishRequest) (map[string]any, error) {
+// pinterestVideoSource names the uploaded video and its cover: the author's
+// picture, or an early frame of the video.
+func pinterestVideoSource(req *PublishRequest) (map[string]any, error) {
 	if len(req.Media) != 1 || len(req.PlatformMediaIDs) != 1 || strings.ToLower(strings.TrimSpace(req.Media[0].MimeType)) != "video/mp4" {
 		return nil, fmt.Errorf("pinterest video Pins require exactly one uploaded MP4 video")
 	}
@@ -1164,6 +1166,14 @@ func pinterestVideoPinPayload(req *PublishRequest) (map[string]any, error) {
 		source["cover_image_url"] = coverURL
 	} else {
 		return nil, fmt.Errorf("pinterest video Pin requires a public HTTPS cover image")
+	}
+	return source, nil
+}
+
+func pinterestVideoPinPayload(req *PublishRequest) (map[string]any, error) {
+	source, err := pinterestVideoSource(req)
+	if err != nil {
+		return nil, err
 	}
 	title := textutil.FirstNonEmpty(settingString(req.Settings, "pin_title"), req.Title)
 	description := textutil.FirstNonEmpty(strings.TrimSpace(req.Description), strings.TrimSpace(req.Content))

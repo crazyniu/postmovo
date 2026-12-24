@@ -163,7 +163,6 @@ describe('required provider settings', () => {
 			available_formats: [],
 			capability_revision: 'test',
 			compatible: false,
-			format_selection_required: false,
 			immediate_readiness: healthyReadiness(),
 			intents: [],
 			issues: [],

@@ -3,8 +3,8 @@ import { MEDIA_IMAGE_MAX_BYTES } from '../media-input';
 import {
 	ComposerSessionMediaQueue,
 	availablePasteMediaSlots,
-	hasUnsettledPasteMediaUploads,
-	selectPastedImageFiles,
+	pastedMediaFiles,
+	selectComposerFiles,
 	type ClipboardFileItem,
 	type PasteMediaUploadItem,
 	type PasteMediaUploadTarget
@@ -48,58 +48,47 @@ function deferred<T>(): Deferred<T> {
 	return { promise, resolve, reject };
 }
 
-describe('pasted image selection', () => {
-	it.each(['queued', 'uploading', 'paused', 'failed'] as const)(
-		'treats %s paste items as unsettled navigation state',
-		(status) => {
-			expect(
-				hasUnsettledPasteMediaUploads([
-					{
-						id: 'upload-1',
-						file: fakeFile('pending.png', 'image/png'),
-						previewURL: 'preview:pending',
-						target,
-						status,
-						progress: null,
-						error: ''
-					}
-				])
-			).toBe(true);
-		}
-	);
-
-	it('keeps native text and non-image paste behavior unless an eligible image fits', () => {
-		const image = fakeFile('clipboard.png', 'image/png');
-		const items = [
-			clipboardItem('string', 'text/plain', null),
-			clipboardItem('file', 'application/pdf', fakeFile('brief.pdf', 'application/pdf')),
-			clipboardItem('file', 'image/png', image)
-		];
-
-		expect(selectPastedImageFiles(items, 0).accepted).toEqual([]);
-		expect(selectPastedImageFiles(items.slice(0, 2), 1).accepted).toEqual([]);
-		expect(selectPastedImageFiles(items, 1).accepted).toEqual([image]);
+describe('files for a post', () => {
+	it('takes pictures and videos from a paste and leaves the rest to the editor', () => {
+		const picture = fakeFile('clipboard.png', 'image/png');
+		const video = fakeFile('clip.mov', 'video/quicktime');
+		const untyped = fakeFile('phone.mp4', '');
+		expect(
+			pastedMediaFiles([
+				clipboardItem('string', 'text/plain', null),
+				clipboardItem('file', 'application/pdf', fakeFile('brief.pdf', 'application/pdf')),
+				clipboardItem('file', 'image/png', picture),
+				clipboardItem('file', 'video/quicktime', video),
+				clipboardItem('file', '', untyped)
+			])
+		).toEqual([picture, video, untyped]);
 	});
 
-	it('enforces image size, empty-file, capacity, and duplicate validation', () => {
+	it('refuses empty, oversized, repeated and surplus files, each with its reason', () => {
 		const first = fakeFile('first.png', 'image/png', 10, 1);
-		const duplicate = fakeFile('first.png', 'image/png', 10, 1);
-		const second = fakeFile('second.webp', 'image/webp', 10, 2);
-		const items = [
-			clipboardItem('file', 'image/png', fakeFile('empty.png', 'image/png', 0)),
-			clipboardItem(
-				'file',
-				'image/jpeg',
-				fakeFile('large.jpg', 'image/jpeg', MEDIA_IMAGE_MAX_BYTES + 1)
-			),
-			clipboardItem('file', 'image/png', first),
-			clipboardItem('file', 'image/png', duplicate),
-			clipboardItem('file', 'image/webp', second)
+		const video = fakeFile('clip.mp4', 'video/mp4', MEDIA_IMAGE_MAX_BYTES + 1, 2);
+		const files = [
+			fakeFile('empty.png', 'image/png', 0),
+			fakeFile('large.jpg', 'image/jpeg', MEDIA_IMAGE_MAX_BYTES + 1),
+			fakeFile('notes.pdf', 'application/pdf'),
+			first,
+			fakeFile('first.png', 'image/png', 10, 1),
+			video,
+			fakeFile('surplus.webp', 'image/webp', 10, 3)
 		];
 
-		expect(selectPastedImageFiles(items, 2).accepted).toEqual([first, second]);
-		expect(selectPastedImageFiles(items, 2, ['first.png\u000010\u00001']).accepted).toEqual([
-			second
+		const { accepted, rejected } = selectComposerFiles(files, 2);
+		expect(accepted).toEqual([first, video]);
+		expect(rejected.map(({ reason }) => reason)).toEqual([
+			'empty',
+			'file_too_large',
+			'unsupported',
+			'duplicate',
+			'capacity'
+		]);
+		// A file that is already on its way counts as a repeat, not against the free places.
+		expect(selectComposerFiles([first, video], 1, ['first.png\u000010\u00001']).accepted).toEqual([
+			video
 		]);
 		expect(availablePasteMediaSlots(2, 1, 4)).toBe(1);
 		expect(availablePasteMediaSlots(4, 2, 4)).toBe(0);
@@ -219,41 +208,51 @@ describe('ComposerSessionMediaQueue', () => {
 		});
 	});
 
-	it('aborts to a retryable paused state without completing twice', async () => {
+	it('says what a video is going through and how far it is', async () => {
 		let latest: PasteMediaUploadItem[] = [];
-		const signals: AbortSignal[] = [];
-		let attempt = 0;
-		const completed: string[] = [];
+		let report!: Parameters<
+			ConstructorParameters<typeof ComposerSessionMediaQueue>[0]['upload']
+		>[0]['onProgress'];
+		const request = deferred<{ id: string }>();
 		const queue = new ComposerSessionMediaQueue<{ id: string }>({
-			upload: ({ signal }) => {
-				attempt += 1;
-				signals.push(signal);
-				if (attempt > 1) return Promise.resolve({ id: 'media-retry' });
-				return new Promise((_, reject) => {
-					signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
-				});
+			upload: ({ onProgress }) => {
+				report = onProgress;
+				return request.promise;
 			},
-			onComplete: (_, result) => {
-				completed.push(result.id);
-			},
+			onComplete: () => {},
 			onChange: (items) => (latest = items),
 			errorMessage: () => 'failed',
-			createPreviewURL: () => 'preview:cancel',
+			createPreviewURL: () => 'preview:clip',
 			revokePreviewURL: () => {},
-			createID: () => 'upload-cancel'
+			createID: () => 'upload-clip'
 		});
 
-		queue.enqueue([fakeFile('cancel.png', 'image/png')], target);
-		queue.cancel('upload-cancel');
-		await settle();
-		expect(signals[0].aborted).toBe(true);
-		expect(latest[0]).toMatchObject({ status: 'paused', progress: null });
-		expect(completed).toEqual([]);
+		queue.enqueue([fakeFile('clip.mov', 'video/quicktime')], target);
+		report({ stage: 'compressing', fraction: 0.4, indeterminate: false });
+		expect(latest[0]).toMatchObject({ status: 'uploading', stage: 'compressing', progress: 0.4 });
+		report({ stage: 'processing', fraction: 0, indeterminate: true });
+		expect(latest[0]).toMatchObject({ stage: 'processing', progress: null });
+	});
 
-		queue.retry('upload-cancel');
+	it('hands a finished file over and drops its upload in one step', async () => {
+		const events: string[] = [];
+		const queue = new ComposerSessionMediaQueue<{ id: string }>({
+			upload: async () => ({ id: 'media-1' }),
+			onComplete: (_, result) => {
+				events.push(result.id);
+				queueMicrotask(() => events.push('next turn'));
+			},
+			onChange: (items) => events.push(`${items.length} uploading`),
+			errorMessage: () => 'failed',
+			createPreviewURL: () => 'preview:first',
+			revokePreviewURL: () => {},
+			createID: () => 'upload-first'
+		});
+
+		queue.enqueue([fakeFile('first.png', 'image/png')], target);
 		await settle();
-		expect(completed).toEqual(['media-retry']);
-		expect(latest).toEqual([]);
+		// A pause in between would show the file twice.
+		expect(events.slice(-3)).toEqual(['media-1', '0 uploading', 'next turn']);
 	});
 
 	it('revokes previews and ignores a late completion from a stale generation', async () => {

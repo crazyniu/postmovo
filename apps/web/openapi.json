@@ -2321,7 +2321,7 @@
 						"type": "string"
 					},
 					"app_password": {
-						"description": "Bluesky app password (Settings \u003e App Passwords)",
+						"description": "Bluesky app password (Settings > App Passwords)",
 						"type": "string"
 					},
 					"handle": {
@@ -4342,7 +4342,7 @@
 						"type": "string"
 					},
 					"path": {
-						"description": "The page and filters to return to, such as /publications?channel=…\u0026tab=sent",
+						"description": "The page and filters to return to, such as /publications?channel=…&tab=sent",
 						"maxLength": 1024,
 						"minLength": 1,
 						"type": "string"
@@ -7008,7 +7008,7 @@
 						"type": "string"
 					},
 					"challenge": {
-						"description": "TXT value for _openpost.\u003chostname\u003e. Admins only",
+						"description": "TXT value for _openpost.<hostname>. Admins only",
 						"type": "string"
 					},
 					"hostname": {

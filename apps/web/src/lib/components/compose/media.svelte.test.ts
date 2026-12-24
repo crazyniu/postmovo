@@ -4,6 +4,8 @@ import { client } from '#lib/api/client.ts';
 import { ComposerMedia } from './media.svelte';
 
 type Host = ConstructorParameters<typeof ComposerMedia>[0];
+type UploadFile = NonNullable<ConstructorParameters<typeof ComposerMedia>[1]>;
+type StoredFile = Awaited<ReturnType<UploadFile>>;
 type Capability = {
 	output_profile: string;
 	media: { max_image_size_bytes: number };
@@ -13,7 +15,10 @@ type Capability = {
 const account = { id: 'bsky', platform: 'bluesky' };
 let post: ReturnType<typeof vi.spyOn>;
 
-function setup(overrides: { isSubmitting?: boolean; composerDestroyed?: boolean } = {}) {
+function setup(
+	overrides: { isSubmitting?: boolean; composerDestroyed?: boolean } = {},
+	uploadFile?: UploadFile
+) {
 	const resolvedCapabilities = {
 		bsky: {
 			output_profile: 'bluesky',
@@ -50,7 +55,7 @@ function setup(overrides: { isSubmitting?: boolean; composerDestroyed?: boolean 
 	let media!: ComposerMedia;
 	onTestFinished(
 		$effect.root(() => {
-			media = new ComposerMedia(host as unknown as Host);
+			media = new ComposerMedia(host as unknown as Host, uploadFile);
 		})
 	);
 	media.mediaMimeTypes = new Map([['big', 'image/jpeg']]);
@@ -159,4 +164,88 @@ it('does not treat a fit of a user-chosen media set as derived', async () => {
 
 	expect(host.getVariantMediaIds('bsky', 'p1')).toEqual(['small']);
 	expect(media.isFitDerived('bsky', 'p1')).toBe(false);
+});
+
+/** A composer on All with empty posts, whose uploads wait until the test ends them. */
+function emptyComposer(postKeys: string[]) {
+	const uploads: ((stored: StoredFile) => void)[] = [];
+	const { host, media } = setup({}, () => new Promise((resolve) => uploads.push(resolve)));
+	Object.assign(host, {
+		activeVariantAccountId: null,
+		activePostIndex: 0,
+		composerMediaLimit: 10,
+		posts: postKeys.map((key) => ({ key, mediaIds: [] })),
+		getVariantContent: () => null,
+		mergeMediaIds: (current: string[], added: string[]) => [...new Set([...current, ...added])],
+		startFirstComposition: vi.fn()
+	});
+	vi.spyOn(media, 'generateMissingMediaAltText').mockResolvedValue();
+	return { host, media, uploads };
+}
+
+const picture = () => new File(['x'], 'cat.jpg', { type: 'image/jpeg' });
+const storedPicture: StoredFile = {
+	id: 'cat',
+	url: '/media/cat',
+	mime_type: 'image/jpeg',
+	original_filename: 'cat.jpg',
+	alt_text: '',
+	size: 1,
+	source: 'upload',
+	asset_kind: 'media',
+	retention_class: 'library',
+	deduped: false,
+	processing_status: 'ready',
+	processing_progress: 100,
+	analysis_status: 'ready'
+};
+
+it('shows a chosen file in its post at once and keeps the same picture when it is stored', async () => {
+	const { host, media, uploads } = emptyComposer(['p1']);
+
+	expect(media.addFiles([picture()])).toBe(true);
+	const [upload] = media.pasteMediaUploads;
+	expect(upload).toMatchObject({ target: { postKey: 'p1' }, status: 'uploading' });
+
+	uploads[0](storedPicture);
+	await vi.waitFor(() => expect(host.posts[0].mediaIds).toEqual(['cat']));
+	expect(media.pasteMediaUploads).toEqual([]);
+	expect(media.localPreviews.get('cat')).toBe(upload.previewURL);
+});
+
+it('gives a dropped file to the post under the pointer, not also to the window behind it', () => {
+	const { media } = emptyComposer(['p1', 'p2']);
+	const dataTransfer = new DataTransfer();
+	dataTransfer.items.add(picture());
+
+	const over = new DragEvent('dragover', { dataTransfer, cancelable: true });
+	media.handleDragOver(over, 1);
+	media.handleDragOver(over);
+	expect(media.dropPostIndex).toBe(1);
+
+	const drop = new DragEvent('drop', { dataTransfer, cancelable: true });
+	media.handleDrop(drop, 1);
+	media.handleDrop(drop);
+	expect(media.dropPostIndex).toBeNull();
+	expect(media.pasteMediaUploads.map(({ target }) => target.postKey)).toEqual(['p2']);
+});
+
+it('describes a video for its own post and channel while it uploads', () => {
+	const { media } = emptyComposer(['p1']);
+	media.addFiles([new File(['x'], 'clip.mov', { type: 'video/quicktime' })]);
+	const [{ id }] = media.pasteMediaUploads;
+	expect(media.uploadingVideosFor('p1', null)).toEqual([]);
+
+	media.localVideos.set(id, { width: 1080, height: 1920, durationMs: 24_000 });
+	// Its size is left out: the file is converted first.
+	expect(media.uploadingVideosFor('p1', null)).toEqual([
+		{
+			media_id: id,
+			upload: { mime_type: 'video/mp4', width: 1080, height: 1920, duration_ms: 24_000 }
+		}
+	]);
+	expect(media.uploadingVideosFor('p1', 'bsky')).toEqual([]);
+
+	media.pasteMediaUploadQueue.remove(id);
+	expect(media.localVideos.size).toBe(0);
 });

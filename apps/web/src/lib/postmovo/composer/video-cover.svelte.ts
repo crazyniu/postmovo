@@ -37,6 +37,8 @@ type VideoCoverHost = Pick<
 	| 'updateAccountSetting'
 >;
 
+const files = { uploadMediaFile, openVideoFrames, captureVideoFrame };
+
 /**
  * PostMovo fork: the cover of a post's video. It is chosen once and stored in
  * the form each channel takes: a moment of the video, or a picture.
@@ -44,6 +46,7 @@ type VideoCoverHost = Pick<
 export class VideoCover {
 	private readonly host: VideoCoverHost;
 	private readonly media: ComposerMedia;
+	private readonly files: typeof files;
 
 	/** The channels the open dialog sets, or null while it is closed. */
 	editing = $state.raw<CoverChannel[] | null>(null);
@@ -51,9 +54,10 @@ export class VideoCover {
 	/** What the author chose here for the whole post, for channels that join it later. */
 	private chosen: Cover | null = null;
 
-	constructor(host: VideoCoverHost, media: ComposerMedia) {
+	constructor(host: VideoCoverHost, media: ComposerMedia, services = files) {
 		this.host = host;
 		this.media = media;
+		this.files = services;
 		let known = new Map<string, string>();
 		let postKey = '';
 		$effect(() => {
@@ -177,9 +181,9 @@ export class VideoCover {
 	};
 
 	private uploadFrame = async (source: string, timestampMs: number): Promise<string> => {
-		const frames = await openVideoFrames(source);
+		const frames = await this.files.openVideoFrames(source);
 		try {
-			const picture = await captureVideoFrame(frames.video, timestampMs, 1920);
+			const picture = await this.files.captureVideoFrame(frames.video, timestampMs, 1920);
 			return await this.upload(
 				new File([picture], `cover-frame-${timestampMs}.jpg`, { type: 'image/jpeg' })
 			);
@@ -189,7 +193,7 @@ export class VideoCover {
 	};
 
 	private upload = async (file: File): Promise<string> => {
-		const stored = await uploadMediaFile({
+		const stored = await this.files.uploadMediaFile({
 			workspaceId: this.host.selectedWorkspaceId,
 			file,
 			parentMediaId: this.host.posts[0]?.mediaIds.find(this.media.isVideo) ?? ''

@@ -82,6 +82,7 @@ type MediaHost = Pick<
  */
 export class ComposerMedia {
 	private readonly host: MediaHost;
+	private readonly uploadFile: typeof uploadMediaFile;
 
 	/** The post that would take the files being dragged. */
 	dropPostIndex = $state<number | null>(null);
@@ -177,7 +178,7 @@ export class ComposerMedia {
 
 	readonly pasteMediaUploadQueue = new ComposerSessionMediaQueue<MediaUploadResult>({
 		upload: async ({ file, target, signal, onProgress }) => {
-			const uploaded = await uploadMediaFile({
+			const uploaded = await this.uploadFile({
 				workspaceId: target.workspaceId,
 				file,
 				source: 'upload',
@@ -1239,8 +1240,9 @@ export class ComposerMedia {
 		this.releaseLocalPreviews([...this.localPreviews.keys()]);
 	};
 
-	constructor(host: MediaHost) {
+	constructor(host: MediaHost, uploadFile = uploadMediaFile) {
 		this.host = host;
+		this.uploadFile = uploadFile;
 		$effect(() => {
 			if (
 				this.pendingImagePreparationContext !== null &&

@@ -51,7 +51,6 @@ const linkFormat: components['schemas']['ResolvedAccountCapability'] = {
 	available_formats: [],
 	capability_revision: 'test',
 	compatible: true,
-	format_selection_required: false,
 	immediate_readiness: ready,
 	intents: [],
 	issues: [],
@@ -99,7 +98,6 @@ function renderFields(linked: boolean) {
 		valuesByAccount: { threads: { url: 'https://example.com/launch' } },
 		optionGroupsByAccount: {},
 		onChange: () => {},
-		onFormatChange: () => {},
 		onAddMedia: () => {},
 		linkedAccountIds: new Set(linked ? ['threads'] : [])
 	});
@@ -158,7 +156,6 @@ it('groups details per channel, opens the ones to fill and names options in word
 		valuesByAccount: { threads: { url: 'https://example.com/launch' }, tiktok: {} },
 		optionGroupsByAccount: {},
 		onChange: () => {},
-		onFormatChange: () => {},
 		onAddMedia: () => {}
 	});
 	const rows = screen.getByTestId('required-details-channel');
