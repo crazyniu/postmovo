@@ -96,6 +96,13 @@ func TestAnalyticsOverviewAllowsViewerButRefreshRequiresEditor(t *testing.T) {
 	require.Equal(t, platform.AnalyticsMetricAggregationCurrentSnapshot, overview.Accounts[0].MetricMetadata[platform.MetricFollowers].Aggregation)
 	require.Equal(t, "x", overview.Accounts[0].MetricMetadata[platform.MetricFollowers].Source)
 
+	inboxRequest := httptest.NewRequestWithContext(ctx, http.MethodGet, "/api/v1/analytics/inbox?workspace_id=ws-1&days=30", nil)
+	inboxRequest.Header.Set("Authorization", "Bearer web-token")
+	inboxResponse := httptest.NewRecorder()
+	e.ServeHTTP(inboxResponse, inboxRequest)
+	require.Equal(t, http.StatusOK, inboxResponse.Code, inboxResponse.Body.String())
+	require.Contains(t, inboxResponse.Body.String(), `"days":[]`)
+
 	body := bytes.NewBufferString(`{"workspace_id":"ws-1"}`)
 	refreshRequest := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/v1/analytics/refresh", body)
 	refreshRequest.Header.Set("Authorization", "Bearer web-token")

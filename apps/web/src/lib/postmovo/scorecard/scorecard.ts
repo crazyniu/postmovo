@@ -1,6 +1,6 @@
 // PostMovo fork: Buffer's scorecard. The week streak, this week's posting goal
-// and the comment score, read from one server summary that Home, the sidebar
-// streak and Community share.
+// and the comment score, read from one server summary that Home and the sidebar
+// streak share.
 import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import { m } from '#lib/paraglide/messages.js';
@@ -36,19 +36,6 @@ export function scorecardQueryOptions(workspaceId: string, timeZone: string, wee
 			});
 			return data;
 		}
-	};
-}
-
-// The comment score's parts, each 0 to 1, as the server weighs them: answered
-// share, speed (full within a day, none after two) and days with a reply.
-export type ScoreParts = { rate: number; speed: number; consistency: number };
-export function scoreParts(score: NonNullable<Scorecard['comment_score']>): ScoreParts {
-	const minutes = score.median_response_minutes;
-	const day = 24 * 60;
-	return {
-		rate: score.response_rate / 100,
-		speed: minutes === undefined ? 0 : Math.min(1, Math.max(0, 2 - minutes / day)),
-		consistency: score.active_days / 7
 	};
 }
 

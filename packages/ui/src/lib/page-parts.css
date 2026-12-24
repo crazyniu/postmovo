@@ -1000,15 +1000,25 @@
     display: none;
   }
 
-  /* Stat strip: numbers side by side in one frame, each with its name above it. */
-  [data-slot="stat-strip"] {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
+  /* Stat strip: numbers side by side in one frame, each with its name above it,
+     and under them the chart of the chosen one. */
+  [data-slot="stat-frame"] {
     border: var(--theme-border-width) var(--theme-border-style) var(--border);
     border-radius: var(--theme-radius-lg);
     background: var(--card);
     color: var(--card-foreground);
+  }
+  [data-slot="stat-strip"] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+  [data-slot="stat-chart"] {
+    display: grid;
+    align-content: center;
+    min-height: 19rem;
+    padding: var(--theme-page-gutter);
+    border-block-start: var(--theme-border-width) var(--theme-border-style) var(--border);
   }
   [data-slot="stat"] {
     display: flex;
@@ -1022,14 +1032,32 @@
   [data-slot="stat"] + [data-slot="stat"] {
     border-inline-start: var(--theme-border-width) var(--theme-border-style) var(--border);
   }
+  /* The whole cell takes the click of its choice. */
+  [data-slot="stat"][data-choice] {
+    position: relative;
+  }
+  [data-slot="stat-strip"]:has([data-choice]) > [data-slot="stat"] {
+    min-height: 4.75rem;
+  }
+  [data-slot="stat"][data-choice] > dd > button::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+  [data-slot="stat"][data-choice]:hover {
+    background: var(--muted);
+  }
+  [data-slot="stat"][data-chosen] {
+    box-shadow: inset 0 -2px 0 var(--foreground);
+  }
   [data-slot="stat"] > dt {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--theme-control-gap) * 0.75);
     max-width: 100%;
-    overflow: hidden;
     color: var(--muted-foreground);
     font-size: var(--theme-type-metadata-size);
-    text-overflow: ellipsis;
     text-transform: uppercase;
-    white-space: nowrap;
   }
   [data-slot="stat"] > dd,
   [data-slot="stat"] > dd > button {
@@ -1040,7 +1068,7 @@
   [data-slot="stat"] > dd > button {
     border-radius: var(--theme-radius-sm);
   }
-  [data-slot="stat"] > dd > button:hover [data-slot="stat-value"] {
+  [data-slot="stat"]:not([data-choice]) > dd > button:hover [data-slot="stat-value"] {
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }

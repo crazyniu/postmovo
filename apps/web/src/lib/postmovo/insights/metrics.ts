@@ -3,7 +3,8 @@ import { getLocaleTag } from '#lib/i18n.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { timeLocale } from '../preferences/personal.svelte.ts';
 import { formatShare, numberLabels } from '../publish/number-labels.ts';
-import type { MetricKey, StepLength } from './breakdown.ts';
+import type { Stat } from '../kit/stats.ts';
+import { changeSince, type MetricKey, type StepLength } from './breakdown.ts';
 import type { InsightsRange } from './insights.ts';
 
 export const metricLabel = (key: MetricKey) => numberLabels[key].label();
@@ -47,6 +48,31 @@ export function signed(value: number): string {
 	return `${value > 0 ? '+' : value < 0 ? '−' : ''}${compact(Math.abs(value))}`;
 }
 
+/**
+ * How a number moved since the period before, with that period's in the
+ * tooltip; nothing when there was no period before.
+ */
+export function movedSince(
+	{ now, before, better = 'more' }: Moved,
+	period: string,
+	write: (value: number) => string
+): Stat['change'] {
+	if (!now || before === undefined || !period) return undefined;
+	const change = changeSince(now, before);
+	const good = better === 'more' ? 1 : -1;
+	if (change === null) return { text: m.sidebar_new(), tone: good > 0 ? 'success' : 'neutral' };
+	return {
+		text: changeText(change),
+		tone: change === 0 ? 'neutral' : Math.sign(change) === good ? 'success' : 'destructive',
+		title: m.postmovo_analytics_before({ range: period, value: write(before ?? 0) })
+	};
+}
+interface Moved {
+	now: number | null;
+	before: number | null | undefined;
+	better?: 'more' | 'less';
+}
+
 const day = (options: Intl.DateTimeFormatOptions) => (value: string) =>
 	new Date(`${value}T12:00:00Z`).toLocaleDateString(getLocaleTag(), {
 		...options,
@@ -55,6 +81,9 @@ const day = (options: Intl.DateTimeFormatOptions) => (value: string) =>
 /** A day written YYYY-MM-DD as "Dec 9". */
 export const shortDay = day({ month: 'short', day: 'numeric' });
 export const longDay = day({ month: 'short', day: 'numeric', year: 'numeric' });
+/** "Dec 1, 2026 – Dec 9, 2026", or nothing without a range. */
+export const dateRange = (range: { start: string; end: string } | null) =>
+	range ? m.analytics_range_dates({ from: longDay(range.start), to: longDay(range.end) }) : '';
 export const monthName = day({ month: 'short', year: 'numeric' });
 export const stepName = (start: string, length: StepLength) =>
 	length === 'month' ? monthName(start) : shortDay(start);

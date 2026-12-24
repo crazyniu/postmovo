@@ -516,6 +516,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get how comments were answered
+         * @description Returns the comments received in a period, how many were replied to or marked answered, and how long replies took, in total, by day and by network. It reads the comments PostMovo already collected and never calls a network.
+         */
+        get: operations["get-inbox-analytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/publications/{id}": {
         parameters: {
             query?: never;
@@ -8157,6 +8177,104 @@ export interface components {
             item_id: string;
             tag_id: string;
         };
+        InboxAnalytics: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/InboxAnalytics.json
+             */
+            readonly $schema?: string;
+            /** @description Days with comments, oldest first */
+            days: components["schemas"]["InboxDay"][] | null;
+            /** @description Networks with comments, most comments first */
+            platforms: components["schemas"]["InboxPlatform"][] | null;
+            /** @description The same number of days before the range; absent for all time */
+            previous?: components["schemas"]["InboxNumbers"];
+            /** Format: date-time */
+            range_end: string;
+            /** Format: date-time */
+            range_start: string;
+            response_times: components["schemas"]["InboxResponseTime"][] | null;
+            total: components["schemas"]["InboxNumbers"];
+        };
+        InboxDay: {
+            /**
+             * Format: int64
+             * @description Of those, comments replied to or marked answered
+             */
+            answered: number;
+            /** @description The day the comments came in, in the Workspace timezone */
+            date: string;
+            /**
+             * Format: int64
+             * @description Median time to a reply; absent while nothing has one
+             */
+            median_response_minutes?: number;
+            /**
+             * Format: int64
+             * @description Comments other people left
+             */
+            received: number;
+            /**
+             * Format: int64
+             * @description Of those, comments with a reply
+             */
+            replied: number;
+        };
+        InboxNumbers: {
+            /**
+             * Format: int64
+             * @description Of those, comments replied to or marked answered
+             */
+            answered: number;
+            /**
+             * Format: int64
+             * @description Median time to a reply; absent while nothing has one
+             */
+            median_response_minutes?: number;
+            /**
+             * Format: int64
+             * @description Comments other people left
+             */
+            received: number;
+            /**
+             * Format: int64
+             * @description Of those, comments with a reply
+             */
+            replied: number;
+        };
+        InboxPlatform: {
+            /**
+             * Format: int64
+             * @description Of those, comments replied to or marked answered
+             */
+            answered: number;
+            /**
+             * Format: int64
+             * @description Median time to a reply; absent while nothing has one
+             */
+            median_response_minutes?: number;
+            platform: string;
+            /**
+             * Format: int64
+             * @description Comments other people left
+             */
+            received: number;
+            /**
+             * Format: int64
+             * @description Of those, comments with a reply
+             */
+            replied: number;
+        };
+        InboxResponseTime: {
+            /**
+             * Format: int64
+             * @description Replies that came within this many hours and after the step before; 0 is everything slower
+             */
+            hours: number;
+            /** Format: int64 */
+            replies: number;
+        };
         InboxSummary: {
             /**
              * Format: uri
@@ -15173,6 +15291,73 @@ export interface operations {
                     "application/json": string;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-inbox-analytics": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+                /** @description Reporting window: 7, 30, 90, 365 days, or 0 for all time. Custom dates override days. */
+                days?: number;
+                /** @description Inclusive start date (YYYY-MM-DD) in the Workspace timezone, supplied together with to */
+                from?: string;
+                /** @description Inclusive end date (YYYY-MM-DD) in the Workspace timezone, supplied together with from */
+                to?: string;
+                /** @description Optional comma-separated social account IDs */
+                account_ids?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxAnalytics"];
                 };
             };
             /** @description Bad Request */

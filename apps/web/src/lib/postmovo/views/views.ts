@@ -10,7 +10,8 @@ const viewPages: readonly { path: string; name: () => string }[] = [
 	{ path: '/create', name: m.common_create },
 	{ path: '/community', name: m.common_inbox },
 	{ path: '/community/mentions', name: m.common_mentions },
-	{ path: '/insights', name: m.common_analytics }
+	{ path: '/insights', name: m.common_analytics },
+	{ path: '/insights/inbox', name: m.common_analytics }
 ];
 
 // The workspace is the view's own, and one-shot parameters are not filters.

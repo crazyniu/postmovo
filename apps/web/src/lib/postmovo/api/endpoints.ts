@@ -238,6 +238,14 @@ export const apiPages = {
 			query: workspace
 		},
 		{
+			operation: 'get-inbox-analytics',
+			folder: 'analytics',
+			method: 'GET',
+			path: '/analytics/inbox',
+			title: m.postmovo_api_do_inbox_numbers,
+			query: { ...workspace, days: '30' }
+		},
+		{
 			operation: 'export-analytics',
 			folder: 'analytics',
 			method: 'GET',
