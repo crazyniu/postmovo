@@ -1,3 +1,4 @@
+import { toUserMessage, UserFacingError } from '#lib/errors.ts';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import {
 	type PasteMediaUploadItem,
@@ -176,8 +177,7 @@ export class ComposerMedia {
 		},
 		onComplete: (upload, result) => this.completePastedMediaUpload(upload, result),
 		onChange: (items) => (this.pasteMediaUploads = items),
-		errorMessage: (cause) =>
-			cause instanceof Error && cause.message ? cause.message : m.compose_upload_failed(),
+		errorMessage: (cause) => toUserMessage(cause, m.compose_upload_failed()),
 		maxConcurrentUploads: 3
 	});
 
@@ -448,7 +448,9 @@ export class ComposerMedia {
 		if (!currentMediaIds.includes(result.id)) {
 			const nextMediaIds = this.host.mergeMediaIds(currentMediaIds, [result.id]);
 			if (!nextMediaIds.includes(result.id)) {
-				throw new Error(m.media_upload_too_many({ maximum: this.host.composerMediaLimit }));
+				throw new UserFacingError(
+					m.media_upload_too_many({ maximum: this.host.composerMediaLimit })
+				);
 			}
 			this.setPasteTargetMediaIds(upload.target, nextMediaIds);
 		}
@@ -713,7 +715,7 @@ export class ComposerMedia {
 				return { status: 'skipped' };
 			this.host.error = m.compose_account_error({
 				account: destinationAccountLabel(account),
-				message: cause instanceof Error ? cause.message : m.compose_image_fit_failed()
+				message: toUserMessage(cause, m.compose_image_fit_failed())
 			});
 			return { status: 'failed' };
 		} finally {

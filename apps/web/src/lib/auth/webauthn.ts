@@ -1,3 +1,4 @@
+import { UserFacingError } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
 function decodeBase64URL(input: string): ArrayBuffer {
 	const normalized = input.replace(/-/g, '+').replace(/_/g, '/');
@@ -78,7 +79,7 @@ function serializeCredential(credential: PublicKeyCredential) {
 
 function requireWebAuthn() {
 	if (typeof window === 'undefined' || !window.PublicKeyCredential || !navigator.credentials) {
-		throw new Error(m.passkey_unsupported());
+		throw new UserFacingError(m.passkey_unsupported());
 	}
 }
 
@@ -86,7 +87,7 @@ export async function createPasskeyCredential(options: any) {
 	requireWebAuthn();
 	const credential = await navigator.credentials.create(toRegistrationOptions(options));
 	if (!credential || !(credential instanceof PublicKeyCredential)) {
-		throw new Error(m.passkey_register_cancelled());
+		throw new UserFacingError(m.passkey_register_cancelled());
 	}
 	return serializeCredential(credential);
 }
@@ -95,7 +96,7 @@ export async function getPasskeyAssertion(options: any) {
 	requireWebAuthn();
 	const credential = await navigator.credentials.get(toAuthenticationOptions(options));
 	if (!credential || !(credential instanceof PublicKeyCredential)) {
-		throw new Error(m.passkey_verify_cancelled());
+		throw new UserFacingError(m.passkey_verify_cancelled());
 	}
 	return serializeCredential(credential);
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { readQueryErrorMessage } from '#lib/query/error-message.ts';
+	import { toUserMessage } from '#lib/errors.ts';
 	import { createQuery } from '@tanstack/svelte-query';
 	import {
 		externalApplicationQueryKeys,
@@ -26,7 +26,11 @@
 	);
 	let installations = $derived<Installation[]>(installationsQuery.data ?? []);
 	let loading = $derived(installationsQuery.isPending);
-	let error = $derived(readQueryErrorMessage(installationsQuery.error) ?? '');
+	let error = $derived(
+		installationsQuery.error
+			? toUserMessage(installationsQuery.error, m.settings_action_failed())
+			: ''
+	);
 	let pendingRevocation = $state<PendingRevocation | null>(null);
 	let confirmOpen = $state(false);
 
@@ -56,7 +60,8 @@
 					params: { path: { id: pendingRevocation.installationID } }
 				});
 		const { error: apiError } = await request;
-		if (apiError) return { ok: false, message: apiError.detail ?? m.settings_action_failed() };
+		if (apiError)
+			return { ok: false, message: toUserMessage(apiError, m.settings_action_failed()) };
 		await queryClient.invalidateQueries({
 			queryKey: externalApplicationQueryKeys.installations(),
 			exact: true

@@ -1,3 +1,4 @@
+import { apiProblem } from '#lib/errors.ts';
 import type { components } from '#lib/api/types.js';
 import { client } from '#lib/api/client.ts';
 import type { MediaUploadResult } from '#lib/media-upload-client.ts';
@@ -11,7 +12,7 @@ export async function optimizeStoredImage(
 		params: { path: { id: mediaId } },
 		signal
 	});
-	if (error || !data) throw new Error(error?.detail || m.compose_image_fit_failed());
+	if (error || !data) throw apiProblem({ error });
 	return data.optimized ? data.media : null;
 }
 
@@ -33,6 +34,6 @@ export async function fitStoredImage(options: {
 		},
 		signal: options.signal
 	});
-	if (error || !data) throw new Error(error?.detail || m.compose_image_fit_failed());
+	if (error || !data) throw apiProblem({ error });
 	return data.media;
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiProblem } from '#lib/errors.ts';
 	import { onDestroy, onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import { client } from '#lib/api/client.ts';
@@ -125,7 +126,7 @@
 					? await client.POST('/accounts/pixelfed/exchange', { body })
 					: await client.POST('/accounts/mastodon/exchange', { body });
 			const { data, error: err } = exchange;
-			if (err) throw new Error(err.detail || copy.exchangeFailed);
+			if (err) throw apiProblem({ error: err });
 			if (!data?.workspace_id || !data.account_id) {
 				throw new Error(copy.exchangeFailed);
 			}

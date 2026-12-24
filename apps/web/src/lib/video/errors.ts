@@ -1,9 +1,10 @@
+import { toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { VideoPreparationError } from './types';
 
 export function videoPreparationErrorMessage(cause: unknown, fallback: string): string {
 	if (!(cause instanceof VideoPreparationError)) {
-		return cause instanceof Error ? cause.message : fallback;
+		return toUserMessage(cause, fallback);
 	}
 	switch (cause.code) {
 		case 'no-video-track':

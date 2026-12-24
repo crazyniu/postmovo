@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { readQueryErrorMessage } from '#lib/query/error-message.ts';
+	import { toUserMessage } from '#lib/errors.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { goto } from '$app/navigation';
@@ -45,10 +45,9 @@
 	const oidcProvidersQuery = createQuery(() => oidcProvidersQueryOptions(authQueryAPI));
 	const authConfiguration = $derived(authConfigurationQuery.data ?? null);
 	const oidcProviders = $derived(oidcProvidersQuery.data ?? []);
+	const failedQuery = $derived(authConfigurationQuery.error ?? oidcProvidersQuery.error);
 	const queryLoadError = $derived(
-		readQueryErrorMessage(authConfigurationQuery.error) ??
-			readQueryErrorMessage(oidcProvidersQuery.error) ??
-			''
+		failedQuery ? toUserMessage(failedQuery, m.auth_config_load_failed()) : ''
 	);
 
 	const needsMfa = $derived(mfaToken.length > 0);

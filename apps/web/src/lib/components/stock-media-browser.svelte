@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toUserMessage } from '#lib/errors.ts';
 	import { onDestroy, onMount } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
@@ -145,7 +146,7 @@
 			providers = await listStockProviders();
 			provider = providers.find((item) => supportsKind(item, kind))?.key ?? '';
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : m.stock_media_unavailable();
+			error = toUserMessage(cause, m.stock_media_unavailable());
 		} finally {
 			loading = false;
 		}
@@ -219,7 +220,7 @@
 			hasMore = response.has_more;
 			total = response.total;
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : m.stock_media_search_failed();
+			error = toUserMessage(cause, m.stock_media_search_failed());
 		} finally {
 			searching = false;
 		}

@@ -841,7 +841,7 @@
 			params: { path: { id: publication.id } }
 		});
 		if (response.error) {
-			showToast(response.error.detail || m.activity_dismiss_failed_error(), 'error');
+			showToast(toUserMessage(response.error, m.activity_dismiss_failed_error()), 'error');
 			return;
 		}
 		refreshPublishViews(publication.workspace_id);

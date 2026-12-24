@@ -271,7 +271,7 @@
 					hasPasskey: targetHasPasskey,
 					isCurrent: isCurrentRequest
 				}).catch((cause: Error) => {
-					if (isCurrentRequest()) error = cause.message;
+					if (isCurrentRequest()) error = toUserMessage(cause, m.settings_action_failed());
 					return undefined;
 				});
 		if (grant === null || grant === undefined) {

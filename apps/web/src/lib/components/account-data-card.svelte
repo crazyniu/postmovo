@@ -12,7 +12,7 @@
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { client, type AccountDeletionImpact } from '#lib/api/client.ts';
 	import { acquireReauthGrant, confirmationFailure } from '#lib/auth/reauth.ts';
-	import { apiProblem } from '#lib/errors.ts';
+	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { invalidatePasswordChangeDependencies } from '#lib/query/auth.ts';
 	import { queryClient } from '#lib/query/client.ts';
 	import { auth } from '#lib/stores/auth.ts';
@@ -105,7 +105,7 @@
 					hasPasskey,
 					isCurrent: isCurrentRequest
 				}).catch((error: Error) => {
-					if (isCurrentRequest()) showError(error.message);
+					if (isCurrentRequest()) showError(toUserMessage(error, m.settings_action_failed()));
 					return undefined;
 				});
 		if (!isCurrentRequest()) return;
@@ -166,7 +166,7 @@
 					hasPasskey,
 					isCurrent: isCurrentRequest
 				}).catch((error: Error) => {
-					if (isCurrentRequest()) showError(error.message);
+					if (isCurrentRequest()) showError(toUserMessage(error, m.settings_action_failed()));
 					return undefined;
 				});
 		if (!isCurrentRequest()) return;

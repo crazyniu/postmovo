@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toUserMessage } from '#lib/errors.ts';
 	import { untrack } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
@@ -51,7 +52,7 @@
 			await onConfirm(nextValue);
 			open = false;
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : m.common_rename_failed();
+			error = toUserMessage(cause, m.common_rename_failed());
 		} finally {
 			pending = false;
 		}

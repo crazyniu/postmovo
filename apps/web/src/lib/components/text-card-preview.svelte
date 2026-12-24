@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toUserMessage } from '#lib/errors.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import { LivePreview, LivePreviewError } from '#lib/live-preview.svelte.ts';
 	import { renderTextCardPreview } from '#lib/text-card-renderer.ts';
@@ -39,9 +40,7 @@
 			if (!latest) throw new LivePreviewError(m.text_card_preview_failed());
 			return renderTextCardPreview(latest, signal).catch((cause) => {
 				if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
-				throw new LivePreviewError(
-					cause instanceof Error ? cause.message : m.text_card_preview_failed()
-				);
+				throw new LivePreviewError(toUserMessage(cause, m.text_card_preview_failed()));
 			});
 		},
 		{ initialDelayMs: 350 }

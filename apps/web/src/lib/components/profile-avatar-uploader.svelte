@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toUserMessage, UserFacingError } from '#lib/errors.ts';
 	import { onDestroy } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
@@ -111,7 +112,7 @@
 			const response = await uploadAvatar(body, uploadController.signal, (value) => {
 				if (mounted && controller === uploadController) progress = value;
 			});
-			if (!response.avatar_url) throw new Error(m.avatar_upload_missing_url());
+			if (!response.avatar_url) throw new UserFacingError(m.avatar_upload_missing_url());
 			onComplete?.(response.avatar_url);
 			if (uploadController.signal.aborted || !mounted || controller !== uploadController) return;
 			open = false;
@@ -119,7 +120,7 @@
 			if (requestStarted) onUncertain?.();
 			if (cause instanceof DOMException && cause.name === 'AbortError') return;
 			if (!mounted || controller !== uploadController) return;
-			error = cause instanceof Error ? cause.message : m.avatar_upload_failed();
+			error = toUserMessage(cause, m.avatar_upload_failed());
 			onError?.(error);
 		} finally {
 			if (mounted && controller === uploadController) {
@@ -140,12 +141,12 @@
 		canvas.width = 1024;
 		canvas.height = 1024;
 		const context = canvas.getContext('2d');
-		if (!context) throw new Error(m.avatar_upload_prepare_failed());
+		if (!context) throw new UserFacingError(m.avatar_upload_prepare_failed());
 		context.drawImage(image, sourceX, sourceY, sourceSize, sourceSize, 0, 0, 1024, 1024);
 		const blob = await new Promise<Blob | null>((resolve) =>
 			canvas.toBlob(resolve, 'image/webp', 0.92)
 		);
-		if (!blob) throw new Error(m.avatar_upload_prepare_failed());
+		if (!blob) throw new UserFacingError(m.avatar_upload_prepare_failed());
 		return new File([blob], 'profile-avatar.webp', {
 			type: 'image/webp',
 			lastModified: Date.now()
@@ -162,7 +163,7 @@
 			};
 			image.onerror = () => {
 				URL.revokeObjectURL(url);
-				reject(new Error(m.avatar_upload_prepare_failed()));
+				reject(new UserFacingError(m.avatar_upload_prepare_failed()));
 			};
 			image.src = url;
 		});
@@ -197,12 +198,12 @@
 					onProgress(1);
 					resolve(parseAvatarUploadResponse(xhr.responseText));
 				} catch {
-					reject(new Error(m.avatar_upload_invalid_response()));
+					reject(new UserFacingError(m.avatar_upload_invalid_response()));
 				}
 			};
 			xhr.onerror = () => {
 				cleanup();
-				reject(new Error(m.avatar_upload_network_error()));
+				reject(new UserFacingError(m.avatar_upload_network_error()));
 			};
 			xhr.onabort = () => {
 				cleanup();

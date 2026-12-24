@@ -1,3 +1,4 @@
+import { apiProblem, UserFacingError } from '#lib/errors.ts';
 import { client } from '#lib/api/client.ts';
 import { queryClient } from './client';
 import { queryGET } from './transport';
@@ -69,10 +70,12 @@ export async function saveSavedMention(
 		body: { id, name, profiles }
 	});
 	if (isSessionUnauthorized(response)) settleQueryUnauthorized(session.authorizationIdentity);
-	if (!queryMutationSessionIsCurrent(session)) throw new Error(m.saved_mentions_save_failed());
-	if (error || !data) throw new Error(error?.detail ?? m.saved_mentions_save_failed());
+	if (!queryMutationSessionIsCurrent(session))
+		throw new UserFacingError(m.saved_mentions_save_failed());
+	if (error || !data) throw apiProblem({ error });
 	await queryClient.cancelQueries({ queryKey: savedMentionQueryKey(workspaceId), exact: true });
-	if (!queryMutationSessionIsCurrent(session)) throw new Error(m.saved_mentions_save_failed());
+	if (!queryMutationSessionIsCurrent(session))
+		throw new UserFacingError(m.saved_mentions_save_failed());
 	const saved = { ...data, profiles: data.profiles ?? [] };
 	queryClient.setQueryData<SavedMention[]>(savedMentionQueryKey(workspaceId), (entries) =>
 		[...(entries ?? []).filter((entry) => entry.id !== saved.id), saved].sort((a, b) =>
@@ -88,9 +91,10 @@ export async function deleteSavedMention(workspaceId: string, id: string) {
 	});
 	if (isSessionUnauthorized(response)) settleQueryUnauthorized(session.authorizationIdentity);
 	if (!queryMutationSessionIsCurrent(session) || error)
-		throw new Error(m.saved_mentions_save_failed());
+		throw new UserFacingError(m.saved_mentions_save_failed());
 	await queryClient.cancelQueries({ queryKey: savedMentionQueryKey(workspaceId), exact: true });
-	if (!queryMutationSessionIsCurrent(session)) throw new Error(m.saved_mentions_save_failed());
+	if (!queryMutationSessionIsCurrent(session))
+		throw new UserFacingError(m.saved_mentions_save_failed());
 	queryClient.setQueryData<SavedMention[]>(savedMentionQueryKey(workspaceId), (entries) =>
 		(entries ?? []).filter((entry) => entry.id !== id)
 	);

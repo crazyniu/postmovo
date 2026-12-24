@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toUserMessage } from '#lib/errors.ts';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -47,8 +48,7 @@
 			open = false;
 			await completeDestructiveAction(outcome);
 		} catch (error) {
-			failure =
-				error instanceof Error && error.message ? error.message : m.app_destructive_action_failed();
+			failure = toUserMessage(error, m.app_destructive_action_failed());
 		} finally {
 			pending = false;
 		}

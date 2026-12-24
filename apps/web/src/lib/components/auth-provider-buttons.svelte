@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toUserMessage } from '#lib/errors.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import type { OIDCProvider } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -43,7 +44,7 @@
 			window.location.assign(url);
 		} catch (cause) {
 			loadingProviderID = '';
-			onerror?.(cause instanceof Error ? cause.message : m.auth_sso_start_failed());
+			onerror?.(toUserMessage(cause, m.auth_sso_start_failed()));
 		}
 	}
 </script>
