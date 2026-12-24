@@ -3,6 +3,7 @@ package platform
 import (
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -40,7 +41,14 @@ func newFakeLemmy(t *testing.T) *httptest.Server {
 	// report the connected account's own vote as my_vote. Lemmy upvotes a
 	// comment for its author, so a positive score alone says nothing about
 	// the connected account.
-	mux.HandleFunc("/api/v3/comment/list", func(w http.ResponseWriter, _ *http.Request) {
+	// A list without max_depth holds 50 comments at most, and Lemmy refuses a
+	// higher limit with this error.
+	mux.HandleFunc("/api/v3/comment/list", func(w http.ResponseWriter, r *http.Request) {
+		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+		if r.URL.Query().Get("max_depth") == "" && limit > 50 {
+			http.Error(w, `{"error":"couldnt_get_comments"}`, http.StatusBadRequest)
+			return
+		}
 		_, _ = w.Write([]byte(`{"comments":[{"comment":{"id":11,"creator_id":9,"post_id":100,"content":"First!","published":"2026-09-01T10:00:00Z","path":"0.11","ap_id":"https://remote.example/comment/11"},"creator":{"id":9,"name":"viewer","actor_id":"https://remote.example/u/viewer"},"counts":{"comment_id":11,"score":1,"upvotes":1,"downvotes":0,"child_count":1}},{"comment":{"id":12,"creator_id":5,"post_id":100,"content":"Thanks","published":"2026-09-01T10:05:00Z","updated":"2026-09-01T10:30:00Z","path":"0.11.12","ap_id":"https://remote.example/comment/12"},"creator":{"id":5,"name":"rodrigo","actor_id":"https://home.example/u/rodrigo"},"counts":{"comment_id":12,"score":2,"upvotes":2,"downvotes":0,"child_count":0},"my_vote":1}]}`))
 	})
 	mux.HandleFunc("/api/v3/comment", func(w http.ResponseWriter, _ *http.Request) {
