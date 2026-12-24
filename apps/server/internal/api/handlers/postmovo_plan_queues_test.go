@@ -41,7 +41,7 @@ func TestAPostThatWaitedForAPlanGoesOn(t *testing.T) {
 		require.Equal(t, message, problem.Detail)
 		require.Empty(t, pendingRunAts(t, srv, postID))
 	}
-	refused("Your plan locks this channel. Choose a larger one to use it again.", "")
+	refused("Your plan locks this channel. Choose a larger one to use it again.", problemPaymentRequired)
 	plans.Sell(time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC))
 	refused("Choose a plan to publish and schedule posts.", problemPlanRequired)
 
