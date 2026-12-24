@@ -161,6 +161,9 @@ class Post {
   /// A channel did not take it yet and PostMovo goes on trying.
   bool get triesAgain => outlets.any((o) => o.triesAgain);
 
+  /// PostMovo sends it to at least one channel by itself.
+  bool get goesOut => outlets.any((o) => !o.byPerson);
+
   /// What the person still posts themselves.
   Iterable<Outlet> get turns => outlets.where((o) => o.waitsForPerson);
 

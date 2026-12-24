@@ -21,65 +21,12 @@ import '../../ui/plane.dart';
 import '../../ui/tokens.dart';
 import '../compose/time_sheet.dart';
 import 'post_card.dart';
+import 'post_numbers.dart';
 import 'posts_data.dart';
 
 final postProvider = FutureProvider.autoDispose.family<Post, String>(
   (ref, id) async => Post.of(await ref.watch(apiProvider).get('/publications/$id')),
 );
-
-/// What a published post brought so far, per channel. Null while no network has reported.
-class PostNumbers {
-  const PostNumbers(this.totals, this.byChannel, this.at, this.comments, this.unanswered);
-
-  final Map<String, int> totals;
-  final Map<String, Map<String, int>> byChannel;
-  final DateTime? at;
-  final int comments, unanswered;
-}
-
-final postNumbersProvider = FutureProvider.autoDispose.family<PostNumbers?, Post>((
-  ref,
-  post,
-) async {
-  final workspace = await ref.watch(workspaceProvider.future), api = ref.watch(apiProvider);
-  final day = DateFormat('yyyy-MM-dd'), at = post.ranAt ?? post.plannedAt;
-  if (at == null) return null;
-  final (numbers, talk) = await (
-    api.get('/analytics', {
-      'workspace_id': workspace.id,
-      'from': day.format(at.plusDays(-1)),
-      'to': day.format(at.plusDays(1).isAfter(DateTime.now()) ? DateTime.now() : at.plusDays(1)),
-      'sort': 'newest',
-      'limit': 100,
-    }),
-    api.get('/engagement', {'workspace_id': workspace.id, 'publication_id': post.id, 'limit': 100}),
-  ).wait;
-  final rows = (numbers['content'] as List? ?? const []).cast<Json>().where(
-    (r) => r['publication_id'] == post.id,
-  );
-  final byChannel = <String, Map<String, int>>{}, totals = <String, int>{};
-  DateTime? last;
-  for (final row in rows) {
-    final metrics = <String, int>{
-      for (final e in (row['metrics'] as Json? ?? const {}).entries)
-        if (e.value is num) e.key: (e.value as num).round(),
-    };
-    if (metrics.isEmpty) continue;
-    byChannel[row['account_id'] as String] = metrics;
-    metrics.forEach((key, value) => totals[key] = (totals[key] ?? 0) + value);
-    final seen = DateTime.tryParse(row['last_synced_at'] as String? ?? '')?.toLocal();
-    if (seen != null && (last == null || seen.isAfter(last))) last = seen;
-  }
-  final comments = (talk['items'] as List? ?? const []).cast<Json>();
-  if (byChannel.isEmpty && comments.isEmpty) return null;
-  return PostNumbers(
-    totals,
-    byChannel,
-    last,
-    comments.length,
-    comments.where((r) => r['read_at'] == null).length,
-  );
-});
 
 /// One post: planned, on its way, live, or not arrived.
 class PostPage extends ConsumerStatefulWidget {
@@ -105,8 +52,9 @@ class _PostPageState extends ConsumerState<PostPage> {
   void _watch(Post post) {
     final sending = post.state == PostState.sending;
     if (sending && _poll == null) {
+      // A channel that is tried again takes minutes.
       _poll = Timer.periodic(
-        const Duration(seconds: 3),
+        Duration(seconds: post.status == 'publishing' ? 3 : 15),
         (_) => ref.invalidate(postProvider(widget.id)),
       );
     } else if (!sending && _poll != null) {
@@ -118,6 +66,24 @@ class _PostPageState extends ConsumerState<PostPage> {
       WidgetsBinding.instance.addPostFrameCallback((_) => postsChanged(ref));
     }
     _wasSending = sending;
+  }
+
+  /// A published post also asks its networks for newer numbers.
+  Future<void> _refresh(Post post) async {
+    if (post.outlets.any((o) => o.isLive && !o.byPerson) && ref.read(canWriteProvider)) {
+      try {
+        await ref.read(apiProvider).post('/analytics/refresh', {
+          'workspace_id': (await ref.read(workspaceProvider.future)).id,
+          'publication_id': post.id,
+        });
+      } on ApiError {
+        // The numbers we have stay.
+      }
+    }
+    if (!mounted) return;
+    ref.invalidate(postNumbersProvider(post.id));
+    ref.invalidate(postProvider(widget.id));
+    await ref.read(postProvider(widget.id).future);
   }
 
   Future<bool> _do(Future<void> Function(Api api) action) async {
@@ -264,7 +230,7 @@ class _PostPageState extends ConsumerState<PostPage> {
             ? null
             : RoundButton('ellipsis', label: t.more, onTap: () => _more(post)),
       ),
-      onRefresh: () => ref.refresh(postProvider(widget.id).future),
+      onRefresh: () => _refresh(post),
       foot: !writes
           ? null
           : switch (post.state) {
@@ -546,35 +512,66 @@ class _PostPageState extends ConsumerState<PostPage> {
       PmRow(
         lead: Avatar(url: o.avatar, name: o.name, platform: o.platform),
         title: o.name,
-        sub: networkName(o.platform),
+        sub: _why(o, numbers) ?? networkName(o.platform),
+        maxSub: 3,
         end: _Mark('check', context.t.stateLive, context.c.ok),
-        onTap: o.link == null ? null : () => _openLink(o.link!),
+        onTap: _signsIn(o, numbers)
+            ? () => context.push('/channels/${o.channelId}/sign-in')
+            : o.link == null
+            ? null
+            : () => _openLink(o.link!),
       ),
   ]);
+
+  bool _signsIn(Outlet o, PostNumbers? numbers) =>
+      !o.byPerson &&
+      numbers?.byOutlet[o.id]?.missing == Missing.signIn &&
+      ref.watch(canWriteProvider);
+
+  /// Why a channel shows no numbers. Null when it has some, or is only waiting for the first.
+  String? _why(Outlet o, PostNumbers? numbers) {
+    if (numbers == null) return null;
+    final t = context.t, network = networkName(o.platform);
+    if (o.byPerson) return t.numbersByYou;
+    return switch (numbers.byOutlet[o.id]?.missing) {
+      Missing.quiet => t.numbersNone,
+      Missing.later => t.numbersRetry,
+      Missing.notPublic => t.numbersNotPublic(network),
+      Missing.signIn => t.numbersSignIn(o.name),
+      Missing.never => t.numbersNever(network),
+      Missing.gone => t.notThereAnyMore(network),
+      Missing.first || null => null,
+    };
+  }
 
   void _openLink(String link) => launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
 
   List<Widget> _live(Post post) {
-    final c = context.c, t = context.t, numbers = ref.watch(postNumbersProvider(post)).value;
-    final shown = numbers == null
-        ? const <(String, int)>[]
-        : [
-            for (final (key, name) in [
-              ('views', t.views),
-              ('impressions', t.impressions),
-              ('likes', t.likes),
-              ('comments', t.comments),
-              ('replies', t.replies),
-              ('shares', t.shares),
-              ('reposts', t.reposts),
-              ('saves', t.saves),
-            ])
-              if (numbers.totals[key] != null) (name, numbers.totals[key]!),
-          ].take(3).toList();
-    final bar = numbers?.totals.containsKey('views') ?? false ? 'views' : 'likes';
-    final most = numbers == null
-        ? 0
-        : numbers.byChannel.values.map((m) => m[bar] ?? 0).fold(0, (a, b) => a > b ? a : b);
+    final c = context.c, t = context.t, numbers = ref.watch(postNumbersProvider(post.id)).value;
+    final totals = numbers?.totals ?? const <String, int>{};
+    final shown = [
+      for (final (key, name) in [
+        ('seen', numbers?.byImpressions ?? false ? t.impressions : t.views),
+        ('likes', t.likes),
+        ('comments', t.comments),
+        ('shares', t.shares),
+        ('saves', t.saves),
+      ])
+        if (totals[key] case final int value) (name, value),
+    ].take(3).toList();
+    final bySeen = totals.containsKey('seen');
+    int? part(Outlet o) {
+      final own = numbers?.byOutlet[o.id];
+      return own?.missing != null ? null : (bySeen ? own?.seen : own?.figures['likes']);
+    }
+
+    final most = post.outlets.map((o) => part(o) ?? 0).fold(0, (a, b) => a > b ? a : b);
+    final waits = post.outlets.any(
+      (o) =>
+          !o.byPerson &&
+          (numbers?.byOutlet[o.id]?.missing ?? Missing.first) == Missing.first &&
+          numbers?.byOutlet[o.id]?.at == null,
+    );
     final count = NumberFormat.decimalPattern(Localizations.localeOf(context).toString());
     final links = post.outlets.where((o) => o.link != null).toList();
     return [
@@ -609,6 +606,7 @@ class _PostPageState extends ConsumerState<PostPage> {
             spacing: 12,
             children: [
               Row(
+                spacing: 14,
                 children: [
                   for (final (name, value) in shown)
                     Expanded(
@@ -629,19 +627,23 @@ class _PostPageState extends ConsumerState<PostPage> {
                     ),
                 ],
               ),
-              if (most > 0 && numbers!.byChannel.length > 1) ...[
+              if (post.outlets.length > 1) ...[
                 Divider(height: 1, color: c.line),
                 Text(
-                  bar == 'views' ? t.viewsByChannel : t.likesByChannel,
+                  !bySeen
+                      ? t.likesByChannel
+                      : numbers!.byImpressions
+                      ? t.impressionsByChannel
+                      : t.viewsByChannel,
                   style: Ty.subS.on(c.ink2),
                 ),
                 for (final o in post.outlets)
-                  if (numbers.byChannel[o.channelId]?[bar] case final int value)
+                  if (part(o) case final int value)
                     Row(
                       spacing: 10,
                       children: [
                         NetworkMark(o.platform, size: 24),
-                        Expanded(child: _Bar(value / most)),
+                        Expanded(child: _Bar(most == 0 ? 0 : value / most)),
                         SizedBox(
                           width: 52,
                           child: Text(
@@ -651,13 +653,23 @@ class _PostPageState extends ConsumerState<PostPage> {
                           ),
                         ),
                       ],
+                    )
+                  else
+                    Row(
+                      spacing: 10,
+                      children: [
+                        NetworkMark(o.platform, size: 24),
+                        Expanded(
+                          child: Text(_why(o, numbers) ?? t.numbersNone, style: Ty.sub.on(c.ink3)),
+                        ),
+                      ],
                     ),
               ],
             ],
           ),
         )
       else
-        _liveCard(post.outlets, null),
+        _liveCard(post.outlets, numbers),
       RowCard([
         if ((numbers?.comments ?? 0) > 0)
           PmRow(
@@ -687,7 +699,7 @@ class _PostPageState extends ConsumerState<PostPage> {
             onTap: () => SharePlus.instance.share(ShareParams(uri: Uri.parse(links.first.link!))),
           ),
       ]),
-      if (post.outlets.any((o) => !o.byPerson))
+      if (numbers?.at != null || waits)
         Center(
           child: Text(
             numbers?.at == null ? t.numbersLater : t.numbersFrom(context.fromNow(numbers!.at!)),
