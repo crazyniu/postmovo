@@ -22,7 +22,8 @@
 		channelSlotsQueryOptions,
 		removeSlots,
 		setSlotsActive,
-		suggestSlots
+		suggestSlots,
+		workspaceSlotsQueryOptions
 	} from '../channels/api.ts';
 	import { dayIsOn, daysFor, daysMissingTime, slotsByDay } from '../channels/schedule.ts';
 	import SettingRow from '../kit/setting-row.svelte';
@@ -38,6 +39,11 @@
 	const slotsQuery = createQuery(() => channelSlotsQueryOptions(workspaceId, channelId));
 	const slots = $derived(slotsQuery.data ?? []);
 	const byDay = $derived(slotsByDay(slots));
+	// What applies while this queue has no times of its own.
+	const shared = createQuery(() => ({
+		...workspaceSlotsQueryOptions(workspaceId),
+		enabled: slotsQuery.data?.length === 0
+	}));
 	const week = $derived(
 		[0, 1, 2, 3, 4, 5, 6].map((step) => (step + workspaceCtx.weekStartsOn) % 7)
 	);
@@ -201,8 +207,12 @@
 				tone="error"
 				message={toUserMessage(slotsQuery.error, m.postmovo_channel_schedule_load_failed())}
 			/>
-		{:else if slotsQuery.isSuccess && slots.length === 0}
-			<p class="text-muted-foreground">{m.postmovo_channel_uses_workspace_times()}</p>
+		{:else if slotsQuery.isSuccess && slots.length === 0 && shared.data}
+			<p class="text-muted-foreground">
+				{shared.data.length === 0
+					? m.postmovo_channel_uses_standard_times()
+					: m.postmovo_channel_uses_workspace_times()}
+			</p>
 		{/if}
 	{/snippet}
 </SettingSection>

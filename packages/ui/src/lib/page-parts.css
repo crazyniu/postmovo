@@ -1103,7 +1103,8 @@
     padding: var(--theme-page-gutter);
     border-block-end: var(--theme-border-width) var(--theme-border-style) var(--border);
   }
-  [data-slot="pane-part"]:empty {
+  /* `:empty` would miss a part that holds only the spaces of a component that shows nothing. */
+  [data-slot="pane-part"]:not(:has(*)) {
     display: none;
   }
 
