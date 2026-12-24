@@ -1,6 +1,7 @@
 package analytics
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -156,4 +157,12 @@ func TestNetworksAreNotAskedAfterTheirWindow(t *testing.T) {
 	queued, err := service.RefreshPost(t.Context(), account.WorkspaceID, post.ID)
 	require.NoError(t, err)
 	require.Zero(t, queued)
+}
+
+func TestNumbersThatWereNeverReadHaveNoTime(t *testing.T) {
+	t.Parallel()
+	answer, err := json.Marshal(ContentOverview{Status: "pending", PublishedAt: time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC)})
+	require.NoError(t, err)
+	require.NotContains(t, string(answer), "0001-01-01")
+	require.NotContains(t, string(answer), "collected_at")
 }

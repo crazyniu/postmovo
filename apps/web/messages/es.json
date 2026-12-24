@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "Actividad reciente de MCP",
 	"common_client_review": "Aprobación",
 	"settings_require_client_review": "Exigir aprobación para cada publicación",
-	"settings_require_client_review_description": "Un aprobador debe aprobar la versión actual antes de programar o publicar. Las republicaciones automáticas se detienen. Solo un administrador con sesión iniciada en PostMovo puede desactivarlo; los tokens de API y CLI no pueden.",
+	"settings_require_client_review_description": "Un aprobador o un administrador debe aprobar la versión actual antes de programar o publicar. Lo que envía un administrador cuenta como aprobado. Las republicaciones automáticas se detienen. Solo un administrador con sesión iniciada en PostMovo puede desactivarlo; los tokens de API y CLI no pueden.",
 	"settings_approver_review_only": "Acceso de aprobador solo para revisar",
 	"settings_approver_review_only_description": "Con el acceso solo para revisión, los aprobadores pueden ver publicaciones programadas y publicadas, además de las que se les envíen para revisar. No pueden abrir otros borradores, usar la biblioteca multimedia ni conectar canales.",
 	"settings_sunday": "Domingo",

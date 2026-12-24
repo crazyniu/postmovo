@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "Ostatnia aktywność MCP",
 	"common_client_review": "Akceptacja",
 	"settings_require_client_review": "Wymagaj akceptacji każdego posta",
-	"settings_require_client_review_description": "Akceptujący musi zatwierdzić bieżącą wersję, zanim post zostanie zaplanowany lub opublikowany. Automatyczne reposty są wstrzymane. Tylko administrator zalogowany do PostMovo może to wyłączyć; tokeny API i CLI nie mogą.",
+	"settings_require_client_review_description": "Akceptujący lub administrator musi zatwierdzić bieżącą wersję, zanim post zostanie zaplanowany lub opublikowany. To, co wysyła administrator, uznaje się za zaakceptowane. Automatyczne reposty są wstrzymane. Tylko administrator zalogowany do PostMovo może to wyłączyć; tokeny API i CLI nie mogą.",
 	"settings_approver_review_only": "Dostęp osoby akceptującej tylko do przeglądania",
 	"settings_approver_review_only_description": "Przy dostępie tylko do przeglądania osoby akceptujące widzą zaplanowane i opublikowane posty oraz posty przesłane im do akceptacji. Nie mogą otwierać innych wersji roboczych, korzystać z biblioteki multimediów ani łączyć kanałów.",
 	"settings_sunday": "Niedziela",

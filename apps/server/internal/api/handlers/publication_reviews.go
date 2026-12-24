@@ -139,8 +139,8 @@ func (h *PublicationHandler) requestPublicationReviewTx(ctx context.Context, tx 
 // Review decision failures. Each maps to one HTTP status for the single
 // decision and to one per-item outcome for approve-all.
 var (
-	errReviewAccessDenied = errors.New("client approval access required")
-	errReviewNotAssigned  = errors.New("only the assigned client can decide this review")
+	errReviewAccessDenied = errors.New("you need the Approver or Admin role in this workspace")
+	errReviewNotAssigned  = errors.New("only the person this post was sent to can approve it")
 	errReviewSuperseded   = errors.New("this post changed; ask the author to send a new review")
 	errReviewDecided      = errors.New("this post already has a review decision; refresh to see it")
 	errReviewNotPending   = errors.New("this post changed after it was reviewed; send it for review again")
@@ -180,7 +180,7 @@ func (h *PublicationHandler) decidePublicationReview(ctx context.Context, input 
 	return &PublicationReviewOutput{Body: response}, nil
 }
 
-// decidePublicationReviewTx records the assigned client's decision inside the
+// decidePublicationReviewTx records the assigned reviewer's decision inside the
 // caller's transaction. It reports whether it wrote; false means the same
 // decision was already recorded and is returned as a replay.
 func (h *PublicationHandler) decidePublicationReviewTx(ctx context.Context, tx bun.Tx, userID string, input publicationReviewDecision, notify bool) (PublicationReviewResponse, bool, error) {
@@ -358,13 +358,17 @@ func (h *PublicationHandler) preparePublicationReviewTx(ctx context.Context, tx 
 	if post.Status != models.PublicationStatusDraft {
 		return models.PublicationReview{}, huma.Error409Conflict("cancel the schedule before sending this post for review")
 	}
+	// PostMovo fork: an admin approves for the team, too. Nobody approves their own request.
 	reviewer := strings.TrimSpace(input.Body.ReviewerID)
-	valid, err := tx.NewSelect().Model((*models.WorkspaceMember)(nil)).Where("workspace_id = ? AND user_id = ? AND role = ? AND status = ?", post.WorkspaceID, reviewer, models.WorkspaceRoleApprover, models.WorkspaceMemberStatusActive).Exists(ctx)
+	valid, err := tx.NewSelect().Model((*models.WorkspaceMember)(nil)).
+		Where("workspace_id = ? AND user_id = ? AND status = ?", post.WorkspaceID, reviewer, models.WorkspaceMemberStatusActive).
+		Where("role IN (?)", bun.List(workspaceaccess.RolesMeeting(workspaceaccess.LevelApprove))).
+		Exists(ctx)
 	if err != nil {
 		return models.PublicationReview{}, err
 	}
-	if !valid {
-		return models.PublicationReview{}, huma.Error400BadRequest("choose an active client in this workspace")
+	if !valid || reviewer == userID {
+		return models.PublicationReview{}, huma.Error400BadRequest("choose another member of this workspace who can approve posts")
 	}
 	snapshot, err := h.loadPublicationRevisionResponseTx(ctx, tx, post)
 	if err != nil {
@@ -421,7 +425,7 @@ func (h *PublicationHandler) loadAssignedPublicationReviewTx(ctx context.Context
 		}
 		return nil, models.PublicationReview{}, err
 	}
-	if review.ReviewerID != userID || decision.Role != models.WorkspaceRoleApprover {
+	if review.ReviewerID != userID {
 		return nil, models.PublicationReview{}, errReviewNotAssigned
 	}
 	if post.ReviewID != input.ReviewID || post.ReviewEpoch != input.ExpectedEpoch {

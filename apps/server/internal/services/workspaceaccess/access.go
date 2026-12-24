@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -337,6 +338,13 @@ func roleMeetsLevel(role string, level Level) bool {
 	default:
 		return false
 	}
+}
+
+// RolesMeeting lists the roles that hold a level, for a query over members.
+func RolesMeeting(level Level) []string {
+	return slices.DeleteFunc([]string{
+		models.WorkspaceRoleAdmin, models.WorkspaceRoleEditor, models.WorkspaceRoleApprover, models.WorkspaceRoleViewer,
+	}, func(role string) bool { return !roleMeetsLevel(role, level) })
 }
 
 // RoleMeetsLevel exposes the role-to-capability mapping for callers that have

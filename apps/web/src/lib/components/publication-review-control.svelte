@@ -23,6 +23,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
+	import { approversFor } from '#lib/postmovo/team/approvers.ts';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Textarea } from '@openpost/ui/components/textarea';
@@ -69,11 +70,7 @@
 		),
 		enabled: open && Boolean(post?.id ?? publicationId)
 	}));
-	const clients = $derived(
-		(team.data?.members ?? []).filter(
-			(member) => member.role === 'approver' && member.status === 'active'
-		)
-	);
+	const clients = $derived(approversFor(team.data?.members, $auth.user?.id));
 	const canEdit = $derived(
 		Boolean(
 			workspaceCtx.currentWorkspace?.id === workspaceId && workspaceCtx.currentWorkspace.can_edit
@@ -92,6 +89,7 @@
 	const canSend = $derived(
 		!canDecide &&
 			canEdit &&
+			clients.length > 0 &&
 			Boolean(workspaceCtx.currentWorkspace?.client_reviews_enabled) &&
 			post?.status === 'draft'
 	);

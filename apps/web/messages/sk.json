@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "Nedávna aktivita MCP",
 	"common_client_review": "Schválenie",
 	"settings_require_client_review": "Vyžadovať schválenie každého príspevku",
-	"settings_require_client_review_description": "Schvaľovateľ musí schváliť aktuálnu verziu, až potom možno príspevok naplánovať alebo zverejniť. Automatické opätovné zverejňovanie sa zastaví. Vypnúť to môže iba správca prihlásený do PostMovo, tokeny API a CLI nie.",
+	"settings_require_client_review_description": "Schvaľovateľ alebo správca musí schváliť aktuálnu verziu, až potom možno príspevok naplánovať alebo zverejniť. Čo odošle správca, sa považuje za schválené. Automatické opätovné zverejňovanie sa zastaví. Vypnúť to môže iba správca prihlásený do PostMovo, tokeny API a CLI nie.",
 	"settings_approver_review_only": "Prístup schvaľovateľa iba na kontrolu",
 	"settings_approver_review_only_description": "Pri prístupe iba na kontrolu schvaľovatelia uvidia naplánované a zverejnené príspevky a príspevky odoslané na kontrolu. Nemôžu otvárať iné koncepty, používať knižnicu médií ani pripájať kanály.",
 	"settings_sunday": "Nedeľa",

@@ -4,25 +4,111 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"slices"
 
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/uptrace/bun"
 )
 
 var ErrReviewRequired = errors.New("this post requires approval of its current version before publishing")
 
-// ErrWorkspaceReviewRequired reports an unsubmitted post in a workspace that requires client review.
-var ErrWorkspaceReviewRequired = fmt.Errorf("%w; this workspace requires client review for every post, so send it to a client first", ErrReviewRequired)
+// ErrWorkspaceReviewRequired reports an unsubmitted post in a workspace that
+// requires approval for every post.
+var ErrWorkspaceReviewRequired error = reviewError("every post in this workspace needs approval before it goes out; request approval first")
+
+// ErrReviewedForItsTime reports a post whose approval covers its planned time,
+// sent out at another one.
+var ErrReviewedForItsTime error = reviewError("this post was approved for its planned time; change the time and request approval again to publish it sooner")
+
+// PostMovo fork: reviewError is an ErrReviewRequired that says why in one whole
+// sentence, so the app can show it in the reader's language.
+type reviewError string
+
+func (reason reviewError) Error() string { return string(reason) }
+
+func (reviewError) Unwrap() error { return ErrReviewRequired }
 
 func workspaceRequiresReview(ctx context.Context, db bun.IDB, workspaceID string) (bool, error) {
 	return db.NewSelect().Model((*models.Workspace)(nil)).Where("id = ? AND require_client_review = ?", workspaceID, true).Exists(ctx)
 }
 
+// RequireReviewFrom is the check when somebody sends a post. retimed says that
+// the post goes out at another time than the planned one.
+func RequireReviewFrom(ctx context.Context, db bun.IDB, publicationID string, sender Actor, retimed bool) error {
+	_, err := admitReview(ctx, db, publicationID, sender, retimed)
+	return err
+}
+
+// admitReview also reports a post that goes out on its sender's own right to approve.
+func admitReview(ctx context.Context, db bun.IDB, publicationID string, sender Actor, retimed bool) (bool, error) {
+	err := RequireReview(ctx, db, publicationID)
+	if err == nil && retimed {
+		err = requireUntimedReview(ctx, db, publicationID)
+	}
+	if !errors.Is(err, ErrReviewRequired) {
+		return false, err
+	}
+	approves, lookupErr := senderApproves(ctx, db, publicationID, sender)
+	if lookupErr != nil {
+		return false, lookupErr
+	}
+	if !approves {
+		return false, err
+	}
+	return true, nil
+}
+
+// PostMovo fork: what somebody who can approve sends out themselves counts as
+// approved. Otherwise the admin of a small team could publish neither an own
+// post under the rule nor a teammate's post after correcting it. A token never
+// counts, so an automation cannot get around an approval.
+func senderApproves(ctx context.Context, db bun.IDB, publicationID string, sender Actor) (bool, error) {
+	if sender.Origin != OriginBrowser {
+		return false, nil
+	}
+	return db.NewSelect().TableExpr("workspace_members AS member").
+		Join("JOIN publications AS publication ON publication.workspace_id = member.workspace_id").
+		Where("publication.id = ? AND member.user_id = ? AND member.status = ?", publicationID, sender.UserID, models.WorkspaceMemberStatusActive).
+		Where("member.role IN (?)", bun.List(workspaceaccess.RolesMeeting(workspaceaccess.LevelApprove))).
+		Exists(ctx)
+}
+
+// sentByApprover reports whether somebody who can approve has sent out exactly
+// this version, so a teammate can retry it or move it to another time.
+func sentByApprover(ctx context.Context, db bun.IDB, publicationID string) (bool, error) {
+	var sent []models.PublicationAuthorization
+	if err := db.NewSelect().Model(&sent).
+		Column("social_account_id", "target_key", "content_hash", "media_hash", "settings_hash").
+		Join("JOIN workspace_members AS member ON member.workspace_id = publication_authorization.workspace_id AND member.user_id = publication_authorization.actor_user_id").
+		Where("publication_authorization.publication_id = ? AND publication_authorization.action = ?", publicationID, ActionPublish).
+		Where("publication_authorization.actor_origin = ? AND member.status = ?", OriginBrowser, models.WorkspaceMemberStatusActive).
+		Where("member.role IN (?)", bun.List(workspaceaccess.RolesMeeting(workspaceaccess.LevelApprove))).
+		Scan(ctx); err != nil {
+		return false, err
+	}
+	if len(sent) == 0 {
+		return false, nil
+	}
+	current, err := reviewSnapshots(ctx, db, publicationID)
+	if err != nil {
+		return false, err
+	}
+	for _, snapshot := range current {
+		if !slices.ContainsFunc(sent, func(receipt models.PublicationAuthorization) bool {
+			return receipt.SocialAccountID == snapshot.SocialAccountID && receipt.TargetKey == snapshot.TargetKey &&
+				receipt.ContentHash == snapshot.ContentHash && receipt.MediaHash == snapshot.MediaHash &&
+				receipt.SettingsHash == snapshot.SettingsHash
+		}) {
+			return false, nil
+		}
+	}
+	return len(current) > 0, nil
+}
+
 // RequireReview runs at admission and again before a provider write. Posts that
 // were never submitted retain their ordinary publishing behavior unless their
-// workspace requires client review for every post.
+// workspace requires approval for every post.
 func RequireReview(ctx context.Context, db bun.IDB, publicationID string) error {
 	var post models.Publication
 	if err := db.NewSelect().Model(&post).Where("id = ?", publicationID).Scan(ctx); err != nil {
@@ -30,13 +116,14 @@ func RequireReview(ctx context.Context, db bun.IDB, publicationID string) error 
 	}
 	if post.ReviewID == "" {
 		required, err := workspaceRequiresReview(ctx, db, post.WorkspaceID)
-		if err != nil {
+		if err != nil || !required {
 			return err
 		}
-		if required {
-			return ErrWorkspaceReviewRequired
+		sent, err := sentByApprover(ctx, db, publicationID)
+		if err != nil || sent {
+			return err
 		}
-		return nil
+		return ErrWorkspaceReviewRequired
 	}
 	if post.ReviewState != "approved" {
 		return ErrReviewRequired
@@ -45,8 +132,11 @@ func RequireReview(ctx context.Context, db bun.IDB, publicationID string) error 
 	if err := db.NewSelect().Model(&review).Where("id = ? AND publication_id = ? AND epoch = ? AND decision = ?", post.ReviewID, post.ID, post.ReviewEpoch, "approved").Scan(ctx); err != nil {
 		return errors.Join(ErrReviewRequired, err)
 	}
-	// Removing or demoting the assigned client invalidates their publishing grant.
-	active, err := db.NewSelect().Model((*models.WorkspaceMember)(nil)).Where("workspace_id = ? AND user_id = ? AND status = ? AND role = ?", post.WorkspaceID, review.ReviewerID, models.WorkspaceMemberStatusActive, models.WorkspaceRoleApprover).Exists(ctx)
+	// Removing the reviewer, or taking away their right to approve, invalidates their publishing grant.
+	active, err := db.NewSelect().Model((*models.WorkspaceMember)(nil)).
+		Where("workspace_id = ? AND user_id = ? AND status = ?", post.WorkspaceID, review.ReviewerID, models.WorkspaceMemberStatusActive).
+		Where("role IN (?)", bun.List(workspaceaccess.RolesMeeting(workspaceaccess.LevelApprove))).
+		Exists(ctx)
 	if err != nil {
 		return err
 	}
@@ -75,9 +165,18 @@ func RequireReview(ctx context.Context, db bun.IDB, publicationID string) error 
 // Approval pins effective text, media defaults, destinations and provider
 // settings, independently of scheduling and delivery-generated projections.
 func ReviewFingerprints(ctx context.Context, db bun.IDB, publicationID string) (string, error) {
+	snapshots, err := reviewSnapshots(ctx, db, publicationID)
+	if err != nil {
+		return "", err
+	}
+	encoded, err := json.Marshal(snapshots)
+	return string(encoded), err
+}
+
+func reviewSnapshots(ctx context.Context, db bun.IDB, publicationID string) ([]Snapshot, error) {
 	var renditions []models.Rendition
 	if err := db.NewSelect().Model(&renditions).Column("id").Where("publication_id = ?", publicationID).Order("position").Scan(ctx); err != nil {
-		return "", err
+		return nil, err
 	}
 	// Replacement row IDs are not authorship. Preserve the authored destination
 	// order, with stable account and target identities inside each snapshot.
@@ -87,39 +186,39 @@ func ReviewFingerprints(ctx context.Context, db bun.IDB, publicationID string) (
 	}
 	snapshots, err := snapshotsForRenditions(ctx, db, publicationID, renditionIDs)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	for index := range snapshots {
 		snapshots[index].PublicationRevision = 0
 	}
-	encoded, err := json.Marshal(snapshots)
-	return string(encoded), err
+	return snapshots, nil
 }
 
-// Immediate delivery cannot replace the timing explicitly approved by a client.
-// Scheduled delivery and recovery retain their existing authored-time checks.
+// requireReviewAdmission runs in the transaction that queues a post.
 func requireReviewAdmission(ctx context.Context, db bun.IDB, input BatchInput) error {
-	if err := RequireReview(ctx, db, input.PublicationID); err != nil {
+	immediate := input.Action == ActionPublish && input.PolicyMode == PolicyImmediate
+	own, err := admitReview(ctx, db, input.PublicationID, input.Actor, immediate)
+	if err != nil || !own {
 		return err
 	}
-	if input.Action != ActionPublish || input.PolicyMode != PolicyImmediate {
-		return nil
-	}
-	var reviewID string
-	if err := db.NewSelect().Model((*models.Publication)(nil)).Column("review_id").Where("id = ?", input.PublicationID).Scan(ctx, &reviewID); err != nil {
-		return err
-	}
-	if reviewID == "" {
-		return nil
-	}
+	// A request that is still open ends here; its approver has nothing left to decide.
+	_, err = db.NewUpdate().Model((*models.Publication)(nil)).
+		Set("review_id = NULL").Set("review_state = ''").Set("review_epoch = review_epoch + 1").
+		Where("id = ? AND review_id IS NOT NULL", input.PublicationID).Exec(ctx)
+	return err
+}
+
+// Immediate delivery cannot replace the timing explicitly approved by a reviewer.
+// Scheduled delivery and recovery retain their existing authored-time checks.
+func requireUntimedReview(ctx context.Context, db bun.IDB, publicationID string) error {
 	timed, err := db.NewSelect().TableExpr("publication_reviews AS review").
 		Join("JOIN publications AS publication ON publication.review_id = review.id").
-		Where("publication.id = ? AND review.includes_schedule = ?", input.PublicationID, true).Exists(ctx)
+		Where("publication.id = ? AND review.includes_schedule = ?", publicationID, true).Exists(ctx)
 	if err != nil {
 		return err
 	}
 	if timed {
-		return fmt.Errorf("%w; change the approved schedule and resubmit before publishing now", ErrReviewRequired)
+		return ErrReviewedForItsTime
 	}
 	return nil
 }

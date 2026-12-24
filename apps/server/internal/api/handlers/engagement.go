@@ -80,8 +80,8 @@ type EngagementSyncState struct {
 	Status          string    `json:"status"`
 	ErrorCode       string    `json:"error_code"`
 	ErrorMessage    string    `json:"error_message"`
-	LastSuccessAt   time.Time `json:"last_success_at,omitempty"`
-	NextSyncAt      time.Time `json:"next_sync_at,omitempty"`
+	LastSuccessAt   time.Time `json:"last_success_at,omitempty,omitzero"`
+	NextSyncAt      time.Time `json:"next_sync_at,omitempty,omitzero"`
 }
 
 type RefreshCapabilitiesInput struct {

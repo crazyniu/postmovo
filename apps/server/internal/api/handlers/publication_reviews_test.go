@@ -77,7 +77,7 @@ func TestWorkspaceClientReviewRequirementBlocksUnsubmittedPosts(t *testing.T) {
 	require.ErrorIs(t, err, publicationauth.ErrReviewRequired)
 	response := publicationApplicationRequest(ctx, t, apiServer, http.MethodPost, "/api/v1/publications/"+post.ID+"/publish-now", map[string]any{"expected_revision": post.Revision})
 	require.Equal(t, http.StatusConflict, response.Code, response.Body.String())
-	require.Contains(t, response.Body.String(), "requires client review for every post")
+	require.Contains(t, response.Body.String(), "every post in this workspace needs approval")
 	count, err := srv.db.NewSelect().Model((*models.Job)(nil)).Where("scope_id = ?", post.ID).Count(ctx)
 	require.NoError(t, err)
 	require.Zero(t, count, "an unsubmitted post must not queue delivery")
@@ -130,4 +130,122 @@ func TestReviewEndpointsDoNotRevealStatusOutsideTheWorkspace(t *testing.T) {
 		require.Equal(t, http.StatusForbidden, decide.Code, "%s: %s", status, decide.Body.String())
 		require.NotContains(t, decide.Body.String(), "editable")
 	}
+}
+
+func signedIn(ctx context.Context, userID string) context.Context {
+	return publicationauth.WithActor(ctx, publicationauth.Actor{Origin: publicationauth.OriginBrowser, UserID: userID, SessionID: "session-" + userID})
+}
+
+// smallTeam is an admin ("user-1") and an editor ("client-1") without an approver.
+func smallTeam(t *testing.T, everyPost bool) (*mcpTestServer, publicationApplication) {
+	t.Helper()
+	t.Setenv("OPENPOST_CLIENT_REVIEWS_ENABLED", "true")
+	srv := newMCPTestServer(t)
+	seedHandlerUsers(t, srv.db, "client-1")
+	_, err := srv.db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "client-1", Role: models.WorkspaceRoleEditor, Status: models.WorkspaceMemberStatusActive}).Exec(t.Context())
+	require.NoError(t, err)
+	_, err = srv.db.NewUpdate().Model((*models.Workspace)(nil)).Set("require_client_review = ?", everyPost).Where("id = ?", "ws-1").Exec(t.Context())
+	require.NoError(t, err)
+	return srv, srv.handler.publicationHandler().publicationApplication()
+}
+
+func reviewRoutes(srv *mcpTestServer, authenticator middleware.Authenticator) *echo.Echo {
+	server := echo.New()
+	api := humaecho.NewV4WithGroup(server, server.Group("/api/v1"), huma.DefaultConfig("Test", "1"))
+	NewPublicationHandler(srv.db, authenticator, nil).RegisterRoutes(api)
+	return server
+}
+
+func TestAdminApprovesTheDraftOfAnEditor(t *testing.T) {
+	srv, app := smallTeam(t, true)
+	ctx := t.Context()
+	editor, admin := reviewRoutes(srv, reviewClientAuthenticator{}), reviewRoutes(srv, testAuthenticator{})
+	at := time.Now().UTC().Add(2 * time.Hour)
+	post, err := app.Create(ctx, "client-1", CreatePublicationBody{WorkspaceID: "ws-1", SourceText: "An editor's draft", SocialAccountIDs: []string{"account-1"}, ScheduledAt: &at})
+	require.NoError(t, err)
+	send := func(reviewerID string) (int, []byte) {
+		response := publicationApplicationRequest(ctx, t, editor, http.MethodPost, "/api/v1/publications/"+post.ID+"/reviews", map[string]any{"expected_revision": post.Revision, "reviewer_id": reviewerID, "note": ""})
+		return response.Code, response.Body.Bytes()
+	}
+
+	status, body := send("client-1")
+	require.Equal(t, http.StatusBadRequest, status, "nobody approves an own request: %s", body)
+	status, body = send("user-1")
+	require.Equal(t, http.StatusOK, status, string(body))
+	var review PublicationReviewResponse
+	require.NoError(t, json.Unmarshal(body, &review))
+	decision := map[string]any{"expected_epoch": 1, "decision": "approved", "feedback": ""}
+	path := "/api/v1/publications/" + post.ID + "/reviews/" + review.ID
+	require.Equal(t, http.StatusForbidden, publicationApplicationRequest(ctx, t, editor, http.MethodPut, path, decision).Code)
+	approval := publicationApplicationRequest(ctx, t, admin, http.MethodPut, path, decision)
+	require.Equal(t, http.StatusOK, approval.Code, approval.Body.String())
+
+	approved, err := app.Get(ctx, "client-1", post.ID)
+	require.NoError(t, err)
+	_, err = app.Schedule(signedIn(ctx, "client-1"), "client-1", post.ID, approved.Revision, providerreadiness.ExecutionIntentProduction)
+	require.NoError(t, err)
+	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID))
+	_, err = srv.db.NewUpdate().Model((*models.WorkspaceMember)(nil)).Set("role = ?", models.WorkspaceRoleEditor).Where("workspace_id = ? AND user_id = ?", "ws-1", "user-1").Exec(ctx)
+	require.NoError(t, err)
+	require.ErrorIs(t, publicationauth.RequireReview(ctx, srv.db, post.ID), publicationauth.ErrReviewRequired, "an approval ends with the right to give it")
+}
+
+func TestSignedInAdminSendsAnOwnPostWhereEveryPostNeedsApproval(t *testing.T) {
+	srv, app := smallTeam(t, true)
+	ctx := t.Context()
+	at := time.Now().UTC().Add(2 * time.Hour)
+	post, err := app.Create(ctx, "user-1", CreatePublicationBody{WorkspaceID: "ws-1", SourceText: "The admin's own post", SocialAccountIDs: []string{"account-1"}, ScheduledAt: &at})
+	require.NoError(t, err)
+
+	token := publicationauth.WithActor(ctx, publicationauth.Actor{Origin: publicationauth.OriginAPI, UserID: "user-1", TokenID: "token-1"})
+	_, err = app.Schedule(token, "user-1", post.ID, post.Revision, providerreadiness.ExecutionIntentProduction)
+	require.ErrorIs(t, err, publicationauth.ErrWorkspaceReviewRequired, "an automation cannot approve")
+	_, err = app.Schedule(signedIn(ctx, "user-1"), "user-1", post.ID, post.Revision, providerreadiness.ExecutionIntentProduction)
+	require.NoError(t, err)
+	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID), "the check before the provider write agrees")
+
+	// A teammate may move what the admin sent, and needs approval for another version.
+	resend := func(text *string, later time.Time) error {
+		scheduled, err := app.Get(ctx, "client-1", post.ID)
+		require.NoError(t, err)
+		require.NoError(t, app.Cancel(ctx, "client-1", post.ID, scheduled.Revision))
+		draft, err := app.Get(ctx, "client-1", post.ID)
+		require.NoError(t, err)
+		require.NoError(t, app.Update(ctx, "client-1", post.ID, PublicationUpdateBody{ExpectedRevision: draft.Revision, SourceText: text, ScheduledAt: &later}))
+		draft, err = app.Get(ctx, "client-1", post.ID)
+		require.NoError(t, err)
+		_, err = app.Schedule(signedIn(ctx, "client-1"), "client-1", post.ID, draft.Revision, providerreadiness.ExecutionIntentProduction)
+		return err
+	}
+	require.NoError(t, resend(nil, at.Add(time.Hour)))
+	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID))
+	changed := "Changed by the editor"
+	require.ErrorIs(t, resend(&changed, at.Add(2*time.Hour)), publicationauth.ErrWorkspaceReviewRequired)
+}
+
+func TestSignedInAdminSendsATeammatesPostAfterCorrectingIt(t *testing.T) {
+	srv, app := smallTeam(t, false)
+	ctx := t.Context()
+	at := time.Now().UTC().Add(2 * time.Hour)
+	post, err := app.Create(ctx, "client-1", CreatePublicationBody{WorkspaceID: "ws-1", SourceText: "A draft with a tpyo", SocialAccountIDs: []string{"account-1"}, ScheduledAt: &at})
+	require.NoError(t, err)
+	response := publicationApplicationRequest(ctx, t, reviewRoutes(srv, reviewClientAuthenticator{}), http.MethodPost, "/api/v1/publications/"+post.ID+"/reviews", map[string]any{"expected_revision": post.Revision, "reviewer_id": "user-1", "note": ""})
+	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+	sent, err := app.Get(ctx, "user-1", post.ID)
+	require.NoError(t, err)
+	text := "A draft without a typo"
+	require.NoError(t, app.Update(ctx, "user-1", post.ID, PublicationUpdateBody{ExpectedRevision: sent.Revision, SourceText: &text}))
+	corrected, err := app.Get(ctx, "user-1", post.ID)
+	require.NoError(t, err)
+	require.Equal(t, "needs_review", corrected.ReviewState)
+
+	_, err = app.Schedule(signedIn(ctx, "client-1"), "client-1", post.ID, corrected.Revision, providerreadiness.ExecutionIntentProduction)
+	require.ErrorIs(t, err, publicationauth.ErrReviewRequired, "the editor still waits for the approval")
+	_, err = app.Schedule(signedIn(ctx, "user-1"), "user-1", post.ID, corrected.Revision, providerreadiness.ExecutionIntentProduction)
+	require.NoError(t, err)
+	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID))
+	scheduled, err := app.Get(ctx, "user-1", post.ID)
+	require.NoError(t, err)
+	require.Empty(t, scheduled.ReviewState, "the request ends when the approver sends the post")
+	require.Empty(t, scheduled.ReviewID)
 }

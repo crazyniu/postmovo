@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "近期 MCP 活動",
 	"common_client_review": "審核",
 	"settings_require_client_review": "每則貼文都必須審核",
-	"settings_require_client_review_description": "貼文必須先由審核人核准目前版本，才能排程或發佈。自動重新發佈會停止。只有登入 PostMovo 的管理員才能關閉此設定。API 和 CLI 金鑰無法關閉。",
+	"settings_require_client_review_description": "貼文必須先由審核人或管理員核准目前版本，才能排程或發佈。管理員自己發出的貼文視為已核准。自動重新發佈會停止。只有登入 PostMovo 的管理員才能關閉此設定。API 和 CLI 金鑰無法關閉。",
 	"settings_approver_review_only": "僅限審核的審核人權限",
 	"settings_approver_review_only_description": "擁有僅限審核權限的審核人可以查看已排程和已發佈的貼文，以及傳送給他們審核的貼文。他們無法開啟其他草稿、使用媒體庫或連結頻道。",
 	"settings_sunday": "星期日",

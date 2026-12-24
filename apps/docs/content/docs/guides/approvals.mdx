@@ -9,16 +9,18 @@ With approvals, a teammate or a client reads a post before it is scheduled. They
 <BeforeYouStart>
 
 - The Team plan, or a Team trial. See [Plans, the free trial and billing](/guides/billing).
-- A workspace admin to invite the approver
+- Somebody who can approve: an admin of the workspace, or an approver an admin invites
 - The Editor or Admin role to send posts for approval
 
 </BeforeYouStart>
 
-## Add an approver
+## Choose who approves
 
-Open **Settings → Team**, choose **Invite team member**, enter the person's email and pick the **Approver** role. An approver can approve posts and connect channels, and cannot publish. See [Invite team members](/guides/team).
+Every admin of the workspace can approve posts. In a team of two, you invite your teammate as an **Editor** and approve their posts yourself.
 
-The approver can be a colleague or a client.
+To let somebody approve who should not write or publish, such as a client, open **Settings → Team**, choose **Invite team member**, enter their email and pick the **Approver** role. An approver can approve posts and connect channels, and cannot publish. See [Invite team members](/guides/team).
+
+Nobody approves their own request.
 
 ## Send a draft for approval
 
@@ -29,10 +31,10 @@ The approver can be a colleague or a client.
   </Step>
   <Step title="Choose Request approval.">
     Open the menu beside **Add to Queue** and select **Request approval**. The entry appears once
-    the workspace has an active approver.
+    somebody else in the workspace can approve.
   </Step>
-  <Step title="Choose the approver.">
-    Pick who should check it and add a note if it helps. The preview shows exactly what they will
+  <Step title="Choose who approves.">
+    Pick an admin or approver and add a note if it helps. The preview shows exactly what they will
     see.
   </Step>
   <Step title="Send it.">
@@ -43,13 +45,15 @@ The approver can be a colleague or a client.
 
 ## Approve or request changes
 
-The approver opens **Approvals** in the sidebar, which counts the waiting posts. Each waiting post shows who sent it, the note and a preview for every channel.
+The notification leads to the posts that wait for you. An approver also finds them under **Approvals** in the sidebar, which counts them. An admin opens the post in **Publish → Approvals** and chooses **View**. You see who sent the post, the note and a preview for every channel.
 
 - **Approve this version** approves the post as it was sent.
 - To send it back, write what should change under **Feedback** and choose **Request changes**.
 - **Approve all** approves every post in the list at once.
 
 Approval does not publish anything. It tells the author the post is ready.
+
+An admin can also correct the post and queue, schedule or share it at once. That counts as approval, and the request ends.
 
 ## Track what is waiting
 
@@ -70,9 +74,9 @@ Once a post is approved, open it and choose **Add to Queue** or a time, as with 
 
 By default only the posts you send need approval. To make it a rule, a workspace admin opens **Settings → General** and turns on **Require approval for every post**.
 
-From then on, no post can be scheduled or published until an approver has approved its current version. Only an admin signed in to PostMovo can turn the rule off. An API key cannot.
+From then on, no post can be scheduled or published until somebody has approved its current version. Editors see **Request approval** in place of **Add to Queue**. What an admin queues, schedules or shares themselves counts as approved.
 
-Add an active approver before you turn the rule on. Without one, nothing can be scheduled.
+The rule also holds for API keys and AI assistants, an admin's included. Only an admin signed in to PostMovo can turn it off.
 
 <Callout title="Limit what approvers see">
   **Review-only approver access**, in the same place, limits approvers to scheduled and published

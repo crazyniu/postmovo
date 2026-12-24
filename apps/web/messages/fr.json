@@ -1330,7 +1330,7 @@
 	"settings_mcp_activity": "Activité MCP récente",
 	"common_client_review": "Approbation",
 	"settings_require_client_review": "Exiger une approbation pour chaque publication",
-	"settings_require_client_review_description": "Un approbateur doit valider la version actuelle avant toute planification ou publication. Les republications automatiques s’arrêtent. Seul un administrateur connecté à PostMovo peut désactiver ce réglage ; les jetons d’API et de CLI ne le peuvent pas.",
+	"settings_require_client_review_description": "Un approbateur ou un administrateur doit valider la version actuelle avant toute planification ou publication. Ce qu’un administrateur envoie lui-même est considéré comme approuvé. Les republications automatiques s’arrêtent. Seul un administrateur connecté à PostMovo peut désactiver ce réglage ; les jetons d’API et de CLI ne le peuvent pas.",
 	"settings_approver_review_only": "Accès de l’approbateur limité à la révision",
 	"settings_approver_review_only_description": "Avec un accès limité à la révision, les approbateurs voient les posts programmés et publiés, ainsi que ceux qui leur sont envoyés pour révision. Ils ne peuvent pas ouvrir les autres brouillons, utiliser la bibliothèque multimédia ni connecter de canaux.",
 	"settings_sunday": "Dimanche",
