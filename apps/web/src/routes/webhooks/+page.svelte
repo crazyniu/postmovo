@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SettingsPage from '#lib/postmovo/settings/settings-page.svelte';
+	import WebhooksPage from '#lib/postmovo/webhooks/webhooks-page.svelte';
 </script>
 
-<SettingsPage tab="webhooks" />
+<WebhooksPage />

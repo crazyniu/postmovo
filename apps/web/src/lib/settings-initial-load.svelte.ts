@@ -5,10 +5,7 @@ export const SETTINGS_INITIAL_LOAD_PARTICIPANT = {
 	notifications: 'notifications.preferences',
 	queueReminders: 'notifications.queue-reminders',
 	security: 'security.status',
-	authSessions: 'security.sessions',
-	apiTokens: 'developer.tokens',
-	mcpActivity: 'developer.mcp-activity',
-	members: 'workspace.members'
+	authSessions: 'security.sessions'
 } as const;
 
 export type SettingsInitialLoadParticipantID =
@@ -54,13 +51,6 @@ export function getSettingsInitialLoadPlan(
 				SETTINGS_INITIAL_LOAD_PARTICIPANT.security,
 				SETTINGS_INITIAL_LOAD_PARTICIPANT.authSessions
 			]);
-		case 'developer':
-			return scopedPlan(tab, scope.userID, [
-				SETTINGS_INITIAL_LOAD_PARTICIPANT.apiTokens,
-				SETTINGS_INITIAL_LOAD_PARTICIPANT.mcpActivity
-			]);
-		case 'members':
-			return scopedPlan(tab, scope.workspaceID, [SETTINGS_INITIAL_LOAD_PARTICIPANT.members]);
 		default:
 			return { key: `${tab}:`, participants: NO_PARTICIPANTS };
 	}

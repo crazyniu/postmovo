@@ -192,9 +192,9 @@ const settingsDestinationDefinitions = [
 
 export type SettingsTabID = (typeof settingsDestinationDefinitions)[number]['id'];
 export type SettingsDestinationID = SettingsTabID;
-/** Everything the Settings page can show itself; Connections is a page apart. */
-export type SettingsPanelID = Exclude<SettingsTabID, 'channels'>;
 type DeclaredSettingsDestination = (typeof settingsDestinationDefinitions)[number];
+/** What the Settings page shows itself, without the pages of their own. */
+export type SettingsPanelID = Exclude<DeclaredSettingsDestination, { readonly path: string }>['id'];
 
 export interface SettingsDestination {
 	id: SettingsDestinationID;

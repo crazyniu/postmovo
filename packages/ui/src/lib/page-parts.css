@@ -26,6 +26,24 @@
     flex: 1 1 14rem;
   }
 
+  /* Note: one quiet line that says what the list below is about. */
+  [data-slot="page-note"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--theme-control-gap) * 0.75);
+    color: var(--muted-foreground);
+  }
+
+  /* List heading: the name of a further list on the same page, and its action. */
+  [data-slot="list-heading"] {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--theme-page-gutter);
+    margin-block-start: var(--theme-page-gutter);
+  }
+
   /* Table: a square card with a quiet uppercase head. */
   [data-slot="table-frame"] {
     overflow: hidden;
@@ -512,6 +530,78 @@
     color: var(--muted-foreground);
   }
 
+  /* Icon tile: stands for a thing without a picture, at the head of its drawer. */
+  [data-slot="icon-tile"] {
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--theme-control-height) * 1.4);
+    aspect-ratio: 1;
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--card);
+  }
+
+  /* Copy line: a value people paste elsewhere, beside its copy button. */
+  [data-slot="copy-line"] {
+    display: flex;
+    align-items: start;
+    gap: var(--theme-control-gap);
+    min-width: 0;
+    padding: var(--theme-panel-padding);
+    border: var(--theme-border-width) var(--theme-border-style) var(--border);
+    border-radius: var(--theme-radius-lg);
+    background: var(--background);
+  }
+  [data-slot="copy-line"] code {
+    flex: 1 1 0%;
+    min-width: 0;
+    padding-block: calc(var(--theme-panel-padding) * 0.25);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  /* Meter: how much of a limit is used. */
+  [data-slot="meter"] {
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: var(--theme-radius-pill);
+    background: var(--muted);
+  }
+  [data-slot="meter"] > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+  }
+  [data-slot="meter"][data-tone="near"] > span {
+    background: var(--warning-foreground);
+  }
+  [data-slot="meter"][data-tone="full"] > span {
+    background: var(--destructive);
+  }
+
+  /* Activity bars: how much happened, step by step, with the failed part on top. */
+  [data-slot="activity-bars"] {
+    display: flex;
+    align-items: end;
+    gap: 1px;
+    height: 3rem;
+    border-bottom: var(--theme-border-width) var(--theme-border-style) var(--border);
+  }
+  [data-slot="activity-bar"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 3px 3px 0 0;
+    background: color-mix(in oklab, var(--muted-foreground) 26%, transparent);
+  }
+  [data-slot="activity-bar"] > span {
+    display: block;
+    background: var(--destructive);
+  }
+
   /* Choice list: one row per thing that can be ticked or picked. */
   [data-slot="choice-list"] {
     display: grid;
@@ -543,12 +633,24 @@
   [data-slot="choice"]:is(label, button):not(:disabled):hover {
     background: var(--navigation-hover);
   }
+  [data-slot="choice"]:has([role="radio"][data-state="checked"]) {
+    background: var(--navigation-hover);
+  }
+  [data-slot="choice"] [role="radio"][data-state="unchecked"] {
+    border-color: var(--muted-foreground);
+  }
   [data-slot="choice"] + [data-slot="choice"],
   li + li > [data-slot="choice"] {
     border-top: var(--theme-border-width) var(--theme-border-style) var(--border);
   }
   [data-slot="choice"]:is(:disabled, [data-disabled]) {
     color: var(--muted-foreground);
+  }
+
+  /* Dialog: a box in the middle of the window, on the ground of every other box. */
+  [data-slot="dialog-content"][role] {
+    background: var(--card);
+    color: var(--card-foreground);
   }
 
   /* Drawer: a sheet at the end of the window, one of three widths. */

@@ -1,6 +1,6 @@
-// PostMovo fork: what Settings › API shows that is not markup — which tokens
-// are the person's keys and which belong to a connected assistant or app, how
-// full a request window is, and how a typed list of redirect URLs is read.
+// What the API keys page shows that is not markup: which tokens are the
+// person's keys and which belong to a connected assistant or app, what the
+// toolbar leaves of them, and how a typed list of redirect URLs is read.
 
 type Token = { client_id?: string; scope: string; status: string };
 
@@ -20,18 +20,27 @@ export function integrationTokens<T extends Token>(tokens: readonly T[]): T[] {
 	return tokens.filter((token) => heldByIntegration(token) && token.status === 'active');
 }
 
-export type UsageTone = 'ok' | 'near' | 'full';
-
-/** How much of a request window is used, as a whole percentage from 0 to 100. */
-export function usagePercent(used: number, limit: number): number {
-	if (limit <= 0) return 0;
-	return Math.min(100, Math.max(0, Math.round((used / limit) * 100)));
+export interface KeyFilter {
+	search: string;
+	/** '' shows working keys and expired ones. */
+	status: '' | 'active' | 'expired';
+	/** '' shows every permission. */
+	scope: string;
 }
 
-/** Near from 80% of the window; full when no request is left. */
-export function usageTone(used: number, limit: number): UsageTone {
-	if (limit > 0 && used >= limit) return 'full';
-	return usagePercent(used, limit) >= 80 ? 'near' : 'ok';
+/** The keys the toolbar leaves; the search reads a key's name and its start. */
+export function filterKeys<T extends Token & { name: string; token_prefix: string }>(
+	keys: readonly T[],
+	{ search, status, scope }: KeyFilter
+): T[] {
+	const wanted = search.trim().toLocaleLowerCase();
+	return keys.filter(
+		(key) =>
+			(!status || key.status === status) &&
+			(!scope || key.scope === scope) &&
+			(key.name.toLocaleLowerCase().includes(wanted) ||
+				key.token_prefix.toLocaleLowerCase().includes(wanted))
+	);
 }
 
 /** One redirect URL per line: outer spaces, empty lines and repeats are dropped. */

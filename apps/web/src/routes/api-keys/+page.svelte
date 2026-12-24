@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SettingsPage from '#lib/postmovo/settings/settings-page.svelte';
+	import ApiKeysPage from '#lib/postmovo/api/api-keys-page.svelte';
 </script>
 
-<SettingsPage tab="developer" />
+<ApiKeysPage />
