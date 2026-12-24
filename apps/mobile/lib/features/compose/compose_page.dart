@@ -1,0 +1,1085 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api.dart';
+import '../../core/days.dart';
+import '../../core/session.dart';
+import '../../core/words.dart';
+import '../../l10n/strings.dart';
+import '../../models/people.dart';
+import '../../models/post.dart';
+import '../../ui/controls.dart';
+import '../../ui/marks.dart';
+import '../../ui/parts.dart';
+import '../../ui/plane.dart';
+import '../../ui/tokens.dart';
+import '../account/account_data.dart';
+import '../posts/post_card.dart';
+import '../posts/posts_data.dart';
+import 'channel_settings.dart';
+import 'composer.dart';
+import 'planned_page.dart';
+import 'preview_page.dart';
+import 'time_sheet.dart';
+
+/// Where a new post starts: at a free time, from a picture, from another post, from an idea.
+class ComposeStart {
+  const ComposeStart({
+    this.at,
+    this.files = const [],
+    this.media = const [],
+    this.text = '',
+    this.copyOf,
+    this.onCreated,
+  });
+
+  final DateTime? at;
+  final List<XFile> files;
+  final String text;
+  final String? copyOf;
+
+  /// Pictures that are on the server already.
+  final List<Json> media;
+  final Future<void> Function(String postId)? onCreated;
+}
+
+class ComposePage extends ConsumerStatefulWidget {
+  const ComposePage({super.key, this.id, this.start = const ComposeStart()});
+
+  final String? id;
+  final ComposeStart start;
+
+  @override
+  ConsumerState<ComposePage> createState() => _ComposePageState();
+}
+
+class _ComposePageState extends ConsumerState<ComposePage> {
+  Composer? _post;
+  Object? _error;
+
+  /// Null shows the shared text, otherwise one channel's version.
+  String? _tab;
+  final _texts = <TextEditingController>[];
+  final _own = TaggedText();
+  final _focus = FocusNode();
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = null);
+    try {
+      final workspace = await ref.read(workspaceProvider.future), start = widget.start;
+      final post = Composer(ref.read(apiProvider), workspace.id);
+      if (widget.id != null) {
+        await post.open(widget.id!);
+      } else if (start.copyOf != null) {
+        post.copy(await post.api.get('/publications/${start.copyOf}'));
+      } else {
+        final channels = await ref.read(channelsProvider.future),
+            only = ref.read(channelFilterProvider);
+        final locked = await _locked();
+        post.channels.addAll(
+          channels
+              .where((ch) => ch.active && !ch.signedOut && !locked.contains(ch.id))
+              .where((ch) => only.isEmpty || only.contains(ch.id))
+              .map((ch) => ch.id),
+        );
+        post
+          ..first.text = start.text
+          ..first.media.addAll(start.media.map(Attachment.saved))
+          ..onCreated = start.onCreated
+          ..at = start.at;
+        post.empty ? post.check() : post.touch();
+      }
+      if (!mounted) return post.dispose();
+      for (final part in post.parts) {
+        _texts.add(TaggedText(text: part.text));
+      }
+      setState(() => _post = post);
+      if (start.files.isNotEmpty) await post.attach(start.files);
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  /// Channels the plan does not cover: nothing goes out to them.
+  Future<Set<String>> _locked() async {
+    try {
+      return (await ref.read(planProvider.future)).locked;
+    } on ApiError {
+      return const {};
+    }
+  }
+
+  @override
+  void dispose() {
+    _post?.dispose();
+    for (final text in _texts) {
+      text.dispose();
+    }
+    _own.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _show(String? channelId) {
+    setState(() => _tab = channelId);
+    if (channelId != null) _own.text = _post!.textOf(channelId);
+  }
+
+  Future<void> _pick({bool camera = false}) async {
+    final picker = ImagePicker();
+    try {
+      final files = camera
+          ? [?await picker.pickImage(source: ImageSource.camera)]
+          : await picker.pickMultipleMedia();
+      if (files.isNotEmpty) await _post!.attach(files);
+    } on PlatformException {
+      if (mounted) say(context, context.t.photosClosed, bad: true);
+    }
+  }
+
+  Future<void> _close() async {
+    final post = _post, t = context.t;
+    FocusScope.of(context).unfocus();
+    if (post != null && post.changed && !post.empty) {
+      if (post.planned) {
+        final leave = await confirm(context, title: t.leaveTitle, text: t.leaveText, yes: t.leave);
+        if (!leave || !mounted) return;
+      } else {
+        try {
+          await post.store();
+        } on ApiError catch (e) {
+          if (!mounted) return;
+          final leave = await confirm(
+            context,
+            title: t.notSavedTitle,
+            text: troubleText(context, e),
+            yes: t.leave,
+          );
+          if (!leave || !mounted) return;
+        }
+      }
+    }
+    if (!mounted) return;
+    ref.invalidate(draftsProvider);
+    postsChanged(ref);
+    context.pop();
+  }
+
+  Future<void> _time() async {
+    final post = _post!;
+    FocusScope.of(context).unfocus();
+    final choice = await pickTime(context, at: _planFor(post), channelIds: post.channels);
+    if (choice == null || !mounted) return;
+    if (choice.at != null) {
+      setState(() => post.at = choice.at);
+      if (post.planned) post.touch();
+    }
+    if (_blocked(post) == null) await _launch(choice.at);
+  }
+
+  DateTime? _planFor(Composer post) {
+    final at = post.at;
+    if (at != null && at.isAfter(DateTime.now())) return at;
+    return ref.read(nextSlotsProvider(post.channels.join(','))).firstOrNull;
+  }
+
+  /// Why it cannot go out yet, in a few words; null when it can.
+  String? _blocked(Composer post) {
+    final t = context.t;
+    if (post.empty) return t.needText;
+    if (post.channels.isEmpty) return t.needChannel;
+    if (post.uploading) return t.stillUploading;
+    if (post.parts.any((p) => p.media.any((m) => m.failed))) return t.uploadFailed;
+    return null;
+  }
+
+  Future<void> _launch(DateTime? at) async {
+    final post = _post!, reason = _blocked(post);
+    if (_busy) return;
+    if (reason != null) return say(context, reason, bad: true);
+    FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
+    try {
+      await post.launch(at);
+      if (!mounted) return;
+      postsChanged(ref);
+      ref.invalidate(draftsProvider);
+      if (at == null) {
+        context.pushReplacement('/post/${post.id}');
+      } else {
+        await Navigator.of(context).pushReplacement(
+          PageRouteBuilder<void>(
+            transitionDuration: const Duration(milliseconds: 350),
+            pageBuilder: (_, _, _) => PlannedPage(post: Post.of(post.saved!), at: at),
+            transitionsBuilder: (_, v, _, child) => FadeTransition(opacity: v, child: child),
+          ),
+        );
+      }
+    } on ApiError catch (e) {
+      if (mounted) _refused(e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _refused(ApiError e) {
+    HapticFeedback.mediumImpact();
+    if (e.trouble == Trouble.conflict && _post!.id != null) {
+      say(
+        context,
+        context.t.changedElsewhere,
+        bad: true,
+        action: context.t.reload,
+        onAction: () => context.pushReplacement('/compose/${_post!.id}'),
+      );
+      return;
+    }
+    say(context, troubleText(context, e), bad: true);
+    _post!.check();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final post = _post;
+    if (post == null) {
+      return PmPage(
+        bar: const NavBar(close: true),
+        children: [
+          _error == null ? const Skeleton([54, 38, 120, 112]) : TroubleBox(_error!, onRetry: _load),
+        ],
+      );
+    }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (done, _) {
+        if (!done) _close();
+      },
+      child: ListenableBuilder(listenable: post, builder: (context, _) => _page(context, post)),
+    );
+  }
+
+  Widget _page(BuildContext context, Composer post) {
+    final c = context.c, t = context.t;
+    final all = ref.watch(channelsProvider).value ?? const <Channel>[];
+    final locked = ref.watch(planProvider).value?.locked ?? const <String>{};
+    final chosen = [for (final id in post.channels) ...all.where((ch) => ch.id == id)];
+    if (_tab != null && !post.channels.contains(_tab)) _tab = null;
+    final tab = chosen.where((ch) => ch.id == _tab).firstOrNull;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+              child: Row(
+                spacing: 10,
+                children: [
+                  RoundButton('x', label: t.close, onTap: _close),
+                  Expanded(child: _Saved(post)),
+                  _PreviewButton(
+                    onTap: post.empty || chosen.isEmpty
+                        ? null
+                        : () =>
+                              Navigator.of(context)
+                                  .push(risingRoute(PreviewPage(post, chosen, first: _tab))),
+                  ),
+                ],
+              ),
+            ),
+            _ChannelRow(
+              post: post,
+              all: all,
+              locked: locked,
+              onTap: (ch) {
+                if (ch.signedOut) {
+                  context.push('/channels/${ch.id}/sign-in');
+                } else if (locked.contains(ch.id) && !post.channels.contains(ch.id)) {
+                  context.push('/plans');
+                } else {
+                  HapticFeedback.selectionClick();
+                  post.toggle(ch.id);
+                }
+              },
+            ),
+            if (chosen.length > 1 || (chosen.length == 1 && _tab != null))
+              _Tabs(post: post, chosen: chosen, tab: _tab, onTab: _show)
+            else if (chosen.length == 1)
+              const SizedBox(height: 4),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: Motion.tab,
+                child: ListView(
+                  key: ValueKey(_tab),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                  children: tab == null ? _shared(post, chosen) : _single(post, tab),
+                ),
+              ),
+            ),
+            _foot(post, chosen, keyboard, c, t),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _shared(Composer post, List<Channel> chosen) {
+    final c = context.c, t = context.t;
+    final single = chosen.length == 1 ? chosen.first : null;
+    return [
+      for (final (i, part) in post.parts.indexed) ...[
+        if (i > 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(height: 1, color: c.line),
+          ),
+        _TextArea(
+          controller: _texts[i],
+          focus: i == 0 ? _focus : null,
+          autofocus: i == 0 && part.text.isEmpty && widget.start.files.isEmpty,
+          hint: i == 0 ? t.writeHint : t.writeMore,
+          onChanged: (text) {
+            part.text = text;
+            post.touch();
+          },
+        ),
+        const SizedBox(height: 16),
+        _MediaRow(post: post, part: part, onAdd: i == 0 ? _pick : null),
+      ],
+      _Issues(post: post, chosen: chosen, onOpen: chosen.length > 1 ? _show : null),
+      if (single != null) ...[
+        const SizedBox(height: 16),
+        ChannelSettings(post: post, channel: single),
+      ],
+    ];
+  }
+
+  List<Widget> _single(Composer post, Channel channel) {
+    final c = context.c, t = context.t, version = post.version(channel.id);
+    final own = version.text != null, locked = post.parts.length > 1 || version.arranged;
+    return [
+      if (locked)
+        Text(t.arrangedOnComputer, style: Ty.sub.on(c.ink3))
+      else
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                own ? t.ownTextFor(networkName(channel.platform)) : t.sharedText,
+                style: Ty.subS.on(own ? c.brandText : c.ink3),
+              ),
+            ),
+            if (own)
+              Press(
+                onTap: () {
+                  version.text = null;
+                  _own.text = post.textOf(channel.id);
+                  post.touch();
+                },
+                child: Row(
+                  spacing: 5,
+                  children: [
+                    PmIcon('undo-2', size: 14, color: c.ink2),
+                    Text(t.useSharedText, style: Ty.subM.on(c.ink2)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      const SizedBox(height: 8),
+      _TextArea(
+        controller: _own,
+        readOnly: locked,
+        hint: t.writeHint,
+        onChanged: (text) {
+          version.text = text == post.first.text ? null : text;
+          post.touch();
+        },
+      ),
+      _Issues(post: post, chosen: [channel]),
+      const SizedBox(height: 16),
+      ChannelSettings(post: post, channel: channel),
+    ];
+  }
+
+  Widget _foot(Composer post, List<Channel> chosen, bool keyboard, Palette c, Strings t) {
+    final at = _planFor(post), left = roomLeft(post, chosen, only: _tab);
+    return Container(
+      color: c.bg,
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        keyboard ? 6 : MediaQuery.paddingOf(context).bottom + 12,
+      ),
+      child: Column(
+        children: [
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: Press(
+                  onTap: _busy ? null : _time,
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: c.card,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Row(
+                      spacing: 8,
+                      children: [
+                        PmIcon('calendar-clock', size: 18, color: c.brandText),
+                        Expanded(
+                          child: Text(
+                            at == null ? t.pickTime : context.dayAndTime(at),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Ty.subS.on(c.ink),
+                          ),
+                        ),
+                        PmIcon('chevron-down', size: 16, color: c.ink3),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Press(
+                onTap: _busy ? null : () => at == null ? _time() : _launch(at),
+                child: AnimatedOpacity(
+                  duration: Motion.tab,
+                  opacity: _blocked(post) == null ? 1 : .45,
+                  child: Container(
+                    height: 48,
+                    alignment: Alignment.center,
+                    constraints: const BoxConstraints(minWidth: 112),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: c.brand,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: _busy
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Palette.onBrand,
+                            ),
+                          )
+                        : Text(
+                            post.planned ? t.save : t.schedule,
+                            style: Ty.bodyS.on(Palette.onBrand),
+                          ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              for (final (icon, label, act) in <(String, String, VoidCallback)>[
+                ('image', t.addPhotos, _pick),
+                ('camera', t.takePhoto, () => _pick(camera: true)),
+                ('hash', t.addHashtag, () => _insert('#')),
+              ])
+                Press(
+                  label: label,
+                  onTap: act,
+                  child: SizedBox(
+                    width: 46,
+                    height: 44,
+                    child: Center(child: PmIcon(icon, size: 22, color: c.ink2)),
+                  ),
+                ),
+              const Spacer(),
+              if (left != null && !post.empty)
+                Text(
+                  left < 0 ? t.charsOver(-left) : t.charsLeft(left),
+                  style: Ty.cap.on(left < 0 ? c.bad : c.ink3),
+                ),
+              const SizedBox(width: 4),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _insert(String sign) {
+    final field = _tab == null ? _texts.first : _own, text = field.text;
+    final at = field.selection.isValid ? field.selection.start : text.length;
+    final gap = at > 0 && !RegExp(r'\s').hasMatch(text[at - 1]) ? ' ' : '';
+    field.value = TextEditingValue(
+      text: text.replaceRange(at, field.selection.isValid ? field.selection.end : at, '$gap$sign'),
+      selection: TextSelection.collapsed(offset: at + gap.length + sign.length),
+    );
+    if (_tab == null) _focus.requestFocus();
+  }
+}
+
+/// Colours hashtags, mentions and links while typing.
+class TaggedText extends TextEditingController {
+  TaggedText({super.text});
+
+  static final _tag = RegExp(r'(?<=^|\s)[#@][\p{L}\p{N}_.\-]+|https?://\S+', unicode: true);
+
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
+    final spans = <TextSpan>[];
+    var from = 0;
+    for (final m in _tag.allMatches(text)) {
+      spans
+        ..add(TextSpan(text: text.substring(from, m.start)))
+        ..add(
+          TextSpan(
+            text: m[0],
+            style: TextStyle(color: context.c.brandText),
+          ),
+        );
+      from = m.end;
+    }
+    spans.add(TextSpan(text: text.substring(from)));
+    return TextSpan(style: style, children: spans);
+  }
+}
+
+class _TextArea extends StatelessWidget {
+  const _TextArea({
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+    this.focus,
+    this.autofocus = false,
+    this.readOnly = false,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final FocusNode? focus;
+  final bool autofocus, readOnly;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    focusNode: focus,
+    autofocus: autofocus,
+    readOnly: readOnly,
+    maxLines: null,
+    minLines: 3,
+    textCapitalization: TextCapitalization.sentences,
+    keyboardType: TextInputType.multiline,
+    onChanged: onChanged,
+    style: Ty.body.on(context.c.ink),
+    decoration: InputDecoration.collapsed(hintText: hint, hintStyle: Ty.body.on(context.c.ink3)),
+  );
+}
+
+class _Saved extends StatelessWidget {
+  const _Saved(this.post);
+
+  final Composer post;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t, bad = post.state == SaveState.failed;
+    final words = switch (post.state) {
+      SaveState.fresh => '',
+      SaveState.failed => t.notSaved,
+      SaveState.saved => t.saved,
+      _ when post.planned => t.notSavedYet,
+      _ when post.empty => '',
+      _ => t.saving,
+    };
+    return AnimatedSwitcher(
+      duration: Motion.tab,
+      child: Align(
+        key: ValueKey(words),
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(words, style: Ty.cap.on(bad ? context.c.bad : context.c.ink3)),
+      ),
+    );
+  }
+}
+
+class _PreviewButton extends StatelessWidget {
+  const _PreviewButton({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Press(
+    onTap: onTap,
+    child: Opacity(
+      opacity: onTap == null ? .5 : 1,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: context.c.card,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: context.c.dark ? null : Shadows.card,
+        ),
+        child: Row(
+          spacing: 8,
+          children: [
+            const PmIcon('eye', size: 18),
+            Text(context.t.preview, style: Ty.subS.on(context.c.ink)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Every channel of the workspace; a tap takes it in or out.
+class _ChannelRow extends StatelessWidget {
+  const _ChannelRow({
+    required this.post,
+    required this.all,
+    required this.locked,
+    required this.onTap,
+  });
+
+  final Composer post;
+  final List<Channel> all;
+  final Set<String> locked;
+  final ValueChanged<Channel> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return SizedBox(
+      height: 66,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+        children: [
+          for (final ch in all)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              child: Semantics(
+                selected: post.channels.contains(ch.id),
+                child: Press(
+                  label: '${ch.name}, ${networkName(ch.platform)}',
+                  onTap: () => onTap(ch),
+                  child: () {
+                    final on = post.channels.contains(ch.id);
+                    final trouble =
+                        on && (post.fits[ch.id]?.errors.isNotEmpty ?? false) && !post.empty;
+                    return AnimatedContainer(
+                      duration: Motion.tab,
+                      width: 56,
+                      height: 56,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: trouble ? c.bad : (on ? c.brand : c.brand.withValues(alpha: 0)),
+                          width: 2.5,
+                        ),
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          AnimatedOpacity(
+                            duration: Motion.tab,
+                            opacity: on ? 1 : .42,
+                            child: Avatar(
+                              url: ch.avatar,
+                              name: ch.name,
+                              platform: ch.platform,
+                              size: 44,
+                              ring: c.bg,
+                            ),
+                          ),
+                          if (locked.contains(ch.id)) PmIcon('lock', size: 18, color: c.ink),
+                        ],
+                      ),
+                    );
+                  }(),
+                ),
+              ),
+            ),
+          Press(
+            label: context.t.addChannel,
+            onTap: () => context.push('/channels/add'),
+            child: SizedBox(
+              width: 56,
+              child: Center(
+                child: CustomPaint(
+                  painter: DashedFrame(
+                    color: c.ink3.withValues(alpha: .6),
+                    radius: 22,
+                    dash: 4,
+                    gap: 4,
+                  ),
+                  child: SizedBox.square(
+                    dimension: 44,
+                    child: Center(child: PmIcon('plus', size: 18, color: c.ink2)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Everywhere" and one chip per channel; the chosen one shows its name.
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.post, required this.chosen, required this.tab, required this.onTab});
+
+  final Composer post;
+  final List<Channel> chosen;
+  final String? tab;
+  final ValueChanged<String?> onTab;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 46,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      children: [
+        PmChip(context.t.everywhere, on: tab == null, onTap: () => onTab(null)),
+        for (final ch in chosen)
+          _InView(
+            on: tab == ch.id,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  PmChip(
+                    networkName(ch.platform),
+                    on: tab == ch.id,
+                    mark: ch.platform,
+                    iconOnly: tab != ch.id,
+                    onTap: () => onTab(ch.id),
+                  ),
+                  if (post.versions[ch.id]?.text != null && tab != ch.id)
+                    PositionedDirectional(
+                      end: 1,
+                      top: 1,
+                      child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: context.c.brand,
+                          border: Border.all(color: context.c.bg, width: 1.5),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// Rolls the row until the chosen chip can be read.
+class _InView extends StatefulWidget {
+  const _InView({required this.on, required this.child});
+
+  final bool on;
+  final Widget child;
+
+  @override
+  State<_InView> createState() => _InViewState();
+}
+
+class _InViewState extends State<_InView> {
+  @override
+  void didUpdateWidget(_InView old) {
+    super.didUpdateWidget(old);
+    if (!widget.on || old.on) return;
+    // After the chip has grown to its name.
+    Future.delayed(Motion.tab, () {
+      if (mounted) {
+        Scrollable.ensureVisible(
+          context,
+          alignment: .5,
+          duration: Motion.push,
+          curve: Motion.settle,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _MediaRow extends StatelessWidget {
+  const _MediaRow({required this.post, required this.part, required this.onAdd});
+
+  final Composer post;
+  final Part part;
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    if (part.media.isEmpty && onAdd == null) return const SizedBox();
+    final add = onAdd == null
+        ? null
+        : Press(
+            label: context.t.addPhotos,
+            onTap: onAdd,
+            child: CustomPaint(
+              painter: DashedFrame(color: context.c.ink3.withValues(alpha: .5), radius: 20),
+              child: const SizedBox.square(
+                dimension: 112,
+                child: Center(child: PmIcon('plus', size: 22)),
+              ),
+            ),
+          );
+    if (part.media.isEmpty) return Align(alignment: AlignmentDirectional.centerStart, child: add);
+    return SizedBox(
+      height: 112,
+      child: ReorderableListView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        proxyDecorator: (child, _, lift) => ScaleTransition(
+          scale: Tween(begin: 1.0, end: 1.05).animate(lift),
+          child: Material(color: const Color(0x00000000), child: child),
+        ),
+        onReorderStart: (_) => HapticFeedback.mediumImpact(),
+        onReorderItem: post.reorder,
+        footer: add,
+        children: [
+          for (final m in part.media)
+            Padding(
+              key: ObjectKey(m),
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              child: MediaTile(
+                m,
+                onChanged: post.touch,
+                onRetry: () => post.upload(m),
+                onRemove: () => post.remove(m),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class MediaTile extends StatelessWidget {
+  const MediaTile(
+    this.item, {
+    super.key,
+    required this.onRetry,
+    required this.onRemove,
+    this.onChanged,
+    this.size = 112,
+  });
+
+  final Attachment item;
+  final VoidCallback onRetry, onRemove;
+
+  /// After the description changed. Null where pictures have none.
+  final VoidCallback? onChanged;
+  final double size;
+
+  void _describe(BuildContext context) {
+    final field = TextEditingController(text: item.alt);
+    showSheet<void>(context, (sheet) {
+      final t = context.t;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SheetTitle(t.altTitle, sub: t.altText),
+          Field(label: t.altLabel, controller: field, autofocus: true),
+          const SizedBox(height: 14),
+          BigButton(
+            t.done,
+            onTap: () {
+              item.alt = field.text.trim();
+              onChanged?.call();
+              Navigator.of(sheet).pop();
+            },
+          ),
+        ],
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t, saved = item.media;
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Press(
+            label: item.alt.isEmpty ? t.altTitle : item.alt,
+            onTap: item.failed ? onRetry : (onChanged == null ? null : () => _describe(context)),
+            child: saved != null
+                ? Cover(saved, size: size, radius: 20)
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: item.isVideo
+                        ? Container(
+                            color: context.c.fill,
+                            alignment: Alignment.center,
+                            child: PmIcon('play', size: 30, color: context.c.ink2),
+                          )
+                        : LocalPicture(item.file!, size: size),
+                  ),
+          ),
+          if (item.id == null)
+            IgnorePointer(
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0x73120A26),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: item.failed
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 4,
+                        children: [
+                          const PmIcon('refresh-cw', size: 20, color: Color(0xFFFFFFFF)),
+                          Text(t.tryAgain, style: Ty.capS.on(const Color(0xFFFFFFFF))),
+                        ],
+                      )
+                    : SizedBox.square(
+                        dimension: 34,
+                        child: CircularProgressIndicator(
+                          value: item.progress > .02 && item.progress < 1 ? item.progress : null,
+                          strokeWidth: 3,
+                          color: const Color(0xFFFFFFFF),
+                          backgroundColor: const Color(0x40FFFFFF),
+                        ),
+                      ),
+              ),
+            ),
+          if (item.alt.isNotEmpty)
+            PositionedDirectional(
+              start: 7,
+              bottom: 7,
+              child: IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0x99120A26),
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: Text('ALT', style: Ty.tiny.on(const Color(0xFFFFFFFF))),
+                ),
+              ),
+            ),
+          PositionedDirectional(
+            end: 0,
+            top: 0,
+            child: Press(
+              label: t.removePhoto,
+              onTap: onRemove,
+              child: SizedBox.square(
+                dimension: 40,
+                child: Center(
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0xA6120A26),
+                    ),
+                    child: const PmIcon('x', size: 14, color: Color(0xFFFFFFFF)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What keeps the post from going out, channel by channel, and what is only worth knowing.
+class _Issues extends ConsumerWidget {
+  const _Issues({required this.post, required this.chosen, this.onOpen});
+
+  final Composer post;
+  final List<Channel> chosen;
+  final ValueChanged<String>? onOpen;
+
+  static String _message(Json issue) =>
+      (issue['fallback_message'] ?? issue['message']) as String? ?? '';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (post.empty) return const SizedBox();
+    final c = context.c;
+    final words = ref.watch(wordsProvider(Localizations.localeOf(context).languageCode)).value;
+    final rows = <(Channel, Json)>[
+      for (final ch in chosen)
+        for (final issue in post.fits[ch.id]?.errors ?? const <Json>[]) (ch, issue),
+    ];
+    return AnimatedSize(
+      duration: Motion.tab,
+      alignment: Alignment.topCenter,
+      child: rows.isEmpty
+          ? const SizedBox(width: double.infinity)
+          : Container(
+              margin: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: c.warnSoft,
+                borderRadius: BorderRadius.circular(Radii.m),
+              ),
+              child: Column(
+                children: [
+                  for (final (ch, issue) in rows.take(4))
+                    Press(
+                      onTap: onOpen == null ? null : () => onOpen!(ch.id),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 10,
+                          children: [
+                            NetworkMark(ch.platform, size: 20),
+                            Expanded(
+                              child: Text(
+                                words?.call(_message(issue)) ?? _message(issue),
+                                style: Ty.sub.on(c.warn),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+    );
+  }
+}

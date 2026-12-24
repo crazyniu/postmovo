@@ -153,6 +153,7 @@ func TestXOAuthCallbackDenialPreservesWorkspaceScope(t *testing.T) {
 		"x": xAdapter,
 	}, testAuthenticator{}, false, "https://app.openpost.test")
 	handler.Callback(api)
+	handler.AppCallback(api)
 
 	rec := oauthSelectionRequest(t, e, http.MethodGet, "/api/v1/accounts/x/callback?denied=denied-token", nil, false)
 	result := rec.Result()
@@ -162,7 +163,7 @@ func TestXOAuthCallbackDenialPreservesWorkspaceScope(t *testing.T) {
 	require.Equal(t, "https://app.openpost.test/settings?oauth_status=cancelled&tab=channels&workspace_id=ws-1", result.Header.Get("Location"))
 }
 
-func newOAuthCallbackRedirectTestServer(t *testing.T, providerName string, adapter platform.Adapter, modes ...string) (*echo.Echo, string, *bun.DB) {
+func newOAuthCallbackRedirectTestServer(t *testing.T, providerName string, adapter platform.Adapter) (*echo.Echo, string, *bun.DB) {
 	t.Helper()
 
 	ctx := context.Background()
@@ -181,13 +182,6 @@ func newOAuthCallbackRedirectTestServer(t *testing.T, providerName string, adapt
 	providerKey := providerName
 	providerConfig := platform.AppConfig{Provider: providerName, ClientID: providerName + "-app"}
 	authParams := url.Values{"workspace_id": {"ws-1"}}
-	if len(modes) > 0 && modes[0] != "" {
-		providerConfig.ConnectionMode = modes[0]
-		providerConfig.ClientSecret = "client-secret"
-		providerConfig.RedirectURI = "https://app.openpost.test/api/v1/accounts/" + providerName + "/callback"
-		providerKey += ":" + modes[0]
-		authParams.Set("connection_mode", modes[0])
-	}
 	if providerName == "discord" {
 		providerKey = "discord:bot"
 		providerConfig = platform.AppConfig{
@@ -206,6 +200,7 @@ func newOAuthCallbackRedirectTestServer(t *testing.T, providerName string, adapt
 	))
 	handler.GetAuthURL(api)
 	handler.Callback(api)
+	handler.AppCallback(api)
 
 	authURLResp := oauthSelectionRequest(t, e, http.MethodGet, "/api/v1/accounts/"+providerName+"/auth-url?"+authParams.Encode(), nil, true)
 	require.Equal(t, http.StatusOK, authURLResp.Code, authURLResp.Body.String())

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same sky as the launch page, so the plane flies in without a jump. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="270" android:type="linear"
+        android:startColor="#7C3AED" android:centerColor="#5F27D0" android:endColor="#35108A"/>
+</shape>

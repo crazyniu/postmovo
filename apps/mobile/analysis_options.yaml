@@ -1,0 +1,11 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude: [build/**, android/**, ios/**, lib/l10n/*.dart]
+
+formatter:
+  page_width: 100
+
+linter:
+  rules:
+    prefer_single_quotes: true

@@ -36,6 +36,8 @@ type Payload struct {
 	ConnectLinkID string `json:"connect_link_id,omitempty"`
 	// ConnectAttempt names the link's start this authorization belongs to.
 	ConnectAttempt string `json:"connect_attempt,omitempty"`
+	// App marks a sign-in the PostMovo phone app started and will finish.
+	App bool `json:"app,omitempty"`
 }
 
 func NewStore(db *bun.DB) *Store {

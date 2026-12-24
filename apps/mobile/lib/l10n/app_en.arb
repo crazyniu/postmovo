@@ -1,0 +1,1575 @@
+{
+  "@@locale": "en",
+  "close": "Close",
+  "back": "Back",
+  "cancel": "Cancel",
+  "done": "Done",
+  "loading": "Loading",
+  "tryAgain": "Try again",
+  "goOn": "Continue",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "yesterday": "Yesterday",
+  "now": "now",
+  "errorServer": "Something went wrong on our side. Try again in a moment.",
+  "errorOffline": "No connection. Check your network and try again.",
+  "errorSignedOut": "You’ve been signed out. Sign in again.",
+  "errorNotAllowed": "Your role or plan doesn’t include this.",
+  "errorGone": "This isn’t there any more.",
+  "errorConflict": "Someone changed this in the meantime. Open it again.",
+  "tabPosts": "Posts",
+  "tabIdeas": "Ideas",
+  "tabCommunity": "Community",
+  "tabInsights": "Insights",
+  "newPost": "New",
+  "launchLine": "Plan it. Post it. Answer it.",
+  "welcomeTitle": "One post, every channel",
+  "welcomeText": "Plan, publish and answer comments from your phone.",
+  "continueApple": "Continue with Apple",
+  "continueGoogle": "Continue with Google",
+  "continueEmail": "Continue with email",
+  "email": "Email",
+  "terms": "Terms",
+  "privacyPolicy": "Privacy Policy",
+  "legalLine": "By continuing you accept the {terms} and the {privacy}.",
+  "@legalLine": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
+  "sceneTitle": "Same beans, slower pour.",
+  "sceneText": "Thirty seconds more.",
+  "emailTitle": "Sign in with email",
+  "joinTitle": "Create your account",
+  "password": "Password",
+  "newPassword": "Password, 8 characters or more",
+  "showPassword": "Show password",
+  "wrongPassword": "Email and password don’t match.",
+  "newHere": "New here? Create an account",
+  "haveAccount": "I have an account",
+  "forgot": "Forgot it?",
+  "signIn": "Sign in",
+  "createAccount": "Create account",
+  "checkMail": "Check your mail",
+  "checkMailText": "We sent six digits to {email}.",
+  "@checkMailText": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "secondStep": "One more step",
+  "secondStepText": "Enter the six digits from your authenticator app.",
+  "recoveryText": "Enter one of the recovery codes you saved.",
+  "code": "Code",
+  "recoveryCode": "Recovery code",
+  "useRecovery": "Use a recovery code",
+  "useApp": "Use the authenticator app",
+  "wrongCode": "That code isn’t right or has run out.",
+  "sendAgain": "Send a new code",
+  "sendAgainIn": "New code in {seconds} s",
+  "@sendAgainIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "forgotTitle": "New password",
+  "forgotText": "Tell us your email and we’ll send you a link.",
+  "sendLink": "Send the link",
+  "resetSent": "If {email} has an account, the link is on its way.",
+  "@resetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "backToSignIn": "Back to sign in",
+  "notifications": "Notifications",
+  "account": "Account",
+  "allChannels": "All channels",
+  "showChannels": "Show posts of",
+  "channelCount": "{n, plural, =1{1 channel} other{{n} channels}}",
+  "@channelCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "postCount": "{n, plural, =0{no posts} =1{1 post} other{{n} posts}}",
+  "@postCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "monthSummaryA": "{n, plural, =0{No posts} =1{1 post} other{{n} posts}}",
+  "@monthSummaryA": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "monthSummaryB": "{n, plural, =0{week is full} other{{n} free this week}}",
+  "@monthSummaryB": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "showWeek": "Show the week",
+  "showMonth": "Show the month",
+  "stateLive": "Live",
+  "stateFailed": "Not sent",
+  "statePartly": "{n, plural, =1{1 channel failed} other{{n} channels failed}}",
+  "@statePartly": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stateSending": "Going out",
+  "stateDraft": "Draft",
+  "stateWaiting": "Waiting for approval",
+  "stateReturned": "Sent back",
+  "minutes": "{n} min",
+  "@minutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hours": "{n} h",
+  "@hours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "days": "{n, plural, =1{1 day} other{{n} days}}",
+  "@days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ago": "{time} ago",
+  "@ago": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inTime": "in {time}",
+  "@inTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayAtTime": "{day}, {time}",
+  "@dayAtTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowAt": "Now, {time}",
+  "@nowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "freeSlot": "Free time",
+  "nothingPlanned": "Nothing planned yet",
+  "nothingPlannedText": "Write something and pick a time.",
+  "nothingThisDay": "Nothing on this day",
+  "freeTimesText": "{n, plural, =1{One good time is free. Pick it and write.} other{{n} good times are free. Pick one and write.}}",
+  "@freeTimesText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fromPostingTimes": "These come from your posting times.",
+  "writePost": "Write a post",
+  "failedOn": "A post isn’t on {network}",
+  "@failedOn": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "failedOnDay": "{day}: not on {network}",
+  "@failedOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "failedMany": "{n, plural, other{{n} posts didn’t go out}}",
+  "@failedMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fix": "Fix",
+  "whenTitle": "When should it go out?",
+  "nowTitle": "Now",
+  "rightAway": "Right away",
+  "nextSlot": "Next slot",
+  "postNow": "Post now",
+  "timePassed": "This time has passed",
+  "moveTo": "Move to {time}",
+  "@moveTo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleFor": "Schedule for {time}",
+  "@scheduleFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneTime": "Your phone’s time, {zone}",
+  "@phoneTime": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "movedTo": "Moved to {time}",
+  "@movedTo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "postNowTitle": "Post it now?",
+  "postNowText": "{n, plural, =1{It goes out on 1 channel right away.} other{It goes out on {n} channels right away.}}",
+  "@postNowText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePostTitle": "Delete this post?",
+  "deleteDraftTitle": "Delete this draft?",
+  "deletePostText": "It is gone for everyone in the workspace.",
+  "delete": "Delete",
+  "deletePost": "Delete post",
+  "backToDraft": "Back to drafts",
+  "backToDraftText": "It won’t go out until you plan it again.",
+  "useAgain": "Use it again",
+  "useAgainText": "A new post with the same text and pictures.",
+  "more": "More",
+  "edit": "Edit",
+  "goOnWriting": "Go on writing",
+  "noTimeYet": "No time yet",
+  "change": "Change",
+  "signedOutBy": "{network} signed this channel out",
+  "@signedOutBy": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "ready": "Ready",
+  "chosen": "Chosen",
+  "goingOut": "It’s on its way",
+  "goingOutText": "This takes a few seconds, longer with a video.",
+  "liveSince": "Live since {time}",
+  "@liveSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sendingNow": "Going out now",
+  "isNext": "Next",
+  "partlyLive": "Not everywhere yet",
+  "someDidNotGo": "{failed} of {all} channels didn’t get it.",
+  "@someDidNotGo": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "didNotGo": "It didn’t go out",
+  "whatWeSent": "What we sent",
+  "notPosted": "Not posted",
+  "noReason": "{network} gave no reason.",
+  "@noReason": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAndSend": "Change it and send again",
+  "skipNetwork": "Leave {network} out",
+  "@skipNetwork": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "views": "Views",
+  "impressions": "Impressions",
+  "likes": "Likes",
+  "comments": "Comments",
+  "replies": "Replies",
+  "shares": "Shares",
+  "reposts": "Reposts",
+  "saves": "Saves",
+  "viewsByChannel": "Views by channel",
+  "likesByChannel": "Likes by channel",
+  "commentCount": "{n, plural, =1{1 comment} other{{n} comments}}",
+  "@commentCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingForAnswer": "{n, plural, =0{All answered} =1{1 waits for an answer} other{{n} wait for an answer}}",
+  "@waitingForAnswer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "openOn": "Open on {network}",
+  "@openOn": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "shareLink": "Share the link",
+  "numbersLater": "The networks send the first numbers after about a day.",
+  "numbersFrom": "Numbers from {time}",
+  "@numbersFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "oneVideo": "Video",
+  "onePhoto": "Photo",
+  "photosClosed": "PostMovo can’t open your photos or camera. Allow it in your phone’s settings.",
+  "leaveTitle": "Leave without saving?",
+  "leaveText": "Your changes to this planned post are lost.",
+  "leave": "Leave",
+  "notSavedTitle": "This isn’t saved",
+  "needText": "Write something or add a photo first.",
+  "needChannel": "Choose a channel first.",
+  "stillUploading": "Your photos are still uploading.",
+  "uploadFailed": "A photo didn’t upload. Tap it to try again.",
+  "changedElsewhere": "This post was changed somewhere else.",
+  "reload": "Reload",
+  "writeHint": "What’s new?",
+  "writeMore": "Go on here",
+  "arrangedOnComputer": "You arranged this one on the computer. Change its text there.",
+  "ownTextFor": "Own text for {network}",
+  "@ownTextFor": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedText": "Same text as everywhere",
+  "useSharedText": "Use shared text",
+  "pickTime": "Pick a time",
+  "save": "Save",
+  "schedule": "Schedule",
+  "addPhotos": "Add photos or videos",
+  "takePhoto": "Take a photo",
+  "addHashtag": "Add a hashtag",
+  "charsOver": "{n} too many",
+  "@charsOver": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "charsLeft": "{n} left",
+  "@charsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notSaved": "Not saved",
+  "saved": "Saved",
+  "notSavedYet": "Not saved yet",
+  "saving": "Saving…",
+  "preview": "Preview",
+  "addChannel": "Add a channel",
+  "everywhere": "Everywhere",
+  "altTitle": "Describe this picture",
+  "altText": "For people who can’t see it. Networks read it too.",
+  "altLabel": "What is in it",
+  "removePhoto": "Remove",
+  "plannedFor": "Planned for {time}",
+  "@plannedFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedText": "{n, plural, =1{{day}, on 1 channel. We’ll tell you when it’s live.} other{{day}, on {n} channels. We’ll tell you when it’s live.}}",
+  "@plannedText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "writeAnother": "Write another",
+  "previewSwipe": "Swipe to see {networks}",
+  "@previewSwipe": {
+    "placeholders": {
+      "networks": {
+        "type": "String"
+      }
+    }
+  },
+  "previewNote": "Close to what people see. Networks may cut long texts.",
+  "finishOnComputer": "Still needed, best done on your computer: {list}",
+  "@finishOnComputer": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "choose": "Choose",
+  "none": "None",
+  "search": "Search",
+  "nothingFound": "Nothing found",
+  "tagsHint": "Separate them with commas.",
+  "forNowOrLater": "For now or later",
+  "saveIdea": "Save an idea",
+  "justForYou": "Just for you",
+  "startFrom": "Start from a picture",
+  "fromPhotos": "Photos",
+  "fromCamera": "Camera",
+  "fromFilm": "Film",
+  "drafts": "Drafts",
+  "unfinished": "{n, plural, =0{None at the moment} =1{1 unfinished} other{{n} unfinished}}",
+  "@unfinished": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "draftsEverywhere": "The same drafts are on your computer.",
+  "noDrafts": "No drafts",
+  "noDraftsText": "What you start and don’t finish waits here.",
+  "noTextYet": "No text yet",
+  "byAssistant": "Written by an AI assistant",
+  "searchIdeas": "Search your ideas",
+  "all": "All",
+  "unsorted": "Unsorted",
+  "savedCount": "{n, plural, =0{Nothing saved yet} other{{n} saved}}",
+  "@savedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noIdeas": "A place for half thoughts",
+  "noIdeasText": "Write one line now. Make a post of it later.",
+  "onYourMind": "What’s on your mind?",
+  "becamePost": "now a post",
+  "newIdea": "New idea",
+  "idea": "Idea",
+  "turnIntoPost": "Make it a post",
+  "openThePost": "Open the post",
+  "ideaTitle": "Title",
+  "ideaBody": "Add details, or leave it at that.",
+  "ideaGroup": "Group",
+  "deleteIdeaTitle": "Delete this idea?",
+  "leaveIdeaText": "Your last changes to this idea are lost.",
+  "answeredDone": "Marked as answered",
+  "undo": "Undo",
+  "waiting": "Waiting",
+  "byPost": "By post",
+  "commentsClosed": "{network} no longer lets us read comments.",
+  "@commentsClosed": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "allAnswered": "All answered",
+  "allAnsweredText": "New comments show up here by themselves.",
+  "noComments": "No comments yet",
+  "noCommentsText": "What people write under your posts comes here.",
+  "you": "You",
+  "reply": "Reply",
+  "like": "Like",
+  "unlike": "Take back the like",
+  "markAnswered": "Mark as answered",
+  "markWaiting": "Put it back to waiting",
+  "waitingAgain": "Back in Waiting",
+  "moreComments": "{n, plural, =1{1 more comment} other{{n} more comments}}",
+  "@moreComments": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "thePost": "The post",
+  "hideComment": "Hide this comment",
+  "hideCommentText": "Only the writer and their friends still see it.",
+  "hideDone": "Hidden",
+  "deleteComment": "Delete this comment",
+  "deleteCommentTitle": "Delete the comment?",
+  "deleteCommentText": "It is removed from {network} for everyone.",
+  "@deleteCommentText": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sentTo": "Sent to {network}",
+  "@sentTo": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sendingTo": "On its way to {network}",
+  "@sendingTo": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "replyAs": "Reply as {name}",
+  "@replyAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "send": "Send",
+  "lastDays": "{n} days",
+  "@lastDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "thisMonth": "This month",
+  "noNumbers": "Numbers are on their way",
+  "noNumbersText": "The networks send them about a day after your first post.",
+  "reactions": "Reactions",
+  "postsOut": "Posts",
+  "followers": "Followers",
+  "percentUp": "{n}% up",
+  "@percentUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "percentDown": "{n}% down",
+  "@percentDown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "moreOnWeb": "Tables and reports are on postmovo.com.",
+  "bestPost": "Best post",
+  "viewCount": "{n} views",
+  "@viewCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "channels": "Channels",
+  "postingTimes": "Posting times",
+  "approvals": "Approvals",
+  "assistants": "AI assistants",
+  "settings": "Settings",
+  "settingsSub": "Notifications, appearance",
+  "help": "Help",
+  "helpGuides": "Guides",
+  "helpGuidesSub": "How everything works, step by step",
+  "helpWrite": "Write to us",
+  "signOut": "Sign out",
+  "signOutTitle": "Sign out on this phone?",
+  "signOutText": "Your planned posts still go out.",
+  "webOnly": "Team, tags, reports and API keys are on postmovo.com.",
+  "planFree": "Free plan",
+  "planNamed": "{name} plan",
+  "@planNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planTrial": "{n, plural, =1{Team trial, 1 day left} other{Team trial, {n} days left}}",
+  "@planTrial": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "channelsUsed": "{used} of {all} channels used",
+  "@channelsUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "seePlans": "See plans",
+  "yourPlan": "Your plan",
+  "workspaces": "Workspaces",
+  "workspaceYours": "Yours",
+  "workspaceHelp": "You help here",
+  "newWorkspaceHint": "Make a new one on postmovo.com.",
+  "waitingCount": "{n} waiting",
+  "@waitingCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plannedCount": "{n, plural, =0{Nothing planned} =1{1 post planned} other{{n} posts planned}}",
+  "@plannedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "signedOutShort": "Signed out by {network}",
+  "@signedOutShort": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "queuePaused": "Paused",
+  "notInPlan": "Not in your plan",
+  "channelsHint": "Removing a channel here never deletes anything on the network.",
+  "noChannels": "Connect your first channel",
+  "noChannelsText": "Then you write once and it goes out everywhere.",
+  "usedOnFree": "{used} of {all} used on Free",
+  "@usedOnFree": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "removeChannel": "Remove this channel",
+  "removeChannelTitle": "Remove {name}?",
+  "@removeChannelTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeChannelText": "Posts planned only for it won’t go out. What is on {network} stays there.",
+  "@removeChannelText": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "removed": "Removed",
+  "networksCount": "{n} networks",
+  "@networksCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "partOfPlans": "Part of Essentials and Team",
+  "channelLimitTitle": "Your plan is full",
+  "kindInstagram": "Business or Creator account",
+  "kindFacebook": "Pages",
+  "kindTiktok": "Videos and photos",
+  "kindYoutube": "Videos and Shorts",
+  "kindX": "Your profile",
+  "kindLinkedin": "Profile or company page",
+  "kindThreads": "Your profile",
+  "kindPinterest": "Boards",
+  "kindBluesky": "With an app password",
+  "kindMastodon": "Any server",
+  "kindDiscord": "Server channels",
+  "kindTelegram": "Channels and groups",
+  "kindGoogle": "Business Profile",
+  "kindWordpress": "Your own site",
+  "kindArticles": "Articles",
+  "kindTumblr": "Blogs",
+  "kindChat": "Your stream’s chat",
+  "kindDribbble": "Shots",
+  "kindPixelfed": "Photos on any server",
+  "kindPeertube": "Videos on any server",
+  "kindCommunities": "Communities",
+  "kindListmonk": "Email lists",
+  "kindWhop": "Forums",
+  "connectTo": "Connect {network}",
+  "@connectTo": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "connect": "Connect",
+  "connecting": "Connecting",
+  "connected": "Connected",
+  "connectedNow": "{name} is connected",
+  "@connectedNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectFailed": "{network} didn’t let us in. Try it once more.",
+  "@connectFailed": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "connectNoPages": "{network} shared no page you can post to. Check that you manage one, then try again.",
+  "@connectNoPages": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "connectInstagramPage": "Instagram needs a Business or Creator account linked to a Facebook Page.",
+  "connectNotSaved": "The channel wasn’t saved. Check your plan and try again.",
+  "instagramHow": "How do you use Instagram?",
+  "instagramDirect": "With Instagram",
+  "instagramDirectSub": "Business or Creator account",
+  "instagramPage": "Through Facebook",
+  "instagramPageSub": "The account is linked to a Facebook Page",
+  "chooseAccounts": "Which ones?",
+  "connectChosen": "{n, plural, =0{Choose one or more} =1{Connect 1 channel} other{Connect {n} channels}}",
+  "@connectChosen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "serverAddress": "Server address",
+  "fieldHandle": "Your handle",
+  "fieldAppPassword": "App password",
+  "fieldUser": "User name",
+  "fieldSite": "Address of your site",
+  "fieldApiKey": "API key",
+  "fieldToken": "Access token",
+  "fieldPrivateKey": "Private key (nsec)",
+  "fieldWebhook": "Webhook address",
+  "hintBluesky": "Make one in Bluesky under Settings, Privacy and security, App passwords.",
+  "hintDiscord": "In Discord: channel settings, Integrations, Webhooks, copy the address.",
+  "hintWordpress": "Make one in WordPress under Users, Profile, Application passwords.",
+  "hintDevto": "Make one on DEV under Settings, Extensions.",
+  "hintHashnode": "Make one on Hashnode under Account settings, Developer.",
+  "hintKept": "We keep it encrypted.",
+  "discordBot": "Use the PostMovo bot instead",
+  "telegramAdd": "1. Make {bot} an administrator",
+  "@telegramAdd": {
+    "placeholders": {
+      "bot": {
+        "type": "String"
+      }
+    }
+  },
+  "telegramChannel": "In a channel",
+  "telegramGroup": "In a group",
+  "telegramPost": "2. Send this there",
+  "telegramWait": "Waiting for it to arrive",
+  "telegramRights": "The bot can’t post there yet. Make it an administrator that may post.",
+  "telegramTaken": "Another workspace already uses this channel.",
+  "copied": "Copied",
+  "copy": "Copy",
+  "signInAgainTitle": "Sign in to {network} again",
+  "@signInAgainTitle": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "signInAgainText": "{network} ends a sign-in from time to time. Your planned posts stay and go out once you’re back.",
+  "@signInAgainText": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "timesOn": "{n, plural, =0{No days yet} =1{1 day a week} other{{n} days a week}}",
+  "@timesOn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "addTime": "Add a time",
+  "add": "Add",
+  "otherDays": "Other times for other days",
+  "noTimes": "No posting times yet",
+  "noTimesText": "Set them once, then new posts find a free time by themselves.",
+  "suggestTimes": "Suggest times",
+  "pauseChannel": "Pause this channel",
+  "pauseChannelSub": "Nothing goes out while it’s paused",
+  "resumedMoved": "{n, plural, =1{Running again. 1 late post got a new time.} other{Running again. {n} late posts got new times.}}",
+  "@resumedMoved": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "resumed": "Running again",
+  "notificationSettings": "Notification settings",
+  "noNotifications": "Nothing new",
+  "noNotificationsText": "You hear from us when a post is live, fails or gets a comment.",
+  "earlier": "Earlier",
+  "noteLive": "Your post is live",
+  "noteLiveOn": "On {channels}",
+  "@noteLiveOn": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
+  "noteFailed": "A post didn’t go out",
+  "noteFailedOn": "Not on {channels}",
+  "@noteFailedOn": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
+  "noteRisk": "A planned post is at risk",
+  "noteSignedOut": "{network} signed you out",
+  "@noteSignedOut": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "noteSignedOutText": "{name} waits until you sign in again",
+  "@noteSignedOutText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteComment": "New comment",
+  "noteCommentBy": "{author} on {network}",
+  "@noteCommentBy": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "noteMention": "Someone mentioned you",
+  "noteReplyFailed": "Your reply wasn’t sent",
+  "noteReplyFailedText": "Open Community and try again.",
+  "lookAtIt": "Look at it",
+  "tellMeWhen": "Tell me when",
+  "prefFailed": "A post fails",
+  "prefFailedSub": "Always on, so you can fix it",
+  "prefLive": "A post is live",
+  "prefComment": "Someone comments",
+  "prefReview": "A post needs my OK",
+  "prefSignedOut": "A channel is signed out",
+  "appearance": "Appearance",
+  "lookAuto": "Automatic",
+  "lookLight": "Light",
+  "lookDark": "Dark",
+  "language": "Language",
+  "languagePhone": "Same as the phone",
+  "deleteAccount": "Delete account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountText": "Everything goes: {posts} posts, {channels} channels and all pictures. This can’t be undone.",
+  "@deleteAccountText": {
+    "placeholders": {
+      "posts": {
+        "type": "int"
+      },
+      "channels": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountKeeps": "What is already on the networks stays there.",
+  "deleteAccountStore": "A plan bought in {store} keeps running until you cancel it there.",
+  "@deleteAccountStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountPassword": "Your password",
+  "deleteAccountForever": "Delete forever",
+  "deleteAccountAgain": "To be sure it’s you, sign in with {name} once more.",
+  "@deleteAccountAgain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantsTitle": "Ask, and it’s planned",
+  "assistantsText": "Connect Claude, ChatGPT or another assistant. It works with your posts, drafts and numbers.",
+  "askOne": "“Plan next week from my drafts.”",
+  "askTwo": "“Which post did best this month?”",
+  "askThree": "“Move Friday’s post to Monday.”",
+  "assistantsSafe": "You choose what it may do, and you can disconnect it here.",
+  "connectOnComputer": "You connect it once, on a computer.",
+  "emailSteps": "Email me the steps",
+  "copyAddress": "Copy the address",
+  "stepsSubject": "Connect PostMovo to your AI assistant",
+  "stepsBody": "Open this page on your computer and choose your assistant: {page}\n\nThe address to add: {address}",
+  "@stepsBody": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "mayWrite": "Can write and schedule",
+  "mayRead": "Can only read",
+  "lately": "Lately",
+  "assistantMarks": "Everything it writes is marked, so you can read it first.",
+  "disconnect": "Disconnect {name}",
+  "@disconnect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnectTitle": "Disconnect {name}?",
+  "@disconnectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnectText": "It loses access right away. What it wrote stays.",
+  "didWrite": "Wrote a post",
+  "didChange": "Changed a post",
+  "didPlan": "Planned a post",
+  "didPublish": "Posted right away",
+  "didCancel": "Took a post off the plan",
+  "didDelete": "Deleted a post",
+  "didReply": "Answered a comment",
+  "didIdea": "Saved an idea",
+  "didMedia": "Added a picture",
+  "didRead": "Looked something up",
+  "didOther": "Did something else",
+  "didFail": "Didn’t work",
+  "planByAsking": "Plan by asking",
+  "planByAskingSub": "Claude or ChatGPT",
+  "seeHow": "See how",
+  "offlineStrip": "No connection. You see what was loaded last.",
+  "waitingForYou": "{n, plural, =1{1 waiting for you} other{{n} waiting for you}}",
+  "@waitingForYou": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "forDay": "Goes out: {day}",
+  "@forDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "notTimed": "No time yet",
+  "sendBack": "Send back",
+  "approve": "Approve",
+  "approved": "Approved",
+  "sentBack": "Sent back",
+  "whatToChange": "What should change?",
+  "whatToChangeHint": "{name} gets this message.",
+  "@whatToChangeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingToApprove": "Nothing waits for you",
+  "nothingToApproveText": "Posts your team sends you for a look come here.",
+  "reviewChanged": "This post was changed in the meantime. Here is what waits now.",
+  "timesZone": "Times of {zone}",
+  "@timesZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "removeTime": "Remove {time}",
+  "@removeTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "continueWith": "Continue with {name}",
+  "@continueWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordNotRight": "That isn’t your password.",
+  "whereTitle": "Where do you post?",
+  "whereText": "Start with one. You can add more later.",
+  "skip": "Skip",
+  "xPaid": "X · paid",
+  "moreNetworks": "{n, plural, =1{1 more network} other{{n} more networks}}",
+  "@moreNetworks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ownPageHint": "You sign in on the network’s own page. We never see your password.",
+  "beforeTitle": "Used PostMovo before?",
+  "beforeText": "Apple hid your email, so we can’t tell. Say yes to find your posts and channels again.",
+  "beforeYes": "Yes, find my account",
+  "beforeNo": "No, I’m new",
+  "beforeHow": "Sign in the way you did before. Then add Apple on postmovo.com under Settings.",
+  "firstWorkspace": "My workspace",
+  "channelsOnLocked": "{on} channels on, {locked} locked",
+  "@channelsOnLocked": {
+    "placeholders": {
+      "on": {
+        "type": "int"
+      },
+      "locked": {
+        "type": "int"
+      }
+    }
+  },
+  "storeClosed": "{store} can’t sell plans to this phone right now.",
+  "@storeClosed": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "planFound": "You’re on {plan}",
+  "@planFound": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingToRestore": "There is no purchase to restore",
+  "trialTitle": "Try Team free for {n} days",
+  "@trialTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trialChannels": "Every channel, X included",
+  "trialPeople": "Invite people and approve their posts",
+  "noLimits": "No limit on planned posts and ideas",
+  "trialSafe": "No card needed. It ends by itself and you go back to Free.",
+  "trialStart": "Start the {n} days",
+  "@trialStart": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notNow": "Not now",
+  "paidOnlyTitle": "{network} needs a paid plan",
+  "@paidOnlyTitle": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "oneMoreTitle": "That makes {n} channels",
+  "@oneMoreTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "oneMoreText": "Free covers {free}. Essentials is {each} a month for each channel, so {all} for {n}.",
+  "@oneMoreText": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "each": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "oneMorePrice": "Essentials is {each} a month for each channel, so {all} for {n}.",
+  "@oneMorePrice": {
+    "placeholders": {
+      "each": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "planFullText": "Your plan holds {n} channels. Remove one to make room.",
+  "@planFullText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "xToo": "X becomes available too",
+  "swapChannel": "Swap a channel instead",
+  "restore": "Restore",
+  "fewerChannels": "One channel fewer",
+  "moreChannels": "One channel more",
+  "perMonth": "a month",
+  "perYear": "a year",
+  "aMonth": "{price} a month",
+  "@aMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "aYear": "{price} a year",
+  "@aYear": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "twoFree": ", two months free",
+  "someLocked": "{n, plural, =1{1 channel will be locked} other{{n} channels will be locked}}",
+  "@someLocked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trialKeeps": "Your trial runs until {day}. Pick what stays.",
+  "@trialKeeps": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "monthly": "Monthly",
+  "yearlyFree": "Yearly, 2 months free",
+  "essentialsHolds": "X, unlimited posts and ideas",
+  "teamHolds": "More people and approvals",
+  "comparePlans": "Compare plans",
+  "getMonthly": "Get {plan} for {price} a month",
+  "@getMonthly": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "getYearly": "Get {plan} for {price} a year",
+  "@getYearly": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "getPlan": "Get {plan}",
+  "@getPlan": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "trialFirst": "Or try Team free for {n} days",
+  "@trialFirst": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ownerBuys": "Only the workspace owner can change the plan.",
+  "renewsMonthly": "Renews at {price} a month until you cancel in {store}.",
+  "@renewsMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "renewsYearly": "Renews at {price} a year until you cancel in {store}.",
+  "@renewsYearly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "youPick": "You pick",
+  "noLimit": "No limit",
+  "tenEach": "10 each",
+  "several": "Several",
+  "cmpPosts": "Planned posts",
+  "cmpThreads": "Planned threads",
+  "cmpGroups": "Channel groups",
+  "cmpPeople": "People",
+  "cmpComments": "Answer comments",
+  "perChannel": "a channel",
+  "planOn": "You’re on {plan}",
+  "@planOn": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "planOnText": "{channels}, X and no limits on posts or ideas.",
+  "@planOnText": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
+  "trialOn": "{n} days of Team",
+  "@trialOn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trialOnText": "Everything is open until {day}. No card, nothing to cancel.",
+  "@trialOnText": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "wereAdding": "You were adding {network}",
+  "@wereAdding": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutMinute": "It takes about a minute",
+  "later": "Later",
+  "boughtOnWeb": "Bought on the web",
+  "boughtOnWebText": "Your plan works here too. Change it or cancel it where you bought it, on a computer.",
+  "boughtIn": "Bought in {store}",
+  "@boughtIn": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "boughtElsewhereText": "Your plan works here too. Change it or cancel it on the phone you bought it with.",
+  "paySave": "Pay yearly, save {price}",
+  "@paySave": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "payInstead": "{price} a year instead of {full}",
+  "@payInstead": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "full": {
+        "type": "String"
+      }
+    }
+  },
+  "switchTo": "Switch",
+  "changeChannels": "Add or remove channels",
+  "eachMonth": "{price} each a month",
+  "@eachMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "eachYear": "{price} each a year",
+  "@eachYear": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "moveToTeam": "Move to Team",
+  "paymentReceipts": "Payment and receipts",
+  "inYourStore": "In your {store} account",
+  "@inYourStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePurchases": "Restore purchases",
+  "cancelPlan": "Cancel plan",
+  "worksUntil": "Works until {day}",
+  "@worksUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "checkAgain": "Check my plan again",
+  "checkAgainSub": "If you just changed it",
+  "upToDate": "Your plan is up to date",
+  "endsOn": "Ends {day}",
+  "@endsOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "renewsOn": "Renews {day}",
+  "@renewsOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "ofUsed": "{used} of {all} used",
+  "@ofUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentFailed": "Your last payment didn’t go through",
+  "paymentFailedText": "{store} tries again in the next days. Your posts keep going out until then.",
+  "@paymentFailedText": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentFailedWeb": "We try again in the next days. Your posts keep going out until then. Check your card where you bought the plan, on a computer.",
+  "updatePayment": "Update payment",
+  "stillGoOut": "{n, plural, =1{1 planned post goes out as planned} other{{n} planned posts go out as planned}}",
+  "@stillGoOut": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stillWorks": "Everything works as before",
+  "thenLocked": "{n, plural, =1{If it fails for good, 1 channel is locked, not removed} other{If it fails for good, {n} channels are locked, not removed}}",
+  "@thenLocked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trialEnded": "Your trial has ended",
+  "trialEndedText": "You’re on Free now. Your channels stay on. Nothing was removed.",
+  "trialEndedLocked": "You’re on Free now: {on} channels on, {locked} locked. Nothing was removed.",
+  "@trialEndedLocked": {
+    "placeholders": {
+      "on": {
+        "type": "int"
+      },
+      "locked": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockAll": "Unlock all {n} for {price} a month",
+  "@unlockAll": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "stayFree": "Stay on Free",
+  "paymentStrip": "A payment didn’t go through",
+  "isOn": "On",
+  "gotIt": "Got it"
+}

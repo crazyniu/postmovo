@@ -42,6 +42,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 | Webhooks       | `lib/postmovo/webhooks/`                                                                  | `services/workspacewebhooks`                                            |
 | Feeds          | `lib/postmovo/feeds/`                                                                     | `services/postmovofeeds`                                                |
 | Public site    | `apps/marketing/src/routes/_postmovo/`; its languages in `_postmovo/i18n/`                | none                                                                    |
+| Phone app      | `apps/mobile/` (Flutter), one codebase for iPhone and Android                             | hidden operations in `postmovo_app_*.go`                                |
 | Public docs    | `apps/docs/content/docs/`; hidden routes in `packages/social-images/src/postmovo-docs.js` | none                                                                    |
 
 ## Facts to know before changing something
