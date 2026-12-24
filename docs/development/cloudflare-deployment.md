@@ -16,10 +16,10 @@ Merging into `dev/postmovo-brand` deploys. When CI passes on the trunk, it compa
 - The site deploys once more on a day a blog or news article is due: see [Blog and news articles](postmovo-articles.md).
 - The zone's Email Address Obfuscation is off (2026-12-23). It rewrote every address on the site into a link that answers 404 to search engines.
 - To deploy by hand, run either workflow on `dev/postmovo-brand` in GitHub Actions.
-- The new container applies pending schema files to the Supabase database when it starts, so a merged schema file is live within minutes.
-- The workflows need the repository secrets `CLOUDFLARE_DEPLOY_TOKEN` (app) and `CLOUDFLARE_PAGES_TOKEN` (site, Pages write only).
+- The workflow applies pending schema files to the live database before it switches to the new version. When a file fails, or the live database is newer than the version, the deployment stops and the live version keeps running.
+- The workflows need the repository secrets `CLOUDFLARE_DEPLOY_TOKEN` and `OPENPOST_DATABASE_URL` (app; the same address as on the Worker, so change both together) and `CLOUDFLARE_PAGES_TOKEN` (site, Pages write only).
 
-To roll back the app, run `wrangler rollback` in `deploy/cloudflare/app/`; for the site, choose an earlier deployment in Cloudflare Pages. Schema files are not rolled back. Revert the change on the trunk as well, or the next merge deploys it again.
+To roll back the app, run the `Deploy app` job of an earlier CI run again (`gh run rerun --job <id>`). `wrangler rollback` changes the Worker only, not the server behind it. For the site, choose an earlier deployment in Cloudflare Pages. Schema files are not rolled back, and a version does not start on a database with a schema file it does not know: after such a file ran, correct the change on the trunk instead. Revert the change on the trunk as well, or the next merge deploys it again.
 
 ## Secrets
 

@@ -9,6 +9,8 @@ on:
     secrets:
       CLOUDFLARE_DEPLOY_TOKEN:
         required: true
+      OPENPOST_DATABASE_URL:
+        required: true
   workflow_dispatch:
   pull_request:
     paths:
@@ -103,6 +105,20 @@ jobs:
           bun install --frozen-lockfile --ignore-scripts
           bun test
           bunx esbuild worker.js --bundle --format=esm --external:cloudflare:workers --outfile=/dev/null
+      - name: Upload the image
+        if: github.event_name != 'pull_request'
+        working-directory: deploy/cloudflare/app
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 5eb48a9a09afb3e8b98952ab80de0888
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+        run: bunx wrangler containers push "$IMAGE"
+      # A server does not start on a database it cannot bring up to date, or that a newer version
+      # changed. Finding out here keeps the live version running.
+      - name: Update the live database
+        if: github.event_name != 'pull_request'
+        env:
+          OPENPOST_DATABASE_URL: ${{ secrets.OPENPOST_DATABASE_URL }}
+        run: docker run --rm -e OPENPOST_DATABASE_URL "$IMAGE" ./openpost migrate
       - name: Deploy
         if: github.event_name != 'pull_request'
         working-directory: deploy/cloudflare/app
@@ -110,7 +126,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: 5eb48a9a09afb3e8b98952ab80de0888
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
         run: |
-          bunx wrangler containers push "$IMAGE"
           sed -i "s/postmovo-app:unset/$IMAGE/" wrangler.jsonc
           grep -q "$IMAGE" wrangler.jsonc
           bunx wrangler deploy
