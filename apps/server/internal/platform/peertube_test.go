@@ -91,13 +91,14 @@ func newFakePeerTube(t *testing.T) (*httptest.Server, *fakePeerTube) {
 		fake.videoSeen++
 		_, _ = w.Write([]byte(`{"id":99,"uuid":"video-uuid-1","shortUUID":"short1","name":"Launch demo","state":{"id":` + strconv.Itoa(fake.videoState) + `,"label":"` + map[int]string{1: "Published", 2: "To transcode"}[fake.videoState] + `"},"views":50,"likes":4,"dislikes":1}`))
 	})
-	mux.HandleFunc("/api/v1/videos/video-uuid-1/captions", func(w http.ResponseWriter, r *http.Request) {
-		if err := r.ParseMultipartForm(1 << 20); err != nil {
-			http.Error(w, "bad captions", http.StatusBadRequest)
+	// PeerTube takes a caption file under its language and answers a POST to the list with 400.
+	mux.HandleFunc("PUT /api/v1/videos/video-uuid-1/captions/{language}", func(w http.ResponseWriter, r *http.Request) {
+		if _, _, err := r.FormFile("captionfile"); err != nil {
+			http.Error(w, "no caption file", http.StatusBadRequest)
 			return
 		}
-		fake.captionLang = r.FormValue("language")
-		_, _ = w.Write([]byte(`{}`))
+		fake.captionLang = r.PathValue("language")
+		w.WriteHeader(http.StatusNoContent)
 	})
 	// The thread list carries plain comments; replies come from the
 	// per-thread tree endpoint.

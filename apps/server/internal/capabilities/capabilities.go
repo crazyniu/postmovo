@@ -821,7 +821,7 @@ func settingGroup(key string) string {
 		"is_aigc", "contains_synthetic_media", "self_declared_made_for_kids", "paid_placement":
 		return "disclosure"
 	case "thumbnail_media_id", "cover_media_id", "thumbnail_timestamp_ms", "cover_timestamp_ms",
-		"caption_media_id", "collaborators", "user_tags", "product_tags", "location_id":
+		"caption_media_id", "caption_language", "collaborators", "user_tags", "product_tags", "location_id":
 		return "media_accessibility"
 	case "privacy", "privacy_level", "playlist_id", "category_id", "notify_subscribers", "publish_at",
 		"content_posting_method", "community_id", "topic_tag", "text_format_preset_id":

@@ -24,7 +24,7 @@ import {
 	resolveImageCaptionRetryContext,
 	boundImageCaptionPostContext
 } from '#lib/image-caption.ts';
-import { queryMediaMetadata } from '#lib/query/media.ts';
+import { mediaExists, queryMediaMetadata } from '#lib/query/media.ts';
 import { getLocaleTag } from '#lib/i18n.ts';
 import {
 	type PostItem,
@@ -923,13 +923,21 @@ export class ComposerMedia {
 			workspaceId = this.host.selectedWorkspaceId,
 			generation = this.host.saveGeneration;
 		const session = captureQueryMutationSession();
-		await this.hydrateMediaMetadata(workspaceId, [original]);
+		// Without an answer the original counts as there: saving tells otherwise.
+		const exists = await mediaExists(workspaceId, original).catch(() => true);
+		if (exists) await this.hydrateMediaMetadata(workspaceId, [original]);
 		if (
 			!this.host.saveMutationViewIsCurrent(session, generation, workspaceId) ||
 			(overrideAccount && overrideAccount !== this.host.activeVariantAccountId) ||
 			context !== this.imagePreparationContext
 		)
 			return;
+		if (!exists) {
+			// Deleted from the media library. The post keeps the copy it has.
+			this.imagePreparationSources.delete(mediaId);
+			this.host.error = m.error_reason_not_found();
+			return;
+		}
 		const alt = overrideAccount
 			? this.mediaAltTextForAccount(mediaId, overrideAccount)
 			: (this.mediaAltTexts.get(mediaId) ?? '');
