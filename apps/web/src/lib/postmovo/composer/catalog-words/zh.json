@@ -371,7 +371,6 @@
 	"Turned off in this account's TikTok settings.": "此账号已在 TikTok 设置中关闭。",
 	"TikTok isn't accepting more posts from this account right now. Try again later.": "TikTok 暂时不接受此账号发布更多帖子，请稍后再试。",
 	"TikTok isn't letting this account post right now. Check the account in the TikTok app, then try again later.": "TikTok 暂时不允许此账号发帖。请在 TikTok 应用中检查账号，稍后再试。",
-	"Account authorization could not be refreshed.": "无法刷新账号授权，请重新连接。",
 	"This setting is not available for the connected account.": "所连接的账号无法使用此设置。",
 	"Account limits were verified but could not be cached.": "已核对账号限制，但未能保存。",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikTok 可能需要几分钟处理你的$1，之后才会显示在你的主页上。",

@@ -371,7 +371,6 @@
 	"Turned off in this account's TikTok settings.": "Désactivé dans les paramètres TikTok de ce compte.",
 	"TikTok isn't accepting more posts from this account right now. Try again later.": "TikTok n’accepte pas d’autres publications de ce compte pour le moment. Réessayez plus tard.",
 	"TikTok isn't letting this account post right now. Check the account in the TikTok app, then try again later.": "TikTok n’autorise pas ce compte à publier pour le moment. Vérifiez le compte dans l’application TikTok, puis réessayez plus tard.",
-	"Account authorization could not be refreshed.": "L’autorisation du compte n’a pas pu être actualisée.",
 	"This setting is not available for the connected account.": "Ce paramètre n’est pas disponible pour le compte connecté.",
 	"Account limits were verified but could not be cached.": "Les limites du compte ont été vérifiées, mais n’ont pas pu être mises en cache.",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikTok peut prendre quelques minutes pour traiter votre $1 avant de l’afficher sur votre profil.",

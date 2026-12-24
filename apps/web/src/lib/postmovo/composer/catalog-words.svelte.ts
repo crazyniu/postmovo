@@ -4,7 +4,7 @@
 // translation stays as the server wrote it.
 import type { components } from '#lib/api/types.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
-import { readWords, translate } from '../server-words.ts';
+import { readWords, serverWords, translate } from '../server-words.ts';
 
 type Capability = components['schemas']['ResolvedAccountCapability'];
 type Setting = components['schemas']['SettingDefinition'];
@@ -32,7 +32,9 @@ export function loadCatalogWords(): Promise<void> {
 }
 
 export function catalogWords(text: string): string {
-	return translate(text, known);
+	const words = translate(text, known);
+	// Why a network could not be asked is said in the same words as why a post failed.
+	return words === text ? serverWords(text) : words;
 }
 
 const optional = (text: string | undefined) => (text ? catalogWords(text) : text);
