@@ -199,8 +199,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) =>
             WayPage(Way.fade, key: state.pageKey, child: const WelcomePage()),
         routes: [
-          side('email', (_, _) => const EmailPage()),
-          side('join', (_, _) => const EmailPage(join: true)),
+          side('email', (_, s) => EmailPage(email: s.extra as String?)),
+          side('join', (_, s) => EmailPage(join: true, email: s.extra as String?)),
           side('forgot', (_, state) => ForgotPage(email: state.extra as String? ?? '')),
           side('code', (_, state) => CodePage(state.extra! as CodeRequest)),
           side('before', (_, _) => const BeforePage()),

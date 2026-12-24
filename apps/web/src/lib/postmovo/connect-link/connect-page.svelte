@@ -91,11 +91,11 @@
 		chosen = on ? [...chosen, id] : chosen.filter((item) => item !== id);
 	}
 
-	const connectedName = $derived.by(() => {
+	const connectedTitle = $derived.by(() => {
 		const accounts = data?.accounts ?? [];
-		if (accounts.length === 1) return accounts[0].username;
-		if (accounts.length > 1) return m.theme_preview_channels({ count: accounts.length });
-		return getPlatformName(data?.platform ?? '');
+		if (accounts.length > 1) return m.postmovo_channels_summary({ count: accounts.length });
+		const name = accounts[0]?.username ?? getPlatformName(data?.platform ?? '');
+		return m.postmovo_connect_done_title({ name });
 	});
 
 	const title = $derived.by(() => {
@@ -106,7 +106,7 @@
 			case 'expired':
 				return m.postmovo_connect_expired_title();
 			case 'connected':
-				return m.postmovo_connect_done_title({ name: connectedName });
+				return connectedTitle;
 			case 'selecting':
 				return m.postmovo_connect_choose_title();
 		}

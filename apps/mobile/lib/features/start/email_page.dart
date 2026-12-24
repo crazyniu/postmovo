@@ -45,16 +45,20 @@ Future<void> takeAnswer(BuildContext context, WidgetRef ref, Json answer) async 
 }
 
 class EmailPage extends ConsumerStatefulWidget {
-  const EmailPage({super.key, this.join = false});
+  const EmailPage({super.key, this.join = false, this.email});
 
   final bool join;
+
+  /// Typed already on the other of the two pages.
+  final String? email;
 
   @override
   ConsumerState<EmailPage> createState() => _EmailPageState();
 }
 
 class _EmailPageState extends ConsumerState<EmailPage> {
-  final _email = TextEditingController(), _password = TextEditingController();
+  late final _email = TextEditingController(text: widget.email);
+  final _password = TextEditingController();
   bool _busy = false;
   String? _wrong;
 
@@ -91,9 +95,11 @@ class _EmailPageState extends ConsumerState<EmailPage> {
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       setState(
-        () => _wrong = e.trouble == Trouble.signedOut
-            ? context.t.wrongPassword
-            : troubleText(context, e),
+        () => _wrong = switch (e.trouble) {
+          Trouble.signedOut => context.t.wrongPassword,
+          Trouble.conflict when widget.join => context.t.emailTaken,
+          _ => troubleText(context, e),
+        },
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -121,7 +127,7 @@ class _EmailPageState extends ConsumerState<EmailPage> {
                 Field(
                   label: t.email,
                   controller: _email,
-                  autofocus: true,
+                  autofocus: _email.text.isEmpty,
                   next: true,
                   keyboard: TextInputType.emailAddress,
                   autofill: const [AutofillHints.email],
@@ -129,6 +135,7 @@ class _EmailPageState extends ConsumerState<EmailPage> {
                 Field(
                   label: join ? t.newPassword : t.password,
                   controller: _password,
+                  autofocus: widget.email?.isNotEmpty ?? false,
                   secret: true,
                   autofill: [join ? AutofillHints.newPassword : AutofillHints.password],
                   onDone: _send,
@@ -160,7 +167,10 @@ class _EmailPageState extends ConsumerState<EmailPage> {
               child: TextAction(
                 join ? t.haveAccount : t.newHere,
                 style: Ty.subM,
-                onTap: () => context.pushReplacement(join ? '/welcome/email' : '/welcome/join'),
+                onTap: () => context.pushReplacement(
+                  join ? '/welcome/email' : '/welcome/join',
+                  extra: _email.text.trim(),
+                ),
               ),
             ),
             if (!join)

@@ -479,6 +479,14 @@
       }
     }
   },
+  "plannedTurn": "{day}. We’ll remind you, with everything ready to post.",
+  "@plannedTurn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "writeAnother": "Write another",
   "previewSwipe": "Swipe to see {networks}",
   "@previewSwipe": {
@@ -990,7 +998,7 @@
   "languagePhone": "Same as the phone",
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete your account?",
-  "deleteAccountText": "Everything goes: {posts} posts, {channels} channels and all pictures. This can’t be undone.",
+  "deleteAccountText": "Everything goes: posts ({posts}), channels ({channels}) and all pictures. This can’t be undone.",
   "@deleteAccountText": {
     "placeholders": {
       "posts": {
@@ -1155,7 +1163,7 @@
   "beforeNo": "No, I’m new",
   "beforeHow": "Sign in the way you did before. Then add Apple on postmovo.com under Settings.",
   "firstWorkspace": "My workspace",
-  "channelsOnLocked": "{on} channels on, {locked} locked",
+  "channelsOnLocked": "Channels: {on} on, {locked} locked",
   "@channelsOnLocked": {
     "placeholders": {
       "on": {
@@ -1251,7 +1259,7 @@
       }
     }
   },
-  "planFullText": "Your plan holds {n} channels. Remove one to make room.",
+  "planFullText": "{n, plural, =1{Your plan holds 1 channel. Remove it to make room.} other{Your plan holds {n} channels. Remove one to make room.}}",
   "@planFullText": {
     "placeholders": {
       "n": {
@@ -1391,7 +1399,7 @@
       }
     }
   },
-  "trialOn": "{n} days of Team",
+  "trialOn": "{n, plural, =1{1 day of Team} other{{n} days of Team}}",
   "@trialOn": {
     "placeholders": {
       "n": {
@@ -2041,5 +2049,7 @@
   "partAdd": "Add another part",
   "partRemove": "Remove this part",
   "partRemoved": "Part removed.",
-  "partsShared": "Written in several parts. Change them under Everywhere."
+  "partsShared": "Written in several parts. Change them under Everywhere.",
+  "emailTaken": "This email already has an account. Sign in instead.",
+  "kindSlack": "Workspace channels"
 }

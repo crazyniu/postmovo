@@ -194,6 +194,7 @@
   "removePhoto": "移除",
   "plannedFor": "已排到 {time}",
   "plannedText": "{n, plural, other{{day}，{n} 个渠道。发布后我们会告诉你。}}",
+  "plannedTurn": "{day}。到时候会提醒你，内容都备好了。",
   "writeAnother": "再写一条",
   "previewSwipe": "左右滑动查看 {networks}",
   "previewNote": "与实际显示接近，平台可能会截短长文字。",
@@ -506,7 +507,7 @@
   "oneMoreTitle": "这是第 {n} 个渠道",
   "oneMoreText": "免费版包含 {free} 个。Essentials 每个渠道每月 {each}，{n} 个共 {all}。",
   "oneMorePrice": "Essentials 每个渠道每月 {each}，{n} 个共 {all}。",
-  "planFullText": "你的套餐包含 {n} 个渠道，移除一个就能腾出位置。",
+  "planFullText": "{n, plural, other{你的套餐包含 {n} 个渠道，移除一个就能腾出位置。}}",
   "xToo": "还可以连接 X",
   "swapChannel": "换掉一个渠道",
   "restore": "恢复购买",
@@ -543,7 +544,7 @@
   "perChannel": "每个渠道",
   "planOn": "已开通 {plan}",
   "planOnText": "{channels}，可用 X，帖子和灵感不限量。",
-  "trialOn": "Team 试用 {n} 天",
+  "trialOn": "{n, plural, other{Team 试用 {n} 天}}",
   "trialOnText": "到 {day} 之前全部功能可用，不用绑卡，也不用取消。",
   "wereAdding": "你刚才在添加 {network}",
   "aboutMinute": "大约一分钟",
@@ -756,5 +757,7 @@
   "partAdd": "再加一段",
   "partRemove": "删掉这一段",
   "partRemoved": "这一段已删掉。",
-  "partsShared": "这条分成了几段，请在“全部渠道”里修改。"
+  "partsShared": "这条分成了几段，请在“全部渠道”里修改。",
+  "emailTaken": "这个邮箱已经有账号了，直接登录吧。",
+  "kindSlack": "工作区频道"
 }

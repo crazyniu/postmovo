@@ -47,3 +47,8 @@ const blackBrands = new Set(['x', 'threads', 'tiktok', 'devto']);
 
 /** Networks whose colour is black: on a dark page their tile turns white with a black mark. */
 export const isBlackBrand = (platform: string) => blackBrands.has(getPlatformKey(platform));
+
+const colouredMarks = new Set(['slack']);
+
+/** Networks whose official mark brings its own colours: on a tile it is drawn in white. */
+export const isColouredMark = (platform: string) => colouredMarks.has(getPlatformKey(platform));
