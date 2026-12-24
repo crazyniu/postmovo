@@ -15,7 +15,7 @@ import '../../ui/tokens.dart';
     PostState.live => (t.stateLive, c.ok),
     PostState.partly => (t.statePartly(post.outlets.where((o) => o.isFailed).length), c.bad),
     PostState.failed => (t.stateFailed, c.bad),
-    PostState.sending => (t.stateSending, c.brandText),
+    PostState.sending => (post.triesAgain ? t.tryingAgain : t.stateSending, c.brandText),
     PostState.draft => (t.stateDraft, c.ink3),
     PostState.planned when post.reviewState == 'pending' => (t.stateWaiting, c.warn),
     PostState.planned when post.reviewState == 'changes_requested' => (t.stateReturned, c.warn),

@@ -318,6 +318,8 @@
   "chosen": "Chosen",
   "goingOut": "It’s on its way",
   "goingOutText": "This takes a few seconds, longer with a video.",
+  "tryingAgain": "Trying again",
+  "tryingAgainText": "You don’t have to do anything. We’ll tell you if it doesn’t work out.",
   "liveSince": "Live since {time}",
   "@liveSince": {
     "placeholders": {

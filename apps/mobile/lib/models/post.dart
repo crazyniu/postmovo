@@ -52,7 +52,8 @@ class Outlet {
     required this.link,
     required this.error,
     required this.errorKind,
-    required this.retryable,
+    required this.errorAction,
+    required this.triesAgain,
     required this.at,
     required this.settings,
     required this.format,
@@ -64,7 +65,12 @@ class Outlet {
   final String id, channelId, platform, name, avatar, status, body, format;
   final List<Media> media;
   final String? link, error, errorKind;
-  final bool retryable;
+
+  /// What helps against the failure: `retry`, `edit`, `reconnect`...
+  final String errorAction;
+
+  /// The last try failed and PostMovo makes the next one by itself.
+  final bool triesAgain;
   final DateTime? at;
   final Json settings;
 
@@ -76,7 +82,7 @@ class Outlet {
 
   bool get waitsForPerson => byPerson && status == 'scheduled';
   bool get isLive => status == 'published';
-  bool get isFailed => status == 'failed';
+  bool get isFailed => status == 'failed' && !triesAgain;
 
   factory Outlet.of(Json j) {
     final account = j['account'] as Json? ?? const {};
@@ -96,7 +102,8 @@ class Outlet {
       link: j['external_url'] as String?,
       error: j['error_message'] as String?,
       errorKind: j['error_kind'] as String?,
-      retryable: j['error_retryable'] == true,
+      errorAction: j['error_action'] as String? ?? '',
+      triesAgain: j['status'] == 'failed' && j['error_retryable'] == true,
       at: time('published_at'),
       settings: j['settings'] as Json? ?? const {},
       format: j['output_profile'] as String? ?? '',
@@ -142,6 +149,7 @@ class Post {
     final failed = outlets.where((o) => o.isFailed).length,
         live = outlets.where((o) => o.isLive).length;
     if (failed > 0) return live > 0 ? PostState.partly : PostState.failed;
+    if (triesAgain) return PostState.sending;
     return switch (status) {
       'published' => PostState.live,
       'failed' => PostState.failed,
@@ -149,6 +157,9 @@ class Post {
       _ => PostState.draft,
     };
   }
+
+  /// A channel did not take it yet and PostMovo goes on trying.
+  bool get triesAgain => outlets.any((o) => o.triesAgain);
 
   /// What the person still posts themselves.
   Iterable<Outlet> get turns => outlets.where((o) => o.waitsForPerson);
