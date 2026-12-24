@@ -185,9 +185,14 @@ func TestAdminApprovesTheDraftOfAnEditor(t *testing.T) {
 	_, err = app.Schedule(signedIn(ctx, "client-1"), "client-1", post.ID, approved.Revision, providerreadiness.ExecutionIntentProduction)
 	require.NoError(t, err)
 	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID))
-	_, err = srv.db.NewUpdate().Model((*models.WorkspaceMember)(nil)).Set("role = ?", models.WorkspaceRoleEditor).Where("workspace_id = ? AND user_id = ?", "ws-1", "user-1").Exec(ctx)
+	leaveWorkspace(t, srv, "user-1")
+	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID), "a scheduled post does not fail because its approver left")
+}
+
+func leaveWorkspace(t *testing.T, srv *mcpTestServer, userID string) {
+	t.Helper()
+	_, err := srv.db.NewDelete().Model((*models.WorkspaceMember)(nil)).Where("workspace_id = ? AND user_id = ?", "ws-1", userID).Exec(t.Context())
 	require.NoError(t, err)
-	require.ErrorIs(t, publicationauth.RequireReview(ctx, srv.db, post.ID), publicationauth.ErrReviewRequired, "an approval ends with the right to give it")
 }
 
 func TestSignedInAdminSendsAnOwnPostWhereEveryPostNeedsApproval(t *testing.T) {
@@ -218,7 +223,8 @@ func TestSignedInAdminSendsAnOwnPostWhereEveryPostNeedsApproval(t *testing.T) {
 		return err
 	}
 	require.NoError(t, resend(nil, at.Add(time.Hour)))
-	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID))
+	leaveWorkspace(t, srv, "user-1")
+	require.NoError(t, publicationauth.RequireReview(ctx, srv.db, post.ID), "it goes out after the admin left, too")
 	changed := "Changed by the editor"
 	require.ErrorIs(t, resend(&changed, at.Add(2*time.Hour)), publicationauth.ErrWorkspaceReviewRequired)
 }

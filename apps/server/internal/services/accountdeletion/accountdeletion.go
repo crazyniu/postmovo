@@ -19,6 +19,7 @@ import (
 	"github.com/openpost/backend/internal/services/mediastore"
 	"github.com/openpost/backend/internal/services/organizationdeletion"
 	"github.com/openpost/backend/internal/services/postmovoplans"
+	"github.com/openpost/backend/internal/services/publicationauth"
 	"github.com/openpost/backend/internal/services/workspacedeletion"
 )
 
@@ -487,26 +488,17 @@ func adoptWorkspacesWithoutAdmin(ctx context.Context, tx bun.Tx, userID, success
 	return nil
 }
 
-// deleteUserScopedData removes the user's rows that the users foreign keys do
-// not: jobs that name the user and publication authorizations they gave.
-// Sessions, CLI sessions, prompts, credentials, memberships and
-// sent invitations go with the user row; accepted invitations keep their row
-// without the user.
+// deleteUserScopedData removes the jobs that name the user, which no foreign key
+// does. Sessions, CLI sessions, prompts, credentials, memberships and sent
+// invitations go with the user row; accepted invitations keep their row without
+// the user. What the user sent out in a workspace that stays keeps its
+// publication authorization, or their scheduled posts would fail at their time:
+// it holds the id of an account that is gone, and nothing else about the person.
 func deleteUserScopedData(ctx context.Context, tx bun.Tx, userID string) error {
-	if err := workspacedeletion.DeleteJobsReferencing(ctx, tx, []string{userID}); err != nil {
+	if err := publicationauth.ReturnRequests(ctx, tx, "", userID); err != nil {
 		return err
 	}
-	for _, deletion := range []struct {
-		model  any
-		column string
-	}{
-		{(*models.PublicationAuthorization)(nil), "actor_user_id"},
-	} {
-		if _, err := tx.NewDelete().Model(deletion.model).Where("? = ?", bun.Ident(deletion.column), userID).Exec(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return workspacedeletion.DeleteJobsReferencing(ctx, tx, []string{userID})
 }
 
 func deleteUserRow(ctx context.Context, tx bun.Tx, userID string) error {

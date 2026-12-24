@@ -16,6 +16,8 @@ import (
 	"github.com/openpost/backend/internal/services/credentialguard"
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/notifications"
+	"github.com/openpost/backend/internal/services/publicationauth"
+	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/textsearch"
 	"github.com/uptrace/bun"
 )
@@ -901,6 +903,11 @@ func (s *Service) updateMember(
 	if err := persistMemberState(ctx, tx, input, member, newRole, newStatus, deactivatedAt, now); err != nil {
 		return Member{}, err
 	}
+	if newStatus != models.WorkspaceMemberStatusActive || !workspaceaccess.RoleMeetsLevel(newRole, workspaceaccess.LevelApprove) {
+		if err := publicationauth.ReturnRequests(ctx, tx, input.WorkspaceID, input.SubjectUserID); err != nil {
+			return Member{}, err
+		}
+	}
 	if err := auditMemberStateChanges(ctx, tx, input, member, userEmail, newRole, newStatus, now); err != nil {
 		return Member{}, err
 	}
@@ -1080,6 +1087,9 @@ func (s *Service) RemoveMember(ctx context.Context, workspaceID, subjectUserID, 
 		}
 		// PostMovo fork: someone in none of its workspaces is no user of the organization.
 		if err := leaveOrganization(txCtx, tx, workspaceID, subjectUserID); err != nil {
+			return err
+		}
+		if err := publicationauth.ReturnRequests(txCtx, tx, workspaceID, subjectUserID); err != nil {
 			return err
 		}
 		return insertAudit(txCtx, tx, models.WorkspaceAccessAuditEvent{
