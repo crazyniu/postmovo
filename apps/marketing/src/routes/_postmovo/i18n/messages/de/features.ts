@@ -155,7 +155,7 @@ const features: typeof en = {
 				question: 'Kann ein KI-Agent Beiträge für mich planen?',
 				answer: [
 					'Ja. Verbinde Claude, ChatGPT, Cursor oder einen anderen MCP-Client mit dem MCP-Server von PostMovo. Was er plant, erscheint in deinem Kalender, wo du es prüfen kannst.',
-					'Für YouTube bereitet er Entwürfe vor, und du gibst jeden Upload in PostMovo frei.'
+					'Bei YouTube wartet jedes Video, bis du es in PostMovo freigibst.'
 				]
 			}
 		]
@@ -509,8 +509,7 @@ const features: typeof en = {
 			{
 				question: 'Kann ein KI-Agent meine Analysen lesen?',
 				answer: [
-					'Ja. Ein KI-Agent, der mit dem MCP-Server von PostMovo verbunden ist, kann die Zahlen jedes Beitrags lesen. So kannst du ihn fragen, welche Beiträge am besten liefen.',
-					'Die Zahlen von YouTube sind die Ausnahme: Du siehst sie in PostMovo, verbundene Agenten sehen sie nicht.'
+					'Ja. Ein KI-Agent, der mit dem MCP-Server von PostMovo verbunden ist, kann die Zahlen jedes Beitrags lesen. So kannst du ihn fragen, welche Beiträge am besten liefen.'
 				]
 			},
 			{

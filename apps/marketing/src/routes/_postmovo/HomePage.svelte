@@ -1,9 +1,9 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import Bot from '@lucide/svelte/icons/bot';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
-	import FilePen from '@lucide/svelte/icons/file-pen';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Mail from '@lucide/svelte/icons/mail';
 	import Play from '@lucide/svelte/icons/play';
@@ -21,7 +21,7 @@
 	import TeamMock from './TeamMock.svelte';
 	import TerminalMock from './TerminalMock.svelte';
 	import { coverSources } from './cover-sources';
-	import { film } from './film';
+	import { film, filmShown } from './film';
 	import { currentLocale, fill, localize, messages } from './i18n';
 	import { siteLocale } from './i18n/locales';
 	import { countUp, demo, play, reveal } from './motion';
@@ -114,7 +114,7 @@
 
 	const youtubeRules = $derived([
 		{ icon: CircleCheck, ...t.youtube.approve },
-		{ icon: FilePen, ...t.youtube.drafts },
+		{ icon: Bot, ...t.youtube.assistants },
 		{ icon: Lock, ...t.youtube.data }
 	]);
 
@@ -192,22 +192,26 @@
 				<a class="pm-btn pm-btn--primary pm-btn--lg" href={signupUrl}
 					>{t.hero.cta}<ArrowRight aria-hidden="true" /></a
 				>
-				<a class="pm-btn pm-btn--lg" href="#film" onclick={(event) => player?.playHere(event)}
-					><Play aria-hidden="true" />{t.film.watch}</a
-				>
+				{#if filmShown}
+					<a class="pm-btn pm-btn--lg" href="#film" onclick={(event) => player?.playHere(event)}
+						><Play aria-hidden="true" />{t.film.watch}</a
+					>
+				{/if}
 			</div>
 			<p class="pm-home-note pm-enter" style:--i={3}>{fill(t.hero.note, counts)}</p>
 			<img class="pm-home-source" src="/assets/brand/logo-dark.svg" alt="" width="60" height="60" />
 		</div>
 	</section>
 
-	<section class="pm-home-film" aria-labelledby="pm-film-title" id="film">
-		<div class="pm-wrap">
-			<h2 id="pm-film-title" class="sr-only">{fill(t.film.title, { seconds: film.seconds })}</h2>
-			<div use:reveal><FilmPlayer bind:this={player} /></div>
-			<p class="sr-only">{t.film.description}</p>
-		</div>
-	</section>
+	{#if filmShown}
+		<section class="pm-home-film" aria-labelledby="pm-film-title" id="film">
+			<div class="pm-wrap">
+				<h2 id="pm-film-title" class="sr-only">{fill(t.film.title, { seconds: film.seconds })}</h2>
+				<div use:reveal><FilmPlayer bind:this={player} /></div>
+				<p class="sr-only">{t.film.description}</p>
+			</div>
+		</section>
+	{/if}
 
 	<section class="pm-home-block" aria-labelledby="pm-core-title" id="features">
 		<div class="pm-wrap">

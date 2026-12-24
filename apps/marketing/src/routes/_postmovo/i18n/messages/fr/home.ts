@@ -76,25 +76,25 @@ const home: typeof en = {
 		learnMore: 'En savoir plus',
 		docs: 'Lire la documentation',
 		chatPrompt:
-			'Programme les trois vidéos de cette semaine sur TikTok, Instagram et Facebook, une par jour à 18 h.',
+			'Programme les trois Shorts de cette semaine sur YouTube, TikTok et Instagram, un par jour à 18 h.',
 		chatReply:
-			'C’est fait. J’ai trouvé vos trois vidéos, rédigé une légende pour chaque réseau et tout programmé pour lundi, mercredi et vendredi à 18 h.',
+			'C’est fait. J’ai trouvé vos trois vidéos, rédigé une légende pour chaque réseau et tout programmé pour lundi, mercredi et vendredi à 18 h. Il vous reste à valider celles pour YouTube dans PostMovo.',
 		chatDone: 'Programmé dans PostMovo'
 	},
 	youtube: {
-		title: 'Chaque mise en ligne sur YouTube attend votre validation',
-		text: 'PostMovo utilise YouTube API Services pour publier vos vidéos et afficher leurs commentaires et leurs chiffres. Une vidéo ne part que lorsque vous le décidez.',
+		title: 'Vous validez chaque vidéo et chaque réponse sur YouTube',
+		text: 'PostMovo utilise YouTube API Services pour publier vos vidéos et afficher leurs commentaires et leurs chiffres. Rien ne part sur YouTube sans votre accord.',
 		approve: {
-			title: 'Vous validez chaque vidéo',
-			text: 'Vous vous connectez à PostMovo, vérifiez la publication, puis la programmez ou la publiez. Sans cette étape, rien ne part sur YouTube.'
+			title: 'Vous vérifiez chaque vidéo',
+			text: 'Vous vous connectez à PostMovo, vérifiez la vidéo, son titre et ses réglages, puis la programmez ou la publiez vous-même. Vous envoyez aussi vous-même chaque réponse à un commentaire.'
 		},
-		drafts: {
-			title: 'Les assistants IA et les applications préparent seulement des brouillons',
-			text: 'ChatGPT, Claude, les clés API, la CLI, n8n et les autres applications connectées ne peuvent ni mettre en ligne ni programmer une vidéo YouTube, ni répondre à un commentaire YouTube.'
+		assistants: {
+			title: 'Les assistants IA et les applications demandent d’abord',
+			text: 'Ce que ChatGPT, Claude, l’API, la CLI ou n8n programment pour YouTube attend votre validation dans PostMovo. Si la vidéo, le texte ou les réglages changent, elle vous est redemandée.'
 		},
 		data: {
-			title: 'Vos données YouTube restent dans PostMovo',
-			text: 'Seuls vous et votre équipe voyez les informations de la chaîne, les liens des vidéos, les commentaires et les chiffres de YouTube. Les applications connectées ne les reçoivent jamais.'
+			title: 'Vous décidez qui voit vos données',
+			text: 'Un assistant ou une application ne voit votre chaîne YouTube, vos commentaires et vos chiffres que si vous autorisez la connexion, et seulement dans les espaces de travail que vous choisissez. Vous pouvez retirer cet accès à tout moment.'
 		},
 		privacy: 'Lire la politique de confidentialité',
 		docs: 'Comment fonctionne la validation'
@@ -145,14 +145,14 @@ const home: typeof en = {
 				question: 'Des assistants IA comme ChatGPT ou Claude peuvent-ils publier via PostMovo ?',
 				answer: [
 					'Oui. Ajoutez une seule URL MCP ({mcpUrl}) à votre assistant, connectez-vous à PostMovo et autorisez un espace de travail ou tous. L’assistant peut alors lister vos canaux, rédiger des publications, les programmer et vous rendre compte des résultats.',
-					'YouTube fait exception. L’assistant prépare seulement un brouillon, et vous validez chaque mise en ligne dans PostMovo. Il ne voit ni vos commentaires, ni vos chiffres, ni les informations de votre chaîne YouTube.'
+					'Sur YouTube, chaque vidéo et chaque réponse à un commentaire attend votre validation dans PostMovo.'
 				]
 			},
 			{
 				question: 'PostMovo propose-t-il une API et des webhooks ?',
 				answer: [
 					'Oui. Chaque compte inclut l’API REST pour les publications, les médias et les canaux, des webhooks pour les événements liés aux publications et aux canaux, un SDK TypeScript, une CLI et un nœud n8n.',
-					'Pour YouTube, l’API prépare seulement des brouillons, et vous validez chaque mise en ligne dans PostMovo.'
+					'Les vidéos et les réponses YouTube envoyées par l’API attendent votre validation dans PostMovo.'
 				]
 			},
 			{

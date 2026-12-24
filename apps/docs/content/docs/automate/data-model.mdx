@@ -42,29 +42,19 @@ Every post and idea has a `revision` number that goes up with each change. Reque
 
 Publishing, retries and comment replies run as jobs. The request returns a `job_id` at once; the result appears on the post, or through a [webhook](/automate/webhooks).
 
-## IDs
-
-IDs are opaque strings. Store them as you receive them and never build one yourself. The `slug` of a channel, such as `mastodon-acme`, is a readable name the command-line tool accepts, but the API wants the `id`.
-
 ## YouTube needs your approval
 
-A program prepares a YouTube post. A person signed in to PostMovo approves it by scheduling or publishing it there. YouTube's rules for API clients ask for this. A program is anything that works with a key or a token: your own code, the command-line tool, the SDK, n8n, an AI assistant or a connected app.
+YouTube's rules ask a person to approve every video and every reply to a comment. Your code does everything up to that click:
 
-| What a program asks for                                                  | What happens                                                                                                                         |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Create or edit a draft: title, description, privacy, media, desired time | Works.                                                                                                                               |
-| Cancel a scheduled post, or delete a post in PostMovo                    | Works.                                                                                                                               |
-| Schedule, publish, queue or retry a post, or edit a scheduled one        | Answers `409`. A draft stays a draft.                                                                                                |
-| Read comments, numbers or channel details                                | Lists and totals leave them out. A direct request, such as one comment, answers `403`.                                               |
-| Connect a YouTube channel                                                | [Connect links](/api-reference/connect-links/create-connect-link) made with a key do not offer YouTube. Asking for it answers `403`. |
+| Your request                                                   | What happens                                                                                                              |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Schedule, queue, publish or retry a video                      | It gets its time as on every network. Its rendition has `awaiting_approval: true` until a person approves it in PostMovo. |
+| Change an approved video, its text or its settings             | It waits for approval again. A new time alone does not.                                                                   |
+| Reply to a comment                                             | The reply waits under the comment in **Community**. The answer has `awaiting_approval: true` and no job.                  |
+| Approve a video, delete a published one, or moderate a comment | `403`. A person does this in PostMovo.                                                                                    |
 
-The `409` says what to do next:
+A video approved after its time goes out at once. The post's other channels do not wait. [YouTube needs your approval](/guides/approvals#youtube-needs-your-approval) shows what the person sees.
 
-> This post goes to YouTube, so a person has to approve it: open it in PostMovo and schedule or publish it there. To edit an already scheduled post from here, cancel its schedule first.
+## IDs
 
-To approve a post, open it in **Publish → Drafts** and choose **Edit**. Check it, then [choose when it goes out](/guides/publishing#choose-when-it-goes-out): **Add to Queue**, **Share now** or **Custom time**.
-
-- **Make YouTube a post of its own.** A post that goes to YouTube and to other channels is refused as a whole.
-- **Programs see a neutral channel.** The list of channels shows its PostMovo `id`, the platform `youtube`, the name `YouTube`, the alias you gave it and a `slug` such as `youtube-1a2b3c4d`. The channel's own name and picture, links to videos and YouTube's error messages stay in PostMovo.
-- **[Webhooks](/automate/webhooks) still report** that a YouTube post was published or failed.
-- **Versions you post yourself after a reminder** (`delivery_mode` is `reminder`) are not affected.
+IDs are opaque strings. Store them as you receive them and never build one yourself. The `slug` of a channel, such as `youtube-acme`, is a readable name the command-line tool accepts, but the API wants the `id`.

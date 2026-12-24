@@ -85,7 +85,7 @@ await postmovo.posts.validate(draft.id, { throwOnInvalid: true });
 const action = await postmovo.posts.publishNow(draft.id, draft.revision);
 ```
 
-Replace `ACCOUNT_ID` with an ID from `accounts.list()`. A `content_profile` is one of `short_text`, `thread`, `link_share`, `image_post`, `carousel`, `story`, `short_video` or `long_video`. See [Schedule posts with the SDK](/automate/sdk/posts) for media, YouTube drafts and a version for each channel.
+Replace `ACCOUNT_ID` with an ID from `accounts.list()`. A `content_profile` is one of `short_text`, `thread`, `link_share`, `image_post`, `carousel`, `story`, `short_video` or `long_video`. See [Schedule posts with the SDK](/automate/sdk/posts) for media, YouTube videos and a version for each channel.
 
 `remove` and `deleteVariant` need a key with the **CLI and automation** access level.
 
@@ -124,7 +124,7 @@ A `Job` has `status` of `pending`, `processing`, `completed`, or `failed`, plus 
 | `markRead(filters)`        | Mark every matching unread item read across all pages      | `{ updated_count }`        |
 | `act(itemId, input)`       | Reply to a comment, or hide or delete it                   | `{ job_id }`               |
 
-`list` filters by `kind` (`comment`, `mention`, or `review`), `platform`, `account_id`, `publication_id`, `archived`, and `unread_only`. `act` needs a `client_operation_id`. Reuse it only to retry the same action. These are the items on the **Community** page of the app, [except YouTube's](/automate/data-model#youtube-needs-your-approval).
+`list` filters by `kind` (`comment`, `mention`, or `review`), `platform`, `account_id`, `publication_id`, `archived`, and `unread_only`. `act` needs a `client_operation_id`. Reuse it only to retry the same action. These are the items on the **Community** page of the app.
 
 ## links
 
@@ -147,7 +147,7 @@ Use `postmovo.links` to create short links and read their clicks. Creating a lin
 | `PostMovoError`                    | Error with `code`, `status`, `retryAfterMs`, `retryable`, `disposition` |
 | `describeVariant`, `summarizePost` | Turn variants into `published`, `failed`, or `unknown` outcomes         |
 | `iterateOffsetPages`               | Walk an offset-paged list with page and item limits                     |
-| `@postmovo/sdk/testing`            | `MockPostMovo` with scripted outcomes for tests                         |
+| `@postmovo/sdk/testing`         | `MockPostMovo` with scripted outcomes for tests                         |
 
 ## Not in the SDK
 

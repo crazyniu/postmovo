@@ -72,12 +72,12 @@ const setups = {
 			ask: 'Show me this week’s schedule and tell me which days are empty.',
 			reply:
 				'Tuesday and Friday have nothing planned. The other days are covered. Shall I draft something for those two?',
-			channels: ['tiktok', 'bluesky']
+			channels: ['youtube', 'bluesky']
 		},
 		prompts: [
 			{
 				label: 'Calendar',
-				channels: ['tiktok', 'bluesky'],
+				channels: ['youtube', 'bluesky'],
 				title: 'See the week in the chat',
 				text: 'Show my PostMovo schedule for this week as an interactive view.'
 			},
@@ -89,9 +89,9 @@ const setups = {
 			},
 			{
 				label: 'Comments',
-				channels: ['mastodon'],
+				channels: ['youtube'],
 				title: 'Catch up on comments',
-				text: 'List the unread comments on my Mastodon posts and suggest a reply to each. Do not send anything.'
+				text: 'List the unread comments on my YouTube channel and suggest a reply to each. Do not send anything.'
 			}
 		],
 		fixes: [
@@ -148,9 +148,9 @@ const setups = {
 			},
 			{
 				label: 'Results',
-				channels: ['bluesky'],
+				channels: ['youtube'],
 				title: 'Talk through your numbers',
-				text: 'Which of my Bluesky posts did best last month, and what do they have in common?'
+				text: 'Which of my videos did best last month, and what do they have in common?'
 			}
 		],
 		fixes: [
@@ -383,15 +383,15 @@ url = "${mcpUrl}"`
 			},
 			{
 				label: 'Video',
-				channels: ['tiktok'],
-				title: 'Write the video’s caption',
-				text: 'Write a caption for the video at this link and save it as a TikTok draft.'
+				channels: ['youtube'],
+				title: 'Write the video’s details',
+				text: 'Write a title and a description for the video at this link and save it as a YouTube draft.'
 			},
 			{
 				label: 'Readiness',
-				channels: ['tiktok'],
+				channels: ['youtube'],
 				title: 'Check before you plan',
-				text: 'Check whether my TikTok account is ready to publish a video. Report each blocker without changing settings.'
+				text: 'Check whether my YouTube channel is ready to publish a video. Report each blocker without changing settings.'
 			}
 		],
 		fixes: [
@@ -536,10 +536,10 @@ url = "${mcpUrl}"`
 			}
 		],
 		chat: {
-			ask: 'What are people asking under my latest post? Suggest answers.',
+			ask: 'What are people asking under my latest video? Suggest answers.',
 			reply:
 				'Four questions, two of them about the price. I wrote a reply to each. Shall I send them?',
-			channels: ['mastodon', 'bluesky']
+			channels: ['youtube', 'bluesky']
 		},
 		prompts: [
 			{
@@ -595,8 +595,9 @@ url = "${mcpUrl}"`
 		],
 		chat: {
 			ask: 'Review my PostMovo schedule for this week. Do not change anything.',
-			reply: 'Nine posts are planned. One TikTok video has no caption yet, and Sunday is empty.',
-			channels: ['tiktok', 'discord']
+			reply:
+				'Nine posts are planned. One YouTube video has no description yet, and Sunday is empty.',
+			channels: ['youtube', 'discord']
 		},
 		prompts: [
 			{
@@ -613,7 +614,7 @@ url = "${mcpUrl}"`
 			},
 			{
 				label: 'Numbers',
-				channels: ['mastodon', 'bluesky'],
+				channels: ['youtube'],
 				title: 'Last week in five lines',
 				text: 'Sum up the last seven days of analytics in five lines, with links to the best posts.'
 			}
@@ -838,7 +839,7 @@ url = "${mcpUrl}"`
 			},
 			{
 				label: 'Topics',
-				channels: ['tiktok'],
+				channels: ['youtube'],
 				title: 'Find the next video',
 				text: 'What do people ask about home espresso right now? Save five video ideas in PostMovo.'
 			},
@@ -975,9 +976,9 @@ url = "${mcpUrl}"`
 			},
 			{
 				label: 'Feedback',
-				channels: ['mastodon'],
+				channels: ['youtube'],
 				title: 'Read what users say',
-				text: 'Go through the new comments under our launch post and list the bugs people report.'
+				text: 'Go through the new comments under our demo video and list the bugs people report.'
 			}
 		],
 		fixes: [

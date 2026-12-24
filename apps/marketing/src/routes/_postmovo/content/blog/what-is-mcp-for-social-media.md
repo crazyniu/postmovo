@@ -36,7 +36,7 @@ Then it answers in a sentence, for example: Tuesday at 9:00 on Bluesky, 17:00 on
 
 ## Try it with your own calendar
 
-1. Sign up for PostMovo and connect one channel with **+** beside **Channels**. Instagram, LinkedIn, Facebook, TikTok, Bluesky and [22 more networks](/channels) are on the list.
+1. Sign up for PostMovo and connect one channel with **+** beside **Channels**. Instagram, LinkedIn, YouTube, TikTok, Bluesky and [22 more networks](/channels) are on the list.
 2. Copy the address below. It is also under **Settings › Integrations**, with a copy button.
 3. Add it to your assistant as a custom connector or MCP server.
 4. Sign in to PostMovo. The page lists what the assistant will and will not be able to do. Pick the workspace and choose **Allow access**.
@@ -62,7 +62,7 @@ Here are my notes from this week: [paste]. Create one draft with a
 version for each connected channel. Stop after creating the draft.
 ```
 
-You find it in **Publish › Drafts**. It does nothing until you or a later request schedules it.
+You find it in **Publish › Drafts**. It does nothing until you or a later request schedules it. A video for YouTube also waits until you approve it in PostMovo.
 
 {{status:instagram,linkedin}}
 
@@ -76,8 +76,6 @@ You find it in **Publish › Drafts**. It does nothing until you or a later requ
 | Save drafts and ideas, upload media               | Connect or remove channels                        |
 | Schedule, queue, publish and delete posts         | Post to a network you have not connected          |
 | Reply to and hide comments                        | Reach a workspace you did not allow               |
-
-YouTube is the exception to the left column. There an assistant prepares drafts, you approve every upload in PostMovo, and YouTube's comments and numbers stay with you.
 
 A read-only connection does the first line and changes nothing. The assistant asks for one of the two levels when you connect, and the sign-in page shows which one you are about to allow.
 

@@ -13,17 +13,17 @@ icon: ShieldCheck
 
 ## Handle errors by status
 
-| Status | Meaning                                                                      | What to do                                                                                                                                   |
-| ------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`  | The request is malformed                                                     | Fix the request                                                                                                                              |
-| `401`  | The key is missing, wrong, expired or revoked                                | Replace the key                                                                                                                              |
-| `402`  | A plan limit is reached, such as scheduled posts                             | Read `detail`, then free space or change the plan                                                                                            |
-| `403`  | The key or your role may not do this                                         | Check the key's access level and workspace                                                                                                   |
-| `404`  | The path or ID does not exist for this key                                   | Check the ID and the workspace                                                                                                               |
-| `409`  | The post changed, an idempotency key was reused, or the post goes to YouTube | Read `detail`. Resend with the current revision, or [approve the YouTube post](/automate/data-model#youtube-needs-your-approval) in PostMovo |
-| `422`  | The content fails a check                                                    | Fix the fields named in the answer                                                                                                           |
-| `429`  | Your [request limit](/automate/rate-limits) is reached                       | Wait for `Retry-After`                                                                                                                       |
-| `5xx`  | PostMovo failed                                                              | Retry reads with a delay. Read the saved state before a write                                                                                |
+| Status | Meaning                                                | What to do                                                    |
+| ------ | ------------------------------------------------------ | ------------------------------------------------------------- |
+| `400`  | The request is malformed                               | Fix the request                                               |
+| `401`  | The key is missing, wrong, expired or revoked          | Replace the key                                               |
+| `402`  | A plan limit is reached, such as scheduled posts       | Read `detail`, then free space or change the plan             |
+| `403`  | The key or your role may not do this                   | Check the key's access level and workspace                    |
+| `404`  | The path or ID does not exist for this key             | Check the ID and the workspace                                |
+| `409`  | The post changed, or an idempotency key was reused     | Read the post again, then resend with the current revision    |
+| `422`  | The content fails a check                              | Fix the fields named in the answer                            |
+| `429`  | Your [request limit](/automate/rate-limits) is reached | Wait for `Retry-After`                                        |
+| `5xx`  | PostMovo failed                                        | Retry reads with a delay. Read the saved state before a write |
 
 Every error body is an `application/problem+json` [problem details](https://www.rfc-editor.org/rfc/rfc9457) object:
 
@@ -84,7 +84,7 @@ An accepted request means PostMovo took the work. It does not mean every network
 1. `429`: wait for `Retry-After`, then send the same request.
 2. Network error or `5xx` on a read: retry up to three times with a growing delay.
 3. Network error or `5xx` on a write: send the same request with the same `Idempotency-Key`.
-4. `409`: read `detail`. If the post changed, read it, merge and send again with the new revision. If it goes to YouTube, stop: a person approves it.
+4. `409`: read the post, merge, send again with the new revision.
 5. `400`, `401`, `402`, `403`, `404`, `422`: do not retry. Fix the cause.
 
 <WhatsNext>

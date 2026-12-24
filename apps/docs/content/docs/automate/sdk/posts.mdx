@@ -1,6 +1,6 @@
 ---
 title: Schedule posts with the TypeScript SDK
-description: Create a draft with the TypeScript SDK, attach an image or a video, give each channel its own text, then schedule or publish and read the result.
+description: Create a draft with the TypeScript SDK, upload an image or a YouTube video, give each channel its own text, then schedule or publish and read the result.
 icon: Send
 ---
 
@@ -68,7 +68,7 @@ const fitted = await postmovo.media.prepareImage(asset.id, {
 console.log(fitted.status, fitted.media.id);
 ```
 
-## Prepare a YouTube video
+## Upload a video to YouTube
 
 ```ts
 const video = await postmovo.media.upload({
@@ -103,9 +103,7 @@ const post = await postmovo.posts.create({
 });
 ```
 
-`privacy` is `private`, `unlisted` or `public`. Use `short_video` as the profile for a Short.
-
-The post stays a draft: [a person approves it](/automate/data-model#youtube-needs-your-approval) in PostMovo. `schedule()` and `publishNow()` throw a `conflict` error for it.
+`privacy` is `private`, `unlisted` or `public`. Use `short_video` as the profile for a Short. Once you schedule or publish the video, its variant has `awaiting_approval: true` until you [approve it in PostMovo](/automate/data-model#youtube-needs-your-approval).
 
 ## Customize a destination
 
@@ -124,7 +122,7 @@ const saved = await postmovo.posts.upsertVariants(draft.id, draft.revision, [
 ]);
 ```
 
-`accounts.destinationOptions(accountId)` returns the settings a channel accepts. Read it before you write network-specific `settings`. For YouTube, use the settings above.
+`accounts.destinationOptions(accountId)` returns the settings a channel accepts. Read it before you write network-specific `settings`.
 
 ## Validate and publish now
 

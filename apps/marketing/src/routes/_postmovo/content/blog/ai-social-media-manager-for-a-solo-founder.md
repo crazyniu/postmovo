@@ -21,7 +21,6 @@ Give the assistant the work that follows a pattern and has clear inputs. Keep wh
 | Facts, prices, dates                 | Uses only what you gave it | Supply and check          |
 | Finding gaps in the calendar         | Does it                    | Look once a week          |
 | Posting times                        | Fills the next free time   | Set them once per channel |
-| YouTube videos                       | Prepares the draft         | Approve every upload      |
 | Replies to people                    | Sorts and suggests         | Write and send            |
 | Outages, price changes, apologies    | Nothing                    | All of it                 |
 | Weekly numbers                       | Sums up                    | Draw the conclusion       |
@@ -30,7 +29,7 @@ One question settles most other cases: if the assistant gets it wrong, who notic
 
 ## Hire it in half an hour
 
-1. Sign up for PostMovo and connect up to three channels with **+** beside **Channels**. Take the ones where your customers already are. LinkedIn, Instagram, X, TikTok, Bluesky and [22 more](/channels) are on the list; X needs a paid plan.
+1. Sign up for PostMovo and connect up to three channels with **+** beside **Channels**. Take the ones where your customers already are. LinkedIn, Instagram, X, YouTube, Bluesky and [22 more](/channels) are on the list; X needs a paid plan.
 2. Set the posting times behind the gear beside each channel's name. Two or three a week are plenty for one person. The assistant then never has to choose an hour.
 3. Open **Create › Ideas** and write down ten things you know: a question a customer asked, a mistake, a number, something you shipped. Rough notes are fine.
 4. Add the address below to your assistant as a connector, sign in and choose **Allow access**. The clicks are in the guides for [Claude](/blog/schedule-social-media-posts-with-claude) and [ChatGPT](/blog/schedule-social-media-posts-with-chatgpt).

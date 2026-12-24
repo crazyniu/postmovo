@@ -75,25 +75,25 @@ const home: typeof en = {
 		post: '投稿は、設定した時間どおりにキューに入ります。',
 		learnMore: '詳しく見る',
 		docs: 'ドキュメントを読む',
-		chatPrompt: '今週の動画を3本、TikTok・Instagram・Facebookに予約して。1日1本、18時で。',
+		chatPrompt: '今週のShortsを3本、YouTube・TikTok・Instagramに予約して。1日1本、18時で。',
 		chatReply:
-			'完了しました。動画を3本見つけ、SNSごとにキャプションを書いて、月・水・金の18:00に予約しました。',
+			'完了しました。動画を3本見つけ、SNSごとにキャプションを書いて、月・水・金の18:00に予約しました。YouTubeの分は、PostMovoで承認をお願いします。',
 		chatDone: 'PostMovoで予約済み'
 	},
 	youtube: {
-		title: 'YouTubeへのアップロードは、毎回あなたが承認',
-		text: 'PostMovoはYouTube API Servicesを使って、動画を公開し、コメントや数字を表示します。動画が公開されるのは、あなたが決めたときだけです。',
+		title: 'YouTubeへの動画も返信も、毎回あなたが承認',
+		text: 'PostMovoはYouTube API Servicesを使って、動画を公開し、コメントや数字を表示します。あなたが承認するまで、YouTubeには何も送られません。',
 		approve: {
-			title: '動画は1本ずつ自分で承認',
-			text: 'PostMovoにログインして投稿を確認し、予約または公開します。この操作をしない限り、YouTubeには何も送られません。'
+			title: '動画は1本ずつ自分で確認',
+			text: 'PostMovoにログインして、動画、タイトル、設定を確認し、自分で予約または公開します。コメントへの返信も、毎回自分で送信します。'
 		},
-		drafts: {
-			title: 'AIアシスタントやアプリは下書きまで',
-			text: 'ChatGPT、Claude、APIキー、CLI、n8nなどの連携アプリは、YouTubeの動画のアップロードも予約も、コメントへの返信もできません。'
+		assistants: {
+			title: 'AIやアプリの投稿は承認待ちに',
+			text: 'ChatGPT、Claude、API、CLI、n8nがYouTube向けに予約した内容は、あなたがPostMovoで承認するまで公開されません。動画、テキスト、設定が変わったときは、もう一度承認が必要です。'
 		},
 		data: {
-			title: 'YouTubeのデータはPostMovoの中だけ',
-			text: 'YouTubeのチャンネル情報、動画のリンク、コメント、数字を見られるのは、あなたとチームだけです。連携アプリには渡しません。'
+			title: 'データを見せる相手は、あなたが決める',
+			text: 'アシスタントやアプリがYouTubeのチャンネル、コメント、数字を見られるのは、あなたが接続を許可した場合だけで、選んだワークスペースに限られます。アクセスはいつでも取り消せます。'
 		},
 		privacy: 'プライバシーポリシーを読む',
 		docs: '承認のしくみを見る'
@@ -144,14 +144,14 @@ const home: typeof en = {
 				question: 'ChatGPTやClaudeなどのAIアシスタントは、PostMovo経由で投稿できますか？',
 				answer: [
 					'はい。MCPのURL（{mcpUrl}）を1つアシスタントに追加し、PostMovoにログインして、1つまたはすべてのワークスペースへのアクセスを許可します。あとはアシスタントが、チャンネルの一覧表示、投稿の下書き、予約、成果の報告まで行えます。',
-					'YouTubeは例外です。アシスタントができるのは下書きの準備までで、アップロードは毎回あなたがPostMovoで承認します。YouTubeのコメント、数字、チャンネル情報は、アシスタントには見えません。'
+					'YouTubeの動画とコメントへの返信は、あなたがPostMovoで承認するまで公開されません。'
 				]
 			},
 			{
 				question: 'PostMovoにAPIやWebhookはありますか？',
 				answer: [
 					'はい。すべてのアカウントで、投稿・メディア・チャンネルを扱うREST API、投稿とチャンネルのイベントを受け取るWebhook、TypeScript SDK、CLI、n8nノードが使えます。',
-					'YouTubeの場合、APIでできるのは下書きの準備までで、アップロードは毎回あなたがPostMovoで承認します。'
+					'APIで送ったYouTubeの動画や返信も、あなたがPostMovoで承認するまで公開されません。'
 				]
 			},
 			{

@@ -132,17 +132,7 @@ const channels: typeof en = {
 			firstPost: 'Der Frühling ist da, und unsere neue Speisekarte auch 🌸',
 			secondPost: 'Hinter den Kulissen: unser erstes Shooting bei Sonnenaufgang'
 		},
-		youtube: {
-			ai: 'Verbinde Claude, ChatGPT oder Codex über MCP, und sie schreiben Titel und Beschreibungen für YouTube in deinem Ton und speichern sie als Entwürfe. Jeden Upload gibst du in PostMovo frei.',
-			prompt:
-				'Plane für nächste Woche YouTube-Videos zu unserer Frühlingskarte und speichere sie als Entwürfe.',
-			reply:
-				'Ich habe fünf YouTube-Entwürfe für Montag bis Freitag gespeichert. Öffne sie in PostMovo und gib jeden einzeln frei.',
-			bulk: 'Füge beliebig viele Beiträge zur Warteschlange für YouTube hinzu oder zieh Entwürfe in den Kalender. Dein KI-Agent kann die Entwürfe für eine ganze Woche vorbereiten, und du gibst jeden einzeln frei.',
-			assistant:
-				'Dein Assistent kann sie vorbereiten. Verbinde ihn mit dem MCP-Server von PostMovo und bitte ihn um YouTube-Entwürfe. Dann öffnest du jeden Entwurf in PostMovo und planst oder veröffentlichst ihn selbst. Deine YouTube-Kommentare, Zahlen und Kanaldetails sieht der Assistent nicht.',
-			api: 'Ja, für Entwürfe. REST-API, SDK und CLI erstellen YouTube-Entwürfe mit Video, Titel und Beschreibung. Jeden Upload gibst du in PostMovo frei, und Webhooks melden dir, wenn das Video veröffentlicht ist.'
-		},
+		youtubeApproval: 'Du gibst jedes Video in PostMovo frei, bevor es rausgeht.',
 		limits: {
 			title: '{name}: Zeichenlimit und Mediengrenzen',
 			text: 'Das passt in einen Beitrag auf {name}. PostMovo prüft jeden Beitrag gegen diese Grenzen, bevor du ihn planst.',

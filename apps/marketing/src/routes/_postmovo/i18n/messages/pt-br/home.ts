@@ -76,25 +76,25 @@ const home: typeof en = {
 		learnMore: 'Saiba mais',
 		docs: 'Leia a documentação',
 		chatPrompt:
-			'Agende os três vídeos desta semana no TikTok, no Instagram e no Facebook, um por dia, às 18h.',
+			'Agende os três Shorts desta semana no YouTube, no TikTok e no Instagram, um por dia, às 18h.',
 		chatReply:
-			'Pronto. Encontrei seus três vídeos, escrevi uma legenda para cada rede e coloquei tudo na fila para segunda, quarta e sexta, às 18h.',
+			'Pronto. Encontrei seus três vídeos, escrevi uma legenda para cada rede e coloquei tudo na fila para segunda, quarta e sexta, às 18h. Só falta você aprovar os do YouTube no PostMovo.',
 		chatDone: 'Agendado no PostMovo'
 	},
 	youtube: {
-		title: 'Todo envio ao YouTube precisa da sua aprovação',
-		text: 'O PostMovo usa o YouTube API Services para publicar seus vídeos e mostrar os comentários e os números deles. Um vídeo só vai ao ar quando você decide.',
+		title: 'Você aprova cada vídeo e cada resposta no YouTube',
+		text: 'O PostMovo usa o YouTube API Services para publicar seus vídeos e mostrar os comentários e os números deles. Nada vai para o YouTube sem a sua aprovação.',
 		approve: {
-			title: 'Você aprova cada vídeo',
-			text: 'Você entra no PostMovo, confere o post e o agenda ou publica. Sem essa etapa, nada vai para o YouTube.'
+			title: 'Você confere cada vídeo',
+			text: 'Você entra no PostMovo, confere o vídeo, o título e as configurações e agenda ou publica por conta própria. Cada resposta a um comentário também é enviada por você.'
 		},
-		drafts: {
-			title: 'Assistentes de IA e aplicativos só preparam rascunhos',
-			text: 'O ChatGPT, o Claude, as chaves de API, a CLI, o n8n e outros aplicativos conectados não podem enviar nem agendar um vídeo do YouTube, nem responder a um comentário do YouTube.'
+		assistants: {
+			title: 'Assistentes de IA e aplicativos perguntam antes',
+			text: 'O que o ChatGPT, o Claude, a API, a CLI ou o n8n agendam para o YouTube espera até você aprovar no PostMovo. Se o vídeo, o texto ou as configurações mudarem, você precisa aprovar de novo.'
 		},
 		data: {
-			title: 'Seus dados do YouTube ficam no PostMovo',
-			text: 'Só você e sua equipe veem os dados do canal, os links dos vídeos, os comentários e os números do YouTube. Os aplicativos conectados nunca os recebem.'
+			title: 'Você decide quem vê seus dados',
+			text: 'Um assistente ou aplicativo só vê seu canal do YouTube, seus comentários e seus números se você permitir a conexão, e só nos espaços de trabalho que você escolher. Você pode remover o acesso quando quiser.'
 		},
 		privacy: 'Ler a política de privacidade',
 		docs: 'Como funciona a aprovação'
@@ -145,14 +145,14 @@ const home: typeof en = {
 				question: 'Assistentes de IA como o ChatGPT ou o Claude podem publicar pelo PostMovo?',
 				answer: [
 					'Sim. Adicione uma URL de MCP ({mcpUrl}) ao seu assistente, entre no PostMovo e permita o acesso a um espaço de trabalho ou a todos. A partir daí, o assistente pode listar seus canais, criar rascunhos de posts, agendá-los e informar os resultados.',
-					'Com o YouTube é diferente: o assistente só prepara um rascunho, e você aprova cada envio no PostMovo. Ele não vê seus comentários, números nem dados do canal do YouTube.'
+					'No YouTube, cada vídeo e cada resposta a um comentário espera até você aprovar no PostMovo.'
 				]
 			},
 			{
 				question: 'O PostMovo tem API e webhooks?',
 				answer: [
 					'Sim. Toda conta inclui a API REST para posts, mídia e canais, webhooks para eventos de posts e canais, um SDK para TypeScript, uma CLI e um node do n8n.',
-					'Para o YouTube, a API só prepara rascunhos, e você aprova cada envio no PostMovo.'
+					'Vídeos e respostas do YouTube enviados pela API esperam até você aprovar no PostMovo.'
 				]
 			},
 			{

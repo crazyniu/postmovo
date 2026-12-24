@@ -79,11 +79,9 @@ Response (trimmed):
 }
 ```
 
-Comments on YouTube videos are [in the app only](/automate/data-model#youtube-needs-your-approval).
-
 ### 2. Queue a reply
 
-Reply only to items with `can_reply: true`. `client_operation_id` names this exact reply: reuse it when you retry, and the reply is sent once.
+Reply only to items with `can_reply: true`. `client_operation_id` names this exact reply: reuse it when you retry, and the reply is sent once. A YouTube reply waits under its comment until you [send it in PostMovo](/automate/data-model#youtube-needs-your-approval).
 
 <Tabs group="language">
   <Tab title="curl">

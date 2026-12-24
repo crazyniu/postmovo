@@ -114,14 +114,13 @@
 		];
 	});
 	const network = $derived(named(texts.networks, channel.slug));
-	// On YouTube an assistant and the API only prepare drafts.
-	const drafts = $derived(channel.slug === 'youtube' ? texts.youtube : undefined);
+	const approval = $derived(channel.slug === 'youtube' ? texts.youtubeApproval : undefined);
 	const lastRow = $derived(channel.insights ? texts.rows.analytics : texts.rows.inbox);
 
 	const faqs: FaqItem[] = $derived(
 		[
 			texts.faq.setup,
-			{ ...texts.faq.bulk, answer: drafts?.bulk ?? texts.faq.bulk.answer },
+			texts.faq.bulk,
 			texts.faq.formats,
 			{
 				question: texts.faq.available.question,
@@ -136,11 +135,15 @@
 				answer: channel.slug === paidChannel ? texts.faq.free.answerPaid : texts.faq.free.answer
 			},
 			...(channel.insights ? [texts.faq.analytics] : []),
-			{ ...texts.faq.assistant, answer: drafts?.assistant ?? texts.faq.assistant.answer },
-			{ ...texts.faq.api, answer: drafts?.api ?? texts.faq.api.answer }
+			texts.faq.assistant,
+			texts.faq.api
 		].map((item) => ({
 			question: say(item.question),
-			answer: [say(item.answer), ...(item === texts.faq.setup && network ? [network.connect] : [])]
+			answer: [
+				say(item.answer),
+				...(item === texts.faq.setup && network ? [network.connect] : []),
+				...((item === texts.faq.assistant || item === texts.faq.api) && approval ? [approval] : [])
+			]
 		}))
 	);
 </script>
@@ -233,10 +236,8 @@
 							compact
 							agent="Claude"
 							icon="claude"
-							prompt={drafts?.prompt ?? say(texts.chat.prompt)}
-							reply={drafts?.reply ?? say(texts.chat.reply)}
-							tool={drafts ? 'create_post' : undefined}
-							done={drafts ? 'Saved as drafts in PostMovo' : undefined}
+							prompt={say(texts.chat.prompt)}
+							reply={say(texts.chat.reply)}
 							cards={[
 								{
 									platform: channel.slug,
@@ -256,7 +257,8 @@
 						/>
 					{/snippet}
 					<h3>{say(texts.rows.ai.title)}</h3>
-					<p>{drafts?.ai ?? say(texts.rows.ai.text)}</p>
+					<p>{say(texts.rows.ai.text)}</p>
+					{#if approval}<p>{approval}</p>{/if}
 				</ShowRow>
 				<ShowRow tone="blue">
 					{#snippet stage()}

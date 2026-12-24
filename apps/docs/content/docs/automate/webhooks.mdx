@@ -84,8 +84,6 @@ A post event looks like this:
 | `connection.completed` | `connect_link_id`, `account_ids`                                                                                    |
 | `comment.received`     | `comment_id`, `account_id`, `platform`, `remote_id`, `parent_remote_id`, `author_name`, `author_handle`, `text`     |
 
-Events about YouTube carry no link, video ID or message from YouTube, and `comment.received` is not sent. See [YouTube needs your approval](/automate/data-model#youtube-needs-your-approval).
-
 ## Verify the signature
 
 The signature is an HMAC-SHA256 of the timestamp, a dot and the raw request body, keyed with your signing secret. Compute it over the bytes you received, before you parse the JSON.

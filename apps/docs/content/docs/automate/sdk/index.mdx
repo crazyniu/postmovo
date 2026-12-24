@@ -115,7 +115,7 @@ Stop there. Do not publish or schedule a real post with my key until I ask.
 
 ## Read Inbox activity
 
-`postmovo.inbox` reads the comments you see on the **Community** page of the app, [except YouTube's](/automate/data-model#youtube-needs-your-approval).
+`postmovo.inbox` reads the comments you see on the **Community** page of the app.
 
 ```ts
 const workspaceId = postmovo.workspaceId();
@@ -151,7 +151,7 @@ Channel queues and webhooks have no SDK method. Call the HTTP API for them with 
     href="/automate/sdk/posts"
     icon="Send"
     title="Create and schedule posts"
-    description="Drafts, media, channel versions and exact times."
+    description="Drafts, media, YouTube videos and exact times."
   />
   <Card
     href="/automate/sdk/reliability"

@@ -132,17 +132,7 @@ const channels: typeof en = {
 			firstPost: 'Le printemps est là, et notre nouvelle carte aussi 🌸',
 			secondPost: 'En coulisses : notre première séance photo au lever du soleil'
 		},
-		youtube: {
-			ai: 'Connectez Claude, ChatGPT ou Codex via MCP : ils rédigent vos titres et descriptions YouTube avec votre ton et les enregistrent comme brouillons. Vous validez chaque mise en ligne dans PostMovo.',
-			prompt:
-				'Planifie les vidéos YouTube de la semaine prochaine autour de notre carte de printemps et enregistre-les comme brouillons.',
-			reply:
-				'J’ai enregistré cinq brouillons YouTube, du lundi au vendredi. Ouvrez-les dans PostMovo pour valider chacun d’eux.',
-			bulk: 'Ajoutez autant de publications que vous voulez à la file d’attente YouTube, ou faites glisser des brouillons sur le calendrier. Votre agent IA peut préparer les brouillons de toute une semaine, et vous validez chacun d’eux.',
-			assistant:
-				'Votre assistant peut les préparer. Connectez-le au serveur MCP de PostMovo et demandez-lui des brouillons YouTube, puis ouvrez chaque brouillon dans PostMovo pour le programmer ou le publier vous-même. L’assistant ne voit ni vos commentaires, ni vos chiffres, ni les informations de votre chaîne YouTube.',
-			api: 'Oui, pour les brouillons. L’API REST, le SDK et la CLI créent des brouillons YouTube avec la vidéo, le titre et la description. Vous validez chaque mise en ligne dans PostMovo, et des webhooks vous préviennent quand la vidéo est publiée.'
-		},
+		youtubeApproval: 'Vous validez chaque vidéo dans PostMovo avant sa publication.',
 		limits: {
 			title: '{name} : limites de caractères et de médias',
 			text: 'Ce que peut contenir une publication {name}. PostMovo vérifie chaque publication selon ces limites avant sa programmation.',

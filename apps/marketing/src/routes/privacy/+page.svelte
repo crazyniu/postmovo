@@ -57,7 +57,7 @@
 			<li>
 				<strong>AI assistants and other apps you connect.</strong> An AI assistant, an API key or
 				another app reads and changes what you allow, in the workspaces you choose, until you remove
-				its access. YouTube is excluded: see <a href="#youtube-connected-apps">below</a>.
+				its access. For YouTube, see <a href="#youtube-connected-apps">below</a>.
 			</li>
 			<li>
 				<strong>Security and support.</strong> Request and error information, such as IP address, time
@@ -123,36 +123,39 @@
 		</ul>
 		<h3 id="youtube-approval">You approve every YouTube upload and reply</h3>
 		<p>
-			A video goes to YouTube only after a person signed in to PostMovo schedules or publishes that
-			post. A comment is answered, hidden or deleted, and a video is deleted, only when a signed-in
-			person asks for it.
+			Nothing goes to YouTube without you. A video is uploaded only after a person signed in to
+			PostMovo has scheduled, published or approved it there, and a comment is answered only after
+			that person has sent the reply. Only a signed-in person can hide or delete a YouTube comment
+			or delete a video.
 		</p>
 		<h3 id="youtube-connected-apps">AI assistants, API keys and other connected apps</h3>
 		<p>
 			You can connect AI assistants to PostMovo through our MCP server, and other programs through
-			our API, command-line tool, SDK, n8n node or webhooks. None of them can use YouTube through
-			PostMovo:
+			our API, command-line tool, SDK, n8n node or webhooks. For YouTube, this applies to all of
+			them:
 		</p>
 		<ul>
 			<li>
-				They cannot upload, schedule, change or delete a YouTube video, or read, answer, hide or
-				delete a YouTube comment. They can prepare a draft, and it stays a draft until you approve
-				it in PostMovo.
+				<strong>You approve what they prepare.</strong> They can write and plan a YouTube video or a reply
+				to a comment for you. Each one waits in PostMovo until you have looked at it and approved it.
+				If the video, its text or its settings change afterwards, it waits for your approval again. They
+				cannot approve anything themselves.
 			</li>
 			<li>
-				They receive no data from YouTube: no channel name or picture, video links, playlists,
-				comments or numbers. They see only what PostMovo itself holds: that a YouTube channel is
-				connected, the name you gave it in PostMovo, the posts you wrote, and whether a post has
-				gone out.
+				<strong>They see only what you allow.</strong> They receive data about your YouTube channel, videos,
+				comments and numbers only because you connected them, and only from the workspaces you chose.
+				What they do with it is covered by the privacy policy of the company that runs them. You can end
+				their access in PostMovo at any time.
 			</li>
 		</ul>
 		<h3 id="youtube-storage">Who sees YouTube data and how long we keep it</h3>
 		<p>
 			Members of your workspace see YouTube data in PostMovo according to their role. We store the
-			access Google gives us encrypted, and share YouTube data only with the providers that host
-			PostMovo and deliver its notifications. We do not send it to providers of AI models. We
-			refresh or delete the YouTube data we store within 30 days. When you disconnect a channel in
-			PostMovo, we delete its YouTube data within 7 days.
+			access Google gives us encrypted. We share YouTube data only with the providers that host
+			PostMovo and deliver its notifications, and with the assistants and apps you connect.
+			PostMovo’s own features do not send it to providers of AI models. We refresh or delete the
+			YouTube data we store within 30 days. When you disconnect a channel in PostMovo, we delete its
+			YouTube data within 7 days.
 		</p>
 		<p>
 			Use and transfer of information received from Google APIs is subject to the

@@ -16,7 +16,7 @@ If you only want to turn articles from a feed into posts now and then, you do no
 
 You need your own n8n server where you may install community nodes. On n8n Cloud, use n8n's HTTP Request node [as in the docs](https://postmovo.com/docs/automate/n8n#without-the-node): Cloud installs only nodes that n8n has reviewed, and the review of ours is not done yet.
 
-1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Discord, Telegram, Bluesky, Mastodon, Tumblr and [others](/channels) are open.
+1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Discord, Telegram, Bluesky, Mastodon, YouTube and [others](/channels) are open.
 2. Start n8n 3.0 or later with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`, or it refuses the package. Then open **Settings › Community nodes**, select **Install** and enter the package name below.
 3. In PostMovo, open **Settings › API** and choose **New key**. Take **REST API read and change** and **This workspace only**, and name the key after the workflow.
 4. In n8n, add a **PostMovo API** credential. The **Base URL** is `https://api.postmovo.com`. Paste the key into **API Token**.
@@ -81,7 +81,7 @@ POST https://api.postmovo.com/v1/publications/{id}/queue
 
 For feeds the queue is the better choice. Four articles on one morning then take four different times.
 
-A YouTube video is the exception. The node saves it as a draft, and you approve every upload in PostMovo, because YouTube's rules ask for it. Give YouTube a post of its own, or the other channels wait with it.
+One network keeps you in the loop. YouTube wants a person to approve every upload, so a video your workflow schedules there waits until you approve it in PostMovo. The post's other channels go out on time.
 
 ## Give each channel its own text
 

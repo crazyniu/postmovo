@@ -4,7 +4,7 @@ description: Read the comments and mentions PostMovo collected on your posts, ma
 icon: MessageSquare
 ---
 
-PostMovo collects comments, mentions and reviews from channels that allow it and keeps them in the workspace's inbox. In the API they are `engagement` items. Reading them never calls a network. Comments on YouTube videos are [in the app only](/automate/data-model#youtube-needs-your-approval).
+PostMovo collects comments, mentions and reviews from channels that allow it and keeps them in the workspace's inbox. In the API they are `engagement` items. Reading them never calls a network.
 
 ## List comments
 
@@ -38,6 +38,8 @@ Each item has the `body`, the author, the post it belongs to, and `can_*` flags 
 | `like`, `unlike` | `can_like`, `can_unlike`    |
 
 Send a `client_operation_id` that names this exact action, and reuse it when you retry. PostMovo then sends the reply once.
+
+On YouTube a person sends every reply: yours waits under the comment in **Community**, and the answer has `awaiting_approval: true` and no job. Only a person can hide, delete or like a YouTube comment. See [YouTube needs your approval](/automate/data-model#youtube-needs-your-approval).
 
 ## Mark read or archived
 

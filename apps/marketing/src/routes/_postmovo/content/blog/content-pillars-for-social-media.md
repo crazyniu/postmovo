@@ -128,7 +128,7 @@ Themes wear out. Once a quarter, look at the posts of the last 90 days, grouped 
 - **A pillar nobody reacts to:** change the format first. If that does not help after ten posts, replace it.
 - **A pillar you avoid writing:** drop it. The posts will show that you did not want to write them.
 
-If you tag posts by pillar, an AI assistant can prepare this review. PostMovo [works with Claude and ChatGPT over MCP](/mcp), so you can ask the following. YouTube's numbers are not included: they stay in Insights.
+If you tag posts by pillar, an AI assistant can prepare this review. PostMovo [works with Claude and ChatGPT over MCP](/mcp), so you can ask:
 
 ```text
 List my posts from the last 90 days, grouped by tag.

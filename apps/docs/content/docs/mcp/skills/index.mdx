@@ -68,9 +68,9 @@ Use the `postmovo` command to work with PostMovo (https://app.postmovo.com).
 - Validate a saved post with `postmovo post validate <id> --json` and show me the result.
 - Schedule, publish, retry, delete, reply to comments or disconnect a channel only when I ask
   for that exact action. Use an exact time with a UTC offset, such as 2026-12-28T14:00:00+01:00.
-- Give YouTube a post of its own and leave it a draft. I schedule or publish it in PostMovo.
 - After a change, read it back: `postmovo post view <id> --json` and
   `postmovo post events <id> --json`. Report the result for each channel.
+- If an answer says `awaiting_approval`, tell me: I approve YouTube videos and replies in PostMovo.
 - Never add `--force` after a revision conflict. Read the post again and ask me.
 - Never print, log or store the API key. Run `postmovo <command> --help` when unsure of a flag.
 ```
@@ -93,7 +93,7 @@ Create a PostMovo draft for our Discord channel that announces version 2.4. Vali
 
 To schedule reviewed work, name the post, the workspace, the channels and the exact time. For a failed post, ask the agent to inspect the post and its events without retrying, then allow a retry for the failed channel only.
 
-YouTube, Discord, Bluesky, Mastodon and [more networks](/guides/accounts) can be connected today. A YouTube post stays a draft until [you approve it](/automate/data-model#youtube-needs-your-approval) in PostMovo.
+YouTube, Discord, Bluesky, Mastodon and [more networks](/guides/accounts) can be connected today.
 
 ## If it does not work
 

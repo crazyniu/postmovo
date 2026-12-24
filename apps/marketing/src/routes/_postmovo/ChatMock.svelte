@@ -21,7 +21,6 @@
 		prompt,
 		reply,
 		cards = [],
-		tool = 'schedule_post',
 		done = 'Scheduled in PostMovo',
 		compact = false,
 		animate = false
@@ -31,8 +30,6 @@
 		prompt: string;
 		reply: string;
 		cards?: readonly Card[];
-		// The PostMovo tool the assistant says it uses.
-		tool?: string;
 		done?: string;
 		compact?: boolean;
 		// Type the request and let the answer arrive once the chat scrolls into view.
@@ -105,7 +102,7 @@
 				class:pm-chat-off={step < 1}
 				data-busy={step === 1 ? '' : undefined}
 			>
-				Using PostMovo · {tool}
+				Using PostMovo · schedule_post
 			</p>
 			<p class="pm-chat-step" class:pm-chat-off={step < 2}>{reply}</p>
 			{#if cards.length}

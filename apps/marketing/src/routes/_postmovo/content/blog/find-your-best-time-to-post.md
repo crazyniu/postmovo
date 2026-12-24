@@ -103,10 +103,10 @@ Many "bad times" are good times in the wrong time zone. Check three things.
 
 ## Let an assistant do the counting
 
-If you use an AI assistant, [connect it to PostMovo over MCP](/mcp) and ask it to build the table. The assistant reads the same numbers you see in Insights, except YouTube's, which stay in PostMovo.
+If you use an AI assistant, [connect it to PostMovo over MCP](/mcp) and ask it to build the table. The assistant reads the same numbers you see in Insights.
 
 ```text
-List my posts from the last 60 days on my Instagram channel with the
+List my posts from the last 60 days on my YouTube channel with the
 time each one went out and its views. Group them by weekday and by
 three-hour block in the channel's time zone. For each group give the
 number of posts and the median views. Mark every group with fewer

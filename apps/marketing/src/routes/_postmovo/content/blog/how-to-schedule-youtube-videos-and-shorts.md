@@ -67,7 +67,7 @@ YouTube decides from the file itself: a vertical or square video of up to three 
 
 No posting time works for every channel. Schedule a little before your viewers' usual watching time, keep the same days each week, and leave the times alone for a month. Then compare: [Insights](/features/insights) lists every video with its views and engagement rate, and you can sort by either. Move the time or change the topic, but not both at once, or you learn nothing about either.
 
-If the titles are what keeps you up on Sunday night, let an assistant write them. [Claude can title and describe a week of Shorts](/blog/schedule-youtube-shorts-with-claude) as drafts, and you approve and queue each one.
+If the titles are what keeps you up on Sunday night, let an assistant write them. [Claude can title, describe and schedule a week of Shorts](/blog/schedule-youtube-shorts-with-claude) as drafts, and you approve them.
 
 ## Mistakes that cost views
 

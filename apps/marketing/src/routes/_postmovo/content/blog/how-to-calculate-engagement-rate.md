@@ -134,7 +134,7 @@ Shares and saves deserve a second look, because they take more intent than a lik
 
 ## Let an assistant do the arithmetic
 
-If you [connect Claude or ChatGPT to PostMovo](/mcp), you can ask for the table instead of building it. YouTube's numbers stay in PostMovo, so work those out by hand.
+If you [connect Claude or ChatGPT to PostMovo](/mcp), you can ask for the table instead of building it:
 
 ```text
 For my posts of the last 90 days, work out the engagement rate as

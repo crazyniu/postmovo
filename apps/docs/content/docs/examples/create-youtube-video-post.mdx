@@ -1,12 +1,10 @@
 ---
 title: Create a YouTube video post
-description: "Upload a video, then create a PostMovo draft for a YouTube channel with its own title, description and privacy setting, ready for your approval."
+description: "Upload a video, then create a PostMovo post for a YouTube channel with its own video title, description and privacy setting."
 icon: Youtube
 ---
 
 Upload the video as in [Create an image post](/examples/create-image-post), with `mime_type` set to `video/mp4`. Then create the post with a YouTube rendition that carries the video settings. `privacy` is `private`, `unlisted` or `public`. Use the `short_video` profile for a Short.
-
-### 1. Create the draft
 
 <Tabs group="language">
   <Tab title="curl">
@@ -157,7 +155,7 @@ post = response.json()
   <Tab title="CLI">
 
 ```sh
-postmovo post create --accounts youtube --content-profile long_video \
+postmovo post create --accounts youtube-acme --content-profile long_video \
   --content "A complete walkthrough of the new import flow." \
   --media ./walkthrough.mp4 \
   --video-title "Import walkthrough" \
@@ -168,19 +166,9 @@ postmovo post create --accounts youtube --content-profile long_video \
   </Tab>
 </Tabs>
 
+Then validate, and schedule or publish it as in [Create a scheduled post](/examples/create-scheduled-post). The video goes out once you [approve it in PostMovo](/automate/data-model#youtube-needs-your-approval). YouTube keeps processing a large video for a while after PostMovo sends it.
+
 See [Create a publication](/api-reference/posts/create-publication) in the API reference.
-
-### 2. Approve it in PostMovo
-
-The post stays a draft until a person signed in to PostMovo sends it. A key cannot do this step: see [YouTube needs your approval](/automate/data-model#youtube-needs-your-approval).
-
-<Steps>
-  <Step title="Open the draft.">Find it in **Publish → Drafts** and choose **Edit**.</Step>
-  <Step title="Check it.">Read the title and the description, and check the privacy setting.</Step>
-  <Step title="Send it.">Choose **Add to Queue**, **Share now** or **Custom time**.</Step>
-</Steps>
-
-YouTube keeps processing a large video for a while after PostMovo sends it.
 
 ## Related
 

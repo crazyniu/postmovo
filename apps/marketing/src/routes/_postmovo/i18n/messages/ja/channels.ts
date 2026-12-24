@@ -129,16 +129,7 @@ const channels: typeof en = {
 			firstPost: '春が来ました。新メニューも登場です🌸',
 			secondPost: '舞台裏：初めての日の出撮影'
 		},
-		youtube: {
-			ai: 'Claude、ChatGPT、CodexをMCPで接続すると、あなたのトーンでYouTubeのタイトルと説明文を書いて、下書きとして保存してくれます。アップロードは、毎回あなたがPostMovoで承認します。',
-			prompt: '春の新メニューについて、来週のYouTube動画を計画して、下書きに保存して。',
-			reply:
-				'YouTubeの下書きを、月曜から金曜の分まで5本保存しました。PostMovoで開いて、1本ずつ承認してください。',
-			bulk: 'YouTubeのキューに好きなだけ投稿を追加するか、下書きをカレンダーにドラッグします。AIエージェントに1週間分の下書きを準備させて、あなたが1本ずつ承認することもできます。',
-			assistant:
-				'アシスタントができるのは、下書きの準備までです。PostMovoのMCPサーバーに接続してYouTubeの下書きを頼み、できた下書きをPostMovoで開いて、あなたが予約または公開します。YouTubeのコメント、数字、チャンネル情報は、アシスタントには見えません。',
-			api: 'はい、下書き用のAPIがあります。REST API、SDK、CLIで、動画、タイトル、説明文の入ったYouTubeの下書きを作成できます。アップロードは毎回あなたがPostMovoで承認し、公開されたときはWebhookで通知を受け取れます。'
-		},
+		youtubeApproval: '動画は、公開前に毎回あなたがPostMovoで承認します。',
 		limits: {
 			title: '{name}の文字数とメディアの上限',
 			text: '{name}の1投稿に入れられる量です。予約の前に、PostMovoがすべての投稿をこの上限と照らし合わせます。',

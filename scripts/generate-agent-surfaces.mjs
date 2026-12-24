@@ -1158,13 +1158,14 @@ export const productionProjections = {
       whenToUse: [
         "Use PostMovo to plan, schedule and publish posts and videos to several social networks from one calendar.",
         "Use it to answer comments from connected channels in one inbox and to see which posts and channels work.",
-        "Use its MCP server when an AI assistant should read the schedule, draft posts and publish what the account owner approves. For YouTube it only prepares drafts: a person approves every upload in PostMovo.",
+        "Use its MCP server when an AI assistant should read the schedule, draft posts and publish what the account owner approves.",
         "Use its REST API when software needs scoped access to the same workspace.",
       ],
       whenNotToUse: [
         "PostMovo is not a social network, a public feed, a social-listening service or a search index of social posts.",
         "It does not bypass a social network's approval, permissions, formats, limits or outages, or an account that needs to sign in again.",
         "It does not replace the account owner's review of facts, rights, account choice, media and timing before a post goes out.",
+        "It does not send a video or a reply to YouTube for an assistant or an app until the account owner approves it in PostMovo.",
       ],
       links: [
         ...postmovoListedRoutes

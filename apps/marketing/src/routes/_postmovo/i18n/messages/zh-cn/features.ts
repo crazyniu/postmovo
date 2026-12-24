@@ -139,7 +139,7 @@ const features: typeof en = {
 				question: 'AI 智能体可以替我排期帖子吗？',
 				answer: [
 					'可以。把 Claude、ChatGPT、Cursor 或其他 MCP 客户端连接到 PostMovo MCP 服务器。它排期的内容会出现在你的日历上，你可以在那里审核。',
-					'YouTube 只能准备草稿，每次上传都由你在 PostMovo 里批准。'
+					'YouTube 的每个视频都要等你在 PostMovo 里批准才会发出。'
 				]
 			}
 		]
@@ -445,8 +445,7 @@ const features: typeof en = {
 			{
 				question: 'AI 智能体可以读取我的数据分析吗？',
 				answer: [
-					'可以。连接到 PostMovo MCP 服务器的 AI 智能体可以读取每条帖子的数据，你可以直接问它哪些帖子表现最好。',
-					'YouTube 的数据是例外：你在 PostMovo 里能看到，已连接的智能体看不到。'
+					'可以。连接到 PostMovo MCP 服务器的 AI 智能体可以读取每条帖子的数据，你可以直接问它哪些帖子表现最好。'
 				]
 			},
 			{

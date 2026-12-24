@@ -23,8 +23,6 @@ Use an `Authorization: Bearer <token>` header. REST scopes are operation allowli
 
 The generated [API reference](https://postmovo.com/docs/api-reference) is the source for paths and request bodies. A `403` from a valid token means its scope or workspace boundary does not permit that operation.
 
-No scope lets a token send to YouTube or read YouTube data. See [YouTube](approvals.md#youtube).
-
 ## The API's own host
 
 The API is at `https://api.postmovo.com/v1` (since 2026-12-24), set by `POSTMOVO_API_URL`. Scripts written earlier use `https://app.postmovo.com/api/v1`, which keeps answering. The web app, provider callbacks, incoming webhooks and `/oauth` use the app's address only.

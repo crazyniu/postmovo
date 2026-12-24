@@ -12,7 +12,7 @@ A social media API lets your own code post to several networks through one inter
 
 Go direct if you need one network only and features no scheduler covers. Take a shared API if the same message goes to several places.
 
-PostMovo publishes to [27 networks](/channels), from Instagram, LinkedIn and TikTok to Discord, Telegram, WordPress and DEV. YouTube is the one exception for a program: a request prepares the draft, and a person approves every upload in PostMovo.
+PostMovo publishes to [27 networks](/channels), from Instagram, LinkedIn, TikTok and YouTube to Discord, Telegram, WordPress and DEV.
 
 ## Get a key and send the first request
 
@@ -163,4 +163,4 @@ One request creates the post for every account in `social_account_ids`. A second
 
 ### Can I upload YouTube videos with it?
 
-You can prepare them. Upload the file, attach the media ID, and set title, description and privacy for the YouTube channel; `short_video` makes a Short. Then a person opens the draft in PostMovo and schedules or publishes it, because YouTube's rules ask for a person's approval of every upload. [The docs](https://postmovo.com/docs/automate/data-model#youtube-needs-your-approval) say what a program gets and what it does not.
+Yes. Upload the file, attach the media ID, and set title, description and privacy for the YouTube channel. Use `short_video` for a Short. YouTube wants a person to approve every upload, so the video goes out once you have approved it in PostMovo.

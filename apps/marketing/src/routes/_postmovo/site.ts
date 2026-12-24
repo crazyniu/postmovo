@@ -35,7 +35,7 @@ export const docsLinks = {
 	mcp: `${docsUrl}/mcp`,
 	skills: `${docsUrl}/mcp/skills`,
 	reference: `${docsUrl}/api-reference`,
-	youtube: `${docsUrl}/automate/data-model#youtube-needs-your-approval`,
+	youtube: `${docsUrl}/guides/approvals#youtube-needs-your-approval`,
 	mediaLimits: `${docsUrl}/guides/media-limits`
 } as const;
 export const agentDocsUrl = (docs: string) => `${docsUrl}/mcp/${docs}`;
@@ -44,9 +44,6 @@ export const agents = postmovoAgents;
 export const channelList = postmovoChannels;
 // The channels customers can connect today; the others open as each network approves our app.
 export const openChannels = postmovoChannels.filter((channel) => channel.live);
-// Where an assistant, the API or another program can publish. YouTube's rules ask a person to
-// approve every upload, so there they only prepare drafts.
-export const assistantChannels = postmovoChannels.filter((channel) => channel.slug !== 'youtube');
 // The networks people look for first. Drawings with room for a few channels show these.
 export const featuredChannels = postmovoChannels.slice(0, 13);
 export const features = postmovoFeatures;

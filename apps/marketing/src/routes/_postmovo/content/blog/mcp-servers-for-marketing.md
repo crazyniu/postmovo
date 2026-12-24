@@ -24,7 +24,7 @@ Each server adds tools the assistant has to choose from, and each is one more ke
 | [Hootsuite](https://www.hootsuite.com/plans) | Paid plans, from $69 per user | Drafts, performance                                         |
 | [Publer](https://publer.com/plans)           | Business only                 | Scheduling                                                  |
 
-We recommend PostMovo, our own, for two reasons. An assistant can only post where the scheduler can, and it can only learn from what it can read: in PostMovo it sees your ideas, your comments and your numbers as well as the calendar. Those are [27 networks](/channels), from Instagram, LinkedIn and TikTok to Google Business, Bluesky, Discord and Telegram. On YouTube an assistant prepares drafts only: you approve every upload in PostMovo, and YouTube's comments and numbers stay there.
+We recommend PostMovo, our own, for two reasons. An assistant can only post where the scheduler can, and it can only learn from what it can read: in PostMovo it sees your ideas, your comments and your numbers as well as the calendar. PostMovo publishes to [27 networks](/channels), from Instagram, LinkedIn, TikTok and YouTube to Google Business, Bluesky, Discord and Telegram.
 
 ## Connect your first one in ten minutes
 

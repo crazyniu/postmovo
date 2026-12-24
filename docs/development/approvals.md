@@ -26,12 +26,16 @@ Notifications address members without a request, so `notifications.createWithDB`
 
 ## YouTube
 
-A person approves every upload to YouTube, also in a workspace that uses no approvals. A program (an API key, an AI app, the CLI, the SDK, n8n, a connected app, a self-hosted server with a cloud key) prepares drafts and gets no YouTube data. Customers read this in [YouTube needs your approval](https://postmovo.com/docs/automate/data-model#youtube-needs-your-approval).
+YouTube's API policies ask for the person's consent to every upload and comment. `internal/youtubepolicy` marks requests made with a key or token (REST, MCP, CLI, SDK, n8n, connected apps) as coming from outside. What they send to YouTube waits; all other networks, and everything a person does in the app, are unaffected.
 
-- `apps/server/internal/youtubepolicy` owns the rule and its messages. The auth middleware marks a request as a program's when it carries a key or a token instead of the person's own sign-in.
-- `publicationauth/youtube.go` refuses the receipt a program asks for, and the worker checks the receipt's origin again before it sends. Every queued write needs a receipt, so a new endpoint cannot go around it.
-- A handler that answers with YouTube data takes it out through `handlers/postmovo_youtube_access.go`. Webhooks do the same in `lifecycle` and `workspacewebhooks`.
-- A destination in `reminder` mode is not affected: the person posts it.
+- **Videos.** `youtube_upload_approvals` holds one row per approved version: post, channel, and the content, media and settings hashes of the authorization receipt. The time is not part of it. `publicationauth/youtube.go` writes a row when a person sends, plans or approves a video. Cancelling a post deletes its rows.
+- **The hold.** The worker checks the row right before it uploads (`publisher/postmovo_youtube_approval.go`). Without one the rendition stays `scheduled` and answers `awaiting_approval`. Approving it after its time enqueues it at once. Reminder destinations never wait.
+- **Editing.** When a person edits a video that waits, it keeps waiting; when they edit one that was approved, the new version is approved with it. A program's edit always waits.
+- **Replies.** `engagement/postmovo_prepared_reply.go` stores a program's reply on the comment (`prepared_reply`) until a person sends it from Community. A comment that PostMovo does not hold is refused with `409`.
+- **Refused with `403`** from outside: approving a video, deleting a published one, and hiding, deleting or liking a comment.
+- **Notices.** The author hears of a waiting video when it is planned and again when its time has come, under the review topic.
+
+The home page and the privacy policy describe this. Change them together with the code.
 
 ## Scheduling several drafts
 

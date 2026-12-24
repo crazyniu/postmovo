@@ -151,7 +151,7 @@ const features: typeof en = {
 				question: 'AIエージェントに投稿の予約を任せられますか？',
 				answer: [
 					'はい。Claude、ChatGPT、CursorなどのMCPクライアントを、PostMovoのMCPサーバーに接続してください。エージェントが予約した投稿はカレンダーに表示され、そこで確認できます。',
-					'YouTubeは下書きの準備までで、アップロードは毎回あなたがPostMovoで承認します。'
+					'YouTubeの動画は、あなたがPostMovoで承認するまで公開されません。'
 				]
 			}
 		]
@@ -479,8 +479,7 @@ const features: typeof en = {
 			{
 				question: 'AIエージェントは分析データを読み取れますか？',
 				answer: [
-					'はい。PostMovoのMCPサーバーに接続したAIエージェントは、投稿ごとの数字を読み取れます。どの投稿がいちばん良かったかを、エージェントに聞けます。',
-					'YouTubeの数字は例外です。PostMovoの中では見られますが、接続したエージェントには渡しません。'
+					'はい。PostMovoのMCPサーバーに接続したAIエージェントは、投稿ごとの数字を読み取れます。どの投稿がいちばん良かったかを、エージェントに聞けます。'
 				]
 			},
 			{

@@ -35,7 +35,7 @@ Read access is enough. A read-only connection also offers the `review_schedule` 
 ## Check a channel is ready
 
 ```text
-Check whether the Acme workspace's TikTok channel is ready to publish a video. Report each blocker without changing settings.
+Check whether the Acme workspace's YouTube channel is ready to publish a video. Report each blocker without changing settings.
 ```
 
 Run this before planning work for a channel, so the assistant does not draft for one that needs reconnecting or does not take the format.
@@ -62,8 +62,6 @@ Create a draft announcement for the Acme workspace's Discord and Mastodon channe
 
 Open the draft in **Publish → Drafts** and check each channel's version before you ask for a schedule.
 
-Ask for a YouTube video as a post of its own. It stays a draft: [you approve it](/automate/data-model#youtube-needs-your-approval) in PostMovo.
-
 <Callout type="tip">
   Add "Stop after creating the draft" to every first write. `create_post` can store a time you
   mention, but it never schedules or publishes.
@@ -83,7 +81,7 @@ Validate post post_123. If it passes, add it to the queue. Tell me when each cha
 Validate post post_123. If it passes, schedule it for Friday at 10:00 in my time zone. Report the saved time and the job state.
 ```
 
-The assistant validates with `validate_post`, saves the time with `update_post` (`scheduled_at`), then calls `schedule_post` with the current `expected_revision`. `suggest_next_slot` finds a free time when you do not give one.
+The assistant validates with `validate_post`, saves the time with `update_post` (`scheduled_at`), then calls `schedule_post` with the current `expected_revision`. `suggest_next_slot` finds a free time when you do not give one. A YouTube video goes out at that time once you have [approved it in PostMovo](/guides/approvals#youtube-needs-your-approval).
 
 If a write answers with `post.committed: true` and `post.details_unavailable: true`, PostMovo saved the change. The assistant should keep `post.id` and any `job_id`, and read the post with `get_post` before it tries another write.
 
@@ -111,7 +109,7 @@ List unread comments in the Acme workspace. Summarize each one. Do not reply.
 
 Reading works with read access. `list_inbox` takes `workspace_id` and a `kind`, and pages with `next_cursor`. `get_inbox_item` reads one comment with its context.
 
-With full access, `act_on_inbox_item` queues a reply, a hide or a delete, and needs a stable `client_operation_id` for that exact action. Sending the same action again with a new ID can reply twice.
+With full access, `act_on_inbox_item` queues a reply, a hide or a delete, and needs a stable `client_operation_id` for that exact action. Sending the same action again with a new ID can reply twice. A YouTube reply waits under its comment in **Community** until you send it.
 
 ## Fix a problem by symptom
 

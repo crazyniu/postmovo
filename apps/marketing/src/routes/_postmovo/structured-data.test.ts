@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { marketingRouteManifest } from '@openpost/social-images';
-import { film } from './film';
+import { film, filmShown } from './film';
 import { pageHead } from './i18n/head';
 import en from './i18n/messages/en/index';
 import { freeChannels, planMonthly, volumeBands } from './pricing';
@@ -120,15 +120,12 @@ describe('structured data', () => {
 		).toMatchObject({ url: 'https://postmovo.com' });
 	});
 
-	test('the home page names its film, whose files exist and whose length is the real one', () => {
+	test('the home page names its film only while it shows it', () => {
 		const page = graph('/').find((node) => node['@id'] === 'https://postmovo.com/#webpage');
 		const node = graph('/').find((entry) => entry['@type'] === 'VideoObject');
-		expect(page).toMatchObject({ video: { '@id': node?.['@id'] } });
-		expect(node).toMatchObject({
-			name: `PostMovo in ${film.seconds} seconds`,
-			duration: `PT${film.seconds}S`,
-			contentUrl: `https://postmovo.com${film.src}`
-		});
+		expect(page).toBeDefined();
+		expect(Object.keys(page ?? {}).includes('video')).toBe(filmShown);
+		expect(node !== undefined).toBe(filmShown);
 		for (const file of [film.src, film.srcSmall, film.preview, film.poster, film.posterSmall])
 			expect(existsSync(new URL(`../../../static${file}`, import.meta.url)), file).toBe(true);
 		const source = readFileSync(new URL('../../../film/film.js', import.meta.url), 'utf8');

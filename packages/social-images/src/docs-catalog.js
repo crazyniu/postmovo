@@ -69,7 +69,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/api/publications.mdx",
     "title": "Schedule posts with the API",
-    "description": "Create a post over HTTP, add it to a channel's queue, schedule it for an exact time or publish it now, prepare a YouTube video and read each result.",
+    "description": "Create a post over HTTP, add it to a channel's queue, schedule it for an exact time or publish it now, upload a video to YouTube and read each result.",
     "route": "/automate/api/publications",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -181,7 +181,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/cli/publishing.mdx",
     "title": "Schedule social posts from the terminal",
-    "description": "Create a draft with the postmovo command, attach an image or a video, check it and schedule it for an exact time on Discord, Mastodon and more.",
+    "description": "Create a draft with the postmovo command, attach an image or a video, check it and schedule it for an exact time on YouTube, Discord or Mastodon.",
     "route": "/automate/cli/publishing",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -310,7 +310,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/n8n/index.mdx",
     "title": "n8n social media node for PostMovo",
-    "description": "Install the community node in n8n, add your PostMovo API key and run a first test, then schedule posts to Discord, Mastodon and more from a workflow.",
+    "description": "Install the community node in n8n, add your PostMovo API key and run a first test, then schedule posts to YouTube, Discord and Mastodon from a workflow.",
     "route": "/automate/n8n",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -406,7 +406,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "automate/sdk/posts.mdx",
     "title": "Schedule posts with the TypeScript SDK",
-    "description": "Create a draft with the TypeScript SDK, attach an image or a video, give each channel its own text, then schedule or publish and read the result.",
+    "description": "Create a draft with the TypeScript SDK, upload an image or a YouTube video, give each channel its own text, then schedule or publish and read the result.",
     "route": "/automate/sdk/posts",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -614,7 +614,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "examples/create-youtube-video-post.mdx",
     "title": "Create a YouTube video post",
-    "description": "Upload a video, then create a PostMovo draft for a YouTube channel with its own title, description and privacy setting, ready for your approval.",
+    "description": "Upload a video, then create a PostMovo post for a YouTube channel with its own video title, description and privacy setting.",
     "route": "/examples/create-youtube-video-post",
     "agentRepresentation": {
       "membership": "ordinary"
