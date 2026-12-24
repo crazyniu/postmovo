@@ -356,7 +356,7 @@ func validatePublicationSnapshot(snapshot publicationValidationSnapshot) []capab
 			segment = projectSegmentMentionText(segment, rendition, account, canonicalSegments, len(segments))
 			segmentSettings := mergePublicationSettings(destination.settings, segment.Settings)
 			issues = append(issues, validateTextCardOutput(rendition, segment, segmentSettings)...)
-			segmentIssues := validateRenditionOutput(account, rendition, segment, len(segments), capabilityMediaFromSummaries(segmentMedia[segmentIndex]), destinationMedia, segmentSettings)
+			segmentIssues := validateRenditionOutput(account, rendition, segment, capabilityMediaFromSummaries(segmentMedia[segmentIndex]), destinationMedia, segmentSettings)
 			for index := range segmentIssues {
 				setIssueSegmentPosition(&segmentIssues[index], segment.ID, segmentIndex)
 				segmentIssues[index].Scope = capabilities.SettingScopeSegment
@@ -680,7 +680,7 @@ func hasBlockingIssues(issues []capabilities.ValidationIssue) bool {
 	return false
 }
 
-func validateRenditionOutput(account models.SocialAccount, rendition models.Rendition, segment RenditionSegmentResponse, count int, media, destinationMedia []capabilities.MediaItem, settings map[string]any) []capabilities.ValidationIssue {
+func validateRenditionOutput(account models.SocialAccount, rendition models.Rendition, segment RenditionSegmentResponse, media, destinationMedia []capabilities.MediaItem, settings map[string]any) []capabilities.ValidationIssue {
 	title := publicationFirstNonEmpty(segment.Title, rendition.Title)
 	description := publicationFirstNonEmpty(segment.Description, rendition.Description)
 	issues := capabilities.ValidateSegmentOutput(rendition.Platform, rendition.OutputProfile, rendition.Profile, segment.Body, title, description, media, destinationMedia, settings)
