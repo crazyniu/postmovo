@@ -3,6 +3,7 @@ import sold from '../../../../../server/internal/services/postmovoplans/packages
 import {
 	TRIAL_DAYS,
 	TRIAL_X_POSTS,
+	TRIAL_X_REPLIES,
 	X_LINK_PACK,
 	YEARLY_MONTHS,
 	fittingPlan,
@@ -18,12 +19,13 @@ describe('the plans on sale', () => {
 		expect(TRIAL_DAYS).toBe(sold.trial_days);
 		expect(YEARLY_MONTHS).toBe(sold.yearly_months);
 		expect(TRIAL_X_POSTS).toBe(sold.trial_x_posts);
+		expect(TRIAL_X_REPLIES).toBe(sold.trial_x_replies);
 		expect(X_LINK_PACK).toEqual(sold.x_link_pack);
 		expect(
 			Object.fromEntries(
-				paidPlans.map(({ id, monthly, channels, xPosts }) => [
+				paidPlans.map(({ id, monthly, channels, xPosts, xReplies }) => [
 					id,
-					{ monthly, channels, x_posts: xPosts }
+					{ monthly, channels, x_posts: xPosts, x_replies: xReplies }
 				])
 			)
 		).toEqual(sold.packages);

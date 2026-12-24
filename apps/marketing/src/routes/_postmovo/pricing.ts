@@ -46,6 +46,7 @@ const ofEach = (amount: (plan: PaidPlan) => number) =>
 	}) satisfies Record<PaidPlanID, number>;
 const channels = ofEach((plan) => plan.channels);
 const xPosts = ofEach((plan) => plan.xPosts);
+const xReplies = ofEach((plan) => plan.xReplies);
 
 /** What the plan costs per billing period. */
 export const planTotal = (id: PaidPlanID, cycle: BillingCycle) => planPrice(paidPlan(id), cycle);
@@ -173,7 +174,7 @@ const compareCells = (texts: PricingMessages, lang: string) => {
 			groups: all,
 			media: each(storage, gigabytes(lang))
 		},
-		community: { inbox: all, savedReplies: all, score: all },
+		community: { inbox: all, xReplies: each(xReplies), savedReplies: all, score: all },
 		insights: { insights: all, reports: all, goal: all },
 		collaborate: {
 			users: ['1', unlimited, unlimited],

@@ -124,6 +124,7 @@ const pricing: typeof en = {
 				name: 'Communauté',
 				rows: {
 					inbox: 'Réponse aux commentaires dans une seule boîte de réception',
+					xReplies: 'Réponses lues par mois sur X',
 					savedReplies: 'Réponses enregistrées',
 					score: 'Score de commentaires'
 				}

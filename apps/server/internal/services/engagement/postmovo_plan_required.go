@@ -13,12 +13,15 @@ import (
 	"github.com/openpost/backend/internal/services/postmovoplans"
 )
 
-// replyPlans is the part of PostMovo's plan service that replies ask.
+// replyPlans is the part of PostMovo's plan service that replies ask, both the
+// ones that go out and the ones that are read from X.
 type replyPlans interface {
 	RequirePublishing(ctx context.Context, db bun.IDB, workspaceID string) error
 	CheckXPosts(ctx context.Context, db bun.IDB, workspaceID, publicationID string, posts []postmovoplans.XPost) error
 	TakeXPost(ctx context.Context, workspaceID, operationID, link string) error
 	SettleXPost(ctx context.Context, operationID string) error
+	XRepliesLeft(ctx context.Context, workspaceID string) (int64, error)
+	CountXReplies(ctx context.Context, db bun.IDB, workspaceID string, replies int64) error
 }
 
 func plansOf(gate FeatureGate) replyPlans {

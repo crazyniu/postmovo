@@ -276,6 +276,9 @@ func (s *Service) enqueueAccountJob(ctx context.Context, account models.SocialAc
 	if !force && !due {
 		return false, nil
 	}
+	if reads, err := s.readsNetwork(ctx, account); err != nil || !reads {
+		return false, err
+	}
 	payload, err := json.Marshal(struct {
 		AccountID string `json:"account_id"`
 	}{AccountID: account.ID})
@@ -359,9 +362,12 @@ func (s *Service) enqueueRenditionJob(
 		if err != nil {
 			return false, err
 		}
-		if !due || age >= readsEnd(rendition) {
+		if !due || age >= readsEnd(rendition) || age < firstRead(rendition) {
 			return false, nil
 		}
+	}
+	if reads, err := s.readsNetwork(ctx, account); err != nil || !reads {
+		return false, err
 	}
 	payload, err := renditionJobPayload(rendition.ID)
 	if err != nil {
@@ -435,7 +441,7 @@ func (s *Service) syncAccount(ctx context.Context, accountID string) error {
 	if err != nil {
 		return s.recordFailure(ctx, subjectAccount, account.ID, account, adapter, err)
 	}
-	return s.recordSuccess(ctx, subjectAccount, account.ID, account, "", "", values, metadata, accountCadence)
+	return s.recordSuccess(ctx, subjectAccount, account.ID, account, "", "", values, metadata, channelCadence(account.Platform))
 }
 
 //nolint:gocyclo // Sync keeps feature, readiness, scope, identity, and provider failure gates before one read.

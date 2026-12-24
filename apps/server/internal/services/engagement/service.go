@@ -241,6 +241,7 @@ func (s *Service) ActiveRefreshJobIDs(ctx context.Context, actor Actor, workspac
 func (s *Service) refreshWorkspace(ctx context.Context, workspaceID string, force bool) (int, error) {
 	now := s.now()
 	queued := 0
+	xRepliesLeft := sync.OnceValues(func() (int64, error) { return s.xRepliesLeft(ctx, workspaceID) })
 	var renditions []models.Rendition
 	err := s.db.NewSelect().Model(&renditions).
 		Join("JOIN publications AS publication ON publication.id = rendition.publication_id").
@@ -281,6 +282,11 @@ func (s *Service) refreshWorkspace(ctx context.Context, workspaceID string, forc
 		}
 		if account.Platform == "x" {
 			if force && xProviderBackoffActive(state, now) {
+				continue
+			}
+			if left, planErr := xRepliesLeft(); planErr != nil {
+				return queued, planErr
+			} else if left == 0 {
 				continue
 			}
 			available, next, budgetErr := s.xReadAvailable(ctx, account, now)
@@ -390,11 +396,15 @@ func (s *Service) syncXEngagement(
 	var publication models.Publication
 	_ = s.db.NewSelect().Model(&publication).Where("id = ?", rendition.PublicationID).Scan(ctx)
 	state := s.loadState(ctx, rendition.ID)
-	cursor := decodeXCommentCursor(state)
+	cursor := decodeXCommentCursor(state).afterPause(state, s.now())
 	totalComments := 0
 
 	for pageNumber := 0; pageNumber < xMaxCommentPagesPerSync; pageNumber++ {
 		now := s.now()
+		left, planErr := s.xRepliesLeft(ctx, account.WorkspaceID)
+		if planErr != nil || left == 0 {
+			return planErr
+		}
 		allowed, next, budgetErr := s.reserveXReadAttempt(ctx, account, now)
 		if budgetErr != nil {
 			return budgetErr
@@ -403,7 +413,7 @@ func (s *Service) syncXEngagement(
 			return s.recordXDeferredState(ctx, rendition.ID, account, "budget_exhausted", "daily_read_budget", "X engagement collection reached this account's daily read budget.", next)
 		}
 		page, err := incremental.ListCommentPage(ctx, token, account.AccountID, rendition.ExternalID, platform.IncrementalCommentRequest{
-			SinceID: cursor.SinceID, NextToken: cursor.NextToken, Limit: xCommentPageSize,
+			SinceID: cursor.SinceID, NextToken: cursor.NextToken, Limit: xPageSize(left),
 		})
 		if err != nil {
 			return s.recordReadFailure(ctx, rendition.ID, account, err, readFailureOptions{backfillComplete: cursor.NextToken == ""})
@@ -496,16 +506,21 @@ func (s *Service) persistXCommentPage(
 		if err != nil {
 			return err
 		}
+		fresh := int64(0)
 		for _, comment := range normalized {
 			item, isNew, err := s.persistEngagementComment(ctx, tx, rendition, account, comment, now)
 			if err != nil {
 				return err
 			}
 			if isNew {
+				fresh++
 				if err := s.notifyNewEngagement(ctx, tx, publication, rendition, account, item); err != nil {
 					return err
 				}
 			}
+		}
+		if err := s.countXReplies(ctx, tx, account.WorkspaceID, fresh); err != nil {
+			return err
 		}
 		var old models.EngagementSyncState
 		oldErr := tx.NewSelect().Model(&old).Where("id = ?", syncStateID(rendition.ID)).Scan(ctx)

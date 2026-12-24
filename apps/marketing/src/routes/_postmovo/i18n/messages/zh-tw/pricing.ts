@@ -124,6 +124,7 @@ const pricing: typeof en = {
 				name: '社群',
 				rows: {
 					inbox: '在同一個收件匣回覆留言',
+					xReplies: 'X 每月讀取回覆數',
 					savedReplies: '常用回覆',
 					score: '留言分數'
 				}

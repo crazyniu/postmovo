@@ -527,7 +527,7 @@ func mcpListRenditionCommentsTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolComments,
 		"title":       "List variant comments",
-		"description": "Read live comments before replying to or moderating a published variant. Returns up to limit provider comments with opaque PostMovo comment IDs safe for follow-up actions. Results beyond limit are truncated in provider order; the response text notes when truncation occurred.",
+		"description": "Read live comments before replying to or moderating a published variant. On X, which charges for every read, these are the replies already collected. Returns up to limit provider comments with opaque PostMovo comment IDs safe for follow-up actions. Results beyond limit are truncated in provider order; the response text notes when truncation occurred.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{

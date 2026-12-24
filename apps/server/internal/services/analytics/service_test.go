@@ -221,7 +221,7 @@ func TestXAnalyticsReservesReadBudgetBeforeProviderRequest(t *testing.T) {
 	service.SetFeatureGate(alwaysEnabledGate{})
 	service.SetUsage(meter)
 	// Pin the clock mid-month: the X budget window is the calendar month of the
-	// event time, and the retry below adds 25 hours. A real-clock start on the
+	// event time, and the retry below adds four days. A real-clock start on the
 	// last day of a month would cross into the next budget period and make the
 	// budget-exhaustion assertion date-dependent.
 	now := time.Date(2026, 10, 15, 12, 0, 0, 0, time.UTC)
@@ -234,7 +234,7 @@ func TestXAnalyticsReservesReadBudgetBeforeProviderRequest(t *testing.T) {
 	require.Len(t, events, 1)
 	require.Equal(t, "user_read", events[0].Operation)
 	require.EqualValues(t, 10_000, events[0].CostMicrousd)
-	now = now.Add(25 * time.Hour)
+	now = now.Add(4 * day)
 	require.NoError(t, service.syncAccount(t.Context(), account.ID))
 	require.Equal(t, 1, adapter.accountCalls, "budget exhaustion must prevent I/O")
 	state, err := service.loadState(t.Context(), subjectAccount, account.ID)

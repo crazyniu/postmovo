@@ -5,12 +5,14 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 )
 
 func TestXIncrementalCommentsSendSinceIDAndBoundedNextToken(t *testing.T) {
+	newest := strconv.FormatInt((time.Now().Add(-time.Hour).UnixMilli()-xIDEpoch)<<22, 10)
 	requestCount := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requestCount++
@@ -26,10 +28,10 @@ func TestXIncrementalCommentsSendSinceIDAndBoundedNextToken(t *testing.T) {
 		requireQuery("query", "conversation_id:post-1")
 		requireQuery("max_results", "25")
 		if requestCount == 1 {
-			requireQuery("since_id", "100")
+			requireQuery("since_id", newest)
 			requireQuery("next_token", "")
 		} else {
-			requireQuery("since_id", "100")
+			requireQuery("since_id", newest)
 			requireQuery("next_token", "opaque-page-2")
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -40,14 +42,14 @@ func TestXIncrementalCommentsSendSinceIDAndBoundedNextToken(t *testing.T) {
 	defer close(adapter.cleanupDone)
 	adapter.apiBaseURL = server.URL
 
-	page, err := adapter.ListCommentPage(t.Context(), "access-token|access-secret", "account-1", "post-1", IncrementalCommentRequest{SinceID: "100", Limit: 25})
+	page, err := adapter.ListCommentPage(t.Context(), "access-token|access-secret", "account-1", "post-1", IncrementalCommentRequest{SinceID: newest, Limit: 25})
 	if err != nil {
 		t.Fatalf("first page: %v", err)
 	}
 	if page.HighestID != "101" || page.NextToken != "opaque-page-2" || len(page.Comments) != 1 {
 		t.Fatalf("unexpected page: %#v", page)
 	}
-	_, err = adapter.ListCommentPage(t.Context(), "access-token|access-secret", "account-1", "post-1", IncrementalCommentRequest{SinceID: "100", NextToken: page.NextToken, Limit: 25})
+	_, err = adapter.ListCommentPage(t.Context(), "access-token|access-secret", "account-1", "post-1", IncrementalCommentRequest{SinceID: newest, NextToken: page.NextToken, Limit: 25})
 	if err != nil {
 		t.Fatalf("second page: %v", err)
 	}

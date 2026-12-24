@@ -34,6 +34,7 @@
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
+	import XRepliesNotice from '#lib/postmovo/billing/x-replies-notice.svelte';
 	import FirstChannel from '#lib/postmovo/channels/first-channel.svelte';
 	import CommentScoreRing from '#lib/postmovo/scorecard/comment-score-ring.svelte';
 	import { savedRepliesQueryOptions } from '../replies/api.ts';
@@ -471,6 +472,7 @@
 				{/snippet}
 			</InlineNotice>
 		{/each}
+		<XRepliesNotice {workspaceId} />
 
 		{#if loadError}
 			<EmptyState

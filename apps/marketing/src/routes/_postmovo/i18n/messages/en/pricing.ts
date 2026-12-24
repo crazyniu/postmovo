@@ -122,6 +122,7 @@ const pricing = {
 				name: 'Community',
 				rows: {
 					inbox: 'Reply to comments in one inbox',
+					xReplies: 'Replies a month read from X',
 					savedReplies: 'Saved replies',
 					score: 'Comment score'
 				}

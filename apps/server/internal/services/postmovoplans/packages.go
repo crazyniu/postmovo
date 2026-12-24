@@ -21,6 +21,8 @@ type Package struct {
 	Channels int64 `json:"channels"`
 	// XPosts is how many posts go to X in a calendar month, see Limits.
 	XPosts int64 `json:"x_posts"`
+	// XReplies is how many replies are read from X in that time.
+	XReplies int64 `json:"x_replies"`
 }
 
 // LinkPack is a number of X posts with a link, bought once beside a plan.
@@ -32,11 +34,12 @@ type LinkPack struct {
 
 type packageList struct {
 	// YearlyMonths is how many months a year costs.
-	YearlyMonths int              `json:"yearly_months"`
-	TrialDays    int              `json:"trial_days"`
-	TrialXPosts  int64            `json:"trial_x_posts"`
-	XLinkPack    LinkPack         `json:"x_link_pack"`
-	Packages     map[Plan]Package `json:"packages"`
+	YearlyMonths  int              `json:"yearly_months"`
+	TrialDays     int              `json:"trial_days"`
+	TrialXPosts   int64            `json:"trial_x_posts"`
+	TrialXReplies int64            `json:"trial_x_replies"`
+	XLinkPack     LinkPack         `json:"x_link_pack"`
+	Packages      map[Plan]Package `json:"packages"`
 }
 
 var onSale = readPackages()
@@ -46,6 +49,8 @@ var (
 	TrialDays = onSale.TrialDays
 	// TrialXPosts is how many posts go to X during a whole trial.
 	TrialXPosts = onSale.TrialXPosts
+	// TrialXReplies is how many replies are read from X during it.
+	TrialXReplies = onSale.TrialXReplies
 	// XLinkPack is what adds X posts with a link to any plan.
 	XLinkPack = onSale.XLinkPack
 )

@@ -9779,9 +9779,19 @@
 						"type": "integer"
 					},
 					"renews_at": {
-						"description": "When the count begins again. Absent in the free trial.",
+						"description": "When both counts begin again. Absent in the free trial.",
 						"format": "date-time",
 						"type": "string"
+					},
+					"replies_limit": {
+						"description": "Replies the plan reads in the same time. Later ones stay on X.",
+						"format": "int64",
+						"type": "integer"
+					},
+					"replies_read": {
+						"description": "Replies to the posts that were read into the inbox since the count began",
+						"format": "int64",
+						"type": "integer"
 					},
 					"used": {
 						"description": "Posts made since the count began. Each part of a thread and each reply is one; those of a pack are not in it.",
@@ -9789,7 +9799,7 @@
 						"type": "integer"
 					}
 				},
-				"required": ["used", "limit"],
+				"required": ["used", "limit", "replies_read", "replies_limit"],
 				"type": "object"
 			},
 			"PlatformTreatment": {
@@ -37303,6 +37313,7 @@
 		},
 		"/renditions/{id}/comments": {
 			"get": {
+				"description": "Reads the comments from the network. X charges for every read, so there the answer holds the replies already collected for the workspace.",
 				"operationId": "list-rendition-comments",
 				"parameters": [
 					{

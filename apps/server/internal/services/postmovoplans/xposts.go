@@ -30,10 +30,12 @@ type XPost struct {
 
 // XPosts is what an organization has used of what it has on X.
 type XPosts struct {
-	// Used and Limit are the posts of the plan.
-	Used, Limit int64
-	// RenewsAt is when the count begins again. It is zero in a free trial,
-	// whose posts count once.
+	// Used and Limit are the posts of the plan, RepliesRead and RepliesLimit
+	// the replies it reads.
+	Used, Limit               int64
+	RepliesRead, RepliesLimit int64
+	// RenewsAt is when both counts begin again. It is zero in a free trial,
+	// whose posts and replies count once.
 	RenewsAt time.Time
 	// Packs reports whether posts with a link come out of packs. LinksUsed and
 	// LinksBought count those, ever since: they do not expire.
@@ -59,11 +61,12 @@ func (e *XPostsError) DeliveryFailure() deliveryfailure.Failure {
 	}
 }
 
-// xWindow is a time whose posts without a link count together.
+// xWindow is a time whose posts without a link count together, and whose
+// replies do.
 type xWindow struct {
-	from, until time.Time
-	limit       int64
-	trial       bool
+	from, until    time.Time
+	limit, replies int64
+	trial          bool
 }
 
 // packsForLinks reports whether posts with a link come out of packs. On a plan
@@ -78,11 +81,11 @@ func (s Standing) BuysXLinks() bool {
 
 func (s Standing) xWindow(at time.Time) xWindow {
 	if s.TrialActive && at.Before(s.TrialEndsAt) {
-		return xWindow{from: s.TrialStartedAt, until: s.TrialEndsAt, limit: TrialXPosts, trial: true}
+		return xWindow{from: s.TrialStartedAt, until: s.TrialEndsAt, limit: TrialXPosts, replies: TrialXReplies, trial: true}
 	}
 	at = at.UTC()
 	month := time.Date(at.Year(), at.Month(), 1, 0, 0, 0, 0, time.UTC)
-	return xWindow{from: month, until: month.AddDate(0, 1, 0), limit: s.Limits.XPosts}
+	return xWindow{from: month, until: month.AddDate(0, 1, 0), limit: s.Limits.XPosts, replies: s.Limits.XReplies}
 }
 
 func (s Standing) noRoomOnX(window xWindow) error {
@@ -112,7 +115,10 @@ func (s *Service) XPosts(ctx context.Context, standing Standing) (XPosts, error)
 	if err != nil {
 		return XPosts{}, err
 	}
-	posts := XPosts{Used: used, Limit: window.limit, Packs: standing.packsForLinks()}
+	posts := XPosts{Used: used, Limit: window.limit, RepliesLimit: window.replies, Packs: standing.packsForLinks()}
+	if posts.RepliesRead, err = repliesFromX(ctx, s.db, standing.OrganizationID, window); err != nil {
+		return XPosts{}, err
+	}
 	if posts.LinksBought, posts.LinksUsed, err = linksOnX(ctx, s.db, standing.OrganizationID); err != nil {
 		return XPosts{}, err
 	}
