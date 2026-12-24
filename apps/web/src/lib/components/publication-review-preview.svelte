@@ -5,7 +5,6 @@
 	import type { ComposerSettings, ComposerSettingValue } from './compose/modes';
 	import ComposerPreview from './composer-preview.svelte';
 	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { z } from 'zod';
 	import { createQuery } from '@tanstack/svelte-query';
@@ -13,6 +12,7 @@
 	import { queryAPI } from '#lib/query/api.ts';
 	import { settingLabel } from '#lib/setting-label.ts';
 	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
+	import { createPostDates } from '#lib/postmovo/publish/post-dates.ts';
 	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
 	import { renditionSentTime, renditionTime } from '#lib/postmovo/publish/queue.ts';
 	import { withoutMarks } from '@openpost/social-preview/markdown-marks';
@@ -121,13 +121,7 @@
 			timeZone: publishTimeZone()
 		}).format(new Date(at));
 	}
-	function time(value: string) {
-		return new Intl.DateTimeFormat(getLocaleTag(), {
-			dateStyle: 'medium',
-			timeStyle: 'long',
-			timeZone: publishTimeZone()
-		}).format(new Date(value));
-	}
+	const time = $derived(createPostDates(publishTimeZone()).full);
 	function plannedTime(at: string) {
 		if (!at) return approving ? m.review_timing_queue() : m.review_timing_later();
 		const passed = approving && Date.parse(at) <= Date.now();

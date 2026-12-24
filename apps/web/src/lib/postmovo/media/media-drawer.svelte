@@ -6,7 +6,6 @@
 	import * as Drawer from '@openpost/ui/components/drawer';
 	import { Input } from '@openpost/ui/components/input';
 	import { Panel, PanelRow } from '@openpost/ui/components/panel';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import GridAltEditor from '#lib/components/grid-alt-editor.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import MediaTagPicker from '#lib/components/media-tag-picker.svelte';
@@ -22,6 +21,7 @@
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ActionButtons from '../kit/action-buttons.svelte';
+	import DrawerSteps from '../kit/drawer-steps.svelte';
 	import type { MoreAction } from '../kit/actions.ts';
 	import type { MediaActions } from './media-actions.svelte.ts';
 	import MediaPicture from './media-picture.svelte';
@@ -140,24 +140,14 @@
 	let content = $state<HTMLElement | null>(null);
 </script>
 
-{#snippet turn(label: string, icon: 'chevron-left' | 'chevron-right', go?: () => void)}
-	<!-- At either end the button keeps the focus, so the keyboard can turn back. -->
-	<Button
-		variant="ghost"
-		size="icon-xs"
-		class={go ? undefined : 'opacity-40'}
-		aria-label={label}
-		title={label}
-		aria-disabled={!go}
-		onclick={() => go && leave(go)}><ThemeIcon role={icon} class="size-4" /></Button
-	>
-{/snippet}
 {#snippet tools()}
-	{#if place}<span class="text-muted-foreground tabular-nums">{place}</span>{/if}
-	{#if onprevious || onnext}
-		{@render turn(m.media_previous_item(), 'chevron-left', onprevious)}
-		{@render turn(m.media_next_item(), 'chevron-right', onnext)}
-	{/if}
+	<DrawerSteps
+		{place}
+		previousLabel={m.media_previous_item()}
+		nextLabel={m.media_next_item()}
+		previous={onprevious && (() => leave(onprevious))}
+		next={onnext && (() => leave(onnext))}
+	/>
 {/snippet}
 {#snippet buttons()}<ActionButtons actions={headActions} />{/snippet}
 

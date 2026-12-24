@@ -130,7 +130,7 @@
 						onclick={startPost}
 						data-testid="home-new-post">{m.common_new_post()}</Button
 					>
-					<Button variant="outline" href={resolveAppPath('/create?tab=templates')}
+					<Button variant="outline" href={resolveAppPath('/create/templates')}
 						>{m.common_templates()}</Button
 					>
 				</div>

@@ -1,4 +1,4 @@
-// PostMovo fork: a workspace's own post templates (Buffer's My templates).
+// A workspace's own post templates.
 import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import { apiProblem } from '#lib/errors.ts';

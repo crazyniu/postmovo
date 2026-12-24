@@ -10,11 +10,13 @@ import {
 	House,
 	Image,
 	Inbox,
+	LayoutTemplate,
 	Lightbulb,
 	Link,
 	List,
 	LockKeyhole,
 	MessageCircle,
+	Rss,
 	ScrollText,
 	SlidersHorizontal,
 	SquarePen,
@@ -118,7 +120,22 @@ export const mainEntries: readonly FrameEntry[] = [
 			{ id: 'mentions', href: '/community/mentions', icon: AtSign, label: m.common_mentions }
 		]
 	},
-	{ id: 'create', href: '/create', icon: Lightbulb, label: m.common_create },
+	{
+		id: 'create',
+		href: '/create',
+		icon: Lightbulb,
+		label: m.common_create,
+		pages: [
+			{ id: 'ideas', href: '/create', icon: Lightbulb, label: m.common_ideas },
+			{
+				id: 'templates',
+				href: '/create/templates',
+				icon: LayoutTemplate,
+				label: m.common_templates
+			},
+			{ id: 'feeds', href: '/create/feeds', icon: Rss, label: m.preview_feeds }
+		]
+	},
 	{ id: 'approvals', href: '/review', icon: BadgeCheck, label: m.postmovo_publish_approvals },
 	{ id: 'links', href: '/analytics/links', icon: Link, label: m.compose_ai_context_links },
 	{ id: 'media', href: '/media', icon: Image, label: m.postmovo_admin_media_library }

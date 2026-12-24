@@ -7,7 +7,9 @@ import { m } from '#lib/paraglide/messages.js';
 const viewPages: readonly { path: string; name: () => string }[] = [
 	{ path: '/publications', name: m.common_posts },
 	{ path: '/calendar', name: m.common_posts },
-	{ path: '/create', name: m.common_create },
+	{ path: '/create', name: m.common_ideas },
+	{ path: '/create/templates', name: m.common_templates },
+	{ path: '/create/feeds', name: m.preview_feeds },
 	{ path: '/community', name: m.common_inbox },
 	{ path: '/community/mentions', name: m.common_mentions },
 	{ path: '/insights', name: m.common_analytics },

@@ -1,19 +1,19 @@
 <script lang="ts">
-	// PostMovo fork: Buffer's idea editor. The title is the idea's note; only
-	// the body (draft text) and media go into the post.
+	// Writes one idea in a drawer. The title is the idea's note; only the body
+	// (draft text) and media go into the post.
 	import { untrack } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { mediaMetadataQueryOptions, type ScratchpadItem } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
-	import * as Dialog from '@openpost/ui/components/dialog';
+	import * as Drawer from '@openpost/ui/components/drawer';
 	import { Input } from '@openpost/ui/components/input';
-	import { Label } from '@openpost/ui/components/label';
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import FormField from '#lib/components/form-field.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import MediaThumbnail from '#lib/components/media-thumbnail.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
@@ -25,6 +25,7 @@
 	import { editInput, postDraft, removeNote, saveNote } from '#lib/scratchpad/client.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
+	import FormSection from '../kit/form-section.svelte';
 	import { setTags } from '../tags/api.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import TagPicker from '../tags/tag-picker.svelte';
@@ -67,7 +68,7 @@
 	let storedTags: readonly string[] = [];
 	let draftedPost = '';
 
-	// Escape or a click beside the dialog asks before it drops what was written.
+	// Escape or a click beside the drawer asks before it drops what was written.
 	const unsavedChanges = getOptionalUnsavedChanges();
 	const form = $derived(formState(title, body, mediaIds, group, chosenTags));
 	let filled = $state('');
@@ -90,7 +91,7 @@
 		if (!dirty || !unsavedChanges || (await unsavedChanges.confirmDiscard())) open = false;
 	}
 
-	// Fill the form each time the dialog opens.
+	// Fill the form each time the drawer opens.
 	let filledFor: string | undefined;
 	$effect(() => {
 		if (!open) {
@@ -189,7 +190,7 @@
 				draftedPost = drafted.publication_id;
 			}
 			const postId = draftedPost;
-			// Like Buffer, the new post keeps the idea's tags.
+			// The new post keeps the idea's tags.
 			if (chosenTags.length) await setTags(workspaceId, 'post', postId, chosenTags);
 			open = false;
 			const query = params.size ? `?${params.toString()}` : '';
@@ -228,58 +229,64 @@
 	}
 </script>
 
-<Dialog.Root bind:open={() => open, (next) => (next ? (open = true) : void requestClose())}>
-	<Dialog.Content class="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-2xl">
-		<Dialog.Header>
-			<Dialog.Title>{item ? m.postmovo_ideas_edit() : m.postmovo_ideas_new()}</Dialog.Title>
-		</Dialog.Header>
-		<div class="-mx-1 grid min-h-0 gap-4 overflow-y-auto px-1 pb-1">
-			<div class="grid gap-1.5">
-				<Label for="idea-title">{m.workflows_sample_title()}</Label>
-				<Input
-					id="idea-title"
-					bind:value={title}
-					maxlength={50000}
-					placeholder={m.postmovo_ideas_title_placeholder()}
-				/>
-			</div>
-			<div class="grid gap-1.5">
-				<Label for="idea-body">{m.common_post_text()}</Label>
-				<Textarea
-					id="idea-body"
-					class="min-h-32"
-					bind:value={body}
-					maxlength={50000}
-					placeholder={m.postmovo_ideas_body_placeholder()}
-				/>
-			</div>
-			<div class="flex flex-wrap gap-2">
-				{#each media.data?.media ?? [] as asset (asset.id)}
-					<div class="relative size-20 overflow-hidden rounded-md border">
-						<MediaThumbnail
-							item={{ ...asset, url: asset.url ?? '', mime_type: asset.mime_type ?? '' }}
-							class="size-full object-cover"
-						/>
-						<Button
-							size="icon-sm"
-							variant="secondary"
-							class="absolute end-1 top-1 size-6"
-							aria-label={m.common_remove()}
-							onclick={() => (mediaIds = mediaIds.filter((id) => id !== asset.id))}
-							><ThemeIcon role="close" class="size-3.5" /></Button
+<Drawer.Root bind:open={() => open, (next) => (next ? (open = true) : void requestClose())}>
+	<Drawer.Content data-testid="idea-editor">
+		<Drawer.Header title={item ? m.postmovo_ideas_edit() : m.postmovo_ideas_new()} />
+		<Drawer.Body>
+			<FormField id="idea-title" label={m.workflows_sample_title()}>
+				{#snippet children({ id })}
+					<Input
+						{id}
+						bind:value={title}
+						maxlength={50000}
+						placeholder={m.postmovo_ideas_title_placeholder()}
+					/>
+				{/snippet}
+			</FormField>
+			<FormField id="idea-body" label={m.common_post_text()}>
+				{#snippet children({ id })}
+					<Textarea
+						{id}
+						rows={8}
+						bind:value={body}
+						maxlength={50000}
+						placeholder={m.postmovo_ideas_body_placeholder()}
+					/>
+				{/snippet}
+			</FormField>
+			<FormSection label={m.common_media()}>
+				<div data-slot="media-tiles">
+					{#each media.data?.media ?? [] as asset (asset.id)}
+						<div data-slot="media-tile">
+							<div data-slot="media-tile-picture">
+								<MediaThumbnail
+									item={{ ...asset, url: asset.url ?? '', mime_type: asset.mime_type ?? '' }}
+									class="size-full object-cover"
+								/>
+							</div>
+							<button
+								type="button"
+								data-slot="media-tile-remove"
+								aria-label={m.common_remove()}
+								onclick={() => (mediaIds = mediaIds.filter((id) => id !== asset.id))}
+								><ThemeIcon role="close" class="size-3.5" /></button
+							>
+						</div>
+					{/each}
+					<button
+						type="button"
+						data-slot="media-tile"
+						data-add
+						aria-label={m.scratchpad_attach()}
+						title={m.scratchpad_attach()}
+						disabled={uploading || busy}
+						onclick={() => fileInput?.click()}
+					>
+						<span data-slot="media-tile-picture"
+							><ThemeIcon role={uploading ? 'refresh' : 'image-add'} class="size-5" /></span
 						>
-					</div>
-				{/each}
-				<button
-					type="button"
-					class="grid size-20 place-items-center rounded-md border border-dashed text-muted-foreground hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
-					aria-label={m.scratchpad_attach()}
-					title={m.scratchpad_attach()}
-					disabled={uploading || busy}
-					onclick={() => fileInput?.click()}
-				>
-					<ThemeIcon role={uploading ? 'refresh' : 'image-add'} class="size-5" />
-				</button>
+					</button>
+				</div>
 				<Input
 					bind:ref={fileInput}
 					type="file"
@@ -288,69 +295,61 @@
 					class="hidden"
 					onchange={() => attach(fileInput?.files ?? null)}
 				/>
-			</div>
-			<div class="flex flex-wrap items-center gap-2">
-				{#each tagsFor(chosenTags, tags) as tag (tag.id)}
-					<span class="inline-flex items-center gap-0.5">
-						<TagChip name={tag.name} color={tag.color} />
-						<Button
-							size="icon-sm"
-							variant="ghost"
-							class="size-6"
-							aria-label={m.media_upload_remove({ name: tag.name })}
-							onclick={() => (chosenTags = chosenTags.filter((id) => id !== tag.id))}
-							><ThemeIcon role="close" class="size-3.5" /></Button
-						>
-					</span>
-				{/each}
-				<TagPicker
-					{workspaceId}
-					{tags}
-					selected={chosenTags}
-					onchange={(ids) => (chosenTags = ids)}
-				/>
-			</div>
-			<div class="grid gap-1.5 sm:max-w-64">
-				<Label for="idea-group">{m.image_editor_group()}</Label>
-				<AppSelect
-					id="idea-group"
-					value={group}
-					options={groupOptions}
-					onValueChange={(value) => (group = value)}
-				/>
-			</div>
+			</FormSection>
+			<FormSection label={m.common_tags()}>
+				<div class="flex flex-wrap items-center gap-2">
+					{#each tagsFor(chosenTags, tags) as tag (tag.id)}
+						<span class="inline-flex items-center gap-0.5">
+							<TagChip name={tag.name} color={tag.color} />
+							<Button
+								size="icon-xs"
+								variant="ghost"
+								aria-label={m.media_upload_remove({ name: tag.name })}
+								onclick={() => (chosenTags = chosenTags.filter((id) => id !== tag.id))}
+								><ThemeIcon role="close" class="size-3.5" /></Button
+							>
+						</span>
+					{/each}
+					<TagPicker
+						{workspaceId}
+						{tags}
+						selected={chosenTags}
+						onchange={(ids) => (chosenTags = ids)}
+					/>
+				</div>
+			</FormSection>
+			<FormField id="idea-group" label={m.image_editor_group()}>
+				{#snippet children({ id })}
+					<AppSelect
+						{id}
+						value={group}
+						options={groupOptions}
+						onValueChange={(value) => (group = value)}
+					/>
+				{/snippet}
+			</FormField>
 			{#if failure}<InlineNotice tone="error" message={failure} />{/if}
-		</div>
-		<Dialog.Footer class="gap-2 sm:justify-between">
+		</Drawer.Body>
+		<Drawer.Footer>
 			{#if item}
 				<Button
-					variant="ghost"
-					class="text-destructive hover:text-destructive"
+					variant="outline"
+					class="me-auto text-destructive"
 					disabled={busy}
-					onclick={() => (confirmDelete = true)}
+					onclick={() => (confirmDelete = true)}>{m.common_delete()}</Button
 				>
-					<ThemeIcon role="delete" class="size-4" />{m.common_delete()}
-				</Button>
-			{:else}
-				<span></span>
 			{/if}
-			<div class="flex flex-wrap justify-end gap-2">
-				<Button variant="outline" disabled={busy || uploading || empty} onclick={saveIdea}
-					>{m.postmovo_ideas_save()}</Button
-				>
-				<Button
-					variant="focal"
-					disabled={busy || uploading || (!body.trim() && mediaIds.length === 0 && !linked)}
-					onclick={createPost}
-				>
-					<ThemeIcon role="send" class="size-4" />{linked
-						? m.common_open_post()
-						: m.common_create_post()}
-				</Button>
-			</div>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+			<Button variant="outline" disabled={busy || uploading || empty} onclick={saveIdea}
+				>{m.postmovo_ideas_save()}</Button
+			>
+			<Button
+				variant="focal"
+				disabled={busy || uploading || (!body.trim() && mediaIds.length === 0 && !linked)}
+				onclick={createPost}>{linked ? m.common_open_post() : m.common_create_post()}</Button
+			>
+		</Drawer.Footer>
+	</Drawer.Content>
+</Drawer.Root>
 
 <DestructiveConfirmDialog
 	bind:open={confirmDelete}

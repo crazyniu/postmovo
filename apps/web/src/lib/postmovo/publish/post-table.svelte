@@ -6,10 +6,10 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import DataTable from '../kit/data-table.svelte';
 	import type { TableColumn } from '../kit/table.ts';
-	import PlatformTile from '../platform-tile.svelte';
 	import { numberLabels, shortNumber } from './number-labels.ts';
 	import type { PostCommands } from './post-commands.svelte.ts';
 	import { tableKeys, type PostNumbers } from './post-numbers.ts';
+	import PostNetworks from './post-networks.svelte';
 	import PostPicture from './post-picture.svelte';
 	import { excerptText, sharedTitle, shortName } from './post-title.ts';
 	import type { PostRow } from './post-views.ts';
@@ -37,7 +37,6 @@
 		onopen: (publication: Publication) => void;
 	} = $props();
 
-	const shown = 5;
 	const textOf = (row: Row) =>
 		sharedTitle(row.publication) || excerptText(row.publication) || m.common_untitled_post();
 	const columns: TableColumn<Row>[] = [
@@ -78,19 +77,7 @@
 		{/if}
 	</button>
 {/snippet}
-{#snippet platforms(row: Row)}
-	<span class="flex items-center gap-1">
-		{#each row.channels.slice(0, shown) as channel (channel.id)}
-			<span title={channel.name}
-				><PlatformTile platform={channel.platform} glyph={11} class="size-4.5 rounded-sm" /></span
-			>
-		{:else}–{/each}
-		{#if row.channels.length > shown}
-			<span class="text-muted-foreground tabular-nums">+{row.channels.length - shown}</span>
-		{/if}
-		<span class="sr-only">{row.channels.map((channel) => channel.name).join(', ')}</span>
-	</span>
-{/snippet}
+{#snippet platforms(row: Row)}<PostNetworks channels={row.channels} />{/snippet}
 {#snippet date(row: Row)}
 	{#if row.at}
 		<span class="whitespace-nowrap"

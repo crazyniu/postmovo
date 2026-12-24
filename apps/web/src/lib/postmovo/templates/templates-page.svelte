@@ -1,35 +1,39 @@
 <script lang="ts">
-	// PostMovo fork: Create › Templates, Buffer's template library. Explore
-	// holds the built-in starters; My templates holds the workspace's own.
-	// Using either opens a new post with its text.
+	// Texts to start a post with: "Explore" holds the built-in ones, "My
+	// templates" the workspace's own. Which ones are shown is in the address.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Button } from '@openpost/ui/components/button';
-	import { Input } from '@openpost/ui/components/input';
+	import * as CardGrid from '@openpost/ui/components/card-grid';
+	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import type { ThemeIconRole } from '@openpost/ui/themes/index';
-	import AppSelect from '#lib/components/app-select.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
+	import ListSearch from '#lib/components/list-search.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
-	import SaveViewButton from '#lib/postmovo/views/save-view-button.svelte';
-	import NetworkMark from '#lib/postmovo/network-mark.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
-	import Segmented from '../segmented.svelte';
-	import CreateTabs from '../create/create-tabs.svelte';
-	import { deleteTemplate, postTemplatesQueryOptions, type PostTemplate } from './api.ts';
-	import TemplateCard from './template-card.svelte';
-	import TemplateDialog from './template-dialog.svelte';
-	import TemplateEditor from './template-editor.svelte';
+	import FilterMenu from '../kit/filter-menu.svelte';
+	import type { FilterGroup, PickOption } from '../kit/options.ts';
+	import PickMenu from '../kit/pick-menu.svelte';
+	import TextDrawer from '../kit/text-drawer.svelte';
+	import SaveViewButton from '../views/save-view-button.svelte';
 	import {
+		deleteTemplate,
+		postTemplatesQueryOptions,
+		saveTemplate,
+		type PostTemplate
+	} from './api.ts';
+	import TemplateCard from './template-card.svelte';
+	import TemplateDrawer from './template-drawer.svelte';
+	import {
+		audienceLabel,
 		catalogTemplates,
 		categoryLabel,
-		audienceLabel,
 		filterCatalog,
 		isTemplateAudience,
 		isTemplateCategory,
@@ -43,31 +47,61 @@
 
 	let { workspaceId }: { workspaceId: string } = $props();
 
-	// Source, category and network live in the URL, so a reload keeps them.
-	const mine = $derived(page.url.searchParams.get('source') === 'mine');
-	const categoryParam = $derived(page.url.searchParams.get('category') ?? '');
-	const category = $derived(isTemplateCategory(categoryParam) ? categoryParam : '');
-	const networkParam = $derived(page.url.searchParams.get('network') ?? '');
-	const network = $derived(isTemplateNetwork(networkParam) ? networkParam : '');
-	const madeForParam = $derived(page.url.searchParams.get('for') ?? '');
-	const madeFor = $derived(isTemplateAudience(madeForParam) ? madeForParam : '');
-	let search = $state('');
-	const sourceOptions: { id: '' | 'mine'; label: () => string; icon: ThemeIconRole }[] = [
-		{ id: '', label: m.preview_explore, icon: 'eye' },
-		{ id: 'mine', label: m.postmovo_tpl_mine, icon: 'folder' }
-	];
-
-	function hrefWith(changes: [string, string][]) {
+	const keys = ['source', 'for', 'category', 'network'] as const;
+	type Key = (typeof keys)[number];
+	// Two choices can change at once, before the address has followed the first.
+	let choice = $derived.by(() => {
+		const read = (key: Key) => page.url.searchParams.get(key) ?? '';
+		return {
+			source: read('source'),
+			for: read('for'),
+			category: read('category'),
+			network: read('network')
+		};
+	});
+	function choose(key: Key, value: string) {
+		choice = { ...choice, [key]: value };
 		const url = new URL(page.url.href);
-		for (const [key, value] of changes) {
-			if (value) url.searchParams.set(key, value);
-			else url.searchParams.delete(key);
+		for (const name of keys) {
+			if (choice[name]) url.searchParams.set(name, choice[name]);
+			else url.searchParams.delete(name);
 		}
-		return `${url.pathname}${url.search}`;
+		void goto(`${url.pathname}${url.search}`, { replace: true, reset: false });
 	}
-	function setParam(key: string, value: string) {
-		void goto(hrefWith([[key, value]]), { replace: true, reset: false });
-	}
+	const mine = $derived(choice.source === 'mine');
+	const madeFor = $derived(isTemplateAudience(choice.for) ? choice.for : '');
+	const category = $derived(isTemplateCategory(choice.category) ? choice.category : '');
+	const network = $derived(isTemplateNetwork(choice.network) ? choice.network : '');
+	let search = $state('');
+
+	const single = (key: Key, label: string, chosen: string, options: PickOption[]): FilterGroup => ({
+		id: key,
+		label,
+		options,
+		single: true,
+		chosen: chosen ? [chosen] : [],
+		onchange: ([value = '']) => choose(key, value)
+	});
+	const groups = $derived([
+		single(
+			'for',
+			m.postmovo_tpl_made_for(),
+			madeFor,
+			templateAudiences.map((value) => ({ value, label: audienceLabel(value) }))
+		),
+		single(
+			'category',
+			m.common_category(),
+			category,
+			templateCategories.map((value) => ({ value, label: categoryLabel(value) }))
+		),
+		single(
+			'network',
+			m.calendar_platform_filter(),
+			network,
+			templateNetworks.map((value) => ({ value, label: getPlatformName(value), platform: value }))
+		)
+	]);
 
 	const sections = $derived(
 		templateCategories
@@ -79,21 +113,11 @@
 			}))
 			.filter((section) => section.templates.length)
 	);
-	const categoryOptions = $derived([
-		{ value: '', label: m.prompts_all_categories() },
-		...templateCategories.map((id) => ({ value: id, label: categoryLabel(id) }))
-	]);
-
-	const madeForOptions = $derived([
-		{ value: '', label: m.postmovo_tpl_any_audience() },
-		...templateAudiences.map((id) => ({ value: id, label: audienceLabel(id) }))
-	]);
 	const ownQuery = createQuery(() => postTemplatesQueryOptions(workspaceId));
 	const own = $derived(
 		(ownQuery.data ?? []).filter((template) => matchesSearch(search, template.title, template.body))
 	);
 
-	// Preview, editor and delete dialogs.
 	type Preview = { title: string; text: string; own?: PostTemplate; networks?: readonly string[] };
 	let preview = $state.raw<Preview>();
 	let previewOpen = $state(false);
@@ -133,160 +157,121 @@
 	}
 </script>
 
+{#snippet noneFound()}
+	<EmptyState themeIconRole="search" title={m.postmovo_tpl_none_found()} />
+{/snippet}
+
 <PageContainer
-	title={m.common_create()}
+	title={m.common_templates()}
 	themeIconRole="idea"
-	headerActionLayout="inline"
-	contentLayout="document"
+	loading={mine && ownQuery.isPending}
+	loadingLayout="gallery"
 >
-	{#snippet trailing()}
-		<SaveViewButton />
-	{/snippet}
-	{#snippet actions()}
-		<Button variant="outline" onclick={() => openEditor()}>
-			<ThemeIcon role="add" class="size-4" />{m.postmovo_tpl_new()}
-		</Button>
-	{/snippet}
 	{#snippet navigation()}
-		<CreateTabs active="templates" />
+		<Toolbar.Root data-testid="templates-toolbar">
+			<Toolbar.Fill>
+				<ListSearch
+					label={m.common_search_templates()}
+					clearLabel={m.posts_clear_search()}
+					bind:value={search}
+					onclear={() => (search = '')}
+				/>
+			</Toolbar.Fill>
+			<PickMenu
+				label={m.common_templates()}
+				value={mine ? 'mine' : ''}
+				options={[
+					{ value: '', label: m.preview_explore() },
+					{ value: 'mine', label: m.postmovo_tpl_mine() }
+				]}
+				onpick={(source) => choose('source', source)}
+				testId="templates-source"
+			/>
+			{#if !mine}<FilterMenu {groups} testId="templates-filter" />{/if}
+			{#if mine || madeFor || category || network}<SaveViewButton />{/if}
+			<Button variant="focal" onclick={() => openEditor()}>
+				<ThemeIcon role="add" class="size-4" />{m.postmovo_tpl_new()}
+			</Button>
+		</Toolbar.Root>
 	{/snippet}
 
-	<section class="grid justify-items-center gap-4 rounded-xl bg-muted/60 px-4 py-8 text-center">
-		<h2 class="text-xl font-semibold">{m.postmovo_tpl_hero()}</h2>
-		<div class="relative w-full max-w-md">
-			<ThemeIcon
-				role="search"
-				class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-			/>
-			<Input
-				type="search"
-				bind:value={search}
-				class="bg-background ps-9"
-				placeholder={m.common_search_templates()}
-				aria-label={m.common_search_templates()}
-			/>
-		</div>
-		<Segmented
-			value={mine ? 'mine' : ''}
-			options={sourceOptions.map((option) => ({
-				value: option.id,
-				label: option.label(),
-				icon: option.icon,
-				href: hrefWith([['source', option.id]])
-			}))}
-			label={m.common_templates()}
-		/>
-	</section>
-
-	{#if !mine}
-		<div class="mt-6 flex flex-wrap items-center gap-2">
-			<AppSelect
-				value={madeFor}
-				options={madeForOptions}
-				ariaLabel={m.postmovo_tpl_made_for()}
-				class="w-full sm:w-44"
-				onValueChange={(value) => setParam('for', value)}
-			/>
-			<AppSelect
-				value={category}
-				options={categoryOptions}
-				ariaLabel={m.common_category()}
-				class="w-full sm:w-56"
-				onValueChange={(value) => setParam('category', value)}
-			/>
-			<div class="flex flex-wrap gap-1">
-				{#each templateNetworks as option (option)}
-					<button
-						type="button"
-						aria-pressed={network === option}
-						aria-label={m.postmovo_tpl_network_filter({ network: getPlatformName(option) })}
-						title={getPlatformName(option)}
-						class={[
-							'grid h-9 min-w-9 place-items-center rounded-lg border px-2 transition-colors focus-visible:outline-2 focus-visible:outline-ring [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11',
-							network === option
-								? 'border-primary bg-primary/10'
-								: 'border-transparent opacity-60 hover:opacity-100'
-						]}
-						onclick={() => setParam('network', network === option ? '' : option)}
-					>
-						<NetworkMark platform={option} class="size-5" />
-					</button>
-				{/each}
-			</div>
-		</div>
-
-		{#each sections as section (section.id)}
-			<section class="mt-8" aria-labelledby={`templates-${section.id}`}>
-				<h3 id={`templates-${section.id}`} class="mb-3 font-semibold">
-					{categoryLabel(section.id)}
-				</h3>
-				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-					{#each section.templates as template (template.id)}
-						<TemplateCard
-							icon={template.icon}
-							title={template.title()}
-							text={template.text()}
-							onopen={() => openCatalog(template)}
-						/>
-					{/each}
-				</div>
-			</section>
-		{:else}
-			<p class="mt-10 text-center text-sm text-muted-foreground">{m.postmovo_tpl_none_found()}</p>
-		{/each}
-	{:else if ownQuery.isPending}
-		<div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-			{#each [0, 1, 2, 3] as card (card)}<div
-					class="h-36 animate-pulse rounded-xl bg-muted"
-				></div>{/each}
-		</div>
-	{:else if ownQuery.error}
-		<div class="mt-6">
+	<div data-slot="page-stack">
+		{#if !mine}
+			{#each sections as section (section.id)}
+				<section data-slot="form-section" aria-labelledby={`templates-${section.id}`}>
+					<div data-slot="form-section-label">
+						<h2 id={`templates-${section.id}`}>{categoryLabel(section.id)}</h2>
+					</div>
+					<CardGrid.Root>
+						{#each section.templates as template (template.id)}
+							<TemplateCard
+								icon={template.icon}
+								title={template.title()}
+								text={template.text()}
+								onopen={() => openCatalog(template)}
+							/>
+						{/each}
+					</CardGrid.Root>
+				</section>
+			{:else}
+				{@render noneFound()}
+			{/each}
+		{:else if ownQuery.error}
 			<InlineNotice
 				tone="error"
 				message={toUserMessage(ownQuery.error, m.postmovo_tpl_load_failed())}
-			/>
-		</div>
-	{:else if !(ownQuery.data ?? []).length}
-		<div class="mt-6">
+			>
+				{#snippet actions()}
+					<Button variant="outline" onclick={() => void ownQuery.refetch()}
+						>{m.common_retry()}</Button
+					>
+				{/snippet}
+			</InlineNotice>
+		{:else if !(ownQuery.data ?? []).length}
 			<EmptyState
 				themeIconRole="folder"
 				title={m.postmovo_tpl_mine_empty()}
 				description={m.postmovo_tpl_mine_hint()}
-				actionLabel={m.postmovo_tpl_new()}
-				onAction={() => openEditor()}
+				size="lg"
 			/>
-		</div>
-	{:else if own.length}
-		<div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-			{#each own as template (template.id)}
-				<TemplateCard
-					icon="folder"
-					title={template.title}
-					text={template.body}
-					onopen={() => openOwn(template)}
-				/>
-			{/each}
-		</div>
-	{:else}
-		<p class="mt-10 text-center text-sm text-muted-foreground">{m.postmovo_tpl_none_found()}</p>
-	{/if}
+		{:else if own.length}
+			<CardGrid.Root>
+				{#each own as template (template.id)}
+					<TemplateCard
+						icon="folder"
+						title={template.title}
+						text={template.body}
+						onopen={() => openOwn(template)}
+					/>
+				{/each}
+			</CardGrid.Root>
+		{:else}
+			{@render noneFound()}
+		{/if}
+	</div>
 </PageContainer>
 
-<TemplateDialog
+<TemplateDrawer
 	bind:open={previewOpen}
 	title={preview?.title ?? ''}
 	text={preview?.text ?? ''}
 	networks={preview?.networks ?? []}
 	onedit={preview?.own ? () => openEditor(preview?.own) : undefined}
-	ondelete={preview?.own
-		? () => {
-				if (preview?.own) askDelete(preview.own);
-			}
-		: undefined}
+	ondelete={preview?.own ? () => preview?.own && askDelete(preview.own) : undefined}
 />
 
-<TemplateEditor bind:open={editorOpen} {workspaceId} template={editing} />
+<TextDrawer
+	bind:open={editorOpen}
+	heading={editing ? m.templates_edit() : m.postmovo_tpl_new()}
+	text={editing}
+	textLabel={m.common_post_text()}
+	titlePlaceholder={m.postmovo_tpl_announce_title()}
+	textPlaceholder={m.postmovo_tpl_announce_text()}
+	maxlength={5000}
+	onsave={(title, body) => saveTemplate(workspaceId, editing?.id ?? '', title, body.trim())}
+	saveFailed={m.postmovo_tpl_save_failed()}
+	testId="template-editor"
+/>
 
 <DestructiveConfirmDialog
 	bind:open={deleteOpen}
