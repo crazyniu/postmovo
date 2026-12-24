@@ -50,6 +50,8 @@ func (h *MediaHandler) createMediaUploadSession(ctx context.Context, input *Crea
 		if requestErr != nil {
 			return nil, huma.Error400BadRequest("The upload request could not be read. Choose the file again and retry.")
 		}
+		// The answer holds a signed address, so it repeats only while that address works.
+		request.ExpiresAt = time.Now().UTC().Add(mediaUploadSessionTTL(input.Body.Size) - time.Minute)
 		if replay, found, replayErr := idempotency.Replay[CreateMediaUploadSessionResponse](ctx, h.db, request); found || replayErr != nil {
 			if replayErr != nil {
 				return nil, publicationMutationHTTPError(replayErr, "failed to replay media upload session")

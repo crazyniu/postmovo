@@ -40,12 +40,40 @@ export function deliveryRecoveryAction(
 	delivery: DeliveryPresentation | undefined,
 	renditionStatus: string
 ): DeliveryRecoveryAction {
-	if (delivery?.recovery_action === 'retry') {
+	// PostMovo fork: a failed channel without a delivery was stopped before anything
+	// was sent (an ended sign-in, a network out of reach), so it can go out again.
+	if (!delivery || delivery.recovery_action === 'retry') {
 		return renditionStatus === 'failed' ? 'retry' : 'none';
 	}
-	if (delivery?.recovery_action === 'reconcile') return 'reconcile';
-	if (delivery?.recovery_action === 'manual_resolution') return 'manual_resolution';
+	if (delivery.recovery_action === 'reconcile') return 'reconcile';
+	if (delivery.recovery_action === 'manual_resolution') return 'manual_resolution';
 	return 'none';
+}
+
+/** The network refused the post for its content: sending the same again cannot pass. */
+export function deliveryNeedsEdit(rendition: {
+	error_action?: string;
+	delivery?: { error_kind?: string };
+}): boolean {
+	return rendition.error_action === 'edit' || rendition.delivery?.error_kind === 'validation';
+}
+
+/**
+ * PostMovo fork: the post for the channels that did not get it, to edit and send
+ * again. A copy of the whole post would publish a second time on the others.
+ * `renditionId` is the channel the person chose, also when its outcome is unknown.
+ */
+export function unsentPart<
+	Rendition extends { id: string; status: string; delivery?: DeliveryPresentation },
+	Post extends { renditions?: Rendition[] | null }
+>(post: Post, renditionId: string): Post {
+	return {
+		...post,
+		renditions: (post.renditions ?? []).filter(
+			({ id, delivery, status }) =>
+				id === renditionId || deliveryRecoveryAction(delivery, status) === 'retry'
+		)
+	};
 }
 
 export function deliveryStatusClass(state: string) {

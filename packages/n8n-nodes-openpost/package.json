@@ -1,6 +1,6 @@
 {
   "name": "@postmovo/n8n-nodes-postmovo",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Official n8n community node for PostMovo publishing automation.",
   "keywords": [
     "n8n",

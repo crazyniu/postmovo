@@ -1,7 +1,11 @@
 <script lang="ts">
 	// PostMovo fork: the result of a post that goes out now, in place of the editor:
 	// what happened, one row per channel, and the two ways on.
+	import { createQuery } from '@tanstack/svelte-query';
+	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import type { components } from '#lib/api/types.js';
+	import { queryAPI } from '#lib/query/api.ts';
+	import { reconnectAction } from '#lib/postmovo/channels/reconnect.ts';
 	import { Button } from '@openpost/ui/components/button';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -13,6 +17,7 @@
 	type Rendition = components['schemas']['RenditionActionOutcome'];
 
 	let {
+		workspaceId,
 		renditions,
 		notices = [],
 		accountLabels = {},
@@ -20,10 +25,12 @@
 		workspaceActivated = false,
 		retryingRenditionID = '',
 		onRetry,
+		onEdit,
 		onManualResolution,
 		onCreateAnother,
 		onDone
 	}: {
+		workspaceId: string;
 		renditions: Rendition[];
 		/** Provider notices for the destinations that were just published. */
 		notices?: DestinationNotice[];
@@ -32,11 +39,17 @@
 		workspaceActivated?: boolean;
 		retryingRenditionID?: string;
 		onRetry: (renditionID: string) => void | Promise<void>;
+		/** Opens the post again for the channels that did not get it. */
+		onEdit: (renditionID: string) => void | Promise<void>;
 		onManualResolution: (renditionID: string) => void | Promise<void>;
 		onCreateAnother: () => void | Promise<void>;
 		onDone: () => void | Promise<void>;
 	} = $props();
 
+	// Publishing may be what finds out that a channel is signed out.
+	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
+	const accountOf = (rendition: Rendition) =>
+		accountsQuery.data?.find(({ id }) => id === rendition.social_account_id);
 	const summary = $derived(deliveryOutcomeSummary(renditions));
 	const problems = $derived(summary.failed + summary.manual);
 	const heading = $derived(
@@ -84,6 +97,8 @@
 				accountAvatarUrl={accountAvatars[rendition.social_account_id] ?? ''}
 				retrying={retryingRenditionID === rendition.id}
 				{onRetry}
+				{onEdit}
+				onReconnect={reconnectAction(accountOf(rendition))}
 				{onManualResolution}
 			/>
 		{/each}

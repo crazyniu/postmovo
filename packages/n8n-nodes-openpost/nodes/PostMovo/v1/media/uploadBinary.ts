@@ -5,13 +5,15 @@ import type {
   IN8nHttpFullResponse,
 } from "n8n-workflow";
 
+import { idempotencyKey } from "../actions/idempotency";
 import { postMovoApiRequest } from "../transport/postMovoApiRequest";
 import { postMovoApiUrl } from "../transport/url";
 
 export type BinaryUploadInput = {
   baseUrl: string;
   itemIndex: number;
-  executionId: string;
+  /** From `runName`. */
+  run: string;
   workspaceId: string;
   binaryPropertyName: string;
   fileName?: string;
@@ -19,7 +21,8 @@ export type BinaryUploadInput = {
   altText?: string;
   retentionClass?: string;
   assetKind?: string;
-  idempotencyKey: string;
+  /** The person's own key; empty for one of this run. */
+  idempotencyKey?: string;
 };
 
 export async function uploadBinaryMedia(
@@ -55,7 +58,13 @@ export async function uploadBinaryMedia(
       url: postMovoApiUrl(input.baseUrl, "/media/upload-session"),
       headers: {
         Accept: "application/json",
-        "Idempotency-Key": input.idempotencyKey,
+        "Idempotency-Key": idempotencyKey(
+          input.idempotencyKey,
+          "media.uploadBinary",
+          input.run,
+          input.itemIndex,
+          sessionBody,
+        ),
       },
       body: sessionBody,
       json: true,

@@ -51,7 +51,7 @@ describe("PostMovo binary upload", () => {
       const uploading = uploadBinaryMedia(context, {
         baseUrl: "https://postmovo.example",
         itemIndex: 0,
-        executionId: "exec-1",
+        run: "run-1",
         workspaceId: "ws-1",
         binaryPropertyName: "data",
         idempotencyKey: "event-1",
@@ -126,7 +126,7 @@ describe("PostMovo binary upload", () => {
     await uploadBinaryMedia(context, {
       baseUrl: "https://postmovo.example",
       itemIndex: 0,
-      executionId: "exec-1",
+      run: "run-1",
       workspaceId: "ws-1",
       binaryPropertyName: "data",
       idempotencyKey: "event-1",

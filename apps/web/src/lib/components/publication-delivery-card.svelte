@@ -7,7 +7,11 @@
 	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { triesAgain } from '#lib/delivery-outcome.ts';
-	import { deliveryRecoveryAction, deliveryStateLabel } from '#lib/delivery-presentation.ts';
+	import {
+		deliveryNeedsEdit,
+		deliveryRecoveryAction,
+		deliveryStateLabel
+	} from '#lib/delivery-presentation.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	type ApiRendition = components['schemas']['RenditionResponse'];
@@ -26,6 +30,7 @@
 		errorMessage = '',
 		onRetry,
 		onEdit,
+		onReconnect,
 		onManualResolution
 	}: {
 		rendition: Rendition;
@@ -36,8 +41,10 @@
 		/** Overrides the human failure reason when the caller has a better one. */
 		errorMessage?: string;
 		onRetry?: (renditionID: string) => void | Promise<void>;
-		/** Opens the post for editing. Offered instead of Retry when retrying cannot succeed. */
+		/** Opens the post for editing. Offered instead of Retry when retrying cannot succeed or may post twice. */
 		onEdit?: (renditionID: string) => void | Promise<void>;
+		/** Signs the channel in again. Pass it only while the channel is signed out. */
+		onReconnect?: () => void;
 		onManualResolution?: (renditionID: string) => void | Promise<void>;
 	} = $props();
 
@@ -49,10 +56,7 @@
 	const recoveryAction = $derived(
 		retriesItself ? 'none' : deliveryRecoveryAction(delivery, rendition.status)
 	);
-	// Validation-style failures cannot succeed on retry; the post needs an edit first.
-	const needsEdit = $derived(
-		rendition.error_action === 'edit' || delivery?.error_kind === 'validation'
-	);
+	const needsEdit = $derived(deliveryNeedsEdit(rendition));
 	// Prefer the canonical server-projected destination identity; the explicit
 	// avatar prop remains only as a fallback for callers whose rendition type
 	// carries no projection (action outcomes) or cached pages read before it.
@@ -111,16 +115,30 @@
 				{m.publication_delivery_edit_retry()}
 			</Button>
 		{:else if recoveryAction === 'retry' && onRetry}
-			<Button class="mt-3" size="sm" disabled={retrying} onclick={() => onRetry?.(rendition.id)}>
-				{retrying ? m.common_loading() : m.publication_delivery_retry()}
-			</Button>
+			<div class="mt-3 flex flex-wrap gap-2">
+				{#if onReconnect}
+					<Button size="sm" onclick={onReconnect}>{m.postmovo_publish_reconnect_channel()}</Button>
+				{/if}
+				<Button
+					variant={onReconnect ? 'outline' : 'default'}
+					size="sm"
+					disabled={retrying}
+					onclick={() => onRetry?.(rendition.id)}
+				>
+					{retrying ? m.common_loading() : m.publication_delivery_retry()}
+				</Button>
+			</div>
 		{:else if presentedState === 'ambiguous' && recoveryAction === 'reconcile'}
 			<p class="mt-2 text-sm text-muted-foreground">{m.publication_delivery_reconcile()}</p>
 		{:else if recoveryAction === 'manual_resolution'}
 			<p class="mt-2 text-sm text-muted-foreground">
 				{m.publication_delivery_manual_resolution_help()}
 			</p>
-			{#if onManualResolution}
+			{#if onEdit}
+				<Button class="mt-3" variant="outline" size="sm" onclick={() => onEdit(rendition.id)}>
+					{m.publication_delivery_edit_retry()}
+				</Button>
+			{:else if onManualResolution}
 				<Button
 					class="mt-3"
 					variant="outline"

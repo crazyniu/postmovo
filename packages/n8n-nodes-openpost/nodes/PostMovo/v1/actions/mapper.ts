@@ -1,6 +1,7 @@
 import type { IDataObject, IHttpRequestOptions, INodeParameterResourceLocator } from "n8n-workflow";
 
 import { generatedActionRequestMappers } from "./generated/requestMappers";
+import { idempotencyKey } from "./idempotency";
 import { postMovoApiUrl } from "../transport/url";
 
 type GeneratedMapper = (typeof generatedActionRequestMappers)[number];
@@ -28,7 +29,8 @@ export function buildPostMovoRequest(input: {
   mapper: GeneratedMapper;
   parameters: ParameterReader;
   itemIndex: number;
-  executionId: string;
+  /** From `runName`. */
+  run: string;
   cursor?: string;
   offset?: number;
 }): BuiltPostMovoRequest {
@@ -77,9 +79,10 @@ export function buildPostMovoRequest(input: {
   if (input.mapper.idempotency === "required") {
     const key = idempotencyKey(
       input.parameters.get("idempotencyKey", ""),
-      input.executionId,
       input.mapper.actionKey,
+      input.run,
       input.itemIndex,
+      [apiPath, qs, body],
     );
     headers["Idempotency-Key"] = key;
     // Link batches carry their retry identity in the body.
@@ -148,17 +151,6 @@ export function shouldRetryPostMovo(input: {
   if (![429, 502, 503, 504].includes(input.statusCode)) return false;
   if (["GET", "HEAD"].includes(input.method)) return true;
   return ["required", "optional", "natural"].includes(input.idempotency);
-}
-
-export function idempotencyKey(
-  explicit: unknown,
-  executionId: string,
-  actionKey: string,
-  itemIndex: number,
-): string {
-  const value = String(explicit ?? "").trim();
-  if (value) return value;
-  return `n8n:${executionId}:${actionKey}:${itemIndex}`;
 }
 
 export function normalizeNodeValue(value: unknown): unknown {

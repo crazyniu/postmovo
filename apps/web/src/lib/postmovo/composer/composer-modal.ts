@@ -16,6 +16,8 @@ export type ComposerModal = Place & {
 	close(): void;
 	/** Replaces the finished post with an empty one in the same dialog. */
 	startOver(): void;
+	/** Replaces the finished post with a stored one in the same dialog. */
+	openPost(id: string): void;
 };
 
 export type ComposerModalTarget = { kind: 'new' } | { kind: 'edit'; id: string };

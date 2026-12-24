@@ -122,6 +122,9 @@
 	import { composerHeader } from '#lib/postmovo/composer/composer-header.svelte.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
 	import { needsAttention } from '#lib/delivery-outcome.ts';
+	import { unsentPart } from '#lib/delivery-presentation.ts';
+	import { duplicatePublicationAsDraft } from '#lib/publications/post-actions.ts';
+	import { refreshSignedOut } from '#lib/postmovo/channels/reconnect.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { planLockedChannels } from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import ComposerTags from '#lib/postmovo/composer/composer-tags.svelte';
@@ -3941,7 +3944,10 @@
 			signal: watch.signal,
 			read: async (signal) =>
 				(await queryAPI.getPublication(workspaceID, publicationID, signal))?.renditions ?? [],
-			onChange: (outcomes) => (deliveryFeedback = outcomes)
+			onChange: (outcomes) => {
+				deliveryFeedback = outcomes;
+				refreshSignedOut(workspaceID, outcomes);
+			}
 		}).then(() => {
 			if (!watch.signal.aborted) refreshPublishViews(workspaceID);
 		});
@@ -3960,9 +3966,34 @@
 			watchDelivery();
 			success = m.publication_delivery_retry_queued();
 		} catch (cause: unknown) {
-			error = toUserMessage(cause, m.publication_delivery_retry_failed());
+			// The editor and its notices are hidden behind the result.
+			showToast(toUserMessage(cause, m.publication_delivery_retry_failed()), 'error');
 		} finally {
 			retryingDeliveryRenditionID = '';
+		}
+	}
+
+	// PostMovo fork: a network refused the post for its content. A copy for the
+	// channels that did not get it opens in place of the result.
+	let editedCopy = { of: '', key: '' };
+	async function editFailedDelivery(renditionID: string) {
+		const failedID = deliveryPublicationID;
+		if (!failedID) return;
+		if (editedCopy.of !== renditionID) editedCopy = { of: renditionID, key: crypto.randomUUID() };
+		try {
+			const failed = await queryAPI.getPublication(selectedWorkspaceId, failedID);
+			const outcome = await duplicatePublicationAsDraft(unsentPart(failed, renditionID), {
+				idempotencyKey: editedCopy.key,
+				isCurrent: () => !composerDestroyed && deliveryPublicationID === failedID,
+				failureMessage: m.publication_edit_retry_failed()
+			});
+			if (outcome.status === 'failed') showToast(outcome.message, 'error');
+			if (outcome.status !== 'created') return;
+			clearDeliveryFeedback();
+			if (composerWindow) composerWindow.openPost(outcome.draft.id);
+			else await goto(resolveAppPath(`/publications/${encodeURIComponent(outcome.draft.id)}`));
+		} catch (cause: unknown) {
+			showToast(toUserMessage(cause, m.publication_edit_retry_failed()), 'error');
 		}
 	}
 
@@ -3971,13 +4002,17 @@
 	}
 
 	function leaveDeliveryFeedback(createAnother?: boolean) {
+		clearDeliveryFeedback();
+		onSuccess?.(createAnother);
+	}
+
+	function clearDeliveryFeedback() {
 		deliveryWatch?.abort();
 		deliveryFeedback = [];
 		publishedNotices = [];
 		deliveryPublicationID = '';
 		activationPublicationID = '';
 		if (!isEditMode) resetAfterSuccessfulPublication();
-		onSuccess?.(createAnother);
 	}
 
 	function addPost() {
@@ -5699,6 +5734,7 @@
 		<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
 			{#if resultShown}
 				<ComposerDeliveryFeedback
+					workspaceId={selectedWorkspaceId}
 					renditions={deliveryFeedback}
 					notices={publishedNotices}
 					accountLabels={deliveryAccountLabels}
@@ -5708,6 +5744,7 @@
 					workspaceActivated={Boolean(activationPublicationID)}
 					retryingRenditionID={retryingDeliveryRenditionID}
 					onRetry={retryDeliveryRendition}
+					onEdit={editFailedDelivery}
 					onManualResolution={(renditionID) => {
 						const accountID = deliveryFeedback.find(
 							(rendition) => rendition.id === renditionID
