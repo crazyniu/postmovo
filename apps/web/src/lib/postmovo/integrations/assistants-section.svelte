@@ -5,7 +5,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import AgentMark from '../home/agent-mark.svelte';
-	import { agentGuideURL, chatAgents, manualInstall } from '../home/guide.ts';
+	import { agentGuideURL, assistantPrompt, chatAgents, manualInstall } from '../home/guide.ts';
 	import CopyLine from '../kit/copy-line.svelte';
 	import { copyText } from '../kit/copy.ts';
 	import SettingRow from '../kit/setting-row.svelte';
@@ -14,9 +14,6 @@
 
 	const address = createMcpAddress();
 	const server = $derived(address.current);
-
-	const prompt = (agent: { id: string; name: string }) =>
-		m.postmovo_home_agent_prompt({ agent: agent.name, guide: agentGuideURL(agent.id), server });
 </script>
 
 <SettingSection
@@ -38,7 +35,7 @@
 			<Button
 				variant="outline"
 				aria-label={m.postmovo_home_copy_setup_prompt({ agent: agent.name })}
-				onclick={() => void copyText(prompt(agent))}
+				onclick={() => void copyText(assistantPrompt(agent, server))}
 				><ThemeIcon role="copy" class="size-4" />{m.postmovo_settings_copy_prompt()}</Button
 			>
 			<Button

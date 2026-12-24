@@ -1,31 +1,10 @@
-// PostMovo fork: the Publish queue, as Buffer shows it. Each channel's queued
-// posts and its free posting slots, grouped by day in the workspace time zone.
+// What a post's destinations say about when they go out, in the workspace's time
+// zone, and what a list of posts shows of them.
 import { z } from 'zod';
 import type { components } from '#lib/api/types.js';
-import type { ChannelSelection } from './channel-filter.ts';
 
 export type Publication = components['schemas']['PublicationResponse'];
 export type Rendition = NonNullable<Publication['renditions']>[number];
-export type FreeSlot = { social_account_id: string; at: string };
-
-// The fields the queue reads, so callers and tests pass only what it needs.
-type QueueRendition = Pick<Rendition, 'id' | 'status' | 'social_account_id' | 'schedule_override'>;
-type QueuePublication<R extends QueueRendition> = {
-	id: string;
-	scheduled_at?: string;
-	renditions?: R[] | null;
-};
-
-export type QueuePost<P = Publication, R = Rendition> = {
-	kind: 'post';
-	key: string;
-	at: string;
-	publication: P;
-	rendition: R;
-};
-export type QueueSlot = { kind: 'slot'; key: string; at: string; accountId: string };
-export type QueueEntry<P = Publication, R = Rendition> = QueuePost<P, R> | QueueSlot;
-export type QueueDay<P = Publication, R = Rendition> = { day: string; entries: QueueEntry<P, R>[] };
 
 // A draft sent for approval that is not approved yet: waiting for the approver, changed since, or sent back with feedback.
 export function awaitsApproval(publication: { review_state?: string }): boolean {
@@ -88,51 +67,6 @@ export function timeInZone(at: string, timeZone: string): string {
 	return `${part('hour')}:${part('minute')}`;
 }
 
-export function queueDays<R extends QueueRendition, P extends QueuePublication<R>>(input: {
-	publications: readonly P[];
-	slots: readonly FreeSlot[];
-	timeZone: string;
-	/** The channels shown; null shows every channel. */
-	channels?: ChannelSelection;
-}): QueueDay<P, R>[] {
-	const entries: QueueEntry<P, R>[] = [];
-	const seen = new Set<string>();
-	for (const publication of input.publications) {
-		for (const rendition of publication.renditions ?? []) {
-			if (rendition.status !== 'scheduled' && rendition.status !== 'publishing') continue;
-			if (input.channels && !input.channels.includes(rendition.social_account_id)) continue;
-			const at = renditionTime(publication, rendition);
-			const key = `${publication.id}:${rendition.id}`;
-			if (!at || seen.has(key)) continue;
-			seen.add(key);
-			entries.push({ kind: 'post', key, at, publication, rendition });
-		}
-	}
-	for (const slot of input.slots) {
-		if (input.channels && !input.channels.includes(slot.social_account_id)) continue;
-		entries.push({
-			kind: 'slot',
-			key: `slot:${slot.social_account_id}:${slot.at}`,
-			at: slot.at,
-			accountId: slot.social_account_id
-		});
-	}
-	entries.sort(
-		(left, right) =>
-			Date.parse(left.at) - Date.parse(right.at) ||
-			// A post sorts before a free slot at the same minute.
-			(left.kind === right.kind ? 0 : left.kind === 'post' ? -1 : 1)
-	);
-	const days: QueueDay<P, R>[] = [];
-	for (const entry of entries) {
-		const day = dayInZone(entry.at, input.timeZone);
-		const last = days.at(-1);
-		if (last?.day === day) last.entries.push(entry);
-		else days.push({ day, entries: [entry] });
-	}
-	return days;
-}
-
 // The AI app that created a post through MCP, recorded by the server.
 export function createdWith(
 	publication: Pick<Publication, 'creation_source' | 'metadata'>
@@ -146,7 +80,7 @@ export function createdWith(
 // composer reads the day and time in the workspace's time zone, whatever zone
 // the page shows.
 export function newPostHref(
-	slot: Pick<QueueSlot, 'at' | 'accountId'>,
+	slot: { at: string; accountId: string },
 	workspaceZone: string
 ): string {
 	const params = new URLSearchParams({

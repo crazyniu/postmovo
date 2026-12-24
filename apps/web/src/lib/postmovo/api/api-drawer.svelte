@@ -1,6 +1,7 @@
 <script lang="ts">
-	// What a developer needs beside a key: the two addresses, a first request to
-	// copy, and how much of the plan's requests is used.
+	// What a developer needs beside a key: the two addresses, a first request and
+	// a prompt for a coding agent to copy, and how much of the plan's requests is
+	// used.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Drawer from '@openpost/ui/components/drawer';
@@ -10,6 +11,7 @@
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { planDialog } from '../billing/plan-dialog-state.svelte.ts';
+	import { docsIndexURL } from '../home/guide.ts';
 	import CopyLine from '../kit/copy-line.svelte';
 	import Meter from '../kit/meter.svelte';
 	import { createApiAddress, createMcpAddress } from '../service-addresses.svelte.ts';
@@ -68,6 +70,12 @@
 					<p class="text-muted-foreground">{m.postmovo_api_first_call_body()}</p>
 					<CopyLine value={firstCall} label={m.postmovo_api_first_call()} />
 				</div>
+			</Panel>
+			<Panel title={m.postmovo_home_coding_title()}>
+				<CopyLine
+					value={m.postmovo_home_coding_prompt({ docs: docsIndexURL, api: apiAddress.current })}
+					label={m.postmovo_home_coding_title()}
+				/>
 			</Panel>
 			{#if usage?.metered}
 				<Panel title={m.media_filter_usage()} data-testid="api-usage">
