@@ -6,6 +6,7 @@
   "invite_landing_heading": "Dołącz do {workspace}",
   "notifications_event_webhook_failing": "Webhook ciągle kończy się błędem",
   "notifications_open_settings": "Ustawienia powiadomień",
+  "postmovo_composer_channels_choose": "Wybierz kanały",
   "postmovo_mail_change_confirm": "Potwierdź e-mail logowania do PostMovo",
   "postmovo_mail_change_confirm_body": "Kod wygasa za 15 minut. Dotychczasowy e-mail logowania działa, dopóki nie potwierdzisz tego.",
   "postmovo_mail_change_requested": "Poproszono o zmianę e-maila logowania do PostMovo",

@@ -196,6 +196,8 @@ export interface TeamMember {
 	avatar_url?: string;
 	role: string;
 	status: 'active' | 'inactive';
+	/** The plan has no seat for the person: access returns with a larger one. */
+	paused_by_plan?: boolean;
 	created_at: string;
 	updated_at: string;
 	deactivated_at?: string;

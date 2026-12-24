@@ -4762,6 +4762,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{id}/plan/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the channels to choose from
+         * @description On a plan for fewer channels than are connected, some of them are locked. This lists the channels a workspace admin can choose from, and how many stay in use.
+         */
+        get: operations["list-plan-channels"];
+        /**
+         * Choose which channels stay in use
+         * @description Keeps the channels in use and locks the others listed. Planned posts of a locked channel wait; those of one that is used again go on by themselves. Needs workspace admin access.
+         */
+        put: operations["choose-plan-channels"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{id}/plan/checkout": {
         parameters: {
             query?: never;
@@ -6424,6 +6448,16 @@ export interface components {
             paused_at?: string;
             /** @description Channel */
             social_account_id: string;
+        };
+        ChoosePlanChannelsInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ChoosePlanChannelsInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description The channels that stay in use */
+            channel_ids: string[] | null;
         };
         Claim: {
             source_refs?: string[] | null;
@@ -9508,6 +9542,35 @@ export interface components {
             renewal: number;
             /** Format: date-time */
             renews_at?: string;
+        };
+        PlanChannel: {
+            account_avatar_url?: string;
+            account_username?: string;
+            alias?: string;
+            /** @description The plan does not connect this network, so the channel cannot be chosen */
+            closed: boolean;
+            display_name?: string;
+            id: string;
+            /** @description The plan has no place for the channel: nothing is published to it */
+            locked: boolean;
+            platform: string;
+            workspace_id: string;
+            workspace_name: string;
+        };
+        PlanChannelsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/PlanChannelsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description The channels of every workspace of the organization the caller administers */
+            channels: components["schemas"]["PlanChannel"][] | null;
+            /**
+             * Format: int64
+             * @description How many of the channels stay in use. Exactly as many have to be chosen.
+             */
+            places: number;
         };
         PlanCheckoutConfigOutputBody: {
             /**
@@ -13276,6 +13339,8 @@ export interface components {
             display_name: string;
             /** @description User email */
             email: string;
+            /** @description The plan has no seat for the person. Their access returns by itself with a larger one. */
+            paused_by_plan?: boolean;
             /**
              * @description Workspace role
              * @enum {string}
@@ -33036,6 +33101,146 @@ export interface operations {
             };
             /** @description Bad Gateway */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-plan-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanChannelsOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "choose-plan-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoosePlanChannelsInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

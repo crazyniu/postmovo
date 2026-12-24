@@ -20,13 +20,19 @@ import (
 // Change is the payload of the job that follows a changed plan.
 type Change struct {
 	OrganizationID string `json:"organization_id"`
+	// ChannelsOnly is set when somebody chose other channels on the same plan.
+	ChannelsOnly bool `json:"channels_only,omitempty"`
 }
 
 // planChanged queues the work that follows from the organization's new plan.
 // Every change gets its own job, because one that runs already may have read
 // the plan before it.
 func planChanged(ctx context.Context, db bun.IDB, organizationID string) error {
-	payload, err := json.Marshal(Change{OrganizationID: organizationID})
+	return queueChange(ctx, db, Change{OrganizationID: organizationID})
+}
+
+func queueChange(ctx context.Context, db bun.IDB, change Change) error {
+	payload, err := json.Marshal(change)
 	if err != nil {
 		return err
 	}

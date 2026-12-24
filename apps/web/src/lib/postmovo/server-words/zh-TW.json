@@ -100,6 +100,8 @@
 	"X is part of the paid plans. Choose a plan to connect it.": "X 僅提供給付費方案。選擇方案後即可連結。",
 	"Inviting people comes with Team and Agency.": "邀請成員僅提供給 Team 和 Agency 方案。",
 	"More than one workspace comes with Team and Agency.": "多個工作區僅提供給 Team 和 Agency 方案。",
+	"This workspace has no place for another person on its plan. Ask its administrator to choose a larger one, then open the invitation again.": "這個工作區的方案沒有剩餘的成員名額。請管理員選擇更大的方案，然後再次開啟邀請。",
+	"Your channels or your plan changed in the meantime. Choose again.": "你的頻道或方案剛剛有變動。請重新選擇。",
 	"Your plan connects %d channels. Upgrade to connect more.": "你的方案最多可連結 $1 個頻道。升級後即可連結更多。",
 	"You can connect %d channels without a plan. Choose one to connect more.": "未選方案時最多可連結 $1 個頻道。選擇方案即可連結更多。",
 	"Your plan locks this channel. Choose a larger one to use it again.": "你的方案鎖定了這個頻道。選擇更大的方案後即可重新使用。",

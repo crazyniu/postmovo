@@ -63,6 +63,7 @@
 		{order}
 		place="dialog"
 		connected={plan.usedChannels}
+		people={plan.members}
 		locked={changing}
 		onBack={() => onBack(order)}
 	/>

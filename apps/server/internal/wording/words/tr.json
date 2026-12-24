@@ -6,6 +6,7 @@
   "invite_landing_heading": "{workspace} çalışma alanına katıl",
   "notifications_event_webhook_failing": "Webhook sürekli başarısız oluyor",
   "notifications_open_settings": "Bildirim ayarları",
+  "postmovo_composer_channels_choose": "Kanalları seç",
   "postmovo_mail_change_confirm": "PostMovo giriş e-postanı onayla",
   "postmovo_mail_change_confirm_body": "Kodun süresi 15 dakika içinde dolar. Bunu onaylayana kadar mevcut giriş e-postan geçerli kalır.",
   "postmovo_mail_change_requested": "PostMovo giriş e-postanın değiştirilmesi istendi",

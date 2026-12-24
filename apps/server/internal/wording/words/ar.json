@@ -6,6 +6,7 @@
   "invite_landing_heading": "الانضمام إلى {workspace}",
   "notifications_event_webhook_failing": "يتكرر فشل Webhook",
   "notifications_open_settings": "إعدادات الإشعارات",
+  "postmovo_composer_channels_choose": "اختيار القنوات",
   "postmovo_mail_change_confirm": "تأكيد بريد تسجيل الدخول إلى PostMovo",
   "postmovo_mail_change_confirm_body": "تنتهي صلاحية الرمز خلال 15 دقيقة. يبقى بريد تسجيل الدخول الحالي فعّالًا إلى أن تؤكد هذا البريد.",
   "postmovo_mail_change_requested": "طلب تغيير بريد تسجيل الدخول إلى PostMovo",

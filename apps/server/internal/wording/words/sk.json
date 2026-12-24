@@ -6,6 +6,7 @@
   "invite_landing_heading": "Vstúpiť do {workspace}",
   "notifications_event_webhook_failing": "Webhook opakovane zlyháva",
   "notifications_open_settings": "Nastavenia oznámení",
+  "postmovo_composer_channels_choose": "Vybrať kanály",
   "postmovo_mail_change_confirm": "Potvrďte prihlasovací e-mail do PostMovo",
   "postmovo_mail_change_confirm_body": "Kód vyprší o 15 minút. Doterajší prihlasovací e-mail platí, kým nepotvrdíte tento.",
   "postmovo_mail_change_requested": "Žiadosť o zmenu prihlasovacieho e-mailu do PostMovo",

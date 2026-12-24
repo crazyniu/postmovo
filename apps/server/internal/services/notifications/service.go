@@ -421,7 +421,7 @@ func (s *Service) createWithDB(ctx context.Context, db bun.IDB, input createInpu
 		return err
 	}
 	policy, _ := topicPolicyFor(input.Type)
-	admitted, err := workspaceAdmitsRecipient(ctx, db, input)
+	input, admitted, err := toWhoHears(ctx, db, input)
 	if err != nil || !admitted {
 		return err
 	}

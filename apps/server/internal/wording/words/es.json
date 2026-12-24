@@ -6,6 +6,7 @@
   "invite_landing_heading": "Únete a {workspace}",
   "notifications_event_webhook_failing": "El webhook sigue fallando",
   "notifications_open_settings": "Configuración de notificaciones",
+  "postmovo_composer_channels_choose": "Elegir canales",
   "postmovo_mail_change_confirm": "Confirma tu correo de inicio de sesión de PostMovo",
   "postmovo_mail_change_confirm_body": "El código caduca en 15 minutos. Tu correo de inicio de sesión actual sigue activo hasta que confirmes este.",
   "postmovo_mail_change_requested": "Se pidió cambiar tu correo de inicio de sesión de PostMovo",

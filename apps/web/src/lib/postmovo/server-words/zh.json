@@ -100,6 +100,8 @@
 	"X is part of the paid plans. Choose a plan to connect it.": "X 是付费套餐的功能。选择套餐后即可连接。",
 	"Inviting people comes with Team and Agency.": "邀请成员是 Team 和 Agency 套餐的功能。",
 	"More than one workspace comes with Team and Agency.": "多个工作区是 Team 和 Agency 套餐的功能。",
+	"This workspace has no place for another person on its plan. Ask its administrator to choose a larger one, then open the invitation again.": "这个工作区的套餐没有空余的成员名额。请让管理员选择更大的套餐，然后再次打开邀请。",
+	"Your channels or your plan changed in the meantime. Choose again.": "你的渠道或套餐刚刚发生了变化。请重新选择。",
 	"Your plan connects %d channels. Upgrade to connect more.": "当前套餐最多连接 $1 个渠道。升级后即可连接更多。",
 	"You can connect %d channels without a plan. Choose one to connect more.": "未选套餐时最多连接 $1 个渠道。选择套餐即可连接更多。",
 	"Your plan locks this channel. Choose a larger one to use it again.": "当前套餐锁定了这个渠道。选择更大的套餐后即可重新使用。",

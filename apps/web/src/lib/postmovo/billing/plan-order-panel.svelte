@@ -7,13 +7,14 @@
 	import { planBillingLine, wholeNumber } from './billing.ts';
 	import type { PlanOrder } from './checkout.ts';
 	import { orderFeatures } from './plan-features.ts';
-	import { paidPlans, planPrice, type BillingCycle } from './plans.ts';
+	import { hasTeam, paidPlans, planPrice, type BillingCycle } from './plans.ts';
 
 	let {
 		title,
 		order,
 		place,
 		connected = 0,
+		people = 0,
 		locked = false,
 		onCycle,
 		onBack,
@@ -27,6 +28,8 @@
 		place: 'dialog' | 'page';
 		/** Channels connected now: a plan for fewer locks the newest. */
 		connected?: number;
+		/** People with access now: a plan for one keeps the account's owner. */
+		people?: number;
 		/** While money moves, the order stays as it is. */
 		locked?: boolean;
 		/** Offers monthly and yearly side by side. */
@@ -40,6 +43,16 @@
 	const plan = $derived(paidPlans.find((candidate) => candidate.id === order?.plan));
 	const price = $derived(order && plan ? planPrice(plan, order.cycle) : 0);
 	const monthly = $derived(order?.cycle === 'yearly' ? Math.round(price / 12) : price);
+	// What the plan has no room for, before it is paid.
+	const losses = $derived.by(() => {
+		if (!plan) return [];
+		return [
+			...(connected > plan.channels
+				? [m.postmovo_plan_fewer_than_used({ used: connected, count: plan.channels })]
+				: []),
+			...(people > 1 && !hasTeam(plan.id) ? [m.postmovo_plan_one_person()] : [])
+		];
+	});
 	const cycles = [
 		{ value: 'monthly', label: m.postmovo_plan_monthly, note: undefined },
 		{ value: 'yearly', label: m.postmovo_plan_yearly, note: m.postmovo_plan_save_months }
@@ -97,13 +110,13 @@
 			<p class="mt-2 text-sm text-white/75">
 				{planBillingLine(plan.channels, order.cycle, price)}
 			</p>
-			{#if connected > plan.channels}
-				<p
-					class="mt-4 rounded-lg bg-white/12 px-3 py-2.5 text-[13px] leading-relaxed text-pretty"
+			{#if losses.length > 0}
+				<div
+					class="mt-4 grid gap-2 rounded-lg bg-white/12 px-3 py-2.5 text-[13px] leading-relaxed text-pretty"
 					data-testid="subscribe-locks"
 				>
-					{m.postmovo_plan_fewer_than_used({ used: connected, count: plan.channels })}
-				</p>
+					{#each losses as loss (loss)}<p>{loss}</p>{/each}
+				</div>
 			{/if}
 			{#if onCycle}
 				<div

@@ -6,6 +6,7 @@
   "invite_landing_heading": "{workspace} に参加",
   "notifications_event_webhook_failing": "Webhookが繰り返し失敗しています",
   "notifications_open_settings": "通知設定",
+  "postmovo_composer_channels_choose": "チャンネルを選択",
   "postmovo_mail_change_confirm": "PostMovoのサインイン用メールアドレスを確認",
   "postmovo_mail_change_confirm_body": "コードの有効期限は15分です。確認が終わるまで、現在のサインイン用メールアドレスが使えます。",
   "postmovo_mail_change_requested": "PostMovoのサインイン用メールアドレスの変更がリクエストされました",

@@ -276,6 +276,7 @@
 			{place}
 			{brand}
 			connected={standing.usedChannels}
+			people={standing.members}
 			locked={busy}
 			onCycle={switchCycle}
 			onBack={current && onBack ? () => onBack(current) : undefined}

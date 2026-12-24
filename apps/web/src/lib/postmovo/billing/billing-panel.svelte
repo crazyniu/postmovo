@@ -37,6 +37,7 @@
 		wholeNumber
 	} from './billing.ts';
 	import CancelSubscriptionDialog from './cancel-subscription-dialog.svelte';
+	import ChooseChannelsDialog from './choose-channels-dialog.svelte';
 	import { keepPlan, openLink, paymentMethodURL } from './checkout.ts';
 	import InvoiceList from './invoice-list.svelte';
 	import PhoneStoreNotice from './phone-store-notice.svelte';
@@ -124,12 +125,21 @@
 
 	let starting = $state(false);
 	let canceling = $state(false);
+	let choosing = $state(false);
 	const cancelable = $derived(plan.subscribed && plan.canManage && !plan.endsAt);
-	// The mail before a free trial ends links to its cancellation.
+	// Some channels are locked because the plan covers fewer than are connected.
+	const crowded = $derived(
+		plan.plan !== 'none' && (plan.usedChannels ?? 0) > (plan.channelLimit ?? Infinity)
+	);
+	// Mails link to the end of a free trial, and to the choice of channels.
 	const link = followLinkWorkspace();
 	$effect(() => {
-		if (page.url.searchParams.get('cancel') !== '1' || !link.arrived || !plan.loaded) return;
-		canceling = cancelable;
+		const { searchParams } = page.url;
+		const cancel = searchParams.get('cancel') === '1';
+		const choose = searchParams.get('channels') === '1';
+		if (!(cancel || choose) || !link.arrived || !plan.loaded) return;
+		canceling = cancel && cancelable;
+		choosing = choose && crowded && plan.canManage;
 		void goto(resolveAppPath('/settings?tab=plans'), { replace: true, reset: false });
 	});
 
@@ -369,7 +379,21 @@
 						<p class="mt-0.5 text-sm text-muted-foreground" data-testid="billing-channels">
 							{channelsLine}
 						</p>
+						{#if crowded}
+							<p class="text-sm text-muted-foreground" data-testid="billing-channels-locked">
+								{m.postmovo_billing_channels_locked({ count: wholeNumber(plan.locked.size) })}
+							</p>
+						{/if}
 					</div>
+					{#if crowded && plan.canManage}
+						<Button
+							variant="outline"
+							size="sm"
+							class="[@media(pointer:coarse)]:min-h-11"
+							onclick={() => (choosing = true)}
+							data-testid="billing-channels-choose">{m.postmovo_composer_channels_choose()}</Button
+						>
+					{/if}
 					<Button
 						variant="outline"
 						size="sm"
@@ -487,6 +511,7 @@
 				{/if}
 			</section>
 			<StartPlanDialog bind:open={starting} workspaceId={workspace.id} />
+			<ChooseChannelsDialog bind:open={choosing} workspaceId={workspace.id} />
 			<CancelSubscriptionDialog
 				bind:open={canceling}
 				workspaceId={workspace.id}
