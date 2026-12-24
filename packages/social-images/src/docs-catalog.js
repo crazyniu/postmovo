@@ -1288,25 +1288,9 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
-    "page": "mcp/claude-desktop.mdx",
-    "title": "Connect Claude Desktop to PostMovo",
-    "description": "Add PostMovo to the Claude Desktop app as a custom connector so Claude can review your queue and draft or schedule social media posts over MCP.",
-    "route": "/mcp/claude-desktop",
-    "agentRepresentation": {
-      "membership": "ordinary"
-    },
-    "agentDiscovery": {
-      "membership": "unlisted"
-    },
-    "agentCorpus": {
-      "membership": "included",
-      "section": "mcp"
-    }
-  },
-  {
     "page": "mcp/claude.mdx",
     "title": "Connect Claude to PostMovo",
-    "description": "Add PostMovo to Claude on the web as a custom connector, sign in, and let Claude draft, queue and report on your social media posts over MCP.",
+    "description": "Add PostMovo to Claude as a custom connector, in the browser or in Claude Desktop, and let Claude draft, queue and report on your social media posts.",
     "route": "/mcp/claude",
     "agentRepresentation": {
       "membership": "ordinary"

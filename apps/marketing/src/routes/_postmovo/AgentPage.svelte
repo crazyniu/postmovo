@@ -211,11 +211,6 @@
 							? 'The Bot reads your schedule with a read-only key. Give it a key that can change things only when it should create drafts.'
 							: 'No API key needed: you sign in to PostMovo in the browser.'}
 						Details in the <a href={docs}>{agent.name} guide</a>.
-						{#if setup.moreDocs}
-							Also: {#each setup.moreDocs as more, index (more.docs)}{index ? ', ' : ''}<a
-									href={agentDocsUrl(more.docs)}>{more.name} guide</a
-								>{/each}.
-						{/if}
 					</p>
 				</div>
 				<div class="pm-box pm-step" use:reveal={{ delay: 100 }}>
