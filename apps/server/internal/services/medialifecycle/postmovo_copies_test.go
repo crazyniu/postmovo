@@ -14,8 +14,8 @@ func TestOriginalOfACopyCanBeDeletedByAPersonOnly(t *testing.T) {
 	db := newVideoProjectLifecycleTestDB(t)
 	now := time.Now().UTC()
 	media := []models.MediaAttachment{
-		{ID: "original", WorkspaceID: "workspace", FilePath: "original.png", AssetKind: "library", RetentionClass: RetentionTemporary, LastUsedAt: now.Add(-2 * TemporaryIdleAge), CreatedAt: now.Add(-2 * TemporaryIdleAge)},
-		{ID: "copy", WorkspaceID: "workspace", FilePath: "copy.png", AssetKind: "library", RetentionClass: RetentionLibrary, ParentMediaID: "original"},
+		{ID: "original", WorkspaceID: "workspace", FilePath: "original.png", FileHash: "original", AssetKind: "library", RetentionClass: RetentionTemporary, LastUsedAt: now.Add(-2 * TemporaryIdleAge), CreatedAt: now.Add(-2 * TemporaryIdleAge)},
+		{ID: "copy", WorkspaceID: "workspace", FilePath: "copy.png", FileHash: "copy", AssetKind: "library", RetentionClass: RetentionLibrary, ParentMediaID: "original"},
 	}
 	_, err := db.NewInsert().Model(&media).Exec(t.Context())
 	require.NoError(t, err)
