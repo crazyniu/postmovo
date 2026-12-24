@@ -2041,6 +2041,7 @@
 	"command_palette_description": "搜尋頁面或操作，然後按 Enter 開啟。",
 	"command_palette_placeholder": "搜尋頁面、操作和貼文…",
 	"command_palette_open": "搜尋或跳轉至…",
+	"command_palette_move": "移動",
 	"command_palette_empty": "找不到符合搜尋內容的頁面或操作。",
 	"command_palette_group_recent": "最近使用",
 	"command_palette_group_navigation": "前往",

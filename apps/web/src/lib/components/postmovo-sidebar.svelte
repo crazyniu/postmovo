@@ -169,7 +169,8 @@
 			{/if}
 			{#if developers.length > 0}
 				<Sidebar.Group class="mt-3 p-0">
-					<Sidebar.GroupLabel class="font-medium text-muted-foreground"
+					<Sidebar.GroupLabel
+						class="font-medium text-muted-foreground group-data-[collapsible=icon]:hidden"
 						>{m.postmovo_nav_developers()}</Sidebar.GroupLabel
 					>
 					<Sidebar.Menu class="gap-0.5">

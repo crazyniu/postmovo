@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, type Snippet } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { pageTitle } from '#lib/postmovo/frame/page-title.svelte.ts';
@@ -35,6 +36,8 @@
 	// PostMovo fork: from tablet width up the top bar shows the title, so the
 	// heading here is for screen readers and a header without anything else
 	// takes no room. A page that leads with a picture keeps its title beside it.
+	// Elsewhere what follows the title on phones stands before the actions.
+	const wide = new MediaQuery('min-width: 48rem', true);
 	const titleOwner = Symbol('page-title');
 	$effect.pre(() => pageTitle.set(titleOwner, title));
 	onDestroy(() => pageTitle.clear(titleOwner));
@@ -58,7 +61,7 @@
 			data-app-title
 			class={[
 				'flex min-h-9 items-center gap-2.5 [@media(pointer:coarse)]:min-h-11',
-				!leading && !trailing ? 'md:sr-only' : 'md:min-h-8! md:min-w-px'
+				leading ? 'md:min-h-8! md:min-w-px' : 'md:sr-only'
 			]}
 		>
 			{#if leading}
@@ -66,8 +69,12 @@
 			{:else if themeIconRole}
 				<ThemeIcon role={themeIconRole} class="size-5 shrink-0 text-muted-foreground md:hidden" />
 			{/if}
-			<span class={['min-w-0 break-words', !leading && trailing && 'md:sr-only']}>{title}</span>
-			{@render trailing?.()}
+			<span class="min-w-0 break-words">{title}</span>
+			{#if leading}
+				{@render trailing?.()}
+			{:else if trailing && !wide.current}
+				{@render trailing()}
+			{/if}
 		</h1>
 		{#if description}
 			<p data-theme-type="body" class="max-w-2xl text-muted-foreground">{description}</p>
@@ -82,12 +89,13 @@
 		{/if}
 	</div>
 
-	{#if actions}
+	{#if actions || (trailing && !leading && wide.current)}
 		<div
 			data-slot="page-header-actions"
 			class="page-header-actions flex w-full shrink-0 flex-wrap items-center gap-2"
 		>
-			{@render actions()}
+			{#if !leading && wide.current}{@render trailing?.()}{/if}
+			{@render actions?.()}
 		</div>
 	{/if}
 </header>

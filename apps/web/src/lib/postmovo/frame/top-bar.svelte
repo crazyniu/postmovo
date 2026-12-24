@@ -12,13 +12,13 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { DOCS_URL, SUPPORT_URL } from '../support.ts';
 	import FeedbackButton from './feedback-button.svelte';
-	import { frameTrail } from './navigation.ts';
+	import { frameTitle } from './navigation.ts';
 	import { pageTitle } from './page-title.svelte.ts';
 
 	const sidebar = Sidebar.useSidebar();
 	// A client who only approves has no commands to search.
 	const searchable = $derived(!isConfinedApprover(workspaceCtx.currentWorkspace));
-	const trail = $derived(frameTrail(page.url.pathname, pageTitle.current));
+	const title = $derived(frameTitle(page.url.pathname, pageTitle.current));
 </script>
 
 <div
@@ -38,16 +38,11 @@
 	</button>
 	<!-- The page's own heading says the same to a screen reader. -->
 	<p
-		class="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-medium"
+		class="min-w-0 flex-1 truncate text-sm font-medium"
 		aria-hidden="true"
-		data-testid="top-bar-trail"
+		data-testid="top-bar-title"
 	>
-		{#each trail as part, index (index)}
-			{#if index > 0}<span class="text-muted-foreground">/</span>{/if}
-			<span class={['truncate', index < trail.length - 1 && 'shrink-0 text-muted-foreground']}
-				>{part}</span
-			>
-		{/each}
+		{title}
 	</p>
 	<div class="flex shrink-0 items-center gap-1.5">
 		{#if searchable}

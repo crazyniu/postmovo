@@ -2,6 +2,7 @@
 	// PostMovo fork: the account menu, opened from the button at the bottom of
 	// the sidebar: who you are, the workspaces, then notifications, billing,
 	// settings and the appearance, and signing out last.
+	import { Moon, SlidersHorizontal, Sun } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { mode, setMode } from 'mode-watcher';
 	import { get } from 'svelte/store';
@@ -120,11 +121,15 @@
 {#if managesBilling}
 	{@render row('billing', m.postmovo_settings_billing(), '/settings?tab=plans')}
 {/if}
-{@render row('settings', m.common_settings(), '/settings')}
+<DropdownMenu.Item class={itemClass} onSelect={() => open('/settings')}>
+	<SlidersHorizontal class="size-4 text-muted-foreground" />{m.common_settings()}
+</DropdownMenu.Item>
 <DropdownMenu.Item class={itemClass} onSelect={() => setMode(dark ? 'light' : 'dark')}>
-	<ThemeIcon role="appearance" class="size-4 text-muted-foreground" />{dark
-		? m.postmovo_nav_light_mode()
-		: m.postmovo_nav_dark_mode()}
+	{#if dark}
+		<Sun class="size-4 text-muted-foreground" />{m.postmovo_nav_light_mode()}
+	{:else}
+		<Moon class="size-4 text-muted-foreground" />{m.postmovo_nav_dark_mode()}
+	{/if}
 </DropdownMenu.Item>
 <DropdownMenu.Item
 	class={itemClass}

@@ -6,13 +6,14 @@
 		SIDEBAR_COOKIE_MAX_AGE,
 		SIDEBAR_COOKIE_NAME,
 		SIDEBAR_WIDTH,
-		SIDEBAR_WIDTH_ICON
+		SIDEBAR_WIDTH_ICON,
+		storedSidebarOpen
 	} from './constants.js';
 	import { setSidebar } from './context.svelte.js';
 
 	let {
 		ref = $bindable(null),
-		open = $bindable(true),
+		open = $bindable(storedSidebarOpen()),
 		onOpenChange = () => {},
 		class: className,
 		style,

@@ -135,8 +135,7 @@ export function inSettingsMenu(pathname: string): boolean {
 	return covers('/settings', pathname);
 }
 
-/** The top bar's trail: where the page belongs, then its own name when it has another. */
-export function frameTrail(pathname: string, title: string): string[] {
-	const section = frameEntryOf(pathname)?.label() ?? '';
-	return [section, title === section ? '' : title].filter(Boolean);
+/** The name in the top bar: the page's own, or its section's until the page has said it. */
+export function frameTitle(pathname: string, title: string): string {
+	return title || (frameEntryOf(pathname)?.label() ?? '');
 }

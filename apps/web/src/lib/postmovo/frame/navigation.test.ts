@@ -4,7 +4,7 @@ import {
 	developerEntries,
 	frameEntryOf,
 	frameEntryShown,
-	frameTrail,
+	frameTitle,
 	inSettingsMenu,
 	mainEntries,
 	type FrameEntryID
@@ -71,11 +71,11 @@ describe('the top bar', () => {
 		expect(frameEntryOf(pathname)?.id).toBe(id);
 	});
 
-	it('names a page inside its section, and a page of its own alone', () => {
-		expect(frameTrail('/settings', 'Profile')).toEqual(['Settings', 'Profile']);
-		expect(frameTrail('/connections', 'Connections')).toEqual(['Connections']);
-		expect(frameTrail('/inbox/notifications', 'Notifications')).toEqual(['Notifications']);
-		expect(frameTrail('/media', '')).toEqual(['Media library']);
+	it('names the page, or its section until the page has said its name', () => {
+		expect(frameTitle('/settings', 'Profile')).toBe('Profile');
+		expect(frameTitle('/connections', 'Connections')).toBe('Connections');
+		expect(frameTitle('/inbox/notifications', 'Notifications')).toBe('Notifications');
+		expect(frameTitle('/media', '')).toBe('Media library');
 	});
 
 	it('opens the Settings menu on Settings only', () => {

@@ -2041,6 +2041,7 @@
 	"command_palette_description": "Search for a page or an action, then press Enter to open it.",
 	"command_palette_placeholder": "Search pages, actions and posts…",
 	"command_palette_open": "Search or jump to…",
+	"command_palette_move": "Move",
 	"command_palette_empty": "No pages or actions match your search.",
 	"command_palette_group_recent": "Recent",
 	"command_palette_group_navigation": "Go to",
