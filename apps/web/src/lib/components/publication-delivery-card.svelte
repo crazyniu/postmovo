@@ -6,7 +6,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { getPlatformName } from '#lib/utils.ts';
-	import { triesAgain } from '#lib/delivery-outcome.ts';
+	import { deliveryStanding, triesAgain } from '#lib/delivery-outcome.ts';
 	import {
 		deliveryNeedsEdit,
 		deliveryRecoveryAction,
@@ -52,7 +52,7 @@
 	const externalURL = $derived(delivery?.external_url || rendition.external_url);
 	// PostMovo fork: a failed channel that is published again by itself asks nothing of the person.
 	const retriesItself = $derived(triesAgain(rendition));
-	const presentedState = $derived(retriesItself ? 'retrying' : delivery?.state || rendition.status);
+	const presentedState = $derived(retriesItself ? 'retrying' : deliveryStanding(rendition));
 	const recoveryAction = $derived(
 		retriesItself ? 'none' : deliveryRecoveryAction(delivery, rendition.status)
 	);

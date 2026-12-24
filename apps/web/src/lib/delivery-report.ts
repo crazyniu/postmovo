@@ -1,4 +1,5 @@
 import type { components } from '#lib/api/types.js';
+import { deliveryStanding } from '#lib/delivery-outcome.ts';
 import { deliveryStateLabel } from '#lib/delivery-presentation.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { serverWords } from '#lib/postmovo/server-words.ts';
@@ -33,7 +34,7 @@ export function buildDeliveryReport(
 		lines.push(
 			'',
 			`${m.common_channel()}: ${destinationName(destination)} (${destination.platform})`,
-			`${m.common_status()}: ${deliveryStateLabel(delivery?.state || destination.status)}`
+			`${m.common_status()}: ${deliveryStateLabel(deliveryStanding(destination))}`
 		);
 		if (destination.error_message) {
 			lines.push(`${m.activity_report_reason()}: ${serverWords(destination.error_message)}`);

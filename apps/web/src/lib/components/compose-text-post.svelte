@@ -283,7 +283,7 @@
 	import * as Sheet from '@openpost/ui/components/sheet';
 	import WorkspaceSwitchDialog from './compose/workspace-switch-dialog.svelte';
 	import { ComposerDestinationAction } from './compose/destination-action.svelte';
-	import { followDelivery } from './compose/delivery-follow';
+	import { followDelivery, withRetried } from './compose/delivery-follow';
 	import DestinationActionDialog from './compose/destination-action-dialog.svelte';
 	import { ComposerAIBuilder } from './compose/ai-builder.svelte';
 	import AIStrategySummary from './compose/ai-strategy-summary.svelte';
@@ -3959,10 +3959,11 @@
 		retryingDeliveryRenditionID = renditionID;
 		error = '';
 		try {
-			const action = await (
+			await (
 				await sessionFor(selectedWorkspaceId, deliveryPublicationID)
 			).retry(rendition.social_account_id, rendition.target_key);
-			deliveryFeedback = action.renditions ?? [];
+			// The answer names no channels, and without any the editor would come back.
+			deliveryFeedback = withRetried(deliveryFeedback, renditionID);
 			watchDelivery();
 			success = m.publication_delivery_retry_queued();
 		} catch (cause: unknown) {
