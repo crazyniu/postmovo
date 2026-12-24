@@ -129,7 +129,7 @@ class _Scene extends StatelessWidget {
   Widget build(BuildContext context) {
     final gone = _part(leave, 0, .3, Curves.easeIn);
     return ClipPath(
-      clipper: _Hole(_part(leave, .22, 1, const Cubic(.5, 0, .2, 1))),
+      clipper: _Hole(_part(leave, .36, 1, const Cubic(.45, 0, .2, 1))),
       child: CustomPaint(
         painter: _SkyPainter(intro, leave),
         child: Align(
@@ -237,29 +237,20 @@ class _SkyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final all = Offset.zero & size, middle = size.center(Offset.zero);
     canvas.drawRect(all, Paint()..color = Palette.launch);
-    // A soft light grows behind the name; the first frame is as flat as the system's picture.
-    final glow = _part(intro, .1, .8, Curves.easeOut);
+    // The evening sky dawns behind the name: light where the plane flies to, deep below. The
+    // first frame is as flat as the system's picture.
+    final glow = _part(intro, .06, .8, Curves.easeOut);
     if (glow > 0) {
-      canvas.drawRect(
-        all,
-        Paint()
-          ..shader =
-              RadialGradient(
-                colors: [
-                  const Color(0xFF9B6BFF).withValues(alpha: .5 * glow),
-                  const Color(0x009B6BFF),
-                ],
-              ).createShader(
-                Rect.fromCircle(center: middle + const Offset(0, -20), radius: size.width * .85),
-              ),
-      );
+      _light(canvas, all, const Alignment(-.9, 1.05), 1.25, const Color(0xFF31089A), .85 * glow);
+      _light(canvas, all, const Alignment(.95, -.8), 1.15, const Color(0xFFB07CFF), .6 * glow);
+      _light(canvas, all, const Alignment(0, -.1), .8, const Color(0xFF8A58FF), .45 * glow);
     }
     canvas
       ..save()
       ..translate(middle.dx, middle.dy);
 
     // It dips a little before it starts, both times.
-    final off = _part(leave, .16, .8, const Cubic(.55, 0, .8, .5));
+    final off = _part(leave, .1, .64, const Cubic(.4, 0, .9, .65));
     final PathMetric way;
     final double at, scale, dip;
     if (leave == 0) {
@@ -272,7 +263,7 @@ class _SkyPainter extends CustomPainter {
       _trail(canvas, _away, off, 0);
       (way, at) = (_away, off);
       scale = 1 + .35 * off;
-      dip = math.sin(math.pi / 2 * _part(leave, 0, .16, Curves.easeOut)) * (1 - off);
+      dip = math.sin(math.pi / 2 * _part(leave, 0, .1, Curves.easeOut)) * (1 - off);
     }
     final spot = way.getTangentForOffset(way.length * at)!, ahead = spot.vector;
     canvas
@@ -283,6 +274,18 @@ class _SkyPainter extends CustomPainter {
     drawPlane(canvas);
     canvas.restore();
   }
+
+  /// A soft light without an edge: its strength falls off like that of a lamp in haze.
+  static void _light(Canvas canvas, Rect all, Alignment at, double reach, Color color, double a) =>
+      canvas.drawRect(
+        all,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              for (final k in const [1.0, .74, .41, .15, .03, 0.0]) color.withValues(alpha: a * k),
+            ],
+          ).createShader(Rect.fromCircle(center: at.withinRect(all), radius: all.width * reach)),
+      );
 
   /// The dashes stand still on the way and grow fainter with their distance to the plane.
   void _trail(Canvas canvas, PathMetric line, double t, double fade) {
