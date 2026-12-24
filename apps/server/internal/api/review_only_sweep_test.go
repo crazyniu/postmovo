@@ -425,6 +425,7 @@ var reviewOnlySweepReachable = map[string]string{
 	"logout":                            "the caller's own account, sessions or credentials; no workspace content",
 	"readiness-check":                   "instance configuration or a public catalogue; the same for every signed-in user",
 	"refresh-engagement":                "answers 200 with error_code access_denied; nothing is queued",
+	"send-feedback":                     "mails the caller's own words to the support mailbox; no workspace content",
 	"start-cli-auth":                    "instance configuration or a public catalogue; the same for every signed-in user",
 	"update-profile":                    "the caller's own account, sessions or credentials; no workspace content",
 }
