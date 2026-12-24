@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toUserMessage } from '#lib/errors.ts';
 	import { untrack } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
@@ -117,7 +118,7 @@
 				origin
 			);
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : m.saved_mentions_save_failed();
+			error = toUserMessage(cause, m.saved_mentions_save_failed());
 		} finally {
 			busy = false;
 		}

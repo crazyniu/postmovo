@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Tip } from '@openpost/ui/components/tooltip';
-	import { UserFacingError, toUserMessage } from '#lib/errors.ts';
+	import { apiProblem, toUserMessage, UserFacingError } from '#lib/errors.ts';
 	import { goto } from '$app/navigation';
 	import { onDestroy, tick } from 'svelte';
 	import { get } from 'svelte/store';
@@ -422,7 +422,7 @@
 				if (result.response.status === 503) {
 					throw new UserFacingError(m.settings_email_change_delivery_failed());
 				}
-				throw new Error(result.error?.detail || m.settings_email_change_failed());
+				throw apiProblem(result);
 			}
 			if (!securityActorIsCurrent(context)) return;
 			queryClient.setQueryData(authQueryKeys.emailChange(), {
@@ -600,7 +600,7 @@
 				if (result.response.status === 400) {
 					throw new UserFacingError(m.settings_identity_final_credential());
 				}
-				throw new Error(result.error.detail || m.settings_identity_unlink_failed());
+				throw apiProblem(result);
 			}
 			if (!securityActorIsCurrent(context)) return false;
 			await Promise.all([
@@ -902,7 +902,7 @@
 							}
 						});
 			if (result.error || !result.data) {
-				throw new Error(result.error?.detail || m.settings_action_failed());
+				throw apiProblem(result);
 			}
 			if (!securityActorIsCurrent(context)) return;
 			queryClient.setQueryData(authQueryKeys.security(), result.data);

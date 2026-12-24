@@ -71,7 +71,7 @@ func (h *MCPOAuthHandler) RegisterEchoRoutes(e *echo.Echo) {
 	e.GET(mcpAuthorizationMetaRoute, h.authorizationServerMetadata)
 	e.POST("/oauth/token", h.token)
 	e.POST("/oauth/revoke", h.revoke)
-	e.POST("/oauth/register", h.registerExternalApplication)
+	e.POST("/oauth/register", h.register)
 }
 
 func (h *MCPOAuthHandler) RegisterAPIRoutes(api huma.API) {
@@ -151,11 +151,12 @@ func mcpTokenPolicyError(err error) error {
 func (h *MCPOAuthHandler) authorizationServerMetadata(c echo.Context) error {
 	baseURL := requestBaseURL(c.Request(), h.publicURL)
 	capabilities := supportedOAuthCapabilities()
-	metadata := map[string]any{
+	return c.JSON(http.StatusOK, map[string]any{
 		"issuer":                                         baseURL,
 		"authorization_endpoint":                         baseURL + "/oauth/authorize",
 		"token_endpoint":                                 baseURL + "/oauth/token",
 		"revocation_endpoint":                            baseURL + "/oauth/revoke",
+		"registration_endpoint":                          baseURL + "/oauth/register",
 		"response_types_supported":                       capabilities.ResponseTypes,
 		"grant_types_supported":                          capabilities.GrantTypes,
 		"code_challenge_methods_supported":               capabilities.CodeChallengeMethods,
@@ -164,11 +165,7 @@ func (h *MCPOAuthHandler) authorizationServerMetadata(c echo.Context) error {
 		"client_id_metadata_document_supported":          true,
 		"resource_indicators_supported":                  true,
 		"authorization_response_iss_parameter_supported": true,
-	}
-	if h.externalApps != nil && h.externalApps.DynamicRegistrationEnabled() {
-		metadata["registration_endpoint"] = baseURL + "/oauth/register"
-	}
-	return c.JSON(http.StatusOK, metadata)
+	})
 }
 
 func (h *MCPOAuthHandler) token(c echo.Context) error {

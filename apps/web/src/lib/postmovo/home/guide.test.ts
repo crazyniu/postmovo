@@ -29,7 +29,7 @@ describe('home guide', () => {
 			'[mcp_servers.postmovo]\nurl = "https://app.example.test/mcp"'
 		);
 		expect(JSON.parse(manualInstall('cursor', server))).toEqual({
-			mcpServers: { postmovo: { url: server, auth: { CLIENT_ID: 'Cursor' } } }
+			mcpServers: { postmovo: { url: server } }
 		});
 		expect(JSON.parse(manualInstall('vs-code', server))).toEqual({
 			servers: { postmovo: { type: 'http', url: server } }

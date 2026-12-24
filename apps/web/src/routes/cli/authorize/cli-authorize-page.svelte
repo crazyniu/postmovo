@@ -15,6 +15,7 @@
 	import { client } from '#lib/api/client.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	type CLIAuthSession = {
@@ -119,13 +120,11 @@
 		sessionLoadFailed = false;
 
 		try {
-			const { data, error: apiError } = await dependencies.get('/cli/auth/session', {
+			const answer = await dependencies.get('/cli/auth/session', {
 				params: { query: { user_code: code } }
 			});
-
-			if (apiError || !data) {
-				throw new Error(apiError?.detail ?? m.cli_authorize_load_failed());
-			}
+			const data = answer.data;
+			if (!data) throw apiProblem(answer);
 			if (
 				requestSequence !== sessionRequestSequence ||
 				activeUserCode !== code ||
@@ -145,7 +144,7 @@
 			) {
 				return;
 			}
-			error = cause instanceof Error ? cause.message : m.cli_authorize_load_failed();
+			error = toUserMessage(cause, m.cli_authorize_load_failed());
 			sessionLoadFailed = true;
 		} finally {
 			if (requestSequence === sessionRequestSequence && activeUserCode === code) {
@@ -190,11 +189,8 @@
 							workspace_id: selectedWorkspaceID ?? ''
 						}
 					: { user_code: code };
-			const { error: apiError } = await dependencies.post(path, { body });
-
-			if (apiError) {
-				throw new Error(apiError?.detail ?? m.cli_authorize_decision_failed());
-			}
+			const answer = await dependencies.post(path, { body });
+			if (answer.error) throw apiProblem(answer);
 			if (
 				requestSequence !== decisionRequestSequence ||
 				activeUserCode !== code ||
@@ -212,7 +208,7 @@
 			) {
 				return;
 			}
-			error = cause instanceof Error ? cause.message : m.cli_authorize_decision_failed();
+			error = toUserMessage(cause, m.cli_authorize_decision_failed());
 		} finally {
 			if (requestSequence === decisionRequestSequence && activeUserCode === code) {
 				submitting = false;

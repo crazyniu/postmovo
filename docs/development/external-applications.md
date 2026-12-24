@@ -14,12 +14,14 @@ A workspace administrator creates an application under **Settings → API** and 
 
 - a display name;
 - a public or confidential client type;
-- one or more exact HTTPS redirect URLs;
+- one or more exact redirect URLs: HTTPS, or `http://localhost` with any port while the application is being built;
 - the largest set of scopes the application may request.
 
 OpenPost returns the client ID and, for a confidential client, its secret. The secret is shown once. Rotating it invalidates the previous client secret. Revoking the application revokes every installation and access credential issued to it.
 
-Applications can also register themselves: an operator enables RFC 7591-style dynamic registration with `OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED=true`. When enabled, the authorization-server metadata advertises `/oauth/register`. The endpoint accepts at most 10 registrations per client IP each hour (the address the trusted-proxy policy resolves, or the peer address without one), 10 redirect URLs per client, 120 characters in a client name, and 2,048 characters in each redirect URL. The endpoint validates `grant_types` (must include `authorization_code`; the response always lists `authorization_code` and `refresh_token`, the grants every client can use), `response_types` (`code`), `token_endpoint_auth_method`, and `scope` against the same list the authorization-server metadata advertises, ignores other RFC 7591 metadata, and answers unsupported values with `invalid_client_metadata` and a description naming the value. The scopes are the granular scopes plus `mcp:read` and `mcp:full`; a registration cannot mix the two kinds. A client that omits `scope` registers with `mcp:read mcp:full` as its ceiling, so MCP clients that ask for scope at authorization can connect. The ceiling is not a grant: the user approves the scopes, workspaces, and accounts on the consent screen. Do not enable it unless the instance is intended to accept unreviewed clients.
+Applications can also register themselves: an operator enables RFC 7591-style dynamic registration of REST applications with `OPENPOST_OAUTH_DYNAMIC_REGISTRATION_ENABLED=true`. `/oauth/register` then accepts at most 10 registrations per client IP each hour (the address the trusted-proxy policy resolves, or the peer address without one), 10 redirect URLs per client, 120 characters in a client name, and 2,048 characters in each redirect URL. The endpoint validates `grant_types` (must include `authorization_code`; the response always lists `authorization_code` and `refresh_token`, the grants every client can use), `response_types` (`code`), `token_endpoint_auth_method`, and `scope` against the same list the authorization-server metadata advertises, ignores other RFC 7591 metadata, and answers unsupported values with `invalid_client_metadata` and a description naming the value. Without the setting such a registration is refused. Do not enable it unless the instance is intended to accept unreviewed clients.
+
+The same endpoint always registers tools for the MCP server: every request that names an MCP scope, or no REST scope. They are not external applications and nothing is stored, see [MCP](mcp.md#sign-in-and-scopes).
 
 ## OAuth flow
 

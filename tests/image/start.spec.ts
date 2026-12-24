@@ -23,6 +23,16 @@ test("a signed-out visitor gets the sign-in page", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the page about the phone app opens without signing in", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/get-app");
+  await expect(page.getByTestId("get-app").getByRole("heading").first()).toBeAttached({
+    timeout: 30_000,
+  });
+  await expect(page).toHaveURL(/\/get-app$/);
+  expect(errors).toEqual([]);
+});
+
 test("a new account starts on Home and opens the main pages", async ({
   baseURL,
   page,

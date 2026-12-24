@@ -1,3 +1,4 @@
+import { apiProblem } from '#lib/errors.ts';
 import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import { openPostQueryKeys, seedPublicationDetail } from '@openpost/query-catalog';
@@ -30,7 +31,7 @@ export async function planDraft(
 		body: { expected_revision: draft.revision, scheduled_at: scheduledAt }
 	});
 	if (!settleQueryMutationSession(session, response)) return null;
-	if (error || !data) throw new Error(error?.detail || m.calendar_plan_draft_failed());
+	if (error || !data) throw apiProblem({ error });
 	const reconciled = await reconcileQueryMutation(queryClient, session, {
 		reconcile: () => seedPublicationDetail(queryClient, data, draft.workspaceId),
 		invalidate: [

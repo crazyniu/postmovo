@@ -1,3 +1,4 @@
+import { toUserMessage } from '#lib/errors.ts';
 import { type PostItem, type VariantPost, normalizeVariantRecord } from './draft-utils';
 import { dismissToast, showToast } from '#lib/toast.ts';
 import { SvelteMap } from 'svelte/reactivity';
@@ -152,10 +153,7 @@ export class ComposerTextShortening {
 				toastId
 			};
 		} catch (cause) {
-			showToast(
-				cause instanceof Error && cause.message ? cause.message : m.compose_shorten_failed(),
-				'error'
-			);
+			showToast(toUserMessage(cause, m.compose_shorten_failed()), 'error');
 		} finally {
 			this.shorteningKey = null;
 		}

@@ -320,7 +320,7 @@ func main() {
 		authenticator.WithAPIUsage(plans)
 	}
 	cliAuthService := cliauth.NewService(db, apiTokenService)
-	mcpOAuthService := mcpoauth.NewService(db, apiTokenService)
+	mcpOAuthService := mcpoauth.NewService(db, apiTokenService, "postmovo:mcp-client:v1:"+cfg.JWTSecret)
 	externalApplicationService := externalapps.NewService(db, apiTokenService, cfg.PublicURL)
 	externalApplicationService.SetDynamicRegistrationEnabled(cfg.OAuthDCR)
 	externalApplicationService.SetAPIURL(cfg.PostmovoAPIURL)

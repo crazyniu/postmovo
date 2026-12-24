@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import { z } from 'zod';
 	import { client } from '#lib/api/client.ts';
@@ -147,7 +148,7 @@
 					use_slots: useSlots
 				}
 			});
-			if (result.error || !result.data) throw new Error(result.error?.detail || m.batch_failed());
+			if (result.error || !result.data) throw apiProblem(result);
 			if (!current()) return;
 			items = result.data.items ?? [];
 			excluded = [];
@@ -158,7 +159,7 @@
 			outcomes = {};
 			persist();
 		} catch (cause) {
-			if (current()) error = cause instanceof Error ? cause.message : m.batch_failed();
+			if (current()) error = toUserMessage(cause, m.batch_failed());
 		} finally {
 			if (current()) busy = false;
 		}
@@ -174,7 +175,7 @@
 			const result = await client.POST('/publications/batch-schedule/confirm', {
 				body: { workspace_id: workspaceId, batch_id: batchId, items: remaining }
 			});
-			if (result.error || !result.data) throw new Error(result.error?.detail || m.batch_failed());
+			if (result.error || !result.data) throw apiProblem(result);
 			if (!current()) return;
 			for (const outcome of result.data) outcomes[outcome.publication_id] = outcome;
 			persist();
@@ -183,7 +184,7 @@
 				{ immediate: true }
 			);
 		} catch (cause) {
-			if (current()) error = cause instanceof Error ? cause.message : m.batch_failed();
+			if (current()) error = toUserMessage(cause, m.batch_failed());
 		} finally {
 			if (current()) busy = false;
 		}

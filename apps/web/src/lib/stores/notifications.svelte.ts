@@ -1,3 +1,5 @@
+import { apiProblem, toUserMessage } from '#lib/errors.ts';
+import { m } from '#lib/paraglide/messages.js';
 import {
 	isNotificationInboxQueryKey,
 	notificationInboxQueryOptions,
@@ -151,7 +153,7 @@ export class NotificationInboxStore {
 			const { error } = await client.POST('/notifications/read', {
 				body: { workspace_id: workspaceID, ids: input.ids, all: input.all }
 			});
-			if (error) throw new Error(error.detail ?? '');
+			if (error) throw apiProblem({ error });
 			if (!this.isScopeCurrent(workspaceID, accountEpoch, workspaceEpoch)) {
 				return { ok: false };
 			}
@@ -206,7 +208,7 @@ export class NotificationInboxStore {
 			const { error } = await client.POST('/notifications/delete', {
 				body: { workspace_id: workspaceID, ids: input.ids, all: input.all }
 			});
-			if (error) throw new Error(error.detail ?? '');
+			if (error) throw apiProblem({ error });
 			if (!this.isScopeCurrent(workspaceID, accountEpoch, workspaceEpoch)) {
 				return { ok: false };
 			}
@@ -378,7 +380,7 @@ export class NotificationInboxStore {
 }
 
 function errorMessage(cause: unknown): string {
-	return cause instanceof Error ? cause.message : '';
+	return toUserMessage(cause, m.notifications_load_failed());
 }
 
 export const notificationInbox = new NotificationInboxStore();

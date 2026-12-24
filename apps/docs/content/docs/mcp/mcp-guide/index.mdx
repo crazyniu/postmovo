@@ -66,7 +66,7 @@ After you change the endpoint, refresh the server in your client or start a new 
 
 Assistants connected before 24 December 2026 use `https://app.postmovo.com/mcp`. That address keeps working, with the same sign-in, so there is nothing to change.
 
-Sign-in uses OAuth 2.1 with PKCE. Clients discover it from `https://app.postmovo.com/.well-known/oauth-authorization-server`. PostMovo does not offer dynamic client registration: a client identifies itself with a client metadata document, or with a client ID you type into its settings, which can be any name.
+Sign-in uses OAuth 2.1 with PKCE. Clients discover it from `https://app.postmovo.com/.well-known/oauth-authorization-server`. A client identifies itself with a client metadata document or registers by itself. If yours asks for a client ID, type any name and leave the secret empty.
 
 ## Choose a scope
 

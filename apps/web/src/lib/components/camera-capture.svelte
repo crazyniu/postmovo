@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { UserFacingError } from '#lib/errors.ts';
 	import { onMount } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import AppSelect from '#lib/components/app-select.svelte';
@@ -56,7 +57,7 @@
 		}
 		try {
 			const videoElement = video;
-			if (!videoElement) throw new Error(m.camera_preview_not_ready());
+			if (!videoElement) throw new UserFacingError(m.camera_preview_not_ready());
 			const mediaRequest = navigator.mediaDevices.getUserMedia({
 				video: selectedDeviceID
 					? { deviceId: { exact: selectedDeviceID } }

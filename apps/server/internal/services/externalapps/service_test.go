@@ -134,6 +134,33 @@ func TestApplicationRegistrationRejectsUnboundedMetadata(t *testing.T) {
 	require.ErrorIs(t, err, ErrInvalidRequest)
 }
 
+// The page where an app client is made offers http://localhost while a person
+// builds the app.
+func TestApplicationMayReturnToTheComputerItIsBuiltOn(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db := newExternalAppsTestDB(t)
+	service := NewService(db, apitokens.NewService(db), "https://app.openpost.test")
+	register := func(redirectURI string) (*RegisterApplicationResult, error) {
+		return service.RegisterApplication(ctx, RegisterApplicationInput{
+			Name: "Client", ClientType: ClientTypePublic, RedirectURIs: []string{redirectURI}, AllowedScopes: []string{ScopeWorkspaceRead},
+		})
+	}
+	registered, err := register("http://localhost:3000/callback")
+	require.NoError(t, err)
+	for redirectURI, allowed := range map[string]bool{
+		"http://localhost:3000/callback": true, "http://localhost:51234/callback": true,
+		"http://localhost:3000/other": false, "https://client.example/callback": false,
+	} {
+		_, err := service.ApplicationForAuthorization(ctx, registered.Application.ClientID, redirectURI)
+		require.Equal(t, allowed, err == nil, redirectURI)
+	}
+	for _, redirectURI := range []string{"http://client.example/callback", "javascript://localhost/%0aalert(1)", "https://client.example/callback#token"} {
+		_, err := register(redirectURI)
+		require.ErrorIs(t, err, ErrInvalidRequest, redirectURI)
+	}
+}
+
 func newExternalAppsTestDB(t *testing.T) *bun.DB {
 	t.Helper()
 	db := testdb.New(t)

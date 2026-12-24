@@ -42,11 +42,14 @@ GET /.well-known/oauth-protected-resource[/mcp[/code]]
 GET /.well-known/oauth-authorization-server
 GET /oauth/authorize
 POST /oauth/token
+POST /oauth/register
 ```
 
 - The flow is OAuth with PKCE (`S256`). A request without a scope gets `mcp:full`. The approval page can bind the token to one workspace; every tool then refuses another `workspace_id`.
 - `mcp:read` lists and runs read-only operations and the `review_schedule` prompt. It never gets `execute_operation` or the upload ticket, and a cached call to a changing tool is refused.
-- Any client that follows the standard can start the flow: a client-metadata URL, a loopback redirect, or dynamic registration when it is switched on (see [external applications](external-applications.md)). The client's name is shown in Settings, never used to decide access.
+- Any client that follows the standard can start the flow: with a client-metadata URL, by registering itself, or with any typed name when it returns to an app on the person's computer or to ChatGPT. The client's name is shown on the approval page and in Settings, never used to decide access.
+- `/oauth/register` (RFC 7591) answers with a client ID that holds the tool's name and return addresses, signed with a key derived from the JWT secret. Nothing is stored, so tools that register again on every start leave nothing behind; a changed JWT secret makes them register once more. Every registered tool is a public client that may ask for both MCP scopes.
+- Return addresses are HTTPS, `http://localhost` and loopback addresses on any port, or the link of an editor listed in `internal/oauthredirect`.
 - An unauthenticated request gets `WWW-Authenticate` and `_meta["mcp/www_authenticate"]`. Redirects carry the issuer as `iss` (RFC 9207).
 - A server card is served at `/.well-known/mcp/server-card.json`. It leaves sign-in to the OAuth metadata.
 

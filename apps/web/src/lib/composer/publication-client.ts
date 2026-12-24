@@ -210,7 +210,10 @@ function queryClientError(cause: unknown): ComposerClientError {
 			cause.status ?? 0
 		);
 	}
-	return new ComposerClientError('unavailable', cause instanceof Error ? cause.message : '');
+	const error = new ComposerClientError('unavailable', cause instanceof Error ? cause.message : '');
+	// `toUserMessage` reads the reason, such as a lost connection, from the cause.
+	error.cause = cause;
+	return error;
 }
 
 export function publicationDraft(publication: Publication): PublicationDraft {

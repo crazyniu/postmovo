@@ -22,6 +22,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/oauthredirect"
 	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/identity"
 	"github.com/uptrace/bun"
@@ -701,8 +702,7 @@ func normalizeRedirectURIs(values []string) ([]string, error) {
 		return nil, ErrInvalidRequest
 	}
 	for _, value := range values {
-		parsed, err := url.Parse(value)
-		if err != nil || len(value) > maxRedirectURILength || parsed.Scheme != "https" || parsed.Host == "" || parsed.Fragment != "" || parsed.User != nil {
+		if _, ok := oauthredirect.Parse(value); !ok || len(value) > maxRedirectURILength {
 			return nil, ErrInvalidRequest
 		}
 	}
@@ -711,10 +711,11 @@ func normalizeRedirectURIs(values []string) ([]string, error) {
 
 func appRedirect(app *models.ExternalApplication, requested string) (string, error) {
 	var redirects []string
-	if json.Unmarshal([]byte(app.RedirectURIsJSON), &redirects) != nil || !slices.Contains(redirects, strings.TrimSpace(requested)) {
+	requested = strings.TrimSpace(requested)
+	if json.Unmarshal([]byte(app.RedirectURIsJSON), &redirects) != nil || !oauthredirect.Registered(redirects, requested) {
 		return "", ErrInvalidClient
 	}
-	return strings.TrimSpace(requested), nil
+	return requested, nil
 }
 
 func validClientSecret(app *models.ExternalApplication, supplied string) bool {

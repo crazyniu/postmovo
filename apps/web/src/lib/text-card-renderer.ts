@@ -1,3 +1,4 @@
+import { apiProblem } from '#lib/errors.ts';
 import { client } from '#lib/api/client.ts';
 import { m } from '#lib/paraglide/messages.js';
 import type { TextCardImage, TextCardRequest } from '#lib/text-cards.ts';
@@ -12,7 +13,6 @@ export async function renderTextCardPreview(
 		body: request,
 		signal
 	});
-	if (error || !data?.images?.length)
-		throw new Error(error?.detail || m.text_card_preview_failed());
+	if (error || !data?.images?.length) throw apiProblem({ error });
 	return data.images;
 }

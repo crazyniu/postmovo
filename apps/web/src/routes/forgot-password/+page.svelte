@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { readQueryErrorMessage } from '#lib/query/error-message.ts';
 	import { resolve } from '$app/paths';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { Button } from '@openpost/ui/components/button';
@@ -72,7 +71,7 @@
 		{#if authConfigurationQuery.isError}
 			<InlineNotice
 				tone={authConfiguration ? 'warning' : 'error'}
-				message={readQueryErrorMessage(authConfigurationQuery.error) ?? m.auth_config_load_failed()}
+				message={toUserMessage(authConfigurationQuery.error, m.auth_config_load_failed())}
 				class="mb-4"
 			>
 				{#snippet actions()}

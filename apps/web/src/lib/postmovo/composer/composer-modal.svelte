@@ -3,8 +3,9 @@
 	// Create post. New post links (`/?…`) and Edit links marked
 	// `data-composer-modal` open it through a shallow navigation; closing it
 	// returns to the page underneath, saving the draft through the composer's
-	// own navigation guard. The composer itself loads only when opened.
-	import { untrack } from 'svelte';
+	// own navigation guard. The composer's code loads once the page is quiet, so
+	// the first New post opens at once.
+	import { onMount, untrack } from 'svelte';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import * as Dialog from '@openpost/ui/components/dialog';
@@ -24,6 +25,12 @@
 		provideComposerModal,
 		type ComposerModalTarget
 	} from './composer-modal.ts';
+
+	const composerBody = () => import('./composer-modal-body.svelte');
+	onMount(() => {
+		const timer = setTimeout(() => void composerBody().catch(() => undefined), 3000);
+		return () => clearTimeout(timer);
+	});
 
 	const target = $derived(composerModalTarget(page.route.id, page.shallow));
 	// The kind is fixed while open: saving a new post moves the dialog's URL to
@@ -126,7 +133,7 @@
 		data-testid="composer-modal"
 	>
 		{#if mode}
-			{#await import('./composer-modal-body.svelte')}
+			{#await composerBody()}
 				<div class="grid flex-1 place-items-center" role="status" data-testid="composer-loading">
 					<ProtectedIcon
 						icon="loading"

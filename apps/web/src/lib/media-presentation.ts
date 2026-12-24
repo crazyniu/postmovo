@@ -34,10 +34,6 @@ export function normalizeMediaUsage(item: MediaUsageResponseItem): MediaUsage {
 	};
 }
 
-export function errorMessage(cause: unknown, fallback: string): string {
-	return cause instanceof Error && cause.message ? cause.message : fallback;
-}
-
 /**
  * Binary-base (1024) byte display for the media library and inspector.
  * One-line call to the shared byte-size owner (issue #376); the signature

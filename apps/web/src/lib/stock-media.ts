@@ -1,3 +1,4 @@
+import { apiProblem } from '#lib/errors.ts';
 import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import { stockProvidersQueryOptions, stockSearchQueryOptions } from '@openpost/query-catalog';
@@ -100,7 +101,7 @@ export async function resolveStockAsset(
 			external_id: externalID
 		}
 	});
-	if (error || !data) throw new Error(error?.detail ?? 'That stock item is no longer available.');
+	if (error || !data) throw apiProblem({ error });
 	return data;
 }
 

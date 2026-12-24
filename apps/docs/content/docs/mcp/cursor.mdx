@@ -22,16 +22,11 @@ Create or edit `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for 
 {
   "mcpServers": {
     "postmovo": {
-      "url": "https://mcp.postmovo.com",
-      "auth": {
-        "CLIENT_ID": "Cursor"
-      }
+      "url": "https://mcp.postmovo.com"
     }
   }
 }
 ```
-
-PostMovo has no dynamic client registration, so Cursor needs the `CLIENT_ID` line. Any name works, and the sign-in page shows it. Leave out a secret.
 
   </Step>
   <Step title="Connect and sign in.">
@@ -47,6 +42,8 @@ PostMovo has no dynamic client registration, so Cursor needs the `CLIENT_ID` lin
 **The server shows as disconnected.** Reload the MCP configuration and sign in again.
 
 **The URL returns an error.** Check that it is exactly `https://mcp.postmovo.com`.
+
+**Cursor asks for a client ID.** Add `"auth": { "CLIENT_ID": "Cursor" }` beside the URL. Leave out a secret.
 
 **Your version of Cursor has no OAuth sign-in.** Send an API key in a header instead, as in [Connect without OAuth](/mcp/mcp-guide#connect-without-oauth). Keep the key in an environment variable, not in a project file.
 

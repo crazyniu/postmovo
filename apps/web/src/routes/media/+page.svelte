@@ -67,6 +67,10 @@
 		library.tagsQuery.data ? library.canEdit : Boolean(workspaceCtx.currentWorkspace?.can_edit)
 	);
 	const canUpload = $derived(canEdit && !trash);
+	// Nothing to search or sort: the page is only its first step.
+	const nothingYet = $derived(
+		Boolean(library.list.data) && library.total === 0 && !library.filtered
+	);
 	const timeZone = $derived(workspaceCtx.settings.timezone || 'UTC');
 	const selectedItems = $derived(library.selectedItems());
 	const selectedTagState = $derived.by(() => {
@@ -353,7 +357,7 @@
 	headerActionLayout="inline"
 >
 	{#snippet actions()}
-		{#if canUpload}
+		{#if canUpload && !(nothingYet && discovery.lifecycleView === 'library')}
 			<Button variant="outline" class="gap-2" onclick={() => openUpload()}>
 				<ThemeIcon role="add" class="size-4" />
 				{m.media_picker_add_media()}
@@ -378,13 +382,15 @@
 				<TabsTrigger class="sm:px-3" value="trash">{m.common_trash()}</TabsTrigger>
 			</TabsList>
 		</Tabs>
-		<MediaToolbar
-			{library}
-			{canEdit}
-			canSelect={canEdit && !trash && library.items.length > 0}
-			onMoreFilters={() => (filtersOpen = true)}
-			onManageTags={() => (tagsOpen = true)}
-		/>
+		{#if !nothingYet}
+			<MediaToolbar
+				{library}
+				{canEdit}
+				canSelect={canEdit && !trash && library.items.length > 0}
+				onMoreFilters={() => (filtersOpen = true)}
+				onManageTags={() => (tagsOpen = true)}
+			/>
+		{/if}
 	{/snippet}
 
 	{#if library.list.isFetching && !library.initialLoading}
@@ -565,8 +571,10 @@
 			<EmptyState
 				themeIconRole="image"
 				title={m.media_empty_title()}
-				actionLabel={canUpload ? m.common_upload() : undefined}
+				description={canUpload ? m.media_empty_library_body() : undefined}
+				actionLabel={canUpload ? m.media_picker_add_media() : undefined}
 				onAction={canUpload ? () => openUpload() : undefined}
+				primary
 				variant="dashed"
 				size="lg"
 			/>

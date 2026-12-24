@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { onDestroy } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
@@ -74,7 +75,7 @@
 				body
 			});
 			if (responseError || !data?.id) {
-				throw new Error(responseError?.detail || m.onboarding_create_failed());
+				throw apiProblem({ error: responseError });
 			}
 			if (!isSameActor()) return;
 			// PostMovo fork: start in the browser's time zone; it stays editable in Settings.
@@ -97,8 +98,7 @@
 			reset();
 		} catch (cause) {
 			if (isCurrentRequest()) {
-				error =
-					cause instanceof Error && cause.message ? cause.message : m.onboarding_create_failed();
+				error = toUserMessage(cause, m.onboarding_create_failed());
 			}
 		} finally {
 			if (isCurrentRequest()) pending = false;

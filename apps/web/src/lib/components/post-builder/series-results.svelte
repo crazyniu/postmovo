@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { apiProblem, toUserMessage, UserFacingError } from '#lib/errors.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import { createQueries, queryOptions } from '@tanstack/svelte-query';
 	import { publicationBuildQueryOptions, publicationBuildKeys } from '@openpost/query-catalog';
@@ -137,10 +138,9 @@
 							body: { expected_revision: revision, ...edited }
 						});
 						if (!current()) return;
-						if (result.error || !result.data)
-							throw new Error(result.error?.detail || m.series_failed());
+						if (result.error || !result.data) throw apiProblem(result);
 						const saved = result.data.result?.series?.find((entry) => entry.id === item.id);
-						if (!saved) throw new Error(m.series_failed());
+						if (!saved) throw new UserFacingError(m.series_failed());
 						revision = saved.revision;
 					}
 					const result = await client.POST('/publication-builds/{id}/series/{item_id}/generate', {
@@ -148,17 +148,14 @@
 						body: { expected_revision: revision }
 					});
 					if (!current()) return;
-					if (result.error || !result.data)
-						throw new Error(result.error?.detail || m.series_failed());
+					if (result.error || !result.data) throw apiProblem(result);
 				} catch (cause) {
-					if (current())
-						errors[item.id] = cause instanceof Error ? cause.message : m.series_failed();
+					if (current()) errors[item.id] = toUserMessage(cause, m.series_failed());
 				}
 				try {
 					await refresh(current);
 				} catch (cause) {
-					if (current())
-						errors[item.id] = cause instanceof Error ? cause.message : m.series_failed();
+					if (current()) errors[item.id] = toUserMessage(cause, m.series_failed());
 				}
 			}
 		} finally {
@@ -176,7 +173,7 @@
 				queryKey: publicationBuildKeys.detail(build.workspace_id, item.child_build_id)
 			});
 		} catch (cause) {
-			if (current()) errors[item.id] = cause instanceof Error ? cause.message : m.series_failed();
+			if (current()) errors[item.id] = toUserMessage(cause, m.series_failed());
 		} finally {
 			if (current()) busy = false;
 		}
@@ -201,8 +198,7 @@
 						queryKey: publicationBuildKeys.detail(build.workspace_id, child.id)
 					});
 				} catch (cause) {
-					if (current())
-						errors[item.id] = cause instanceof Error ? cause.message : m.series_failed();
+					if (current()) errors[item.id] = toUserMessage(cause, m.series_failed());
 				}
 			}
 		} finally {
