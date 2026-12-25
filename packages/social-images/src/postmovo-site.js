@@ -795,7 +795,6 @@ export const postmovoPostPlan = [
     slug: "post-to-all-social-media-at-once",
     title: "How to post to all social media at once",
     date: "2026-12-25",
-    updated: "2026-12-24",
     cover: "blog-94",
     topics: ["scheduling", "social-media-marketing", "automation"],
     summary:
