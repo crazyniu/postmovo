@@ -252,7 +252,17 @@ jobs:
       - name: Repository checks
         env:
           OPENPOST_SECRET_SCAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          OPENPOST_CONTRACTS_OUT: ${{ runner.temp }}/generated-contracts
         run: bun run check -- policy
+      # When the generated API files are stale, the fresh ones are here to commit.
+      - name: Hand over the generated API files
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated-contracts
+          path: ${{ runner.temp }}/generated-contracts
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Script tests
         if: success() || failure()
         run: bun test ./scripts ./tests/build/generate-agent-surfaces.test.mjs
