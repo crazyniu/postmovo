@@ -165,6 +165,7 @@ func TestPostDeleteSupportFollowsNetworkConnectionAndGrant(t *testing.T) {
 		{"telegram bot", "telegram", `{"connection_mode":"bot"}`, "", PostDeleteSupport{Supported: true}},
 		{"tiktok", "tiktok", "{}", "video.publish", PostDeleteSupport{Reason: "TikTok doesn't let apps delete posts. Delete it in the TikTok app."}},
 		{"network without delete yet", "x", "{}", "tweet.write", PostDeleteSupport{Reason: "PostMovo can't delete X posts yet. Delete it in the X app."}},
+		{"network with a name of its own", "linkedin", "{}", "", PostDeleteSupport{Reason: "PostMovo can't delete LinkedIn posts yet. Delete it in the LinkedIn app."}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
