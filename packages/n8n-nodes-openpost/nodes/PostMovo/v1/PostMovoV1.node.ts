@@ -8,6 +8,7 @@ import type {
 import { NodeConnectionTypes, NodeOperationError } from "n8n-workflow";
 
 import { generatedDescriptionProperties } from "./descriptions/generated/descriptions";
+import { parameterValue } from "./actions/dateTime";
 import { runName } from "./actions/idempotency";
 import {
   buildPostMovoRequest,
@@ -119,7 +120,11 @@ export class PostMovoV1 implements INodeType {
             offset,
             parameters: {
               get: (name: string, fallback?: unknown) =>
-                this.getNodeParameter(name, itemIndex, fallback),
+                parameterValue(
+                  name,
+                  this.getNodeParameter(name, itemIndex, fallback),
+                  this.getTimezone(),
+                ),
             },
           });
           const response = await postMovoApiRequest(this, request.options, {

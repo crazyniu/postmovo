@@ -49,6 +49,7 @@ This release does not ship a PostMovo-specific trigger. Use n8n's Webhook or Sch
 - Read actions retry transient network, `429`, `502`, `503`, and `504` failures.
 - Write actions retry only when an idempotency key is present.
 - Errors include PostMovo `X-Request-ID` when the server returns it.
+- A date and time without an offset, as from n8n's date picker, means the time zone of the workflow.
 - Multiple input items preserve n8n item linking and support continue-on-fail.
 - Binary upload creates a PostMovo upload session, uploads bytes to the returned target with only target headers, then completes the session through authenticated PostMovo REST. The PostMovo bearer token is never sent to storage upload URLs.
 
