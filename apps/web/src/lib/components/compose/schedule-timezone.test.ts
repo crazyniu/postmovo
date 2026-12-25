@@ -99,6 +99,16 @@ describe('a time that passed while the post was being finished', () => {
 		const next = justMissed(chosen, delay, now);
 		expect(next && isSchedulableInstant(next, delay, now)).toBe(true);
 	});
+	it('keeps the caught-up instant in the second occurrence of a repeated hour', () => {
+		const zone = 'America/New_York';
+		const now = Date.parse('2027-11-07T06:10:00Z');
+		const before = '2027-11-07T06:09:00Z';
+		const next = justMissed(before, 0, now)!;
+		const moved = workspaceScheduleFromISO(next, zone)!;
+		expect(next).toBe('2027-11-07T06:12:00.000Z');
+		expect(workspaceScheduleToISO(moved.date, moved.time, zone, next)).toBe(next);
+		expect(isSchedulableInstant(next, 0, now)).toBe(true);
+	});
 	it('leaves a possible time alone, and never revives one long gone', () => {
 		expect(justMissed('2027-03-14T09:04:00.000Z', 0, now)).toBeUndefined();
 		expect(justMissed('2027-03-14T08:50:00.000Z', 0, now)).toBeUndefined();
