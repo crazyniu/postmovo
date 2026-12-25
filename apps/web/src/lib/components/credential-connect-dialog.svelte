@@ -20,6 +20,7 @@
 	import { Input } from '@openpost/ui/components/input';
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import FormField from '#lib/components/form-field.svelte';
+	import PasswordInput from '#lib/components/password-input.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -39,6 +40,8 @@
 		error: string;
 		loadingLabel?: string;
 		wide?: boolean;
+		/** What is kept of a secret typed here: itself, or only the sign-in it opens. */
+		keeps?: 'key' | 'session';
 		/** Quieter when `intro` offers the main way to connect. */
 		submitVariant?: 'default' | 'outline';
 		/** Content above the fields, such as an alternative way to connect. */
@@ -59,6 +62,7 @@
 		error,
 		loadingLabel = m.common_connecting(),
 		wide = false,
+		keeps = 'key',
 		submitVariant = 'default',
 		intro,
 		actions,
@@ -121,10 +125,21 @@
 								spellcheck={false}
 								autocomplete="off"
 							/>
+						{:else if field.kind === 'password'}
+							<PasswordInput
+								{id}
+								aria-describedby={describedBy}
+								aria-invalid={invalid}
+								bind:value={field.value}
+								placeholder={field.placeholder}
+								autocomplete={field.autocomplete ?? 'off'}
+								autocapitalize="none"
+								spellcheck="false"
+							/>
 						{:else}
 							<Input
 								{id}
-								type={field.kind === 'password' ? 'password' : 'text'}
+								type="text"
 								aria-describedby={describedBy}
 								aria-invalid={invalid}
 								bind:value={field.value}
@@ -137,6 +152,11 @@
 					{/snippet}
 				</FormField>
 			{/each}
+			{#if fields.some((field) => field.kind === 'password' || field.kind === 'textarea')}
+				<p class="text-sm text-muted-foreground">
+					{keeps === 'key' ? m.postmovo_connect_key_kept() : m.postmovo_connect_password_kept()}
+				</p>
+			{/if}
 			{#if error}
 				<InlineNotice
 					tone="error"

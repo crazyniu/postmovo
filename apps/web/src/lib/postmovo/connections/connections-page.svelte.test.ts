@@ -1,12 +1,32 @@
+import { SvelteURL } from 'svelte/reactivity';
+import { page as app } from '$app/state';
 import { QueryClientProvider } from '@tanstack/svelte-query';
 import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
+import { m } from '#lib/paraglide/messages.js';
 import { client, type SocialAccount, type Workspace } from '#lib/api/client.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 import ConnectionsPage from './connections-page.svelte';
 import '../../../routes/layout.css';
+
+// oxlint-disable-next-line anti-slop/no-module-mocking
+vi.mock('$app/state', async () => {
+	const { SvelteURL } = await import('svelte/reactivity');
+	return { page: { url: new SvelteURL('https://app.example/connections'), shallow: null } };
+});
+// oxlint-disable-next-line anti-slop/no-module-mocking
+vi.mock('$app/navigation', () => ({
+	goto: async (url: URL) => {
+		address().search = url.search;
+	}
+}));
+
+function address(): SvelteURL {
+	if (!(app.url instanceof SvelteURL)) throw new Error('Expected the reactive fixture URL');
+	return app.url;
+}
 
 const workspace = {
 	id: 'workspace-connections',
@@ -28,6 +48,7 @@ const workspace = {
 } satisfies Workspace;
 
 afterEach(() => {
+	address().search = '';
 	workspaceCtx.currentWorkspace = null;
 	vi.restoreAllMocks();
 	queryClient.clear();
@@ -35,7 +56,15 @@ afterEach(() => {
 
 function renderPage(
 	accounts: Partial<SocialAccount>[],
-	{ access = {}, conflictOn = '' }: { access?: Partial<Workspace>; conflictOn?: string } = {}
+	{
+		access = {},
+		conflictOn = '',
+		queued = []
+	}: {
+		access?: Partial<Workspace>;
+		conflictOn?: string;
+		queued?: { social_account_id: string; queued: number }[];
+	} = {}
 ) {
 	const list = accounts.map((fields, index) => ({
 		id: `account-${index + 1}`,
@@ -46,8 +75,31 @@ function renderPage(
 		grant_destination_count: 1,
 		...fields
 	}));
+	const provider = (platform: string) => ({
+		platform,
+		auth_mode: 'oauth',
+		configured: true,
+		status: 'available',
+		readiness: { state: 'healthy', connectable: true }
+	});
+	const answers = new Map<string, object>([
+		['/accounts', list],
+		['/accounts/providers', [provider('instagram'), provider('bluesky')]],
+		['/social-sets', []],
+		['/posting-schedules/channel-queue-counts', { items: queued }],
+		[
+			'/capabilities',
+			{
+				capabilities: [
+					{ provider: 'bluesky', media_shapes: ['text', 'single_image'] },
+					{ provider: 'bluesky', media_shapes: ['multiple_images', 'video'] },
+					{ provider: 'instagram', media_shapes: ['document'], unavailable_reason: 'Not yet' }
+				]
+			}
+		]
+	]);
 	vi.spyOn(client, 'GET').mockImplementation(async (url) => ({
-		data: url === '/accounts' ? list : url === '/social-sets' ? [] : { items: [] },
+		data: answers.get(url) ?? { items: [] },
 		response: new Response()
 	}));
 	const remove = vi.spyOn(client, 'DELETE').mockImplementation(async (url) => {
@@ -103,7 +155,63 @@ it('offers the sign-in beside an account that lost it', async () => {
 	renderPage([{ needs_reconnect: true }, { platform: 'youtube', display_name: 'Joy TV' }]);
 	await expect.element(page.getByTestId('connection-needs-reconnect')).toBeVisible();
 	await expect.element(page.getByRole('button', { name: 'Reconnect' })).toBeVisible();
-	await page.getByRole('searchbox', { name: 'Search' }).fill('joy tv');
+	await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('joy tv');
 	await expect.element(page.getByTestId('connection-needs-reconnect')).not.toBeInTheDocument();
 	await expect.element(page.getByRole('button', { name: 'Joy TV YouTube' })).toBeVisible();
+});
+
+it('says what happens to the posts that wait on the disconnected channels', async () => {
+	renderPage([{}, { display_name: 'Joy Shop' }, { display_name: 'Joy Lab' }], {
+		queued: [
+			{ social_account_id: 'account-1', queued: 1 },
+			{ social_account_id: 'account-2', queued: 3 },
+			{ social_account_id: 'account-3', queued: 8 }
+		]
+	});
+	const question = page.getByRole('alertdialog');
+	await page.getByRole('checkbox', { name: 'Little Joy' }).click();
+	await page.getByRole('toolbar').getByRole('button', { name: 'Disconnect' }).click();
+	await expect.element(question).toHaveTextContent(m.postmovo_connections_disconnect_posts_one());
+	await question.getByRole('button', { name: 'Cancel' }).click();
+	await page.getByRole('checkbox', { name: 'Joy Shop' }).click();
+	await page.getByRole('toolbar').getByRole('button', { name: 'Disconnect' }).click();
+	await expect
+		.element(question)
+		.toHaveTextContent(m.postmovo_connections_disconnect_posts({ count: 4 }));
+});
+
+it('keeps the filters and the order in the address', async () => {
+	address().search = '?platform=youtube';
+	renderPage([
+		{ display_name: 'Joy Shop' },
+		{ display_name: 'Joy TV', platform: 'youtube' },
+		{ display_name: 'A Channel', platform: 'youtube' }
+	]);
+	const names = () =>
+		page
+			.getByTestId('connection')
+			.elements()
+			.map((row) => row.querySelector('button:not([role])')?.textContent?.trim() ?? '');
+	await expect.poll(names).toHaveLength(2);
+	expect(names()[0]).toContain('Joy TV');
+	await page.getByRole('button', { name: 'Channel', exact: true }).click();
+	await expect.poll(() => address().search).toBe('?platform=youtube&sort=account');
+	await expect.poll(() => names()[0]).toContain('A Channel');
+
+	await page.getByTestId('connections-filter').click();
+	await page.getByRole('menuitem', { name: 'Clear filters' }).click();
+	await expect.poll(() => address().search).toBe('?sort=account');
+	await expect.poll(names).toHaveLength(3);
+});
+
+it('lists the networks to connect below the channels until a filter narrows them', async () => {
+	renderPage([{}, {}]);
+	const instagram = page.getByTestId('provider-card-instagram');
+	await expect.element(instagram).toHaveTextContent('2 connected');
+	await expect.element(instagram).not.toHaveTextContent('Documents');
+	const bluesky = page.getByTestId('provider-card-bluesky');
+	await expect.element(bluesky).toHaveTextContent('Text, Images, Videos');
+	await expect.element(bluesky).not.toHaveTextContent('connected');
+	address().search = '?status=paused';
+	await expect.element(bluesky).not.toBeInTheDocument();
 });

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { QueryClientProvider } from '@tanstack/svelte-query';
 import { OpenPostQueryError } from '@openpost/query-catalog';
+import { m } from '#lib/paraglide/messages.js';
 import { client, type Workspace } from '#lib/api/client.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { queryAPI } from '#lib/query/api.ts';
@@ -17,6 +18,9 @@ const route = vi.hoisted(() => ({
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking
 vi.mock('$app/state', () => ({ page: route }));
+const goto = vi.hoisted(() => vi.fn(async () => {}));
+// oxlint-disable-next-line anti-slop/no-module-mocking
+vi.mock('$app/navigation', () => ({ goto }));
 
 const workspace = {
 	id: 'workspace-a',
@@ -88,6 +92,7 @@ beforeEach(() => {
 	create.mockReset();
 	create.mockRejectedValue(new Error('Unexpected POST in selection test'));
 	list.mockReset();
+	goto.mockClear();
 	route.url = new URL('https://app.example/posts');
 });
 afterEach(() => {
@@ -221,4 +226,77 @@ it('selects every draft although more sent posts are on the server than are read
 	await expect.element(screen.getByRole('checkbox', { name: 'First draft' })).toBeChecked();
 	const sentPages = list.mock.calls.filter(([, bucket]) => bucket === 'published');
 	expect(sentPages.map(([, , { cursor }]) => cursor ?? '')).toEqual(['']);
+});
+
+const openAt = async (search: string) => {
+	route.url = new URL(`https://app.example/posts${search}`);
+	return render(
+		PublishPage,
+		{},
+		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
+	);
+};
+const only = (bucket: string, item: Publication) =>
+	list.mockImplementation(async (_id, asked) => ({
+		items: asked === bucket ? [item] : [],
+		total: asked === bucket ? 1 : 0,
+		nextCursor: ''
+	}));
+
+it('shows the post the address names, from the list or from the server', async () => {
+	only('published', { ...post('Out since Monday'), status: 'published' });
+	const read = vi.spyOn(queryAPI, 'getPublication').mockRejectedValue(new Error('Not needed'));
+	const screen = await openAt('?open=Out+since+Monday');
+	const drawer = screen.getByTestId('post-drawer');
+	await expect.element(drawer.getByText('Out since Monday').first()).toBeVisible();
+	await screen.unmount();
+
+	read.mockImplementation(async (_workspace, id) => ({ ...post(id), status: 'published' }));
+	const other = await openAt('?open=Not+on+the+list');
+	await expect
+		.element(other.getByTestId('post-drawer').getByText('Not on the list').first())
+		.toBeVisible();
+	read.mockRestore();
+});
+
+it('tells a post that is gone from one that could not be read', async () => {
+	only('draft', post('First draft'));
+	const read = vi.spyOn(queryAPI, 'getPublication');
+	read.mockRejectedValue(new OpenPostQueryError('Not here', { status: 404 }));
+	const screen = await openAt('?open=gone');
+	const drawer = screen.getByTestId('post-drawer');
+	await expect.element(drawer.getByText(m.postmovo_post_gone())).toBeVisible();
+	expect(drawer.getByRole('button', { name: m.common_retry() }).elements()).toHaveLength(0);
+	await screen.unmount();
+
+	read.mockRejectedValue(new OpenPostQueryError('Refused', { status: 400 }));
+	const other = await openAt('?open=unread');
+	const retry = other.getByTestId('post-drawer').getByRole('button', { name: m.common_retry() });
+	await expect.element(retry).toBeVisible();
+	read.mockResolvedValue({ ...post('Read at last'), id: 'unread', status: 'published' });
+	await retry.click();
+	await expect
+		.element(other.getByTestId('post-drawer').getByText('Read at last').first())
+		.toBeVisible();
+	read.mockRestore();
+});
+
+it('opens a draft to be written on and any other post to be looked at', async () => {
+	only('draft', post('First draft'));
+	const screen = await openAt('');
+	await screen.getByTestId('post-grid-open').click();
+	await vi.waitFor(() =>
+		expect(goto).toHaveBeenCalledWith('/publications/First%20draft', { shallow: true })
+	);
+	await screen.unmount();
+	goto.mockClear();
+	queryClient.clear();
+
+	only('published', { ...post('Out since Monday'), status: 'published' });
+	const other = await openAt('?view=grid');
+	await other.getByTestId('post-grid-open').click();
+	await vi.waitFor(() => expect(goto).toHaveBeenCalledOnce());
+	expect(String(goto.mock.calls.flat()[0])).toBe(
+		'https://app.example/posts?view=grid&open=Out+since+Monday'
+	);
 });

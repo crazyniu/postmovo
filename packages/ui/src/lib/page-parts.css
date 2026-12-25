@@ -369,10 +369,15 @@
     flex-direction: column;
     height: var(--calendar-height);
   }
+  /* One day in a drawer fills it. */
+  [data-slot="calendar"][data-alone] {
+    height: 100%;
+    min-height: 0;
+  }
   [data-slot="calendar"][data-view="week"] [data-slot="calendar-head"],
   [data-slot="calendar-scroll"] {
     display: grid;
-    grid-template-columns: 4.5rem repeat(7, minmax(0, 1fr));
+    grid-template-columns: 4.5rem repeat(var(--calendar-days, 7), minmax(0, 1fr));
     scrollbar-gutter: stable;
   }
   /* The head keeps the room of the scroll bar below it, so the days stay in line. */

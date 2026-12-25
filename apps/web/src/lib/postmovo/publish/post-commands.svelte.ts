@@ -2,7 +2,7 @@
 // in its details and with several posts at once. The questions some of it asks
 // first are in `post-command-dialogs.svelte`.
 import { goto } from '$app/navigation';
-import { client } from '#lib/api/client.ts';
+import { client, type SocialAccount } from '#lib/api/client.ts';
 import { resolveAppPath } from '#lib/app-path.ts';
 import type { PlannableDraft } from '#lib/calendar/draft-plan.ts';
 import type { ObjectMenuEntry } from '#lib/components/object-menu-entries.svelte';
@@ -18,20 +18,36 @@ import {
 } from '#lib/publications/post-actions.ts';
 import { publicationDeleteKind, publicationMenuEntries } from '#lib/publications/post-menu.ts';
 import { showToast } from '#lib/toast.ts';
+import { reconnectAction } from '../channels/reconnect.ts';
 import { openComposerDialog } from '../composer/composer-modal.ts';
 import { addToQueue, refreshPublishViews } from './api.ts';
 import { deleteEach } from './delete-each.ts';
 import { networkDeleteMenuEntry, withNetworkDeleteEntry } from './network-deletion.ts';
+import { remedyFor, settlesItself } from './post-remedy.ts';
 import { postName } from './post-title.ts';
+import { awaitsVideoApproval } from './post-views.ts';
 import type { Publication, Rendition } from './queue.ts';
 
 interface Context {
 	canEdit: boolean;
+	account: (rendition: Rendition) => SocialAccount | undefined;
 	accountName: (rendition: Rendition) => string;
 	/** Opens a post's details. */
 	open: (post: Publication) => void;
 	/** Closes them once the post moved on. */
-	close: (postId: string) => void;
+	close: (postId: string) => Promise<void>;
+	/** Reads a post again that no list holds. */
+	refresh: (post: Publication) => void;
+	/** Opens the approval of a post, when it waits for this person's. */
+	review: (post: Publication) => (() => void) | undefined;
+}
+
+/** The one thing that gets a post further, offered on its card and in its menu. */
+export interface PostStep {
+	id: 'review' | 'approve-video' | 'reconnect' | 'retry' | 'edit-retry';
+	label: string;
+	icon: Icon;
+	run: () => void;
 }
 
 export function postHref(post: Pick<Publication, 'id'>): string {
@@ -80,9 +96,57 @@ export class PostCommands {
 			!post.renditions?.some((rendition) => rendition.delivery !== undefined)
 		);
 	}
-	edit(post: Publication) {
-		this.#context().close(post.id);
-		void openComposerDialog(postHref(post));
+	async edit(post: Publication) {
+		// The composer's address would be lost to the one the details leave behind.
+		await this.#context().close(post.id);
+		await openComposerDialog(postHref(post));
+	}
+
+	/** Every list reads the post's new state. */
+	#refresh(post: Publication) {
+		refreshPublishViews(post.workspace_id);
+		this.#context().refresh(post);
+	}
+
+	next(post: Publication): PostStep | undefined {
+		const { canEdit, account, open, review } = this.#context();
+		const approval = review(post);
+		if (approval) return { id: 'review', label: m.nav_review(), icon: 'check', run: approval };
+		if (!canEdit || post.failure_dismissed_at) return undefined;
+		const renditions = post.renditions ?? [];
+		// Nothing goes out on a channel that is signed out; a planned post waits for it.
+		const stopped = renditions.filter(
+			(item) =>
+				(item.status === 'failed' && !settlesItself(item)) ||
+				(item.status === 'scheduled' && post.status === 'scheduled')
+		);
+		const signIn = stopped.map((item) => reconnectAction(account(item))).find(Boolean);
+		if (signIn)
+			return {
+				id: 'reconnect',
+				label: m.video_editor_gate_reconnect_cta(),
+				icon: 'link',
+				run: signIn
+			};
+		const again = renditions.filter((item) => remedyFor(item) === 'retry');
+		if (again.length)
+			return {
+				id: 'retry',
+				label: m.publication_delivery_retry(),
+				icon: 'refresh',
+				run: () => void this.retry(post, ...again)
+			};
+		const refused = renditions.find((item) => remedyFor(item) === 'edit');
+		if (refused)
+			return {
+				id: 'edit-retry',
+				label: m.publication_delivery_edit_retry(),
+				icon: 'edit',
+				run: () => void this.editAndRetry(post, refused)
+			};
+		if (renditions.some(awaitsVideoApproval))
+			return { id: 'approve-video', label: m.nav_review(), icon: 'check', run: () => open(post) };
+		return undefined;
 	}
 
 	async #run(name: string, post: Publication, work: () => Promise<object | void>, failure: string) {
@@ -90,18 +154,19 @@ export class PostCommands {
 		this.busy = `${name}:${post.id}`;
 		try {
 			await work();
-			refreshPublishViews(post.workspace_id);
 			return true;
 		} catch (cause) {
 			showToast(toUserMessage(cause, failure), 'error');
 			return false;
 		} finally {
+			// Also after a refusal: the post may stand differently than it was shown.
+			this.#refresh(post);
 			this.busy = '';
 		}
 	}
 
 	#moved(post: Publication, message: string) {
-		this.#context().close(post.id);
+		void this.#context().close(post.id);
 		showToast(message, 'success');
 	}
 
@@ -125,12 +190,15 @@ export class PostCommands {
 		if (done) this.#moved(post, m.postmovo_publish_queued());
 	}
 	/** The details stay open: another account may need the same, and they show how it went. */
-	async retry(post: Publication, rendition: Rendition) {
+	async retry(post: Publication, ...renditions: readonly Rendition[]) {
 		const composer = createComposerPublicationClient(post.workspace_id);
 		const done = await this.#run(
 			'retry',
 			post,
-			() => composer.retry(post.id, rendition.social_account_id, rendition.target_key),
+			async () => {
+				for (const { social_account_id, target_key } of renditions)
+					await composer.retry(post.id, social_account_id, target_key);
+			},
 			m.activity_delivery_failed()
 		);
 		if (done) showToast(m.publication_delivery_retry_queued(), 'success');
@@ -150,14 +218,14 @@ export class PostCommands {
 			showToast(toUserMessage(response.error, m.activity_dismiss_failed_error()), 'error');
 			return;
 		}
-		refreshPublishViews(post.workspace_id);
-		this.#context().close(post.id);
+		this.#refresh(post);
+		void this.#context().close(post.id);
 		showToast(m.activity_dismissed_failed(), 'success', {
 			actionLabel: m.common_undo(),
 			onAction: () =>
 				void client
 					.DELETE('/publications/{id}/failure-dismissal', path)
-					.then(() => refreshPublishViews(post.workspace_id))
+					.then(() => this.#refresh(post))
 		});
 	}
 	async duplicate(post: Publication) {
@@ -189,7 +257,7 @@ export class PostCommands {
 			title: postName(post) || m.common_untitled_post(),
 			scheduledAt: post.scheduled_at ?? ''
 		};
-		this.#context().close(post.id);
+		void this.#context().close(post.id);
 		this.planOpen = true;
 	}
 	tag(post: Publication) {
@@ -223,7 +291,7 @@ export class PostCommands {
 		if (!first) return { ok: false };
 		const { kept, cause } = await deleteEach(posts, async (post) => {
 			await createComposerPublicationClient(post.workspace_id).delete(post.id, post.revision);
-			this.#context().close(post.id);
+			await this.#context().close(post.id);
 		});
 		refreshPublishViews(first.workspace_id);
 		if (kept.length) {
@@ -272,13 +340,15 @@ export class PostCommands {
 
 		let entries = publicationMenuEntries(post, {
 			canEdit,
-			onOpen: () => (editable ? this.edit(post) : open(post)),
+			onOpen: () => void (editable ? this.edit(post) : open(post)),
 			onDuplicate: () => void this.duplicate(post),
 			duplicating: this.busy === `duplicate:${post.id}`,
 			onCopyLink: () => void copyPublicationLink(post),
 			onDelete: (event) => this.delete(event, post),
 			extra
 		});
+		const step = this.next(post);
+		if (step) entries = [{ kind: 'item', ...step }, ...entries];
 		if (!canEdit) return entries;
 		// A post that is out can also be deleted from each network it is on.
 		const out = (post.renditions ?? []).filter((rendition) => rendition.status === 'published');

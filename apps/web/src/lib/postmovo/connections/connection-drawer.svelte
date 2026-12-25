@@ -11,7 +11,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { dotted, getLocaleTag } from '#lib/i18n.ts';
+	import { dayCount, dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryGET } from '#lib/query/transport.ts';
 	import { formatActivityTime } from '#lib/relative-time.ts';
@@ -61,12 +61,6 @@
 		new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'medium' }).format(new Date(value));
 	const daysUntil = (value: string) =>
 		Math.max(0, Math.ceil((new Date(value).getTime() - Date.now()) / 86_400_000));
-	const days = (count: number) =>
-		new Intl.NumberFormat(getLocaleTag(), {
-			style: 'unit',
-			unit: 'day',
-			unitDisplay: 'long'
-		}).format(count);
 </script>
 
 <Drawer.Root bind:open>
@@ -129,7 +123,7 @@
 					</PanelRow>
 					{#if details.expires_at}
 						<PanelRow icon="time" label={m.postmovo_connections_expires_in()}
-							>{days(daysUntil(details.expires_at))}</PanelRow
+							>{dayCount(daysUntil(details.expires_at))}</PanelRow
 						>
 						<PanelRow icon="calendar" label={m.postmovo_connections_expires_on()}
 							>{day(details.expires_at)}</PanelRow

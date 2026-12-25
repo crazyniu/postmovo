@@ -22,6 +22,7 @@
 		rowName,
 		selected = $bindable([]),
 		selectable = false,
+		order = $bindable(),
 		onopen,
 		actions,
 		menu,
@@ -39,6 +40,8 @@
 		rowName: (row: Row) => string;
 		selected?: string[];
 		selectable?: boolean;
+		/** What the rows are sorted by; a page that keeps it in its address binds it. */
+		order?: TableOrder;
 		onopen?: (row: Row) => void;
 		actions?: (row: Row) => readonly MoreAction[];
 		/** A menu of its own instead of `actions`. */
@@ -52,7 +55,6 @@
 		rowTestId?: string;
 	} = $props();
 
-	let order = $state<TableOrder>();
 	const sorted = $derived(sortRows(rows, columns, order, getLocaleTag()));
 	const directionOf = (column: TableColumn<Row>) => {
 		if (column.sort?.on) return 'descending';
