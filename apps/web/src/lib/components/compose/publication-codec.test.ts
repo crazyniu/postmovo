@@ -231,6 +231,7 @@ describe('publication-codec hydration and serialization', () => {
 			getVariantContent: (accountId, postKey) =>
 				accountId === 'yt-1' && postKey === 'p1' ? 'Custom part one' : null,
 			getVariantMediaIds: () => null,
+			mediaMadeFrom: () => null,
 			nativeDescriptionKey: () => 'description',
 			joinedDescriptionKey: () => 'description',
 			authoredJoinedBody: () => 'Custom part one\n\nPart two'
@@ -256,5 +257,142 @@ describe('publication-codec hydration and serialization', () => {
 				media: []
 			}
 		]);
+	});
+
+	it("keeps which of the post's files an account's own were made from", () => {
+		const posts = [
+			{ key: 'p1', content: 'One', mediaIds: ['big'] },
+			{ key: 'p2', content: 'Two', mediaIds: ['clip'] }
+		];
+		const own = (mediaId: string) => ({
+			content: '',
+			mediaIds: [mediaId],
+			contentInherited: true,
+			mediaInherited: false
+		});
+		const variants = new Map<string, Record<string, ReturnType<typeof own>>>([
+			['parts', { p1: own('small'), p2: own('clip') }],
+			['joined', { p1: own('big'), p2: own('short') }]
+		]);
+		const capability = {
+			provider: 'x',
+			profile: 'thread',
+			output_profile: 'x.post',
+			capability_revision: 'rev-1',
+			compatible: true,
+			settings: []
+		};
+		const madeFrom = new Map([
+			['parts p1', ['big']],
+			['joined p2', ['clip']]
+		]);
+		const payload = buildComposerPublicationPayload({
+			targetPublicationID: 'pub-3',
+			mode: 'thread',
+			workspaceId: 'ws-1',
+			selectedAccounts: ['parts', 'joined'].map((id) => ({
+				id,
+				platform: 'x',
+				account_username: id
+			})),
+			posts,
+			linkUrl: '',
+			socialSetId: '',
+			requestedOutputProfiles: {},
+			formatLockedByAccount: {},
+			scheduleOverridesByAccount: {},
+			settingsByAccount: {},
+			segmentSettingsByPost: {},
+			mediaSettingsByAccount: {},
+			captionMentionsByAccount: {},
+			variants,
+			capabilities: [],
+			resolvedCapabilities: {
+				parts: { ...capability, segment_strategy: 'preserve' },
+				joined: { ...capability, segment_strategy: 'join' }
+			},
+			mediaMimeTypes: new Map(),
+			mediaAltTexts: new Map(),
+			aiAppliedStrategies: [],
+			aiAttachmentRequirements: {},
+			settingsForAccount: () => ({}),
+			getVariantContent: () => null,
+			getVariantMediaIds: (accountId, postKey) =>
+				variants.get(accountId)?.[postKey].mediaIds ?? null,
+			mediaMadeFrom: (accountId, postKey) => madeFrom.get(`${accountId} ${postKey}`) ?? null,
+			nativeDescriptionKey: () => undefined,
+			joinedDescriptionKey: () => undefined,
+			authoredJoinedBody: () => ''
+		});
+		const [parts, joined] = payload.renditions;
+		expect(parts.segments.map((segment) => segment.settings.media_from_post)).toEqual([
+			[['big']],
+			undefined
+		]);
+		expect(joined.segments[0].settings.media_from_post).toEqual([null, ['clip']]);
+
+		const stored = { status: 'draft', error_retryable: false } as const;
+		const picture = {
+			mime_type: 'image/jpeg',
+			role: 'attachment',
+			size: 1,
+			original_filename: '',
+			width: 1,
+			height: 1,
+			duration_ms: 0,
+			frame_rate: 0,
+			aspect_ratio: '1:1',
+			dominant_type: 'image',
+			analysis_status: 'ready',
+			public_url_ready: true,
+			public_url_status: 200,
+			url: ''
+		};
+		const hydrated = hydrateCanonicalPublication({
+			publication: {
+				id: 'pub-3',
+				revision: 1,
+				metadata: {},
+				segments: payload.segments.map((segment, position) => ({
+					...segment,
+					position,
+					media: [],
+					settings: {}
+				})),
+				renditions: payload.renditions.map((rendition) => ({
+					...rendition,
+					...stored,
+					id: rendition.social_account_id,
+					publication_id: 'pub-3',
+					platform: 'x',
+					target_key: rendition.social_account_id,
+					delivery_mode: 'automatic',
+					media: [],
+					segments: rendition.segments.map((segment, position) => ({
+						...segment,
+						...stored,
+						id: `${rendition.social_account_id}-${position}`,
+						position,
+						media: segment.media.map(({ media_id }, display_order) => ({
+							...picture,
+							id: media_id,
+							display_order
+						}))
+					}))
+				}))
+			},
+			posts,
+			existingVariants: new Map(),
+			mediaAltTexts: new Map()
+		});
+		expect(hydrated.mediaMadeFrom).toEqual({
+			parts: { p1: ['big'] },
+			joined: { p2: ['clip'] }
+		});
+		expect(hydrated.variants.get('parts')?.p1).toMatchObject({
+			mediaIds: ['small'],
+			mediaInherited: false
+		});
+		expect(hydrated.segmentSettingsByPost.p1.parts).not.toHaveProperty('media_from_post');
 	});
 });
