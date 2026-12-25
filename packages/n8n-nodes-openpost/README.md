@@ -27,7 +27,7 @@ The node exposes a curated automation surface generated from PostMovo's canonica
 
 - Workspace: Get Many
 - Account: Get Many, Get Destination Options, Get Provider Readiness
-- Social Set: Get, Get Many
+- Channel Group: Get, Get Many
 - Posting Schedule: Get Next Available Slot
 - Media: Get Many, Upload Binary
 - Post: Create, Get, Get Many, Update, Set Variants, Validate, Schedule, Cancel, Publish Now, Retry Failed Variants, Get Events

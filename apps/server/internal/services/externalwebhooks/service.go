@@ -263,7 +263,7 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "OpenPost-Webhooks/1.0")
+	req.Header.Set("User-Agent", "PostMovo-Webhooks/1.0")
 	req.Header.Set("X-OpenPost-Delivery", delivery.ID)
 	req.Header.Set("X-OpenPost-Event", delivery.EventType)
 	req.Header.Set("X-OpenPost-Timestamp", timestamp)

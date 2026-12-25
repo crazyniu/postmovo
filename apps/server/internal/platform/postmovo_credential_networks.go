@@ -46,6 +46,10 @@ func (e *CredentialError) Error() string { return e.Message }
 // without a user agent, such as DEV and many WordPress firewalls.
 const credentialNetworkUserAgent = "PostMovo/1.0 (+https://postmovo.com)"
 
+// linkPreviewUserAgent is what a website sees when PostMovo reads a page for a
+// link card.
+const linkPreviewUserAgent = "PostMovoLinkPreview/1.0 (+https://postmovo.com)"
+
 func credentialGrantDescriptor(project, protocol string) AuthorizationGrantDescriptor {
 	return AuthorizationGrantDescriptor{
 		ProjectID:     project,

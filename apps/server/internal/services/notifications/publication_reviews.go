@@ -81,7 +81,7 @@ func materializePostReview(value semanticOutcome) (createInput, error) {
 		input.Href = "/publications/" + url.PathEscape(id) + "?workspace_id=" + url.QueryEscape(value.workspaceID)
 	}
 	if state == "changes_requested" {
-		input.Title = "Client requested changes"
+		input.Title = "Changes requested"
 		input.Body = "Read the feedback and send a revised version for review."
 		input.Href = "/publications/" + url.PathEscape(id) + "?workspace_id=" + url.QueryEscape(value.workspaceID)
 	}
@@ -98,7 +98,7 @@ func materializePostReviewBatch(value semanticOutcome, count int) createInput {
 	if state, _ := value.payload["state"].(string); state == "approved" {
 		actor, _ := value.payload["actor_name"].(string)
 		if actor == "" {
-			actor = "Your client"
+			actor = "An approver"
 		}
 		input.Title = actor + " approved " + posts
 		input.Body = "They're scheduled and go out by themselves."

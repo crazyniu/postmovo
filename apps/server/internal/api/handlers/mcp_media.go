@@ -725,7 +725,7 @@ func (h *MCPHandler) fetchRemoteMedia(ctx context.Context, rawURL, requestedFile
 	if err != nil {
 		return nil, "", "", nil, &mcpError{Code: -32602, Message: "invalid url"}
 	}
-	req.Header.Set("User-Agent", "openpost-mcp-media/"+h.serverVersion)
+	req.Header.Set("User-Agent", "postmovo-mcp-media/"+h.serverVersion)
 	resp, err := remoteMediaHTTPClient().Do(req)
 	if err != nil {
 		return nil, "", "", nil, &mcpError{Code: -32602, Message: "failed to fetch media url"}

@@ -108,6 +108,27 @@ func PrincipalCanAccessREST(principal *Principal, operationID ...string) bool {
 	}
 }
 
+// restRefusal says what a refused key, connected app or AI tool would need. The
+// names are the access levels a person chooses when they make a key.
+func restRefusal(principal *Principal, operationID ...string) string {
+	if principal != nil && principal.Scope == apitokens.ScopeExternalApp {
+		if len(operationID) == 1 {
+			if scope, ok := delegatedOperationScopes[strings.TrimSpace(operationID[0])]; ok {
+				return "This app was not given the permission " + scope + ". Connect it again and allow it."
+			}
+		}
+		return "Connected apps can't use this part of the API."
+	}
+	if principal != nil && (principal.Scope == apitokens.ScopeAPIRead || principal.Scope == apitokens.ScopeAPIWrite) {
+		needed := "CLI and automation"
+		if catalogOperationAllowed(operationID, automationcatalog.AccessWrite) || operationAllowed(operationID, legacyRESTWriteOperations) {
+			needed = "REST API read and change"
+		}
+		return `This API key can't do that. Use a key with the access level "` + needed + `".`
+	}
+	return `This sign-in is for AI tools only. Use an API key with the access level "REST API read" or higher.`
+}
+
 func externalAppOperationAllowed(principal *Principal, operationIDs []string) bool {
 	if strings.TrimSpace(principal.InstallationID) == "" || len(operationIDs) != 1 {
 		return false
@@ -120,40 +141,43 @@ func delegatedOperationAllowed(scopeSet, operationID string) bool {
 	for _, scope := range strings.Fields(scopeSet) {
 		scopes[scope] = struct{}{}
 	}
-	required := map[string]string{
-		"list-workspaces":                      "workspace:read",
-		"list-accounts":                        "accounts:read",
-		"lookup-account-mentions":              "accounts:read",
-		"list-media":                           "media:read",
-		"list-publications":                    "publications:read",
-		"get-publication":                      "publications:read",
-		"list-publication-events":              "publications:read",
-		"validate-publication":                 "publications:read",
-		"preview-text-card":                    "publications:read",
-		"create-publication":                   "drafts:write",
-		"update-publication":                   "drafts:write",
-		"upsert-publication-renditions":        "drafts:write",
-		"create-media-upload-session":          "media:write",
-		RESTOperationUploadMediaSessionContent: "media:write",
-		"complete-media-upload-session":        "media:write",
-		"sign-media-upload-session-parts":      "media:write",
-		"abort-media-upload-session":           "media:write",
-		"prepare-media-image":                  "media:write",
-		"optimize-media-image":                 "media:write",
-		"schedule-publication":                 "publications:schedule",
-		"publish-publication-now":              "publications:publish",
-		"cancel-publication":                   "publications:cancel",
-		"create-external-webhook":              "events:subscribe",
-		"list-external-webhooks":               "events:subscribe",
-		"list-external-webhook-deliveries":     "events:subscribe",
-		"delete-external-webhook":              "events:subscribe",
-	}
-	requiredScope, ok := required[strings.TrimSpace(operationID)]
+	requiredScope, ok := delegatedOperationScopes[strings.TrimSpace(operationID)]
 	if !ok {
 		return false
 	}
 	_, ok = scopes[requiredScope]
 	return ok
+}
+
+// delegatedOperationScopes names the permission a connected app needs for each
+// operation. An operation that is not listed is closed to connected apps.
+var delegatedOperationScopes = map[string]string{
+	"list-workspaces":                      "workspace:read",
+	"list-accounts":                        "accounts:read",
+	"lookup-account-mentions":              "accounts:read",
+	"list-media":                           "media:read",
+	"list-publications":                    "publications:read",
+	"get-publication":                      "publications:read",
+	"list-publication-events":              "publications:read",
+	"validate-publication":                 "publications:read",
+	"preview-text-card":                    "publications:read",
+	"create-publication":                   "drafts:write",
+	"update-publication":                   "drafts:write",
+	"upsert-publication-renditions":        "drafts:write",
+	"create-media-upload-session":          "media:write",
+	RESTOperationUploadMediaSessionContent: "media:write",
+	"complete-media-upload-session":        "media:write",
+	"sign-media-upload-session-parts":      "media:write",
+	"abort-media-upload-session":           "media:write",
+	"prepare-media-image":                  "media:write",
+	"optimize-media-image":                 "media:write",
+	"schedule-publication":                 "publications:schedule",
+	"publish-publication-now":              "publications:publish",
+	"cancel-publication":                   "publications:cancel",
+	"create-external-webhook":              "events:subscribe",
+	"list-external-webhooks":               "events:subscribe",
+	"list-external-webhook-deliveries":     "events:subscribe",
+	"delete-external-webhook":              "events:subscribe",
 }
 
 func catalogOperationAllowed(operationIDs []string, allowed ...automationcatalog.Access) bool {
@@ -362,7 +386,7 @@ func AuthMiddleware(api huma.API, authenticator Authenticator) func(ctx huma.Con
 			return
 		}
 		if !PrincipalCanAccessREST(principal, contextOperationID(ctx)) {
-			_ = huma.WriteErr(api, ctx, http.StatusForbidden, "token is not authorized for this API resource")
+			_ = huma.WriteErr(api, ctx, http.StatusForbidden, restRefusal(principal, contextOperationID(ctx)))
 			return
 		}
 
@@ -622,7 +646,7 @@ func BearerMiddleware(authenticator Authenticator, operationID ...string) echo.M
 				return c.JSON(http.StatusForbidden, map[string]string{string(errorKey): "cross-site session request rejected"})
 			}
 			if !PrincipalCanAccessREST(principal, operationID...) {
-				return c.JSON(http.StatusForbidden, map[string]string{string(errorKey): "token is not authorized for this API resource"})
+				return c.JSON(http.StatusForbidden, map[string]string{string(errorKey): restRefusal(principal, operationID...)})
 			}
 
 			AttachPrincipal(c, principal)

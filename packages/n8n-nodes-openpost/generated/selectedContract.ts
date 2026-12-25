@@ -402,7 +402,7 @@ export const selectedContract = {
         ],
       },
       resource: "socialSet",
-      resourceLabel: "Social Set",
+      resourceLabel: "Channel Group",
       result: {
         body_path: "",
       },
@@ -448,8 +448,8 @@ export const selectedContract = {
         {
           apiName: "id",
           body: false,
-          description: "Social Set ID",
-          displayName: "Social Set",
+          description: "Channel group ID",
+          displayName: "Channel Group",
           location: "path",
           name: "socialSetId",
           nodeType: "string",
@@ -478,7 +478,7 @@ export const selectedContract = {
         ],
       },
       resource: "socialSet",
-      resourceLabel: "Social Set",
+      resourceLabel: "Channel Group",
       result: {
         id_path: "id",
       },
@@ -2923,7 +2923,7 @@ export const selectedContract = {
       synthetic: false,
     },
   ],
-  checksum: "cdea29448da6cee5c35bd23b4d4436243b11b61bbafbd4e175d8eb15151e664d",
+  checksum: "27e733d3119fee1826d3273849fbc44b16e7daa5d063961c8d676d1a3fc89d64",
   findings: [
     {
       code: "selector-metadata-missing",

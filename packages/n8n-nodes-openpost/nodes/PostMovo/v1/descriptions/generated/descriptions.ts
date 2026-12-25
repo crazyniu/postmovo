@@ -13,6 +13,10 @@ export const generatedDescriptionProperties = [
         value: "account",
       },
       {
+        name: "Channel Group",
+        value: "socialSet",
+      },
+      {
         name: "Job",
         value: "job",
       },
@@ -27,10 +31,6 @@ export const generatedDescriptionProperties = [
       {
         name: "Posting Schedule",
         value: "postingSchedule",
-      },
-      {
-        name: "Social Set",
-        value: "socialSet",
       },
       {
         name: "Tracked Link",
@@ -76,6 +76,30 @@ export const generatedDescriptionProperties = [
       },
     ],
     default: "getDestinationOptions",
+  },
+  {
+    displayName: "Operation",
+    name: "operation",
+    type: "options",
+    noDataExpression: true,
+    displayOptions: {
+      show: {
+        resource: ["socialSet"],
+      },
+    },
+    options: [
+      {
+        action: "Get a channel group",
+        name: "Get",
+        value: "get",
+      },
+      {
+        action: "Get many channel groups",
+        name: "Get Many",
+        value: "getMany",
+      },
+    ],
+    default: "get",
   },
   {
     displayName: "Operation",
@@ -207,30 +231,6 @@ export const generatedDescriptionProperties = [
       },
     ],
     default: "getNextAvailableSlot",
-  },
-  {
-    displayName: "Operation",
-    name: "operation",
-    type: "options",
-    noDataExpression: true,
-    displayOptions: {
-      show: {
-        resource: ["socialSet"],
-      },
-    },
-    options: [
-      {
-        action: "Get a social set",
-        name: "Get",
-        value: "get",
-      },
-      {
-        action: "Get many social sets",
-        name: "Get Many",
-        value: "getMany",
-      },
-    ],
-    default: "get",
   },
   {
     displayName: "Operation",
@@ -587,7 +587,7 @@ export const generatedDescriptionProperties = [
     ],
   },
   {
-    displayName: "Social Set",
+    displayName: "Channel Group",
     name: "socialSetId",
     type: "resourceLocator",
     default: {
@@ -600,7 +600,7 @@ export const generatedDescriptionProperties = [
         operation: ["get"],
       },
     },
-    description: "Social Set ID",
+    description: "Channel group ID",
     required: true,
     modes: [
       {

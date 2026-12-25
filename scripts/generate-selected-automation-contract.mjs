@@ -343,7 +343,8 @@ export const desiredActions = [
 const resourceLabels = {
   workspace: "Workspace",
   account: "Account",
-  socialSet: "Social Set",
+  // The API calls a channel group a social set; people only know the group.
+  socialSet: "Channel Group",
   postingSchedule: "Posting Schedule",
   media: "Media",
   post: "Post",
@@ -851,7 +852,7 @@ function postField(options = {}) {
 }
 
 function socialSetField(options = {}) {
-  return field("socialSetId", "id", "Social Set", "Social Set ID.", {
+  return field("socialSetId", "id", "Channel Group", "Channel group ID.", {
     required: true,
     selector: "searchSocialSets",
     location: "path",

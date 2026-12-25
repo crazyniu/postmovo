@@ -97,7 +97,7 @@ func fetchLinkImage(ctx context.Context, rawURL string) ([]byte, error) {
 		return nil, err
 	}
 	req.Header.Set("Accept", "image/*")
-	req.Header.Set("User-Agent", "OpenPostLinkPreview/1.0")
+	req.Header.Set("User-Agent", linkPreviewUserAgent)
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
