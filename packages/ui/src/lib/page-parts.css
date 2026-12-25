@@ -1688,6 +1688,19 @@
     padding: calc(var(--theme-page-gutter) * 2) var(--theme-page-gutter);
     overflow-y: auto;
   }
+  /* The buttons that turn to the previous and the next account stand beside the post. */
+  [data-slot="preview-turn"] {
+    display: flex;
+    flex: 1 1 0%;
+    align-items: center;
+    min-height: 0;
+    padding-inline: 0.75rem;
+  }
+  [data-slot="preview-turn"] > [data-slot="preview-stage"] {
+    align-self: stretch;
+    min-width: 0;
+    padding-inline: 0.75rem;
+  }
   [data-slot="preview-card"] {
     width: 100%;
     max-width: 25rem;
