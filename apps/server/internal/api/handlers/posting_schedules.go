@@ -634,8 +634,12 @@ var suggestionTemplates = map[int][]suggestionSlot{
 }
 
 // existingScheduleSlots clears the workspace schedule when replacing, otherwise
-// returns the slots already present so suggestions never duplicate them.
+// returns the slots already present so suggestions never duplicate them. The lock
+// is the one AI tools take to save a time: neither misses what the other adds.
 func existingScheduleSlots(ctx context.Context, tx bun.Tx, workspaceID, socialAccountID string, replace bool) (map[[3]int]bool, error) {
+	if err := lockPostingTimes(ctx, tx, workspaceID); err != nil {
+		return nil, huma.Error500InternalServerError("failed to lock the posting times")
+	}
 	existing := map[[3]int]bool{}
 	if replace {
 		del := tx.NewDelete().Model((*models.PostingSchedule)(nil)).Where("workspace_id = ?", workspaceID)
