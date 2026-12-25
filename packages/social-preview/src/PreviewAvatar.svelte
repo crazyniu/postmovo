@@ -20,12 +20,13 @@
   let loadedUrl = $state<string | undefined>();
   // The letters the channel's own avatar has: `monogramFor` in @openpost/ui.
   const initials = $derived.by(() => {
-    const words = identity.displayName
+    const name = identity.displayName.trim().replace(/^@+/, "");
+    const words = name
       .split(/\s+/u)
       .map((word) => word.match(/[\p{L}\p{N}]/gu) ?? [])
       .filter((letters) => letters.length > 0);
     const letters = words.length > 1 ? [words[0]![0], words.at(-1)![0]] : words[0]?.slice(0, 2);
-    return letters?.join("").toUpperCase() || Array.from(identity.displayName.trim())[0] || "?";
+    return letters?.join("").toUpperCase() || Array.from(name)[0] || "?";
   });
   const showImage = $derived(
     Boolean(identity.avatarUrl) && failedUrl !== identity.avatarUrl,

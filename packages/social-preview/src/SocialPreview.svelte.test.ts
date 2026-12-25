@@ -43,14 +43,24 @@ describe("SocialPreview destination presentations", () => {
 
   it("gives an account the letters its own avatar has in the app", async () => {
     const letters: (string | undefined)[] = [];
-    for (const displayName of ["Window Seat", "Ana Maria Costa", "north", "☕ Coffee (EU)", "🎉"]) {
+    for (const displayName of [
+      "Window Seat",
+      "Ana Maria Costa",
+      "north",
+      "☕ Coffee (EU)",
+      "🎉",
+      "@🎉",
+      "@@!",
+      "@",
+      "@@north",
+    ]) {
       const screen = await render(SocialPreview, {
         model: { ...previewModel("x"), identity: { displayName, handle: "someone" } },
       });
       letters.push(screen.container.querySelector(".preview-avatar")?.textContent?.trim());
       screen.unmount();
     }
-    expect(letters).toEqual(["WS", "AC", "NO", "CE", "🎉"]);
+    expect(letters).toEqual(["WS", "AC", "NO", "CE", "🎉", "🎉", "!", "?", "NO"]);
   });
 
   it("shows English chrome by default and the host's labels when it passes them", async () => {
