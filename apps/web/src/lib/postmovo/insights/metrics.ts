@@ -1,5 +1,5 @@
 // The names, icons, colours and written forms of the Analytics page's numbers.
-import { getLocaleTag } from '#lib/i18n.ts';
+import { getLocaleTag, withSign } from '#lib/i18n.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { timeLocale } from '../preferences/personal.svelte.ts';
 import { formatShare, numberLabels } from '../publish/number-labels.ts';
@@ -42,10 +42,10 @@ export function rateText(rate: number | null | undefined): string {
 }
 /** A change with its sign: "+12%". */
 export function changeText(change: number): string {
-	return `${change > 0 ? '+' : change < 0 ? '−' : ''}${formatShare(Math.abs(change))}`;
+	return withSign(change, formatShare(Math.abs(change)));
 }
 export function signed(value: number): string {
-	return `${value > 0 ? '+' : value < 0 ? '−' : ''}${compact(Math.abs(value))}`;
+	return withSign(value, compact(Math.abs(value)));
 }
 
 /**

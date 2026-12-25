@@ -1,6 +1,7 @@
 // PostMovo fork: the Insights PDF report. Each section is drawn on an A4
 // canvas from the numbers the page already shows, then the pages go through
 // the Image Editor's JPEG-page PDF builder.
+import { getTextDirection } from '#lib/paraglide/runtime.js';
 import { buildPdfFromJpegPages, type PdfImagePage } from '#lib/pdf-export.ts';
 import { fitText, wrapText } from './report-text.ts';
 
@@ -71,6 +72,24 @@ const font = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 type Ctx = CanvasRenderingContext2D;
 
+// Arabic is read from the right: its pages are drawn in a mirror, and only words and pictures
+// are turned back. So `x` is the distance from the edge where a line starts, in every language.
+const mirrored = () => getTextDirection() === 'rtl';
+
+function turnedBack(ctx: Ctx, x: number, width: number, draw: (x: number) => void) {
+	if (!mirrored()) return draw(x);
+	ctx.save();
+	ctx.translate(x + width, 0);
+	ctx.scale(-1, 1);
+	draw(0);
+	ctx.restore();
+}
+
+const strong = /[\p{L}\u200e\u200f]/u;
+const rightToLeft = /[\u0590-\u08ff\u200f\ufb1d-\ufdff\ufe70-\ufefc]/;
+/** A text runs the way its first letter does, as with `dir="auto"`. */
+const runsLeft = (value: string) => rightToLeft.test(strong.exec(value)?.[0] ?? '');
+
 function newPage() {
 	const canvas = document.createElement('canvas');
 	canvas.width = pageWidth * scale;
@@ -81,6 +100,10 @@ function newPage() {
 	ctx.fillStyle = '#ffffff';
 	ctx.fillRect(0, 0, pageWidth, pageHeight);
 	ctx.textBaseline = 'alphabetic';
+	if (mirrored()) {
+		ctx.translate(pageWidth, 0);
+		ctx.scale(-1, 1);
+	}
 	return { canvas, ctx };
 }
 
@@ -95,7 +118,9 @@ function text(
 ) {
 	ctx.font = `${weight} ${size}px ${font}`;
 	ctx.fillStyle = color;
-	ctx.fillText(value, x, y);
+	ctx.direction = runsLeft(value) ? 'rtl' : 'ltr';
+	ctx.textAlign = mirrored() ? 'right' : 'left';
+	turnedBack(ctx, x, 0, (start) => ctx.fillText(value, start, y));
 }
 
 function fit(ctx: Ctx, value: string, width: number) {
@@ -103,7 +128,11 @@ function fit(ctx: Ctx, value: string, width: number) {
 }
 
 function wrap(ctx: Ctx, value: string, width: number, lines: number) {
-	return wrapText((part) => ctx.measureText(part).width, value, width, lines);
+	// Every line runs the way the whole text does.
+	const mark = runsLeft(value) ? '\u200f' : '\u200e';
+	return wrapText((part) => ctx.measureText(part).width, value, width, lines).map(
+		(part) => mark + part
+	);
 }
 
 function box(ctx: Ctx, x: number, y: number, w: number, h: number) {
@@ -161,29 +190,32 @@ function chart(
 	ctx.lineWidth = 2;
 	ctx.lineJoin = 'round';
 	ctx.beginPath();
-	points.forEach((point, index) => {
-		const px = left + (index / (points.length - 1)) * width;
+	// Time runs from left to right in every language, as in the charts of the app.
+	const days = mirrored() ? points.toReversed() : points;
+	days.forEach((point, index) => {
+		const px = left + (index / (days.length - 1)) * width;
 		const py = top + height - ((point.value - min) / (max - min)) * height;
 		if (index === 0) ctx.moveTo(px, py);
 		else ctx.lineTo(px, py);
 	});
 	ctx.stroke();
 	ctx.lineWidth = 1;
-	text(ctx, points[0].date, left, y + h - 8, 10, muted);
+	text(ctx, days[0].date, left, y + h - 8, 10, muted);
 	ctx.font = `400 10px ${font}`;
-	const last = points[points.length - 1].date;
+	const last = days[days.length - 1].date;
 	text(ctx, last, left + width - ctx.measureText(last).width, y + h - 8, 10, muted);
 }
 
 function drawCover(input: ReportInput) {
 	const { canvas, ctx } = newPage();
 	let y = 260;
-	if (input.logo) {
+	const { logo } = input;
+	if (logo) {
 		const size = 96;
-		const ratio = input.logo.naturalWidth / input.logo.naturalHeight || 1;
+		const ratio = logo.naturalWidth / logo.naturalHeight || 1;
 		const w = ratio >= 1 ? size : size * ratio;
 		const h = ratio >= 1 ? size / ratio : size;
-		ctx.drawImage(input.logo, margin, y - h, w, h);
+		turnedBack(ctx, margin, w, (x) => ctx.drawImage(logo, x, y - h, w, h));
 		y += 40;
 	}
 	ctx.font = `700 34px ${font}`;
@@ -217,7 +249,7 @@ function drawSummary(input: ReportInput) {
 			if (kpi.delta) {
 				ctx.font = `700 22px ${font}`;
 				const width = ctx.measureText(kpi.value).width;
-				const color = kpi.delta.startsWith('−') ? fell : rose;
+				const color = kpi.delta.includes('−') ? fell : rose;
 				text(ctx, kpi.delta, x + 22 + width, ty + 58, 12, color, 600);
 			}
 		} else {

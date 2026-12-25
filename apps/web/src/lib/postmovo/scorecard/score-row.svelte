@@ -4,6 +4,7 @@
 	import * as Card from '@openpost/ui/components/card';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import { withSign } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import ScoreCard from './score-card.svelte';
@@ -74,7 +75,7 @@
 		>
 			{#if change !== 0}
 				<Badge variant={change > 0 ? 'success' : 'secondary'}
-					>{change > 0 ? `+${change}` : `−${-change}`}</Badge
+					>{withSign(change, String(Math.abs(change)))}</Badge
 				>
 			{/if}
 		</ScoreCard>

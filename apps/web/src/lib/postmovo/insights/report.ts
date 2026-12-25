@@ -2,6 +2,7 @@
 // shared summary, and the PDF and Markdown reports.
 import type { components } from '#lib/api/types.js';
 import { analyticsMetricLabel } from '#lib/analytics-metric-label.ts';
+import { dotted } from '#lib/i18n.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { getPlatformName } from '#lib/utils.ts';
 import { formatWatchTime } from '../watch-time.ts';
@@ -111,7 +112,10 @@ export function reportContent({
 			{ label: m.analytics_summary_followers(), points: points(overview?.trends?.followers) }
 		],
 		posts: posts.map((post) => ({
-			meta: `${accountName(post.account_id) || getPlatformName(post.platform)} · ${formatDay(post.published_at)}`,
+			meta: dotted([
+				accountName(post.account_id) || getPlatformName(post.platform),
+				formatDay(post.published_at)
+			]),
 			text: post.title || post.excerpt,
 			views: post.visibility ? compact(post.visibility.value) : '–',
 			engagement: compact(post.engagement)

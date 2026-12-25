@@ -6,6 +6,7 @@
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
+	import { dotted } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { formatActivityTime, formatFullTimestamp } from '#lib/relative-time.ts';
 	import IconTile from '../kit/icon-tile.svelte';
@@ -43,7 +44,7 @@
 					<li class="grid gap-0.5" data-testid="team-event">
 						<span class="break-words">{accessEventText(event)}</span>
 						<span class="text-muted-foreground" title={formatFullTimestamp(event.created_at)}>
-							{[event.actor_name, formatActivityTime(event.created_at)].filter(Boolean).join(' · ')}
+							{dotted([event.actor_name, formatActivityTime(event.created_at)])}
 						</span>
 					</li>
 				{/each}

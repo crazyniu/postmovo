@@ -37,13 +37,21 @@ export function getCurrentLocale(): Locale {
  * "Facebook · 25 ديسمبر" is read with the network and the date falls apart.
  */
 export function dotted(parts: readonly (string | number | false | null | undefined)[]): string {
-	const said = parts.filter((part) => part || part === 0);
-	return said.map((part) => isolated(String(part))).join(' · ');
+	return joined(parts.filter((part) => part || part === 0).map(String), ' · ');
 }
 
 /** Names one after the other, with the comma of the reader's language. */
 export function commaList(names: readonly string[]): string {
-	return names.map(isolated).join(comma(getCurrentLocale()));
+	return joined(names, comma(getCurrentLocale()));
+}
+
+/**
+ * A `<bdi>` or an isolate around the text takes its direction from the first letter outside the
+ * isolated parts. There is none, so a mark at the start says it: from right to left.
+ */
+function joined(parts: readonly string[], separator: string): string {
+	const text = parts.map(isolated).join(separator);
+	return text && getTextDirection() === 'rtl' ? `\u200f${text}` : text;
 }
 
 function comma(locale: Locale): string {
@@ -62,6 +70,12 @@ function comma(locale: Locale): string {
 /** A handle, a size or a date that keeps its own order inside right-to-left text. */
 export function isolated(text: string): string {
 	return getTextDirection() === 'rtl' ? `\u2068${text}\u2069` : text;
+}
+
+/** "+12" and "−12". In right-to-left text the sign would slip behind its number without the mark. */
+export function withSign(value: number, size: string): string {
+	const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+	return sign && getTextDirection() === 'rtl' ? `\u200e${sign}${size}` : `${sign}${size}`;
 }
 
 /** "+3" for what is there but not shown. */
