@@ -461,10 +461,57 @@ export interface SocialAccount {
   [key: string]: unknown;
 }
 
+/** Readiness facts reported by the instance, not assumed provider support. */
+export interface ProviderReadinessFacts {
+  configuration: string;
+  local_test: string;
+  live_certification: string;
+  approval: string;
+  authorization: string;
+  control: string;
+  policy: string;
+}
+
+export interface ProviderReadinessBlocker {
+  code: string;
+  detail?: string;
+}
+
+export interface ProviderReadinessDecision {
+  state: string;
+  executable: boolean;
+  connectable: boolean;
+  publishable: boolean;
+  discoverable: boolean;
+  observable: boolean;
+  analytics_ready: boolean;
+  advertisable: boolean;
+  facts: ProviderReadinessFacts;
+  contract_digest?: string;
+  blockers?: ProviderReadinessBlocker[] | null;
+}
+
+export interface ProviderCredentialField {
+  key: string;
+  kind: "text" | "url" | "password";
+}
+
 /** A network available on the instance. */
 export interface ProviderInfo {
   platform: string;
-  display_name?: string;
+  display_name: string;
+  auth_mode: string;
+  configured: boolean;
+  readiness: ProviderReadinessDecision;
+  capabilities?: string[] | null;
+  configured_connection_modes?: string[] | null;
+  connection_modes?: string[] | null;
+  connection_readiness?: Record<string, ProviderReadinessDecision>;
+  credential_fields?: ProviderCredentialField[] | null;
+  description?: string;
+  instance_url?: string;
+  name?: string;
+  status?: string;
   [key: string]: unknown;
 }
 
@@ -482,10 +529,34 @@ export interface DestinationOptionGroups {
   [group: string]: DestinationOption[];
 }
 
+export interface ProviderReadinessProfile {
+  social_account_id: string;
+  output_profile: string;
+  immediate: ProviderReadinessDecision;
+  scheduled: ProviderReadinessDecision;
+}
+
+export interface ProviderReadinessAccount {
+  social_account_id: string;
+  analytics?: ProviderReadinessDecision;
+}
+
 /** Setup state and blockers for a network, from `accounts.readiness`. */
 export interface ProviderReadiness {
-  platform?: string;
-  status?: string;
+  provider: string;
+  state: string;
+  connectable: boolean;
+  advertisable: boolean;
+  facts: ProviderReadinessFacts;
+  configured_app_state: string;
+  connected_accounts: number;
+  blocking_issues?: string[] | null;
+  profiles?: ProviderReadinessProfile[] | null;
+  accounts?: ProviderReadinessAccount[] | null;
+  /** @deprecated The wire field is `provider`, not `platform`. */
+  platform?: never;
+  /** @deprecated The wire field is `state`, not `status`. */
+  status?: never;
   [key: string]: unknown;
 }
 
