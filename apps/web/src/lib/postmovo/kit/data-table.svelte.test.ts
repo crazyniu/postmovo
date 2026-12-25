@@ -35,13 +35,14 @@ it('sorts by the column whose head is clicked, and opens the row that stands the
 
 	await page.getByRole('button', { name: 'Used' }).click();
 	await expect.poll(shown).toEqual(['Alpha', 'Beta', 'Gamma']);
-	const head = page.getByRole('columnheader', { name: 'Used' });
-	await expect.element(head).toHaveAttribute('aria-sort', 'descending');
+	const direction = () =>
+		page.getByRole('button', { name: 'Used' }).element().closest('th')?.getAttribute('aria-sort');
+	await expect.poll(direction).toBe('descending');
 	await page.getByTestId('row').first().click();
 	expect(onopen).toHaveBeenCalledWith(rows[1]);
 
 	await page.getByRole('button', { name: 'Used' }).click();
-	await expect.element(head).toHaveAttribute('aria-sort', 'ascending');
+	await expect.poll(direction).toBe('ascending');
 	await expect.poll(shown).toEqual(['Beta', 'Alpha', 'Gamma']);
 	await page.getByRole('button', { name: 'Name' }).click();
 	await expect.poll(shown).toEqual(['Alpha', 'Beta', 'Gamma']);
