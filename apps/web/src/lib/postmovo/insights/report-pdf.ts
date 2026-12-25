@@ -249,7 +249,7 @@ function drawSummary(input: ReportInput) {
 			if (kpi.delta) {
 				ctx.font = `700 22px ${font}`;
 				const width = ctx.measureText(kpi.value).width;
-				const color = kpi.delta.startsWith('−') ? fell : rose;
+				const color = kpi.delta.includes('−') ? fell : rose;
 				text(ctx, kpi.delta, x + 22 + width, ty + 58, 12, color, 600);
 			}
 		} else {

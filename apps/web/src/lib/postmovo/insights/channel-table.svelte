@@ -1,6 +1,7 @@
 <script lang="ts">
 	// How each channel did: its followers, how they moved, and what went out. A
 	// row narrows the page to it.
+	import { withSign } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CellButton from '../kit/cell-button.svelte';
 	import DataTable from '../kit/data-table.svelte';
@@ -47,7 +48,7 @@
 			id: 'growth',
 			label: m.postmovo_analytics_growth(),
 			text: ({ growth }) =>
-				growth === undefined ? '–' : `${growth > 0 ? '+' : ''}${rateText(growth) || '0%'}`,
+				growth === undefined ? '–' : withSign(growth, rateText(Math.abs(growth))),
 			by: ({ growth }) => growth,
 			end: true,
 			width: '16%'

@@ -208,7 +208,7 @@
 	);
 	const filename = $derived(days ? `analytics-${days.start}-${days.end}` : 'analytics');
 	function downloadMarkdown() {
-		const title = `${workspace?.name ?? m.common_analytics()} · ${m.common_analytics()}`;
+		const title = dotted([workspace?.name, m.common_analytics()]);
 		downloadBlob(
 			new Blob([reportMarkdown(title, report)], { type: 'text/markdown' }),
 			`${filename}.md`
@@ -376,7 +376,7 @@
 <ReportExportDialog
 	bind:open={reportOpen}
 	{workspaceId}
-	defaultName={`${workspace?.name ?? m.common_analytics()} · ${dateRange(days)}`}
+	defaultName={dotted([workspace?.name ?? m.common_analytics(), dateRange(days)])}
 	{filename}
 	content={report}
 	showPerformance={(overview?.performance ?? []).length > 0}

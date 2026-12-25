@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { offlineTranslations } from './offline-translations';
-import { commaList, dotted, getLocaleRegion, getLocaleTag, localeLabels } from './i18n';
+import { commaList, dotted, getLocaleRegion, getLocaleTag, localeLabels, withSign } from './i18n';
 import { baseLocale, getTextDirection, overwriteGetLocale } from './paraglide/runtime';
 
 afterEach(() => overwriteGetLocale(() => baseLocale));
@@ -17,6 +17,14 @@ it('lists names with the comma of the language, and from right to left in Arabic
 	);
 	expect(dotted(['Facebook', null, 25])).toBe('\u200f\u2068Facebook\u2069 · \u206825\u2069');
 	expect(commaList([])).toBe('');
+});
+
+it('keeps a sign before its number in Arabic, as the browser writes one', () => {
+	expect([withSign(25, '25%'), withSign(-3, '3'), withSign(0, '0')]).toEqual(['+25%', '−3', '0']);
+	overwriteGetLocale(() => 'ar');
+	const own = new Intl.NumberFormat(getLocaleTag(), { signDisplay: 'exceptZero' });
+	expect(withSign(25, '25')).toBe(own.format(25));
+	expect(withSign(0, '0')).toBe(own.format(0));
 });
 
 describe('Arabic locale formatting', () => {

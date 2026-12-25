@@ -9,7 +9,7 @@
 	import { destinationPlatformName } from '#lib/components/account-presentation.ts';
 	import ProgressMeter from '#lib/components/progress-meter.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import { commaList, getLocaleTag } from '#lib/i18n.ts';
+	import { andMore, commaList, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { socialAccountName } from '#lib/utils.ts';
 	import PlatformTile from '../platform-tile.svelte';
@@ -73,7 +73,7 @@
 		</span>
 		{#if accounts.length > shownPictures}
 			<span class="shrink-0 text-xs text-muted-foreground tabular-nums"
-				>+{number.format(accounts.length - shownPictures)}</span
+				>{andMore(accounts.length - shownPictures)}</span
 			>
 		{/if}
 	</span>

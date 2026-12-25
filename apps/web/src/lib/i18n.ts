@@ -72,6 +72,12 @@ export function isolated(text: string): string {
 	return getTextDirection() === 'rtl' ? `\u2068${text}\u2069` : text;
 }
 
+/** "+12" and "−12". In right-to-left text the sign would slip behind its number without the mark. */
+export function withSign(value: number, size: string): string {
+	const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+	return sign && getTextDirection() === 'rtl' ? `\u200e${sign}${size}` : `${sign}${size}`;
+}
+
 /** "+3" for what is there but not shown. */
 export function andMore(count: number): string {
 	return isolated(`+${count}`);

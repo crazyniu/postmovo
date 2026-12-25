@@ -1863,7 +1863,7 @@
 	"scratchpad_link_failed": "حُفظت المسودة بشكل منفصل. تعذّر ربط الملاحظة الأصلية.",
 	"scratchpad_board": "لوحة",
 	"scratchpad_gallery": "المعرض",
-	"scratchpad_more_day": "+{count} أخرى",
+	"scratchpad_more_day": "\u200e+{count} أخرى",
 	"create_week_goal": "المنشورات في الأسبوع",
 	"links_show_less": "عرض أقل",
 	"links_best_day": "اليوم الأكثر نشاطًا",
