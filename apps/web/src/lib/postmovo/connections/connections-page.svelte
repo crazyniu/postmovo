@@ -18,7 +18,7 @@
 	import PageContainer from '#lib/components/page-container.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { apiProblem, toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { commaList, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { invalidateAccountMutationDependencies } from '#lib/query/accounts.ts';
 	import { queryAPI } from '#lib/query/api.ts';
@@ -353,9 +353,7 @@
 	]);
 
 	const groupNames = (account: SocialAccount) =>
-		accountGroups(groups, account.id)
-			.map((group) => group.name)
-			.join(', ');
+		commaList(accountGroups(groups, account.id).map((group) => group.name));
 	const columns: TableColumn<SocialAccount>[] = $derived([
 		{
 			id: 'account',

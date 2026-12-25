@@ -17,6 +17,7 @@
 	import PageContainer from '#lib/components/page-container.svelte';
 	import { downloadBlob } from '#lib/download-blob.ts';
 	import { toUserMessage } from '#lib/errors.ts';
+	import { commaList } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { MoreAction } from '#lib/postmovo/kit/actions.ts';
 	import DataTable from '#lib/postmovo/kit/data-table.svelte';
@@ -261,8 +262,8 @@
 	</div>
 {/snippet}
 {#snippet tagsCell(link: TrackedLink)}
-	<span class="block max-w-48 truncate" title={link.tags.join(', ')}
-		><bdi>{link.tags.join(', ') || '–'}</bdi></span
+	<span class="block max-w-48 truncate" title={commaList(link.tags)}
+		><bdi>{commaList(link.tags) || '–'}</bdi></span
 	>
 {/snippet}
 {#snippet statusCell(link: TrackedLink)}<LinkStatus {link} />{/snippet}

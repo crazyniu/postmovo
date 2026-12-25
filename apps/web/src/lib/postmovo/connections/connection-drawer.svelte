@@ -11,7 +11,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { dayCount, dotted, getLocaleTag } from '#lib/i18n.ts';
+	import { commaList, dayCount, dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryGET } from '#lib/query/transport.ts';
 	import { formatActivityTime } from '#lib/relative-time.ts';
@@ -94,7 +94,7 @@
 					<PanelRow icon="user" label={m.media_type()}>{kind}</PanelRow>
 				{/if}
 				<PanelRow icon="layout" label={m.postmovo_connections_groups()}
-					>{groups.map((group) => group.name).join(', ') || m.common_none()}</PanelRow
+					>{commaList(groups.map((group) => group.name)) || m.common_none()}</PanelRow
 				>
 				<PanelRow icon="code" label={m.postmovo_connections_account_id()}
 					><ShortId id={account.id} /></PanelRow

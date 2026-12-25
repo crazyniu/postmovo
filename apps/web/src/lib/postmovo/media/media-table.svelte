@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The same files as rows, with what people compare: kind, size, dimensions,
 	// tags, uses and day.
+	import { commaList } from '#lib/i18n.ts';
 	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { formatSize, type MediaItem } from '#lib/media-presentation.ts';
@@ -103,7 +104,7 @@
 	</div>
 {/snippet}
 {#snippet tagsCell(media: MediaItem)}
-	{@const names = tagNames(media).join(', ')}
+	{@const names = commaList(tagNames(media))}
 	<span class="block max-w-40 truncate" title={names}><bdi>{names || '–'}</bdi></span>
 {/snippet}
 

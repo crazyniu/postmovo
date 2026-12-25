@@ -1,7 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { offlineTranslations } from './offline-translations';
-import { getLocaleRegion, getLocaleTag, localeLabels } from './i18n';
-import { getTextDirection } from './paraglide/runtime';
+import { commaList, getLocaleRegion, getLocaleTag, localeLabels } from './i18n';
+import { baseLocale, getTextDirection, overwriteGetLocale } from './paraglide/runtime';
+
+afterEach(() => overwriteGetLocale(() => baseLocale));
+
+it('lists names with the comma of the language, each in its own order in Arabic', () => {
+	expect(commaList(['Facebook', 'X (Twitter)'])).toBe('Facebook, X (Twitter)');
+	overwriteGetLocale(() => 'ja');
+	expect(commaList(['Facebook', 'X (Twitter)'])).toBe('Facebook、X (Twitter)');
+	overwriteGetLocale(() => 'ar');
+	expect(commaList(['Facebook', 'X (Twitter)'])).toBe(
+		'\u2068Facebook\u2069، \u2068X (Twitter)\u2069'
+	);
+});
 
 describe('Arabic locale formatting', () => {
 	it('formats Arabic with Arabic month names, Western digits, valid region fallback and RTL direction', () => {

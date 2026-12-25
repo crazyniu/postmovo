@@ -22,7 +22,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformKey, getPlatformName, socialAccountName } from '#lib/utils.ts';
-	import { dotted } from '#lib/i18n.ts';
+	import { commaList, dotted } from '#lib/i18n.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { channelGroupsQueryOptions, saveChannelGroup } from '../channel-groups/api.ts';
 	import { groupAccountIds, type ChannelGroup } from '../channel-groups/groups.ts';
@@ -268,7 +268,7 @@
 						data-slot="account-pick"
 						data-unfit={misfits[account.id] ? true : undefined}
 						aria-pressed={on}
-						aria-label={words.join(', ')}
+						aria-label={commaList(words)}
 						disabled={disabled || (!on && plan.locked.has(account.id))}
 						onclick={() => onToggle(account)}
 						data-testid="composer-account"

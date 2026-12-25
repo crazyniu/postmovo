@@ -3,7 +3,7 @@
 	import { CalendarClock, Check, Eye, Plus, X } from '@lucide/svelte';
 	import PlatformTile from '#lib/postmovo/platform-tile.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { commaList, getLocaleTag } from '#lib/i18n.ts';
 	import { words } from '../words.ts';
 	import bag from '../photos/bag.webp';
 	import cups from '../photos/cups.webp';
@@ -41,7 +41,7 @@
 </div>
 <div class="send">
 	<span class="when ga-pop" style:--at="3.3s">
-		<CalendarClock size={22} /><bdi>{m.common_today()}, 12:30</bdi>
+		<CalendarClock size={22} /><bdi>{commaList([m.common_today(), '12:30'])}</bdi>
 	</span>
 	<span class="go ga-press" style:--at="4.1s">
 		<bdi class="go-word">{m.compose_schedule()}</bdi>

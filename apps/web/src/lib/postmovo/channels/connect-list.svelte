@@ -6,7 +6,7 @@
 	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import ListSearch from '#lib/components/list-search.svelte';
-	import { dotted } from '#lib/i18n.ts';
+	import { commaList, dotted } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { popularFirst } from '../channel-networks.ts';
 	import { networkType, networkTypeLabel, networkTypes } from '../connections/network-types.ts';
@@ -89,10 +89,10 @@
 							glyph={12}
 							class="size-5 shrink-0 rounded-[4px]"
 						/>
-						<span class="shrink-0">{title(provider)}</span>
+						<bdi class="shrink-0">{title(provider)}</bdi>
 						<span class="min-w-0 flex-1 truncate text-muted-foreground"
 							>{open
-								? dotted([networkAccountKinds(provider.platform), facts?.posts.join(', ')])
+								? dotted([networkAccountKinds(provider.platform), facts && commaList(facts.posts)])
 								: ''}</span
 						>
 						{#if facts?.connected}

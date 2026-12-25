@@ -11,6 +11,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import MediaPicker from '#lib/components/media-picker.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
+	import { commaList } from '#lib/i18n.ts';
 	import { getAuthenticatedMediaByID } from '#lib/media-url.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
@@ -50,7 +51,7 @@
 	let libraryOpen = $state(false);
 
 	const names = (list: readonly CoverChannel[]) =>
-		[...new Set(list.map(({ account }) => getPlatformName(account.platform)))].join(', ');
+		commaList([...new Set(list.map(({ account }) => getPlatformName(account.platform)))]);
 	const frameOnly = $derived(picture ? channels.filter(({ keys }) => !keys.picture) : []);
 
 	// The strip shows the video at a glance; the slider below picks the exact moment.

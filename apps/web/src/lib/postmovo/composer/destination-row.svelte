@@ -9,7 +9,7 @@
 	import { destinationPlatformName } from '#lib/components/account-presentation.ts';
 	import ProgressMeter from '#lib/components/progress-meter.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { commaList, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { socialAccountName } from '#lib/utils.ts';
 	import PlatformTile from '../platform-tile.svelte';
@@ -51,7 +51,7 @@
 	const over = $derived(Boolean(usage && usage.count > usage.limit));
 	const number = $derived(new Intl.NumberFormat(getLocaleTag()));
 	const about = (issue: RowIssue) =>
-		issue.accounts.length < accounts.length ? issue.accounts.map(socialAccountName).join(', ') : '';
+		issue.accounts.length < accounts.length ? commaList(issue.accounts.map(socialAccountName)) : '';
 </script>
 
 {#snippet pictures(props: Record<string, unknown> = {})}
@@ -114,7 +114,7 @@
 		{#if accounts.length === 1}
 			{@render pictures()}
 		{:else}
-			<Tip label={names.join(', ')}>
+			<Tip label={commaList(names)}>
 				{#snippet trigger(props)}{@render pictures({ ...props, tabindex: undefined })}{/snippet}
 			</Tip>
 		{/if}

@@ -185,7 +185,7 @@
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import ReorderList from '#lib/components/reorder-list.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { commaList, getLocaleTag } from '#lib/i18n.ts';
 	import {
 		type PostItem,
 		makeEmptyPost,
@@ -4494,7 +4494,7 @@
 	function noFreeTime(accountIds: readonly string[]): string {
 		const names = selectedAccounts.filter((account) => accountIds.includes(account.id));
 		return names.length
-			? m.compose_no_free_slot({ channels: names.map(socialAccountName).join(', ') })
+			? m.compose_no_free_slot({ channels: commaList(names.map(socialAccountName)) })
 			: m.compose_next_free_slot_failed();
 	}
 
@@ -6141,7 +6141,7 @@
 					{#if joinedAccounts.length > 0}
 						<p class="text-muted-foreground" data-testid="composer-thread-joined">
 							{m.compose_thread_joined_on({
-								networks: [...new Set(joinedAccounts.map(destinationPlatformName))].join(', ')
+								networks: commaList([...new Set(joinedAccounts.map(destinationPlatformName))])
 							})}
 						</p>
 					{/if}
@@ -6181,7 +6181,7 @@
 						<InlineNotice
 							size="compact"
 							message={m.text_card_notice({
-								platform: [...new Set(textCardAccounts.map(destinationPlatformName))].join(', ')
+								platform: commaList([...new Set(textCardAccounts.map(destinationPlatformName))])
 							})}
 							dismissLabel={m.common_dismiss()}
 							onDismiss={() => (textCardNoticeDismissed = true)}

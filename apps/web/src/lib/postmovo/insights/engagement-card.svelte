@@ -4,7 +4,7 @@
 	import { AreaChart, type ChartSeries } from '@openpost/ui/components/charts';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import { Percent, Clock } from '@lucide/svelte';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { commaList, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ChartCard from '../kit/chart-card.svelte';
 	import { formatWatchTime } from '../watch-time.ts';
@@ -95,7 +95,7 @@
 					format={compact}
 					{height}
 					{locale}
-					ariaLabel={chart.series.map((entry) => entry.label).join(', ')}
+					ariaLabel={commaList(chart.series.map((entry) => entry.label))}
 				/>
 			{/each}
 		</div>

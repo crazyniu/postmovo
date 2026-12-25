@@ -8,9 +8,9 @@
 </script>
 
 {#if usesMarkdown(platform)}
-	<div class="break-words">
+	<div dir="auto" class="break-words">
 		<MarkdownText {text} platform={normalizePreviewPlatform(platform)} />
 	</div>
 {:else}
-	<p class="break-words whitespace-pre-line">{text}</p>
+	<p dir="auto" class="break-words whitespace-pre-line">{text}</p>
 {/if}

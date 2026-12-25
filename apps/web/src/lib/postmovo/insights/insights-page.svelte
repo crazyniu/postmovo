@@ -11,6 +11,7 @@
 	import PageContainer from '#lib/components/page-container.svelte';
 	import { downloadBlob } from '#lib/download-blob.ts';
 	import { toUserMessage } from '#lib/errors.ts';
+	import { commaList } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
@@ -182,14 +183,11 @@
 	const kpis = $derived(summary ? headlines(summary) : []);
 	const chosenNames = $derived(
 		filter.accountIds.length && filter.accountIds.length < connected.length
-			? filter.accountIds.map(accountName).filter(Boolean).join(', ')
+			? commaList(filter.accountIds.map(accountName).filter(Boolean))
 			: m.postmovo_publish_all_channels()
 	);
 	const tagNames = $derived(
-		tags
-			.filter((tag) => filter.tags.includes(tag.id))
-			.map((tag) => tag.name)
-			.join(', ')
+		commaList(tags.filter((tag) => filter.tags.includes(tag.id)).map((tag) => tag.name))
 	);
 	const report = $derived(
 		reportContent({

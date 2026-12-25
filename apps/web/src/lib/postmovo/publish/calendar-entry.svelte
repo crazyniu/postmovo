@@ -3,7 +3,7 @@
 	// text starts. "line" is a month's single line, "card" a week's card. The
 	// time tells what needs a person by its colour, and the label in words.
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import { andMore } from '#lib/i18n.ts';
+	import { andMore, commaList } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import PlatformTile from '../platform-tile.svelte';
 	import { calendarGroupGone, calendarGroupText, type CalendarGroup } from './calendar.ts';
@@ -52,7 +52,7 @@
 	data-state={state}
 	data-tone={tone}
 	aria-busy={busy}
-	aria-label={`${time}, ${channelNames.join(', ')}, ${status}: ${words}`}
+	aria-label={`${commaList([time, ...channelNames, status])}: ${words}`}
 	data-testid="calendar-post"
 >
 	<span data-slot="calendar-entry-lead">

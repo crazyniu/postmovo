@@ -5,6 +5,7 @@
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
+	import { commaList } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { socialAccountName } from '#lib/utils.ts';
 	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
@@ -17,7 +18,7 @@
 	<InlineNotice
 		tone="warning"
 		message={m.postmovo_analytics_no_permission({
-			channels: channels.map(socialAccountName).join(', ')
+			channels: commaList(channels.map(socialAccountName))
 		})}
 	>
 		{#snippet actions()}
