@@ -202,6 +202,13 @@
 			Providers and networks may process data in different countries. We may disclose data where
 			required by law or as permitted to address a security incident.
 		</p>
+		<p id="image-descriptions">
+			When you add a picture without a description to a post, we send a small preview of it and up
+			to 1,000 characters of that post to OpenAI, which writes the description. You can change or
+			remove it. If you write your own first, nothing is sent. OpenAI does not train its models on
+			this data and keeps it for up to 30 days to detect abuse, or longer where the law or safety
+			requires it. Data we receive from YouTube or another network is not part of it.
+		</p>
 		<p>
 			We retain information as needed to provide the service, resolve support and publishing issues,
 			meet legal and security obligations, and comply with applicable platform rules. Where
