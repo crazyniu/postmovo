@@ -183,6 +183,19 @@ func splitCell(cell string) []string {
 	return slices.DeleteFunc(parts, func(part string) bool { return part == "" })
 }
 
+// Alt text follows media by position, so an empty slot means that
+// the corresponding file has no supplied description.
+func splitAltTextCell(cell string) []string {
+	if cell == "" {
+		return nil
+	}
+	parts := strings.Split(cell, ";")
+	for i := range parts {
+		parts[i] = strings.TrimSpace(parts[i])
+	}
+	return parts
+}
+
 func planImport(cmd *cobra.Command, client *api.Client, workspaceID, timezone string, records []map[string]string) ([]*importRow, error) {
 	accounts, err := client.ListAccounts(cmd.Context(), workspaceID)
 	if err != nil {
@@ -197,7 +210,7 @@ func planImport(cmd *cobra.Command, client *api.Client, workspaceID, timezone st
 	seen := map[string]int{}
 	rows := make([]*importRow, len(records))
 	for i, record := range records {
-		row := &importRow{Row: i + 2, Text: record["text"], Title: record["title"], Media: splitCell(record["media"]), AltText: splitCell(record["alt_text"]), Status: "ready"}
+		row := &importRow{Row: i + 2, Text: record["text"], Title: record["title"], Media: splitCell(record["media"]), AltText: splitAltTextCell(record["alt_text"]), Status: "ready"}
 		if err := row.resolve(cmd, client, workspaceID, timezone, record, accounts, tags); err != nil {
 			row.Status, row.Error = "problem", err.Error()
 		}
