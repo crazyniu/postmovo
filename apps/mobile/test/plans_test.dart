@@ -52,7 +52,7 @@ void main() {
       'connected_channels': 4,
       'locked_account_ids': const ['a'],
       'limits': const {'channels': 3, 'x': false},
-      'trial': const {'available': true, 'active': false, 'days': 14},
+      'trial': const {'available': true, 'active': false, 'days': 30},
       'can_manage': true,
       'checkout_available': onSale,
     });

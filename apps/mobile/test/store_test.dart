@@ -164,7 +164,7 @@ void main() {
         ..plan = {
           ...server.plan,
           'plan': 'none',
-          'trial': {'available': true, 'active': false, 'days': 14},
+          'trial': {'available': true, 'active': false, 'days': 30},
         }
         ..onClaim = (_) => server.runs('team', trial: true);
       final shop = open();

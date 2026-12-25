@@ -40,8 +40,8 @@ class FakeServer extends Api {
         'trial': {
           'active': trial,
           'available': false,
-          'days': 14,
-          if (trial) 'ends_at': DateTime.now().add(const Duration(days: 14)).toIso8601String(),
+          'days': 30,
+          if (trial) 'ends_at': DateTime.now().add(const Duration(days: 30)).toIso8601String(),
         },
         'phone_stores': {...this.plan['phone_stores'] as Json, 'next': ?next},
       };
@@ -69,7 +69,7 @@ class FakeDoor implements StoreDoor {
   final _reports = StreamController<Report>.broadcast();
   List<Purchase> has = [], open_ = [];
   Map<String, Price> sells = {
-    for (final o in allProducts) o.id: Price(usd(o.price), o.price.toDouble(), 'USD', freeDays: 14),
+    for (final o in allProducts) o.id: Price(usd(o.price), o.price.toDouble(), 'USD', freeDays: 30),
   };
   final finished = <String>[];
   Report result = const Report(Sale.bought, Purchase('new'));
