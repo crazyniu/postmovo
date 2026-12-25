@@ -149,6 +149,58 @@ func TestOnlyOlderOrganizationsKeepTheFreePlan(t *testing.T) {
 	require.ErrorIs(t, err, ErrTrialNeedsPlan)
 }
 
+func TestTheEndOfATrialWithACardIsKept(t *testing.T) {
+	t.Parallel()
+	test := newPlanTest(t)
+	now := testNow
+	test.plans.now = func() time.Time { return now }
+	planned := testNow.AddDate(0, 0, TrialDays)
+	early := testNow.AddDate(0, 0, 3)
+	ended := func(organization string) time.Time {
+		t.Helper()
+		var row models.OrganizationPlan
+		require.NoError(t, test.db.NewSelect().Model(&row).Where("organization_id = ?", organization).Scan(t.Context()))
+		require.False(t, row.TrialStartedAt.IsZero(), "the trial is used up either way")
+		return row.CardTrialEndsAt.UTC()
+	}
+	for _, scenario := range []struct {
+		name, first, then string
+		at, want          time.Time
+	}{
+		{"paid-after", StatusTrialing, "active", planned.Add(time.Minute), planned},
+		{"unpaid-after", StatusTrialing, "canceled", planned.Add(time.Minute), planned},
+		{"paid-early", StatusTrialing, "active", early, early},
+		{"cancelled-early", StatusTrialing, "canceled", early, early},
+		{"paid-from-the-start", "active", "active", early, time.Time{}},
+	} {
+		now = testNow
+		test.organization(scenario.name, testNow)
+		test.subscribe(scenario.name, scenario.first, Team)
+		if scenario.first == StatusTrialing {
+			require.Equal(t, planned, ended(scenario.name), scenario.name)
+		}
+		now = scenario.at
+		test.subscribe(scenario.name, scenario.then, Team)
+		require.Equal(t, scenario.want, ended(scenario.name), scenario.name)
+		now = scenario.at.AddDate(0, 1, 0)
+		test.subscribe(scenario.name, scenario.then, Team)
+		require.Equal(t, scenario.want, ended(scenario.name), scenario.name+": a later month changes nothing")
+	}
+
+	// A subscription of a phone store that moves takes its trial along.
+	now = testNow
+	phone := Subscription{Store: StoreAppStore, ID: "phone", Status: StatusTrialing, UpdatedAt: testNow, RenewsAt: planned}
+	for _, organization := range []string{"before", "after"} {
+		test.organization(organization, testNow)
+		require.NoError(t, test.plans.ApplySubscription(t.Context(), organization, phone, Team, "monthly"))
+		require.Equal(t, planned, ended(organization))
+		if organization == "before" {
+			require.NoError(t, test.plans.ReleaseSubscription(t.Context(), organization, StoreAppStore, phone.ID))
+			require.True(t, ended(organization).IsZero())
+		}
+	}
+}
+
 func TestAChannelHasOneFreeTrial(t *testing.T) {
 	t.Parallel()
 	test := newPlanTest(t)
