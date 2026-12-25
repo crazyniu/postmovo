@@ -50,7 +50,13 @@ postmovo post delete <post-id>
 postmovo post delete-variant <post-id> <account-id> --confirm
 ```
 
-`post delete` removes a draft or a scheduled post and asks first. `delete-variant` removes the saved variant for one channel and needs `--confirm`. A published post stays on the network.
+`post delete` removes a draft or a scheduled post and asks first. `delete-variant` removes the saved variant for one channel and needs `--confirm`. Both leave a published post on the network.
+
+To delete a published post from its network, name the post and the channel. This cannot be undone, and not every network allows it.
+
+```sh
+postmovo post unpublish <post-id> discord
+```
 
 ## Read and answer comments
 

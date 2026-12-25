@@ -4,7 +4,7 @@
 set -eu
 
 # Kept equal to packages/cli/package.json by scripts/postmovo-cli-release.test.mjs.
-VERSION="1.1.0"
+VERSION="1.2.0"
 DOWNLOADS="https://github.com/crazyniu/postmovo/releases/download/cli-v${VERSION}"
 
 fail() {

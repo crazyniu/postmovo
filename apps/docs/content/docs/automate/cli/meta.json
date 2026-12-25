@@ -1,5 +1,12 @@
 {
   "title": "CLI",
   "icon": "Terminal",
-  "pages": ["index", "publishing", "scripts-and-ci", "inspect-and-recover", "reference"]
+  "pages": [
+    "index",
+    "publishing",
+    "scripts-and-ci",
+    "inspect-and-recover",
+    "analytics-and-ideas",
+    "reference"
+  ]
 }

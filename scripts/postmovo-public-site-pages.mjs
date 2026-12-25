@@ -11,6 +11,8 @@ import { splitMarketingListPage } from "../packages/social-images/src/index.js";
 const otherRoots = new Set(["docs", "_app", "assets"]);
 // Pages no route names: the error page and the Markdown list of indexed pages.
 const otherPages = new Set(["404.html", "sitemap.md"]);
+// Skills for AI agents, written by public-agent-discovery.mjs; files, not pages.
+const agentSkill = /^\.well-known\/agent-skills\/[^/]+\/SKILL\.md$/u;
 
 const pageFile = /(?:\.html|\.md|\/__data\.json)$/u;
 
@@ -57,7 +59,7 @@ export async function assertPublicPages(outputDirectory) {
   const extra = files
     .map((entry) => entry.split(path.sep).join("/"))
     .filter((file) => !otherRoots.has(file.split("/")[0]) && pageFile.test(file))
-    .filter((file) => !otherPages.has(file) && !isPublic(routeOf(file)));
+    .filter((file) => !otherPages.has(file) && !agentSkill.test(file) && !isPublic(routeOf(file)));
   if (extra.length > 0) {
     throw new Error(
       `the site holds pages PostMovo does not publish; delete their routes:\n${extra.map((file) => `- ${file}`).join("\n")}`,

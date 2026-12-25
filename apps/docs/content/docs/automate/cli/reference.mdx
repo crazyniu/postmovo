@@ -28,9 +28,11 @@ Every command accepts these flags. Values you leave out come from the active pro
 | Command                                       | What it does                                                     |
 | --------------------------------------------- | ---------------------------------------------------------------- |
 | [`postmovo account`](#postmovo-account)       | Manage connected social accounts                                 |
+| [`postmovo analytics`](#postmovo-analytics)   | Read post and channel numbers, and export them                   |
 | [`postmovo auth`](#postmovo-auth)             | Sign in, sign out and manage API keys                            |
 | [`postmovo completion`](#postmovo-completion) | Generate shell completion script                                 |
 | [`postmovo doctor`](#postmovo-doctor)         | Check local CLI configuration without contacting an instance     |
+| [`postmovo idea`](#postmovo-idea)             | Collect ideas, move them on the board and turn them into drafts  |
 | [`postmovo inbox`](#postmovo-inbox)           | Read and act on comments, incoming mentions and business reviews |
 | [`postmovo instance`](#postmovo-instance)     | Manage PostMovo instance profiles                                |
 | [`postmovo jobs`](#postmovo-jobs)             | List background jobs                                             |
@@ -38,16 +40,45 @@ Every command accepts these flags. Values you leave out come from the active pro
 | [`postmovo media`](#postmovo-media)           | Upload and list media attachments                                |
 | [`postmovo post`](#postmovo-post)             | Create, list, view, update, schedule, and publish posts          |
 | [`postmovo provider`](#postmovo-provider)     | Inspect provider availability and publishing support             |
+| [`postmovo queue`](#postmovo-queue)           | See, pause and resume each channel's queue                       |
 | [`postmovo schedule`](#postmovo-schedule)     | Manage reusable posting schedule slots                           |
+| [`postmovo tag`](#postmovo-tag)               | Manage tags and put them on posts and ideas                      |
+| [`postmovo template`](#postmovo-template)     | Manage saved post templates                                      |
 | [`postmovo thread`](#postmovo-thread)         | Create multi-post threads                                        |
+| [`postmovo usage`](#postmovo-usage)           | Show API requests, channels and members against the plan         |
 | [`postmovo version`](#postmovo-version)       | Print the postmovo CLI version                                   |
+| [`postmovo webhook`](#postmovo-webhook)       | Send events to your own server                                   |
 | [`postmovo workspace`](#postmovo-workspace)   | Manage the active PostMovo workspace                             |
 
 ## postmovo account
 
 Manage connected social accounts.
 
-List, rename, and disconnect social accounts. Account slugs are the preferred selector for --accounts. New accounts are connected in the PostMovo web UI at &lt;instance&gt;/settings?tab=accounts.
+List, rename, and disconnect social accounts. Account slugs are the preferred selector for --accounts. Connect a new one with `account connect`, which prints a link to open in a browser.
+
+### postmovo account connect
+
+Make a link that connects a new channel or reconnects one.
+
+Make a link for the person who owns the channel. They open it in a browser, choose a network and sign in there. The link works once and is shown once, so treat it as a secret. To reconnect a channel, connect the same one again. Networks that connect with a key, a server address or a bot, such as Bluesky, Mastodon and Discord, are connected in the app.
+
+```sh
+postmovo account connect [flags]
+```
+
+| Flag                    | Description                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `--platforms <string>`  | Comma-separated networks to offer, for example youtube,tiktok; every open one when omitted. |
+| `--return-url <string>` | Https page to return to; the channels page when omitted.                                    |
+| `--wait`                | Wait until the channel is connected or the link expires.                                    |
+
+### postmovo account connection
+
+Check whether a connect link was used.
+
+```sh
+postmovo account connection <connect-link-id>
+```
 
 ### postmovo account disconnect
 
@@ -99,6 +130,89 @@ postmovo account rename <selector> --slug <new-slug> [flags]
 | ----------------- | ----------------- |
 | `--slug <string>` | New account slug. |
 
+## postmovo analytics
+
+Read post and channel numbers, and export them.
+
+Read the numbers PostMovo has collected from each network. A number a network does not report stays empty; it never counts as zero.
+
+### postmovo analytics export
+
+Save analytics as CSV, Excel or JSON.
+
+Save the collected numbers to a file. Without --output, CSV and JSON go to standard output. An xlsx file holds every table and its charts.
+
+```sh
+postmovo analytics export [flags]
+```
+
+| Flag                    | Default | Description                                                      |
+| ----------------------- | ------- | ---------------------------------------------------------------- |
+| `--accounts <string>`   |         | Comma-separated account selectors; all accounts when omitted.    |
+| `--dataset <string>`    |         | Report, posts, daily or accounts; report follows --group-by.     |
+| `--days <int>`          | `30`    | Period in days: 7, 30, 90, 365, or 0 for all time.               |
+| `--format <string>`     | `csv`   | Csv, xlsx or json.                                               |
+| `--from <string>`       |         | First day as YYYY-MM-DD, together with --to; replaces --days.    |
+| `--group-by <string>`   |         | Post, day, week, month, platform or account.                     |
+| `--metrics <string>`    |         | Comma-separated metric columns; every measured one when omitted. |
+| `-o, --output <string>` |         | File to write.                                                   |
+| `--platforms <string>`  |         | Comma-separated networks, for example youtube,tiktok.            |
+| `--tags <string>`       |         | Comma-separated tag names or IDs; keeps posts with any of them.  |
+| `--timezone <string>`   |         | IANA time zone for dates; UTC when omitted.                      |
+| `--to <string>`         |         | Last day as YYYY-MM-DD.                                          |
+
+### postmovo analytics overview
+
+Read totals, channels and the best posts of a period.
+
+```sh
+postmovo analytics overview [flags]
+```
+
+| Flag                  | Default      | Description                                                                                    |
+| --------------------- | ------------ | ---------------------------------------------------------------------------------------------- |
+| `--accounts <string>` |              | Comma-separated account selectors; all accounts when omitted.                                  |
+| `--cursor <string>`   |              | Continue a list with the previous publication_next_cursor.                                     |
+| `--days <int>`        | `30`         | Period in days: 7, 30, 90, 365, or 0 for all time.                                             |
+| `--from <string>`     |              | First day as YYYY-MM-DD, together with --to; replaces --days.                                  |
+| `--limit <int>`       | `10`         | Posts to list, from 1 to 100.                                                                  |
+| `--sort <string>`     | `engagement` | Order of the posts: engagement, views, visibility, newest, likes, comments or engagement_rate. |
+| `--tags <string>`     |              | Comma-separated tag names or IDs; keeps posts with any of them.                                |
+| `--to <string>`       |              | Last day as YYYY-MM-DD.                                                                        |
+
+### postmovo analytics post
+
+Read one post's numbers on each channel.
+
+```sh
+postmovo analytics post <post-id>
+```
+
+### postmovo analytics refresh
+
+Ask the networks for new numbers.
+
+Ask the networks for new numbers of the workspace, or of one post. They arrive over the next minutes. Networks asked in the last minutes are left out.
+
+```sh
+postmovo analytics refresh [post-id]
+```
+
+### postmovo analytics replies
+
+Read how many comments came in and how fast they were answered.
+
+```sh
+postmovo analytics replies [flags]
+```
+
+| Flag                  | Default | Description                                                   |
+| --------------------- | ------- | ------------------------------------------------------------- |
+| `--accounts <string>` |         | Comma-separated account selectors; all accounts when omitted. |
+| `--days <int>`        | `30`    | Period in days: 7, 30, 90, 365, or 0 for all time.            |
+| `--from <string>`     |         | First day as YYYY-MM-DD, together with --to; replaces --days. |
+| `--to <string>`       |         | Last day as YYYY-MM-DD.                                       |
+
 ## postmovo auth
 
 Sign in, sign out and manage API keys.
@@ -135,6 +249,22 @@ Show authentication status for the active profile.
 ```sh
 postmovo auth status
 ```
+
+### postmovo auth token create
+
+Create an API key and show it once.
+
+Create an API key for the active workspace and show it once. Choose the smallest access that does the job.
+
+```sh
+postmovo auth token create <name> [flags]
+```
+
+| Flag                         | Default    | Description                                          |
+| ---------------------------- | ---------- | ---------------------------------------------------- |
+| `--all-workspaces`           |            | Let the key open every workspace you can.            |
+| `--expires-in-days <string>` | `90`       | Days until it stops working, or never.               |
+| `--scope <string>`           | `api:read` | Api:read, api:write, mcp:read, mcp:full or cli:full. |
 
 ### postmovo auth token list
 
@@ -205,6 +335,100 @@ Check local CLI configuration without contacting an instance.
 ```sh
 postmovo doctor
 ```
+
+## postmovo idea
+
+Collect ideas, move them on the board and turn them into drafts.
+
+### postmovo idea column create
+
+Add a column.
+
+```sh
+postmovo idea column create <name>
+```
+
+### postmovo idea column delete
+
+Delete a column; its ideas go to Unassigned.
+
+```sh
+postmovo idea column delete <column>
+```
+
+### postmovo idea column list
+
+List columns with how many ideas each holds.
+
+```sh
+postmovo idea column list
+```
+
+### postmovo idea column rename
+
+Rename a column.
+
+```sh
+postmovo idea column rename <column> <new-name>
+```
+
+### postmovo idea create
+
+Save an idea.
+
+```sh
+postmovo idea create <title> [flags]
+```
+
+| Flag                 | Description                                  |
+| -------------------- | -------------------------------------------- |
+| `--column <string>`  | Column name or ID; Unassigned when omitted.  |
+| `--content <string>` | Text a draft post starts with.               |
+| `--file <string>`    | Read that text from a file or '-' for stdin. |
+| `--tags <string>`    | Comma-separated tag names or IDs.            |
+
+### postmovo idea delete
+
+Delete an idea.
+
+```sh
+postmovo idea delete <idea-id>
+```
+
+### postmovo idea draft
+
+Make a draft post from an idea's draft text.
+
+```sh
+postmovo idea draft <idea-id>
+```
+
+### postmovo idea list
+
+List ideas with their column.
+
+```sh
+postmovo idea list [flags]
+```
+
+| Flag                | Default | Description                                                            |
+| ------------------- | ------- | ---------------------------------------------------------------------- |
+| `--column <string>` |         | Only this column of the page read, by name or ID; Unassigned for none. |
+| `--limit <int>`     | `50`    | Page size, from 1 to 200.                                              |
+| `--offset <int>`    | `0`     | Ideas to skip.                                                         |
+| `--search <string>` |         | Match the text.                                                        |
+
+### postmovo idea move
+
+Move ideas to a column, in the order given.
+
+```sh
+postmovo idea move <idea-id>... [flags]
+```
+
+| Flag                | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| `--column <string>` | Column name or ID; Unassigned takes them off the board. |
 
 ## postmovo inbox
 
@@ -608,27 +832,28 @@ Create a draft or scheduled post.
 postmovo post create [flags]
 ```
 
-| Flag                           | Default       | Description                                                                                            |
-| ------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------ |
-| `--accounts <string>`          |               | Comma-separated account selectors.                                                                     |
-| `--caption <string>`           |               | Caption for image, carousel, story, or social video outputs.                                           |
-| `--content <string>`           |               | Post content.                                                                                          |
-| `--content-profile <string>`   |               | Content profile: short_text, thread, link_share, image_post, carousel, story, short_video, long_video. |
-| `--description <string>`       |               | Description field for link/video outputs.                                                              |
-| `--file <string>`              |               | Read post content from a file.                                                                         |
-| `--media <stringArray>`        |               | Media id or local file path; repeatable.                                                               |
-| `--media-alt <stringArray>`    |               | Alt text for the matching uploaded --media.                                                            |
-| `--privacy <string>`           |               | YouTube privacy status: private, unlisted, or public.                                                  |
-| `--random-delay <int>`         | `0`           | Random delay in minutes.                                                                               |
-| `--schedule <string>`          |               | Natural-language, RFC3339, next-slot, now, or draft.                                                   |
-| `--segments-file <string>`     |               | Ordered segment JSON with settings.mentions and UTF-8 byte ranges; use - for stdin.                    |
-| `--thread-draft <string>`      |               | Encoded thread draft to attach.                                                                        |
-| `--tiktok-method <string>`     | `DIRECT_POST` | TikTok content posting method.                                                                         |
-| `--tiktok-privacy <string>`    | `SELF_ONLY`   | TikTok privacy level.                                                                                  |
-| `--title <string>`             |               | Post title.                                                                                            |
-| `--url <string>`               |               | Source URL for link shares.                                                                            |
-| `--video-description <string>` |               | YouTube video description.                                                                             |
-| `--video-title <string>`       |               | YouTube video title.                                                                                   |
+| Flag                           | Default       | Description                                                                                                 |
+| ------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `--accounts <string>`          |               | Comma-separated account selectors.                                                                          |
+| `--caption <string>`           |               | Caption for image, carousel, story, or social video outputs.                                                |
+| `--content <string>`           |               | Post content.                                                                                               |
+| `--content-profile <string>`   |               | Content profile: short_text, thread, link_share, image_post, carousel, story, short_video, long_video.      |
+| `--description <string>`       |               | Description field for link/video outputs.                                                                   |
+| `--file <string>`              |               | Read post content from a file.                                                                              |
+| `--media <stringArray>`        |               | Media id or local file path; repeatable.                                                                    |
+| `--media-alt <stringArray>`    |               | Alt text for the matching uploaded --media.                                                                 |
+| `--privacy <string>`           |               | YouTube privacy status: private, unlisted, or public.                                                       |
+| `--random-delay <int>`         | `0`           | Random delay in minutes.                                                                                    |
+| `--request-id <string>`        |               | Stable ID for this exact post; repeating it within 24 hours returns the first post instead of a second one. |
+| `--schedule <string>`          |               | Natural-language, RFC3339, next-slot, now, or draft.                                                        |
+| `--segments-file <string>`     |               | Ordered segment JSON with settings.mentions and UTF-8 byte ranges; use - for stdin.                         |
+| `--thread-draft <string>`      |               | Encoded thread draft to attach.                                                                             |
+| `--tiktok-method <string>`     | `DIRECT_POST` | TikTok content posting method.                                                                              |
+| `--tiktok-privacy <string>`    | `SELF_ONLY`   | TikTok privacy level.                                                                                       |
+| `--title <string>`             |               | Post title.                                                                                                 |
+| `--url <string>`               |               | Source URL for link shares.                                                                                 |
+| `--video-description <string>` |               | YouTube video description.                                                                                  |
+| `--video-title <string>`       |               | YouTube video title.                                                                                        |
 
 ### postmovo post delete
 
@@ -686,6 +911,24 @@ Hide a provider comment.
 postmovo post hide-comment <comment-id>
 ```
 
+### postmovo post import
+
+Create posts from a CSV file.
+
+Create up to 200 posts from a CSV file, or from - for stdin. The first line names the columns: text, title, accounts, schedule, media, alt_text and tags. Only text or media is needed.
+
+Separate several accounts, files, alt texts or tags in one cell with a semicolon. schedule takes a time as in post create, queue for each channel's next free time, or nothing for a draft.
+
+Every row is checked first; with a problem in any row nothing is created. Running the same file again within 24 hours does not create a post twice.
+
+```sh
+postmovo post import <file.csv> [flags]
+```
+
+| Flag        | Description                                                  |
+| ----------- | ------------------------------------------------------------ |
+| `--dry-run` | Check every row and show the plan without creating anything. |
+
 ### postmovo post list
 
 List posts.
@@ -707,6 +950,14 @@ Queue a post for immediate publishing.
 
 ```sh
 postmovo post publish-now <post-id>
+```
+
+### postmovo post queue
+
+Give a post the next free time in each channel's queue.
+
+```sh
+postmovo post queue <post-id>
 ```
 
 ### postmovo post reply
@@ -756,6 +1007,16 @@ postmovo post schedule <post-id> [flags]
 | Flag            | Description                                    |
 | --------------- | ---------------------------------------------- |
 | `--at <string>` | Schedule time, natural language, or next-slot. |
+
+### postmovo post unpublish
+
+Delete a published post from its network.
+
+Delete a published post from one network. PostMovo keeps its record. Not every network allows this, and it cannot be undone.
+
+```sh
+postmovo post unpublish <post-id> <account>
+```
 
 ### postmovo post update
 
@@ -841,6 +1102,34 @@ Inspect provider setup and blocking issues.
 postmovo provider readiness
 ```
 
+## postmovo queue
+
+See, pause and resume each channel's queue.
+
+### postmovo queue pause
+
+Stop a channel from publishing; its posts keep their order.
+
+```sh
+postmovo queue pause <account>
+```
+
+### postmovo queue resume
+
+Start a paused channel again.
+
+```sh
+postmovo queue resume <account>
+```
+
+### postmovo queue status
+
+List queued posts and pauses per channel.
+
+```sh
+postmovo queue status
+```
+
 ## postmovo schedule
 
 Manage reusable posting schedule slots.
@@ -917,6 +1206,122 @@ postmovo schedule update <schedule-id> [flags]
 | `--label <string>` |         | Display label; pass an empty value to clear it.    |
 | `--minute <int>`   | `0`     | Workspace-local minute (0-59)                      |
 
+## postmovo tag
+
+Manage tags and put them on posts and ideas.
+
+### postmovo tag create
+
+Create a tag.
+
+```sh
+postmovo tag create <name> [flags]
+```
+
+| Flag               | Description                                          |
+| ------------------ | ---------------------------------------------------- |
+| `--color <string>` | Blue, green, pink, amber, violet, teal, red or gray. |
+
+### postmovo tag delete
+
+Delete a tag and take it off every post and idea.
+
+```sh
+postmovo tag delete <tag>
+```
+
+### postmovo tag list
+
+List tags.
+
+```sh
+postmovo tag list
+```
+
+### postmovo tag set
+
+Set every tag a post or an idea carries.
+
+Set every tag a post or an idea carries, by name or ID. Tags you leave out come off. Without any tag, all of them come off.
+
+```sh
+postmovo tag set [tag...] [flags]
+```
+
+| Flag                 | Description  |
+| -------------------- | ------------ |
+| `--idea-id <string>` | Idea to tag. |
+| `--post-id <string>` | Post to tag. |
+
+### postmovo tag update
+
+Rename or recolor a tag.
+
+```sh
+postmovo tag update <tag> [flags]
+```
+
+| Flag               | Description                                          |
+| ------------------ | ---------------------------------------------------- |
+| `--color <string>` | Blue, green, pink, amber, violet, teal, red or gray. |
+| `--name <string>`  | New name.                                            |
+
+## postmovo template
+
+Manage saved post templates.
+
+### postmovo template create
+
+Save a template.
+
+```sh
+postmovo template create [flags]
+```
+
+| Flag                 | Description                                 |
+| -------------------- | ------------------------------------------- |
+| `--content <string>` | Template text.                              |
+| `--file <string>`    | Read the text from a file or '-' for stdin. |
+| `--title <string>`   | Template name.                              |
+
+### postmovo template delete
+
+Delete a template; posts made from it stay.
+
+```sh
+postmovo template delete <template-id>
+```
+
+### postmovo template list
+
+List templates.
+
+```sh
+postmovo template list
+```
+
+### postmovo template update
+
+Change a template.
+
+```sh
+postmovo template update <template-id> [flags]
+```
+
+| Flag                 | Description                                 |
+| -------------------- | ------------------------------------------- |
+| `--content <string>` | Template text.                              |
+| `--file <string>`    | Read the text from a file or '-' for stdin. |
+| `--title <string>`   | Template name.                              |
+
+### postmovo template view
+
+Print a template's text.
+
+```sh
+postmovo template view <template-id>
+```
+
 ## postmovo thread
 
 Create multi-post threads.
@@ -929,11 +1334,20 @@ Create a thread from a markdown file.
 postmovo thread create <file> [flags]
 ```
 
-| Flag                   | Default | Description                                          |
-| ---------------------- | ------- | ---------------------------------------------------- |
-| `--accounts <string>`  |         | Comma-separated account selectors.                   |
-| `--random-delay <int>` | `0`     | Random delay in minutes.                             |
-| `--schedule <string>`  |         | Natural-language, RFC3339, next-slot, now, or draft. |
+| Flag                    | Default | Description                                                                                                 |
+| ----------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `--accounts <string>`   |         | Comma-separated account selectors.                                                                          |
+| `--random-delay <int>`  | `0`     | Random delay in minutes.                                                                                    |
+| `--request-id <string>` |         | Stable ID for this exact post; repeating it within 24 hours returns the first post instead of a second one. |
+| `--schedule <string>`   |         | Natural-language, RFC3339, next-slot, now, or draft.                                                        |
+
+## postmovo usage
+
+Show API requests, channels and members against the plan.
+
+```sh
+postmovo usage
+```
 
 ## postmovo version
 
@@ -942,6 +1356,74 @@ Print the postmovo CLI version.
 ```sh
 postmovo version
 ```
+
+## postmovo webhook
+
+Send events to your own server.
+
+### postmovo webhook create
+
+Create a webhook and show its signing secret once.
+
+```sh
+postmovo webhook create <url> [flags]
+```
+
+| Flag                      | Description                                 |
+| ------------------------- | ------------------------------------------- |
+| `--events <webhook list>` | Comma-separated events from `webhook list`. |
+
+### postmovo webhook delete
+
+Delete a webhook.
+
+```sh
+postmovo webhook delete <webhook-id>
+```
+
+### postmovo webhook deliveries
+
+List events sent and what your server answered.
+
+```sh
+postmovo webhook deliveries [flags]
+```
+
+| Flag                    | Default | Description                        |
+| ----------------------- | ------- | ---------------------------------- |
+| `--limit <int>`         | `20`    | Deliveries to list, from 1 to 100. |
+| `--webhook-id <string>` |         | Only this webhook.                 |
+
+### postmovo webhook list
+
+List webhooks and the events they can receive.
+
+```sh
+postmovo webhook list
+```
+
+### postmovo webhook resend
+
+Send an event again.
+
+```sh
+postmovo webhook resend <delivery-id>
+```
+
+### postmovo webhook update
+
+Change, enable or disable a webhook.
+
+```sh
+postmovo webhook update <webhook-id> [flags]
+```
+
+| Flag                 | Description                                        |
+| -------------------- | -------------------------------------------------- |
+| `--disable`          | Stop sending events.                               |
+| `--enable`           | Send events again.                                 |
+| `--events <strings>` | Comma-separated events; replaces the present ones. |
+| `--url <string>`     | New address.                                       |
 
 ## postmovo workspace
 

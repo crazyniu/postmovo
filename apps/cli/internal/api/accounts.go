@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/url"
 )
@@ -44,7 +45,14 @@ func (c *Client) UpdateAccount(ctx context.Context, accountID string, in UpdateA
 	return doJSON[SocialAccount](ctx, c, http.MethodPatch, "/api/v1/accounts/"+url.PathEscape(accountID), in)
 }
 
-// DisconnectAccount deactivates a connected social account.
+// DisconnectAccount removes a connected account. The server refuses with 409
+// when no other account uses the same sign-in; then the sign-in goes too.
 func (c *Client) DisconnectAccount(ctx context.Context, accountID string) error {
-	return c.DeleteJSON(ctx, "/api/v1/accounts/"+url.PathEscape(accountID), nil)
+	path := "/api/v1/accounts/" + url.PathEscape(accountID)
+	err := c.DeleteJSON(ctx, path, nil)
+	var answer *Error
+	if errors.As(err, &answer) && answer.StatusCode == http.StatusConflict {
+		return c.DeleteJSON(ctx, path+"/grant", nil)
+	}
+	return err
 }

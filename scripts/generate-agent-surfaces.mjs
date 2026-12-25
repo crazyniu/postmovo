@@ -898,7 +898,8 @@ function validateRepresentationLinks(
       url.pathname.startsWith("/clients/") ||
       url.pathname.startsWith("/docs/clients/") ||
       url.pathname.startsWith("/og/") ||
-      url.pathname.startsWith("/docs/og/")
+      url.pathname.startsWith("/docs/og/") ||
+      url.pathname.startsWith("/.well-known/agent-skills/")
     )
       continue;
     if (knownCanonicalURLs.length === 0) continue;

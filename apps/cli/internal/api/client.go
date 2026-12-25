@@ -65,10 +65,18 @@ func New(baseURL, token string) *Client {
 
 // Error reports a failed API request.
 type Error struct {
-	StatusCode int    `json:"-"`
-	Title      string `json:"title"`
-	Detail     string `json:"detail"`
-	Message    string `json:"message"`
+	StatusCode int          `json:"-"`
+	Code       string       `json:"code"`
+	Title      string       `json:"title"`
+	Detail     string       `json:"detail"`
+	Message    string       `json:"message"`
+	Issues     []ErrorIssue `json:"errors"`
+}
+
+// ErrorIssue names one part of the request the server refused.
+type ErrorIssue struct {
+	Location string `json:"location,omitempty"`
+	Message  string `json:"message"`
 }
 
 func (e *Error) Error() string {
@@ -93,6 +101,20 @@ type responseMeta struct {
 }
 
 func (c *Client) send(ctx context.Context, method, path string, body any, out any) (*responseMeta, error) {
+	for attempt := 1; ; attempt++ {
+		meta, err := c.sendOnce(ctx, method, path, body, out)
+		if err == nil || attempt == keyedAttempts || requestKey(ctx) == "" || !Interrupted(err) {
+			return meta, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, err
+		case <-time.After(time.Duration(attempt) * keyedRetryDelay):
+		}
+	}
+}
+
+func (c *Client) sendOnce(ctx context.Context, method, path string, body any, out any) (*responseMeta, error) {
 	u, err := url.Parse(c.BaseURL + path)
 	if err != nil {
 		return nil, fmt.Errorf("invalid URL %s: %w", c.BaseURL+path, err)
@@ -126,6 +148,9 @@ func (c *Client) send(ctx context.Context, method, path string, body any, out an
 		req.Header.Set("Content-Type", "application/json")
 	}
 	req.Header.Set("User-Agent", c.UserAgent)
+	if key := requestKey(ctx); key != "" {
+		req.Header.Set("Idempotency-Key", key)
+	}
 
 	client := *c.HTTP
 	client.CheckRedirect = transport.NoRedirect
@@ -153,10 +178,44 @@ func (c *Client) send(ctx context.Context, method, path string, body any, out an
 	if out == nil || len(respBody) == 0 {
 		return meta, nil
 	}
+	if file, ok := out.(*fileBody); ok {
+		*file = respBody
+		return meta, nil
+	}
 	if err := json.Unmarshal(respBody, out); err != nil {
 		return nil, fmt.Errorf("decode response: %w", err)
 	}
 	return meta, nil
+}
+
+// Call sends a request and returns the whole response beside the fields T
+// reads from it, so --json keeps fields this version does not know.
+func Call[T any](ctx context.Context, c *Client, method, path string, query url.Values, body any) (json.RawMessage, *T, error) {
+	if len(query) > 0 {
+		path += "?" + query.Encode()
+	}
+	var raw json.RawMessage
+	if err := c.do(ctx, method, "/api/v1"+path, body, &raw); err != nil {
+		return nil, nil, err
+	}
+	var view T
+	if len(raw) == 0 {
+		return json.RawMessage("{}"), &view, nil
+	}
+	if err := json.Unmarshal(raw, &view); err != nil {
+		return nil, nil, fmt.Errorf("decode response: %w", err)
+	}
+	return raw, &view, nil
+}
+
+// fileBody receives a response that is a file, not JSON.
+type fileBody []byte
+
+// Download returns the bytes of a file the API makes.
+func (c *Client) Download(ctx context.Context, path string) ([]byte, error) {
+	var file fileBody
+	err := c.do(ctx, http.MethodGet, path, nil, &file)
+	return file, err
 }
 
 func (c *Client) GetJSON(ctx context.Context, path string, out any) error {

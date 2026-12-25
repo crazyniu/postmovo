@@ -1,0 +1,76 @@
+package commands
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"slices"
+
+	"github.com/openpost/cli/internal/api"
+)
+
+// interruptedCreate keeps the request ID of a create whose result is unknown.
+type interruptedCreate struct {
+	requestID string
+	err       error
+}
+
+func (e *interruptedCreate) Error() string {
+	return fmt.Sprintf("%v (to retry without a second post, repeat with --request-id %s)", e.err, e.requestID)
+}
+
+func (e *interruptedCreate) Unwrap() error { return e.err }
+
+func createError(requestID string, err error) error {
+	if !api.Interrupted(err) {
+		return err
+	}
+	return &interruptedCreate{requestID: requestID, err: err}
+}
+
+type errorReport struct {
+	Message   string           `json:"message"`
+	Status    int              `json:"status,omitempty"`
+	Code      string           `json:"code,omitempty"`
+	Issues    []api.ErrorIssue `json:"issues,omitempty"`
+	Retryable bool             `json:"retryable"`
+	RequestID string           `json:"request_id,omitempty"`
+}
+
+// Main runs one command and returns the process exit code.
+func Main(version string) int {
+	args := os.Args[1:]
+	root := NewRoot(version)
+	root.SetArgs(args)
+	err := root.Execute()
+	if err == nil {
+		return 0
+	}
+	asJSON, _ := root.PersistentFlags().GetBool("json")
+	// A flag error stops parsing, possibly before --json is read.
+	reportError(os.Stderr, asJSON || slices.Contains(args, "--json"), err)
+	return 1
+}
+
+func reportError(w io.Writer, asJSON bool, err error) {
+	if !asJSON {
+		_, _ = fmt.Fprintln(w, "error:", err)
+		return
+	}
+	report := errorReport{Message: err.Error(), Retryable: api.Interrupted(err)}
+	var answer *api.Error
+	if errors.As(err, &answer) {
+		report.Status, report.Code, report.Issues = answer.StatusCode, answer.Code, answer.Issues
+		report.Retryable = report.Retryable || answer.StatusCode == http.StatusTooManyRequests
+	}
+	var interrupted *interruptedCreate
+	if errors.As(err, &interrupted) {
+		report.RequestID = interrupted.requestID
+	}
+	encoder := json.NewEncoder(w)
+	encoder.SetIndent("", "  ")
+	_ = encoder.Encode(map[string]errorReport{"error": report})
+}

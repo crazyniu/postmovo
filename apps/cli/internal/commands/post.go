@@ -3,6 +3,8 @@ package commands
 import (
 	"bufio"
 	"cmp"
+	"context"
+	"crypto/rand"
 	"fmt"
 	"io"
 	"os"
@@ -29,8 +31,22 @@ type postFlags struct {
 	media        []string
 	mediaAlt     []string
 	threadDraft  string
+	requestID    string
 	randomDelay  int
 	force        bool
+}
+
+// createContext names the create, so the server answers a repeat with the
+// first result instead of writing a second post.
+func (flags *postFlags) createContext(cmd *cobra.Command) context.Context {
+	if flags.requestID == "" {
+		flags.requestID = "cli-" + rand.Text()
+	}
+	return api.WithRequestKey(cmd.Context(), flags.requestID)
+}
+
+func addRequestIDFlag(cmd *cobra.Command, flags *postFlags) {
+	cmd.Flags().StringVar(&flags.requestID, "request-id", "", "stable ID for this exact post; repeating it within 24 hours returns the first post instead of a second one")
 }
 
 func newPostCmd() *cobra.Command {
@@ -109,12 +125,13 @@ func newPostCreateCmd() *cobra.Command {
 				input.CreationPreset = input.Intent
 				input.Media = publicationMediaInputs(mediaIDs)
 			}
-			publication, err := client.CreatePublication(cmd.Context(), input)
+			createCtx := flags.createContext(cmd)
+			publication, err := client.CreatePublication(createCtx, input)
 			if err != nil {
-				return err
+				return createError(flags.requestID, err)
 			}
 			if scheduledAt != nil {
-				if _, err := client.SchedulePublication(cmd.Context(), publication.ID, publication.Revision); err != nil {
+				if _, err := client.SchedulePublication(createCtx, publication.ID, publication.Revision); err != nil {
 					if formatFirst {
 						return err
 					}
@@ -368,6 +385,7 @@ func addCreatePostFlags(cmd *cobra.Command, flags *postFlags) {
 	cmd.Flags().StringArrayVar(&flags.mediaAlt, "media-alt", nil, "alt text for the matching uploaded --media")
 	cmd.Flags().StringVar(&flags.threadDraft, "thread-draft", "", "encoded thread draft to attach")
 	cmd.Flags().IntVar(&flags.randomDelay, "random-delay", 0, "random delay in minutes")
+	addRequestIDFlag(cmd, flags)
 	cmd.MarkFlagsMutuallyExclusive("segments-file", "content", "file", "thread-draft")
 }
 
@@ -470,6 +488,9 @@ func resolveAccounts(cmd *cobra.Command, client *api.Client, workspaceID string,
 
 func resolveMedia(cmd *cobra.Command, client *api.Client, workspaceID string, mediaValues, altValues []string) ([]string, error) {
 	inputs := resolveMediaInputs(mediaValues, altValues)
+	if len(inputs) == 0 {
+		return []string{}, nil
+	}
 	existing := map[string]bool{}
 	list, _ := client.ListMedia(cmd.Context(), workspaceID, 200)
 	for _, item := range list {

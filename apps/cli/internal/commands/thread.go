@@ -81,7 +81,8 @@ func newThreadCreateCmd() *cobra.Command {
 			for index, segment := range segments {
 				publicationSegments = append(publicationSegments, api.PublicationSegmentInput{ID: fmt.Sprintf("segment-%d", index+1), Body: segment})
 			}
-			publication, err := client.CreatePublication(cmd.Context(), api.CreatePublicationInput{
+			createCtx := flags.createContext(cmd)
+			publication, err := client.CreatePublication(createCtx, api.CreatePublicationInput{
 				WorkspaceID:        workspaceID,
 				Title:              cmp.Or(firstLineCLI(segments[0]), "Untitled thread"),
 				Intent:             "thread",
@@ -94,10 +95,10 @@ func newThreadCreateCmd() *cobra.Command {
 				Segments:           publicationSegments,
 			})
 			if err != nil {
-				return err
+				return createError(flags.requestID, err)
 			}
 			if scheduledAt != nil {
-				if _, err := client.SchedulePublication(cmd.Context(), publication.ID, publication.Revision); err != nil {
+				if _, err := client.SchedulePublication(createCtx, publication.ID, publication.Revision); err != nil {
 					return err
 				}
 			}
@@ -111,6 +112,7 @@ func newThreadCreateCmd() *cobra.Command {
 	cmd.Flags().StringVar(&flags.accounts, "accounts", "", "comma-separated account selectors")
 	cmd.Flags().StringVar(&flags.schedule, "schedule", "", "natural-language, RFC3339, next-slot, now, or draft")
 	cmd.Flags().IntVar(&flags.randomDelay, "random-delay", 0, "random delay in minutes")
+	addRequestIDFlag(cmd, &flags)
 	return cmd
 }
 

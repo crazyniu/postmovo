@@ -57,13 +57,49 @@ postmovo post view <post-id>
 To create and schedule in one command, add `--schedule` with a time to `post create`. The draft is saved first and scheduled second. If scheduling fails, the error names the saved post, so schedule that post instead of creating it again.
 
 <Callout type="warning" title="Do not rerun a create that already saved">
-  Running `post create` again makes a second draft. Continue with the post you have.
+  Running `post create` again makes a second draft. Continue with the post you have, or [give the
+  create a request ID](/automate/cli/scripts-and-ci#avoid-duplicate-posts).
 </Callout>
 
-<Callout type="note" title="Channel queues">
-  The tool schedules for an exact time. To add a post to a channel's queue instead, use the [queue
-  request of the API](/automate/api/publications#schedule-or-publish) or the app.
-</Callout>
+## Add a post to the queue
+
+```sh
+postmovo post queue <post-id>
+```
+
+Each channel gives the post its next free time. `postmovo schedule list` shows the weekly times.
+
+## Import posts from a CSV file
+
+Write one post per line. Only `text` or `media` is needed.
+
+```csv
+text,accounts,schedule,media,alt_text,tags
+"Version 2.4 is out.",discord;mastodon,2026-12-28T14:00:00+01:00,./cover.png,New import screen,Launch
+"What should we build next?",discord,queue,,,
+"Notes for later",,,,,
+```
+
+<Steps>
+  <Step title="Check the file.">
+
+```sh
+postmovo post import posts.csv --dry-run
+```
+
+The tool checks the channels, times, files and tags of every row and creates nothing.
+
+  </Step>
+  <Step title="Import it.">
+
+```sh
+postmovo post import posts.csv
+```
+
+  </Step>
+</Steps>
+
+Separate several channels, files, alt texts or tags in one cell with a semicolon. `schedule` takes a time, `queue`, or nothing for a draft. A file holds up to 200 posts. If some rows fail, fix them and run the file again within 24 hours: rows that were saved are not created twice.
 
 ## Attach an image
 

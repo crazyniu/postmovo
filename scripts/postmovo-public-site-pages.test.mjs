@@ -21,6 +21,7 @@ const publicFiles = {
   "index.md": "home Markdown",
   "404.html": "not found",
   "sitemap.md": "indexed pages",
+  ".well-known/agent-skills/postmovo/SKILL.md": "a skill for AI agents",
   "pricing.html": "pricing",
   "ja.html": "home in Japanese",
   "zh-tw/pricing.html": "pricing in Traditional Chinese",

@@ -1,6 +1,6 @@
 ---
 title: Use PostMovo from a terminal agent
-description: Give Claude Code, Codex or another coding agent the PostMovo command-line tool and a short rule set, so it drafts and schedules posts from your terminal.
+description: Give Claude Code, Codex or another coding agent the PostMovo command-line tool and skill, so it drafts and schedules posts from your terminal.
 icon: PackageCheck
 ---
 
@@ -51,33 +51,19 @@ Your browser opens for the sign-in. The key is stored in your system keychain, n
   </Step>
 </Steps>
 
-## Give the agent its rules
+## Install the PostMovo skill
 
-Paste this into your agent's rules file, for example `AGENTS.md` or `CLAUDE.md` in the project.
+The skill tells your agent which commands to use, to create drafts first and to act only when you ask. It also works with the MCP server. Installing it needs Node.js.
 
-```md
-## PostMovo
-
-Use the `postmovo` command to work with PostMovo (https://app.postmovo.com).
-
-- Start by checking context: `postmovo auth status --json` and `postmovo workspace list --json`.
-  Pass `--workspace <name>` when more than one workspace exists.
-- List channels with `postmovo account list --json`. Never invent an account name.
-- Check a channel before a new format: `postmovo provider readiness --json`.
-- Create posts as drafts: `postmovo post create --schedule draft ... --json`.
-- Validate a saved post with `postmovo post validate <id> --json` and show me the result.
-- Schedule, publish, retry, delete, reply to comments or disconnect a channel only when I ask
-  for that exact action. Use an exact time with a UTC offset, such as 2026-12-28T14:00:00+01:00.
-- After a change, read it back: `postmovo post view <id> --json` and
-  `postmovo post events <id> --json`. Report the result for each channel.
-- If an answer says `awaiting_approval`, tell me: I approve YouTube videos and replies in PostMovo.
-- Never add `--force` after a revision conflict. Read the post again and ask me.
-- Never print, log or store the API key. Run `postmovo <command> --help` when unsure of a flag.
+```sh
+npx skills add https://postmovo.com
 ```
+
+Choose your agent when asked. To install it by hand, save [the skill file](https://postmovo.com/.well-known/agent-skills/postmovo/SKILL.md) as `postmovo/SKILL.md` in your agent's skills folder, for example `.claude/skills` in the project. If your agent has no skills, paste the text into its rules file, such as `AGENTS.md`.
 
 ## Check the setup
 
-Start a new agent session so it reads the rules, then ask:
+Start a new agent session so it loads the skill, then ask:
 
 ```text
 Use the postmovo command to show my PostMovo workspaces and connected channels. Do not change anything.
@@ -103,7 +89,7 @@ YouTube, Discord, Bluesky, Mastodon and [more networks](/guides/accounts) can be
 
 **Commands answer 429.** Your plan's request limit is reached. See [rate limits](/automate/rate-limits).
 
-**The agent ignores the rules.** Start a new session and name the `postmovo` command in your request.
+**The agent ignores the skill.** Start a new session and name PostMovo in your request.
 
 <WhatsNext>
   <Card

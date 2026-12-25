@@ -12,7 +12,6 @@
 package main
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/openpost/cli/internal/commands"
@@ -21,9 +20,5 @@ import (
 var version = "dev"
 
 func main() {
-	root := commands.NewRoot(version)
-	if err := root.Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(1)
-	}
+	os.Exit(commands.Main(version))
 }
