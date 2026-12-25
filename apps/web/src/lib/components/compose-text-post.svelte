@@ -156,6 +156,7 @@
 	import PreviewPane from '#lib/postmovo/composer/preview-pane.svelte';
 	import ReusePanel from '#lib/postmovo/composer/reuse-panel.svelte';
 	import SubmitBar from '#lib/postmovo/composer/submit-bar.svelte';
+	import AccountTimes from '#lib/postmovo/composer/account-times.svelte';
 	import WhenToPost, { type PostTiming } from '#lib/postmovo/composer/when-to-post.svelte';
 	import ChoiceBar from '#lib/postmovo/kit/choice-bar.svelte';
 	import FormSection from '#lib/postmovo/kit/form-section.svelte';
@@ -227,6 +228,7 @@
 		workspaceScheduleToISO,
 		parseScheduleDateParam
 	} from './compose/schedule-timezone';
+	import { ownTimesAhead, ownTimesInZone, ownTimesTooSoon } from './compose/own-times';
 	import {
 		parseComposerSettingOptionalString,
 		type ComposerModeKey,
@@ -1306,6 +1308,12 @@
 		);
 	}
 
+	/** Times of single accounts go with a time of the post, never with "Now" or the queue. */
+	function ownTimesToSend(): Record<string, string> {
+		const timed = (timing === 'schedule' || timing === 'draft') && getScheduledAt();
+		return timed ? ownTimesAhead(scheduleOverridesByAccount) : {};
+	}
+
 	function getSaveSnapshot(): string {
 		const variantEntries = Array.from(variants.entries())
 			.sort(([a], [b]) => a.localeCompare(b))
@@ -2111,7 +2119,7 @@
 				socialSetId: selectedSocialSetId,
 				requestedOutputProfiles,
 				formatLockedByAccount,
-				scheduleOverridesByAccount,
+				scheduleOverridesByAccount: ownTimesToSend(),
 				settingsByAccount,
 				segmentSettingsByPost,
 				mediaSettingsByAccount,
@@ -3207,15 +3215,24 @@
 				void backUpUnsavedDraft(actorId, workspaceId, savedPublicationId);
 			}
 			reviewState = saved.review_state ?? '';
+			const previousOwnTimes = ownTimesOf(savedRenditions);
 			savedRenditions = saved.renditions;
+			const savedOwnTimes = ownTimesOf(savedRenditions);
 			refreshSavedTextCardPreviews();
 			draftConflict = false;
 			lastSavedSnapshot = snapshot;
 			showSavedIndicator();
 			const previousScheduleAt = lastSavedScheduleAt;
 			lastSavedScheduleAt = proposedSchedule ?? '';
-			const scheduleChanged = previousScheduleAt !== lastSavedScheduleAt;
-			const affectedDateKeys = publicationDateKeys(previousScheduleAt, lastSavedScheduleAt);
+			const scheduleChanged =
+				previousScheduleAt !== lastSavedScheduleAt ||
+				previousOwnTimes.join() !== savedOwnTimes.join();
+			const affectedDateKeys = publicationDateKeys(
+				previousScheduleAt,
+				lastSavedScheduleAt,
+				...previousOwnTimes,
+				...savedOwnTimes
+			);
 			ui.invalidatePublications({
 				workspaceId,
 				scopes: scheduleChanged ? ['activity', 'calendar', 'drafts'] : ['drafts'],
@@ -3313,6 +3330,9 @@
 		}
 		void saveDraft();
 	}
+
+	const ownTimesOf = (renditions: typeof savedRenditions) =>
+		(renditions ?? []).map((rendition) => rendition.schedule_override ?? '');
 
 	function publicationDateKeys(...timestamps: Array<string | null | undefined>) {
 		return [
@@ -4377,6 +4397,16 @@
 			: scheduleTooSoonMessage();
 	});
 
+	/** Chosen accounts whose own time is too soon. */
+	const ownTimeProblems = $derived.by(() => {
+		void clock;
+		return ownTimesTooSoon(
+			scheduleOverridesByAccount,
+			selectedAccounts.map((account) => account.id),
+			effectiveRandomDelayMinutes
+		);
+	});
+
 	// A time put aside by "Now" or "Queue" comes back with "Schedule".
 	let timeAside: { date: CalendarDate; time: string | null } | undefined;
 	function chooseTiming(next: Exclude<PostTiming, ''>) {
@@ -4402,7 +4432,27 @@
 		scheduleAutoSave();
 	}
 
+	function chooseOwnTime(accountId: string, date: CalendarDate | undefined, time: string | null) {
+		const { [accountId]: before, ...others } = scheduleOverridesByAccount;
+		const instant =
+			date && time ? workspaceScheduleToISO(date, time, scheduleTimezoneLabel, before) : undefined;
+		scheduleInputError = date && !instant ? m.compose_invalid_timezone_time() : '';
+		if (scheduleInputError) return;
+		scheduleOverridesByAccount = instant ? { ...others, [accountId]: instant } : others;
+		scheduleAutoSave();
+	}
+	function clearOwnTimes() {
+		scheduleOverridesByAccount = {};
+		scheduleInputError = '';
+		scheduleAutoSave();
+	}
+
 	function chooseTimeZone(timeZone: string) {
+		scheduleOverridesByAccount = ownTimesInZone(
+			scheduleOverridesByAccount,
+			scheduleTimezoneLabel,
+			timeZone
+		);
 		scheduleZone = timeZone === workspaceCtx.settings.timezone ? '' : timeZone;
 		scheduleInputError = '';
 		scheduleAutoSave();
@@ -4482,6 +4532,7 @@
 				hasContent &&
 				outlet.enabled &&
 				!scheduleProblem &&
+				!(timing === 'schedule' && ownTimeProblems.length) &&
 				(timing === 'now' || selectedWorkspaceSettingsReady),
 			reasons: hasContent ? outlet.reasons : []
 		};
@@ -4518,6 +4569,9 @@
 		if (timing === 'now') return m.postmovo_when_goes_now();
 		if (timing === 'queue') return m.postmovo_when_next_queue();
 		if (timing === 'draft') return m.postmovo_when_saved_draft();
+		const own = previewAccount && scheduleOverridesByAccount[previewAccount.id];
+		const ownTime = own ? workspaceScheduleFromISO(own, scheduleTimezoneLabel) : undefined;
+		if (ownTime) return formatScheduleLabel(ownTime.date, ownTime.time);
 		return selectedDate ? formatScheduledDisplay() : m.postmovo_when_none();
 	});
 
@@ -6002,7 +6056,23 @@
 					onTiming={chooseTiming}
 					onDate={chooseDate}
 					onTimeZone={chooseTimeZone}
-				/>
+				>
+					{#if timing === 'schedule' || selectedDate}
+						<AccountTimes
+							accounts={selectedAccounts}
+							times={scheduleOverridesByAccount}
+							date={selectedDate}
+							time={selectedTime}
+							timeZone={scheduleTimezoneLabel}
+							weekStartsOn={workspaceCtx.weekStartsOn}
+							tooSoon={ownTimeProblems}
+							tooSoonText={scheduleTooSoonMessage()}
+							disabled={isSubmitting || savingEdits}
+							onTime={chooseOwnTime}
+							onClear={clearOwnTimes}
+						/>
+					{/if}
+				</WhenToPost>
 			</div>
 			<SubmitBar
 				label={submission.label}

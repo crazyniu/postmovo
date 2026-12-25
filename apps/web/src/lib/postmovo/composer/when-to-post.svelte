@@ -5,6 +5,7 @@
 
 <script lang="ts">
 	// When the post goes out: at a time, at once, in the next free slot, or not yet.
+	import type { Snippet } from 'svelte';
 	import type { CalendarDate } from '@internationalized/date';
 	import * as Field from '@openpost/ui/components/field';
 	import TimezoneSelect from '#lib/components/timezone-select.svelte';
@@ -27,6 +28,8 @@
 		onTiming: (timing: Exclude<PostTiming, ''>) => void;
 		onDate: (date: CalendarDate | undefined, time: string | null) => void;
 		onTimeZone: (timeZone: string) => void;
+		/** Below the time: times of single accounts. */
+		children?: Snippet;
 	}
 
 	let {
@@ -41,7 +44,8 @@
 		pickerOpen = $bindable(false),
 		onTiming,
 		onDate,
-		onTimeZone
+		onTimeZone,
+		children
 	}: Props = $props();
 
 	const id = $props.id();
@@ -94,5 +98,6 @@
 			</Field.Root>
 		</div>
 		{#if error}<Field.Error>{error}</Field.Error>{/if}
+		{@render children?.()}
 	{/if}
 </div>

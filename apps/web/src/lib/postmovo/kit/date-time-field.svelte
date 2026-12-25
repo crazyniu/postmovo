@@ -18,6 +18,7 @@
 		time,
 		timeZone,
 		weekStartsOn,
+		start,
 		min,
 		max,
 		withTime = true,
@@ -36,6 +37,8 @@
 		/** The zone that says which day it is. */
 		timeZone: string;
 		weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+		/** The day it opens on while none is picked: today when left out. */
+		start?: CalendarDate;
 		/** The first day that can be picked: today when left out, null for any. */
 		min?: CalendarDate | null;
 		max?: CalendarDate;
@@ -111,7 +114,7 @@
 			minValue={earliest}
 			maxValue={max}
 			value={date}
-			placeholder={date ?? firstDay}
+			placeholder={date ?? start ?? firstDay}
 			onValueChange={(next) => {
 				const day = next && 'calendar' in next ? firstDay.set(next) : undefined;
 				if (!day) return;
@@ -129,7 +132,10 @@
 							class="flex-1"
 							value={time ?? ''}
 							oninput={(event) =>
-								onchange(date ?? firstDay, event.currentTarget.value || (date ? time : null))}
+								onchange(
+									date ?? start ?? firstDay,
+									event.currentTarget.value || (date ? time : null)
+								)}
 							data-testid="date-time-field-time"
 						/>
 					</label>
