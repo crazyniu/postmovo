@@ -74,8 +74,9 @@ func TestMCPChannelSettingsNameTheKeysAndTheirValues(t *testing.T) {
 	settings := c.ok("get_channel_settings", map[string]any{"account_id": "account-1"})
 	require.Equal(t, "x", settings["platform"])
 	require.NotEmpty(t, settings["formats"])
-	var keys []string
-	for _, setting := range settings["settings"].([]any) {
+	listed := settings["settings"].([]any)
+	keys := make([]string, 0, len(listed))
+	for _, setting := range listed {
 		keys = append(keys, setting.(map[string]any)["key"].(string))
 	}
 	require.Contains(t, keys, "reply_settings")
