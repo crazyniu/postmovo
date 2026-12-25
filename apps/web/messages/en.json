@@ -2126,6 +2126,8 @@
 	"postmovo_notification_open_community": "Open Inbox",
 	"postmovo_notification_reply_failed_title": "Reply not sent",
 	"postmovo_notification_reply_failed_body": "Your reply could not be sent. Try again in the Inbox.",
+	"postmovo_notification_comment_send_failed_title": "Comment not sent",
+	"postmovo_notification_comment_send_failed_body": "Your comment could not be sent. Try again in the Inbox.",
 	"postmovo_notification_comment_delete_failed_title": "Comment not deleted",
 	"postmovo_notification_comment_delete_failed_body": "The network did not delete this comment. Try again in the Inbox.",
 	"postmovo_notification_comment_change_failed_title": "Comment not updated",

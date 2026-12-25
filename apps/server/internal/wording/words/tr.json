@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "Yorum güncellenemedi",
   "postmovo_notification_comment_delete_failed_body": "Ağ bu yorumu silmedi. Gelen kutusunda tekrar dene.",
   "postmovo_notification_comment_delete_failed_title": "Yorum silinemedi",
+  "postmovo_notification_comment_send_failed_body": "Yorumun gönderilemedi. Gelen kutusunda tekrar dene.",
+  "postmovo_notification_comment_send_failed_title": "Yorum gönderilemedi",
   "postmovo_notification_comment_title": "Yeni yorum",
   "postmovo_notification_failed_body": "Bir veya daha fazla kanalda yayınlanamadı.",
   "postmovo_notification_failed_on": "{channels} kanalında yayınlanamadı.",

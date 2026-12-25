@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "لم يُحدّث التعليق",
   "postmovo_notification_comment_delete_failed_body": "لم تحذف الشبكة هذا التعليق. حاول مجددًا من صندوق الوارد.",
   "postmovo_notification_comment_delete_failed_title": "لم يُحذف التعليق",
+  "postmovo_notification_comment_send_failed_body": "تعذّر إرسال تعليقك. حاول مجددًا من صندوق الوارد.",
+  "postmovo_notification_comment_send_failed_title": "لم يُرسل التعليق",
   "postmovo_notification_comment_title": "تعليق جديد",
   "postmovo_notification_failed_body": "تعذّر نشره على قناة واحدة أو أكثر.",
   "postmovo_notification_failed_on": "تعذّر نشره على {channels}.",

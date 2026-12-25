@@ -202,6 +202,8 @@ func replyNotice(w wording.Words, f facts) notice {
 	switch f.text("action") {
 	case "", "reply":
 		text.title, text.body = w.Say("postmovo_notification_reply_failed_title"), w.Say("postmovo_notification_reply_failed_body")
+	case "comment":
+		text.title, text.body = w.Say("postmovo_notification_comment_send_failed_title"), w.Say("postmovo_notification_comment_send_failed_body")
 	case "delete":
 		text.title, text.body = w.Say("postmovo_notification_comment_delete_failed_title"), w.Say("postmovo_notification_comment_delete_failed_body")
 	default:

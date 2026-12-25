@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "评论未更新",
   "postmovo_notification_comment_delete_failed_body": "平台没有删除这条评论，请在互动中重试。",
   "postmovo_notification_comment_delete_failed_title": "评论未删除",
+  "postmovo_notification_comment_send_failed_body": "你的评论未能发送，请在互动中重试。",
+  "postmovo_notification_comment_send_failed_title": "评论未发送",
   "postmovo_notification_comment_title": "新评论",
   "postmovo_notification_failed_body": "有渠道未能发布这篇帖子。",
   "postmovo_notification_failed_on": "未能发布到 {channels}。",

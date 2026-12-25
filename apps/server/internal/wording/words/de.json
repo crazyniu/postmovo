@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "Kommentar nicht aktualisiert",
   "postmovo_notification_comment_delete_failed_body": "Das Netzwerk hat diesen Kommentar nicht gelöscht. Versuch es noch einmal in der Inbox.",
   "postmovo_notification_comment_delete_failed_title": "Kommentar nicht gelöscht",
+  "postmovo_notification_comment_send_failed_body": "Dein Kommentar konnte nicht gesendet werden. Versuch es noch einmal in der Inbox.",
+  "postmovo_notification_comment_send_failed_title": "Kommentar nicht gesendet",
   "postmovo_notification_comment_title": "Neuer Kommentar",
   "postmovo_notification_failed_body": "Er konnte auf einem oder mehreren Kanälen nicht veröffentlicht werden.",
   "postmovo_notification_failed_on": "Er konnte auf {channels} nicht veröffentlicht werden.",

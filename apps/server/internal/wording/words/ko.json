@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "댓글을 업데이트하지 못함",
   "postmovo_notification_comment_delete_failed_body": "네트워크에서 이 댓글을 삭제하지 못했습니다. 수신함에서 다시 시도하세요.",
   "postmovo_notification_comment_delete_failed_title": "댓글을 삭제하지 못함",
+  "postmovo_notification_comment_send_failed_body": "댓글을 보내지 못했습니다. 수신함에서 다시 시도하세요.",
+  "postmovo_notification_comment_send_failed_title": "댓글을 보내지 못함",
   "postmovo_notification_comment_title": "새 댓글",
   "postmovo_notification_failed_body": "하나 이상의 채널에 게시하지 못했습니다.",
   "postmovo_notification_failed_on": "{channels}에 게시하지 못했습니다.",
