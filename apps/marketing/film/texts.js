@@ -3,11 +3,11 @@ export const texts = {
 	en: {
 		locale: 'en-US',
 		post: 'Our winter menu is here',
-		tooMany: '28 networks. 28 tabs.',
+		tooMany: '27 networks. 27 tabs.',
 		tagline: 'All your social media. Run by you, or by AI.',
 		writeOnce: 'Write| it once.',
 		versions: 'A version| for every| network.',
-		newPost: 'New post',
+		newPost: 'Create post',
 		pick: '5 channels',
 		body: 'Our winter menu is here. Come in from the cold!',
 		schedule: 'Schedule',
@@ -60,7 +60,7 @@ export const texts = {
 		onTime: 'It all goes out on time.',
 		published: 'Published',
 		worked: 'See what| worked.',
-		insights: 'Insights',
+		insights: 'Analytics',
 		sample: 'Sample data',
 		metrics: ['Views', 'Engagement', 'Followers'],
 		bestPost: 'Your best post',
@@ -78,6 +78,6 @@ export const texts = {
 		yours: ['Your server', 'Your data', 'Your rules'],
 		end: 'Plan it, publish it, see what worked.',
 		free: 'Free to try for 30 days. Free for good on your own server.',
-		points: ['28 networks', '16 AI assistants', 'iPhone and Android', 'Open source']
+		points: ['27 networks', '16 AI assistants', 'iPhone and Android', 'Open source']
 	}
 };

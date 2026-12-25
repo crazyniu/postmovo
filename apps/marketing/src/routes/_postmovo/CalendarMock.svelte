@@ -92,7 +92,7 @@
 									loading="lazy"
 								/>
 							{/if}
-							<ChannelTile platform={event.platform} size={16} class="pm-cal-ev-tile" />
+							<ChannelTile platform={event.platform} size={14} class="pm-cal-ev-tile" />
 							{#if event.moved}<Pointer class="pm-cal-hand" />{/if}
 						</div>
 					{/each}
@@ -212,8 +212,9 @@
 		align-content: start;
 	}
 	.pm-cal-ev-time {
-		font-size: 10.5px;
+		font-size: 10px;
 		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
 	.pm-cal-ev img {
 		width: 100%;

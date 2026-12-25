@@ -368,7 +368,7 @@ scene(14, 20.02, 'radial-gradient(1500px 1000px at 72% 50%, #35147d 0%, #0e0e0e 
 		],
 		video: ['youtube', 'tiktok', 'twitch', 'kick', 'peertube'],
 		talk: ['discord', 'telegram', 'slack', 'whop', 'lemmy', 'piefed'],
-		blog: ['wordpress', 'devto', 'hashnode', 'listmonk']
+		blog: ['wordpress', 'devto', 'listmonk']
 	};
 	const order = Object.entries(groups).flatMap(([group, slugs]) =>
 		slugs.map((slug) => ({ slug, group }))
@@ -378,9 +378,11 @@ scene(14, 20.02, 'radial-gradient(1500px 1000px at 72% 50%, #35147d 0%, #0e0e0e 
 	const arrive = (i) => 14.2 + 1.5 * (i / (order.length - 1)) ** 0.8;
 	const tiles = order.map(({ slug, group }, i) => {
 		cue(arrive(i), 'pop', 0.35 + (i / order.length) * 0.4);
+		// The last row is shorter and stands in the middle.
+		const inRow = Math.min(7, order.length - Math.floor(i / 7) * 7);
 		return {
 			group,
-			x: ((i % 7) - 3) * step,
+			x: ((i % 7) - (inRow - 1) / 2) * step,
 			y: (Math.floor(i / 7) - 1.5) * step,
 			node: el(`<div class="abs c">${tile(slug, 124)}</div>`, board)
 		};

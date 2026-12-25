@@ -24,7 +24,7 @@
 		{/each}
 		<div class="pm-team-row" data-post style:--i={people.length}>
 			<img src={media[1]} alt="" width="34" height="34" loading="lazy" />
-			<div><b>Sunrise hike vlog</b><span>Ellen Hart</span></div>
+			<div><b>Sunrise hike</b><span>Ellen Hart</span></div>
 			<em data-role="wait"><i>Awaiting approval</i><i><Check />Approved</i></em>
 		</div>
 	</div>
