@@ -8,14 +8,11 @@
 	} from '@openpost/query-catalog';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { publicationStatusLabel } from '#lib/publication-status.ts';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { timeLocale } from '../preferences/personal.svelte.ts';
-	import { offNetworkStatus } from '../publish/network-deletion.ts';
 	import PostDrawer from '../publish/post-drawer.svelte';
-	import { postDate, postTone, type PostRow } from '../publish/post-views.ts';
-	import type { Publication } from '../publish/queue.ts';
+	import { postRow } from '../publish/post-row.ts';
 
 	let {
 		workspaceId,
@@ -46,21 +43,9 @@
 	const accountByID = $derived(
 		new Map((accountsQuery.data ?? []).map((account) => [account.id, account]))
 	);
-	const row = $derived.by((): PostRow<Publication> | null => {
-		const publication = detail.data;
-		if (!publication) return null;
-		const sent = (publication.renditions ?? []).filter((item) => item.status === 'published');
-		const gone = publication.status === 'published' ? offNetworkStatus(sent) : '';
-		return {
-			publication,
-			channels: [],
-			status: gone || publicationStatusLabel(publication.status),
-			tone: gone ? 'secondary' : postTone(publication.status),
-			at: postDate(publication),
-			error: '',
-			warning: ''
-		};
-	});
+	const row = $derived(
+		detail.data ? postRow(detail.data, { accountByID, paused: new Set() }) : null
+	);
 	$effect(() => {
 		if (!shown || !detail.isError || detail.data) return;
 		showToast(toUserMessage(detail.error, m.load_failed_publication()), 'error');

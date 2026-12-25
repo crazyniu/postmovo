@@ -181,6 +181,31 @@ func (s *Service) CheckXPosts(ctx context.Context, db bun.IDB, workspaceID, publ
 	return s.requireRoomOnX(ctx, db, standing, posts, planned)
 }
 
+// CheckXLink tells somebody who writes a post with a link for X that it cannot
+// go out: no posts with a link are left, and no pack can be bought. Whoever can
+// buy one is asked when the post is sent.
+func (s *Service) CheckXLink(ctx context.Context, workspaceID, link string) error {
+	organizationID, err := s.OrganizationOfWorkspace(ctx, workspaceID)
+	if errors.Is(err, ErrNoOrganization) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	standing, err := s.Standing(ctx, organizationID)
+	if err != nil {
+		return err
+	}
+	if !standing.packsForLinks() || standing.BuysXLinks() {
+		return nil
+	}
+	bought, used, err := linksOnX(ctx, s.db, organizationID)
+	if err != nil || used < bought {
+		return err
+	}
+	return standing.noLinksOnX(link)
+}
+
 func (s *Service) requireRoomOnX(ctx context.Context, db bun.IDB, standing Standing, posts, planned []XPost) error {
 	if standing.Plan == None {
 		return &PlanRequiredError{}

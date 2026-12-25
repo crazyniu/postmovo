@@ -248,7 +248,7 @@ func (s *Service) refreshWorkspace(ctx context.Context, workspaceID string, forc
 		Join("LEFT JOIN engagement_sync_states AS engagement_state ON engagement_state.rendition_id = rendition.id").
 		Where("publication.workspace_id = ?", workspaceID).
 		Where("rendition.status = ? AND rendition.external_id != ''", models.RenditionStatusPublished).
-		Where("COALESCE(publication.actual_run_at, publication.updated_at) >= ?", now.Add(-90*24*time.Hour)).
+		Where("COALESCE(rendition.published_at, publication.actual_run_at, publication.updated_at) >= ?", now.Add(-90*24*time.Hour)).
 		OrderExpr("CASE WHEN engagement_state.last_attempted_at IS NULL THEN 0 ELSE 1 END ASC").
 		Order("engagement_state.last_attempted_at ASC", "rendition.id ASC").
 		Scan(ctx)
@@ -369,10 +369,7 @@ func (s *Service) syncEngagement(ctx context.Context, renditionID string) error 
 	if err := s.persistEngagementComments(ctx, rendition, account, publication, comments, now); err != nil {
 		return err
 	}
-	publishedAt := publication.ActualRunAt
-	if publishedAt.IsZero() {
-		publishedAt = firstNonZeroTime(publication.UpdatedAt, publication.CreatedAt)
-	}
+	publishedAt := firstNonZeroTime(rendition.PublishedAt, publication.ActualRunAt, publication.UpdatedAt, publication.CreatedAt)
 	cadence := engagementCadence(publishedAt, now, len(comments) == 0)
 	if account.Platform == "x" {
 		cadence = xEngagementCadence(publishedAt, now, len(comments) == 0)
@@ -429,10 +426,7 @@ func (s *Service) syncXEngagement(
 			cursor.SinceID = maxProviderID(cursor.SinceID, cursor.PendingHighID)
 			cursor.PendingHighID = ""
 		}
-		publishedAt := publication.ActualRunAt
-		if publishedAt.IsZero() {
-			publishedAt = firstNonZeroTime(publication.UpdatedAt, publication.CreatedAt)
-		}
+		publishedAt := firstNonZeroTime(rendition.PublishedAt, publication.ActualRunAt, publication.UpdatedAt, publication.CreatedAt)
 		cadence := time.Duration(0)
 		status := "syncing"
 		if complete || pageNumber == xMaxCommentPagesPerSync-1 {

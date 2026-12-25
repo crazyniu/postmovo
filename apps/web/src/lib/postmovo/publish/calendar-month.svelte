@@ -1,6 +1,7 @@
 <script lang="ts">
 	// A month: whole weeks that share the height the window leaves, three lines
-	// to a day and the rest behind "+N more".
+	// to a day and the rest behind "+N more". A click on the free space of a day
+	// starts a post there, and on a day that is over opens it.
 	import type { Snippet } from 'svelte';
 	import * as Card from '@openpost/ui/components/card';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -60,6 +61,7 @@
 					<button
 						type="button"
 						data-slot="calendar-date"
+						data-cover={href || moves.active ? undefined : ''}
 						aria-current={day === today ? 'date' : undefined}
 						aria-label={labels.long(day)}
 						onclick={() => onday(day)}
@@ -69,6 +71,8 @@
 						<a
 							{href}
 							data-slot="calendar-new"
+							data-cover
+							draggable="false"
 							aria-label={m.postmovo_calendar_new_on({ day: labels.long(day) })}
 							onclick={onnew}
 							data-testid="calendar-new-on"><ThemeIcon role="add" class="size-3.5" /></a

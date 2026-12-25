@@ -90,7 +90,6 @@ export class PostCommands {
 		try {
 			await work();
 			refreshPublishViews(post.workspace_id);
-			this.#context().close(post.id);
 			return true;
 		} catch (cause) {
 			showToast(toUserMessage(cause, failure), 'error');
@@ -98,6 +97,11 @@ export class PostCommands {
 		} finally {
 			this.busy = '';
 		}
+	}
+
+	#moved(post: Publication, message: string) {
+		this.#context().close(post.id);
+		showToast(message, 'success');
 	}
 
 	async shareNow(post: Publication) {
@@ -108,7 +112,7 @@ export class PostCommands {
 			() => composer.publishNow(post.id, post.revision),
 			m.postmovo_publish_share_failed()
 		);
-		if (done) showToast(m.postmovo_publish_shared(), 'success');
+		if (done) this.#moved(post, m.postmovo_publish_shared());
 	}
 	async queue(post: Publication) {
 		const done = await this.#run(
@@ -117,8 +121,9 @@ export class PostCommands {
 			() => addToQueue(post),
 			m.postmovo_publish_queue_failed()
 		);
-		if (done) showToast(m.postmovo_publish_queued(), 'success');
+		if (done) this.#moved(post, m.postmovo_publish_queued());
 	}
+	/** The details stay open: another account may need the same, and they show how it went. */
 	async retry(post: Publication, rendition: Rendition) {
 		const composer = createComposerPublicationClient(post.workspace_id);
 		const done = await this.#run(

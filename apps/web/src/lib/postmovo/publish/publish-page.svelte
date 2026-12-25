@@ -207,7 +207,8 @@
 		);
 
 	// The details follow the post in the lists, so they show a change made from
-	// them; one opened from the calendar that is not listed keeps its own copy.
+	// them; one opened from the calendar that is not listed keeps its own copy,
+	// renewed while it goes out.
 	let drawerOpen = $state(false);
 	let opened = $state.raw<Publication | null>(null);
 	const openedRow = $derived.by(() => {
@@ -237,6 +238,7 @@
 	followGoingOut(
 		() => lists.moving,
 		(post, failed) => {
+			if (opened?.id === post.id) opened = post;
 			refreshPublishViews(post.workspace_id);
 			refreshSignedOut(post.workspace_id, post.renditions ?? []);
 			if (failed && !(drawerOpen && opened?.id === post.id)) tellFailed(post, () => openPost(post));

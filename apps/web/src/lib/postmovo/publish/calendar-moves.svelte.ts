@@ -8,15 +8,8 @@ import { workspaceScheduleMoveToDate } from '#lib/components/compose/schedule-ti
 import { toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { showToast } from '#lib/toast.ts';
-import { refreshPublishViews, rescheduleVariant, unplanDraft } from './api.ts';
-import {
-	calendarGroupText,
-	minutesFromOffset,
-	minutesInZone,
-	zonedInstant,
-	type CalendarGroup
-} from './calendar.ts';
-import { postName, shortName } from './post-title.ts';
+import { refreshPublishViews, rescheduleVariants, unplanDraft } from './api.ts';
+import { minutesFromOffset, minutesInZone, zonedInstant, type CalendarGroup } from './calendar.ts';
 import { dayInZone, type Publication } from './queue.ts';
 
 interface Context {
@@ -51,11 +44,10 @@ export class CalendarMoves {
 	}
 	/** A dated draft may lose its day; a post that waits for its time keeps one. */
 	get losesDate(): boolean {
-		return this.entry?.status === 'draft';
+		return this.entry?.stage === 'draft';
 	}
 	movable(entry: CalendarGroup): boolean {
-		const waits = entry.status === 'queued' || entry.status === 'draft';
-		return this.#context().canEdit && waits && !this.busy;
+		return this.#context().canEdit && entry.stage !== 'out' && !this.busy;
 	}
 
 	start(event: DragEvent, item: { entry: CalendarGroup } | { draft: Publication }) {
@@ -128,7 +120,7 @@ export class CalendarMoves {
 	dropOnUndated() {
 		const { entry } = this;
 		this.end();
-		if (entry?.status === 'draft') void this.#unplan(entry.publication);
+		if (entry?.stage === 'draft') void this.#unplan(entry.publication);
 	}
 
 	async #run(key: string, work: () => Promise<void>, failure: string) {
@@ -141,19 +133,15 @@ export class CalendarMoves {
 			this.busy = '';
 		}
 	}
-	// Every network of the entry moves with it, one after the other, each from
-	// the revision the one before left.
+	// Every network of the entry moves with it.
 	async #move(entry: CalendarGroup, at: string, undoing = false): Promise<void> {
 		if (at === entry.at) return;
 		await this.#run(
 			entry.key,
 			async () => {
-				let saved = entry.publication;
-				for (const rendition of entry.renditions) {
-					saved = await rescheduleVariant(saved, rendition.id, at);
-				}
-				const title = shortName(calendarGroupText(entry) || m.common_untitled_post());
-				const text = m.calendar_rescheduled({ title, date: this.#context().formatDateTime(at) });
+				const ids = entry.renditions.map((rendition) => rendition.id);
+				const saved = await rescheduleVariants(entry.publication, ids, at);
+				const text = m.postmovo_calendar_moved({ date: this.#context().formatDateTime(at) });
 				const back = () => void this.#move({ ...entry, at, publication: saved }, entry.at, true);
 				showToast(
 					text,
@@ -169,13 +157,11 @@ export class CalendarMoves {
 		await this.#run(
 			draft.id,
 			async () => {
-				const title = postName(draft) || m.common_untitled_post();
 				const saved = await planDraft(
 					{
 						id: draft.id,
 						workspaceId: draft.workspace_id,
 						revision: draft.revision,
-						title,
 						scheduledAt: ''
 					},
 					at,
@@ -184,7 +170,7 @@ export class CalendarMoves {
 				if (!saved) return;
 				refreshPublishViews(draft.workspace_id);
 				const date = this.#context().formatDateTime(at);
-				showToast(m.calendar_draft_planned({ title: shortName(title), date }), 'success', {
+				showToast(m.postmovo_calendar_draft_planned({ date }), 'success', {
 					actionLabel: m.common_undo(),
 					onAction: () => void this.#unplan(saved, true)
 				});

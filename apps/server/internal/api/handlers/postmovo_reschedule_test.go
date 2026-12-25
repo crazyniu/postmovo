@@ -62,6 +62,26 @@ func TestRescheduleMovesOneDestination(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, postAt.Equal(earlier), "post time follows its earliest destination: %v", response.ScheduledAt)
 
+	// Dragged together, both land on one time in one step, which is the post's own again.
+	var other models.Rendition
+	require.NoError(t, srv.db.NewSelect().Model(&other).Where("publication_id = ? AND social_account_id = ?", postID, "account-1").Scan(t.Context()))
+	both := &RescheduleVariantInput{ID: postID, VariantID: moved.ID}
+	both.Body.ExpectedRevision, both.Body.ScheduledAt, both.Body.OtherVariantIDs = response.Revision, later, []string{other.ID}
+	together, err := handler.rescheduleVariant(t.Context(), "user-1", both)
+	require.NoError(t, err)
+	require.Equal(t, response.Revision+1, together.Revision)
+	require.Equal(t, later.UTC().Format(time.RFC3339), together.ScheduledAt)
+	for account, at := range queuedDestinationTimes(t, srv, postID) {
+		require.True(t, at.Equal(later), "%s: %s", account, at)
+	}
+	for _, at := range pendingRunAts(t, srv, postID) {
+		require.True(t, at.Equal(later), "%s", at)
+	}
+	response = together
+	both.Body.ExpectedRevision, both.Body.OtherVariantIDs = response.Revision, []string{"missing"}
+	_, err = handler.rescheduleVariant(t.Context(), "user-1", both)
+	require.Error(t, err, "nothing moves when one of them does not wait")
+
 	// A stale revision, an unknown destination, a past time and a draft are refused.
 	_, err = move(moved.ID, revision, later)
 	require.Error(t, err)

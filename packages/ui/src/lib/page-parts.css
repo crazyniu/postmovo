@@ -230,9 +230,12 @@
   }
 
   /* Calendar: a month of days or a week of hours, as tall as the window leaves. */
+  [data-slot="calendar"],
+  [data-slot="calendar-undated"] {
+    --calendar-height: max(32rem, calc(100svh - var(--frame-banner-height, 0rem) - 10.5rem));
+  }
   [data-slot="calendar"] {
     --calendar-line: 1px solid var(--border);
-    --calendar-height: max(32rem, calc(100svh - 10.5rem));
   }
   [data-slot="calendar-head"] {
     display: grid;
@@ -329,6 +332,21 @@
   [data-slot="calendar-day"]:hover [data-slot="calendar-new"],
   [data-slot="calendar-day"] [data-slot="calendar-new"]:focus-visible {
     opacity: 1;
+  }
+  /* The whole day answers a click; its posts and buttons lie above that. */
+  [data-slot="calendar-day"] [data-cover]::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+  [data-slot="calendar-day"]
+    :is(
+      [data-slot="calendar-entry"],
+      [data-slot="calendar-more"],
+      [data-slot="calendar-date"]:not([data-cover])
+    ) {
+    position: relative;
+    z-index: 1;
   }
 
   [data-slot="calendar"][data-view="week"] {
@@ -430,11 +448,14 @@
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-  [data-slot="calendar-entry"][data-state="failed"] [data-slot="calendar-entry-time"] {
+  [data-slot="calendar-entry"][data-tone="destructive"] [data-slot="calendar-entry-time"] {
     color: var(--destructive);
   }
-  [data-slot="calendar-entry"][data-state="waiting"] [data-slot="calendar-entry-time"] {
+  [data-slot="calendar-entry"][data-tone="warning"] [data-slot="calendar-entry-time"] {
     color: var(--warning-foreground);
+  }
+  [data-slot="calendar-entry"][data-state="draft"] {
+    border: 1px dashed var(--input);
   }
   [data-slot="calendar-entry"][data-state="gone"] {
     color: var(--muted-foreground);
@@ -472,16 +493,14 @@
     height: 100%;
     padding: 0.25rem 0.375rem;
     overflow: hidden;
-    border: 1px solid var(--border);
     background: var(--card);
+  }
+  [data-slot="calendar-entry"][data-look="card"]:not([data-state="draft"]) {
+    border: 1px solid var(--border);
   }
   [data-slot="calendar-entry"][data-look="card"]:hover {
     z-index: 1;
     border-color: var(--muted-foreground);
-  }
-  [data-slot="calendar-entry"][data-look="card"][data-state="draft"] {
-    border-style: dashed;
-    border-color: var(--input);
   }
   [data-slot="calendar-entry"][data-look="card"] [data-slot="calendar-entry-words"] {
     display: -webkit-box;
@@ -491,10 +510,13 @@
     -webkit-line-clamp: 2;
     overflow-wrap: anywhere;
   }
-  /* Beside another card there is no room for the networks. */
+  /* Beside another card the networks stand under the time, with one line of text. */
   @container (max-width: 8rem) {
-    [data-look="card"] [data-slot="calendar-entry-marks"] {
-      display: none;
+    [data-look="card"] :is([data-slot="calendar-entry-time"], [data-slot="calendar-entry-marks"]) {
+      grid-column: 1 / -1;
+    }
+    [data-look="card"] [data-slot="calendar-entry-words"] {
+      -webkit-line-clamp: 1;
     }
   }
 
@@ -503,7 +525,7 @@
     flex: none;
     flex-direction: column;
     width: 16rem;
-    max-height: max(32rem, calc(100svh - 10.5rem));
+    max-height: var(--calendar-height);
   }
   [data-slot="calendar-undated"] [draggable="true"] {
     cursor: grab;

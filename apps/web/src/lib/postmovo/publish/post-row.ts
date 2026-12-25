@@ -49,8 +49,10 @@ export function postRow(
 	const retrying = Boolean(failure && triesAgain(failure));
 
 	let state = post.status;
-	if (failure) state = retrying ? 'retrying' : 'failed';
-	else if (renditions.length < all.length) {
+	if (failure) {
+		const out = renditions.some((item) => item.status === 'published');
+		state = retrying ? 'retrying' : out ? 'partly' : 'failed';
+	} else if (renditions.length < all.length) {
 		const shared = renditions[0]?.status;
 		if (
 			(shared === 'published' || shared === 'scheduled') &&

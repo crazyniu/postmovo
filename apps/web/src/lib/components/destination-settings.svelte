@@ -352,7 +352,10 @@
 					]
 				: [];
 		return [
-			...(setting.required || defaultOption ? [] : [{ value: '__none__', label: m.common_none() }]),
+			// Without a choice of the author the network applies its own.
+			...(setting.required || defaultOption
+				? []
+				: [{ value: '__none__', label: m.social_set_default() }]),
 			...unavailableSaved,
 			...withOptionRules(
 				setting,
@@ -730,7 +733,7 @@
 							class="mt-1"
 							type={inputType(setting)}
 							value={valueAsString(setting.key)}
-							placeholder={setting.key === 'title' ? emptyTitle : undefined}
+							placeholder={['title', 'pin_title'].includes(setting.key) ? emptyTitle : undefined}
 							min={setting.constraints?.minimum}
 							max={setting.constraints?.maximum}
 							maxlength={setting.constraints?.max_length}

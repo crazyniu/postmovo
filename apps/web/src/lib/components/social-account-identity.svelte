@@ -53,8 +53,7 @@
 				data-slot="social-account-platform"
 				class="block truncate text-xs text-muted-foreground"
 			>
-				{platformName}{#if detail}
-					· {detail}{/if}
+				{detail ? `${platformName} · ${detail}` : platformName}
 			</span>
 		</span>
 	{/if}

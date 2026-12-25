@@ -58,6 +58,30 @@ func (h *PublicationHandler) checkXReply(ctx context.Context, db bun.IDB, worksp
 	return xPostsProblem(plans.CheckXPosts(ctx, db, workspaceID, "", []postmovoplans.XPost{xPost(at, body, settings)}))
 }
 
+// refuseXLink says while a post is written that its link cannot go to X, before
+// Publish is pressed for all networks. An unanswered question is left to the
+// check on sending.
+func (h *CapabilityResolverHandler) refuseXLink(ctx context.Context, account models.SocialAccount, segments []capabilities.ResolveSegment, settings map[string]any, resolved *capabilities.ResolvedCapability) {
+	plans := planCounts(h.entitlement)
+	if plans == nil || account.Platform != capabilities.ProviderX {
+		return
+	}
+	for _, segment := range segments {
+		link := xPost(time.Time{}, segment.Body, mergePublicationSettings(settings, segment.Settings)).Link
+		if link == "" {
+			continue
+		}
+		if refusal := (*postmovoplans.XPostsError)(nil); errors.As(plans.CheckXLink(ctx, account.WorkspaceID, link), &refusal) {
+			resolved.Compatible = false
+			resolved.Issues = append(resolved.Issues, capabilities.ValidationIssue{
+				Severity: "error", Code: "x_link_not_included", Message: refusal.Message, FallbackMessage: refusal.Message,
+				Provider: resolved.Provider, Profile: resolved.Profile, OutputProfile: resolved.OutputProfile, SegmentID: segment.ID, Field: "body",
+			})
+		}
+		return
+	}
+}
+
 func xPost(at time.Time, body string, settings map[string]any) postmovoplans.XPost {
 	return postmovoplans.XPost{At: at, Link: providerlimits.XLink(platform.ContentWithSettingURL(body, settings))}
 }

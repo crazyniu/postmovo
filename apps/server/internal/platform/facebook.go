@@ -672,7 +672,7 @@ func (f *FacebookAdapter) publishVideo(ctx context.Context, accessToken, pageID 
 		"description":         facebookVideoDescription(req),
 		oauthParamAccessToken: accessToken,
 	}
-	if title := textutil.FirstNonEmpty(settingString(req.Settings, "video_title"), req.Title); title != "" {
+	if title := textutil.FirstNonEmpty(settingString(req.Settings, "video_title"), ownTitle(req)); title != "" {
 		values["title"] = title
 	}
 	respBody, err := DoFormURLEncoded(ctx, http.MethodPost, f.graphURL(pageID+"/videos"), values, nil)
@@ -1091,7 +1091,7 @@ func facebookVideoFinishRequest(req *PublishRequest) (string, string, map[string
 		"video_state": "PUBLISHED",
 		"description": facebookVideoDescription(req),
 	}
-	if title := textutil.FirstNonEmpty(settingString(req.Settings, "video_title"), req.Title); title != "" {
+	if title := textutil.FirstNonEmpty(settingString(req.Settings, "video_title"), ownTitle(req)); title != "" {
 		finishValues["title"] = title
 	}
 	return "video_reels", "facebook reel", finishValues

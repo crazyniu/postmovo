@@ -5,7 +5,6 @@ import { linkDraftSchema, stripsLegacyMediaTextLink, type LinkDraft } from './li
 import { sharedPollSchema, type SharedPoll } from './polls';
 import type { ComposerTrackedLink } from './tracked-links';
 import { getPlatformKey } from '#lib/utils.ts';
-import { m } from '#lib/paraglide/messages.js';
 
 export const COMPOSER_MODE_KEYS = ['post', 'thread'] as const;
 
@@ -205,8 +204,7 @@ export function buildPublicationPayload(
 	const title = firstNonEmpty(
 		firstSegment?.title,
 		firstLine(firstSegment?.content),
-		firstLine(input.fields.postText),
-		m.common_post()
+		firstLine(input.fields.postText)
 	);
 	const contentProfile = compatibilityProfile(input.mode, canonicalSegments, input.fields.linkUrl);
 	const segments = canonicalSegments.map((segment) => {
@@ -314,9 +312,11 @@ export function buildPublicationPayload(
 				const segmentTitle =
 					overrides && Object.hasOwn(overrides, 'title')
 						? (overrides.title ?? '')
-						: VIDEO_METADATA_PLATFORMS.has(platform)
-							? firstNonEmpty(destinationTitle, segment.title, title)
-							: firstNonEmpty(segment.title, title);
+						: // Only a title somebody wrote: the server names the post after its text.
+							firstNonEmpty(
+								VIDEO_METADATA_PLATFORMS.has(platform) ? destinationTitle : '',
+								segment.title
+							);
 				const segmentDescription =
 					overrides && Object.hasOwn(overrides, 'description')
 						? (overrides.description ?? '')

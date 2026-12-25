@@ -21,7 +21,7 @@ type Publication = components['schemas']['PublicationResponse'];
  * workspace changed before the response arrived.
  */
 export async function planDraft(
-	draft: PlannableDraft,
+	draft: Omit<PlannableDraft, 'title'>,
 	scheduledAt: string,
 	timeZone: string
 ): Promise<Publication | null> {

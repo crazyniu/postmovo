@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/svelte-query';
+import { isCancelledError, type QueryClient } from '@tanstack/svelte-query';
 import {
 	capabilityCatalogQueryOptions,
 	openPostQueryKeys,
@@ -11,6 +11,17 @@ import { queryAPI } from '#lib/query/api.ts';
 import { queryClient } from '#lib/query/client.ts';
 
 function createPerformanceCache(client: QueryClient, api: OpenPostQueryAPI) {
+	// A read joins the one a page has under way. When that page closes, its read
+	// is cancelled for everyone; whoever still waits here asks once more.
+	async function once<T>(read: () => Promise<T>): Promise<T> {
+		try {
+			return await read();
+		} catch (cause) {
+			if (!isCancelledError(cause)) throw cause;
+			return read();
+		}
+	}
+
 	async function loadPublicationDetail(publicationId: string, workspaceId: string, force = false) {
 		const options = publicationDetailQueryOptions(api, workspaceId, publicationId);
 		if (force) {
@@ -20,7 +31,7 @@ function createPerformanceCache(client: QueryClient, api: OpenPostQueryAPI) {
 				refetchType: 'none'
 			});
 		}
-		return client.query(options);
+		return once(() => client.query(options));
 	}
 
 	async function loadCapabilityCatalog(force = false) {
@@ -32,7 +43,7 @@ function createPerformanceCache(client: QueryClient, api: OpenPostQueryAPI) {
 				refetchType: 'none'
 			});
 		}
-		return client.query(options);
+		return once(() => client.query(options));
 	}
 
 	async function loadWorkspaceAccounts(workspaceId: string, force = false) {
@@ -44,7 +55,7 @@ function createPerformanceCache(client: QueryClient, api: OpenPostQueryAPI) {
 				refetchType: 'none'
 			});
 		}
-		return client.query(options);
+		return once(() => client.query(options));
 	}
 
 	async function loadWorkspaceSocialSets(workspaceId: string, force = false) {
@@ -56,7 +67,7 @@ function createPerformanceCache(client: QueryClient, api: OpenPostQueryAPI) {
 				refetchType: 'none'
 			});
 		}
-		return client.query(options);
+		return once(() => client.query(options));
 	}
 
 	function invalidateWorkspaceSocialSets(workspaceId: string): void {

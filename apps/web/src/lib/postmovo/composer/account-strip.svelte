@@ -10,7 +10,10 @@
 	import { Tip } from '@openpost/ui/components/tooltip';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
-	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
+	import {
+		accountsInWords,
+		destinationAccountLabel
+	} from '#lib/components/account-presentation.ts';
 	import ListSearch from '#lib/components/list-search.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -34,12 +37,9 @@
 		issues?: Readonly<Record<string, readonly string[]>>;
 		/** Why an account cannot take the attached files, by account. */
 		misfits?: Readonly<Record<string, string>>;
-		selectedSetId?: string;
 		disabled?: boolean;
 		loading?: boolean;
-		/** A new post starts with the workspace's default group. */
-		autoApplyDefault?: boolean;
-		onApply: (group: ChannelGroup | null, options?: { automatic?: boolean }) => void;
+		onApply: (group: ChannelGroup | null) => void;
 		onToggle: (account: SocialAccount) => void;
 		onSelectAll: () => void;
 		onClear: () => void;
@@ -53,10 +53,8 @@
 		selectedAccountIds,
 		issues = {},
 		misfits = {},
-		selectedSetId = '',
 		disabled = false,
 		loading = false,
-		autoApplyDefault = false,
 		onApply,
 		onToggle,
 		onSelectAll,
@@ -107,29 +105,16 @@
 		shown.filter((account) => misfits[account.id] && !selected.has(account.id))
 	);
 
-	// A new post starts from the default group, once, unless an account was
-	// already picked while the groups loaded.
-	let started = false;
-	$effect(() => {
-		if (!autoApplyDefault || started || selectedSetId || !groupsQuery.isSuccess) return;
-		started = true;
-		const usual = groups.find((candidate) => candidate.is_default);
-		if (usual && !selectedAccountIds.length) onApply(usual, { automatic: true });
-	});
-
 	function pickGroup(id: string) {
-		started = true;
 		groupId = id;
 		const next = groups.find((candidate) => candidate.id === id);
 		if (next) onApply(next);
 	}
 	function pickAll() {
-		started = true;
 		groupId = everyone;
 		onSelectAll();
 	}
 	function clear() {
-		started = true;
 		search = '';
 		network = everyone;
 		groupId = everyone;
@@ -261,10 +246,7 @@
 						aria-pressed={on}
 						aria-label={words.join(', ')}
 						disabled={disabled || (!on && plan.locked.has(account.id))}
-						onclick={() => {
-							started = true;
-							onToggle(account);
-						}}
+						onclick={() => onToggle(account)}
 						data-testid="composer-account"
 					>
 						<SocialAccountAvatar
@@ -308,7 +290,7 @@
 	{#if unfit.length}
 		<p class="text-muted-foreground" data-testid="composer-accounts-unfit">
 			{m.postmovo_composer_accounts_unfit({
-				accounts: unfit.map((account) => socialAccountName(account)).join(', ')
+				accounts: accountsInWords(unfit, accounts)
 			})}
 		</p>
 	{/if}

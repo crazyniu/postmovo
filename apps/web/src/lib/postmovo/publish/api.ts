@@ -136,16 +136,21 @@ export async function unplanDraft(
 	refreshPublishViews(publication.workspace_id);
 }
 
-// Calendar drag: one channel's post takes a new time; the others keep theirs.
-// Returns the post as saved, so Undo can move it back on its new revision.
-export async function rescheduleVariant(
+// Calendar drag: some or all networks of a post take a new time; the others
+// keep theirs. Returns the post as saved, so Undo can move it back on its new
+// revision.
+export async function rescheduleVariants(
 	publication: Publication,
-	variantId: string,
+	[variantId, ...others]: readonly string[],
 	scheduledAt: string
 ): Promise<Publication> {
 	const result = await client.POST('/publications/{id}/variants/{variant_id}/reschedule', {
 		params: { path: { id: publication.id, variant_id: variantId } },
-		body: { expected_revision: publication.revision, scheduled_at: scheduledAt }
+		body: {
+			expected_revision: publication.revision,
+			scheduled_at: scheduledAt,
+			other_variant_ids: others
+		}
 	});
 	if (result.error) throw apiProblem(result);
 	refreshPublishViews(publication.workspace_id);

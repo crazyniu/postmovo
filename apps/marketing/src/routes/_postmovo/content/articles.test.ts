@@ -67,6 +67,14 @@ describe('article Markdown files', () => {
 		expect([...perDay].filter(([day, count]) => day > '2026-12-23' && count > 2)).toEqual([]);
 	});
 
+	test('an article is changed after it came out, not while it waits for its day', () => {
+		expect(
+			postmovoPostPlan
+				.filter(({ date, updated }) => updated !== undefined && updated <= date)
+				.map(({ slug }) => slug)
+		).toEqual([]);
+	});
+
 	test('every link to an article names one in the catalogue', () => {
 		const known = new Set([
 			...postmovoPostPlan.map((post) => `/blog/${post.slug}`),

@@ -51,9 +51,3 @@ func keepLineBreaks(text string) string {
 }
 
 var markdownMarks = strings.NewReplacer("**", "", "__", "", "~~", "", "`", "", "*", "")
-
-// plainFirstLine is the first line of a post without its Markdown marks.
-func plainFirstLine(text string) string {
-	first, _, _ := strings.Cut(strings.TrimSpace(text), "\n")
-	return strings.TrimSpace(markdownMarks.Replace(strings.TrimLeft(first, "#> ")))
-}

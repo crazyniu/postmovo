@@ -1,5 +1,5 @@
 // The Posts calendar: a month or a week in the time zone it shows, with one
-// entry for each post and moment and the networks it goes to then.
+// entry for each post and the networks that share its planned time.
 import { triesAgain } from '#lib/delivery-outcome.ts';
 import { offNetwork } from './network-deletion.ts';
 import {
@@ -13,12 +13,11 @@ import {
 import { excerptText, renditionTitle } from './post-title.ts';
 
 export type CalendarMode = 'week' | 'month';
-export type CalendarStatus = 'queued' | 'draft' | 'published' | 'failed';
 type CalendarRendition = Pick<
 	Rendition,
 	'id' | 'status' | 'social_account_id' | 'schedule_override' | 'published_at'
 > &
-	Partial<Pick<Rendition, 'error_retryable'>>;
+	Partial<Pick<Rendition, 'error_retryable' | 'error_message' | 'delivery'>>;
 type CalendarPublication<R extends CalendarRendition> = {
 	id: string;
 	status?: string;
@@ -27,15 +26,13 @@ type CalendarPublication<R extends CalendarRendition> = {
 	failure_dismissed_at?: string;
 	renditions?: R[] | null;
 };
-export type CalendarPost<P = Publication, R = Rendition> = {
+/** A post on the calendar, with the networks that share its planned time. */
+export type CalendarGroup<P = Publication, R = Rendition> = {
 	key: string;
 	at: string;
-	status: CalendarStatus;
+	/** A draft with a day, a post that waits for its time, or one that went out or was tried. */
+	stage: 'draft' | 'planned' | 'out';
 	publication: P;
-	rendition: R;
-};
-// A post on the calendar with every channel it reaches at that moment.
-export type CalendarGroup<P = Publication, R = Rendition> = CalendarPost<P, R> & {
 	renditions: R[];
 };
 
@@ -110,29 +107,50 @@ export function shiftAnchor(anchor: string, mode: CalendarMode, step: number): s
 	return date.toISOString().slice(0, 10);
 }
 
-function renditionStatus(
-	publication: { status?: string; failure_dismissed_at?: string },
-	rendition: CalendarRendition
-): CalendarStatus | null {
+function stageOf<R extends CalendarRendition>(
+	publication: CalendarPublication<R>,
+	rendition: R
+): CalendarGroup['stage'] | null {
 	// A draft with a date sits on the calendar until it is scheduled.
 	if (publication.status === 'draft') return 'draft';
 	switch (rendition.status) {
-		case 'scheduled':
+		case 'scheduled': {
+			// One that is tried again stays with the networks it was planned with.
+			const tried = publication.status === 'publishing' || rendition.delivery;
+			return tried || rendition.error_message ? 'out' : 'planned';
+		}
 		case 'publishing':
-			return 'queued';
 		case 'published':
-			return 'published';
+			return 'out';
 		case 'failed':
-			if (triesAgain(rendition)) return 'queued';
-			// A dismissed failure leaves the calendar; the post's other channels stay.
-			return publication.failure_dismissed_at ? null : 'failed';
+			// A dismissed failure leaves the calendar; the post's other networks stay.
+			return publication.failure_dismissed_at && !triesAgain(rendition) ? null : 'out';
 		default:
 			return null;
 	}
 }
 
-// Each channel's posts by day. Sent posts sit at the time they went out,
-// queued ones at their channel's planned time.
+/** An entry stands where the first of its networks went out, else at the time they share. */
+function entryTime<R extends CalendarRendition>(
+	publication: CalendarPublication<R>,
+	renditions: readonly R[],
+	stage: CalendarGroup['stage']
+): string {
+	const [first] = renditions
+		.flatMap((rendition) => rendition.published_at || [])
+		.sort((left, right) => Date.parse(left) - Date.parse(right));
+	if (first) return first;
+	return stage === 'out'
+		? renditionSentTime(publication, renditions[0])
+		: renditionTime(publication, renditions[0]);
+}
+
+/**
+ * The posts by day. A post is one entry for all networks that share its
+ * planned time, also for one that failed or was tried again later. Networks
+ * with a time of their own, and those that still wait after others went out,
+ * are a second entry.
+ */
 export function calendarEntries<
 	R extends CalendarRendition,
 	P extends CalendarPublication<R>
@@ -141,51 +159,31 @@ export function calendarEntries<
 	timeZone: string;
 	/** What the page's filters leave. */
 	matches?: (publication: P, rendition: R) => boolean;
-}): Map<string, CalendarPost<P, R>[]> {
-	const byDay = new Map<string, CalendarPost<P, R>[]>();
+}): Map<string, CalendarGroup<P, R>[]> {
+	const entries: CalendarGroup<P, R>[] = [];
 	for (const publication of input.publications) {
+		const parts = new Map<string, { stage: CalendarGroup['stage']; renditions: R[] }>();
 		for (const rendition of publication.renditions ?? []) {
-			const status = renditionStatus(publication, rendition);
-			if (!status || (input.matches && !input.matches(publication, rendition))) continue;
-			const at =
-				status === 'queued' || status === 'draft'
-					? renditionTime(publication, rendition)
-					: renditionSentTime(publication, rendition);
-			if (!at) continue;
-			const day = dayInZone(at, input.timeZone);
-			const entry = {
-				key: `${publication.id}:${rendition.id}`,
-				at,
-				status,
-				publication,
-				rendition
-			};
-			const list = byDay.get(day);
-			if (list) list.push(entry);
-			else byDay.set(day, [entry]);
+			const stage = stageOf(publication, rendition);
+			if (!stage || (input.matches && !input.matches(publication, rendition))) continue;
+			const key = `${publication.id}:${rendition.schedule_override ?? ''}:${stage}`;
+			const part = parts.get(key);
+			if (part) part.renditions.push(rendition);
+			else parts.set(key, { stage, renditions: [rendition] });
+		}
+		for (const [key, { stage, renditions }] of parts) {
+			const at = entryTime(publication, renditions, stage);
+			if (at) entries.push({ key, at, stage, publication, renditions });
 		}
 	}
-	for (const list of byDay.values()) {
-		list.sort((left, right) => Date.parse(left.at) - Date.parse(right.at));
+	const byDay = new Map<string, CalendarGroup<P, R>[]>();
+	for (const entry of entries.sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
+		const day = dayInZone(entry.at, input.timeZone);
+		const list = byDay.get(day);
+		if (list) list.push(entry);
+		else byDay.set(day, [entry]);
 	}
 	return byDay;
-}
-
-// One entry per post: a post's channels that share a minute and a state
-// become one entry, in the order the post lists them. A channel with its own
-// time, or one that failed while the others went out, stays its own entry.
-export function calendarGroups<P extends { id: string }, R>(
-	posts: readonly CalendarPost<P, R>[]
-): CalendarGroup<P, R>[] {
-	const groups = new Map<string, CalendarGroup<P, R>>();
-	for (const post of posts) {
-		const minute = Math.floor(Date.parse(post.at) / 60_000);
-		const key = `${post.publication.id}:${minute}:${post.status}`;
-		const group = groups.get(key);
-		if (group) group.renditions.push(post.rendition);
-		else groups.set(key, { ...post, key, renditions: [post.rendition] });
-	}
-	return [...groups.values()];
 }
 
 // The weeks a month view shows: a last week wholly in the next month is left out.
@@ -207,7 +205,7 @@ export function calendarGroupText(item: CalendarGroup): string {
 
 // True once every channel of a sent entry has lost it on its network (#108).
 export function calendarGroupGone(item: CalendarGroup): boolean {
-	return item.status === 'published' && item.renditions.every((rendition) => offNetwork(rendition));
+	return item.stage === 'out' && item.renditions.every((rendition) => offNetwork(rendition));
 }
 
 const dayMinutes = 24 * 60;
