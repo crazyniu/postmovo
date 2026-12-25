@@ -60,6 +60,12 @@ N8N_UNVERIFIED_PACKAGES_ENABLED=true
 
 An account is a connected channel. YouTube, Discord, Bluesky, Mastodon and [more networks](/guides/accounts) can be connected today.
 
+## Let an AI agent use it
+
+Connect the PostMovo node to the **Tool** input of n8n's **AI Agent** node. Choose the action yourself, and let the model fill in only the fields it should write, such as the text. An agent that has **Post → Create** can write drafts but cannot publish them. Add the node once for each action the agent may take. **Media → Upload Binary** does not work as a tool, because n8n does not hand files to tools.
+
+An AI app outside n8n connects to the [MCP server](/mcp) instead.
+
 ## Without the node
 
 n8n Cloud installs only reviewed nodes. There, and anywhere you cannot change the setting, n8n's own **HTTP Request** node calls the same [API](/automate/api).

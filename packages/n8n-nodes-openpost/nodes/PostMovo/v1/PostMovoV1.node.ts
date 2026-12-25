@@ -31,8 +31,9 @@ export class PostMovoV1 implements INodeType {
     icon: { light: "file:postmovo.svg", dark: "file:postmovo.dark.svg" },
     group: ["output"],
     version: 1,
-    // n8n treats absence as opt-out, while its scanner requires an explicit declaration.
-    usableAsTool: undefined,
+    // Also offers the node to n8n's AI Agent. The person who builds the workflow picks
+    // the action, so an agent that may draft cannot publish by itself.
+    usableAsTool: true,
     subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
     description: "Publish, schedule, and inspect PostMovo posts.",
     defaults: {

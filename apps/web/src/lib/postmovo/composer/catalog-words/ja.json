@@ -373,6 +373,7 @@
 	"Account limits were verified but could not be cached.": "アカウントの制限を確認しましたが、キャッシュに保存できませんでした。",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikTokではプロフィールに表示される前に$1の処理に数分かかることがあります。",
 	"Image is %.2f MB; the maximum is %.2f MB. Resize or replace this image.": "画像は$1MBです。上限は$2MBです。この画像を縮小するか、別の画像に置き換えてください。",
+	"A Story takes one picture or video. Remove the others, or choose Feed to post them together.": "ストーリーズに使えるのは画像か動画1つだけです。ほかを削除するか、「フィード」を選んでまとめて投稿してください。",
 	"Remove media until this destination has no more than %d item(s).": "このチャンネルのメディアが$1個以下になるまで削除してください。",
 	"Media is %dx%d; images support at most %d pixels on the shorter side": "メディアのサイズは$1x$2です。画像の短辺は最大$3ピクセルです",
 	"This account currently supports at most %d poll options.": "このアカウントでは現在、投票の選択肢を最大$1個まで設定できます。",

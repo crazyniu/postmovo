@@ -373,6 +373,7 @@
 	"Account limits were verified but could not be cached.": "Limity účtu boli overené, ale nepodarilo sa ich uložiť do vyrovnávacej pamäte.",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikToku môže spracovanie položky $1 trvať niekoľko minút, kým sa zobrazí vo vašom profile.",
 	"Image is %.2f MB; the maximum is %.2f MB. Resize or replace this image.": "Obrázok má veľkosť $1 MB, maximum je $2 MB. Zmenšite ho alebo ho nahraďte.",
+	"A Story takes one picture or video. Remove the others, or choose Feed to post them together.": "Príbeh môže obsahovať jeden obrázok alebo jedno video. Odstráňte ostatné alebo vyberte „Príspevok“ a zverejnite ich spolu.",
 	"Remove media until this destination has no more than %d item(s).": "Odstráňte médiá, aby ich pre tento kanál zostalo najviac: $1.",
 	"Media is %dx%d; images support at most %d pixels on the shorter side": "Médiá majú rozmery $1 × $2; obrázky môžu mať na kratšej strane najviac $3 pixelov",
 	"This account currently supports at most %d poll options.": "Tento účet momentálne podporuje najviac možností hlasovania: $1.",

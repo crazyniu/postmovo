@@ -373,6 +373,7 @@
 	"Account limits were verified but could not be cached.": "Hesap sınırları doğrulandı ancak önbelleğe alınamadı.",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikTok, profilinde görünmeden önce $1 işlemini tamamlamak için birkaç dakika sürebilir.",
 	"Image is %.2f MB; the maximum is %.2f MB. Resize or replace this image.": "Görsel $1 MB; maksimum boyut $2 MB. Bu görseli yeniden boyutlandır veya değiştir.",
+	"A Story takes one picture or video. Remove the others, or choose Feed to post them together.": "Bir hikâyeye tek bir görsel veya video eklenebilir. Diğerlerini kaldır ya da birlikte yayınlamak için “Akış” seçeneğini kullan.",
 	"Remove media until this destination has no more than %d item(s).": "Bu kanalda en fazla $1 öğe kalacak şekilde medyaları kaldır.",
 	"Media is %dx%d; images support at most %d pixels on the shorter side": "Medya boyutu $1x$2; görsellerin kısa kenarı en fazla $3 piksel olabilir",
 	"This account currently supports at most %d poll options.": "Bu hesap şu anda en fazla $1 anket seçeneğini destekliyor.",
