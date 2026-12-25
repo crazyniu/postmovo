@@ -266,9 +266,7 @@
 					? m.stock_media_photo_too_large()
 					: cause instanceof StockMediaDownloadError && cause.code === 'video-too-large'
 						? m.stock_media_video_too_large()
-						: cause instanceof Error && !(cause instanceof StockMediaDownloadError)
-							? cause.message
-							: m.stock_media_download_failed();
+						: toUserMessage(cause, m.stock_media_download_failed());
 		} finally {
 			selecting = '';
 		}

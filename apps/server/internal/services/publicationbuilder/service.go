@@ -333,7 +333,7 @@ func partitionDestinations(destinations []Destination) ([]Destination, []Skipped
 		skipped = append(skipped, SkippedDestination{
 			AccountID: destination.AccountID,
 			Platform:  destination.Platform,
-			Reason:    "PostMovo does not have a native builder adapter for this platform yet.",
+			Reason:    "PostMovo cannot write posts for this network yet.",
 		})
 	}
 	return supported, skipped

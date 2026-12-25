@@ -43,6 +43,9 @@ const (
 	maxPublicationBuildTone            = publicationbuilder.MaxDirectionToneCharacters
 	maxPublicationBuildMediaPreference = publicationbuilder.MaxDirectionMediaPreferenceCharacters
 	publicationBuildRequestsPerMinute  = 12
+
+	buildLinkInvalid = "Enter full web addresses that start with https://."
+	buildFileGone    = "A chosen file is no longer available. Restore it from the trash or choose another one."
 )
 
 type publicationBuildApplication interface {
@@ -524,7 +527,7 @@ func (h *PublicationBuildHandler) preparePublicationBuildDestinations(
 		account := accounts[accountID]
 		profiles := h.publicationBuildOutputProfiles(ctx, account, snapshot.DefaultOutputProfiles[accountID])
 		if len(profiles) == 0 {
-			return nil, huma.Error400BadRequest("One or more selected accounts has no usable Builder output format")
+			return nil, huma.Error400BadRequest("PostMovo cannot write posts for one of the chosen channels yet. Leave it out and try again.")
 		}
 		voice, ok := voiceByAccount[accountID]
 		if !ok {
@@ -699,7 +702,7 @@ func (h *PublicationBuildHandler) loadPublicationBuildSocialSetCandidates(
 		return publicationBuildCandidateSnapshot{}, huma.Error503ServiceUnavailable("Channel group destinations could not be loaded")
 	}
 	if len(rows) == 0 {
-		return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("The selected channel group has no destinations")
+		return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("This channel group has no channels.")
 	}
 	return filterPublicationBuildSocialSet(rows, selectedAccountIDs)
 }
@@ -731,7 +734,7 @@ func filterPublicationBuildSocialSet(
 		snapshot.DefaultOutputProfiles[row.SocialAccountID] = strings.TrimSpace(row.DefaultOutputProfile)
 	}
 	if len(snapshot.AccountIDs) == 0 || len(snapshot.AccountIDs) > maxPublicationBuildAccounts {
-		return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("A publication build requires 1 to 20 channel group destinations")
+		return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("Choose at most 20 channels.")
 	}
 	return snapshot, nil
 }
@@ -749,7 +752,7 @@ func (h *PublicationBuildHandler) loadPublicationBuildAccounts(
 		return nil, huma.Error503ServiceUnavailable("Selected destinations could not be loaded")
 	}
 	if len(rows) != len(accountIDs) {
-		return nil, huma.Error400BadRequest("One or more destinations is disconnected or outside this Workspace")
+		return nil, huma.Error400BadRequest("One of the chosen channels is no longer connected. Leave it out and try again.")
 	}
 	accounts := make(map[string]models.SocialAccount, len(rows))
 	for _, account := range rows {
@@ -804,7 +807,7 @@ func (h *PublicationBuildHandler) normalizePublicationBuildAssets(
 		return nil, huma.Error503ServiceUnavailable("Selected media sources could not be checked")
 	}
 	if count != int64(len(mediaIDs)) {
-		return nil, huma.Error400BadRequest("One or more media sources is unavailable in this Workspace")
+		return nil, huma.Error400BadRequest(buildFileGone)
 	}
 	return assets, nil
 }
@@ -978,20 +981,20 @@ func normalizePublicationBuildURLs(values []string) ([]string, error) {
 	for _, value := range values {
 		value = strings.TrimSpace(value)
 		if value == "" || utf8.RuneCountInString(value) > maxPublicationBuildURLCharacters || containsControl(value, false) {
-			return nil, huma.Error400BadRequest("Every context URL must be a safe absolute HTTP or HTTPS URL")
+			return nil, huma.Error400BadRequest(buildLinkInvalid)
 		}
 		remote, err := url.Parse(value)
 		if err != nil || !remote.IsAbs() || remote.Opaque != "" || remote.Hostname() == "" || remote.User != nil {
-			return nil, huma.Error400BadRequest("Every context URL must be a safe absolute HTTP or HTTPS URL")
+			return nil, huma.Error400BadRequest(buildLinkInvalid)
 		}
 		remote.Scheme = strings.ToLower(remote.Scheme)
 		if remote.Scheme != "http" && remote.Scheme != "https" {
-			return nil, huma.Error400BadRequest("Context URLs must use HTTP or HTTPS")
+			return nil, huma.Error400BadRequest(buildLinkInvalid)
 		}
 		remote.Fragment = ""
 		normalized := remote.String()
 		if _, duplicate := seen[normalized]; duplicate {
-			return nil, huma.Error400BadRequest("A context URL can appear only once")
+			continue
 		}
 		seen[normalized] = struct{}{}
 		result = append(result, normalized)
@@ -1078,7 +1081,7 @@ func publicationBuildError(err error) error {
 	case errors.Is(err, publicationbuilder.ErrBuildNotReady):
 		return huma.Error409Conflict("Only ready publication builds can be sent to the composer")
 	case errors.Is(err, publicationbuilder.ErrBuildSourceUnavailable):
-		return huma.Error409Conflict("A selected source is no longer available. Restore it or rebuild the post")
+		return huma.Error409Conflict(buildFileGone)
 	default:
 		return huma.Error503ServiceUnavailable("Publication Builder could not complete this request")
 	}

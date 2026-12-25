@@ -455,5 +455,21 @@
 	"Feed": "منشور الخلاصة",
 	"Story": "قصة",
 	"Shot": "عمل",
-	"Video post": "منشور فيديو"
+	"Video post": "منشور فيديو",
+	"Instagram supports at most 3 collaborators.": "يسمح Instagram بثلاثة متعاونين على الأكثر.",
+	"Instagram Trial Reels require the Reel format.": "تتطلب مقاطع Reels التجريبية على Instagram تنسيق Reel.",
+	"Instagram Trial Reels cannot include collaborators.": "لا يمكن أن تتضمن مقاطع Reels التجريبية على Instagram متعاونين.",
+	"YouTube titles cannot contain <> characters": "لا يمكن أن تحتوي عناوين YouTube على < أو >",
+	"YouTube descriptions cannot contain < or >": "لا يمكن أن تحتوي أوصاف YouTube على < أو >",
+	"YouTube descriptions are limited to %d bytes": "الحد الأقصى لأوصاف YouTube هو $1 بايت",
+	"Turn on Server Members Intent for this bot in the Discord Developer Portal (Bot, Privileged Gateway Intents).": "فعّل Server Members Intent لهذا الروبوت في بوابة مطوّري Discord ‏(Bot، ثم Privileged Gateway Intents).",
+	"Make a role mentionable in Discord, or give the bot Mention @everyone, @here, and All Roles in this channel.": "اسمح بالإشارة إلى أحد الأدوار في Discord، أو امنح الروبوت إذن الإشارة إلى @everyone و@here وجميع الأدوار في هذه القناة.",
+	"The bot cannot currently view and send to any text or announcement channel.": "لا يمكن للروبوت حاليًا عرض أي قناة نصية أو قناة إعلانات أو الإرسال إليها.",
+	"Account limits could not be refreshed; standard X limits were applied.": "تعذّر تحديث حدود الحساب؛ تُطبَّق حدود X القياسية.",
+	"Video file is too large for this account.": "ملف الفيديو كبير جدًا لهذا الحساب.",
+	"That Discord mention setting is not allowed by the bot's permissions in this channel.": "لا تسمح أذونات الروبوت في هذه القناة بإعداد الإشارات هذا في Discord.",
+	"Upload to TikTok inbox is turned off for this PostMovo installation. Choose Direct Post.": "الرفع إلى صندوق وارد TikTok متوقف هنا. اختر النشر المباشر.",
+	"Direct Post to TikTok is turned off for this PostMovo installation. Choose Upload to inbox.": "النشر المباشر على TikTok متوقف هنا. اختر الرفع إلى صندوق الوارد.",
+	"Attach the required image before publishing.": "أرفق الصورة المطلوبة قبل النشر.",
+	"Attach the required video before publishing.": "أرفق الفيديو المطلوب قبل النشر."
 }

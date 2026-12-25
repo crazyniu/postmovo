@@ -455,5 +455,21 @@
 	"Feed": "フィード",
 	"Story": "ストーリーズ",
 	"Shot": "作品",
-	"Video post": "動画投稿"
+	"Video post": "動画投稿",
+	"Instagram supports at most 3 collaborators.": "Instagramのコラボレーターは3人までです。",
+	"Instagram Trial Reels require the Reel format.": "Instagramのトライアルリールにはリール形式が必要です。",
+	"Instagram Trial Reels cannot include collaborators.": "Instagramのトライアルリールにはコラボレーターを追加できません。",
+	"YouTube titles cannot contain <> characters": "YouTubeのタイトルに<や>は使えません",
+	"YouTube descriptions cannot contain < or >": "YouTubeの説明に<や>は使えません",
+	"YouTube descriptions are limited to %d bytes": "YouTubeの説明は$1バイトまでです",
+	"Turn on Server Members Intent for this bot in the Discord Developer Portal (Bot, Privileged Gateway Intents).": "Discord Developer Portalで、このボットの「Server Members Intent」をオンにしてください（Bot、Privileged Gateway Intents）。",
+	"Make a role mentionable in Discord, or give the bot Mention @everyone, @here, and All Roles in this channel.": "Discordでロールをメンション可能にするか、このチャンネルでボットに「@everyone、@here、全てのロールにメンション」の権限を付与してください。",
+	"The bot cannot currently view and send to any text or announcement channel.": "現在、ボットが閲覧して送信できるテキストチャンネルやアナウンスチャンネルがありません。",
+	"Account limits could not be refreshed; standard X limits were applied.": "アカウントの上限を更新できなかったため、Xの標準の上限を適用しました。",
+	"Video file is too large for this account.": "動画ファイルがこのアカウントの上限を超えています。",
+	"That Discord mention setting is not allowed by the bot's permissions in this channel.": "このチャンネルでのボットの権限では、このDiscordのメンション設定は使えません。",
+	"Upload to TikTok inbox is turned off for this PostMovo installation. Choose Direct Post.": "TikTokの受信トレイへのアップロードは、ここではオフになっています。直接投稿を選んでください。",
+	"Direct Post to TikTok is turned off for this PostMovo installation. Choose Upload to inbox.": "TikTokへの直接投稿は、ここではオフになっています。受信トレイへのアップロードを選んでください。",
+	"Attach the required image before publishing.": "公開する前に、必要な画像を追加してください。",
+	"Attach the required video before publishing.": "公開する前に、必要な動画を追加してください。"
 }

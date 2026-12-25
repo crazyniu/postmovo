@@ -3,7 +3,6 @@ package providerreadiness
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 	"time"
 
@@ -439,11 +438,12 @@ type NotReadyError struct {
 	Decision Decision
 }
 
+// Error is the sentence people read when they connect a channel or publish.
 func (e *NotReadyError) Error() string {
-	if e == nil {
-		return "provider operation is not ready"
+	if e != nil && e.Decision.State == EffectiveStateReconnectRequired {
+		return "Reconnect this channel, then try again."
 	}
-	return fmt.Sprintf("provider operation is not ready: %s", e.Decision.State)
+	return "This network is not available right now. Try again later."
 }
 
 func evaluationInput(

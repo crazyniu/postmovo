@@ -36,6 +36,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
+	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { publicationBuilderConfigQuery } from '#lib/query/publication-builds.ts';
 	import MediaPicker from '#lib/components/media-picker.svelte';
 	import MediaThumbnail from '#lib/components/media-thumbnail.svelte';
@@ -179,7 +180,8 @@
 			}
 		}
 		if (next.state === 'committed') return;
-		if (next.state === 'failed') error = next.error_message || m.compose_ai_build_failed();
+		if (next.state === 'failed')
+			error = serverWords(next.error_message ?? '') || m.compose_ai_build_failed();
 		if (next.state === 'building' || next.state === 'queued') {
 			timer = setTimeout(() => void poll(next.id, current), 1200);
 		}

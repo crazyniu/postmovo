@@ -292,7 +292,7 @@ func validateTextCardOutput(rendition models.Rendition, segment RenditionSegment
 			}
 		}
 		if cards != len(pages) {
-			message = "Save this post again to generate its publishing images."
+			message = "Save this post again so that PostMovo can draw its text cards."
 		}
 	}
 	if message == "" {

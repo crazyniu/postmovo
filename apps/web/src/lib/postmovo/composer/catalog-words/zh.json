@@ -455,5 +455,21 @@
 	"Feed": "主页帖子",
 	"Story": "快拍",
 	"Shot": "作品",
-	"Video post": "视频帖子"
+	"Video post": "视频帖子",
+	"Instagram supports at most 3 collaborators.": "Instagram 最多支持 3 位协作者。",
+	"Instagram Trial Reels require the Reel format.": "Instagram 试看 Reel 必须使用 Reel 格式。",
+	"Instagram Trial Reels cannot include collaborators.": "Instagram 试看 Reel 不能添加协作者。",
+	"YouTube titles cannot contain <> characters": "YouTube 标题不能包含 < 或 >",
+	"YouTube descriptions cannot contain < or >": "YouTube 说明不能包含 < 或 >",
+	"YouTube descriptions are limited to %d bytes": "YouTube 说明最多 $1 字节",
+	"Turn on Server Members Intent for this bot in the Discord Developer Portal (Bot, Privileged Gateway Intents).": "请在 Discord 开发者门户中为这个机器人开启 Server Members Intent（Bot › Privileged Gateway Intents）。",
+	"Make a role mentionable in Discord, or give the bot Mention @everyone, @here, and All Roles in this channel.": "请在 Discord 中允许提及某个身份组，或在这个频道中授予机器人“提及 @everyone、@here 和所有身份组”的权限。",
+	"The bot cannot currently view and send to any text or announcement channel.": "机器人目前无法在任何文字频道或公告频道中查看和发送消息。",
+	"Account limits could not be refreshed; standard X limits were applied.": "无法更新账号限制，已按 X 的标准限制处理。",
+	"Video file is too large for this account.": "视频文件超过此账号的大小上限。",
+	"That Discord mention setting is not allowed by the bot's permissions in this channel.": "机器人在这个频道中的权限不允许使用该 Discord 提及设置。",
+	"Upload to TikTok inbox is turned off for this PostMovo installation. Choose Direct Post.": "PostMovo 目前不支持上传到 TikTok 收件箱。请选择直接发布。",
+	"Direct Post to TikTok is turned off for this PostMovo installation. Choose Upload to inbox.": "PostMovo 目前不支持直接发布到 TikTok。请选择上传到收件箱。",
+	"Attach the required image before publishing.": "发布前请添加所需的图片。",
+	"Attach the required video before publishing.": "发布前请添加所需的视频。"
 }
