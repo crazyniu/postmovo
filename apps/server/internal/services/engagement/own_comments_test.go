@@ -1,6 +1,7 @@
 package engagement
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -8,6 +9,7 @@ import (
 	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/stretchr/testify/require"
+	"github.com/uptrace/bun"
 )
 
 func TestPersistEngagementCommentsExcludesOwnRepliesAndDedupesNotifications(t *testing.T) {
@@ -118,4 +120,48 @@ func TestPersistEngagementCommentsExcludesOwnRepliesAndDedupesNotifications(t *t
 	notifCount, err = s.db.NewSelect().Model((*models.UserNotification)(nil)).Where("user_id = 'u' AND type = ?", notifications.TypeNewEngagement).Count(t.Context())
 	require.NoError(t, err)
 	require.Equal(t, int64(1), notifCount, "re-persisting the same provider comment must never re-notify")
+}
+
+// People who answer a post mostly name its author, so a network brings the same
+// answer twice: under the post and among the mentions.
+func TestAnAnswerThatNamesUsIsACommentOnThePost(t *testing.T) {
+	t.Parallel()
+	mention := activityMention("answer", "@us Lovely")
+	for name, feeds := range map[string][]string{"mention first": {"mentions", "post", "mentions"}, "comment first": {"post", "mentions"}} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			s := admissionTestService(t)
+			s.notifications = notifications.NewService(s.db)
+			_, err := s.db.NewInsert().Model(&models.WorkspaceWebhook{ID: "hook", WorkspaceID: "w", URL: "https://hooks.example", SecretEncrypted: []byte("secret"), EventTypes: "comment.received", Enabled: true, CreatedByID: "u"}).Exec(t.Context())
+			require.NoError(t, err)
+			var account models.SocialAccount
+			require.NoError(t, s.db.NewSelect().Model(&account).Where("id = 'a'").Scan(t.Context()))
+			var rendition models.Rendition
+			require.NoError(t, s.db.NewSelect().Model(&rendition).Where("id = 'r'").Scan(t.Context()))
+			var publication models.Publication
+			require.NoError(t, s.db.NewSelect().Model(&publication).Where("id = 'p'").Scan(t.Context()))
+
+			for _, feed := range feeds {
+				if feed == "post" {
+					require.NoError(t, s.persistEngagementComments(t.Context(), rendition, account, publication, []platform.Comment{mention.Comment}, time.Now().UTC()))
+					continue
+				}
+				require.NoError(t, s.db.RunInTx(t.Context(), nil, func(ctx context.Context, tx bun.Tx) error {
+					return s.persistAccountActivity(ctx, tx, account, mention)
+				}))
+			}
+
+			var items []models.EngagementItem
+			require.NoError(t, s.db.NewSelect().Model(&items).Where("remote_id = 'answer'").Scan(t.Context()))
+			require.Len(t, items, 1)
+			require.Equal(t, "comment", items[0].Kind)
+			require.Equal(t, "r", items[0].RenditionID)
+			sent, err := s.db.NewSelect().Model((*models.WorkspaceWebhookDelivery)(nil)).Where("event_type = 'comment.received'").Count(t.Context())
+			require.NoError(t, err)
+			require.EqualValues(t, 1, sent, "subscribers hear of the comment once")
+			told, err := s.db.NewSelect().Model((*models.UserNotification)(nil)).Where("user_id = 'u' AND type = ?", notifications.TypeNewEngagement).Count(t.Context())
+			require.NoError(t, err)
+			require.EqualValues(t, 1, told)
+		})
+	}
 }

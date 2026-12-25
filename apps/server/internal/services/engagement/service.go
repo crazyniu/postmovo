@@ -748,7 +748,7 @@ func (s *Service) persistEngagementComment(
 	}
 	item := engagementItemFromComment(rendition, account, existing, comment, now)
 	err := s.saveEngagementItem(ctx, tx, item)
-	return item, !exists && !comment.IsOurs, err
+	return item, !exists || existing.Kind != item.Kind, err
 }
 
 func engagementItemFromComment(
@@ -788,11 +788,18 @@ func engagementItemFromComment(
 		canLike = comment.CanLike && !liked
 		canUnlike = comment.CanUnlike && liked
 	}
+	renditionID := textutil.FirstNonEmpty(rendition.ID, existing.RenditionID)
+	kind := textutil.FirstNonEmpty(existing.Kind, "comment")
+	if kind == "mention" && renditionID != "" {
+		// Whoever answers our post often names us as well. That is a comment on
+		// the post, whichever of the two feeds brought it first.
+		kind = "comment"
+	}
 	return models.EngagementItem{
 		ID:                   itemID,
 		WorkspaceID:          account.WorkspaceID,
-		RenditionID:          textutil.FirstNonEmpty(rendition.ID, existing.RenditionID),
-		Kind:                 textutil.FirstNonEmpty(existing.Kind, "comment"),
+		RenditionID:          renditionID,
+		Kind:                 kind,
 		SubjectJSON:          textutil.FirstNonEmpty(existing.SubjectJSON, "{}"),
 		RepliedAt:            existing.RepliedAt,
 		ReplyBody:            existing.ReplyBody,

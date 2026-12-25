@@ -650,6 +650,11 @@ func compatListComments(ctx context.Context, instanceURL, accessToken, accountID
 	}
 	comments := make([]Comment, 0, len(response.Descendants))
 	for _, status := range response.Descendants {
+		// The network hands over private messages in the thread too. They were
+		// written to one person, not under the post.
+		if status.Visibility == "direct" {
+			continue
+		}
 		comments = append(comments, mastodonStatusComment(status, accountID))
 	}
 	return comments, nil

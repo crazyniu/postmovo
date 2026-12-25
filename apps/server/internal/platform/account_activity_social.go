@@ -131,8 +131,7 @@ func (m *MastodonAdapter) ReplyToAccountActivity(ctx context.Context, token, acc
 	if subject.Kind != "post" || subject.RemoteID != remoteID || !mastodonMentionReplyVisibility(subject.Visibility) {
 		return "", fmt.Errorf("unsupported Mastodon mention reply context")
 	}
-	result, err := m.Publish(ctx, token, accountID, &PublishRequest{Content: message, ReplyToID: remoteID, Settings: map[string]any{"visibility": subject.Visibility}})
-	return result.ExternalID, err
+	return m.answerStatus(ctx, token, accountID, remoteID, message)
 }
 
 func validateActivityRequest(input AccountActivityRequest, feed string) error {

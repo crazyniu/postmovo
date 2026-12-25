@@ -79,7 +79,9 @@ func (s *Service) persistAccountActivity(ctx context.Context, tx bun.Tx, account
 		return err
 	}
 	item := engagementItemFromComment(models.Rendition{}, account, existing, remote.Comment, s.now())
-	item.Kind = remote.Kind
+	if item.RenditionID == "" {
+		item.Kind = remote.Kind
+	}
 	if remote.Kind == "review" {
 		item.CanDelete, item.CanHide, item.CanLike, item.CanUnlike = false, false, false, false
 	}
