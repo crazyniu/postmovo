@@ -445,6 +445,35 @@ describe('ComposerSession', () => {
 		expect(calls).toEqual(['update:1:Second', 'schedule:2', 'update:2:Second']);
 	});
 
+	it('waits for a save under way that already stores the same draft', async () => {
+		const calls: string[] = [];
+		const stored = Promise.withResolvers<void>();
+		const session = sessionWith({
+			create: async (workspaceId) => publication(1, workspaceId),
+			async update(_id, revision, input) {
+				calls.push(`update:${revision}:${input.source_text}`);
+				await stored.promise;
+				return publication(revision + 1);
+			},
+			async schedule(id, revision) {
+				calls.push(`schedule:${revision}`);
+				return { message: 'Scheduled', publication_id: id, revision, renditions: [] };
+			}
+		});
+		session.edit(draft('First'));
+		await session.save();
+		session.edit(draft('Second'));
+		const bySelf = session.save();
+		session.edit(draft('Second'));
+		const byAuthor = session.save();
+
+		stored.resolve();
+		await expect(byAuthor).resolves.toMatchObject({ revision: 2 });
+		await bySelf;
+		await session.schedule();
+		expect(calls).toEqual(['update:1:Second', 'schedule:2']);
+	});
+
 	it('stores the draft whole after another session changed the post', async () => {
 		const server = { revision: 1 };
 		const updates: number[] = [];

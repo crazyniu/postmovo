@@ -118,12 +118,9 @@
 
 <svelte:window onclickcapture={openEditLink} />
 
-<Drawer.Root
-	open={mode !== null}
-	onOpenChange={(open) => {
-		if (!open) close();
-	}}
->
+<!-- Asked to close, the window stays until the address lets go of it: a draft saves itself first,
+     and changes to a planned post ask what should become of them. -->
+<Drawer.Root bind:open={() => mode !== null, (open) => !open && close()}>
 	<Drawer.Content size="full" data-testid="composer-modal">
 		{#if mode}
 			{#await composerBody()}

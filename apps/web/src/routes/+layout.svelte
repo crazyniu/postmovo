@@ -110,6 +110,8 @@
 			if (!discard) return;
 			navigationConfirmed = true;
 			if (delta) history.go(delta);
+			// PostMovo fork: a window over the page was closed, and the page stays as it was.
+			else if (target.href === page.url.href) void goto(target, { replace: true, reset: false });
 			else void goto(target);
 		});
 	});

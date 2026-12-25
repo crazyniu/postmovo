@@ -193,6 +193,8 @@ export class ComposerSession {
 	// What the last update stored. Sending a post right after it saved itself
 	// goes ahead without storing the same draft again.
 	#stored: { draft: string; publication: ComposerPublication } | null = null;
+	// The save that went out last, which may still be under way.
+	#latest: { draft: string; run: Promise<ComposerPublication> } | null = null;
 	#saveTail: Promise<void> = Promise.resolve();
 	#pendingSaves = 0;
 	#active = true;
@@ -240,6 +242,7 @@ export class ComposerSession {
 		this.#draft = structuredClone(loaded.draft);
 		this.#draftVersion += 1;
 		this.#stored = null;
+		this.#latest = null;
 		this.#patch({
 			publicationId: loaded.publication.id,
 			revision: loaded.publication.revision,
@@ -288,16 +291,19 @@ export class ComposerSession {
 				this.#snapshot.conflict.currentRevision
 			);
 		}
-		if (this.#pendingSaves === 0 && this.#stored?.draft === JSON.stringify(this.#draft)) {
+		const text = JSON.stringify(this.#draft);
+		if (this.#pendingSaves === 0 && this.#stored?.draft === text) {
 			this.#patch({ dirty: false, error: null });
 			return this.#stored.publication;
 		}
+		if (this.#pendingSaves > 0 && this.#latest?.draft === text) return this.#latest.run;
 		const draft = structuredClone(this.#draft);
 		const draftVersion = this.#draftVersion;
 		this.#pendingSaves += 1;
 		this.#patch({ phase: 'saving', error: null });
 		const generation = this.#generation;
 		const run = this.#saveTail.then(() => this.#persist(draft, draftVersion, generation));
+		this.#latest = { draft: text, run };
 		this.#saveTail = run.then(
 			() => undefined,
 			() => undefined
