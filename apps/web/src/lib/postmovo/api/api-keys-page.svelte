@@ -26,6 +26,7 @@
 	import { openNewFromAddress } from '../kit/open-new.svelte.ts';
 	import type { PickOption } from '../kit/options.ts';
 	import { timeOf, type TableColumn } from '../kit/table.ts';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import { apiUsageQueryOptions, revokeAPIToken } from './api-access.ts';
 	import AccessPanels from './access-panels.svelte';
 	import ApiButton from './api-button.svelte';
@@ -33,6 +34,8 @@
 	import { filterKeys, hasRoom, personalKeys, type KeyFilter } from './api.ts';
 	import KeyDrawer from './key-drawer.svelte';
 	import { keyScopes, scopeLabel } from './scopes.ts';
+
+	followLinkWorkspace();
 
 	const tokensQuery = createQuery(() => apiTokensQueryOptions(developerQueryAPI));
 	const usageQuery = createQuery(() => apiUsageQueryOptions());
