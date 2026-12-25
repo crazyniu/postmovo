@@ -379,8 +379,12 @@ func (t *ThreadsAdapter) ListComments(ctx context.Context, accessToken, _ string
 			Hidden:          strings.EqualFold(item.HideStatus, "HIDDEN"),
 			IsOurs:          item.IsReplyOwnedByMe,
 			CanReply:        true,
-			CanHide:         true,
-			Attachments:     threadsCommentAttachment(item),
+			// Threads hides an answer to the post, with everything under it, and
+			// nothing further down by itself
+			// (https://developers.facebook.com/docs/threads/reply-management/,
+			// read 2026-12-25).
+			CanHide:     item.RepliedTo.ID == "" || item.RepliedTo.ID == externalID,
+			Attachments: threadsCommentAttachment(item),
 		})
 	}
 	return comments, nil
@@ -418,8 +422,16 @@ func (t *ThreadsAdapter) ReplyToComment(ctx context.Context, accessToken, userID
 }
 
 func (t *ThreadsAdapter) HideComment(ctx context.Context, accessToken, _ string, commentID string) error {
+	return t.setReplyHidden(ctx, accessToken, commentID, true)
+}
+
+func (t *ThreadsAdapter) UnhideComment(ctx context.Context, accessToken, _ string, commentID string) error {
+	return t.setReplyHidden(ctx, accessToken, commentID, false)
+}
+
+func (t *ThreadsAdapter) setReplyHidden(ctx context.Context, accessToken, commentID string, hidden bool) error {
 	_, err := DoFormURLEncoded(ctx, "POST", "https://graph.threads.net/v1.0/"+commentID+"/manage_reply", map[string]string{
-		"hide":                "true",
+		"hide":                strconv.FormatBool(hidden),
 		oauthParamAccessToken: accessToken,
 	}, nil)
 	if err != nil {

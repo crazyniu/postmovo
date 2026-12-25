@@ -77,7 +77,7 @@ This is the best way for a team, because the sheet is also your record. Put the 
 1. Paste the tagged address into the sheet or a note, one line per network.
 2. In PostMovo, choose **New connection** on the **Connections** page and connect your networks, for example [LinkedIn](/channels/linkedin), [Facebook](/channels/facebook) and [Telegram](/channels/telegram).
 3. Choose **Create post**, choose the channels and write the post.
-4. Open each channel's row, turn on **Write a different text** and paste the link with that network's name as the source.
+4. Open each network's row, turn on **Write a different text** and paste the link with that network's name as the source.
 5. If you own a domain, choose **Track** when the composer asks. Readers then see a short link such as `go.example.com/spring`, and [the click report](https://postmovo.com/docs/guides/tracked-links) shows clicks per channel, countries and devices. The UTM labels stay intact behind it.
 6. Choose **Queue** under **When to post**. Next week, the visits stand in Google Analytics under their own names.
 

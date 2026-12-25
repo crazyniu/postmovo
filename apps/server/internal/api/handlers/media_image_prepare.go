@@ -61,7 +61,7 @@ func (h *MediaHandler) optimizeMediaImage(ctx context.Context, input *OptimizeMe
 	}
 	optimized, err := imageprepare.OptimizePNG(ctx, content)
 	if err != nil {
-		return nil, huma.Error422UnprocessableEntity("Could not optimize this image without changing it")
+		return nil, huma.Error422UnprocessableEntity("This image cannot be optimized without changing it. Use it as it is or choose another one.")
 	}
 	if bytes.Equal(optimized, content) {
 		return output, nil
@@ -80,7 +80,7 @@ func (h *MediaHandler) optimizeMediaImage(ctx context.Context, input *OptimizeMe
 	var created models.MediaAttachment
 	_, err = h.processUploadBytes(ctx, mediaUploadBytesInput{WorkspaceID: original.WorkspaceID, Filename: strings.TrimSuffix(original.OriginalFilename, filepath.Ext(original.OriginalFilename)) + "-optimized.png", DeclaredMimeType: "image/png", Content: optimized, Size: int64(len(optimized)), AltText: original.AltText, Source: "image_optimization", AssetKind: "library", RetentionClass: "temporary", ParentMediaID: original.ID, DesignDocumentID: original.DesignDocumentID, DesignPageID: original.DesignPageID, OnCreated: func(media models.MediaAttachment) { created = media }})
 	if err != nil {
-		return nil, huma.Error422UnprocessableEntity("Could not save optimized copy", err)
+		return nil, huma.Error422UnprocessableEntity("The optimized copy could not be saved. Try again.", err)
 	}
 	output.Body.Media = mediaUploadResultFromAttachment(created, false)
 	output.Body.Optimized = true

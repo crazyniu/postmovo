@@ -165,16 +165,36 @@ export function channelsToReconnect(states: readonly SyncState[]): UnreadableCha
 	return [...channels.values()];
 }
 
-export type PostSort = 'recent' | 'unanswered';
+export type PostSort = 'recent' | 'oldest' | 'unanswered';
 
-// The listed posts: latest activity first, or most unanswered first.
+// The listed posts: latest activity first, the longest waiting first, or most
+// unanswered first.
 export function sortGroups<T extends Item>(groups: readonly PostGroup<T>[], sort: PostSort) {
 	const recent = (left: PostGroup<T>, right: PostGroup<T>) =>
 		Date.parse(right.latestAt) - Date.parse(left.latestAt);
+	const first = ({ threads: [thread] }: PostGroup<T>) =>
+		thread ? Date.parse(itemTime(thread.comment)) : 0;
+	if (sort === 'oldest') return [...groups].sort((left, right) => first(left) - first(right));
 	return [...groups].sort((left, right) =>
 		sort === 'unanswered'
 			? right.unanswered - left.unanswered || recent(left, right)
 			: recent(left, right)
+	);
+}
+
+export type ThreadShown = '' | 'waiting' | 'replied';
+
+// What of an open post is shown: all of it, what somebody still has to answer,
+// or what we answered.
+export function shownThreads<T extends Item & Pick<EngagementItem, 'replied_at'>>(
+	all: readonly Thread<T>[],
+	shown: ThreadShown
+): readonly Thread<T>[] {
+	if (!shown) return all;
+	return all.filter(({ comment, replies }) =>
+		shown === 'waiting'
+			? [comment, ...replies].some(isUnanswered)
+			: replies.some((reply) => reply.is_ours) || Boolean(comment.replied_at)
 	);
 }
 

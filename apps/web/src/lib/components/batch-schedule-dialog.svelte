@@ -2,6 +2,7 @@
 	import { Label } from '@openpost/ui/components/label';
 	import DateField from '#lib/postmovo/kit/date-field.svelte';
 	import { apiProblem, toUserMessage } from '#lib/errors.ts';
+	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import { z } from 'zod';
 	import { client } from '#lib/api/client.ts';
@@ -321,7 +322,7 @@
 								/>
 							{/if}{#if item.error || outcome?.error}<InlineNotice
 									tone="error"
-									message={item.error || outcome?.error || ''}
+									message={serverWords(item.error || outcome?.error || '')}
 								/>{:else if outcome?.state === 'scheduled'}<p class="text-sm" role="status">
 									{m.activity_status_scheduled()}
 								</p>{/if}

@@ -94,6 +94,12 @@ const imperativeReadAllowlist = [
     reason: "public hosted connect page, polled by its token without a session",
   },
   {
+    file: "apps/web/src/lib/postmovo/community/actions.ts",
+    endpoint: "/jobs/{id}",
+    count: 1,
+    reason: "bounded poll of the one comment action the user just asked for",
+  },
+  {
     file: "apps/web/src/lib/postmovo/publish/network-deletion.ts",
     endpoint: "/publications/{id}",
     count: 1,

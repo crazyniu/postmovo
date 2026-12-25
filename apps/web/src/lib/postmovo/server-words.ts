@@ -60,7 +60,13 @@ export async function loadServerWords(locale: string): Promise<void> {
 	if (load) known = readWords(await load());
 }
 
+// Behind this sentence the server lists every problem in English. The post itself
+// shows them in the reader's language, where they can be mended.
+const BLOCKED =
+	'This post has errors that block publishing. Fix the issues listed on the post, then try again.';
+
 /** Why the server refused something or a post failed, in the reader's language. */
 export function serverWords(text: string): string {
-	return translate(text, known);
+	const blocked = text.startsWith(BLOCKED) && known.exact.get(BLOCKED);
+	return blocked || translate(text, known);
 }

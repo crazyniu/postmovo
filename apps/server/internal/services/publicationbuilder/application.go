@@ -436,22 +436,22 @@ func (application *Application) HandleJob(ctx context.Context, jobType, payload 
 
 	var authority workspaceaccess.StoredAuthority
 	if err := decodeStoredJSON(record.AuthorityJSON, &authority); err != nil {
-		return application.fail(ctx, &record, leaseToken, trace, "invalid_authority", "The saved build authority is invalid.", err)
+		return application.fail(ctx, &record, leaseToken, trace, "invalid_authority", messageBuildFailed, err)
 	}
 	if err := application.authorizeStored(ctx, authority); err != nil {
-		return application.fail(ctx, &record, leaseToken, trace, "access_revoked", "Workspace access no longer allows this build.", err)
+		return application.fail(ctx, &record, leaseToken, trace, "access_revoked", "You can no longer write posts in this workspace.", err)
 	}
 
 	var request persistedBuildRequest
 	if err := decodeStoredJSON(record.RequestJSON, &request); err != nil {
-		return application.fail(ctx, &record, leaseToken, trace, "invalid_request", "The saved build request is invalid.", err)
+		return application.fail(ctx, &record, leaseToken, trace, "invalid_request", messageBuildFailed, err)
 	}
 	input := request.Input
 	if err := application.resolveSources(ctx, record.WorkspaceID, request, &input); err != nil {
 		return application.fail(ctx, &record, leaseToken, trace, "source_unavailable", sourceFailureMessage(err), err)
 	}
 	if err := validateBuildInput(input); err != nil {
-		return application.fail(ctx, &record, leaseToken, trace, "invalid_source", "The selected source material is not usable.", err)
+		return application.fail(ctx, &record, leaseToken, trace, "invalid_source", messageSourcesUnusable, err)
 	}
 	if err := application.setPhase(ctx, record.ID, leaseToken, BuildPhaseDirecting); err != nil {
 		if errors.Is(err, errBuildStopped) {
@@ -471,7 +471,7 @@ func (application *Application) HandleJob(ctx context.Context, jobType, payload 
 		if errors.Is(err, errBuildStopped) {
 			return nil
 		}
-		return application.fail(ctx, &record, leaseToken, trace, "generation_failed", "PostMovo could not build this post. You can retry it.", err)
+		return application.fail(ctx, &record, leaseToken, trace, "generation_failed", messageBuildFailed, err)
 	}
 	if request.SeriesOrigin != nil && len(result.Options) == 0 {
 		result.Options = []PostOption{{ID: "post", Label: "Post", CanonicalText: result.CanonicalText, Direction: result.Direction, Destinations: result.Destinations, ReviewFlags: result.ReviewFlags}}
@@ -486,7 +486,7 @@ func (application *Application) HandleJob(ctx context.Context, jobType, payload 
 	}
 	resultJSON, err := json.Marshal(result)
 	if err != nil {
-		return application.fail(ctx, &record, leaseToken, trace, "result_encoding_failed", "PostMovo could not save the generated post.", err)
+		return application.fail(ctx, &record, leaseToken, trace, "result_encoding_failed", messageBuildFailed, err)
 	}
 	model, providerRequestID, usageJSON := trace.encoded()
 	if model == "" {
@@ -784,6 +784,13 @@ func (application *Application) ResolvePlanningInput(
 	return input, err
 }
 
+// What a person reads when a build fails. The code stored beside it tells
+// operators why.
+const (
+	messageBuildFailed     = "PostMovo could not build this post. You can retry it."
+	messageSourcesUnusable = "PostMovo could not use the chosen links and files. Choose others and try again."
+)
+
 type sourceResolutionError struct {
 	kind  string
 	index int
@@ -799,9 +806,12 @@ func (failure *sourceResolutionError) Unwrap() error { return failure.cause }
 func sourceFailureMessage(err error) string {
 	var failure *sourceResolutionError
 	if errors.As(err, &failure) {
-		return fmt.Sprintf("PostMovo could not read selected %s %d.", failure.kind, failure.index)
+		if failure.kind == "link" {
+			return fmt.Sprintf("PostMovo could not read link %d.", failure.index)
+		}
+		return fmt.Sprintf("PostMovo could not read file %d.", failure.index)
 	}
-	return "PostMovo could not read one of the selected sources."
+	return messageSourcesUnusable
 }
 
 type safeBuildJobError struct {
@@ -884,7 +894,7 @@ func (application *Application) MarkTerminalJobFailure(ctx context.Context, db b
 		Set("state = ?", BuildStateFailed).
 		Set("phase = ?", BuildPhaseFailed).
 		Set("error_code = ?", "job_failed").
-		Set("error_message = ?", "PostMovo could not complete this build. You can retry it.").
+		Set("error_message = ?", messageBuildFailed).
 		Set("lease_token = ''").
 		Set("lease_expires_at = NULL").
 		Set("updated_at = ?", now).

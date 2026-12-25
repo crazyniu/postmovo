@@ -47,10 +47,11 @@ type blueskyThreadNode struct {
 	NotFound bool `json:"notFound"`
 	Blocked  bool `json:"blocked"`
 	Post     struct {
-		URI    string                 `json:"uri"`
-		CID    string                 `json:"cid"`
-		Viewer *struct{ Like string } `json:"viewer"`
-		Author struct {
+		URI       string                 `json:"uri"`
+		CID       string                 `json:"cid"`
+		LikeCount *int64                 `json:"likeCount"`
+		Viewer    *struct{ Like string } `json:"viewer"`
+		Author    struct {
 			DID         string `json:"did"`
 			Handle      string `json:"handle"`
 			DisplayName string `json:"displayName"`
@@ -130,7 +131,7 @@ func (b *BlueskyAdapter) ListComments(ctx context.Context, accessToken, accountI
 				Text: reply.Post.Record.Text, CreatedAt: reply.Post.Record.CreatedAt,
 				IsOurs: reply.Post.Author.DID == accountID, CanReply: true, CanDelete: reply.Post.Author.DID == accountID,
 				CanLike: reply.Post.CID != "", CanUnlike: reply.Post.CID != "", LikeStateKnown: reply.Post.Viewer != nil,
-				Liked: reply.Post.Viewer != nil && reply.Post.Viewer.Like != "",
+				Liked: reply.Post.Viewer != nil && reply.Post.Viewer.Like != "", LikeCount: reply.Post.LikeCount,
 			})
 			walk(reply)
 		}
@@ -187,7 +188,7 @@ func (x *XAdapter) ListCommentPage(
 	}
 	query := url.Values{
 		"query":        {"conversation_id:" + externalID},
-		"tweet.fields": {"author_id,created_at,conversation_id,in_reply_to_user_id,referenced_tweets,attachments"},
+		"tweet.fields": {"author_id,created_at,conversation_id,in_reply_to_user_id,referenced_tweets,attachments,public_metrics"},
 		"expansions":   {"author_id,attachments.media_keys"},
 		"user.fields":  {"username,name,profile_image_url"},
 		"media.fields": {"media_key,type,url,preview_image_url,alt_text"},
@@ -215,7 +216,10 @@ func (x *XAdapter) ListCommentPage(
 			AuthorID       string `json:"author_id"`
 			CreatedAt      string `json:"created_at"`
 			ConversationID string `json:"conversation_id"`
-			Attachments    struct {
+			PublicMetrics  struct {
+				LikeCount *int64 `json:"like_count"`
+			} `json:"public_metrics"`
+			Attachments struct {
 				MediaKeys []string `json:"media_keys"`
 			} `json:"attachments"`
 			ReferencedTweets []struct {
@@ -256,6 +260,11 @@ func (x *XAdapter) ListCommentPage(
 			Type: item.Type, URL: item.URL, Thumbnail: item.PreviewImageURL, AltText: item.AltText,
 		}
 	}
+	// Hiding asks for tweet.moderate.write, which X's sign-in here does not
+	// request. OAuth 1.0a channels may do it without
+	// (https://docs.x.com/fundamentals/authentication/guides/v2-authentication-mapping,
+	// read 2026-12-25).
+	mayHide := !isXBearerToken(accessToken)
 	comments := make([]Comment, 0, len(response.Data))
 	for _, tweet := range response.Data {
 		if tweet.ID == externalID {
@@ -280,8 +289,8 @@ func (x *XAdapter) ListCommentPage(
 			AuthorName: user.Name, AuthorHandle: prefixHandle(user.Username), AuthorAvatarURL: user.Avatar,
 			Text: tweet.Text, CreatedAt: tweet.CreatedAt, IsOurs: tweet.AuthorID == accountID,
 			Attachments: attachments, CanReply: true, CanDelete: tweet.AuthorID == accountID,
-			CanHide: tweet.AuthorID != accountID && tweet.ConversationID == externalID,
-			CanLike: true, CanUnlike: true,
+			CanHide: mayHide && tweet.AuthorID != accountID && tweet.ConversationID == externalID, HiddenUnknown: true,
+			CanLike: true, CanUnlike: true, LikeCount: tweet.PublicMetrics.LikeCount,
 		})
 	}
 	return IncrementalCommentPage{
@@ -295,13 +304,21 @@ func (x *XAdapter) ReplyToComment(ctx context.Context, accessToken, accountID, c
 }
 
 func (x *XAdapter) HideComment(ctx context.Context, accessToken, _ string, commentID string) error {
+	return x.setReplyHidden(ctx, accessToken, commentID, true)
+}
+
+func (x *XAdapter) UnhideComment(ctx context.Context, accessToken, _ string, commentID string) error {
+	return x.setReplyHidden(ctx, accessToken, commentID, false)
+}
+
+func (x *XAdapter) setReplyHidden(ctx context.Context, accessToken, commentID string, hidden bool) error {
 	body, err := x.doSignedRequest(ctx, accessToken, http.MethodPut, x.apiURL("/2/tweets/")+url.PathEscape(commentID)+"/hidden",
-		strings.NewReader(`{"hidden":true}`), map[string]string{headerContentType: contentTypeJSON})
+		strings.NewReader(fmt.Sprintf(`{"hidden":%t}`, hidden)), map[string]string{headerContentType: contentTypeJSON})
 	if err != nil {
 		return err
 	}
-	var result struct{ Data struct{ Hidden bool } }
-	if json.Unmarshal(body, &result) != nil || !result.Data.Hidden {
+	var result struct{ Data struct{ Hidden *bool } }
+	if json.Unmarshal(body, &result) != nil || result.Data.Hidden == nil || *result.Data.Hidden != hidden {
 		return errors.New("reply hide was not confirmed by X")
 	}
 	return nil
@@ -348,6 +365,7 @@ type youtubeComment struct {
 		TextDisplay      string `json:"textDisplay"`
 		PublishedAt      string `json:"publishedAt"`
 		ParentID         string `json:"parentId"`
+		LikeCount        *int64 `json:"likeCount"`
 		ModerationStatus string `json:"moderationStatus"`
 	} `json:"snippet"`
 }
@@ -359,7 +377,7 @@ func youtubeCommentAsEngagement(comment youtubeComment, accountID, videoID strin
 		AuthorID: comment.Snippet.AuthorChannelID.Value, AuthorName: comment.Snippet.AuthorDisplayName,
 		AuthorAvatarURL: comment.Snippet.AuthorProfileImageURL, Text: comment.Snippet.TextDisplay,
 		CreatedAt: comment.Snippet.PublishedAt, IsOurs: ours, Hidden: comment.Snippet.ModerationStatus == "rejected",
-		CanReply: true, CanHide: true, CanDelete: ours,
+		CanReply: true, CanHide: true, CanDelete: ours, LikeCount: comment.Snippet.LikeCount,
 	}
 }
 

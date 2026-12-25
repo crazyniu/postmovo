@@ -347,7 +347,7 @@ func emailChangeError(err error) error {
 	case errors.Is(err, emailchange.ErrInvalidEmail):
 		return huma.Error400BadRequest("invalid email address")
 	case errors.Is(err, emailchange.ErrSameEmail), errors.Is(err, emailchange.ErrEmailUnavailable):
-		return huma.Error409Conflict("that address cannot be used")
+		return huma.Error409Conflict("This address cannot be used. Enter another one.")
 	case errors.Is(err, emailchange.ErrChallengeNotFound):
 		return huma.Error404NotFound("email change not found")
 	case errors.Is(err, emailchange.ErrChallengeExpired):

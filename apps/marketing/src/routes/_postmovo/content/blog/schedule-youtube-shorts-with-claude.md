@@ -97,7 +97,7 @@ Ten Shorts are two weeks of one every weekday. PostMovo starts the upload at the
 
 ## Send the same clip to TikTok and Instagram
 
-If you connect [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) as well, one more sentence in the prompt covers them: "Add my TikTok and Instagram channels to each draft, each with a caption of its own." The same file becomes a TikTok and a Reel. Look at the caption in each channel's row before you approve the drafts, because YouTube needs a title and the other two a first line.
+If you connect [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) as well, one more sentence in the prompt covers them: "Add my TikTok and Instagram channels to each draft, each with a caption of its own." The same file becomes a TikTok and a Reel. Look at the caption in each network's row before you approve the drafts, because YouTube needs a title and the other two a first line.
 
 ## Let the numbers write the next batch
 

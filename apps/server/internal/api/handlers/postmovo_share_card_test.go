@@ -21,7 +21,11 @@ func TestShareCardRendersForAnyNetworkAndChecksAccess(t *testing.T) {
 	out, err := h.shareCardForUser(t.Context(), "user-1", input)
 	require.NoError(t, err)
 	require.True(t, strings.HasPrefix(out.Body.DataURL, "data:image/jpeg;base64,"))
-	require.Positive(t, out.Body.Width)
+	require.Equal(t, 1350, out.Body.Height)
+	input.Body.Format = "square"
+	out, err = h.shareCardForUser(t.Context(), "user-1", input)
+	require.NoError(t, err)
+	require.Equal(t, out.Body.Width, out.Body.Height)
 
 	_, err = h.shareCardForUser(t.Context(), "user-without-access", input)
 	require.Error(t, err)

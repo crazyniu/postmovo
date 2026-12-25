@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { apiProblem, toUserMessage, UserFacingError } from '#lib/errors.ts';
+	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import { createQueries, queryOptions } from '@tanstack/svelte-query';
 	import { publicationBuildQueryOptions, publicationBuildKeys } from '@openpost/query-catalog';
@@ -268,7 +269,7 @@
 				</p>
 			{:else if child?.state === 'failed' || child?.state === 'cancelled'}<InlineNotice
 					tone="error"
-					message={child.error_message || m.series_failed()}
+					message={serverWords(child.error_message ?? '') || m.series_failed()}
 				/><Button variant="outline" onclick={() => void retry(item)} disabled={busy}
 					>{m.common_retry()}</Button
 				>

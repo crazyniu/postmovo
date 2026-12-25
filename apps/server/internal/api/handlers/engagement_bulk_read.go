@@ -11,14 +11,15 @@ import (
 
 type MarkEngagementReadInput struct {
 	Body struct {
-		WorkspaceID   string `json:"workspace_id" required:"true"`
-		Platform      string `json:"platform,omitempty"`
-		AccountID     string `json:"account_id,omitempty"`
-		PublicationID string `json:"publication_id,omitempty"`
-		Kind          string `json:"kind,omitempty" enum:"comment,mention,review"`
-		Search        string `json:"search,omitempty" maxLength:"200" doc:"Limit to items whose text or author matches, as in list-engagement"`
-		FollowUpOnly  bool   `json:"follow_up_only,omitempty" doc:"Limit to items flagged for follow-up, as in list-engagement"`
-		Archived      bool   `json:"archived,omitempty"`
+		WorkspaceID   string   `json:"workspace_id" required:"true"`
+		Platform      string   `json:"platform,omitempty"`
+		AccountID     string   `json:"account_id,omitempty"`
+		AccountIDs    []string `json:"account_ids,omitempty" maxItems:"200" doc:"Limit to these channels, as in list-engagement"`
+		PublicationID string   `json:"publication_id,omitempty"`
+		Kind          string   `json:"kind,omitempty" enum:"comment,mention,review"`
+		Search        string   `json:"search,omitempty" maxLength:"200" doc:"Limit to items whose text or author matches, as in list-engagement"`
+		FollowUpOnly  bool     `json:"follow_up_only,omitempty" doc:"Limit to items flagged for follow-up, as in list-engagement"`
+		Archived      bool     `json:"archived,omitempty"`
 	}
 }
 
@@ -43,7 +44,7 @@ func (h *EngagementHandler) markEngagementRead(ctx context.Context, input *MarkE
 		return nil, huma.Error503ServiceUnavailable("engagement service is unavailable")
 	}
 	changed, err := h.engagement.MarkAllRead(ctx, engagementActor(ctx), engagement.Query{
-		WorkspaceID: input.Body.WorkspaceID, Platform: input.Body.Platform, AccountID: input.Body.AccountID,
+		WorkspaceID: input.Body.WorkspaceID, Platform: input.Body.Platform, AccountID: input.Body.AccountID, AccountIDs: input.Body.AccountIDs,
 		PublicationID: input.Body.PublicationID, Kind: input.Body.Kind, Search: input.Body.Search, FollowUpOnly: input.Body.FollowUpOnly, Archived: input.Body.Archived,
 	})
 	if err != nil {

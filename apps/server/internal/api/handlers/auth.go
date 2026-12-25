@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"slices"
 	"strconv"
@@ -56,6 +57,8 @@ const (
 	reauthActionPasskeyRemove  = "security.passkey.remove"
 	reauthActionPassword       = "security.password.change"
 )
+
+const setupExpired = "This setup has expired. Close it and start again."
 
 type AuthHandler struct {
 	db                        *bun.DB
@@ -850,7 +853,7 @@ func (h *AuthHandler) BeginPasskeyLogin(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to load passkeys")
 		}
 		if len(passkeys) == 0 {
-			return nil, huma.Error400BadRequest("no passkeys registered for this account")
+			return nil, huma.Error400BadRequest("This account has no passkeys.")
 		}
 
 		webAuthnUser, err := mfa.NewWebAuthnUser(user, passkeys)
@@ -979,7 +982,7 @@ func (h *AuthHandler) BeginPasskeyReauthentication(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to load passkeys")
 		}
 		if len(passkeys) == 0 {
-			return nil, huma.Error400BadRequest("no passkeys registered for this account")
+			return nil, huma.Error400BadRequest("This account has no passkeys.")
 		}
 		webAuthnUser, err := mfa.NewWebAuthnUser(user, passkeys)
 		if err != nil {
@@ -1387,10 +1390,10 @@ func (h *AuthHandler) ConfirmTOTPSetup(api huma.API) {
 	}, func(ctx context.Context, input *ConfirmTOTPSetupInput) (*RecoveryCodeSetOutput, error) {
 		challenge, err := h.getChallenge(ctx, input.Body.ChallengeID, authChallengeTOTPSetup)
 		if err != nil {
-			return nil, huma.Error401Unauthorized("invalid or expired setup challenge")
+			return nil, huma.Error409Conflict(setupExpired)
 		}
 		if challenge.UserID != middleware.GetUserID(ctx) {
-			return nil, huma.Error401Unauthorized("invalid setup challenge")
+			return nil, huma.Error409Conflict(setupExpired)
 		}
 
 		var payload totpSetupPayload
@@ -1398,7 +1401,7 @@ func (h *AuthHandler) ConfirmTOTPSetup(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to read setup challenge")
 		}
 		if len(payload.RecoveryCodeHashes) > 0 {
-			return nil, huma.Error409Conflict("recovery codes were already issued; restart setup if they were lost")
+			return nil, huma.Error409Conflict(setupExpired)
 		}
 
 		secret, err := h.resolveTOTPSetupSecret(payload)
@@ -1438,7 +1441,7 @@ func (h *AuthHandler) ConfirmTOTPSetup(api huma.API) {
 			return nil, huma.Error500InternalServerError("failed to protect recovery codes")
 		}
 		if affected != 1 {
-			return nil, huma.Error409Conflict("setup expired or recovery codes were already issued; restart setup")
+			return nil, huma.Error409Conflict(setupExpired)
 		}
 
 		response := &RecoveryCodeSetOutput{}
@@ -1501,7 +1504,7 @@ func (h *AuthHandler) AcknowledgeTOTPSetup(api huma.API) {
 			return h.mfaRecovery.ReplaceWithDB(txCtx, tx, challenge.UserID, set, now)
 		})
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, huma.Error409Conflict("authenticator setup was already completed or replaced")
+			return nil, huma.Error409Conflict(setupExpired)
 		}
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to enable authenticator app")
@@ -1608,7 +1611,7 @@ func (h *AuthHandler) AcknowledgeRecoveryCodeRegeneration(api huma.API) {
 		}
 		challenge, err := h.getChallenge(ctx, input.Body.ChallengeID, authChallengeTOTPRecovery)
 		if err != nil || challenge.UserID != middleware.GetUserID(ctx) {
-			return nil, huma.Error401Unauthorized("invalid or expired recovery-code challenge")
+			return nil, huma.Error409Conflict(setupExpired)
 		}
 		var payload recoveryCodeChallengePayload
 		if err := json.Unmarshal([]byte(challenge.Payload), &payload); err != nil {
@@ -1638,7 +1641,7 @@ func (h *AuthHandler) AcknowledgeRecoveryCodeRegeneration(api huma.API) {
 			return h.mfaRecovery.ReplaceWithDB(txCtx, tx, challenge.UserID, set, now)
 		})
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, huma.Error409Conflict("authenticator recovery-code setup was replaced or disabled")
+			return nil, huma.Error409Conflict(setupExpired)
 		}
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to replace recovery codes")
@@ -1799,7 +1802,8 @@ func (h *AuthHandler) FinishPasskeyRegistration(api huma.API) {
 
 		credential, err := h.mfa.FinishPasskeyRegistration(webAuthnUser, *sessionData, input.Body.Credential)
 		if err != nil {
-			return nil, huma.Error400BadRequest(fmt.Sprintf("passkey registration failed: %s", err.Error()))
+			slog.WarnContext(ctx, "passkey registration failed", "error", err)
+			return nil, huma.Error400BadRequest("This passkey could not be added. Try again.")
 		}
 
 		credentialJSON, err := json.Marshal(credential)
@@ -2110,7 +2114,7 @@ func (h *AuthHandler) loadVerifiedTOTPSetupChallenge(
 ) (*models.AuthChallenge, totpSetupPayload, error) {
 	challenge, err := h.getChallenge(ctx, challengeID, authChallengeTOTPSetup)
 	if err != nil || challenge.UserID != middleware.GetUserID(ctx) {
-		return nil, totpSetupPayload{}, huma.Error401Unauthorized("invalid or expired setup challenge")
+		return nil, totpSetupPayload{}, huma.Error409Conflict(setupExpired)
 	}
 	var payload totpSetupPayload
 	if err := json.Unmarshal([]byte(challenge.Payload), &payload); err != nil {

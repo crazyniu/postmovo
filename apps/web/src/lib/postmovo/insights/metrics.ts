@@ -100,6 +100,7 @@ const rangeWords = {
 	'7': m.postmovo_logs_last_week,
 	'30': m.settings_instance_last_30_days,
 	'90': m.postmovo_analytics_range_90,
+	'180': m.postmovo_analytics_range_180,
 	'365': m.postmovo_analytics_range_year,
 	mtd: m.analytics_month_to_date,
 	all: m.postmovo_analytics_range_all

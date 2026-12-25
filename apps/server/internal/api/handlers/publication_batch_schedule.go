@@ -3,7 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"net/http"
 	"slices"
 	"strings"
@@ -13,6 +13,7 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/idempotency"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/drafts"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationauth"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
@@ -58,6 +59,19 @@ type BatchScheduleOutcome struct {
 	Error         string `json:"error,omitempty"`
 }
 type BatchScheduleConfirmOutput struct{ Body []BatchScheduleOutcome }
+
+const (
+	batchDateTaken   = "Another post already uses this date. Choose another one."
+	batchPostChanged = "This post has changed. Preview the dates again."
+)
+
+// batchScheduleRefusal says in a sentence why a post can't go out on its date.
+func batchScheduleRefusal(err error) string {
+	if errors.Is(err, drafts.ErrRevisionConflict) || errors.As(err, new(*drafts.ConflictError)) {
+		return batchPostChanged
+	}
+	return publicationMutationHTTPError(err, "This post could not be scheduled. Try again.").Error()
+}
 
 func (h *PublicationHandler) registerBatchScheduling(api huma.API) {
 	huma.Register(api, huma.Operation{OperationID: "preview-batch-schedule", Method: http.MethodPost, Path: "/publications/batch-schedule/preview", Summary: "Preview exact dates for selected drafts without queuing them", Tags: []string{tagPublications}, MaxBodyBytes: 32768, Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}}, h.previewBatchSchedule)
@@ -156,12 +170,12 @@ func (h *PublicationHandler) previewBatchScheduleItem(ctx context.Context, post 
 		item.ScheduledAt = at.UTC().Format(time.RFC3339)
 	}
 	if err := h.validateBatchPreviewDate(ctx, post, userID, at, selection); err != nil {
-		item.Error = err.Error()
+		item.Error = batchScheduleRefusal(err)
 	}
 	if item.Error == "" {
 		month := at.UTC().Format("2006-01")
 		if err := h.checkScheduledPublicationQuotaAmount(ctx, post.WorkspaceID, at, selection.plannedMonthly[month]+1); err != nil {
-			item.Error = err.Error()
+			item.Error = batchScheduleRefusal(err)
 		} else {
 			selection.plannedMonthly[month]++
 		}
@@ -178,15 +192,15 @@ func (h *PublicationHandler) validateBatchPreviewDate(ctx context.Context, post 
 	series := batchSeriesID(post.MetadataJSON)
 	switch {
 	case post.Status != models.PublicationStatusDraft:
-		return userMessageError("Only drafts can be scheduled in bulk. Remove posts that are already scheduled or published.")
+		return huma.Error409Conflict("Only drafts can be scheduled in bulk. Remove posts that are already scheduled or published.")
 	case at.IsZero():
-		return fmt.Errorf("no available date in this range")
+		return huma.Error409Conflict("This range has no free date. Choose a later end date.")
 	case !at.After(time.Now()):
-		return fmt.Errorf("the saved date is in the past; edit this post first")
+		return huma.Error409Conflict("The saved date is in the past. Change it in the post first.")
 	case at.In(selection.location).Format(time.DateOnly) < selection.start || at.In(selection.location).Format(time.DateOnly) > selection.end:
-		return fmt.Errorf("the saved date is outside this range; edit this post first")
+		return huma.Error409Conflict("The saved date is outside this range. Change it in the post first.")
 	case selection.reserved[at.Unix()] || batchSeriesTooClose(selection.seriesDates[series], at.In(selection.location), series != ""):
-		return fmt.Errorf("this saved date overlaps the selection or another post in this series")
+		return huma.Error409Conflict("The saved date is too close to another selected post. Change it in the post first.")
 	}
 	return h.batchSchedulePreflight(ctx, post, userID, at)
 }
@@ -290,14 +304,14 @@ func (h *PublicationHandler) batchSchedulePreflight(ctx context.Context, post *m
 		return err
 	}
 	if overrides > 0 {
-		return fmt.Errorf("this post has destination-specific dates; schedule it individually")
+		return huma.Error409Conflict("Some channels of this post have their own time. Schedule this post by itself.")
 	}
 	conflict, err := h.batchScheduleConflict(ctx, h.db, post.WorkspaceID, post.ID, at)
 	if err != nil {
 		return err
 	}
 	if conflict {
-		return fmt.Errorf("another post already uses this date")
+		return huma.Error409Conflict(batchDateTaken)
 	}
 	if err := h.publicationApplication().validateForEnqueue(ctx, userID, post.ID); err != nil {
 		return err
@@ -331,7 +345,7 @@ func (h *PublicationHandler) confirmBatchSchedule(ctx context.Context, input *Ba
 		result := BatchScheduleOutcome{PublicationID: item.PublicationID, State: "scheduled"}
 		if err := h.confirmBatchScheduleItem(ctx, input.Body.WorkspaceID, input.Body.BatchID, item); err != nil {
 			result.State = "failed"
-			result.Error = publicationMutationHTTPError(err, "schedule selected post").Error()
+			result.Error = batchScheduleRefusal(err)
 		}
 		output.Body = append(output.Body, result)
 	}
@@ -407,7 +421,7 @@ func (h *PublicationHandler) confirmBatchScheduleItemTx(
 		return publicationEnqueueResult{}, err
 	}
 	if conflict {
-		return publicationEnqueueResult{}, huma.Error409Conflict("another post now uses this date; preview again")
+		return publicationEnqueueResult{}, huma.Error409Conflict(batchDateTaken)
 	}
 	updated, err := commands.updateTx(ctx, tx, userID, prepared)
 	if err != nil {
@@ -428,7 +442,7 @@ func (h *PublicationHandler) validateBatchScheduleConfirmation(ctx context.Conte
 		return time.Time{}, huma.Error409Conflict("Only drafts can be scheduled in bulk. Remove posts that are already scheduled or published.")
 	}
 	if !post.ScheduledAt.IsZero() && !post.ScheduledAt.Equal(at) {
-		return time.Time{}, huma.Error409Conflict("a saved date changed; preview the selection again")
+		return time.Time{}, huma.Error409Conflict("A saved date has changed. Preview the dates again.")
 	}
 	if err := h.batchSchedulePreflight(ctx, post, userID, at); err != nil {
 		return time.Time{}, err

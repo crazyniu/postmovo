@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { client } from '#lib/api/client.ts';
+import { createCommentChanges } from './comment-changes.svelte.ts';
+import type { EngagementItem } from './community.ts';
 import { commentAction, discardPreparedReply, markAnswered } from './actions.ts';
 
 const post = vi.fn();
@@ -49,6 +51,25 @@ describe('community actions', () => {
 		expect(post).toHaveBeenCalledWith('/engagement/state', {
 			body: { workspace_id: 'ws', ids: ['c4'], discard_reply: true }
 		});
+	});
+
+	it('shows a like at once and takes it back when the network refuses it', async () => {
+		vi.useFakeTimers();
+		// SAFETY: a change reads only these fields of the comment.
+		const item = { id: 'c5', platform: 'x', liked: false, like_count: 2 } as EngagementItem;
+		const changes = createCommentChanges(() => ({ actorId: 'user', workspaceId: 'ws' }));
+		post.mockResolvedValue({ ...sent, data: { job_id: 'job' } });
+		const get = vi
+			.spyOn(client, 'GET')
+			.mockResolvedValue({ data: { status: 'failed' }, response: new Response() });
+
+		const done = changes.make(item, 'like');
+		expect(changes.shown(item)).toMatchObject({ liked: true, like_count: 3 });
+		await vi.runAllTimersAsync();
+		await done;
+		expect(get).toHaveBeenCalledWith('/jobs/{id}', { params: { path: { id: 'job' } } });
+		expect(changes.shown(item)).toEqual(item);
+		vi.useRealTimers();
 	});
 
 	it('reports a failed mark instead of throwing', async () => {

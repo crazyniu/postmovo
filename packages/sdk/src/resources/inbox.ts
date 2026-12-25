@@ -24,7 +24,7 @@ export interface InboxListQuery extends InboxFilters {
  */
 export interface InboxActionInput {
   workspace_id: string;
-  action: "reply" | "delete_reply" | "hide" | "delete" | "like" | "unlike";
+  action: "reply" | "comment" | "delete_reply" | "hide" | "unhide" | "delete" | "like" | "unlike";
   message?: string;
   client_operation_id: string;
 }

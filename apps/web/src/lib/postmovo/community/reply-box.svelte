@@ -1,21 +1,31 @@
 <script lang="ts">
-	// Where a reply is written, with the workspace's saved replies under it.
+	// Where a reply to a comment, or a new comment on the post, is written, with
+	// the workspace's saved replies under it.
 	import { Button } from '@openpost/ui/components/button';
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { isSubmitShortcut } from '#lib/shortcuts.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { EngagementItem } from './community.ts';
 	import type { Replying } from './replying.svelte.ts';
 
 	let {
-		item,
+		key,
+		heading,
+		placeholder = m.engagement_reply_placeholder(),
+		sendLabel = m.engagement_send_reply(),
 		replying,
-		saved
+		saved,
+		onsend
 	}: {
-		item: EngagementItem;
+		/** What the text is kept under: a comment's ID, or a post's. */
+		key: string;
+		/** Whom it goes to. */
+		heading: string;
+		placeholder?: string;
+		sendLabel?: string;
 		replying: Replying;
 		saved: readonly { id: string; title: string; body: string }[];
+		onsend: () => void;
 	} = $props();
 </script>
 
@@ -23,21 +33,34 @@
 	class="grid gap-2"
 	onsubmit={(event) => {
 		event.preventDefault();
-		void replying.send(item);
+		onsend();
 	}}
 >
+	<div class="flex items-center justify-between gap-2 text-muted-foreground">
+		<span class="min-w-0 truncate">{heading}</span>
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			aria-label={m.common_cancel()}
+			title={m.common_cancel()}
+			onclick={replying.cancel}><ThemeIcon role="close" class="size-4" /></Button
+		>
+	</div>
 	<Textarea
 		bind:ref={replying.field}
-		bind:value={replying.draft}
+		bind:value={() => replying.draftOf(key), (text) => replying.write(key, text)}
 		rows={3}
-		placeholder={m.engagement_reply_placeholder()}
-		aria-label={m.engagement_reply()}
+		{placeholder}
+		aria-label={heading}
 		class="resize-none"
-		oninput={() => replying.keep(item)}
 		onkeydown={(event) => {
-			if (!isSubmitShortcut(event)) return;
-			event.preventDefault();
-			void replying.send(item);
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				replying.cancel();
+			} else if (isSubmitShortcut(event)) {
+				event.preventDefault();
+				onsend();
+			}
 		}}
 	/>
 	<div class="flex items-start gap-2">
@@ -48,13 +71,13 @@
 					class="max-w-48"
 					aria-label={m.postmovo_replies_insert({ title: reply.title })}
 					title={reply.body}
-					onclick={() => replying.insert(item, reply.body)}
+					onclick={() => replying.insert(key, reply.body)}
 					><span class="truncate">{reply.title}</span></Button
 				>
 			{/each}
 		</div>
-		<Button type="submit" disabled={!replying.draft.trim() || replying.busy}>
-			<ThemeIcon role="send" class="size-4" />{m.engagement_send_reply()}
+		<Button type="submit" disabled={!replying.draftOf(key).trim() || replying.busy}>
+			<ThemeIcon role="send" class="size-4" />{sendLabel}
 		</Button>
 	</div>
 </form>

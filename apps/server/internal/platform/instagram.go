@@ -756,6 +756,7 @@ type instagramGraphComment struct {
 	Timestamp string `json:"timestamp"`
 	Username  string `json:"username"`
 	Hidden    bool   `json:"hidden"`
+	LikeCount *int64 `json:"like_count"`
 	ParentID  string `json:"parent_id"`
 	From      struct {
 		ID       string `json:"id"`
@@ -781,11 +782,12 @@ func instagramCommentFromGraph(item instagramGraphComment, accountID, parentID s
 		CanReply:   true,
 		CanHide:    true,
 		CanDelete:  true,
+		LikeCount:  item.LikeCount,
 	}
 }
 
 func (i *InstagramAdapter) ListComments(ctx context.Context, accessToken, accountID string, externalID string) ([]Comment, error) {
-	const instagramCommentFields = "id,from,text,timestamp,username,hidden"
+	const instagramCommentFields = "id,from,text,timestamp,username,hidden,like_count"
 	// GET /{ig-media-id}/comments returns only top-level comments. Replies
 	// are omitted unless the replies field is expanded. Instagram attaches
 	// a reply-to-a-reply to the top-level comment, so one expansion is
@@ -898,8 +900,16 @@ func (i *InstagramAdapter) ReplyToComment(ctx context.Context, accessToken, _ st
 }
 
 func (i *InstagramAdapter) HideComment(ctx context.Context, accessToken, _ string, commentID string) error {
+	return i.setCommentHidden(ctx, accessToken, commentID, true)
+}
+
+func (i *InstagramAdapter) UnhideComment(ctx context.Context, accessToken, _ string, commentID string) error {
+	return i.setCommentHidden(ctx, accessToken, commentID, false)
+}
+
+func (i *InstagramAdapter) setCommentHidden(ctx context.Context, accessToken, commentID string, hidden bool) error {
 	_, err := DoFormURLEncoded(ctx, http.MethodPost, i.graphURL(commentID), map[string]string{
-		"hide":                "true",
+		"hide":                strconv.FormatBool(hidden),
 		oauthParamAccessToken: accessToken,
 	}, nil)
 	if err != nil {
