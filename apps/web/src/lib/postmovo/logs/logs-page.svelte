@@ -51,6 +51,9 @@
 		type LogFilter,
 		type LogPeriod
 	} from './logs.ts';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
+
+	followLinkWorkspace();
 
 	/** The most the server gives in one answer. */
 	const limit = 100;

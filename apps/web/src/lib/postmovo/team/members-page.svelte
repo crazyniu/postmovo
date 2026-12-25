@@ -38,6 +38,7 @@
 	import type { MoreAction } from '../kit/actions.ts';
 	import DataTable from '../kit/data-table.svelte';
 	import FilterMenu from '../kit/filter-menu.svelte';
+	import { openNewFromAddress } from '../kit/open-new.svelte.ts';
 	import type { PickOption } from '../kit/options.ts';
 	import PageNote from '../kit/page-note.svelte';
 	import PickMenu from '../kit/pick-menu.svelte';
@@ -60,6 +61,9 @@
 		type TeamRow
 	} from './members.ts';
 	import TeamPlanNotice from './team-plan-notice.svelte';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
+
+	followLinkWorkspace();
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const userId = $derived($auth.user?.id ?? '');
@@ -183,6 +187,7 @@
 		inviteLink = undefined;
 		inviteOpen = true;
 	}
+	openNewFromAddress(() => canInvite, invite);
 	/** An invitation's link comes once: the dialog shows it, or closes without one. */
 	function showLink(invitation: Pick<WorkspaceInvitation, 'accept_url' | 'email_delivery_status'>) {
 		inviteLink = invitation.accept_url

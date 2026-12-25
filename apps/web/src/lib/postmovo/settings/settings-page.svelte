@@ -32,6 +32,9 @@
 	import SaveIndicator from '#lib/components/save-indicator.svelte';
 	import { SettingsAutosave, setSettingsAutosave } from '#lib/settings-autosave.svelte.ts';
 	import { createSettingsAccess } from '#lib/postmovo/settings-access.svelte.ts';
+	import { followLinkWorkspace } from '#lib/postmovo/link-workspace.svelte.ts';
+
+	followLinkWorkspace();
 
 	const settingsPanelLoaders = {
 		profile: () => import('#lib/postmovo/account/profile-panel.svelte'),

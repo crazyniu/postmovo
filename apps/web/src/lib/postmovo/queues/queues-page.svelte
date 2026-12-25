@@ -31,6 +31,9 @@
 	import { channelQueueCountsQueryOptions, queuePausesQueryOptions } from '../shell.ts';
 	import QueueDrawer from './queue-drawer.svelte';
 	import QueueTimes from './queue-times.svelte';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
+
+	followLinkWorkspace();
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');

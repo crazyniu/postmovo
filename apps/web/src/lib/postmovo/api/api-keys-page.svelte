@@ -1,7 +1,6 @@
 <script lang="ts">
 	// The person's own API keys, and below them the clients they register so that
 	// other people can sign in to their app.
-	import { page } from '$app/state';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { apiTokensQueryOptions } from '@openpost/query-catalog';
 	import { Badge } from '@openpost/ui/components/badge';
@@ -24,8 +23,10 @@
 	import DataTable from '../kit/data-table.svelte';
 	import PageNote from '../kit/page-note.svelte';
 	import PickMenu from '../kit/pick-menu.svelte';
+	import { openNewFromAddress } from '../kit/open-new.svelte.ts';
 	import type { PickOption } from '../kit/options.ts';
 	import { timeOf, type TableColumn } from '../kit/table.ts';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import { apiUsageQueryOptions, revokeAPIToken } from './api-access.ts';
 	import AccessPanels from './access-panels.svelte';
 	import ApiButton from './api-button.svelte';
@@ -33,6 +34,8 @@
 	import { filterKeys, hasRoom, personalKeys, type KeyFilter } from './api.ts';
 	import KeyDrawer from './key-drawer.svelte';
 	import { keyScopes, scopeLabel } from './scopes.ts';
+
+	followLinkWorkspace();
 
 	const tokensQuery = createQuery(() => apiTokensQueryOptions(developerQueryAPI));
 	const usageQuery = createQuery(() => apiUsageQueryOptions());
@@ -53,13 +56,18 @@
 		...keyScopes.map((scope) => ({ value: scope.value, label: scope.label() }))
 	];
 
-	// The API drawer of another page leads here to make a key.
 	let keyLike = $state.raw<APITokenSummary>();
 	function makeKey(like?: APITokenSummary) {
 		keyLike = like;
 		keyOpen = true;
 	}
-	let keyOpen = $state(page.url.searchParams.get('new') === '1');
+	let keyOpen = $state(false);
+	openNewFromAddress(
+		() => !tokensQuery.isPending && !usageQuery.isPending,
+		() => {
+			if (room) makeKey();
+		}
+	);
 	let pending = $state.raw<APITokenSummary>();
 	let confirmOpen = $state(false);
 	async function revoke(): Promise<DestructiveActionOutcome> {

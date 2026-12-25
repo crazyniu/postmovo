@@ -39,6 +39,9 @@
 	import ShareSummary from './share-summary.svelte';
 	import SyncNote from './sync-note.svelte';
 	import TimingCards from './timing-cards.svelte';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
+
+	followLinkWorkspace();
 
 	const scope = createInsightsScope();
 	const { filter } = scope;
