@@ -1,5 +1,5 @@
 <script lang="ts" generics="T">
-	import { BarChart, Highlight, Labels, type ChartState } from 'layerchart';
+	import { BarChart, Highlight, Labels, type ChartState, type TextProps } from 'layerchart';
 	import type { Snippet } from 'svelte';
 	import ChartFrame from './chart-frame.svelte';
 	import ChartReadout from './chart-readout.svelte';
@@ -54,7 +54,7 @@
 	const bandPadding = $derived(band ? Math.max(0.25, 1 - maxWidth / band) : 0.25);
 </script>
 
-{#snippet logo({ props, index }: { props: { x?: number | string; y?: number | string }; index: number })}
+{#snippet logo({ props, index }: { props: TextProps; index: number })}
 	{@const datum = data[index]}
 	{#if xMark && datum !== undefined}
 		<foreignObject
