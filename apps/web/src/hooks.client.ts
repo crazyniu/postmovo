@@ -96,9 +96,10 @@ export function initializeClientErrors() {
 export function markHealthyNavigation() {
 	appStarted = true;
 	try {
-		sessionStorage.removeItem('openpost:first-files:pending');
+		// app.html may reload once more when the first files are missing again.
+		sessionStorage.removeItem('openpost:first-files');
 	} catch {
-		// Storage can be unavailable; startup recovery then remains manual.
+		// Without storage it only offers to reload.
 	}
 	chunkRecovery.markHealthyNavigation();
 }

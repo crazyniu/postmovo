@@ -27,19 +27,14 @@
 		</script>
 		<script>
 			// Without its first files nothing of the app runs and the page would stay blank: load it
-			// once more, then offer that. hooks.client.ts takes over as soon as it is here.
+			// once more, then offer that. hooks.client.ts takes over as soon as it is here, and
+			// forgets the reload once a page has started.
 			window.onunhandledrejection = ({ reason }) => {
 				if (!/module/i.test(reason?.message)) return;
 				const key = 'openpost:first-files';
 				try {
-					if (
-						!sessionStorage.getItem(key + ':pending') &&
-						Date.now() - Number(sessionStorage.getItem(key)) > 60000
-					) {
-						sessionStorage.setItem(key, String(Date.now()));
-						// An import can fail after a long timeout: until a healthy page starts,
-						// another failure must offer a manual reload even after the cooldown.
-						sessionStorage.setItem(key + ':pending', '1');
+					if (!sessionStorage.getItem(key)) {
+						sessionStorage.setItem(key, 'reloaded');
 						setTimeout(() => location.reload(), 1000);
 						return;
 					}

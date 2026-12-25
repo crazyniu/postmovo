@@ -109,57 +109,29 @@ test.describe("when the first file does not arrive", () => {
   test.use({ serviceWorkers: "block" });
 
   test("the page loads once more by itself, then offers to", async ({ page }) => {
-    let loads = 0;
-    let refused = 1;
-    page.on("request", (request) => {
-      if (request.isNavigationRequest()) loads += 1;
-    });
-    await page.route("**/_app/immutable/entry/start.*.js", (route) =>
-      loads === refused ? route.abort() : route.continue(),
-    );
-    const email = page.locator('input[type="email"]');
-    await page.goto("/login");
-    await expect(email).toBeVisible({ timeout: 30_000 });
-    expect(loads).toBe(2);
-
-    refused = 3;
-    await page.goto("/login");
-    await page.getByRole("button", { name: "Reload" }).click();
-    await expect(email).toBeVisible({ timeout: 30_000 });
-    expect(loads).toBe(4);
-  });
-
-  test("a long first-file timeout still offers a manual reload after one attempt", async ({
-    page,
-  }) => {
-    let loads = 0;
-    page.on("request", (request) => {
-      if (request.isNavigationRequest()) loads += 1;
-    });
-    // Simulate the time that elapses during a slow network timeout on each new document.
+    // Each load ends more than a minute after the one before, as when a file times out.
     await page.addInitScript(() => {
-      const key = "startup-fixture-load";
-      const load = Number(sessionStorage.getItem(key) ?? 0) + 1;
-      sessionStorage.setItem(key, String(load));
+      const load = Number(sessionStorage.getItem("test:load") ?? 0) + 1;
+      sessionStorage.setItem("test:load", String(load));
       const now = Date.now.bind(Date);
       Date.now = () => now() + load * 61_000;
     });
+    let loads = 0;
+    let refused = [1];
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) loads += 1;
+    });
     await page.route("**/_app/immutable/entry/start.*.js", (route) =>
-      [1, 2, 4].includes(loads) ? route.abort() : route.continue(),
+      refused.includes(loads) ? route.abort() : route.continue(),
     );
     const email = page.locator('input[type="email"]');
     await page.goto("/login");
-    const reload = page.getByRole("button", { name: "Reload" });
-    await expect(reload).toBeVisible({ timeout: 30_000 });
-    await expect(reload).toHaveCount(1);
+    await expect(email).toBeVisible({ timeout: 30_000 });
     expect(loads).toBe(2);
 
-    await reload.click();
-    await expect(email).toBeVisible({ timeout: 30_000 });
-    expect(loads).toBe(3);
-
-    // A healthy startup ends the failed chain; a new failure after the cooldown can retry.
+    refused = [3, 4];
     await page.goto("/login");
+    await page.getByRole("button", { name: "Reload" }).click();
     await expect(email).toBeVisible({ timeout: 30_000 });
     expect(loads).toBe(5);
   });
