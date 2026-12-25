@@ -26,11 +26,11 @@ func TestRepliesFromXCountInTheTimeOfThePosts(t *testing.T) {
 	read(5)
 	require.EqualValues(t, 25, xRepliesLeft(test))
 	// The trial runs into February and still has the same fifty.
-	at(testNow.AddDate(0, 0, 13))
+	at(testNow.AddDate(0, 0, TrialDays-1))
 	read(30)
 	require.Zero(t, xRepliesLeft(test))
 
-	at(testNow.AddDate(0, 0, 15))
+	at(testNow.AddDate(0, 0, TrialDays+1))
 	test.subscribe("shop", "active", Essentials)
 	posts := test.xPosts("shop")
 	require.EqualValues(t, 30, posts.RepliesRead, "January's do not count in February")

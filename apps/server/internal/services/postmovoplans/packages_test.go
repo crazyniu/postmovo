@@ -132,7 +132,7 @@ func TestOnlyOlderOrganizationsKeepTheFreePlan(t *testing.T) {
 	require.Equal(t, Essentials, trial.Plan)
 	require.True(t, trial.TrialActive)
 	require.False(t, trial.Paid())
-	require.Equal(t, testNow.AddDate(0, 0, 14), trial.TrialEndsAt.UTC())
+	require.Equal(t, testNow.AddDate(0, 0, TrialDays), trial.TrialEndsAt.UTC())
 	require.EqualValues(t, 5, trial.PaidChannels)
 	require.NoError(t, goesOut("newer"))
 	for organization, want := range map[string]Plan{"newer": None, "older": Free} {
