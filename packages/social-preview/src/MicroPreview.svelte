@@ -54,7 +54,7 @@
       {#if model.identity.verified}<VerifiedBadge {platform} />{/if}
       {#if platform === "x" || platform === "bluesky" || platform === "devnull"}<span><bdi>@{handle}</bdi></span
         >{/if}
-      {#if platform !== "mastodon"}<span>· {model.createdAtLabel ?? t().now}</span>{/if}
+      {#if platform !== "mastodon"}<span class="author-time">· {model.createdAtLabel ?? t().now}</span>{/if}
     </div>
     {#if platform === "mastodon"}
       <span class="mastodon-handle"><bdi>@{handle}</bdi></span>
@@ -234,15 +234,21 @@
   }
 
   .name-line strong {
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
     max-width: 60%;
     color: var(--native-fg);
     font-weight: 700;
   }
 
-  /* A long handle gives way, the time does not. */
-  .name-line span:last-child {
+  /* The name and handle give way to the time, but a very narrow card
+     must not let a long date cover the menu next to the author's details. */
+  .name-line .author-time {
     flex-shrink: 0;
+    max-width: calc(100% - 0.75rem);
+  }
+  .name-line:has(:global(.verified-badge)) .author-time {
+    max-width: calc(100% - 2.25rem);
   }
 
   .name-line span,
