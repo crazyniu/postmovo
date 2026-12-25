@@ -314,8 +314,8 @@
   [data-slot="calendar-day"]:nth-child(n + 8) {
     border-top: var(--calendar-line);
   }
-  [data-slot="calendar-day"][data-outside] [data-slot="calendar-date"] {
-    color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  [data-slot="calendar-day"][data-outside] [data-slot="calendar-date"]:not([aria-current]) {
+    color: var(--muted-foreground);
   }
   [data-slot="calendar-day"][data-target],
   [data-slot="calendar-undated"][data-target] {

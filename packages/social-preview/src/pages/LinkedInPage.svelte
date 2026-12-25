@@ -337,8 +337,8 @@
   :global(.preview-page[data-preview-shell="linkedin"]) {
     --page-bg: light-dark(#f4f2ee, #000);
     --page-surface: light-dark(#fff, #1b1f23);
-    --page-fg: rgb(0 0 0 / 90%);
-    --page-muted: rgb(0 0 0 / 60%);
+    --page-fg: light-dark(rgb(0 0 0 / 90%), rgb(255 255 255 / 90%));
+    --page-muted: light-dark(rgb(0 0 0 / 60%), rgb(255 255 255 / 60%));
     --page-border: light-dark(#e0dfdc, #38434f);
     --page-soft: light-dark(#eef3f8, #2a2e33);
     font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

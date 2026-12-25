@@ -220,6 +220,11 @@
     background: light-dark(#efefef, #262626);
   }
 
+  /* Pixelfed's muted grey is too pale for words that ask for something. */
+  .platform-pixelfed .empty-feed-media {
+    color: var(--native-fg);
+  }
+
   .post-actions {
     padding: 0.15rem 0.55rem 0;
   }
