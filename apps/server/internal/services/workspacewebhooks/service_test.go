@@ -69,11 +69,11 @@ func TestSubscribedEventIsDeliveredSigned(t *testing.T) {
 	ctx := context.Background()
 	service, db, server, got := newTestService(t, http.StatusNoContent)
 
-	webhook, secret, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+	webhook, secret, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.published"}})
 	require.NoError(t, err)
 	require.Regexp(t, `^whsec_`, secret)
 	// Another workspace's endpoint never sees ws-1's events.
-	_, _, err = service.Create(ctx, "ws-2", "user-1", server.URL, []string{"post.published"})
+	_, _, err = service.Create(ctx, "ws-2", "user-1", Endpoint{URL: server.URL, Events: []string{"post.published"}})
 	require.NoError(t, err)
 
 	event := func(id, kind string) models.PublicationLifecycleEvent {
@@ -111,7 +111,7 @@ func TestFailedDeliveriesMarkEndpointFailingAndResendRetries(t *testing.T) {
 	service.WithNotifications(notifications.NewService(db))
 	_, err := db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "user-1", Role: models.WorkspaceRoleAdmin, Status: models.WorkspaceMemberStatusActive}).Exec(ctx)
 	require.NoError(t, err)
-	webhook, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.failed"})
+	webhook, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.failed"}})
 	require.NoError(t, err)
 
 	for i := range FailingAfter {
@@ -168,20 +168,20 @@ func TestCreateRejectsBadInput(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	service, _, server, _ := newTestService(t, http.StatusOK)
-	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.deleted"})
+	_, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.deleted"}})
 	require.ErrorIs(t, err, ErrInvalid)
-	_, _, err = service.Create(ctx, "ws-1", "user-1", server.URL, nil)
+	_, _, err = service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: nil})
 	require.ErrorIs(t, err, ErrInvalid)
 
 	strict := New(service.db, service.encryptor)
-	_, _, err = strict.Create(ctx, "ws-1", "user-1", "http://example.com/hook", []string{"post.published"})
+	_, _, err = strict.Create(ctx, "ws-1", "user-1", Endpoint{URL: "http://example.com/hook", Events: []string{"post.published"}})
 	require.ErrorIs(t, err, ErrInvalid)
 
 	for range MaxWebhooks {
-		_, _, err = service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+		_, _, err = service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.published"}})
 		require.NoError(t, err)
 	}
-	_, _, err = service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+	_, _, err = service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.published"}})
 	require.ErrorIs(t, err, ErrLimit)
 }
 
@@ -189,9 +189,9 @@ func TestChannelDisconnectedReachesSubscribersOncePerBreak(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	service, db, server, got := newTestService(t, http.StatusNoContent)
-	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"channel.disconnected"})
+	_, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"channel.disconnected"}})
 	require.NoError(t, err)
-	_, _, err = service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+	_, _, err = service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.published"}})
 	require.NoError(t, err)
 
 	channel := models.SocialAccount{ID: "channel-1", WorkspaceID: "ws-1", Platform: "youtube", AccountUsername: "Channel"}
@@ -215,7 +215,7 @@ func TestResendKeepsOneWaitingJobAndLateAnswersKeepTheResult(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
 	service, db, server, got := newTestService(t, http.StatusNoContent)
-	webhook, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+	webhook, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.published"}})
 	require.NoError(t, err)
 	require.NoError(t, EnqueueEvent(ctx, db, models.PublicationLifecycleEvent{
 		ID: "event-1", WorkspaceID: "ws-1", Type: "published", CreatedAt: time.Now().UTC(),
@@ -290,7 +290,7 @@ func TestResendKeepsOneWaitingJobAndLateAnswersKeepTheResult(t *testing.T) {
 // queuedDelivery creates a webhook and one message waiting for it.
 func queuedDelivery(t *testing.T, service *Service, db *bun.DB, endpoint string) (deliveryID, payload string) {
 	t.Helper()
-	_, _, err := service.Create(t.Context(), "ws-1", "user-1", endpoint, []string{"post.published"})
+	_, _, err := service.Create(t.Context(), "ws-1", "user-1", Endpoint{URL: endpoint, Events: []string{"post.published"}})
 	require.NoError(t, err)
 	require.NoError(t, EnqueueEvent(t.Context(), db, models.PublicationLifecycleEvent{
 		ID: "event-1", WorkspaceID: "ws-1", Type: "published", CreatedAt: time.Now().UTC(),
@@ -419,7 +419,7 @@ func TestATestEventIsSentAtOnceAndLeavesTheEndpointsStateAlone(t *testing.T) {
 		status string
 	}{{http.StatusNoContent, StatusDelivered}, {http.StatusTeapot, StatusFailed}} {
 		service, db, server, got := newTestService(t, answer.code)
-		webhook, secret, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+		webhook, secret, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.published"}})
 		require.NoError(t, err)
 		_, err = db.NewUpdate().Model(&webhook).Set("consecutive_failures = ?", FailingAfter-1).WherePK().Exec(ctx)
 		require.NoError(t, err)

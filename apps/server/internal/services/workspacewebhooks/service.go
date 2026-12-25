@@ -19,6 +19,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/uptrace/bun"
@@ -42,6 +43,8 @@ const (
 const (
 	// MaxWebhooks bounds the endpoints of one workspace.
 	MaxWebhooks = 10
+	// MaxName is the length of an endpoint's name in characters.
+	MaxName = 60
 	// FailingAfter is the number of failed deliveries in a row that marks an
 	// endpoint as failing.
 	FailingAfter = 5
@@ -107,9 +110,11 @@ func (s *Service) WithNotifications(service *notifications.Service) *Service {
 }
 
 func New(db *bun.DB, encryptor *servicecrypto.TokenEncryptor) *Service {
+	client := netguard.NewHTTPClient(sendTimeout, urlPolicy)
+	client.CheckRedirect = keepHeadersHome(client.CheckRedirect)
 	return &Service{
 		db: db, encryptor: encryptor,
-		httpClient: netguard.NewHTTPClient(sendTimeout, urlPolicy),
+		httpClient: client,
 		now:        func() time.Time { return time.Now().UTC() },
 		validateURL: func(ctx context.Context, value *url.URL) error {
 			return netguard.ValidateURL(ctx, value, urlPolicy)
@@ -156,13 +161,41 @@ func checkEvents(events []string) (string, error) {
 	return strings.Join(out, " "), nil
 }
 
+// Endpoint is what a new endpoint is made of.
+type Endpoint struct {
+	Name    string
+	URL     string
+	Events  []string
+	Headers []WebhookHeader
+}
+
+func checkName(name string) (string, error) {
+	name = strings.TrimSpace(name)
+	if utf8.RuneCountInString(name) > MaxName {
+		return "", fmt.Errorf("%w: a name can have up to %d characters", ErrInvalid, MaxName)
+	}
+	return name, nil
+}
+
 // Create adds an endpoint and returns its signing secret, shown only now.
-func (s *Service) Create(ctx context.Context, workspaceID, userID, rawURL string, events []string) (models.WorkspaceWebhook, string, error) {
-	endpoint, err := s.checkURL(ctx, rawURL)
+func (s *Service) Create(ctx context.Context, workspaceID, userID string, endpoint Endpoint) (models.WorkspaceWebhook, string, error) {
+	name, err := checkName(endpoint.Name)
 	if err != nil {
 		return models.WorkspaceWebhook{}, "", err
 	}
-	eventTypes, err := checkEvents(events)
+	address, err := s.checkURL(ctx, endpoint.URL)
+	if err != nil {
+		return models.WorkspaceWebhook{}, "", err
+	}
+	eventTypes, err := checkEvents(endpoint.Events)
+	if err != nil {
+		return models.WorkspaceWebhook{}, "", err
+	}
+	headers, err := checkHeaders(endpoint.Headers, nil)
+	if err != nil {
+		return models.WorkspaceWebhook{}, "", err
+	}
+	sealed, err := s.sealHeaders(headers)
 	if err != nil {
 		return models.WorkspaceWebhook{}, "", err
 	}
@@ -173,16 +206,12 @@ func (s *Service) Create(ctx context.Context, workspaceID, userID, rawURL string
 	if count >= MaxWebhooks {
 		return models.WorkspaceWebhook{}, "", ErrLimit
 	}
-	secret, err := newSecret()
-	if err != nil {
-		return models.WorkspaceWebhook{}, "", err
-	}
-	ciphertext, err := s.encryptor.Encrypt(secret)
+	secret, ciphertext, err := s.newSecret()
 	if err != nil {
 		return models.WorkspaceWebhook{}, "", err
 	}
 	webhook := models.WorkspaceWebhook{
-		ID: uuid.NewString(), WorkspaceID: workspaceID, URL: endpoint, SecretEncrypted: ciphertext,
+		ID: uuid.NewString(), WorkspaceID: workspaceID, Name: name, URL: address, SecretEncrypted: ciphertext, HeadersEncrypted: sealed,
 		EventTypes: eventTypes, Enabled: true, CreatedByID: userID, CreatedAt: s.now(),
 	}
 	if _, err := s.db.NewInsert().Model(&webhook).Exec(ctx); err != nil {
@@ -193,9 +222,12 @@ func (s *Service) Create(ctx context.Context, workspaceID, userID, rawURL string
 
 // Update is the change an Update call makes; nil fields stay as they are.
 type Update struct {
+	Name    *string
 	URL     *string
 	Events  []string
 	Enabled *bool
+	// Headers replaces all of them; an empty list takes them away.
+	Headers []WebhookHeader
 }
 
 // Update changes an endpoint. Turning it back on clears its failure streak.
@@ -203,6 +235,24 @@ func (s *Service) Update(ctx context.Context, workspaceID, id string, change Upd
 	webhook, err := s.Get(ctx, workspaceID, id)
 	if err != nil {
 		return webhook, err
+	}
+	if change.Name != nil {
+		if webhook.Name, err = checkName(*change.Name); err != nil {
+			return webhook, err
+		}
+	}
+	if change.Headers != nil {
+		present, err := s.headers(webhook)
+		if err != nil {
+			return webhook, err
+		}
+		headers, err := checkHeaders(change.Headers, present)
+		if err != nil {
+			return webhook, err
+		}
+		if webhook.HeadersEncrypted, err = s.sealHeaders(headers); err != nil {
+			return webhook, err
+		}
 	}
 	if change.URL != nil {
 		if webhook.URL, err = s.checkURL(ctx, *change.URL); err != nil {
@@ -220,8 +270,24 @@ func (s *Service) Update(ctx context.Context, workspaceID, id string, change Upd
 		}
 		webhook.Enabled = *change.Enabled
 	}
-	_, err = s.db.NewUpdate().Model(&webhook).Column("url", "event_types", "enabled", "consecutive_failures").WherePK().Exec(ctx)
+	_, err = s.db.NewUpdate().Model(&webhook).Column("name", "url", "headers_encrypted", "event_types", "enabled", "consecutive_failures").WherePK().Exec(ctx)
 	return webhook, err
+}
+
+// RenewSecret gives an endpoint another signing secret, shown only now. What is
+// sent from here on, a retry included, is signed with it.
+func (s *Service) RenewSecret(ctx context.Context, workspaceID, id string) (models.WorkspaceWebhook, string, error) {
+	webhook, err := s.Get(ctx, workspaceID, id)
+	if err != nil {
+		return webhook, "", err
+	}
+	secret, ciphertext, err := s.newSecret()
+	if err != nil {
+		return webhook, "", err
+	}
+	webhook.SecretEncrypted = ciphertext
+	_, err = s.db.NewUpdate().Model(&webhook).Column("secret_encrypted").WherePK().Exec(ctx)
+	return webhook, secret, err
 }
 
 func (s *Service) Get(ctx context.Context, workspaceID, id string) (models.WorkspaceWebhook, error) {
@@ -331,10 +397,6 @@ func (s *Service) Test(ctx context.Context, workspaceID, id string) (models.Work
 	if !webhook.Enabled {
 		return delivery, fmt.Errorf("%w: turn the webhook on first", ErrInvalid)
 	}
-	secret, err := s.encryptor.Decrypt(webhook.SecretEncrypted)
-	if err != nil {
-		return delivery, err
-	}
 	now, eventID := s.now(), "webhook-test:"+uuid.NewString()
 	payload, err := json.Marshal(map[string]any{
 		"id": eventID, "type": TestEvent, "created_at": now.Format(time.RFC3339Nano),
@@ -350,7 +412,7 @@ func (s *Service) Test(ctx context.Context, workspaceID, id string) (models.Work
 	if _, err := s.db.NewInsert().Model(&delivery).Exec(ctx); err != nil {
 		return delivery, err
 	}
-	status, sendErr := s.send(ctx, webhook.URL, secret, delivery)
+	status, sendErr := s.send(ctx, webhook, delivery)
 	delivery.Status, delivery.ResponseStatus, delivery.AttemptCount = StatusDelivered, status, 1
 	delivery.UpdatedAt, delivery.SendingUntil = s.now(), time.Time{}
 	if sendErr != nil {
@@ -499,14 +561,10 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 	if !webhook.Enabled {
 		return s.recordOutcome(ctx, webhook.ID, delivery, StatusCancelled, 0, "the webhook is turned off")
 	}
-	secret, err := s.encryptor.Decrypt(webhook.SecretEncrypted)
-	if err != nil {
-		return err
-	}
 	if delivery, err = s.claim(ctx, delivery.ID); err != nil {
 		return err
 	}
-	status, sendErr := s.send(ctx, webhook.URL, secret, delivery)
+	status, sendErr := s.send(ctx, webhook, delivery)
 	if sendErr != nil {
 		if err := s.recordOutcome(ctx, webhook.ID, delivery, StatusFailed, status, sendErr.Error()); err != nil {
 			return err
@@ -538,11 +596,22 @@ func (s *Service) claim(ctx context.Context, deliveryID string) (models.Workspac
 	return delivery, err
 }
 
-func (s *Service) send(ctx context.Context, endpoint, secret string, delivery models.WorkspaceWebhookDelivery) (int, error) {
-	timestamp := s.now().Format(time.RFC3339Nano)
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewBufferString(delivery.PayloadJSON))
+func (s *Service) send(ctx context.Context, webhook models.WorkspaceWebhook, delivery models.WorkspaceWebhookDelivery) (int, error) {
+	secret, err := s.encryptor.Decrypt(webhook.SecretEncrypted)
 	if err != nil {
 		return 0, err
+	}
+	headers, err := s.headers(webhook)
+	if err != nil {
+		return 0, err
+	}
+	timestamp := s.now().Format(time.RFC3339Nano)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, webhook.URL, bytes.NewBufferString(delivery.PayloadJSON))
+	if err != nil {
+		return 0, err
+	}
+	for name, value := range headers {
+		req.Header.Set(name, value)
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "PostMovo-Webhooks/1.0")
@@ -637,10 +706,13 @@ func (s *Service) alertFailing(ctx context.Context, webhook models.WorkspaceWebh
 	}
 }
 
-func newSecret() (string, error) {
+// newSecret makes a signing secret, plain and as it is stored.
+func (s *Service) newSecret() (string, []byte, error) {
 	value := make([]byte, 32)
 	if _, err := rand.Read(value); err != nil {
-		return "", err
+		return "", nil, err
 	}
-	return "whsec_" + base64.RawURLEncoding.EncodeToString(value), nil
+	secret := "whsec_" + base64.RawURLEncoding.EncodeToString(value)
+	ciphertext, err := s.encryptor.Encrypt(secret)
+	return secret, ciphertext, err
 }

@@ -15,7 +15,7 @@ func TestPostPartialFiresOnlyForAFinishedMixedOutcome(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	service, db, server, got := newTestService(t, http.StatusNoContent)
-	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.partial"})
+	_, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.partial"}})
 	require.NoError(t, err)
 
 	post := &models.Publication{ID: "post-1", WorkspaceID: "ws-1"}
@@ -43,7 +43,7 @@ func TestAccountConnectedReportsReconnection(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	service, db, server, got := newTestService(t, http.StatusNoContent)
-	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"account.connected"})
+	_, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"account.connected"}})
 	require.NoError(t, err)
 
 	account := &models.SocialAccount{ID: "a-1", WorkspaceID: "ws-1", Platform: "threads", AccountUsername: "maker"}
@@ -65,7 +65,7 @@ func TestCommentReceivedFiresOncePerComment(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	service, db, server, got := newTestService(t, http.StatusNoContent)
-	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"comment.received"})
+	_, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"comment.received"}})
 	require.NoError(t, err)
 
 	comment := models.EngagementItem{
@@ -91,7 +91,7 @@ func TestAFailedTryIsNoEventWhileAnotherFollows(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	service, db, server, got := newTestService(t, http.StatusNoContent)
-	_, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.failed"})
+	_, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.failed"}})
 	require.NoError(t, err)
 
 	for _, try := range []struct{ id, metadata string }{{"try-1", `{"retryable":true}`}, {"try-3", `{"retryable":false}`}} {

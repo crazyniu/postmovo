@@ -14,6 +14,7 @@ import (
 
 type webhook struct {
 	ID             string   `json:"id"`
+	Name           string   `json:"name"`
 	URL            string   `json:"url"`
 	Events         []string `json:"events"`
 	Enabled        bool     `json:"enabled"`
@@ -22,17 +23,17 @@ type webhook struct {
 	Secret         string   `json:"secret"`
 }
 
-var webhookHeader = []string{"ID", "ENABLED", "FAILING", "EVENTS", "URL"}
+var webhookHeader = []string{"ID", "NAME", "ENABLED", "FAILING", "EVENTS", "URL"}
 
 func (w webhook) row() []string {
-	return []string{w.ID, yesNo(w.Enabled), yesNo(w.Failing), strings.Join(w.Events, ","), w.URL}
+	return []string{w.ID, emptyDash(w.Name), yesNo(w.Enabled), yesNo(w.Failing), strings.Join(w.Events, ","), w.URL}
 }
 
 func newWebhookCmd() *cobra.Command {
 	cmd := &cobra.Command{Use: "webhook", Short: "Send events to your own server"}
 	cmd.AddCommand(newWebhookListCmd(), newWebhookCreateCmd(), newWebhookUpdateCmd(),
 		newWorkspaceDeleteCmd("delete <webhook-id>", "Delete a webhook", "webhook", "webhooks", nil),
-		newWebhookDeliveriesCmd(), newWebhookResendCmd(), newWebhookTestCmd())
+		newWebhookDeliveriesCmd(), newWebhookResendCmd(), newWebhookTestCmd(), newWebhookSecretCmd())
 	return cmd
 }
 
@@ -68,6 +69,7 @@ func newWebhookListCmd() *cobra.Command {
 }
 
 func newWebhookCreateCmd() *cobra.Command {
+	var name string
 	var events []string
 	cmd := &cobra.Command{
 		Use: "create <url>", Short: "Create a webhook and show its signing secret once", Args: cobra.ExactArgs(1),
@@ -76,26 +78,27 @@ func newWebhookCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			raw, hook, err := api.Call[webhook](cmd.Context(), client, http.MethodPost, "/webhooks", nil, map[string]any{"workspace_id": workspaceID, "url": args[0], "events": events})
+			raw, hook, err := api.Call[webhook](cmd.Context(), client, http.MethodPost, "/webhooks", nil, map[string]any{"workspace_id": workspaceID, "name": name, "url": args[0], "events": events})
 			if err != nil {
 				return err
 			}
 			return printerFrom(cfg).Resultf(raw, "Created webhook %s.\nSigning secret, shown only now: %s", hook.ID, hook.Secret)
 		},
 	}
+	cmd.Flags().StringVar(&name, "name", "", "what to call it")
 	cmd.Flags().StringSliceVar(&events, "events", nil, "comma-separated events from 'webhook list'")
 	_ = cmd.MarkFlagRequired("events")
 	return cmd
 }
 
 func newWebhookUpdateCmd() *cobra.Command {
-	var address string
+	var address, name string
 	var events []string
 	var enable, disable bool
 	cmd := &cobra.Command{
 		Use: "update <webhook-id>", Short: "Change, enable or disable a webhook", Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if !anyChanged(cmd, "url", "events", "enable", "disable") {
+			if !anyChanged(cmd, "name", "url", "events", "enable", "disable") {
 				return fmt.Errorf("at least one update flag is required")
 			}
 			cfg, client, workspaceID, err := workspaceRuntime(cmd)
@@ -103,6 +106,9 @@ func newWebhookUpdateCmd() *cobra.Command {
 				return err
 			}
 			body := map[string]any{"workspace_id": workspaceID}
+			if cmd.Flags().Changed("name") {
+				body["name"] = name
+			}
 			if address != "" {
 				body["url"] = address
 			}
@@ -119,6 +125,7 @@ func newWebhookUpdateCmd() *cobra.Command {
 			return printerFrom(cfg).ResultTable(raw, webhookHeader, [][]string{hook.row()})
 		},
 	}
+	cmd.Flags().StringVar(&name, "name", "", "new name")
 	cmd.Flags().StringVar(&address, "url", "", "new address")
 	cmd.Flags().StringSliceVar(&events, "events", nil, "comma-separated events; replaces the present ones")
 	cmd.Flags().BoolVar(&enable, "enable", false, "send events again")
@@ -206,6 +213,23 @@ func newWebhookTestCmd() *cobra.Command {
 				return fmt.Errorf("the test event did not arrive: %s", firstNonEmpty(delivery.LastError, delivery.Status))
 			}
 			return printerFrom(cfg).Resultf(raw, "Your server answered with status %d.", delivery.ResponseStatus)
+		},
+	}
+}
+
+func newWebhookSecretCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "new-secret <webhook-id>", Short: "Replace the signing secret and show the new one once", Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, client, workspaceID, err := workspaceRuntime(cmd)
+			if err != nil {
+				return err
+			}
+			raw, hook, err := api.Call[webhook](cmd.Context(), client, http.MethodPost, workspaceItemPath("webhooks", args[0])+"/secret", nil, map[string]string{"workspace_id": workspaceID})
+			if err != nil {
+				return err
+			}
+			return printerFrom(cfg).Resultf(raw, "New signing secret, shown only now: %s\nThe old one no longer signs requests.", hook.Secret)
 		},
 	}
 }
