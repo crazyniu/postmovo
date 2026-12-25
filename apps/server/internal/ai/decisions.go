@@ -353,7 +353,7 @@ func (o *OpenRouter) evaluateNativeDecisions(ctx context.Context, request Evalua
 		Method:         DecisionMethodNative,
 	}
 	if err != nil {
-		return result, sanitizeOpenRouterError(err)
+		return result, o.sanitizeError(err)
 	}
 	return parseNativeDecisionResponse(rawBody, request, result)
 }
@@ -552,7 +552,7 @@ func (o *OpenRouter) evaluateWithStructuredChat(ctx context.Context, request Eva
 		result.Model = request.Model
 	}
 	if err != nil {
-		return result, sanitizeOpenRouterError(err)
+		return result, o.sanitizeError(err)
 	}
 	text := extractOpenRouterText(response)
 	if text == "" {

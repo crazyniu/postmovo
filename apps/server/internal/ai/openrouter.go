@@ -185,7 +185,7 @@ func (o *OpenRouter) Generate(ctx context.Context, request GenerateRequest) (Gen
 		_, err = o.client.Chat.Completions.New(ctx, chatRequest, requestOptions...)
 	}
 	if err != nil {
-		return GenerateResult{}, sanitizeOpenRouterError(err)
+		return GenerateResult{}, o.sanitizeError(err)
 	}
 
 	text := extractOpenRouterText(response)
@@ -637,7 +637,7 @@ func openRouterUsage(usage openRouterCompletionUsage) Usage {
 	}
 }
 
-func sanitizeOpenRouterError(err error) error {
+func (o *OpenRouter) sanitizeError(err error) error {
 	if errors.Is(err, context.Canceled) {
 		return context.Canceled
 	}
@@ -648,7 +648,11 @@ func sanitizeOpenRouterError(err error) error {
 	if rejectsRequestShape(status) {
 		detail = openRouterRejectionDetail(err)
 	}
-	return &ProviderError{Provider: "OpenRouter", StatusCode: status, Detail: detail}
+	provider := "OpenRouter"
+	if o.customEndpoint {
+		provider = ""
+	}
+	return &ProviderError{Provider: provider, StatusCode: status, Detail: detail}
 }
 
 func openRouterStatusCode(err error) int {
