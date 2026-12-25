@@ -117,7 +117,7 @@ func FetchLinkPreview(ctx context.Context, rawURL string) (LinkPreview, error) {
 		return LinkPreview{}, err
 	}
 	req.Header.Set("Accept", "text/html")
-	req.Header.Set("User-Agent", "OpenPostLinkPreview/1.0")
+	req.Header.Set("User-Agent", linkPreviewUserAgent)
 	resp, err := client.Do(req)
 	if err != nil {
 		return LinkPreview{}, err

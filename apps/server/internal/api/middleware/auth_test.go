@@ -247,3 +247,21 @@ func TestTrustedProxyNetworkAssertions(t *testing.T) {
 		}
 	}
 }
+
+func TestRESTRefusalNamesWhatIsNeeded(t *testing.T) {
+	for _, tc := range []struct {
+		name, scope, operation, want string
+	}{
+		{"a reading key that writes", apitokens.ScopeAPIRead, "create-publication", `"REST API read and change"`},
+		{"an operation outside both REST levels", apitokens.ScopeAPIWrite, "delete-publication", `"CLI and automation"`},
+		{"an AI tool's sign-in", apitokens.ScopeMCP, "list-publications", "for AI tools only"},
+		{"an app without the permission", apitokens.ScopeExternalApp, "create-publication", "drafts:write"},
+		{"an app at a closed operation", apitokens.ScopeExternalApp, "delete-publication", "can't use this part"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			principal := &Principal{Scope: tc.scope}
+			require.False(t, PrincipalCanAccessREST(principal, tc.operation))
+			require.Contains(t, restRefusal(principal, tc.operation), tc.want)
+		})
+	}
+}

@@ -244,7 +244,7 @@ func TestAPITokenHandlerScopedCallerCannotMintUnscopedToken(t *testing.T) {
 		"scope": "mcp:full",
 	})
 	require.Equal(t, http.StatusForbidden, resp.Code, resp.Body.String())
-	require.Contains(t, resp.Body.String(), "not authorized for this API resource")
+	require.Contains(t, resp.Body.String(), "for AI tools only")
 }
 
 func TestWorkspaceBoundCLITokenRetainsAccountLevelTokenManagement(t *testing.T) {

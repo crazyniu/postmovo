@@ -4,7 +4,7 @@ Generated from the canonical OpenAPI `x-openpost-automation` metadata.
 
 - Source version: 1.0.0
 - Actions emitted: 27
-- Checksum: cdea29448da6cee5c35bd23b4d4436243b11b61bbafbd4e175d8eb15151e664d
+- Checksum: 27e733d3119fee1826d3273849fbc44b16e7daa5d063961c8d676d1a3fc89d64
 
 ## Actions
 
@@ -15,8 +15,8 @@ Generated from the canonical OpenAPI `x-openpost-automation` metadata.
 | Account          | Get Destination Options | get-account-destination-options                            | query           | transient            | none        |
 | Account          | Lookup Mentions         | lookup-account-mentions                                    | query           | transient            | none        |
 | Account          | Get Provider Readiness  | get-provider-readiness                                     | query           | transient            | none        |
-| Social Set       | Get Many                | list-social-sets                                           | query           | transient            | none        |
-| Social Set       | Get                     | get-social-set                                             | query           | transient            | none        |
+| Channel Group    | Get Many                | list-social-sets                                           | query           | transient            | none        |
+| Channel Group    | Get                     | get-social-set                                             | query           | transient            | none        |
 | Posting Schedule | Get Next Available Slot | get-next-available-slot                                    | query           | transient            | none        |
 | Media            | Get Many                | list-media                                                 | query           | transient            | none        |
 | Media            | Upload Binary           | create-media-upload-session, complete-media-upload-session | local-mutation  | idempotent-transient | required    |

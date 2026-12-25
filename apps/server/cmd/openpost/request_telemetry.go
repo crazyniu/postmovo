@@ -24,7 +24,7 @@ func requestConsumerClass(route, userAgent, clientHint string) string {
 		return "native"
 	case strings.HasPrefix(userAgent, "openpost-cli/"):
 		return "cli"
-	case strings.HasPrefix(userAgent, "openpost-mcp-media/"):
+	case strings.HasPrefix(userAgent, "postmovo-mcp-media/"):
 		return "mcp-media"
 	case strings.HasPrefix(userAgent, "openpost-mcp/") || strings.HasPrefix(route, "/api/v1/mcp"):
 		return "mcp"
