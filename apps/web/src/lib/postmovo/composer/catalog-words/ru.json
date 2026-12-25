@@ -373,6 +373,7 @@
 	"Account limits were verified but could not be cached.": "Ограничения аккаунта проверены, но сохранить их не удалось.",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikTok может обрабатывать $1 несколько минут, прежде чем он появится в вашем профиле.",
 	"Image is %.2f MB; the maximum is %.2f MB. Resize or replace this image.": "Размер изображения — $1 МБ, максимум — $2 МБ. Уменьшите или замените изображение.",
+	"A Story takes one picture or video. Remove the others, or choose Feed to post them together.": "В историю можно добавить одно изображение или видео. Удалите остальные или выберите «Лента», чтобы опубликовать их вместе.",
 	"Remove media until this destination has no more than %d item(s).": "Удалите медиа, чтобы для этого канала осталось не больше $1 элемента.",
 	"Media is %dx%d; images support at most %d pixels on the shorter side": "Размер медиа — $1×$2; короткая сторона изображения не может превышать $3 пикселей",
 	"This account currently supports at most %d poll options.": "Этот аккаунт поддерживает не больше $1 вариантов ответа в опросе.",

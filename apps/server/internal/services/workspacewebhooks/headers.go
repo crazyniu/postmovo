@@ -43,7 +43,7 @@ func checkHeaders(headers []WebhookHeader, present map[string]string) (map[strin
 	for _, header := range headers {
 		name := http.CanonicalHeaderKey(strings.TrimSpace(header.Name))
 		if !httpguts.ValidHeaderFieldName(name) {
-			return nil, fmt.Errorf("%w: %q is not a header name", ErrInvalid, header.Name)
+			return nil, fmt.Errorf("%w: the header name %s is not valid", ErrInvalid, header.Name)
 		}
 		if slices.Contains(reservedHeaders, name) || strings.HasPrefix(name, ownHeaderPrefix) {
 			return nil, fmt.Errorf("%w: PostMovo sets the header %s itself", ErrInvalid, name)
