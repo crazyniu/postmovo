@@ -1,7 +1,6 @@
 <script lang="ts">
   import { previewLabels } from "./labels";
   import "./brand-accents.css";
-  import { previewEditing } from "./editing";
   import MoreHorizontal from "@lucide/svelte/icons/ellipsis";
   import Pencil from "@lucide/svelte/icons/pencil";
   import Reply from "@lucide/svelte/icons/reply";
@@ -12,8 +11,6 @@
   import RichText from "./RichText.svelte";
   import PreviewMedia from "./PreviewMedia.svelte";
   const t = previewLabels();
-
-  const editing = previewEditing();
 
   interface Props {
     model: PreviewModel;
@@ -37,13 +34,13 @@
           <span class="app-badge">APP</span>
           <span>{model.createdAtLabel ?? t().now}</span>
         </header>
-        {#if editing()?.text}{@render editing()!.text!(segment)}{:else if segment.text}<p dir="auto"><RichText text={segment.text} platform="discord" mentions={segment.mentions} /></p>{/if}
+        {#if segment.text}<p dir="auto"><RichText text={segment.text} platform="discord" mentions={segment.mentions} /></p>{/if}
         {#if segment.card ?? (index === 0 ? model.card : undefined)}<PreviewAttachment {segment}
             card={(segment.card ?? model.card)!}
             platform="discord"
           />{/if}
         {#if media.length > 0}
-          <PreviewMedia {media} {segment} layout="discord" />
+          <PreviewMedia {media} layout="discord" />
         {:else if index === 0 && model.format === "video"}
           <PreviewMedia
             media={[]}

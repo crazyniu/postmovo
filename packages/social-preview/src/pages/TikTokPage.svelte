@@ -3,7 +3,6 @@
   import "../brand-accents.css";
   import MessageCircle from "@lucide/svelte/icons/message-circle";
   import Plus from "@lucide/svelte/icons/plus";
-  import Search from "@lucide/svelte/icons/search";
   import Send from "@lucide/svelte/icons/send";
   import PlatformGlyph from "../PlatformGlyph.svelte";
   import PreviewAvatar from "../PreviewAvatar.svelte";

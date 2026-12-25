@@ -402,14 +402,6 @@ type UpdateAccountOutput struct {
 	Body AccountResponse
 }
 
-type RefreshAccountMetadataInput struct {
-	AccountID string `path:"account_id" doc:"PostMovo account ID"`
-}
-
-type RefreshAccountMetadataOutput struct {
-	Body AccountResponse
-}
-
 var accountSlugPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
 const (

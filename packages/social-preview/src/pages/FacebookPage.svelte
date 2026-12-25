@@ -1,7 +1,6 @@
 <script lang="ts">
   import { fillLabel, previewLabels } from "../labels";
   import "../brand-accents.css";
-  import Home from "@lucide/svelte/icons/house";
   import ImageIcon from "@lucide/svelte/icons/image";
   import MoreHorizontal from "@lucide/svelte/icons/ellipsis";
   import Search from "@lucide/svelte/icons/search";

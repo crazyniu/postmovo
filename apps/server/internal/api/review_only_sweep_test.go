@@ -211,9 +211,6 @@ func runReviewOnlySweep(t *testing.T) map[string]sweepResult {
 	require.NoError(t, err)
 	bodies := map[string]any{
 		"update-scratchpad-item": scratchpad.ScratchpadInput{WorkspaceID: note.WorkspaceID, Text: "Client edit", ExpectedRevision: note.Revision},
-		"plan-scratchpad": map[string]any{"workspace_id": note.WorkspaceID, "items": []scratchpad.ScratchpadPlanChange{
-			{ID: note.ID, ExpectedRevision: note.Revision, PlannedDate: "2031-01-01"},
-		}},
 	}
 
 	tokens := apitokens.NewService(db)

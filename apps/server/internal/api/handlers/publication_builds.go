@@ -51,7 +51,6 @@ type publicationBuildApplication interface {
 	Get(context.Context, string, string) (publicationbuilder.Build, error)
 	Retry(context.Context, string, string) (publicationbuilder.Build, error)
 	Cancel(context.Context, string, string) (publicationbuilder.Build, error)
-	Commit(context.Context, string, string, publicationbuilder.PublicationApplication) (publicationbuilder.Build, error)
 	ResolvePlanningInput(context.Context, string, publicationbuilder.BuildInput, []string, []publicationbuilder.BuildAsset) (publicationbuilder.BuildInput, error)
 }
 
@@ -228,13 +227,6 @@ func (h *PublicationBuildHandler) RegisterRoutes(api huma.API) {
 		Summary: "Cancel a publication build", Tags: []string{publicationBuildsTag}, Errors: []int{403, 404, 503},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 	}, h.cancel)
-	huma.Register(api, huma.Operation{
-		OperationID: "commit-publication-build", Method: http.MethodPost, Path: publicationBuildsPath + "/{id}/commit",
-		Summary: "Send a ready build to the composer", Tags: []string{publicationBuildsTag}, Errors: []int{403, 404, 409, 503},
-		Description: "Deprecated: choose an alternative with POST /publication-builds/{id}/options/{option_id}/commit instead.",
-		Deprecated:  true,
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-	}, h.commit)
 	huma.Register(api, huma.Operation{
 		OperationID: "commit-publication-option", Method: http.MethodPost, Path: publicationBuildsPath + "/{id}/options/{option_id}/commit",
 		Summary: "Choose one creative alternative and create a draft", Tags: []string{publicationBuildsTag}, Errors: []int{400, 403, 404, 409, 503},
@@ -595,34 +587,6 @@ func (h *PublicationBuildHandler) cancel(
 		return nil, publicationBuildError(err)
 	}
 	return &PublicationBuildOutput{Body: build}, nil
-}
-
-func (h *PublicationBuildHandler) commit(
-	ctx context.Context,
-	input *PublicationBuildPathInput,
-) (*CommitPublicationBuildOutput, error) {
-	if h == nil || h.publications == nil {
-		return nil, huma.Error503ServiceUnavailable("Publication Builder handoff is unavailable")
-	}
-	if _, err := h.loadAuthorizedBuild(ctx, input.PathID, workspaceaccess.LevelEdit); err != nil {
-		return nil, err
-	}
-	build, err := h.application.Commit(
-		ctx,
-		strings.TrimSpace(middleware.GetUserID(ctx)),
-		strings.TrimSpace(input.PathID),
-		h.publications,
-	)
-	if err != nil {
-		return nil, publicationBuildError(err)
-	}
-	if strings.TrimSpace(build.PublicationID) == "" {
-		return nil, huma.Error503ServiceUnavailable("Publication Builder handoff did not return a Publication")
-	}
-	output := &CommitPublicationBuildOutput{}
-	output.Body.PublicationID = build.PublicationID
-	output.Body.Href = "/publications/" + build.PublicationID
-	return output, nil
 }
 
 func (h *PublicationBuildHandler) loadAuthorizedBuild(

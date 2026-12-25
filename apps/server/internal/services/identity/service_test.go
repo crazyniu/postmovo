@@ -92,7 +92,6 @@ func (f *fakeOIDCIssuer) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			"token_endpoint":                        f.issuer() + "/token",
 			"userinfo_endpoint":                     f.issuer() + "/userinfo",
 			"jwks_uri":                              f.issuer() + "/jwks",
-			"end_session_endpoint":                  f.issuer() + "/logout",
 			"response_types_supported":              []string{"code"},
 			"subject_types_supported":               []string{"public"},
 			"id_token_signing_alg_values_supported": []string{"RS256"},

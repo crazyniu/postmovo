@@ -109,11 +109,10 @@ type cachedRuntime struct {
 }
 
 type ProviderRuntime struct {
-	Provider           *oidc.Provider
-	Verifier           *oidc.IDTokenVerifier
-	OAuth2             oauth2.Config
-	HTTPClient         *http.Client
-	EndSessionEndpoint string
+	Provider   *oidc.Provider
+	Verifier   *oidc.IDTokenVerifier
+	OAuth2     oauth2.Config
+	HTTPClient *http.Client
 }
 
 type BeginInput struct {
@@ -156,10 +155,6 @@ type Completion struct {
 	Identity    VerifiedIdentity
 	ReauthGrant string
 	NewUser     bool
-}
-
-type providerMetadata struct {
-	EndSessionEndpoint string `json:"end_session_endpoint"`
 }
 
 var hostedIssuerPolicy = netguard.URLPolicy{
@@ -1143,10 +1138,6 @@ func (s *Service) runtime(ctx context.Context, provider models.IdentityProvider)
 	if err != nil {
 		return nil, err
 	}
-	var metadata providerMetadata
-	if err := discovered.Claims(&metadata); err != nil {
-		return nil, err
-	}
 	secret, err := s.providerSecret(provider)
 	if err != nil {
 		return nil, err
@@ -1162,7 +1153,6 @@ func (s *Service) runtime(ctx context.Context, provider models.IdentityProvider)
 			Endpoint:     discovered.Endpoint(),
 			Scopes:       normalizeScopes(strings.Fields(provider.Scopes)),
 		},
-		EndSessionEndpoint: strings.TrimSpace(metadata.EndSessionEndpoint),
 	}
 	s.mu.Lock()
 	s.runtimes[provider.ID] = cachedRuntime{value: runtime, loadedAt: s.now()}

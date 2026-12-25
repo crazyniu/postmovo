@@ -81,7 +81,6 @@ type AIBuilderHost = Pick<
 	| 'saveDraft'
 	| 'scheduleAutoSave'
 	| 'resolveCapabilities'
-	| 'startFirstComposition'
 >;
 
 /**
@@ -751,7 +750,6 @@ export class ComposerAIBuilder {
 			.join(' ');
 		this.aiPostOptions = [];
 		this.aiOptionMedia = undefined;
-		void this.host.startFirstComposition('text');
 		void this.host.resolveCapabilities();
 		soundPreferences.play('success');
 		this.host.scheduleAutoSave();

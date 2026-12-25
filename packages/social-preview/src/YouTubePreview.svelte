@@ -1,7 +1,6 @@
 <script lang="ts">
   import { fillLabel, previewLabels } from "./labels";
   import "./brand-accents.css";
-  import { previewEditing } from "./editing";
   import Play from "@lucide/svelte/icons/play";
   import Settings from "@lucide/svelte/icons/settings";
   import Maximize from "@lucide/svelte/icons/maximize";
@@ -15,8 +14,6 @@
   import PreviewMedia from "./PreviewMedia.svelte";
   import VerticalPreview from "./VerticalPreview.svelte";
   const t = previewLabels();
-
-  const editing = previewEditing();
 
   interface Props {
     model: PreviewModel;
@@ -62,7 +59,7 @@
       </div>
     </div>
 
-    <h2 dir="auto">{#if editing()?.title}{@render editing()!.title!(title, primary)}{:else}{title}{/if}</h2>
+    <h2 dir="auto">{title}</h2>
     {#if platform === "peertube"}
       <div class="watch-info">
         <span class="watch-stats">{model.createdAtLabel ?? t().now} • {t().zeroViews}</span>
@@ -96,7 +93,7 @@
 
     <div class="description">
       {#if platform !== "peertube"}<strong>{t().zeroViews} · {model.createdAtLabel ?? t().now}</strong>{/if}
-      {#if editing()?.text}{@render editing()!.text!(primary)}{:else if platform === "peertube"}<div class="words"><MarkdownText text={description} {platform} mentions={description === primary.text ? primary.mentions : undefined} /></div>{:else}<p dir="auto"><RichText text={description} {platform} mentions={description === primary.text ? primary.mentions : undefined} /></p>{/if}
+      {#if platform === "peertube"}<div class="words"><MarkdownText text={description} {platform} mentions={description === primary.text ? primary.mentions : undefined} /></div>{:else}<p dir="auto"><RichText text={description} {platform} mentions={description === primary.text ? primary.mentions : undefined} /></p>{/if}
       {#if platform !== "peertube"}<span class="more" aria-hidden="true">…{t().moreLower}</span>{/if}
     </div>
 

@@ -38,7 +38,6 @@ import (
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	"github.com/openpost/backend/internal/services/publicationdiscovery"
-	"github.com/openpost/backend/internal/services/publicationpreflight"
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/services/sessions"
@@ -48,18 +47,17 @@ import (
 )
 
 type RouteDeps struct {
-	PublicationPreflight *publicationpreflight.Service
-	AccountFeatures      *accountfeatures.Service
-	DB                   *bun.DB
-	Readiness            *Readiness
-	AuthService          *auth.Service
-	Authenticator        middleware.Authenticator
-	SessionService       *sessions.Service
-	APITokenService      *apitokens.Service
-	CLIAuthService       *cliauth.Service
-	MCPOAuthService      *mcpoauth.Service
-	ExternalApps         *externalapps.Service
-	ExternalWebhooks     *externalwebhooks.Service
+	AccountFeatures  *accountfeatures.Service
+	DB               *bun.DB
+	Readiness        *Readiness
+	AuthService      *auth.Service
+	Authenticator    middleware.Authenticator
+	SessionService   *sessions.Service
+	APITokenService  *apitokens.Service
+	CLIAuthService   *cliauth.Service
+	MCPOAuthService  *mcpoauth.Service
+	ExternalApps     *externalapps.Service
+	ExternalWebhooks *externalwebhooks.Service
 	// PostMovo fork: sells the plans; nothing until Paddle is set up.
 	PlansHandler                 *handlers.PlansHandler
 	BotIngressService            *botingress.Service
@@ -299,8 +297,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	workspaceHandler.UpdateWorkspaceMember(api)
 	workspaceHandler.RemoveWorkspaceMember(api)
 	workspaceHandler.AcceptWorkspaceInvitation(api)
-	workspaceHandler.GetWorkspaceSetup(api)
-	workspaceHandler.StartWorkspaceComposition(api)
 	workspaceHandler.GetWorkspaceSettings(api)
 	workspaceHandler.UpdateWorkspaceSettings(api)
 
@@ -369,7 +365,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.SetTokenSource(deps.TokenSource)
 	oauthHandler.SetAccountAvatarStorage(deps.MediaStorage)
 	oauthHandler.ListProviders(api)
-	oauthHandler.SetChannelOrder(api)
 	oauthHandler.GetAccountConnection(api)
 	oauthHandler.GetAuthURL(api)
 	oauthHandler.Callback(api)
@@ -392,7 +387,6 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.CompleteAccountSelection(api)
 	oauthHandler.ListAccounts(api)
 	oauthHandler.UpdateAccount(api)
-	oauthHandler.RefreshAccountMetadata(api)
 	oauthHandler.DisconnectAccount(api)
 	oauthHandler.RevokeAccountGrant(api)
 
@@ -556,7 +550,6 @@ func newPublicationHandlers(deps RouteDeps) *publicationHandlers {
 	publicationHandler.SetCapabilityDependencies(deps.Providers, deps.TokenSource)
 	publicationHandler.SetPublicMediaVerifier(deps.PublicMediaVerifier)
 	publicationHandler.SetProviderReadiness(deps.ProviderReadinessService)
-	publicationHandler.SetPreflight(deps.PublicationPreflight)
 	publicationHandler.SetNotificationService(deps.NotificationService)
 	publicationBuildHandler := handlers.NewPublicationBuildHandler(deps.DB, deps.Authenticator, deps.PublicationBuilder)
 	publicationBuildHandler.SetPublicationApplication(publicationHandler.BuilderApplication())

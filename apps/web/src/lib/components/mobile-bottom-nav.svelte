@@ -2,7 +2,6 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import {
 		canReviewInWorkspace,

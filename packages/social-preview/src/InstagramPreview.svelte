@@ -1,6 +1,5 @@
 <script lang="ts">
   import { previewLabels } from "./labels";
-  import { previewEditing } from "./editing";
   import MoreHorizontal from "@lucide/svelte/icons/ellipsis";
   import MoreVertical from "@lucide/svelte/icons/ellipsis-vertical";
   import type { PreviewModel } from "./model";
@@ -13,8 +12,6 @@
   import VerticalPreview from "./VerticalPreview.svelte";
   import PreviewText from "./PreviewText.svelte";
   const t = previewLabels();
-
-  const editing = previewEditing();
 
   interface Props {
     model: PreviewModel;
@@ -71,7 +68,7 @@
     {/if}
     {#if !warningHidden}
       {#if media.length > 0}
-        <PreviewMedia {media} segment={primary} layout="carousel" />
+        <PreviewMedia {media} layout="carousel" />
       {:else}
         <div class="empty-feed-media">
           <span aria-hidden="true">▧</span>
@@ -87,7 +84,6 @@
       {#snippet captionRow()}
         <div class="caption">
           <div class="caption-text">
-            {#if editing()?.text}{@render editing()!.text!(primary)}{:else}
             <PreviewText
               text={primary.text}
               author={platform === "pixelfed" ? undefined : handle}
@@ -96,7 +92,6 @@
               lines={2}
               buttonLabel={t().moreLower}
             />
-            {/if}
           </div>
           {#if platform === "pixelfed" && model.card}<PreviewAttachment segment={primary}
               card={model.card}

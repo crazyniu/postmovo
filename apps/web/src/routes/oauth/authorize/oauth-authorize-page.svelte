@@ -31,7 +31,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { apiProblem, errorStatus, toUserMessage, UserFacingError } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { cn, socialAccountName } from '#lib/utils.ts';
+	import { socialAccountName } from '#lib/utils.ts';
 
 	interface AuthorizationAuthState {
 		user: { id: string; email?: string } | null;

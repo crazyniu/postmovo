@@ -9,7 +9,8 @@
   import VerifiedBadge from "./VerifiedBadge.svelte";
   const t = previewLabels();
 
-  const editing = previewEditing();
+  const resolveEditor = previewEditing();
+  const editor = $derived(resolveEditor());
 
   interface Props {
     card: PreviewCard;
@@ -58,8 +59,10 @@
         onerror={(event) => event.currentTarget.remove()}
       />{/if}
     <div class="link-copy">
-      {#if editing()?.card && segment}{@render editing()!.card!(card, segment, display)}{:else}
-      {@render display()}
+      {#if editor && segment}
+        {@render editor.card(card, segment, display)}
+      {:else}
+        {@render display()}
       {/if}
     </div>
   {/if}

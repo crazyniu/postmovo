@@ -2,13 +2,11 @@
   import { fillLabel, previewLabels } from "../labels";
   import "../brand-accents.css";
   import Heart from "@lucide/svelte/icons/heart";
-  import Home from "@lucide/svelte/icons/house";
   import ImageIcon from "@lucide/svelte/icons/image";
   import MessageCircle from "@lucide/svelte/icons/message-circle";
   import MoreHorizontal from "@lucide/svelte/icons/ellipsis";
   import Plus from "@lucide/svelte/icons/plus";
   import Repeat2 from "@lucide/svelte/icons/repeat-2";
-  import Search from "@lucide/svelte/icons/search";
   import Share2 from "@lucide/svelte/icons/share-2";
   import Settings from "@lucide/svelte/icons/settings";
   import Smile from "@lucide/svelte/icons/smile";

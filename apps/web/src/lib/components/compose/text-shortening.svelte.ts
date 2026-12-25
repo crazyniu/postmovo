@@ -2,15 +2,9 @@ import { toUserMessage } from '#lib/errors.ts';
 import { type PostItem, type VariantPost, normalizeVariantRecord } from './draft-utils';
 import { dismissToast, showToast } from '#lib/toast.ts';
 import { SvelteMap } from 'svelte/reactivity';
-import {
-	type PlatformLimit,
-	uniquePlatformLimits,
-	platformTextLength
-} from '#lib/platform-limits.ts';
+import type { PlatformLimit } from '#lib/platform-limits.ts';
 import { shortenPostText } from '#lib/post-builder/client.ts';
 import { m } from '#lib/paraglide/messages.js';
-import { type ComposerIssue } from './validation';
-import { getPlatformKey } from '#lib/utils.ts';
 import type { ComposerHost } from './composer-host';
 
 interface ShortenUndo {
@@ -28,13 +22,10 @@ type TextShorteningHost = Pick<
 	| 'variants'
 	| 'selectedWorkspaceId'
 	| 'activeVariantAccountId'
-	| 'selectedAccounts'
-	| 'resolvedCapabilities'
 	| 'getVariantContent'
 	| 'getVariantPost'
 	| 'handleVariantChange'
 	| 'setPostContent'
-	| 'composerIssuePostIndex'
 	| 'scheduleAutoSave'
 >;
 
@@ -166,33 +157,6 @@ export class ComposerTextShortening {
 			accountId: this.host.activeVariantAccountId,
 			limit
 		});
-	};
-
-	shortenFromIssue = (issue: ComposerIssue) => {
-		const account =
-			this.host.selectedAccounts.find((candidate) => candidate.id === issue.accountId) ??
-			this.host.selectedAccounts.find(
-				(candidate) => getPlatformKey(candidate.platform) === getPlatformKey(issue.provider ?? '')
-			);
-		const limit = account
-			? uniquePlatformLimits([account], this.host.resolvedCapabilities)[0]
-			: undefined;
-		if (!account || !limit) {
-			showToast(m.compose_shorten_failed(), 'error');
-			return;
-		}
-		const resolvedIndex = this.host.composerIssuePostIndex(issue);
-		const overflowIndex = this.host.posts.findIndex(
-			(candidate) =>
-				platformTextLength(
-					limit.key,
-					(this.host.variants.has(account.id)
-						? this.host.getVariantContent(account.id, candidate.key)
-						: null) ?? candidate.content
-				) > limit.limit
-		);
-		const postIndex = resolvedIndex >= 0 ? resolvedIndex : Math.max(overflowIndex, 0);
-		void this.shortenToLimit({ busyKey: issue.id, postIndex, accountId: account.id, limit });
 	};
 
 	constructor(host: TextShorteningHost) {

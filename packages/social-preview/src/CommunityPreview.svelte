@@ -1,7 +1,6 @@
 <script lang="ts">
   import { previewLabels } from "./labels";
   import "./brand-accents.css";
-  import { previewEditing } from "./editing";
   import MoreHorizontal from "@lucide/svelte/icons/ellipsis";
   import type { PreviewModel, PreviewPlatform } from "./model";
   import PreviewActions from "./PreviewActions.svelte";
@@ -10,8 +9,6 @@
   import MarkdownText from "./MarkdownText.svelte";
   import PreviewMedia from "./PreviewMedia.svelte";
   const t = previewLabels();
-
-  const editing = previewEditing();
 
   interface Props {
     model: PreviewModel;
@@ -75,7 +72,7 @@
     </header>
   {/if}
 
-  <h2 dir="auto">{#if editing()?.title}{@render editing()!.title!(title, primary)}{:else}{title}{/if}</h2>
+  <h2 dir="auto">{title}</h2>
 
   {#if platform === "piefed"}
     <div class="created-line">
@@ -83,7 +80,7 @@
     </div>
   {/if}
 
-  {#if editing()?.text}<div class="post-body">{@render editing()!.text!(primary)}</div>{:else if body}<div class="post-body"><MarkdownText text={body} {platform} mentions={primary.mentions} /></div>{/if}
+  {#if body}<div class="post-body"><MarkdownText text={body} {platform} mentions={primary.mentions} /></div>{/if}
   {#if model.card}
     <PreviewAttachment segment={primary} card={model.card} {platform} />
   {/if}

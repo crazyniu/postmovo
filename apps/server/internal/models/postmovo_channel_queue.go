@@ -38,13 +38,3 @@ type ChannelPostingGoal struct {
 	UpdatedByID     string    `bun:"updated_by_id,notnull"`
 	UpdatedAt       time.Time `bun:"updated_at,notnull,default:current_timestamp"`
 }
-
-// ChannelPosition is where a channel sits in its workspace's channel list,
-// as dragged into place in the sidebar.
-type ChannelPosition struct {
-	bun.BaseModel `bun:"table:channel_positions"`
-
-	SocialAccountID string `bun:"social_account_id,pk"`
-	WorkspaceID     string `bun:"workspace_id,notnull"`
-	Position        int    `bun:"position,notnull"`
-}

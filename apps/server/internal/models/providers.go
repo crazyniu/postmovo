@@ -260,15 +260,6 @@ type WorkspaceFirstConnection struct {
 	CreatedAt   time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
 }
 
-type WorkspaceFirstComposition struct {
-	bun.BaseModel `bun:"table:workspace_first_compositions"`
-
-	WorkspaceID string    `bun:",pk" json:"workspace_id"`
-	Signal      string    `bun:",notnull" json:"signal"`
-	OriginKey   string    `bun:",notnull,default:''" json:"-"`
-	CreatedAt   time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-}
-
 type WorkspaceActivation struct {
 	bun.BaseModel `bun:"table:workspace_activations"`
 

@@ -10,9 +10,7 @@ import {
 import { InfiniteQueryObserver, type InfiniteData, type QueryClient } from '@tanstack/svelte-query';
 import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
-import type { QueryMutationSession } from '#lib/query/authorization-boundary.ts';
 import { queryClient } from '#lib/query/client.ts';
-import { reconcileQueryMutation } from '#lib/query/mutation-reconciliation.ts';
 import { notificationQueryAPI } from '#lib/query/notifications.ts';
 
 export type Notification = components['schemas']['UserNotification'];
@@ -122,19 +120,6 @@ export class NotificationInboxStore {
 	async refresh(workspaceID: string): Promise<NotificationMutationResult> {
 		if (!workspaceID) return { ok: false };
 		return this.settleQuery(this.observerFor(workspaceID).refetch());
-	}
-
-	reconcileInboxRead(view: { workspaceID: string; session: QueryMutationSession }) {
-		// Invalidate without moving the bell's observer back to a previous Workspace.
-		// Cancel even a first load so its pre-mutation count cannot win the race.
-		const inbox = {
-			queryKey: notificationQueryKeys.inbox(view.workspaceID, PAGE_SIZE),
-			exact: true
-		};
-		return reconcileQueryMutation(this.cache, view.session, {
-			cancel: [inbox],
-			invalidate: [inbox]
-		});
 	}
 
 	async loadMore(workspaceID: string): Promise<NotificationMutationResult> {

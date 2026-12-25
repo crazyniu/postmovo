@@ -384,12 +384,6 @@
 		set captionMentionsByAccount(value) {
 			captionMentionsByAccount = value;
 		},
-		get scheduleOverridesByAccount() {
-			return scheduleOverridesByAccount;
-		},
-		set scheduleOverridesByAccount(value) {
-			scheduleOverridesByAccount = value;
-		},
 		get attachmentRequirements() {
 			return ai.aiAttachmentRequirements;
 		},
@@ -487,17 +481,13 @@
 			composerMedia.uploadingVideosFor(postKey, accountId),
 		getEditorContentForPost,
 		getEditorMediaIdsForPost,
-		setEditorMediaIds,
 		mergeMediaIds,
 		settingsForAccount,
 		visibleSettings,
 		updateAccountSetting,
-		joinedDescriptionKey,
-		pasteMediaUploadBlocker: () => composerMedia.pasteMediaUploadBlocker(),
 		saveMutationViewIsCurrent,
 		handleVariantChange,
 		setPostContent,
-		composerIssuePostIndex,
 		saveDraft,
 		scheduleAutoSave,
 		resolveCapabilities: () => capabilityResolver.resolveCapabilities(),
@@ -507,8 +497,7 @@
 		accountNeedsOwnSegmentCopy,
 		refreshSavedTextCardPreviews,
 		mediaAltTextForAccount: (mediaId, accountId) =>
-			composerMedia.mediaAltTextForAccount(mediaId, accountId),
-		startFirstComposition
+			composerMedia.mediaAltTextForAccount(mediaId, accountId)
 	};
 	let isEditMode = $derived(Boolean(initialPublication));
 
@@ -555,9 +544,6 @@
 	let pollEditorPostKey = $state<string | null>(null);
 	let workspaces = $state.raw<Workspace[]>([]);
 	let selectedWorkspaceId = $state<string>('');
-	const compositionClaimedWorkspaceIDs = new SvelteSet<string>();
-	const compositionClaimOrigins = new SvelteMap<string, string>();
-	const compositionClaimPendingWorkspaceIDs = new SvelteSet<string>();
 	let accounts = $state.raw<SocialAccount[]>([]);
 	let selectedAccountIds = $state<string[]>([]);
 	let selectedSocialSetId = $state('');
@@ -2252,7 +2238,6 @@
 		const post = posts[postIndex];
 		if (!post) return;
 		const next = mergeMediaIds([], mediaIds);
-		if (next.length > 0) void startFirstComposition('media');
 		if (activeVariantAccountId) {
 			composerMedia.setVariantMediaIds(activeVariantAccountId, postIndex, next);
 		} else {
@@ -2676,7 +2661,6 @@
 			draft.media.map((item) => [item.id, item.mime_type])
 		);
 		composerMedia.mediaSizes = new SvelteMap(draft.media.map((item) => [item.id, item.size]));
-		void startFirstComposition(draft.media.length ? 'media' : 'text');
 		scheduleAutoSave();
 	});
 
@@ -3928,7 +3912,6 @@
 	}
 
 	function addPost() {
-		void startFirstComposition('content_mode');
 		const newIndex = activePostIndex + 1;
 		posts = [...posts.slice(0, newIndex), makeEmptyPost(), ...posts.slice(newIndex)];
 		variants = normalizeVariantsMap(variants, posts);
@@ -4916,7 +4899,6 @@
 			: accountEditorValue(post, null, post.content, false);
 	}
 	function sharedTextChanged(index: number, value: PostTextValue) {
-		if (value.body.trim()) void startFirstComposition('text');
 		setPostContent(index, value.body, mentionsOf(value));
 	}
 	function mentionsOf(value: PostTextValue): MentionMetadata | undefined {
@@ -5050,7 +5032,6 @@
 			variants = normalizeVariantsMap(variants, posts);
 			activePostIndex = 0;
 			linkUrl = firstComposerURL(parts[0].content);
-			void startFirstComposition(mediaIds.length ? 'media' : 'text');
 			scheduleAutoSave();
 			capabilityResolver.scheduleCapabilityResolve();
 			return;
@@ -5196,31 +5177,6 @@
 		);
 	}
 	const textShortening = new ComposerTextShortening(composer);
-
-	async function startFirstComposition(signal: 'text' | 'media' | 'content_mode') {
-		const workspaceID = selectedWorkspaceId;
-		if (
-			!workspaceID ||
-			compositionClaimedWorkspaceIDs.has(workspaceID) ||
-			compositionClaimPendingWorkspaceIDs.has(workspaceID)
-		) {
-			return;
-		}
-		compositionClaimPendingWorkspaceIDs.add(workspaceID);
-		const originKey = compositionClaimOrigins.get(workspaceID) ?? crypto.randomUUID();
-		compositionClaimOrigins.set(workspaceID, originKey);
-		try {
-			const { data, error: claimError } = await client.POST('/workspaces/{id}/setup/composition', {
-				params: { path: { id: workspaceID } },
-				body: { signal, origin_key: originKey }
-			});
-			if (claimError || !data) return;
-			compositionClaimedWorkspaceIDs.add(workspaceID);
-			compositionClaimOrigins.delete(workspaceID);
-		} finally {
-			compositionClaimPendingWorkspaceIDs.delete(workspaceID);
-		}
-	}
 
 	function resetAfterSuccessfulPublication() {
 		// The published post takes the previewed queue slot.
@@ -5733,7 +5689,6 @@
 		<AppToast
 			message={workspaceLoadError}
 			tone="error"
-			dismissLabel={m.common_dismiss()}
 			onDismiss={() => (workspaceLoadError = '')}
 			actionLabel={m.common_retry()}
 			onAction={() => void initializeComposer()}
@@ -5742,7 +5697,6 @@
 		<AppToast
 			message={workspaceSettingsError}
 			tone="error"
-			dismissLabel={m.common_dismiss()}
 			onDismiss={() => (workspaceSettingsError = '')}
 			actionLabel={m.common_retry()}
 			onAction={() => void retryComposerWorkspaceSettings()}
@@ -5751,7 +5705,6 @@
 		<AppToast
 			message={accountLoadError}
 			tone="error"
-			dismissLabel={m.common_dismiss()}
 			onDismiss={() => (accountLoadError = '')}
 			actionLabel={m.common_retry()}
 			onAction={() => void loadAccounts(selectedWorkspaceId, accountRetryIds, true)}
@@ -5760,7 +5713,6 @@
 		<AppToast
 			message={capabilityResolver.capabilityResolveError}
 			tone="error"
-			dismissLabel={m.common_dismiss()}
 			onDismiss={() => (capabilityResolver.capabilityResolveError = '')}
 			actionLabel={m.common_retry()}
 			onAction={() => void capabilityResolver.resolveCapabilities()}
@@ -5769,7 +5721,6 @@
 	{#if workspaceChangeNotice}
 		<AppToast
 			message={workspaceChangeNotice}
-			dismissLabel={m.common_dismiss()}
 			onDismiss={() => {
 				workspaceChangeNotice = '';
 				ui.clearPendingComposerWorkspaceNotice();
@@ -5777,19 +5728,10 @@
 		/>
 	{/if}
 	{#if scheduleNotice}
-		<AppToast
-			message={scheduleNotice}
-			dismissLabel={m.common_dismiss()}
-			onDismiss={() => (scheduleNotice = '')}
-		/>
+		<AppToast message={scheduleNotice} onDismiss={() => (scheduleNotice = '')} />
 	{/if}
 	{#if success}
-		<AppToast
-			message={success}
-			tone="success"
-			dismissLabel={m.common_dismiss()}
-			onDismiss={() => (success = '')}
-		/>
+		<AppToast message={success} tone="success" onDismiss={() => (success = '')} />
 	{/if}
 	<p class="sr-only" role="status" aria-live="polite">{composerMedia.pasteMediaAnnouncement}</p>
 
@@ -6120,7 +6062,7 @@
 	/>
 {/if}
 
-<ComposerAIWorkspace {ai} accounts={selectedAccounts} workspaceId={selectedWorkspaceId} />
+<ComposerAIWorkspace {ai} accounts={selectedAccounts} />
 
 <PublicationReviewControl
 	trigger={false}

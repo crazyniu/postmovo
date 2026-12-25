@@ -1,6 +1,5 @@
 <script lang="ts">
   import "../brand-accents.css";
-  import Search from "@lucide/svelte/icons/search";
   import Plus from "@lucide/svelte/icons/plus";
   import SocialPreview from "../SocialPreview.svelte";
   import { brand, search } from "./PageChrome.svelte";

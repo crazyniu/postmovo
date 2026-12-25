@@ -1,4 +1,4 @@
-import { createRawSnippet } from "svelte";
+import { createRawSnippet, type Snippet } from "svelte";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { userEvent } from "vitest/browser";
@@ -7,8 +7,10 @@ import SocialPreviewPage from "./SocialPreviewPage.svelte";
 import {
   createPreviewModel,
   platformNames,
+  type PreviewCard,
   type PreviewFormat,
   type PreviewPlatformKey,
+  type PreviewSegment,
 } from "./model";
 
 function previewModel(platform: PreviewPlatformKey, format: PreviewFormat = "post") {
@@ -576,48 +578,21 @@ it("keeps a large carousel position window visible while keyboard navigation rea
   }
 });
 
-describe("native caption editing slots", () => {
-  it.each([
-    "x",
-    "bluesky",
-    "mastodon",
-    "threads",
-    "linkedin",
-    "facebook",
-    "instagram",
-    "pixelfed",
-    "youtube",
-    "peertube",
-    "tiktok",
-    "discord",
-    "telegram",
-    "pinterest",
-    "googlebusiness",
-    "lemmy",
-    "piefed",
-    "reddit",
-    "unsupported",
-  ] as const)("places the editor inside the %s presentation", async (platform) => {
-    const text = "An editable account caption.";
+it.each(["x", "facebook", "linkedin", "discord"] as const)(
+  "lets the page draw its own controls on the %s link card",
+  async (platform) => {
+    const editor = {
+      card: createRawSnippet<[PreviewCard, PreviewSegment, Snippet]>((card) => ({
+        render: () => `<button type="button">Edit ${card().title}</button>`,
+      })),
+    };
     const model = createPreviewModel({
       platform,
       identity: { displayName: "Alice", handle: "alice" },
-      segments: [{ id: "source", text }],
-      title: platform === "youtube" ? "Video title" : undefined,
+      segments: [{ id: "source", text: "Read it: https://example.com" }],
+      card: { kind: "link", title: "Example page", domain: "example.com" },
     });
-    const editor = {
-      text: createRawSnippet<[import("./model").PreviewSegment]>((segment) => ({
-        render: () => `<textarea aria-label="Account caption">${segment().text}</textarea>`,
-      })),
-    };
     const screen = await render(SocialPreview, { model, editor });
-    const input = screen.getByRole("textbox", {
-      name: "Account caption",
-      exact: true,
-    });
-    await expect.element(input).toBeVisible();
-    await expect.element(input).toHaveValue(text);
-    await input.fill("Changed here.");
-    await expect.element(input).toHaveValue("Changed here.");
-  });
-});
+    await expect.element(screen.getByRole("button", { name: "Edit Example page" })).toBeVisible();
+  },
+);

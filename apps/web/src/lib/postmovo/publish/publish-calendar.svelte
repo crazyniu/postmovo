@@ -4,7 +4,6 @@
 	// shows it larger, a click opens its details, and dragging moves it. The
 	// drafts without a day wait in a list beside it.
 	import type { Snippet } from 'svelte';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { schedulingPublicationsQueryOptions } from '@openpost/query-catalog';
