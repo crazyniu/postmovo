@@ -112,7 +112,7 @@
 							<Button
 								variant="ghost"
 								size="sm"
-								class={['text-sm', column.end ? '-me-2.5' : '-ms-2.5']}
+								class={['group text-sm', column.end ? '-me-2.5' : '-ms-2.5']}
 								onclick={() =>
 									column.sort ? column.sort.run() : (order = nextOrder(rows, column, order))}
 							>
@@ -123,6 +123,9 @@
 											? 'arrow-down'
 											: 'arrow-up'
 										: 'sort'}
+									class={direction
+										? undefined
+										: 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}
 								/>
 							</Button>
 						{:else}{column.label}{/if}

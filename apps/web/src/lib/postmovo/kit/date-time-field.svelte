@@ -130,7 +130,7 @@
 						<Input
 							type="time"
 							class="flex-1"
-							value={time ?? ''}
+							value={time ?? usualTime}
 							oninput={(event) =>
 								onchange(
 									date ?? start ?? firstDay,

@@ -47,6 +47,10 @@
 	const id = $props.id();
 	const inUse = $derived(accounts.some((account) => times[account.id]));
 	let opened = $state(false);
+	/** Shows the times just asked for; they open below the edge of the form. */
+	const reveal = (node: HTMLElement) => {
+		if (opened) node.scrollIntoView({ block: 'nearest' });
+	};
 </script>
 
 {#if accounts.length > 1 || inUse}
@@ -60,7 +64,7 @@
 		}}
 		testId="composer-account-times"
 	>
-		<ul class="grid gap-2">
+		<ul class="grid scroll-mb-3 gap-2" {@attach reveal}>
 			{#each accounts as account (account.id)}
 				{@const own = times[account.id]
 					? workspaceScheduleFromISO(times[account.id], timeZone)

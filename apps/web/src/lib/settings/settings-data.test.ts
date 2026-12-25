@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getTimezoneLabel, usernameProblem } from './settings-data';
 
 describe('usernameProblem', () => {
@@ -17,8 +17,11 @@ describe('usernameProblem', () => {
 });
 
 describe('getTimezoneLabel', () => {
-	it("names a zone by today's rules, not those of 1970", () => {
+	it("names a zone by today's offset, not that of 1970", () => {
 		// Portugal used Central European Time from 1966 to 1976.
-		expect(getTimezoneLabel('Europe/Lisbon', 'en')).toBe('Lisbon (Western European Time)');
+		vi.useFakeTimers({ now: new Date('2026-01-15T12:00:00Z') });
+		expect(getTimezoneLabel('Europe/Lisbon', 'en')).toMatch(/^Lisbon \(GMT(\+0)?\)$/);
+		expect(getTimezoneLabel('Asia/Taipei', 'en')).toBe('Taipei (GMT+8)');
+		vi.useRealTimers();
 	});
 });

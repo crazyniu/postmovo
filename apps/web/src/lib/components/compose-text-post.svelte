@@ -5906,7 +5906,7 @@
 				{/each}
 
 				{#if selectedAccounts.length > 0}
-					<div data-testid="composer-destinations">
+					<Card.Root data-slot="destination-list" data-testid="composer-destinations">
 						{#each selectedAccounts as account (account.id)}
 							<DestinationRow
 								{account}
@@ -5938,7 +5938,7 @@
 								{@render accountForm(account)}
 							</DestinationRow>
 						{/each}
-					</div>
+					</Card.Root>
 				{/if}
 
 				<WhenToPost

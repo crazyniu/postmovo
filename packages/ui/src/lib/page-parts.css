@@ -95,7 +95,7 @@
     [data-slot="endpoint-list"],
     [data-slot="ai-box"],
     [data-slot="content-box"],
-    [data-slot="destination"],
+    [data-slot="destination-list"],
     [data-slot="preview-card"]
   ) {
     --card-spacing: 0px;
@@ -1622,6 +1622,9 @@
     gap: 0.25rem;
     padding: 0.25rem 0.625rem 0.5rem;
   }
+  [data-slot="destination"] + [data-slot="destination"] {
+    border-top: 1px solid var(--border);
+  }
   [data-slot="destination"][data-open] {
     background: var(--background);
   }
@@ -1635,7 +1638,7 @@
     text-align: start;
   }
   [data-slot="destination-head"]:hover {
-    background: var(--muted);
+    background: color-mix(in oklab, var(--muted) 50%, transparent);
   }
   [data-slot="destination-head"]:focus-visible {
     outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
@@ -1738,7 +1741,7 @@
     max-width: var(--theme-drawer-wide-width);
   }
   [data-slot="sheet-content"][data-drawer="full"] {
-    max-width: min(var(--theme-drawer-full-width), calc(100vw - 3rem));
+    max-width: min(var(--theme-drawer-full-width), max(75vw, 60rem), calc(100vw - 3rem));
   }
   [data-slot="drawer-header"] {
     display: grid;

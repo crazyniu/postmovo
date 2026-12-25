@@ -45,19 +45,24 @@
 	{disabled}
 	orientation="horizontal"
 	aria-label={label}
-	class="flex flex-wrap"
+	class="flex flex-wrap gap-0 overflow-hidden rounded-lg border"
 	data-testid={testId}
 >
 	{#each options as option (option.value)}
 		{@const id = `${uid}-${option.value}`}
 		<Field.Label
 			for={id}
-			class="min-w-26 flex-1 cursor-pointer *:data-[slot=field]:py-1.5"
+			class="-ms-px -mt-px min-w-26 flex-1 cursor-pointer has-[>[data-slot=field]]:rounded-none has-[>[data-slot=field]]:border-0 has-[>[data-slot=field]]:border-s has-[>[data-slot=field]]:border-t has-[>[data-slot=field]]:has-[:focus-visible]:ring-inset *:data-[slot=field]:py-1.5"
 			data-value={option.value}
 			title={option.reason || undefined}
 		>
 			<Field.Root orientation="horizontal" data-disabled={disabled || option.disabled || undefined}>
-				<RadioGroup.Item {id} value={option.value} disabled={option.disabled} />
+				<RadioGroup.Item
+					{id}
+					value={option.value}
+					disabled={option.disabled}
+					class="data-[state=unchecked]:border-muted-foreground"
+				/>
 				<Field.Title class="min-w-0 truncate">
 					{option.label}
 					{#if option.detail}

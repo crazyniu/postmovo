@@ -48,7 +48,7 @@
 		{/if}
 		<SheetPrimitive.Close data-slot="sheet-close">
 			{#snippet child({ props })}
-				<Button {...props} variant="ghost" size="icon" aria-label={m.common_close()}>
+				<Button {...props} variant="outline" size="icon" aria-label={m.common_close()}>
 					<ThemeIcon role="close" />
 				</Button>
 			{/snippet}
