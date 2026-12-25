@@ -156,8 +156,10 @@ func (c *Client) sendOnce(ctx context.Context, method, path string, body any, ou
 	client.CheckRedirect = transport.NoRedirect
 	resp, err := client.Do(req)
 	if err != nil {
+		recordCommandWrite(ctx, method, 0)
 		return nil, fmt.Errorf("request failed: %w", err)
 	}
+	recordCommandWrite(ctx, method, resp.StatusCode)
 	defer func() { _ = resp.Body.Close() }()
 
 	respBody, err := io.ReadAll(resp.Body)

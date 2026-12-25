@@ -122,7 +122,7 @@ func TestErrorsAreReadableByScripts(t *testing.T) {
 		{"local", fmt.Errorf("--at is required"), errorReport{Message: "--at is required"}},
 	} {
 		var out bytes.Buffer
-		reportError(&out, true, test.err)
+		reportError(&out, true, test.err, false)
 		var got map[string]errorReport
 		if err := json.Unmarshal(out.Bytes(), &got); err != nil {
 			t.Fatalf("%s: %v in %s", test.name, err, out.String())
@@ -132,7 +132,7 @@ func TestErrorsAreReadableByScripts(t *testing.T) {
 		}
 	}
 	var plain bytes.Buffer
-	reportError(&plain, false, refused)
+	reportError(&plain, false, refused, false)
 	if plain.String() != "error: HTTP 422: Check the post.\n" {
 		t.Errorf("plain = %q", plain.String())
 	}
