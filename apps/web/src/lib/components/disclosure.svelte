@@ -37,10 +37,6 @@
 		)}
 	>
 		<ThemeIcon
-			role="chevron-right"
-			class="size-3.5 shrink-0 text-muted-foreground group-open:hidden"
-		/>
-		<ThemeIcon
 			role="chevron-down"
 			class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/disclosure:rotate-180 motion-reduce:transition-none"
 		/>
