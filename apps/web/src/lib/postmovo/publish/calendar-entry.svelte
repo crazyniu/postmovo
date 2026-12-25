@@ -33,8 +33,11 @@
 	} & HTMLButtonAttributes = $props();
 
 	const shown = 3;
-	const count = $derived(entry.renditions.length);
-	const marks = $derived(count > shown ? entry.renditions.slice(0, shown - 1) : entry.renditions);
+	// Several accounts on one network share its mark, so the words keep their
+	// room. The label names every account.
+	const networks = $derived([...new Set(entry.renditions.map((rendition) => rendition.platform))]);
+	const count = $derived(networks.length);
+	const marks = $derived(count > shown ? networks.slice(0, shown - 1) : networks);
 	const words = $derived(calendarGroupText(entry) || m.common_untitled_post());
 	// Deleted from its network: the entry stays on its day, struck through.
 	const state = $derived(calendarGroupGone(entry) ? 'gone' : entry.stage);
@@ -55,9 +58,9 @@
 		<span data-slot="calendar-entry-time" data-wide>{time}</span>
 		<span data-slot="calendar-entry-time" data-narrow>{narrowTime}</span>
 		<span data-slot="calendar-entry-marks" aria-hidden="true">
-			{#each marks as rendition, index (rendition.id)}
+			{#each marks as platform, index (platform)}
 				<span class="contents" data-wide={(index > 0 && count > 2) || undefined}
-					><PlatformTile platform={rendition.platform} glyph={10} class="size-4 rounded-sm" /></span
+					><PlatformTile {platform} glyph={10} class="size-4 rounded-sm" /></span
 				>
 			{/each}
 			{#if count > marks.length}
