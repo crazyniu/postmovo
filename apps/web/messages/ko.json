@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "초안을 저장하지 못했습니다.",
 	"compose_delete_post_failed": "게시물을 삭제하지 못했습니다",
 	"compose_save_changes_failed": "변경 사항을 저장하지 못했습니다",
-	"compose_no_free_slot": "비어 있는 게시 시간을 찾지 못했습니다.",
+	"compose_no_free_slot": "{channels}에 비어 있는 게시 시간이 없습니다. 먼저 게시 시간을 추가하세요.",
 	"compose_next_free_slot_failed": "다음 빈 시간을 찾지 못했습니다. 직접 시간을 선택하거나 다시 시도하세요.",
 	"compose_character_limits": "글자 수 제한",
 	"compose_load_workspace_settings_failed": "이 워크스페이스의 일정 설정을 불러오지 못했습니다.",

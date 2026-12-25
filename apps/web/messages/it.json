@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "La bozza non è stata salvata.",
 	"compose_delete_post_failed": "Impossibile eliminare il post",
 	"compose_save_changes_failed": "Impossibile salvare le modifiche",
-	"compose_no_free_slot": "Non è stato trovato alcun orario di pubblicazione aperto.",
+	"compose_no_free_slot": "Nessun orario di pubblicazione libero per {channels}. Aggiungi prima degli orari.",
 	"compose_next_free_slot_failed": "Non è stato possibile trovare il prossimo orario libero. Scegli tu un orario oppure riprova.",
 	"compose_character_limits": "Limiti di caratteri",
 	"compose_load_workspace_settings_failed": "Impossibile caricare le impostazioni di pianificazione di questa area di lavoro.",

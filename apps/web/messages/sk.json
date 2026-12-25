@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "Koncept sa nepodarilo uložiť.",
 	"compose_delete_post_failed": "Príspevok nebol odstránený.",
 	"compose_save_changes_failed": "Zmeny sa neuložili.",
-	"compose_no_free_slot": "Nenašiel sa žiadny voľný termín na zverejnenie.",
+	"compose_no_free_slot": "Pre {channels} nie je voľný žiadny čas zverejnenia. Najprv pridajte časy zverejnenia.",
 	"compose_next_free_slot_failed": "Najbližší voľný čas sa nepodarilo nájsť. Vyberte čas sami alebo skúste znova.",
 	"compose_character_limits": "Limity počtu znakov",
 	"compose_load_workspace_settings_failed": "Nastavenia plánovania pracovného priestoru sa nepodarilo načítať.",

@@ -71,14 +71,9 @@
 		loadWorkspaceAccounts,
 		loadWorkspaceSocialSets
 	} from '#lib/api/performance-cache.ts';
-	import {
-		nextPostingSlotQueryOptions,
-		publicationDetailQueryOptions,
-		schedulingQueryKeys
-	} from '@openpost/query-catalog';
+	import { publicationDetailQueryOptions } from '@openpost/query-catalog';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { queryAPI } from '#lib/query/api.ts';
-	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
 	import { queryClient } from '#lib/query/client.ts';
 	import {
 		captureQueryMutationSession,
@@ -105,7 +100,7 @@
 	import EmojiPicker from '#lib/postmovo/emoji/emoji-picker.svelte';
 	import FormatMenu from '#lib/postmovo/format/format-menu.svelte';
 	import { composerHeader } from '#lib/postmovo/composer/composer-header.svelte.ts';
-	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
+	import { nextFreeSlotsQueryOptions, refreshPublishViews } from '#lib/postmovo/publish/api.ts';
 	import { needsAttention } from '#lib/delivery-outcome.ts';
 	import { draftToMend } from '#lib/publications/post-actions.ts';
 	import { refusalsOf } from '#lib/postmovo/composer/refusals.ts';
@@ -228,7 +223,13 @@
 		workspaceScheduleToISO,
 		parseScheduleDateParam
 	} from './compose/schedule-timezone';
-	import { ownTimesAhead, ownTimesInZone, ownTimesTooSoon } from './compose/own-times';
+	import {
+		ownTimesAhead,
+		ownTimesInZone,
+		ownTimesTooSoon,
+		queueTimes,
+		type OwnTimes
+	} from './compose/own-times';
 	import {
 		parseComposerSettingOptionalString,
 		type ComposerModeKey,
@@ -550,7 +551,7 @@
 	let capabilities = $state.raw<Capability[]>([]);
 	let requestedOutputProfiles = $state<Record<string, string>>({});
 	let formatLockedByAccount = $state<Record<string, boolean>>({});
-	let scheduleOverridesByAccount = $state<Record<string, string>>({});
+	let scheduleOverridesByAccount = $state<OwnTimes>({});
 	let loadingWorkspaces = $state(true);
 	let loadingAccounts = $state(false);
 	let workspaceLoadError = $state('');
@@ -586,6 +587,8 @@
 	let selectedDate = $state<CalendarDate | undefined>(undefined);
 	let selectedTime = $state<string | null>(null);
 	let suggestingSlot = $state(false);
+	/** The accounts that go out after the others when the queue takes the post. */
+	let queuedLater: OwnTimes = {};
 	let scheduleInputError = $state('');
 	/** How the post leaves the composer, as its author chose it. */
 	let chosenTiming = $state<PostTiming>('');
@@ -1294,10 +1297,11 @@
 		);
 	}
 
-	/** Times of single accounts go with a time of the post, never with "Now" or the queue. */
-	function ownTimesToSend(): Record<string, string> {
-		const timed = (timing === 'schedule' || timing === 'draft') && getScheduledAt();
-		return timed ? ownTimesAhead(scheduleOverridesByAccount) : {};
+	/** Times of single accounts go with a time of the post, never with "Now". In the queue
+	 *  every account has the next free time of its own. */
+	function ownTimesToSend(): OwnTimes {
+		if (timing === 'now' || !getScheduledAt()) return {};
+		return timing === 'queue' ? queuedLater : ownTimesAhead(scheduleOverridesByAccount);
 	}
 
 	function getSaveSnapshot(): string {
@@ -4288,74 +4292,56 @@
 		scheduleAutoSave();
 	}
 
-	async function fillNextSlot(showComposerError = false): Promise<boolean> {
+	/** Every chosen account's next free time in its own queue. */
+	const queueSlots = () =>
+		nextFreeSlotsQueryOptions(selectedWorkspaceId, {
+			accountIds: selectedAccountIds,
+			publicationId,
+			delayMinutes: effectiveRandomDelayMinutes
+		});
+
+	/** Takes those times for the post. They are read again: someone else may have taken the
+	 *  ones on screen. */
+	async function takeQueueSlots(): Promise<boolean> {
 		if (!selectedWorkspaceId) return false;
 		if (!selectedWorkspaceSettingsReady) {
 			workspaceSettingsError = m.compose_load_workspace_settings_failed();
-			if (showComposerError) error = workspaceSettingsError;
+			error = workspaceSettingsError;
 			return false;
 		}
 		const requestSequence = ++nextSlotRequestSequence;
-		const workspaceId = selectedWorkspaceId;
-		// The queue lives in the workspace's time zone.
-		scheduleZone = '';
-		const timeZone = scheduleTimezoneLabel;
+		const accountIds = [...selectedAccountIds];
 		suggestingSlot = true;
 		try {
-			const { data, error: err } = await client.GET('/posting-schedules/next-slot', {
-				params: {
-					query: { workspace_id: workspaceId }
-				}
-			});
-			if (
-				requestSequence !== nextSlotRequestSequence ||
-				selectedWorkspaceId !== workspaceId ||
-				scheduleTimezoneLabel !== timeZone
-			) {
+			const slots = await queryClient.fetchQuery({ ...queueSlots(), staleTime: 0 });
+			if (requestSequence !== nextSlotRequestSequence) return false;
+			const next = queueTimes(slots, accountIds);
+			const first = workspaceScheduleFromISO(next.first, workspaceCtx.settings.timezone);
+			if (!first || next.without.length) {
+				error = noFreeTime(next.without);
 				return false;
 			}
-			if (err) throw err;
-			if (data?.slot_time) {
-				// Parse date directly from ISO string to avoid timezone conversion issues
-				const iso = data.slot_time;
-				const [datePart, timePart] = iso.split('T');
-				const [year, month, day] = datePart.split('-').map(Number);
-				const rawHours = parseInt(timePart.split(':')[0], 10);
-				const rawMinutes = parseInt(timePart.split(':')[1], 10);
-
-				selectedDate = new CalendarDate(year, month, day);
-				selectedTime = `${rawHours.toString().padStart(2, '0')}:${rawMinutes.toString().padStart(2, '0')}`;
-
-				// Guard: if the slot is in the past, advance by one day
-				const slotInstant = workspaceScheduleToISO(selectedDate, selectedTime, timeZone);
-				if (!slotInstant) {
-					scheduleInputError = m.compose_invalid_timezone_time();
-					if (showComposerError) error = scheduleInputError;
-					return false;
-				}
-				if (slotInstant && new Date(slotInstant).getTime() <= Date.now()) {
-					selectedDate = selectedDate.add({ days: 1 });
-				}
-				scheduleInputError = '';
-				return true;
-			}
-			scheduleInputError = m.compose_no_free_slot();
-			if (showComposerError) {
-				error = scheduleInputError;
-			}
-		} catch (e) {
-			if (requestSequence !== nextSlotRequestSequence || selectedWorkspaceId !== workspaceId) {
-				return false;
-			}
-			console.error('Failed to get next available slot:', e);
-			scheduleInputError = m.compose_next_free_slot_failed();
-			if (showComposerError) {
-				error = scheduleInputError;
-			}
+			// The time of the post stands in the workspace's time zone.
+			scheduleZone = '';
+			selectedDate = first.date;
+			selectedTime = first.time;
+			queuedLater = next.own;
+			scheduleInputError = '';
+			return true;
+		} catch (cause) {
+			if (requestSequence === nextSlotRequestSequence)
+				error = toUserMessage(cause, m.compose_next_free_slot_failed());
+			return false;
 		} finally {
 			if (requestSequence === nextSlotRequestSequence) suggestingSlot = false;
 		}
-		return false;
+	}
+
+	function noFreeTime(accountIds: readonly string[]): string {
+		const names = selectedAccounts.filter((account) => accountIds.includes(account.id));
+		return names.length
+			? m.compose_no_free_slot({ channels: names.map(socialAccountName).join(', ') })
+			: m.compose_next_free_slot_failed();
 	}
 
 	function scheduleTooSoonMessage(): string {
@@ -4452,7 +4438,7 @@
 		onSuccess?.();
 	}
 	async function sendToQueue() {
-		if (!(await fillNextSlot(true))) return;
+		if (!(await takeQueueSlots())) return;
 		if (autoSavesDraft) await publish(false);
 		else await saveEditedPost();
 	}
@@ -4550,7 +4536,11 @@
 	});
 	const timingStatus = $derived.by(() => {
 		if (timing === 'now') return m.postmovo_when_goes_now();
-		if (timing === 'queue') return m.postmovo_when_next_queue();
+		if (timing === 'queue')
+			return (
+				queueSlotLabel((previewAccount && queued.own[previewAccount.id]) || queued.first) ||
+				m.postmovo_when_next_queue()
+			);
 		if (timing === 'draft') return m.postmovo_when_saved_draft();
 		const own = previewAccount && scheduleOverridesByAccount[previewAccount.id];
 		const ownTime = own ? workspaceScheduleFromISO(own, scheduleTimezoneLabel) : undefined;
@@ -4602,27 +4592,24 @@
 			timing !== 'draft' &&
 			(!approvalFirst || Boolean(timing))
 	);
-	// The next free slot of the queue, named before anyone chooses it.
-	const queueSlotQuery = createQuery(() => ({
-		...nextPostingSlotQueryOptions(schedulingQueryAPI, selectedWorkspaceId),
-		// The open slot changes as time passes, so the label follows it.
+	// The queue's times stand beside the choice before the post is sent.
+	const queueSlotsQuery = createQuery(() => ({
+		...queueSlots(),
+		// A slot passes while the composer is open.
 		refetchInterval: 60_000,
-		enabled:
-			Boolean(selectedWorkspaceId) &&
-			workspaceCtx.settingsReady &&
-			workspaceCtx.currentWorkspace?.id === selectedWorkspaceId
+		enabled: timing === 'queue' && selectedAccountIds.length > 0 && selectedWorkspaceSettingsReady
 	}));
-	const queueSlotLabel = $derived.by(() => {
-		const slot = queueSlotQuery.data?.slot_time ?? '';
-		if (!slot) return '';
-		const [datePart, timePart = ''] = slot.split('T');
-		const [year, month, day] = datePart.split('-').map(Number);
-		const time = timePart.slice(0, 5);
-		if (!year || !month || !day || !/^\d{2}:\d{2}$/.test(time)) return '';
-		let date = new CalendarDate(year, month, day);
-		const instant = workspaceScheduleToISO(date, time, scheduleTimezoneLabel);
-		if (instant && new Date(instant).getTime() <= Date.now()) date = date.add({ days: 1 });
-		return formatScheduleLabel(date, time);
+	const queued = $derived(queueTimes(queueSlotsQuery.data ?? [], selectedAccountIds));
+	function queueSlotLabel(at: string): string {
+		const shown = workspaceScheduleFromISO(at, workspaceCtx.settings.timezone);
+		return shown ? formatScheduleLabel(shown.date, shown.time) : '';
+	}
+	const queueNote = $derived.by(() => {
+		const time = queueSlotLabel(queued.first);
+		if (!time) return '';
+		return Object.keys(queued.own).length
+			? m.postmovo_when_next_slots({ time })
+			: m.postmovo_when_next_slot({ time });
 	});
 
 	function firstLine(account: SocialAccount): string {
@@ -5179,13 +5166,6 @@
 	const textShortening = new ComposerTextShortening(composer);
 
 	function resetAfterSuccessfulPublication() {
-		// The published post takes the previewed queue slot.
-		if (selectedWorkspaceId) {
-			void queryClient.invalidateQueries({
-				queryKey: schedulingQueryKeys.nextPostingSlot(selectedWorkspaceId),
-				exact: true
-			});
-		}
 		composerMedia.pasteMediaUploadQueue.reset();
 		linkTracking.reset();
 		composerSession?.reset();
@@ -5985,7 +5965,7 @@
 					time={selectedTime}
 					timeZone={scheduleTimezoneLabel}
 					weekStartsOn={workspaceCtx.weekStartsOn}
-					nextSlot={queueSlotLabel}
+					{queueNote}
 					error={scheduleInputError || scheduleProblem}
 					disabled={isSubmitting || savingEdits}
 					bind:pickerOpen={

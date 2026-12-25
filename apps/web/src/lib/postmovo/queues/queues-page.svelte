@@ -26,7 +26,7 @@
 	import type { PickOption } from '../kit/options.ts';
 	import PickMenu from '../kit/pick-menu.svelte';
 	import { timeOf, type TableColumn } from '../kit/table.ts';
-	import { channelFreeSlotsQueryOptions } from '../publish/api.ts';
+	import { nextFreeSlotsQueryOptions } from '../publish/api.ts';
 	import { createPostDates } from '../publish/post-dates.ts';
 	import { channelQueueCountsQueryOptions, queuePausesQueryOptions } from '../shell.ts';
 	import QueueDrawer from './queue-drawer.svelte';
@@ -57,25 +57,13 @@
 		new Map((countsQuery.data ?? []).map((item) => [item.social_account_id, item.queued]))
 	);
 
-	// The two weeks ahead, from the hour that runs.
-	const hour = 3_600_000;
-	const from = Math.floor(Date.now() / hour) * hour;
 	const slotsQuery = createQuery(() => ({
-		...channelFreeSlotsQueryOptions(
-			workspaceId,
-			new Date(from).toISOString(),
-			new Date(from + 14 * 24 * hour).toISOString()
-		),
+		...nextFreeSlotsQueryOptions(workspaceId),
 		enabled: Boolean(workspaceId) && canEdit
 	}));
-	const nextFree = $derived.by(() => {
-		const next = new Map<string, string>();
-		for (const { social_account_id: id, at } of slotsQuery.data ?? []) {
-			const known = next.get(id);
-			if (Date.parse(at) > Date.now() && (!known || at < known)) next.set(id, at);
-		}
-		return next;
-	});
+	const nextFree = $derived(
+		new Map((slotsQuery.data ?? []).map((slot) => [slot.social_account_id, slot.at]))
+	);
 
 	let search = $state('');
 	let group = $state('');

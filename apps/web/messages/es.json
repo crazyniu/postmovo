@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "No se ha guardado el borrador.",
 	"compose_delete_post_failed": "No se pudo eliminar la publicación",
 	"compose_save_changes_failed": "No se han podido guardar los cambios",
-	"compose_no_free_slot": "No se ha encontrado ninguna hora de publicación libre.",
+	"compose_no_free_slot": "No hay ningún horario de publicación libre para {channels}. Añade horarios primero.",
 	"compose_next_free_slot_failed": "No se ha podido encontrar el siguiente horario libre. Elige una hora o inténtalo de nuevo.",
 	"compose_character_limits": "Límites de caracteres",
 	"compose_load_workspace_settings_failed": "No se pudo cargar la configuración de programación de este espacio de trabajo.",

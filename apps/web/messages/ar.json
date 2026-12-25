@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "لم تُحفظ المسودة.",
 	"compose_delete_post_failed": "تعذر حذف المنشور",
 	"compose_save_changes_failed": "تعذر حفظ التغييرات",
-	"compose_no_free_slot": "لم يتم العثور على وقت نشر متاح.",
+	"compose_no_free_slot": "لا يوجد وقت نشر متاح لـ {channels}. أضف أوقات النشر أولًا.",
 	"compose_next_free_slot_failed": "تعذر العثور على الموعد التالي المتاح. اختر وقتًا بنفسك أو حاول مرة أخرى.",
 	"compose_character_limits": "حدود الأحرف",
 	"compose_load_workspace_settings_failed": "تعذر تحميل إعدادات الجدولة لمساحة العمل هذه.",
