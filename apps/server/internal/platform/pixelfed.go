@@ -62,7 +62,7 @@ func (p *PixelfedAdapter) GetProfile(ctx context.Context, accessToken string) (*
 func (p *PixelfedAdapter) AccountCapabilityKeyInput(AccountCapabilityInput) string { return "" }
 
 func (p *PixelfedAdapter) ResolveAccountPublishingCapabilities(ctx context.Context, accessToken string, _ AccountCapabilityInput) (AccountCapabilityResult, error) {
-	return compatPublishingCapabilities(ctx, p.compat.instanceURL, accessToken, "Pixelfed", "pixelfed", false)
+	return compatPublishingCapabilities(ctx, p.compat.instanceURL, accessToken, "Pixelfed", "pixelfed")
 }
 
 func (p *PixelfedAdapter) UploadMedia(ctx context.Context, accessToken, _ string, mimeType string, reader io.Reader) (string, error) {

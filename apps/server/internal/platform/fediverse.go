@@ -239,7 +239,7 @@ func compatUserProfile(profile compatProfile, software FediverseSoftware) *UserP
 	return result
 }
 
-func compatPublishingCapabilities(ctx context.Context, instanceURL, accessToken, provider, revisionPrefix string, focalPoint bool) (AccountCapabilityResult, error) {
+func compatPublishingCapabilities(ctx context.Context, instanceURL, accessToken, provider, revisionPrefix string) (AccountCapabilityResult, error) {
 	result, err := compatInstanceCapabilities(ctx, instanceURL, accessToken, provider)
 	if err != nil {
 		return AccountCapabilityResult{}, err
@@ -250,12 +250,6 @@ func compatPublishingCapabilities(ctx context.Context, instanceURL, accessToken,
 		version = "unknown"
 	}
 	result.Revision = revisionPrefix + ":" + version
-	if result.AvailableFeatures == nil {
-		result.AvailableFeatures = map[string]bool{}
-	}
-	result.AvailableFeatures["quote_url"] = false
-	result.AvailableFeatures["interaction_policy"] = false
-	result.AvailableFeatures["focal_point"] = focalPoint
 	return result, nil
 }
 

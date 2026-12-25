@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "L’image fait {size} ; la taille maximale est de {limit}. Redimensionnez-la ou remplacez-la pour ce canal.",
 	"compose_remove_media": "Supprimer le média",
 	"compose_add_media_tag": "Ajouter un tag",
-	"compose_media_tag_product": "ID de produit",
 	"compose_remove_media_tag": "Supprimer le tag {number}",
 	"compose_remove_poll": "Supprimer le sondage",
 	"compose_remove_post": "Supprimer le post",

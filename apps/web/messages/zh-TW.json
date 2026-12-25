@@ -1194,7 +1194,6 @@
 	"compose_image_size_limit": "圖片大小為 {size}，上限為 {limit}。請為此頻道縮小或更換圖片。",
 	"compose_remove_media": "移除媒體",
 	"compose_add_media_tag": "新增標籤",
-	"compose_media_tag_product": "產品 ID",
 	"compose_remove_media_tag": "移除標籤 {number}",
 	"compose_remove_poll": "移除投票",
 	"compose_remove_post": "移除貼文",

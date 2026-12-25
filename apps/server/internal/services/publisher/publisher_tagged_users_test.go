@@ -122,7 +122,7 @@ func TestHiddenMediaTagsOnVideoAreNotResolvedOrSent(t *testing.T) {
 
 // Issue #576: a retried thread judges destination settings against all of its
 // media, including segments already published. The image in the published
-// root keeps quote_url hidden for the pending reply.
+// root keeps the link field hidden for the pending reply.
 func TestRetriedThreadKeepsPublishedMediaInDestinationShape(t *testing.T) {
 	t.Parallel()
 	adapter := &resolvingFakeAdapter{}
@@ -142,12 +142,12 @@ func TestRetriedThreadKeepsPublishedMediaInDestinationShape(t *testing.T) {
 	require.NoError(t, err)
 	_, err = srv.db.NewUpdate().Model((*models.Rendition)(nil)).
 		Set("output_profile = ?", "x.thread").Set("profile = ?", models.ContentProfileThread).
-		Set("settings_json = ?", `{"quote_url":"https://x.com/someone/status/1"}`).
+		Set("settings_json = ?", `{"url":"https://example.com/left-over"}`).
 		Where("id = ?", "rendition-1").Exec(ctx)
 	require.NoError(t, err)
 
 	require.NoError(t, srv.publishPublication(t))
 	require.Equal(t, 1, adapter.publishCalls, "only the pending reply is written")
 	require.Equal(t, "Reply", adapter.lastRequest.Content)
-	require.NotContains(t, adapter.lastRequest.Settings, "quote_url")
+	require.NotContains(t, adapter.lastRequest.Settings, "url")
 }

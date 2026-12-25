@@ -34,13 +34,6 @@ func TestValidateInstagramRejectsUnsupportedCollaboratorCombinations(t *testing.
 	}
 }
 
-func TestValidateOutputQuoteWithURLRetainsEntitlementError(t *testing.T) {
-	issues := ValidateOutput(ProviderX, "x.post", models.ContentProfileShortText, "Read https://example.com/post", "", "", nil,
-		map[string]any{"url": "https://example.com/post", "quote_url": "https://x.com/person/status/123"})
-	requireNoIssueCode(t, issues, "unsupported_setting")
-	requireIssueCode(t, issues, "setting_unavailable")
-}
-
 func TestValidateBlocksMastodonPollWithMedia(t *testing.T) {
 	issues := Validate(ProviderMastodon, models.ContentProfileImagePost, "caption", "", "", []MediaItem{{
 		ID:       "image-1",

@@ -806,16 +806,16 @@ func legacyControl(fieldType string) string {
 func settingGroup(key string) string {
 	switch key {
 	case "poll_options", "poll_duration_minutes", "poll_expires_in_seconds", "poll_multiple", "poll_hide_totals",
-		"reply_settings", "reply_control", "reply_approvals", "visibility", "reshare_disabled", "first_comment":
+		"reply_settings", "reply_control", "visibility", "reshare_disabled", "first_comment":
 		return "conversation"
 	case "paid_partnership", "made_with_ai", "commercial_content", "brand_content_toggle", "brand_organic_toggle",
 		"is_aigc", "is_ai_generated", "contains_synthetic_media", "self_declared_made_for_kids", "paid_placement":
 		return "disclosure"
 	case "thumbnail_media_id", "cover_media_id", "thumbnail_timestamp_ms", "cover_timestamp_ms",
-		"caption_media_id", "caption_language", "collaborators", "user_tags", "product_tags", "location_id":
+		"caption_media_id", "caption_language", "collaborators", "user_tags", "location_id":
 		return "media_accessibility"
 	case "privacy", "privacy_level", "playlist_id", "category_id", "notify_subscribers", "publish_at",
-		"content_posting_method", "community_id", "topic_tag", "text_format_preset_id":
+		"content_posting_method", "topic_tag":
 		return "distribution"
 	default:
 		return "content"
@@ -2396,14 +2396,10 @@ func validateMediaTagsSetting(capability Capability, field SettingDefinition, va
 	if field.Constraints.MaxItems > 0 && len(tags) > field.Constraints.MaxItems {
 		return []ValidationIssue{settingValidationIssue(capability, field, "setting_max_items", fmt.Sprintf("%s supports at most %d values", field.Label, field.Constraints.MaxItems))}
 	}
-	requiredKey := "username"
-	if field.Key == "product_tags" {
-		requiredKey = "product_id"
-	}
 	issues := []ValidationIssue{}
 	for _, tag := range tags {
-		if strings.TrimSpace(fmt.Sprint(tag[requiredKey])) == "" {
-			issues = append(issues, settingValidationIssue(capability, field, "setting_tag_value_required", fmt.Sprintf("%s requires %s", field.Label, requiredKey)))
+		if username, _ := tag["username"].(string); strings.TrimSpace(username) == "" {
+			issues = append(issues, settingValidationIssue(capability, field, "setting_tag_value_required", field.Label+" requires username"))
 			break
 		}
 		for _, coordinate := range []string{"x", "y"} {
@@ -2585,8 +2581,6 @@ func validateUnsupportedSettings(capability Capability, settings map[string]any)
 // current capability catalog.
 func legacySettingSupported(provider, profile, key string) bool {
 	switch provider {
-	case ProviderX:
-		return key == "quote_tweet_id"
 	case ProviderFacebook:
 		// Saved by earlier versions; Facebook's Reels API has no such field.
 		return key == "share_to_feed" || profile == models.ContentProfileStory && slices.Contains([]string{"first_comment", "video_title", "video_description"}, key)
@@ -2604,10 +2598,8 @@ func legacySettingSupported(provider, profile, key string) bool {
 
 func validateProviderSettings(provider, profile string, mediaCount int, settings map[string]any) []ValidationIssue {
 	switch provider {
-	case ProviderX:
-		return validateXSettings(profile, mediaCount, settings)
-	case ProviderMastodon:
-		return validateMastodonSettings(profile, mediaCount, settings)
+	case ProviderX, ProviderMastodon:
+		return validatePollMediaConflict(provider, profile, mediaCount, settings)
 	case ProviderTikTok:
 		return validateTikTokSettings(profile, mediaCount, settings)
 	case ProviderInstagram:
@@ -2752,42 +2744,19 @@ func validateInstagramSettings(profile string, settings map[string]any) []Valida
 	return issues
 }
 
-func validateXSettings(profile string, mediaCount int, settings map[string]any) []ValidationIssue {
-	attachmentKinds := 0
-	if mediaCount > 0 {
-		attachmentKinds++
-	}
-	if settingsValue(settings, "quote_url") != "" || settingsValue(settings, "quote_tweet_id") != "" {
-		attachmentKinds++
-	}
-	if settingsValue(settings, "poll_options") != "" {
-		attachmentKinds++
-	}
-	if attachmentKinds <= 1 {
-		return nil
-	}
-	return []ValidationIssue{{
-		Severity: "error",
-		Code:     "x_mutually_exclusive_attachment",
-		Message:  "X posts can include only one of media, poll, or quote post.",
-		Provider: ProviderX,
-		Profile:  profile,
-		Field:    "settings",
-	}}
+// pollMediaConflicts holds the networks where a post takes either a poll or files.
+var pollMediaConflicts = map[string]ValidationIssue{
+	ProviderX:        {Code: "x_poll_media_conflict", Message: "X polls cannot be combined with media attachments."},
+	ProviderMastodon: {Code: "mastodon_poll_media_conflict", Message: "Mastodon polls cannot be combined with media attachments."},
 }
 
-func validateMastodonSettings(profile string, mediaCount int, settings map[string]any) []ValidationIssue {
+func validatePollMediaConflict(provider, profile string, mediaCount int, settings map[string]any) []ValidationIssue {
 	if mediaCount == 0 || settingsValue(settings, "poll_options") == "" {
 		return nil
 	}
-	return []ValidationIssue{{
-		Severity: "error",
-		Code:     "mastodon_poll_media_conflict",
-		Message:  "Mastodon polls cannot be combined with media attachments.",
-		Provider: ProviderMastodon,
-		Profile:  profile,
-		Field:    "poll_options",
-	}}
+	issue := pollMediaConflicts[provider]
+	issue.Severity, issue.Provider, issue.Profile, issue.Field = "error", provider, profile, "poll_options"
+	return []ValidationIssue{issue}
 }
 
 //nolint:gocyclo
@@ -3051,42 +3020,35 @@ func optionalLinkSettings(settings []SettingDefinition) []SettingDefinition {
 
 func xSettings() []SettingDefinition {
 	return []SettingDefinition{
-		{Key: "quote_url", Label: "Quote post", Type: "url", Control: "quote_url", MediaShapes: []string{MediaShapeText, MediaShapeLink}, Conflicts: []SettingCondition{{Key: "poll_options", Operator: "present"}}, Capability: "enterprise_quote", UnavailableReason: "Quote publishing requires X Enterprise API access."},
-		{Key: "poll_options", Label: "Poll", Type: "textarea", Control: "poll", Scope: SettingScopeSegment, MediaShapes: []string{MediaShapeText}, Constraints: SettingConstraint{MinItems: 2, MaxItems: 4, MinLength: 1, MaxLength: 25}, Conflicts: []SettingCondition{{Key: "media", Operator: "present"}, {Key: "quote_url", Operator: "present"}}, Help: "Add 2–4 options. Polls cannot include media or a quote."},
+		{Key: "poll_options", Label: "Poll", Type: "textarea", Control: "poll", Scope: SettingScopeSegment, MediaShapes: []string{MediaShapeText}, Constraints: SettingConstraint{MinItems: 2, MaxItems: 4, MinLength: 1, MaxLength: 25}, Conflicts: []SettingCondition{{Key: "media", Operator: "present"}}, Help: "Add 2–4 options. Polls cannot include media."},
 		{Key: "poll_duration_minutes", Label: "Poll duration", Type: "number", Scope: SettingScopeSegment, Constraints: SettingConstraint{Minimum: float64Pointer(5), Maximum: float64Pointer(10080)}, Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
 		{Key: "reply_settings", Label: "Who can reply", Type: "select", Options: []string{"following", "mentionedUsers", "subscribers", "verified"}},
-		{Key: "community_id", Label: "Community", Type: "select", Control: "remote_picker", OptionsSource: "x_communities", Capability: "communities", UnavailableReason: "X has not granted this account access to Community publishing options."},
-		{Key: "location_id", Label: "Location", Type: "select", Control: "remote_picker", OptionsSource: "x_locations", Capability: "geo", UnavailableReason: "X has not granted this account access to location publishing options."},
 		{Key: "paid_partnership", Label: "Paid partnership", Type: "boolean"},
 		{Key: "made_with_ai", Label: "Made with AI", Type: "boolean"},
 		{Key: "tagged_users", Label: "Tag people", Type: "tags", Control: "user_picker", Scope: SettingScopeMediaItem, MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage}, Constraints: SettingConstraint{MaxItems: providerlimits.XPostMaxTaggedUsers}, Help: "Tag up to 10 people per post. Enter X handles or numeric X user IDs, separated by commas; handles are resolved when publishing."},
 	}
 }
 
-func fediverseStatusSettings(pollUnavailableReason, pollHelp string) []SettingDefinition {
+func fediverseStatusSettings() []SettingDefinition {
 	return []SettingDefinition{
 		{Key: "visibility", Label: "Visibility", Type: "select", Options: []string{"public", "unlisted", "private", "direct"}},
 		{Key: "spoiler_text", Label: "Content warning", Type: "text"},
 		{Key: "sensitive", Label: "Sensitive media", Type: "boolean"},
 		{Key: "language", Label: "Language", Type: "tags", Control: "language"},
-		{Key: "poll_options", Label: "Poll", Type: "textarea", Control: "poll", Scope: SettingScopeSegment, MediaShapes: []string{MediaShapeText}, Constraints: SettingConstraint{MinItems: 2, MaxItems: 4}, Conflicts: []SettingCondition{{Key: "media", Operator: "present"}}, UnavailableReason: pollUnavailableReason, Help: pollHelp},
-		{Key: "poll_expires_in_seconds", Label: "Poll duration", Type: "number", Scope: SettingScopeSegment, Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
-		{Key: "poll_multiple", Label: "Allow multiple choices", Type: "boolean", Scope: SettingScopeSegment, Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
-		{Key: "poll_hide_totals", Label: "Hide totals until the poll ends", Type: "boolean", Scope: SettingScopeSegment, Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
 	}
 }
 
 func mastodonSettings() []SettingDefinition {
-	return append(fediverseStatusSettings("", "Poll limits come from the connected Mastodon server."),
-		SettingDefinition{Key: "quote_url", Label: "Quote post", Type: "url", Control: "quote_url", Capability: "quote_policy", UnavailableReason: "The connected instance has not advertised a compatible quote-post API."},
-		SettingDefinition{Key: "interaction_policy", Label: "Who can interact", Type: "select", Capability: "interaction_policy", UnavailableReason: "The connected instance has not advertised interaction policies."},
+	return append(fediverseStatusSettings(),
+		SettingDefinition{Key: "poll_options", Label: "Poll", Type: "textarea", Control: "poll", Scope: SettingScopeSegment, MediaShapes: []string{MediaShapeText}, Constraints: SettingConstraint{MinItems: 2, MaxItems: 4}, Conflicts: []SettingCondition{{Key: "media", Operator: "present"}}, Help: "Poll limits come from the connected Mastodon server."},
+		SettingDefinition{Key: "poll_expires_in_seconds", Label: "Poll duration", Type: "number", Scope: SettingScopeSegment, Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
+		SettingDefinition{Key: "poll_multiple", Label: "Allow multiple choices", Type: "boolean", Scope: SettingScopeSegment, Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
+		SettingDefinition{Key: "poll_hide_totals", Label: "Hide totals until the poll ends", Type: "boolean", Scope: SettingScopeSegment, Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
 		SettingDefinition{Key: "focal_point", Label: "Focal point", Type: "text", Control: "focal_point", Scope: SettingScopeMediaItem},
 	)
 }
 
-func pixelfedSettings() []SettingDefinition {
-	return fediverseStatusSettings("Poll publishing is not verified for Pixelfed.", "Choose a text version or post without the poll.")
-}
+func pixelfedSettings() []SettingDefinition { return fediverseStatusSettings() }
 
 func peertubeSettings() []SettingDefinition {
 	return []SettingDefinition{
@@ -3157,8 +3119,6 @@ func linkedinSettings() []SettingDefinition {
 		{Key: "poll_duration", Label: "Poll duration", Type: "select", Scope: SettingScopeSegment, Options: providerlimits.LinkedInPollDurationOptions(), Dependencies: []SettingCondition{{Key: "poll_options", Operator: "present"}}},
 		{Key: "article_title", Label: "Article title", Type: "text"},
 		{Key: "article_description", Label: "Article description", Type: "textarea"},
-		{Key: "thumbnail_media_id", Label: "Video thumbnail", Type: "media", Control: "media_picker", MediaShapes: []string{MediaShapeVideo}, UnavailableReason: "LinkedIn does not expose thumbnail upload for this publishing flow."},
-		{Key: "caption_media_id", Label: "Caption file", Type: "media", Control: "captions_file", MediaShapes: []string{MediaShapeVideo}, UnavailableReason: "LinkedIn does not expose caption upload for this publishing flow."},
 		{Key: "first_comment", Label: "First comment", Type: "textarea", Control: "follow_up", Scope: SettingScopeSegment},
 	}
 }
@@ -3166,14 +3126,12 @@ func linkedinSettings() []SettingDefinition {
 func facebookSettings(profile string) []SettingDefinition {
 	settings := []SettingDefinition{
 		{Key: "url", Label: "URL", Type: "url"},
-		{Key: "text_format_preset_id", Label: "Text background", Type: "select", Control: "remote_picker", OptionsSource: "facebook_text_presets", MediaShapes: []string{MediaShapeText}, UnavailableReason: "The connected Page has not returned text background presets."},
 	}
 	// A Story goes out as the bare video.
 	if profile != models.ContentProfileStory {
 		settings = append(settings,
 			SettingDefinition{Key: "video_title", Label: "Video title", Type: "text", MediaShapes: []string{MediaShapeVideo}},
 			SettingDefinition{Key: "video_description", Label: "Video description", Type: "textarea", MediaShapes: []string{MediaShapeVideo}},
-			SettingDefinition{Key: "thumbnail_media_id", Label: "Thumbnail", Type: "media", Control: "media_picker", MediaShapes: []string{MediaShapeVideo}, UnavailableReason: "Facebook does not accept a thumbnail URL for this video publishing flow."},
 		)
 	}
 	return withFirstComment(settings, ProviderFacebook, profile)
@@ -3201,7 +3159,6 @@ func instagramSettings(profile string) []SettingDefinition {
 	settings = append(settings,
 		SettingDefinition{Key: "location_id", Label: "Location", Type: "select", Control: "remote_picker", OptionsSource: "instagram_locations"},
 		SettingDefinition{Key: "user_tags", Label: "Tag people", Type: "json", Control: "media_tags", Scope: SettingScopeMediaItem, MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage, MediaShapeVideo, MediaShapeMixedMedia}, Constraints: SettingConstraint{MaxItems: providerlimits.InstagramMaxUserTags}},
-		SettingDefinition{Key: "product_tags", Label: "Tag products", Type: "json", Control: "media_tags", Scope: SettingScopeMediaItem, MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage}, Constraints: SettingConstraint{MaxItems: 5}, Capability: "product_tags", UnavailableReason: "Product tags require an eligible Instagram Shopping account."},
 		SettingDefinition{Key: "cover_media_id", Label: "Cover image", Type: "media", Control: "media_picker", Intents: []string{IntentShortVideo}},
 		SettingDefinition{Key: "thumbnail_timestamp_ms", Label: "Cover frame", Type: "number", Control: "cover_frame", Intents: []string{IntentShortVideo}},
 		SettingDefinition{Key: "share_to_feed", Label: "Share Reel to feed", Type: "boolean", Default: true, Intents: []string{IntentShortVideo}},
@@ -3213,15 +3170,12 @@ func instagramSettings(profile string) []SettingDefinition {
 func threadsSettings() []SettingDefinition {
 	return []SettingDefinition{
 		{Key: "poll_options", Label: "Poll", Type: "textarea", Control: "poll", Scope: SettingScopeSegment, MediaShapes: []string{MediaShapeText}, Constraints: SettingConstraint{MinItems: 2, MaxItems: 4, MinLength: 1, MaxLength: 25}, Conflicts: []SettingCondition{{Key: "url", Operator: "present"}}},
-		{Key: "text_attachment_plaintext", Label: "Text attachment", Type: "textarea", Control: "long_text", MediaShapes: []string{MediaShapeText}, Constraints: SettingConstraint{MaxLength: 10000}, Conflicts: []SettingCondition{{Key: "poll_options", Operator: "present"}, {Key: "url", Operator: "present"}, {Key: "gif_id", Operator: "present"}}, Help: "Add up to 10,000 characters as a long-form text attachment."},
+		{Key: "text_attachment_plaintext", Label: "Text attachment", Type: "textarea", Control: "long_text", MediaShapes: []string{MediaShapeText}, Constraints: SettingConstraint{MaxLength: 10000}, Conflicts: []SettingCondition{{Key: "poll_options", Operator: "present"}, {Key: "url", Operator: "present"}}, Help: "Add up to 10,000 characters as a long-form text attachment."},
 		{Key: "text_attachment_link_url", Label: "Text attachment link", Type: "url", Control: "quote_url", MediaShapes: []string{MediaShapeText}, Dependencies: []SettingCondition{{Key: "text_attachment_plaintext", Operator: "present"}}, Conflicts: []SettingCondition{{Key: "url", Operator: "present"}}},
-		{Key: "gif_id", Label: "GIF", Type: "select", Control: "gif_picker", MediaShapes: []string{MediaShapeText}, Conflicts: []SettingCondition{{Key: "poll_options", Operator: "present"}, {Key: "url", Operator: "present"}, {Key: "text_attachment_plaintext", Operator: "present"}}, Capability: "gif_search", UnavailableReason: "GIF attachments require a configured GIPHY search provider."},
 		{Key: "reply_control", Label: "Who can reply", Type: "select", Options: []string{"everyone", "accounts_you_follow", "mentioned_only", "parent_post_author_only", "followers_only"}},
 		{Key: "topic_tag", Label: "Topic", Type: "text", Constraints: SettingConstraint{MaxLength: providerlimits.ThreadsTopicTagMaxCharacters}},
 		{Key: "location_id", Label: "Location", Type: "select", Control: "remote_picker", OptionsSource: "threads_locations"},
 		{Key: "spoiler", Label: "Mark media as a spoiler", Type: "boolean", MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage, MediaShapeVideo, MediaShapeMixedMedia}},
-		{Key: "ghost_post", Label: "Ghost post", Type: "boolean", Capability: "ghost_posts", UnavailableReason: "Ghost posts are not available for this connected account."},
-		{Key: "reply_approvals", Label: "Require reply approval", Type: "boolean", Capability: "reply_approvals", UnavailableReason: "Reply approvals are not available for this connected account."},
 	}
 }
 

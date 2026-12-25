@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "Размер изображения — {size}; максимум — {limit}. Уменьшите или замените его для этого канала.",
 	"compose_remove_media": "Удалить медиафайл",
 	"compose_add_media_tag": "Добавить метку",
-	"compose_media_tag_product": "ID товара",
 	"compose_remove_media_tag": "Удалить метку {number}",
 	"compose_remove_poll": "Удалить опрос",
 	"compose_remove_post": "Удалить пост",

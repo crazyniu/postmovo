@@ -29,7 +29,7 @@ func InstagramLoginSettingsIssues(capability Capability, settings map[string]any
 	var issues []ValidationIssue
 	for _, field := range instagramSettings(capability.Profile) {
 		value := settingsValue(settings, field.Key)
-		if providerlimits.InstagramLoginSettingUnavailable(field.Key) && value != "" && value != "[]" && value != "<nil>" {
+		if providerlimits.InstagramLoginSettingUnavailable(field.Key) && value != "" && value != "<nil>" {
 			issues = append(issues, settingValidationIssue(capability, field, "unsupported_setting", "This setting requires an Instagram connection through Facebook."))
 		}
 	}

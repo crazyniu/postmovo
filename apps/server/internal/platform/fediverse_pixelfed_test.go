@@ -102,6 +102,4 @@ func TestPixelfedCapabilitiesReportPixelfedRevision(t *testing.T) {
 	if !strings.HasPrefix(result.Revision, "pixelfed:") {
 		t.Fatalf("expected pixelfed revision, got %q", result.Revision)
 	}
-	require.False(t, result.AvailableFeatures["focal_point"], "pixelfed must not advertise focal points")
-	require.False(t, result.AvailableFeatures["quote_url"], "pixelfed must not advertise quote posts")
 }

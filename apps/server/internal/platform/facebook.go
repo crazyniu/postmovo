@@ -638,9 +638,6 @@ func (f *FacebookAdapter) publishFeedPost(ctx context.Context, accessToken, page
 		if link != "" {
 			values["link"] = link
 		}
-		if preset := settingString(req.Settings, "text_format_preset_id"); preset != "" {
-			values["text_format_preset_id"] = preset
-		}
 		respBody, err := DoFormURLEncoded(ctx, http.MethodPost, f.graphURL(pageID+"/feed"), values, nil)
 		if err != nil {
 			return "", fmt.Errorf("facebook feed publish: %w", err)

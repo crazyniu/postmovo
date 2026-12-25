@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "이미지 크기는 {size}이며 최대 크기는 {limit}입니다. 이 채널에 맞게 크기를 줄이거나 교체하세요.",
 	"compose_remove_media": "미디어 제거",
 	"compose_add_media_tag": "태그 추가",
-	"compose_media_tag_product": "제품 ID",
 	"compose_remove_media_tag": "태그 {number} 제거",
 	"compose_remove_poll": "투표 제거",
 	"compose_remove_post": "게시물 제거",

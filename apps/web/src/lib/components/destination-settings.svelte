@@ -984,7 +984,6 @@
 												<MediaTagEditor
 													id={mediaFieldId(item.id, setting.key)}
 													value={valueAsString(setting.key, scopedValues)}
-													valueKey={setting.key === 'product_tags' ? 'product_id' : 'username'}
 													maximum={setting.constraints?.max_items ?? 20}
 													disabled={Boolean(setting.unavailable_reason)}
 													onChange={(value) => onMediaChange?.(item.id, setting.key, value)}

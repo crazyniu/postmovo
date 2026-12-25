@@ -45,7 +45,7 @@ Text and media overrides are independent from poll choices. The composer can mat
 
 `services/publicationpoll` resolves the canonical value into provider body and settings without modifying authored data. The API materializes that output on create and update, including canonical-only edits. The publisher resolves again before the first provider write. Store authored body overrides separately from generated poll text; copying rendered text back as an override duplicates questions on the next save.
 
-Native validation uses the provider catalogue, then account-resolved constraints. Do not truncate answers, change choices or silently fall back to text. LinkedIn receives its separate question and canonical duration enums; old `ONE_WEEK` and `TWO_WEEKS` inputs remain accepted and map to `SEVEN_DAYS` and `FOURTEEN_DAYS`. Pixelfed's unverified poll setting is unavailable to new shared native polls.
+Native validation uses the provider catalogue, then account-resolved constraints. Do not truncate answers, change choices or silently fall back to text. LinkedIn receives its separate question and canonical duration enums; old `ONE_WEEK` and `TWO_WEEKS` inputs remain accepted and map to `SEVEN_DAYS` and `FOURTEEN_DAYS`. Pixelfed takes a text version, or the post without the poll.
 
 Each thread segment owns its poll. A destination that joins a thread may use explicit text or omit choices. It cannot carry native, custom or legacy polls across the join. Joined text versions append poll blocks in source order after the combined body. The preview follows the same order. The composer blocks conversion to one post when later segments contain shared polls, preserving their content for an explicit decision.
 
