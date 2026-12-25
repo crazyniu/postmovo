@@ -136,6 +136,7 @@
 	import { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
 	import { catalogWords } from '#lib/postmovo/composer/catalog-words.svelte.ts';
 	import { leadingSettings } from '#lib/postmovo/composer/leading-settings.ts';
+	import { saysTheSame, writtenIn, type Written } from '#lib/postmovo/composer/cut-post.ts';
 	import { linksInPart, splitText } from '#lib/postmovo/composer/split-text.ts';
 	import { titleFromText, youtubeTitle } from '#lib/postmovo/composer/title-from-text.ts';
 	import SaveIndicator from './save-indicator.svelte';
@@ -3950,9 +3951,14 @@
 	});
 
 	// The post before it was cut, so switching back returns it as it was.
-	let beforeSplit: { source: PostItem; made: string; oneCut: string[] } | undefined;
-	const partsKey = (items: readonly PostItem[]) =>
-		JSON.stringify(items.map(({ key, content, mediaIds, poll }) => [key, content, mediaIds, poll]));
+	let beforeSplit: { source: PostItem; made: Written; oneCut: string[] } | undefined;
+	const writtenNow = () =>
+		writtenIn({
+			posts,
+			variants,
+			settings: segmentSettingsByPost,
+			uploads: composerMedia.pasteMediaUploads.map(({ target }) => target.postKey)
+		});
 
 	function setThread(account: SocialAccount, on: boolean) {
 		if (!on) leaveThread(account);
@@ -4032,7 +4038,7 @@
 			activePostIndex = 0;
 			scheduleAutoSave();
 		}
-		beforeSplit = { source, made: partsKey(posts), oneCut: Object.keys(formats) };
+		beforeSplit = { source, made: writtenNow(), oneCut: Object.keys(formats) };
 		validationIssues = [];
 		capabilityResolver.scheduleCapabilityResolve();
 	}
@@ -4041,7 +4047,7 @@
 		const others = selectedAccounts.some(
 			(item) => item.id !== account.id && takesThreads(item) && postsAsThread(item)
 		);
-		if (others || !beforeSplit || beforeSplit.made !== partsKey(posts)) {
+		if (others || !beforeSplit || !saysTheSame(beforeSplit.made, writtenNow())) {
 			selectDestinationFormat(
 				account,
 				onePostFormat(account) ?? `${getPlatformKey(account.platform)}.post`
@@ -4050,7 +4056,7 @@
 		}
 		const { source, oneCut } = beforeSplit;
 		beforeSplit = undefined;
-		posts = [source];
+		posts = [{ ...source, id: posts[0].id }];
 		variants = normalizeVariantsMap(variants, posts);
 		linkUrl = firstComposerURL(source.content);
 		activePostIndex = 0;
