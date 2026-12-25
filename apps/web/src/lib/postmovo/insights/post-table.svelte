@@ -9,6 +9,7 @@
 	import type { components } from '#lib/api/types.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
+	import { dotted } from '#lib/i18n.ts';
 	import DataTable from '../kit/data-table.svelte';
 	import type { TableColumn } from '../kit/table.ts';
 	import PlatformTile from '../platform-tile.svelte';
@@ -102,7 +103,7 @@
 		<span class="min-w-0 flex-1">
 			<span dir="auto" class="block truncate">{nameOf(row)}</span>
 			<span class="block truncate text-muted-foreground"
-				>{accountName(row.account_id)} · {formatDay(row.published_at)}</span
+				>{dotted([accountName(row.account_id), formatDay(row.published_at)])}</span
 			>
 		</span>
 	</CellButton>

@@ -9,7 +9,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import TimezoneSelect from '#lib/components/timezone-select.svelte';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getPlatformName, socialAccountHandle, socialAccountName } from '#lib/utils.ts';
@@ -33,7 +33,7 @@
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
 	const name = $derived(socialAccountName(account));
 	const subtitle = $derived(
-		[socialAccountHandle(account), getPlatformName(account.platform)].filter(Boolean).join(' · ')
+		dotted([socialAccountHandle(account), getPlatformName(account.platform)])
 	);
 
 	const settings = createQuery(() => ({

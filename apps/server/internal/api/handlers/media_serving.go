@@ -16,6 +16,7 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/mediastore"
+	"github.com/openpost/backend/internal/textcards"
 )
 
 func (h *MediaHandler) mediaFileHandler(allowTrashPreview bool, serve func(echo.Context, *models.MediaAttachment) error) echo.HandlerFunc {
@@ -150,6 +151,10 @@ func (h *MediaHandler) serveThumbnailSize(c echo.Context, media *models.MediaAtt
 		thumbFilename = thumbs.SM
 	}
 	if thumbFilename == "" {
+		// Text cards are stored without smaller copies; the card itself is small.
+		if media.Source == textcards.MediaRole {
+			return h.serveMedia(c, media)
+		}
 		return c.JSON(http.StatusNotFound, map[string]string{fieldError: "thumbnail not found"})
 	}
 

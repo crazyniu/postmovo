@@ -14,7 +14,7 @@
 	import FormField from '#lib/components/form-field.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { UserFacingError } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { authQueryAPI } from '#lib/query/auth.ts';
 	import { queryClient } from '#lib/query/client.ts';
@@ -55,12 +55,12 @@
 
 	const day = $derived(new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'medium' }));
 	function identityLine(identity: OIDCIdentitySummary): string {
-		return [
+		return dotted([
 			identity.linked_email || identity.linked_name || email,
 			identity.last_login_at
 				? m.settings_token_last_used({ date: day.format(new Date(identity.last_login_at)) })
 				: m.settings_identity_linked_on({ date: day.format(new Date(identity.created_at)) })
-		].join(' · ');
+		]);
 	}
 
 	async function requestEmail(password: string): Promise<boolean> {
@@ -132,7 +132,7 @@
 		<SettingRow
 			label={m.common_email()}
 			description={waiting
-				? `${email} · ${m.settings_email_change_pending({ email: waiting.new_email })}`
+				? dotted([email, m.settings_email_change_pending({ email: waiting.new_email })])
 				: email}
 			testId="sign-in-email"
 		>

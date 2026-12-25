@@ -42,7 +42,7 @@
         <PreviewAvatar identity={card.author} size={22} />
         <strong>{card.author.displayName}</strong>
         {#if card.author.verified}<VerifiedBadge {platform} />{/if}
-        <span>@{card.author.handle.replace(/^@/u, "")}</span>
+        <span><bdi>@{card.author.handle.replace(/^@/u, "")}</bdi></span>
       {:else}
         <Link2 aria-hidden="true" />
         <strong>{t().quotedPost}</strong>

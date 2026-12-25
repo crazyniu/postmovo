@@ -89,7 +89,7 @@
 						onclick={startNewPost}
 					>
 						<ThemeIcon role="add" class="size-4" />
-						{m.sidebar_new()}
+						{m.common_create()}
 					</a>
 				{/if}
 				<NotificationBell />

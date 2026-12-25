@@ -22,6 +22,7 @@
 	} from '#lib/settings-initial-load.svelte.ts';
 	import type { AuthSessionSummary } from '#lib/settings/settings-data.ts';
 	import { auth } from '#lib/stores/auth.ts';
+	import { dotted } from '#lib/i18n.ts';
 	import SettingRow from '../kit/setting-row.svelte';
 	import SettingSection from '../kit/setting-section.svelte';
 	import { deviceName, isHandheld } from './devices.ts';
@@ -87,10 +88,10 @@
 	}
 
 	function line(session: AuthSessionSummary): string {
-		return [
+		return dotted([
 			session.ip_address || m.settings_unknown_ip(),
 			m.settings_token_last_used({ date: formatActivityTime(session.last_used_at) })
-		].join(' · ');
+		]);
 	}
 </script>
 

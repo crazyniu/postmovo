@@ -34,18 +34,26 @@
 		{ platform: 'discord', side: 50, x: 6, y: 2.7, turn: -8 },
 		{ platform: 'bluesky', side: 34, x: 9.8, y: 0.8, turn: 16 }
 	];
-	const tags: readonly { icon: ThemeIconRole; name: string; x: number; y: number; turn: number }[] =
-		[
-			{ icon: 'send', name: m.common_posts(), x: -6.4, y: 1.2, turn: -9 },
-			{ icon: 'analytics', name: m.common_analytics(), x: 3.2, y: 0.9, turn: 6 },
-			{ icon: 'inbox', name: m.common_inbox(), x: -10.4, y: 7.4, turn: 3 }
-		];
+	const tags: readonly {
+		icon: ThemeIconRole;
+		name: string;
+		x: number;
+		y: number;
+		turn: number;
+		/** Its end stands at x, not its start. */
+		end?: boolean;
+	}[] = [
+		{ icon: 'send', name: m.common_posts(), x: -6.4, y: 1.2, turn: -9 },
+		{ icon: 'analytics', name: m.common_analytics(), x: 3.2, y: 0.9, turn: 6 },
+		{ icon: 'inbox', name: m.common_inbox(), x: -5, y: 7.4, turn: 3, end: true }
+	];
 </script>
 
 {#snippet networks()}
 	{#each tags as tag (tag.icon)}
 		<span
 			data-slot="picture-piece"
+			data-end={tag.end ? '' : undefined}
 			style:--x="{tag.x}rem"
 			style:--y="{tag.y}rem"
 			style:--turn="{tag.turn}deg"

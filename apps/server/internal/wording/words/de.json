@@ -99,7 +99,7 @@
   "postmovo_notification_mention_body": "Jemand hat dich erwähnt.",
   "postmovo_notification_mention_by": "{author} hat dich auf {network} erwähnt.",
   "postmovo_notification_mention_title": "Neue Erwähnung",
-  "postmovo_notification_open_community": "Community öffnen",
+  "postmovo_notification_open_community": "Inbox öffnen",
   "postmovo_notification_published_body": "Er wurde auf allen ausgewählten Kanälen veröffentlicht.",
   "postmovo_notification_published_on": "Er wurde auf {channels} veröffentlicht.",
   "postmovo_notification_reply_failed_body": "Deine Antwort konnte nicht gesendet werden. Versuch es noch einmal in der Community.",

@@ -50,7 +50,7 @@
 			<Button
 				{...props}
 				variant="outline"
-				class="max-w-80"
+				class="max-w-96"
 				aria-label={label ? `${label}: ${current?.label ?? ''}` : undefined}
 				data-testid={testId}
 			>

@@ -133,7 +133,7 @@ export const mainEntries: readonly FrameEntry[] = [
 				icon: LayoutTemplate,
 				label: m.common_templates
 			},
-			{ id: 'feeds', href: '/create/feeds', icon: Rss, label: m.preview_feeds }
+			{ id: 'feeds', href: '/create/feeds', icon: Rss, label: m.postmovo_nav_feeds }
 		]
 	},
 	{ id: 'approvals', href: '/review', icon: BadgeCheck, label: m.postmovo_publish_approvals },

@@ -9,7 +9,7 @@
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { dotted, getLocaleTag } from '#lib/i18n.ts';
 	import {
 		mediaUsageKindLabel,
 		mediaUsageStatusLabel,
@@ -34,13 +34,11 @@
 		new Intl.DateTimeFormat(getLocaleTag(), { timeZone, dateStyle: 'medium', timeStyle: 'short' })
 	);
 	const about = (usage: MediaUsage) =>
-		[
+		dotted([
 			mediaUsageKindLabel(usage.kind),
 			usage.status && mediaUsageStatusLabel(usage.status),
 			usage.scheduled_at && moment.format(new Date(usage.scheduled_at))
-		]
-			.filter(Boolean)
-			.join(' · ');
+		]);
 </script>
 
 {#snippet row(usage: MediaUsage)}

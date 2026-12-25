@@ -148,7 +148,7 @@
 	};
 	const columns = $derived<TableColumn<FeedItem>[]>([
 		{ id: 'story', label: m.workflows_sample_title(), cell: story, fill: true, min: '20rem' },
-		...(selected ? [] : [{ id: 'feed', label: m.preview_feeds(), cell: feedCell }]),
+		...(selected ? [] : [{ id: 'feed', label: m.postmovo_nav_feeds(), cell: feedCell }]),
 		{
 			id: 'date',
 			label: m.workflows_date_only(),
@@ -191,7 +191,7 @@
 	<Toolbar.Root data-testid="feeds-toolbar">
 		<Toolbar.Fill>
 			<PickMenu
-				label={m.preview_feeds()}
+				label={m.postmovo_nav_feeds()}
 				value={selected?.id ?? ''}
 				options={feedOptions}
 				onpick={showFeed}
@@ -233,7 +233,7 @@
 {/snippet}
 
 <PageContainer
-	title={m.preview_feeds()}
+	title={m.postmovo_nav_feeds()}
 	themeIconRole="idea"
 	loading={Boolean(workspaceId) && feedsQuery.isPending}
 	loadingLayout="list"
@@ -284,7 +284,7 @@
 				</InlineNotice>
 			{:else}
 				<DataTable
-					label={m.preview_feeds()}
+					label={m.postmovo_nav_feeds()}
 					rows={items}
 					{columns}
 					rowId={(item) => item.id}

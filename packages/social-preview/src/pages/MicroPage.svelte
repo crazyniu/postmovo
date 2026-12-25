@@ -30,7 +30,7 @@
     <i style={`--avatar-tone: ${tone}`}>{name.slice(0, 1)}</i>
     <div>
       <header>
-        <strong>{name}</strong><span>@{account} · 2h</span><MoreHorizontal />
+        <strong>{name}</strong><span><bdi>@{account} · 2h</bdi></span><MoreHorizontal />
       </header>
       <p>{text}</p>
       <footer>
@@ -74,7 +74,7 @@
           ><strong>{model.identity.displayName || t().yourName}</strong>{#if model.identity.verified}<VerifiedBadge
               platform={model.platform}
             />{/if}</span
-        ><small>@{handle}</small></span
+        ><small><bdi>@{handle}</bdi></small></span
       >
       <MoreHorizontal aria-hidden="true" />
     </div>

@@ -8,6 +8,7 @@
 	import TruncatedText from '#lib/components/truncated-text.svelte';
 	import { formatSize, formatVideoDuration } from '#lib/media-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { dotted } from '#lib/i18n.ts';
 	import PlayMark from '../play-mark.svelte';
 	import type { Attachment } from './attachment.ts';
 	import MediaStill from './media-still.svelte';
@@ -78,7 +79,7 @@
 				<div class="min-w-0 flex-1">
 					<TruncatedText as="p" text={name} class="text-sm font-medium" />
 					<p class="mt-0.5 min-h-5 text-xs text-muted-foreground tabular-nums">
-						{details.join(' · ')}
+						{dotted(details)}
 					</p>
 				</div>
 				<Button

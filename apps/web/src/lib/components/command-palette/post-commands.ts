@@ -1,4 +1,5 @@
 import type { components } from '#lib/api/types.js';
+import { dotted } from '#lib/i18n.ts';
 import type { CommandPaletteItem } from './palette-store.svelte';
 
 export type PalettePost = Pick<
@@ -58,9 +59,7 @@ export function postPaletteItem(post: PalettePost, options: PostItemOptions): Co
 		label,
 		icon: 'publications',
 		keywords: options.query ? [options.query] : undefined,
-		context: [options.statusLabel(post.status), date ? options.formatDate(date) : '']
-			.filter(Boolean)
-			.join(' · '),
+		context: dotted([options.statusLabel(post.status), date ? options.formatDate(date) : '']),
 		run: () => options.open(`/publications/${encodeURIComponent(post.id)}`)
 	};
 }

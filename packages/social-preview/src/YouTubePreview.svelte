@@ -81,7 +81,7 @@
           <PreviewAvatar identity={model.identity} size={40} />
           <div>
             <strong>{model.identity.displayName || t().yourName}</strong>
-            <span>@{model.identity.handle.replace(/^@/u, "")}</span>
+            <span><bdi>@{model.identity.handle.replace(/^@/u, "")}</bdi></span>
           </div>
           <span class="subscribe">{t().subscribe}</span>
         </div>

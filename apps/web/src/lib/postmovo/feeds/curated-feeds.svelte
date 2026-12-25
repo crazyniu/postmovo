@@ -53,7 +53,7 @@
 					</span>
 					{#if followed.has(feedKey(feed.url))}
 						<span class="inline-flex items-center gap-1 text-muted-foreground">
-							<ThemeIcon role="check" class="size-4" />{m.preview_following()}
+							<ThemeIcon role="check" class="size-4" />{m.postmovo_feeds_added()}
 						</span>
 					{:else}
 						<Button

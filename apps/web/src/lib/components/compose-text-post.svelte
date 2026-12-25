@@ -129,7 +129,7 @@
 	import MediaProblems from '#lib/postmovo/composer/media-problems.svelte';
 	import { mediaProblems } from '#lib/postmovo/composer/media-problems.ts';
 	import { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
-	import { catalogWords } from '#lib/postmovo/composer/catalog-words.svelte.ts';
+	import { catalogWords, formatWords } from '#lib/postmovo/composer/catalog-words.svelte.ts';
 	import { leadingSettings } from '#lib/postmovo/composer/leading-settings.ts';
 	import { saysTheSame, writtenIn, type Written } from '#lib/postmovo/composer/cut-post.ts';
 	import { linksInPart, splitText } from '#lib/postmovo/composer/split-text.ts';
@@ -3043,14 +3043,6 @@
 		return issue.targetLabel ? `${issue.targetLabel}: ${issue.message}` : issue.message;
 	}
 
-	/** "Instagram Reel" stands under Instagram already, so it reads "Reel" there. */
-	function formatName(account: SocialAccount, label: string): string {
-		const network = `${destinationPlatformName(account)} `;
-		if (!label.startsWith(network)) return label;
-		const name = label.slice(network.length);
-		return name.charAt(0).toLocaleUpperCase() + name.slice(1);
-	}
-
 	/** Every file an account gets, over all parts of the post. */
 	function postFilesOf(account: SocialAccount): PostFile[] {
 		return posts
@@ -3085,7 +3077,7 @@
 		const current = requestedOutputProfiles[account.id] || resolved?.output_profile || '';
 		const options = (resolved?.available_formats ?? []).map((format) => ({
 			value: format.output_profile,
-			label: formatName(account, format.label)
+			label: formatWords(destinationPlatformName(account), format.label)
 		}));
 		if (current && !options.some((option) => option.value === current)) {
 			options.unshift({ value: current, label: current });

@@ -99,7 +99,7 @@
   "postmovo_notification_mention_body": "Вас упомянули.",
   "postmovo_notification_mention_by": "{author} упомянул(а) вас в {network}.",
   "postmovo_notification_mention_title": "Новое упоминание",
-  "postmovo_notification_open_community": "Открыть Сообщество",
+  "postmovo_notification_open_community": "Открыть входящие",
   "postmovo_notification_published_body": "Он опубликован во всех выбранных вами каналах.",
   "postmovo_notification_published_on": "Он опубликован в {channels}.",
   "postmovo_notification_reply_failed_body": "Не удалось отправить ваш ответ. Повторите попытку в разделе «Сообщество».",

@@ -20,6 +20,7 @@
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
+	import { dotted } from '#lib/i18n.ts';
 	import ApiButton from '../api/api-button.svelte';
 	import XRepliesNotice from '../billing/x-replies-notice.svelte';
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
@@ -137,7 +138,7 @@
 					commentCount(group.threads.reduce((sum, { replies }) => sum + 1 + replies.length, 0))
 				]
 			: [authorOf(group), nameOf(group.accountId)];
-		return [...parts, formatShortActivityTime(group.latestAt)].filter(Boolean).join(' · ');
+		return dotted([...parts, formatShortActivityTime(group.latestAt)]);
 	}
 	const authorOf = (group: PostGroup<EngagementItem>) => {
 		const mention = group.threads[0]?.comment;
@@ -370,13 +371,11 @@
 							<p class="font-medium">{nameOf(current.accountId)}</p>
 							<p dir="auto" class="line-clamp-3">{current.title}</p>
 							<p class="text-muted-foreground">
-								{[
+								{dotted([
 									commentCount(total),
 									current.unanswered > 0 &&
 										m.postmovo_home_unanswered({ count: current.unanswered })
-								]
-									.filter(Boolean)
-									.join(' · ')}
+								])}
 							</p>
 						</div>
 					</div>

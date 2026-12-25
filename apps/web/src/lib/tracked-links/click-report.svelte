@@ -7,7 +7,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ChartCard from '#lib/postmovo/kit/chart-card.svelte';
 	import ListHeading from '#lib/postmovo/kit/list-heading.svelte';
@@ -199,13 +199,11 @@
 		{/if}
 
 		<p class="text-xs text-muted-foreground">
-			{[
+			{dotted([
 				updated ? m.links_updated({ time: updated }) : '',
 				report.partial ? m.links_partial() : '',
 				m.links_method()
-			]
-				.filter(Boolean)
-				.join(' · ')}
+			])}
 		</p>
 	{/if}
 </section>

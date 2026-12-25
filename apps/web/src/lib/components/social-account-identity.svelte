@@ -2,6 +2,7 @@
 	import TruncatedText from '#lib/components/truncated-text.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { cn, getPlatformKey, getPlatformName } from '#lib/utils.ts';
+	import { dotted } from '#lib/i18n.ts';
 
 	interface Props {
 		name: string;
@@ -53,7 +54,7 @@
 				data-slot="social-account-platform"
 				class="block truncate text-xs text-muted-foreground"
 			>
-				{detail ? `${platformName} · ${detail}` : platformName}
+				{dotted([platformName, detail])}
 			</span>
 		</span>
 	{/if}

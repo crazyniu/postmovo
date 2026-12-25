@@ -99,7 +99,7 @@
   "postmovo_notification_mention_body": "Niekto vás spomenul.",
   "postmovo_notification_mention_by": "{author} vás spomenul na {network}.",
   "postmovo_notification_mention_title": "Nová zmienka",
-  "postmovo_notification_open_community": "Otvoriť Komunitu",
+  "postmovo_notification_open_community": "Otvoriť doručené",
   "postmovo_notification_published_body": "Zverejnilo sa to na všetkých vybraných kanáloch.",
   "postmovo_notification_published_on": "Zverejnilo sa to na: {channels}.",
   "postmovo_notification_reply_failed_body": "Odpoveď sa nepodarilo odoslať. Skúste to znova v Komunite.",

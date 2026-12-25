@@ -21,6 +21,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformKey, getPlatformName, socialAccountName } from '#lib/utils.ts';
+	import { dotted } from '#lib/i18n.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { channelGroupsQueryOptions, saveChannelGroup } from '../channel-groups/api.ts';
 	import { groupAccountIds, type ChannelGroup } from '../channel-groups/groups.ts';
@@ -156,7 +157,7 @@
 </script>
 
 <Toolbar.Root data-testid="composer-accounts-toolbar">
-	<Toolbar.Fill>
+	<Toolbar.Fill narrow>
 		<ListSearch
 			label={m.postmovo_composer_channels_search()}
 			clearLabel={m.posts_clear_search()}
@@ -236,7 +237,7 @@
 		{#each shown as account (account.id)}
 			{@const on = selected.has(account.id)}
 			{@const words = about(account)}
-			<Tip label={words.join(' · ')}>
+			<Tip label={dotted(words)}>
 				{#snippet trigger(props)}
 					<button
 						{...props}

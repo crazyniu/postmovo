@@ -19,6 +19,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { socialAccountName } from '#lib/utils.ts';
+	import { dotted } from '#lib/i18n.ts';
 
 	interface Props {
 		workspaceId: string;
@@ -85,9 +86,7 @@
 			type="button"
 			aria-pressed="true"
 			disabled={props.disabled}
-			title={[name, ...issues, note, m.postmovo_composer_channel_remove()]
-				.filter(Boolean)
-				.join(' · ')}
+			title={dotted([name, ...issues, note, m.postmovo_composer_channel_remove()])}
 			class="group/chosen relative shrink-0 rounded-full transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed [@media(pointer:coarse)]:p-1"
 			onclick={() => props.onToggle(account)}
 			data-testid="composer-channel"
@@ -180,7 +179,7 @@
 										<ThemeIcon role="lock" class="size-3" />{m.postmovo_plan_locked_channel()}
 									</span>
 								{:else if issues.length > 0}
-									<span class="truncate text-xs text-destructive">{issues.join(' · ')}</span>
+									<span class="truncate text-xs text-destructive">{dotted(issues)}</span>
 								{:else if note}
 									<span class="truncate text-xs text-muted-foreground">{note}</span>
 								{/if}

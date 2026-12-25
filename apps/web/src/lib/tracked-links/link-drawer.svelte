@@ -12,7 +12,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import { errorStatus, toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ActionButtons from '#lib/postmovo/kit/action-buttons.svelte';
 	import type { MoreAction } from '#lib/postmovo/kit/actions.ts';
@@ -166,10 +166,12 @@
 									<div data-slot="choice">
 										<div class="grid min-w-0 gap-1">
 											<p class="text-muted-foreground">
-												v{version.revision} · {formatMoment(version.changed_at)}
-												{#if version.status === 'paused'}
-													· {m.workflows_paused()}{:else if version.status === 'archived'}
-													· {m.engagement_archived()}{/if}
+												{dotted([
+													`v${version.revision}`,
+													formatMoment(version.changed_at),
+													version.status === 'paused' && m.workflows_paused(),
+													version.status === 'archived' && m.engagement_archived()
+												])}
 											</p>
 											{#if version.targets?.length}
 												{#each version.targets as target (target.url)}

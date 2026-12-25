@@ -42,7 +42,7 @@
 	<Popover.Trigger>
 		{#snippet child({ props })}
 			<Button {...props} variant="outline" data-testid="top-bar-feedback">
-				<Heart aria-hidden="true" />{m.review_feedback()}
+				<Heart aria-hidden="true" />{m.postmovo_nav_feedback()}
 			</Button>
 		{/snippet}
 	</Popover.Trigger>
@@ -53,7 +53,7 @@
 				class="min-h-24 resize-none"
 				maxlength={maxLength}
 				placeholder={m.postmovo_feedback_placeholder()}
-				aria-label={m.review_feedback()}
+				aria-label={m.postmovo_nav_feedback()}
 				aria-invalid={failure ? true : undefined}
 				onkeydown={(event) => {
 					if (isSubmitShortcut(event)) void send();

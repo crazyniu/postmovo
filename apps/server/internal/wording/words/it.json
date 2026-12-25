@@ -99,7 +99,7 @@
   "postmovo_notification_mention_body": "Qualcuno ti ha menzionato.",
   "postmovo_notification_mention_by": "{author} ti ha menzionato su {network}.",
   "postmovo_notification_mention_title": "Nuova menzione",
-  "postmovo_notification_open_community": "Apri Community",
+  "postmovo_notification_open_community": "Apri Posta in arrivo",
   "postmovo_notification_published_body": "È stato pubblicato su tutti i canali che hai scelto.",
   "postmovo_notification_published_on": "È stato pubblicato su {channels}.",
   "postmovo_notification_reply_failed_body": "Non è stato possibile inviare la tua risposta. Riprova in Community.",
@@ -107,9 +107,9 @@
   "postmovo_plan_choose": "Scegli un piano",
   "postmovo_publish_reconnect_channel": "Ricollega canale",
   "review_changes_requested": "Modifiche richieste",
-  "settings_role_admin": "Ammin",
+  "settings_role_admin": "Admin",
   "settings_role_approver": "Approvatore",
-  "settings_role_editor": "Editore",
+  "settings_role_editor": "Editor",
   "settings_role_viewer": "Visualizzatore",
   "workspace_activation_view_publication": "Visualizza post"
 }

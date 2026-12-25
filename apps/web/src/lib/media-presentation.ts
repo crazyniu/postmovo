@@ -1,6 +1,6 @@
 import type { components } from '#lib/api/types.js';
 import { m } from '#lib/paraglide/messages.js';
-import { getLocaleTag } from './i18n';
+import { getLocaleTag, isolated } from './i18n';
 import { formatBytes as formatByteSize } from './byte-size';
 
 export type MediaListResponseItem = components['schemas']['MediaListItem'];
@@ -45,13 +45,12 @@ export function formatSize(
 	bytes: number,
 	opts?: { locale?: string; maximumFractionDigits?: number }
 ): string {
-	return (
-		formatByteSize(bytes, {
-			locale: opts?.locale ?? getLocaleTag(),
-			maximumFractionDigits: opts?.maximumFractionDigits,
-			base: 'iec'
-		}) ?? '—'
-	);
+	const size = formatByteSize(bytes, {
+		locale: opts?.locale ?? getLocaleTag(),
+		maximumFractionDigits: opts?.maximumFractionDigits,
+		base: 'iec'
+	});
+	return size ? isolated(size) : '—';
 }
 
 export function formatVideoDuration(milliseconds: number): string {

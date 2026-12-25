@@ -31,6 +31,21 @@ export function getCurrentLocale(): Locale {
 	return getLocale();
 }
 
+/**
+ * The parts of one line with a dot between them; empty ones are left out. In a
+ * right-to-left language each part is isolated: otherwise the number of
+ * "Facebook · 25 ديسمبر" is read with the network and the date falls apart.
+ */
+export function dotted(parts: readonly (string | number | false | null | undefined)[]): string {
+	const said = parts.filter((part) => part || part === 0);
+	return said.map((part) => isolated(String(part))).join(' · ');
+}
+
+/** A handle, a size or a date that keeps its own order inside right-to-left text. */
+export function isolated(text: string): string {
+	return getTextDirection() === 'rtl' ? `\u2068${text}\u2069` : text;
+}
+
 export function getLocaleTag(locale: Locale = getCurrentLocale()): string {
 	switch (locale) {
 		case 'es':

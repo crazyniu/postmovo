@@ -11,7 +11,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryGET } from '#lib/query/transport.ts';
 	import { formatActivityTime } from '#lib/relative-time.ts';
@@ -54,7 +54,7 @@
 	}));
 	const details = $derived(connection.data);
 	const subtitle = $derived(
-		[socialAccountHandle(account), getPlatformName(account.platform)].filter(Boolean).join(' · ')
+		dotted([socialAccountHandle(account), getPlatformName(account.platform)])
 	);
 	const kind = $derived(connectedAccountKind(account));
 	const day = (value: string) =>

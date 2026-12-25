@@ -54,15 +54,16 @@ function localizeSetting(setting: Setting): Setting {
 	};
 }
 
+/** A format under its network's name: "Instagram Reel" is "Reel" there. */
+export function formatWords(network: string, label: string): string {
+	const own = label.startsWith(`${network} `) ? label.slice(network.length + 1) : label;
+	return catalogWords(own.charAt(0).toUpperCase() + own.slice(1));
+}
+
 /** One channel's settings, notices and problems in the reader's language. */
 export function localizeCapability(capability: Capability): Capability {
 	return {
 		...capability,
-		available_formats:
-			capability.available_formats?.map((format) => ({
-				...format,
-				label: catalogWords(format.label)
-			})) ?? null,
 		settings: capability.settings?.map(localizeSetting),
 		setting_groups:
 			capability.setting_groups?.map((group) => ({

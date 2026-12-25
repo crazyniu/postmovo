@@ -99,7 +99,7 @@
   "postmovo_notification_mention_body": "あなたがメンションされました。",
   "postmovo_notification_mention_by": "{author}さんが{network}でメンションしました。",
   "postmovo_notification_mention_title": "新しいメンション",
-  "postmovo_notification_open_community": "コミュニティを開く",
+  "postmovo_notification_open_community": "受信箱を開く",
   "postmovo_notification_published_body": "選択したすべてのチャンネルで公開されました。",
   "postmovo_notification_published_on": "{channels}で公開されました。",
   "postmovo_notification_reply_failed_body": "返信を送信できませんでした。コミュニティでもう一度お試しください。",
