@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { client } from '#lib/api/client.ts';
+import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+import { createPostDates } from '../publish/post-dates.ts';
 import { accepted, clearPage, renderPage } from '../kit/page.test-support.ts';
 import QueuesPage from './queues-page.svelte';
 import '../../../routes/layout.css';
@@ -81,4 +83,36 @@ it('pauses a queue from its row once that is confirmed', async () => {
 	expect(send).toHaveBeenCalledExactlyOnceWith('/accounts/{id}/queue/pause', {
 		params: { path: { id: 'a' } }
 	});
+});
+
+it('lists the next time and channels only for the queues that are shown', async () => {
+	const first = post(3, 'a');
+	renderPage(QueuesPage, {
+		'/accounts': [account('a', 'Little Joy'), account('b', 'Joy Shop')],
+		'/social-sets': [],
+		'/publications': [
+			{
+				...first,
+				source_text: 'Split post',
+				renditions: [
+					...first.renditions,
+					{
+						...post(20, 'b').renditions[0],
+						schedule_override: post(20, 'b').scheduled_at
+					}
+				]
+			},
+			{ ...post(9, 'b'), source_text: 'Shop first' }
+		],
+		'/posting-schedules': [],
+		'/posting-schedules/channel-settings': { effective_timezone: 'UTC' }
+	});
+	await expect.poll(waiting).toEqual(['Split post', 'Shop first']);
+	await page.getByRole('searchbox', { name: 'Search' }).fill('shop');
+	await expect.poll(waiting).toEqual(['Shop first', 'Split post']);
+	const split = page.getByTestId('queues-waiting-post').nth(1);
+	const dates = createPostDates(workspaceCtx.settings.timezone || 'UTC');
+	await expect.element(split).toHaveTextContent(dates.moment(post(20, 'b').scheduled_at));
+	await expect.element(split).toHaveTextContent('Joy Shop');
+	await expect.element(split).not.toHaveTextContent('Little Joy');
 });

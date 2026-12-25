@@ -20,8 +20,8 @@
 	import PostNetworks from '../publish/post-networks.svelte';
 	import { postRow } from '../publish/post-row.ts';
 	import { excerptText, sharedTitle } from '../publish/post-title.ts';
-	import { sortPosts, type PostRow } from '../publish/post-views.ts';
-	import type { Publication } from '../publish/queue.ts';
+	import type { PostRow } from '../publish/post-views.ts';
+	import { renditionTime, type Publication } from '../publish/queue.ts';
 
 	let {
 		workspaceId,
@@ -51,16 +51,19 @@
 	const shownIds = $derived(new Set(shown.map((account) => account.id)));
 	const posts = $derived.by(() => {
 		const all = (waiting.data?.pages ?? []).flatMap((page) => page.items);
-		return sortPosts(
-			all.filter((post) =>
-				(post.renditions ?? []).some(
+		return all
+			.flatMap((post) => {
+				const entry = (post.renditions ?? []).filter(
 					(item) => item.status === 'scheduled' && shownIds.has(item.social_account_id)
-				)
-			),
-			'oldest'
-		);
+				);
+				if (!entry.length) return [];
+				const row = postRow(post, { accountByID, paused }, entry);
+				const at = entry.map((item) => renditionTime(post, item)).filter(Boolean).sort()[0];
+				return [{ ...row, at: at || row.at }];
+			})
+			.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 	});
-	const rows = $derived(posts.slice(0, most).map((post) => postRow(post, { accountByID, paused })));
+	const rows = $derived(posts.slice(0, most));
 	const everyHref = $derived.by(() => {
 		const query = new URLSearchParams({ status: 'scheduled', sort: 'oldest' });
 		const picked = channelSelectionParams([...shownIds], [...accountByID.keys()]);
