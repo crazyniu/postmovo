@@ -738,7 +738,7 @@
 			display: none;
 		}
 	}
-	@media (max-width: 1120px) {
+	@media (max-width: 1160px) {
 		.pm-mega--integrations {
 			padding: 22px 18px 20px;
 		}
@@ -752,7 +752,7 @@
 			font-size: 14px;
 		}
 	}
-	@media (max-width: 1100px) {
+	@media (max-width: 1140px) {
 		.pm-nav-links,
 		.pm-nav-lang,
 		.pm-nav-login {
