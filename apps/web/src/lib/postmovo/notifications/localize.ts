@@ -26,6 +26,9 @@ interface Facts {
 	text?: string;
 	url?: string;
 	workspace_name?: string;
+	account_id?: string;
+	publication_id?: string;
+	rendition_id?: string;
 }
 
 interface Words {
@@ -38,7 +41,7 @@ interface Rewrite {
 	title: () => string;
 	body: (facts: Facts) => string;
 	action: () => string;
-	href: (old: string) => string;
+	href: (old: string, facts: Facts) => string;
 }
 
 function postHref(old: string): string {
@@ -66,8 +69,12 @@ function listed(names: string[] | null | undefined): string {
 	return names?.length ? new Intl.ListFormat(getLocaleTag()).format(names) : '';
 }
 
-const channelsHref = () => '/connections';
-const communityHref = () => '/community';
+/** The channel's own panel, where it is signed in again. */
+const channelsHref = (_: string, { account_id: account }: Facts) =>
+	account ? `/connections?${new URLSearchParams({ account_id: account })}` : '/connections';
+/** The post the comment is on, opened in the Inbox, when the event names it. */
+const communityHref = (_: string, { publication_id: publication, rendition_id: post }: Facts) =>
+	publication && post ? `/community?${new URLSearchParams({ post, publication })}` : '/community';
 
 // Keyed by the server's title: one type can carry several situations.
 const rewrites = new Map<string, Rewrite>([
@@ -330,6 +337,6 @@ export function localizeNotification(notification: Notification): Notification {
 	return said(
 		notification,
 		{ title: rewrite.title(), body: rewrite.body(facts), action: rewrite.action() },
-		rewrite.href(notification.href)
+		rewrite.href(notification.href, facts)
 	);
 }

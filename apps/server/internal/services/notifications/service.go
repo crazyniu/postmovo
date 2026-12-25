@@ -709,7 +709,7 @@ func (s *Service) enqueueEmailWithDB(ctx context.Context, db bun.IDB, input crea
 	if dedupKey := strings.TrimSpace(input.DedupKey); dedupKey != "" {
 		jobID = uuid.NewSHA1(uuid.NameSpaceOID, []byte(input.UserID+"\x00"+dedupKey)).String()
 	}
-	href := strings.TrimSpace(input.Href)
+	href := inWorkspace(strings.TrimSpace(input.Href), strings.TrimSpace(input.WorkspaceID))
 	if !isSafeLocalNotificationHref(href) {
 		href = ""
 	}
@@ -761,7 +761,7 @@ func (s *Service) enqueueDigestItemWithDB(ctx context.Context, db bun.IDB, input
 	if dedupKey != "" {
 		itemID = uuid.NewSHA1(uuid.NameSpaceOID, []byte("notification-digest-item\x00"+input.UserID+"\x00"+dedupKey)).String()
 	}
-	href := strings.TrimSpace(input.Href)
+	href := inWorkspace(strings.TrimSpace(input.Href), strings.TrimSpace(input.WorkspaceID))
 	if !isSafeLocalNotificationHref(href) {
 		href = ""
 	}

@@ -220,16 +220,21 @@ type ReplyFailedFacts struct {
 	WorkspaceID     string
 	EngagementID    string
 	AttemptID       string
+	PublicationID   string
+	RenditionID     string
 	Provider        string
 	// Action is what the person asked for: a reply, or a change to a comment.
 	Action string
 }
 
 func NewReplyFailedOutcome(facts ReplyFailedFacts) (Outcome, error) {
+	payload := map[string]any{"engagement_id": facts.EngagementID, "attempt_id": facts.AttemptID, "provider": facts.Provider, "action": facts.Action}
+	putOptionalFact(payload, "publication_id", facts.PublicationID)
+	putOptionalFact(payload, "rendition_id", facts.RenditionID)
 	return newOutcome(semanticOutcome{
 		recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID,
 		topic: TypeReplyFailed, eventID: facts.AttemptID,
-		payload: map[string]any{"engagement_id": facts.EngagementID, "attempt_id": facts.AttemptID, "provider": facts.Provider, "action": facts.Action},
+		payload: payload,
 	})
 }
 

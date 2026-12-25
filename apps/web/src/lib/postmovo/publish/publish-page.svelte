@@ -35,6 +35,7 @@
 	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
 	import FirstChannel from '../channels/first-channel.svelte';
 	import { refreshSignedOut } from '../channels/reconnect.ts';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import FilterMenu from '../kit/filter-menu.svelte';
 	import LoadMore from '../kit/load-more.svelte';
 	import type { PickOption } from '../kit/options.ts';
@@ -79,6 +80,7 @@
 
 	let { view = 'list' }: { view?: 'list' | 'calendar' } = $props();
 
+	followLinkWorkspace();
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
 	const canEdit = $derived(Boolean(workspace?.can_edit));
@@ -299,7 +301,10 @@
 	// Older links name a post as ?publication=<id>: they go to its own page.
 	$effect(() => {
 		const id = page.url.searchParams.get('publication');
-		if (id) void goto(resolveAppPath(`/publications/${encodeURIComponent(id)}`), { replace: true });
+		if (!id) return;
+		const home = page.url.searchParams.get('workspace_id');
+		const query = home ? `?${new URLSearchParams({ workspace_id: home })}` : '';
+		void goto(resolveAppPath(`/publications/${encodeURIComponent(id)}${query}`), { replace: true });
 	});
 	// A notice about a video that waits opens its details over the list. One that
 	// is no longer planned has its own page.

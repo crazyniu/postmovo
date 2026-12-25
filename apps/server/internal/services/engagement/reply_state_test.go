@@ -56,6 +56,10 @@ func TestReplyThatCannotBeSentWaitsForAnAnswerAgain(t *testing.T) {
 		require.Empty(t, item.ReplyBody)
 		require.Equal(t, int64(attempt+1), failures(), "each failed reply is reported")
 	}
+	var report models.UserNotification
+	require.NoError(t, s.db.NewSelect().Model(&report).
+		Where("user_id = 'u' AND type = ?", notifications.TypeReplyFailed).Limit(1).Scan(t.Context()))
+	require.Contains(t, report.PayloadJSON, `"publication_id":"p"`, "the report opens the comment's post")
 
 	s.tokenSource = moderationTokens{}
 	require.NoError(t, runReply(t, s, "Thanks again", "third"))

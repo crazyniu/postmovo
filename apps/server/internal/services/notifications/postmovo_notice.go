@@ -38,6 +38,30 @@ func inReadersWords(ctx context.Context, db bun.IDB, input createInput) (createI
 	return input, nil
 }
 
+// inWorkspace names the workspace a mail is about in its address: its reader may
+// have another one open, where the page shows nothing of what the mail says.
+func inWorkspace(href, workspaceID string) string {
+	parsed, err := url.Parse(href)
+	if err != nil || href == "" || workspaceID == "" || parsed.Query().Has("workspace_id") {
+		return href
+	}
+	separator := "?"
+	if parsed.RawQuery != "" {
+		separator = "&"
+	}
+	return href + separator + "workspace_id=" + url.QueryEscape(workspaceID)
+}
+
+// commentsAddress is the post a comment is on, opened in the Inbox, or the
+// Inbox when the event names no post.
+func commentsAddress(f facts) string {
+	post := models.Rendition{ID: f.text("rendition_id"), PublicationID: f.text("publication_id")}
+	if post.ID == "" || post.PublicationID == "" {
+		return "/community"
+	}
+	return CommentsPath(post)
+}
+
 // readerLanguage is the language a person last read the app in, empty when the
 // app has not told yet.
 func readerLanguage(ctx context.Context, db bun.IDB, userID string) (string, error) {
@@ -125,7 +149,7 @@ func postNotice(w wording.Words, topic string, f facts) notice {
 func channelNotice(w wording.Words, f facts) notice {
 	text := notice{
 		title: w.Say("postmovo_notification_channel_title"), body: w.Say("postmovo_notification_channel_body"),
-		action: w.Say("postmovo_publish_reconnect_channel"), href: "/settings?tab=channels",
+		action: w.Say("postmovo_publish_reconnect_channel"), href: channelAddress(f),
 	}
 	channel := f.text("account_label")
 	if provider := f.text("provider"); channel != "" && provider != "" {
@@ -143,10 +167,18 @@ func channelNotice(w wording.Words, f facts) notice {
 	return text
 }
 
+// channelAddress is the channel's own panel, where it is signed in again.
+func channelAddress(f facts) string {
+	if account := f.text("account_id"); account != "" {
+		return "/settings?tab=channels&account_id=" + url.QueryEscape(account)
+	}
+	return "/settings?tab=channels"
+}
+
 func commentNotice(w wording.Words, f facts) notice {
 	author, network := f.text("author_name"), capabilities.ProviderDisplayName(f.text("provider"))
 	named := author != "" && f.text("provider") != ""
-	text := notice{action: w.Say("postmovo_notification_open_community"), href: "/community"}
+	text := notice{action: w.Say("postmovo_notification_open_community"), href: commentsAddress(f)}
 	switch f.text("activity_kind") {
 	case "mention":
 		text.title, text.body = w.Say("postmovo_notification_mention_title"), w.Say("postmovo_notification_mention_body")
@@ -166,7 +198,7 @@ func commentNotice(w wording.Words, f facts) notice {
 }
 
 func replyNotice(w wording.Words, f facts) notice {
-	text := notice{action: w.Say("postmovo_notification_open_community"), href: "/community"}
+	text := notice{action: w.Say("postmovo_notification_open_community"), href: commentsAddress(f)}
 	switch f.text("action") {
 	case "", "reply":
 		text.title, text.body = w.Say("postmovo_notification_reply_failed_title"), w.Say("postmovo_notification_reply_failed_body")

@@ -4,19 +4,28 @@ import { untrack } from 'svelte';
 import { page } from '$app/state';
 import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 
-/** Switches to the link's workspace once. Call it while a component is set up. */
+/**
+ * Switches to the link's workspace once. The address keeps naming it while its
+ * filters change, so somebody who goes on to another workspace stays there.
+ * Call it while a component is set up.
+ */
 export function followLinkWorkspace() {
 	const wanted = $derived(page.url.searchParams.get('workspace_id') ?? '');
 	const arrived = $derived(!wanted || workspaceCtx.currentWorkspace?.id === wanted);
-	let followed = $state('');
+	let followed = '';
+	let settled = $state('');
 	$effect(() => {
-		const { href } = page.url;
 		const { workspaces, loading } = workspaceCtx;
-		if (!wanted || followed === href || loading || workspaces.length === 0) return;
+		if (followed === wanted || loading || workspaces.length === 0) return;
+		followed = wanted;
 		untrack(() => {
-			followed = href;
-			const target = workspaces.find(({ id }) => id === wanted);
-			if (target && !arrived) void workspaceCtx.setWorkspace(target, () => page.url.href === href);
+			const link = wanted;
+			const target = workspaces.find(({ id }) => id === link);
+			if (!target || arrived) settled = link;
+			else
+				void workspaceCtx
+					.setWorkspace(target, () => wanted === link)
+					.finally(() => (settled = link));
 		});
 	});
 	return {
@@ -24,9 +33,9 @@ export function followLinkWorkspace() {
 		get arrived(): boolean {
 			return arrived;
 		},
-		/** The switch is still to come. False also when the person has no such workspace. */
+		/** The switch is not done yet. False also when the person has no such workspace. */
 		get pending(): boolean {
-			return !arrived && followed !== page.url.href;
+			return !arrived && settled !== wanted;
 		}
 	};
 }

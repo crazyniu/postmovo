@@ -369,7 +369,7 @@ func (s *Service) enqueueQueueReminderEmail(
 	payload, err := json.Marshal(emailDeliveryJob{
 		DeliveryID: deliveryID, Classification: EmailClassificationQueueReminder,
 		UserID: subscription.UserID, WorkspaceID: subscription.WorkspaceID, WorkspaceScopeKnown: true,
-		Type: string(kind), Title: title, Body: body, ActionLabel: words.Say("postmovo_notice_open_calendar"), Href: "/calendar",
+		Type: string(kind), Title: title, Body: body, ActionLabel: words.Say("postmovo_notice_open_calendar"), Href: inWorkspace("/calendar", subscription.WorkspaceID),
 		QueueRunwayDays: subscription.RunwayDays,
 	})
 	if err != nil {
