@@ -11,7 +11,7 @@
 	import PageContainer from '#lib/components/page-container.svelte';
 	import { downloadBlob } from '#lib/download-blob.ts';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { commaList } from '#lib/i18n.ts';
+	import { commaList, dotted } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
@@ -194,13 +194,11 @@
 			overview,
 			kpis,
 			posts: overview?.content ?? [],
-			subtitle: [
+			subtitle: dotted([
 				dateRange(days),
 				chosenNames,
 				tagNames && m.postmovo_report_tags({ tags: tagNames })
-			]
-				.filter(Boolean)
-				.join(' · '),
+			]),
 			compared: previousDates
 				? m.postmovo_insights_compared({ range: dateRange(days), previous: previousDates })
 				: dateRange(days),

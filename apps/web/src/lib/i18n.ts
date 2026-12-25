@@ -37,13 +37,21 @@ export function getCurrentLocale(): Locale {
  * "Facebook · 25 ديسمبر" is read with the network and the date falls apart.
  */
 export function dotted(parts: readonly (string | number | false | null | undefined)[]): string {
-	const said = parts.filter((part) => part || part === 0);
-	return said.map((part) => isolated(String(part))).join(' · ');
+	return joined(parts.filter((part) => part || part === 0).map(String), ' · ');
 }
 
 /** Names one after the other, with the comma of the reader's language. */
 export function commaList(names: readonly string[]): string {
-	return names.map(isolated).join(comma(getCurrentLocale()));
+	return joined(names, comma(getCurrentLocale()));
+}
+
+/**
+ * A `<bdi>` or an isolate around the text takes its direction from the first letter outside the
+ * isolated parts. There is none, so a mark at the start says it: from right to left.
+ */
+function joined(parts: readonly string[], separator: string): string {
+	const text = parts.map(isolated).join(separator);
+	return text && getTextDirection() === 'rtl' ? `\u200f${text}` : text;
 }
 
 function comma(locale: Locale): string {

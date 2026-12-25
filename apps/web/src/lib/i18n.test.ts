@@ -1,18 +1,22 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { offlineTranslations } from './offline-translations';
-import { commaList, getLocaleRegion, getLocaleTag, localeLabels } from './i18n';
+import { commaList, dotted, getLocaleRegion, getLocaleTag, localeLabels } from './i18n';
 import { baseLocale, getTextDirection, overwriteGetLocale } from './paraglide/runtime';
 
 afterEach(() => overwriteGetLocale(() => baseLocale));
 
-it('lists names with the comma of the language, each in its own order in Arabic', () => {
+it('lists names with the comma of the language, and from right to left in Arabic', () => {
 	expect(commaList(['Facebook', 'X (Twitter)'])).toBe('Facebook, X (Twitter)');
 	overwriteGetLocale(() => 'ja');
 	expect(commaList(['Facebook', 'X (Twitter)'])).toBe('Facebook、X (Twitter)');
 	overwriteGetLocale(() => 'ar');
+	// Each name keeps its own order. Without the mark at the start a list inside another isolate
+	// runs from left to right, the last name first.
 	expect(commaList(['Facebook', 'X (Twitter)'])).toBe(
-		'\u2068Facebook\u2069، \u2068X (Twitter)\u2069'
+		'\u200f\u2068Facebook\u2069، \u2068X (Twitter)\u2069'
 	);
+	expect(dotted(['Facebook', null, 25])).toBe('\u200f\u2068Facebook\u2069 · \u206825\u2069');
+	expect(commaList([])).toBe('');
 });
 
 describe('Arabic locale formatting', () => {
