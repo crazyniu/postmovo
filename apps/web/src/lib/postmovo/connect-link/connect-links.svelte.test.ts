@@ -54,7 +54,7 @@ it('makes a link for one network and copies it, and copies or revokes only one t
 	await expect.element(rows.nth(2)).toHaveTextContent('Any network');
 	await expect.element(rows.nth(2)).toHaveTextContent('Expired');
 
-	await page.getByRole('button', { name: 'Platform' }).first().click();
+	await page.getByRole('combobox', { name: 'Platform' }).click();
 	await page.getByRole('option', { name: 'Slack' }).click();
 	await page.getByRole('button', { name: 'Create link' }).click();
 	await expect.poll(() => copied.mock.calls).toEqual([['https://app.example/connect/new']]);
