@@ -51,6 +51,10 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 			TypePostReview, facts{"state": "pending", "review_ids": []string{"a", "b"}},
 			notice{"2 posts ready for your review", "Approve them or ask for changes.", "Review now", ""},
 		},
+		"a post to review": {
+			TypePostReview, facts{"state": "pending", "review_id": "a", "actor_name": "Mia", "text": "Opening day"},
+			notice{"Post ready for your review", "Mia: Opening day", "Review now", ""},
+		},
 		"approved by a client": {
 			TypePostReview, facts{"state": "approved", "review_ids": []string{"a", "b"}, "actor_name": "Mia"},
 			notice{"2 posts approved", "Mia approved them. They’re scheduled and go out by themselves.", "View posts", ""},
@@ -66,6 +70,10 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 		"changes": {
 			TypePostReview, facts{"state": "changes_requested"},
 			notice{"Changes requested", "Read the feedback and send a new version for review.", "View post", ""},
+		},
+		"changes in the reviewer’s words": {
+			TypePostReview, facts{"state": "changes_requested", "actor_name": "Mia", "text": "Use the new price."},
+			notice{"Changes requested", "Mia: Use the new price.", "View post", ""},
 		},
 		"a YouTube video to approve": {
 			TypePostReview, facts{"state": "youtube_video"},

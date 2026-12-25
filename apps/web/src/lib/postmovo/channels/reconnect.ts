@@ -11,7 +11,7 @@ import { connectDialog } from './connect-dialog.svelte.ts';
 export function reconnectAction(account: SocialAccount | undefined): (() => void) | undefined {
 	if (!account || !workspaceCtx.currentWorkspace?.can_connect) return undefined;
 	if (!channelNeedsReconnect(account)) return undefined;
-	return () => connectDialog.show(account.platform);
+	return () => connectDialog.reconnect(account);
 }
 
 /** Publishing found out that a channel is signed out: read the channels again. */

@@ -16,7 +16,7 @@
 	import NumbersSection from './numbers-section.svelte';
 	import { createPostAnalytics } from './post-analytics.svelte.ts';
 	import { postRow } from './post-row.ts';
-	import { sharedTitle } from './post-title.ts';
+	import { sharedTitle, titleAbove } from './post-title.ts';
 	import PostWords from './post-words.svelte';
 
 	type Publication = components['schemas']['PublicationResponse'];
@@ -51,7 +51,7 @@
 	let historyOpen = $state(false);
 	const renditions = $derived(publication.renditions ?? []);
 	const row = $derived(postRow(publication, { accountByID: new Map(), paused: new Set() }));
-	const title = $derived(sharedTitle(publication));
+	const title = $derived(titleAbove(sharedTitle(publication), blocks[0]?.body ?? ''));
 	const sent = $derived(
 		showNumbers ? renditions.filter((rendition) => rendition.status === 'published') : []
 	);

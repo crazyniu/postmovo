@@ -191,7 +191,7 @@
 						? m.video_editor_gate_reconnect_cta()
 						: m.postmovo_channel_refresh(),
 				icon: 'refresh',
-				run: () => connectDialog.show(account.platform)
+				run: () => connectDialog.reconnect(account)
 			});
 		if (canConnect)
 			actions.push(
@@ -313,7 +313,7 @@
 	<span class="flex items-center gap-2">
 		<ConnectionStatus status={statusOf(account)} />
 		{#if canConnect && statusOf(account) === 'reconnect'}
-			<Button variant="outline" onclick={() => connectDialog.show(account.platform)}
+			<Button variant="outline" onclick={() => connectDialog.reconnect(account)}
 				>{m.video_editor_gate_reconnect_cta()}</Button
 			>
 		{/if}

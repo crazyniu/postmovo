@@ -74,10 +74,8 @@
 	import {
 		nextPostingSlotQueryOptions,
 		publicationDetailQueryOptions,
-		publicationReviewsQueryOptions,
 		schedulingQueryKeys
 	} from '@openpost/query-catalog';
-	import { publicationReviewQueryAPI } from '#lib/query/publication-reviews.ts';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { schedulingQueryAPI } from '#lib/query/scheduling.ts';
@@ -109,8 +107,9 @@
 	import { composerHeader } from '#lib/postmovo/composer/composer-header.svelte.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
 	import { needsAttention } from '#lib/delivery-outcome.ts';
-	import { unsentPart } from '#lib/delivery-presentation.ts';
-	import { duplicatePublicationAsDraft } from '#lib/publications/post-actions.ts';
+	import { draftToMend } from '#lib/publications/post-actions.ts';
+	import { refusalsOf } from '#lib/postmovo/composer/refusals.ts';
+	import { createRequestedChanges } from '#lib/postmovo/approvals/requested-changes.svelte.ts';
 	import { refreshSignedOut } from '#lib/postmovo/channels/reconnect.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { planLockedChannels } from '#lib/postmovo/billing/plan-standing.svelte.ts';
@@ -1098,13 +1097,16 @@
 		if (openRows.has(account.id)) openRows.delete(account.id);
 		else openRow(account);
 	}
-	// A row opens by itself once, when the network first asks for something. An
-	// answer to an earlier state of the post says nothing about what is missing.
+	// What the networks said when they refused the post this draft is made from.
+	let refusals = $state.raw(untrack(() => refusalsOf(initialPublication?.id)));
+	// A row opens by itself once, when the network first asks for something or has
+	// refused the post. An answer to an earlier state of the post says nothing
+	// about what is missing.
 	const asked = new Set<string>();
 	$effect(() => {
 		if (!hasContent || !capabilityResolver.capabilityReadinessKnown) return;
 		for (const account of selectedAccounts) {
-			if (asked.has(account.id) || !missingSetting(account)) continue;
+			if (asked.has(account.id) || !(refusals[account.id] || missingSetting(account))) continue;
 			asked.add(account.id);
 			untrack(() => showRow(account));
 		}
@@ -3815,10 +3817,9 @@
 				failedID,
 				new AbortController().signal
 			);
-			const outcome = await duplicatePublicationAsDraft(unsentPart(failed, renditionID), {
+			const outcome = await draftToMend(failed, renditionID, {
 				idempotencyKey: editedCopy.key,
-				isCurrent: () => !composerDestroyed && deliveryPublicationID === failedID,
-				failureMessage: m.publication_edit_retry_failed()
+				isCurrent: () => !composerDestroyed && deliveryPublicationID === failedID
 			});
 			if (outcome.status === 'failed') showToast(outcome.message, 'error');
 			if (outcome.status !== 'created') return;
@@ -4326,19 +4327,11 @@
 	// A client's requested changes stay in view while the author edits, until the post is
 	// sent for review again or approved (both change reviewState).
 	let clientReviewRequested = $state(false);
-	const clientReviewsQuery = createQuery(() => ({
-		...publicationReviewsQueryOptions(
-			publicationReviewQueryAPI,
-			selectedWorkspaceId,
-			publicationId
-		),
-		enabled: reviewState === 'changes_requested' && Boolean(selectedWorkspaceId && publicationId)
+	const requestedChanges = createRequestedChanges(() => ({
+		workspaceId: selectedWorkspaceId,
+		publicationId,
+		reviewState
 	}));
-	const requestedChanges = $derived.by(() => {
-		if (reviewState !== 'changes_requested') return undefined;
-		const latest = clientReviewsQuery.data?.[0];
-		return latest?.decision === 'changes_requested' && latest.feedback?.trim() ? latest : undefined;
-	});
 	function openClientReview() {
 		clientReviewRequested = true;
 	}
@@ -4347,6 +4340,13 @@
 		() => $auth.user?.id
 	);
 	const approvalFirst = $derived(approval.comesFirst && reviewState !== 'approved');
+	// The foot asks for approval by itself: the notice above need not offer it again.
+	const approvalAtFoot = $derived(
+		approval.canRequest &&
+			autoSavesDraft &&
+			timing !== 'draft' &&
+			(!approvalFirst || Boolean(timing))
+	);
 	// The next free slot of the queue, named before anyone chooses it.
 	const queueSlotQuery = createQuery(() => ({
 		...nextPostingSlotQueryOptions(schedulingQueryAPI, selectedWorkspaceId),
@@ -5307,6 +5307,14 @@
 {#snippet accountForm(account: SocialAccount)}
 	{@const resolved = capabilityResolver.resolvedCapabilities[account.id]}
 	{@const preview = previewForAccount(account)}
+	{#if refusals[account.id]}
+		<InlineNotice
+			tone="warning"
+			size="compact"
+			message={refusals[account.id]}
+			onDismiss={() => (refusals = { ...refusals, [account.id]: '' })}
+		/>
+	{/if}
 	{#if resolved?.posting_as}
 		<p class="text-muted-foreground">{m.compose_posting_to({ name: resolved.posting_as })}</p>
 	{/if}
@@ -5518,8 +5526,8 @@
 				{/if}
 				<ApprovalBanner
 					state={reviewState === 'approved' && !autoSavesDraft ? '' : reviewState}
-					changes={requestedChanges}
-					canRequest={approval.canRequest}
+					changes={requestedChanges.latest}
+					canRequest={approval.canRequest && !approvalAtFoot}
 					onOpen={openClientReview}
 				/>
 
@@ -5605,7 +5613,7 @@
 									</div>
 								{/if}
 								{@render contentPart(post, i, null, 'both')}
-								<div class="px-2.5 empty:hidden">{@render pollControl(post, i)}</div>
+								<div class="px-2.5 not-has-[*]:hidden">{@render pollControl(post, i)}</div>
 							{/snippet}
 						</ReorderList>
 					</Card.Root>
@@ -5744,7 +5752,7 @@
 					<DestinationNoticeList notices={publishNotices} accountLabels={deliveryAccountLabels} />
 				{/snippet}
 				{#snippet beside()}
-					{#if approval.canRequest && autoSavesDraft && !approvalFirst && timing !== 'draft'}
+					{#if approvalAtFoot && !approvalFirst}
 						<Button
 							variant="outline"
 							disabled={!hasContent || isSubmitting}

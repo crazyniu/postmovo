@@ -48,8 +48,10 @@
 		onday: (day: string) => void;
 	} = $props();
 
-	// A card's height in minutes of the day, as `--theme-hour-height` draws it.
+	// A card's height in minutes of the day, as `--theme-hour-height` draws it,
+	// and the least of it that still shows its time.
 	const cardMinutes = 90;
+	const leastMinutes = 30;
 	const sideBySide = 2;
 	const hours = Array.from({ length: 24 }, (_, hour) => hour);
 	const at = (minutes: number) => `calc(${minutes / 60} * var(--theme-hour-height))`;
@@ -138,15 +140,27 @@
 						><ThemeIcon role="add" class="size-3.5" />{timeOf(day, free)}</a
 					>
 				{/if}
-				{#each placeEntries( posts(day).map( (item) => ({ item, start: minutesInZone(item.at, timeZone) }) ), cardMinutes, sideBySide ) as place (place.item.key)}
+				{#each placeEntries( posts(day).map( (item) => ({ item, start: minutesInZone(item.at, timeZone) }) ), cardMinutes, sideBySide, leastMinutes ) as place (place.item.key)}
 					<div
 						data-slot="calendar-place"
+						data-low={place.length < 45 || undefined}
 						style:top={at(place.start)}
 						style:height={at(place.length)}
 						style:inset-inline-start="{(place.column / place.columns) * 100}%"
 						style:width="{100 / place.columns}%"
 					>
 						{@render entry(place.item)}
+						{#if place.more}
+							{@const label = m.scratchpad_more_day({ count: place.more })}
+							<button
+								type="button"
+								data-slot="calendar-more"
+								aria-label={label}
+								onclick={() => onday(day)}
+								data-testid="calendar-more"
+								><span data-wide>{label}</span><span data-narrow>+{place.more}</span></button
+							>
+						{/if}
 					</div>
 				{/each}
 				{#if target !== undefined}

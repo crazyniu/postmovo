@@ -183,10 +183,6 @@
 			: formatSocialAccountName(option.username, platform);
 	}
 
-	function isSelected(optionId: string) {
-		return allowsMultiple ? selectedIds.includes(optionId) : selectedId === optionId;
-	}
-
 	function toggleSelection(optionId: string) {
 		selectedIds = selectedIds.includes(optionId)
 			? selectedIds.filter((id) => id !== optionId)
@@ -211,23 +207,15 @@
 >
 	{#if viewState === 'selection'}
 		<form class="space-y-5" onsubmit={(event) => event.preventDefault()}>
-			{#snippet optionCard(option: SelectionOption, multiple: boolean)}
-				<label
-					class={[
-						'flex cursor-pointer gap-3 rounded-md border p-4 transition-colors',
-						isSelected(option.id)
-							? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-							: 'border-border hover:bg-muted/40'
-					]}
-				>
+			{#snippet optionRow(option: SelectionOption, multiple: boolean)}
+				<label data-slot="choice">
 					{#if multiple}
 						<Checkbox
-							class="mt-1"
-							checked={isSelected(option.id)}
+							checked={selectedIds.includes(option.id)}
 							onCheckedChange={() => toggleSelection(option.id)}
 						/>
 					{:else}
-						<RadioGroup.Item class="mt-1" value={option.id} aria-label={optionTitle(option)} />
+						<RadioGroup.Item value={option.id} aria-label={optionTitle(option)} />
 					{/if}
 					<span class="min-w-0 flex-1 space-y-1">
 						<SocialAccountIdentity
@@ -260,20 +248,26 @@
 							aria-label={m.postmovo_composer_channels_search()}
 						/>
 					{/if}
-					{#each shownOptions as option (option.id)}
-						{@render optionCard(option, true)}
+					{#if shownOptions.length > 0}
+						<div data-slot="choice-list">
+							{#each shownOptions as option (option.id)}
+								{@render optionRow(option, true)}
+							{/each}
+						</div>
 					{:else}
 						<p class="text-sm text-muted-foreground">{m.stock_media_empty()}</p>
-					{/each}
+					{/if}
 				{:else}
 					<RadioGroup.Root
 						bind:value={selectedId}
 						name="selection_id"
 						required
 						disabled={submitting}
+						data-slot="choice-list"
+						class="gap-0"
 					>
 						{#each options as option (option.id)}
-							{@render optionCard(option, false)}
+							{@render optionRow(option, false)}
 						{/each}
 					</RadioGroup.Root>
 				{/if}

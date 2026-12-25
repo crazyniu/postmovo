@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerptText, postName, renditionTitle, sharedTitle } from './post-title.ts';
+import { excerptText, postName, renditionTitle, sharedTitle, titleAbove } from './post-title.ts';
 
 const channel = (platform: string, title: string, settings: Record<string, string> = {}) => ({
 	platform,
@@ -36,6 +36,22 @@ describe('the title readers see', () => {
 		expect(sharedTitle(post('Text', wordpress, devto))).toBe('One');
 		expect(sharedTitle(post('Text', wordpress, channel('mastodon', 'Text')))).toBe('');
 		expect(sharedTitle(post('Text'))).toBe('');
+	});
+});
+
+describe('a title above the text', () => {
+	const long = 'How we finished level twenty of the new game without a single booster';
+
+	it('is left out when the text begins with the same line', () => {
+		expect(titleAbove('Level 20', 'Level 20\nAll done.')).toBe('');
+		expect(titleAbove('Why we built it', '## Why we **built** it\nWe test.')).toBe('');
+		expect(titleAbove(`${long.slice(0, 50)}…`, `${long}\nAll done.`)).toBe('');
+	});
+
+	it('stays when it says something of its own', () => {
+		expect(titleAbove('Level', 'Level 20\nAll done.')).toBe('Level');
+		expect(titleAbove('Level 20', 'All done.')).toBe('Level 20');
+		expect(titleAbove('Level 20', '')).toBe('Level 20');
 	});
 });
 

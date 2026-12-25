@@ -228,11 +228,12 @@ describe('Publish calendar', () => {
 	});
 
 	it('stands posts that would cover one another side by side', () => {
-		const places = (starts: number[], most = 2) =>
+		const places = (starts: number[]) =>
 			placeEntries(
 				starts.map((start) => ({ item: start, start })),
 				90,
-				most
+				2,
+				30
 			).map(({ item, length, column, columns }) => [item, length, column, columns]);
 		// Two that touch share the width, and a later one has it all.
 		expect(places([420, 460, 700])).toEqual([
@@ -247,7 +248,27 @@ describe('Publish calendar', () => {
 			[480, 90, 0, 2]
 		]);
 		// The last hour's card stands whole above midnight.
-		expect(placeEntries([{ item: 'late', start: 1430 }], 90, 2)[0].start).toBe(1350);
+		expect(placeEntries([{ item: 'late', start: 1430 }], 90, 2, 30)[0].start).toBe(1350);
+	});
+
+	it('counts the posts that find no room beside the others', () => {
+		const places = (starts: number[]) =>
+			placeEntries(
+				starts.map((start, item) => ({ item, start })),
+				90,
+				2,
+				30
+			).map(({ item, length, more }) => [item, length, more]);
+		expect(places([540, 540, 540, 545])).toEqual([
+			[0, 90, 2],
+			[1, 90, 0]
+		]);
+		// The number stands on the last card of its place.
+		expect(places([540, 540, 540, 585])).toEqual([
+			[0, 45, 0],
+			[1, 90, 0],
+			[3, 90, 1]
+		]);
 	});
 
 	it('shows a draft with a date at its date', () => {

@@ -202,6 +202,7 @@
 		entry={item}
 		look={mode === 'month' ? 'line' : 'card'}
 		time={dates.short(item.at)}
+		narrowTime={dates.bare(item.at)}
 		status={row.status}
 		tone={row.tone}
 		channelNames={namesOf(item)}

@@ -48,7 +48,7 @@
 			{m.postmovo_publish_checking_hint({ platform: network })}
 		</p>
 	{:else if canEdit && !triesAgain(rendition)}
-		{#if recovery === 'manual_resolution'}
+		{#if recovery === 'manual_resolution' && !rendition.error_message}
 			<p class="text-muted-foreground">{m.publication_delivery_manual_resolution_help()}</p>
 		{/if}
 		{#if signIn || needsEdit || recovery === 'retry'}

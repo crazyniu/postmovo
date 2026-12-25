@@ -326,13 +326,16 @@
     border-radius: 1rem;
   }
 
+  /* A tall picture is narrower than the words, with nothing beside it. */
   .media-grid.count-1 {
     grid-template-columns: 1fr;
+    background: transparent;
   }
 
   .media-grid.count-1 .media-tile {
     aspect-ratio: var(--media-ratio);
     max-height: 34rem;
+    border-radius: inherit;
   }
 
   .media-grid.count-2 {
@@ -363,8 +366,10 @@
     background: #fff;
   }
 
+  /* A tall picture stands in the middle of its full-width frame. */
   .single-media .media-tile,
   .facebook-media.count-1 .media-tile {
+    width: 100%;
     aspect-ratio: var(--media-ratio);
     max-height: 36rem;
   }

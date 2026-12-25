@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -15,6 +14,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/usernames"
 	"github.com/uptrace/bun"
 )
 
@@ -145,7 +145,7 @@ func (h *PublicationHandler) approvePublicationReviews(ctx context.Context, inpu
 			}
 			if result.Review.Problem == "" {
 				approvedByAuthor[review.RequestedBy] = append(approvedByAuthor[review.RequestedBy], review)
-			} else if err := h.notifyPublicationReview(ctx, tx, review, review.RequestedBy, review.Decision, false); err != nil {
+			} else if err := h.notifyPublicationReview(ctx, tx, review, false); err != nil {
 				return err
 			}
 		}
@@ -219,11 +219,10 @@ func (h *PublicationHandler) notifyBatchApprovalsTx(ctx context.Context, tx bun.
 	if h.notifications == nil || len(approvedByAuthor) == 0 {
 		return nil
 	}
-	var client models.User
-	if err := tx.NewSelect().Model(&client).Column("display_name", "username").Where("id = ?", clientID).Scan(ctx); err != nil {
+	name, err := personName(ctx, tx, clientID)
+	if err != nil {
 		return err
 	}
-	name := cmp.Or(strings.TrimSpace(client.DisplayName), strings.TrimSpace(client.Username))
 	authors := make([]string, 0, len(approvedByAuthor))
 	for author := range approvedByAuthor {
 		authors = append(authors, author)
@@ -232,7 +231,7 @@ func (h *PublicationHandler) notifyBatchApprovalsTx(ctx context.Context, tx bun.
 	for _, author := range authors {
 		approved := approvedByAuthor[author]
 		if len(approved) == 1 {
-			if err := h.notifyPublicationReview(ctx, tx, approved[0], author, "approved", true); err != nil {
+			if err := h.notifyPublicationReview(ctx, tx, approved[0], true); err != nil {
 				return err
 			}
 			continue
@@ -318,7 +317,7 @@ func nameReviewSenders(ctx context.Context, db bun.IDB, reviews ...*PublicationR
 	}
 	names := make(map[string]string, len(senders))
 	for _, sender := range senders {
-		names[sender.ID] = cmp.Or(strings.TrimSpace(sender.DisplayName), strings.TrimSpace(sender.Username))
+		names[sender.ID] = usernames.Called(sender.DisplayName, sender.Username, sender.ID)
 	}
 	for _, review := range reviews {
 		review.RequestedByName = names[review.RequestedBy]

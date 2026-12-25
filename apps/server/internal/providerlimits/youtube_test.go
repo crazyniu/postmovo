@@ -14,6 +14,7 @@ func TestYouTubeTitleFromText(t *testing.T) {
 		"refused characters":        {"We <3 apples > pears", "We 3 apples pears"},
 		"line of refused ones only": {"<>\nOpening day", "Opening day"},
 		"cut between words":         {words, strings.TrimSpace(strings.Repeat("orchard ", 12))},
+		"cut after a comma":         {strings.Repeat("orchard, ", 20), strings.Repeat("orchard, ", 10) + "orchard"},
 		"exactly the limit":         {strings.Repeat("a", 100) + " b", strings.Repeat("a", 100)},
 		"no space to cut at":        {strings.Repeat("果", 120), strings.Repeat("果", 100)},
 		"no text":                   {" \n ", ""},

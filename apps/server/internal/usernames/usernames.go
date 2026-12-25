@@ -57,14 +57,29 @@ func Suggest(displayName, email string) string {
 	return base
 }
 
+// Called is what colleagues call a person: their name, else their username
+// without the ending Candidate gave a suggested one.
+func Called(displayName, username, stableID string) string {
+	if name := strings.TrimSpace(displayName); name != "" {
+		return name
+	}
+	username = strings.TrimSpace(username)
+	if own := suffixOf(stableID); own != "" {
+		return strings.TrimSuffix(username, "-"+own)
+	}
+	return username
+}
+
+func suffixOf(stableID string) string {
+	suffix := nonSlugPattern.ReplaceAllString(strings.ToLower(stableID), "")
+	return suffix[:min(len(suffix), 6)]
+}
+
 func Candidate(base, stableID string, attempt int) string {
 	if attempt == 0 {
 		return base
 	}
-	suffixSource := nonSlugPattern.ReplaceAllString(strings.ToLower(stableID), "")
-	if len(suffixSource) > 6 {
-		suffixSource = suffixSource[:6]
-	}
+	suffixSource := suffixOf(stableID)
 	if suffixSource == "" {
 		suffixSource = fmt.Sprintf("%d", attempt+1)
 	} else if attempt > 1 {

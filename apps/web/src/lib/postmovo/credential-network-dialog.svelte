@@ -15,12 +15,17 @@
 	let {
 		workspaceID,
 		provider,
+		title = m.postmovo_connect_network({ network: providerTitle(provider) }),
+		siteURL = '',
 		isCurrent,
 		onClose,
 		onConnected
 	}: {
 		workspaceID: string;
 		provider: ProviderEntry;
+		title?: string;
+		/** The site of an account that signs in again. */
+		siteURL?: string;
 		isCurrent: () => boolean;
 		onClose: () => void;
 		onConnected: (connection: components['schemas']['AccountConnectionResponse']) => Promise<void>;
@@ -42,7 +47,9 @@
 
 	const declared = untrack(() => provider.credential_fields ?? []);
 	const values = $state<Record<string, string>>(
-		Object.fromEntries(declared.map((field) => [field.key, '']))
+		Object.fromEntries(
+			declared.map((field) => [field.key, field.key === 'site_url' ? untrack(() => siteURL) : ''])
+		)
 	);
 	let loading = $state(false);
 	let error = $state('');
@@ -87,7 +94,7 @@
 			if (!value && !loading) onClose();
 		}
 	}
-	title={m.postmovo_connect_network({ network: providerTitle(provider) })}
+	{title}
 	description={providerDescription(provider)}
 	{fields}
 	{loading}

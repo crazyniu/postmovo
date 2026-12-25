@@ -15,6 +15,7 @@ import (
 	"github.com/openpost/backend/internal/services/drafts"
 	"github.com/openpost/backend/internal/services/lifecycle"
 	"github.com/openpost/backend/internal/services/providerwrite"
+	"github.com/openpost/backend/internal/usernames"
 	"github.com/uptrace/bun"
 )
 
@@ -545,7 +546,7 @@ func (h *PublicationHandler) loadPublicationHistoryActorNames(
 	}
 	out := make(map[string]string, len(users))
 	for _, user := range users {
-		out[user.ID] = publicationFirstNonEmpty(strings.TrimSpace(user.DisplayName), strings.TrimSpace(user.Username))
+		out[user.ID] = usernames.Called(user.DisplayName, user.Username, user.ID)
 	}
 	return out, nil
 }

@@ -3,8 +3,10 @@ import type { components } from '#lib/api/types.js';
 import { resolveAppPath } from '#lib/app-path.ts';
 import { writeClipboardText } from '#lib/clipboard.ts';
 import { publicationDraftCopy } from '#lib/composer/publication-client.ts';
+import { unsentPart } from '#lib/delivery-presentation.ts';
 import { toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
+import { rememberRefusals } from '#lib/postmovo/composer/refusals.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { ui } from '#lib/stores/ui.svelte.ts';
 import { showToast } from '#lib/toast.ts';
@@ -59,6 +61,21 @@ export async function duplicatePublicationAsDraft(
 	} catch {
 		return { status: 'failed', message: fallback };
 	}
+}
+
+/** A draft for the accounts that did not get the post, which knows why they refused it. */
+export async function draftToMend(
+	publication: Publication,
+	renditionId: string,
+	options: { idempotencyKey: string; isCurrent?: () => boolean }
+): Promise<DuplicateOutcome> {
+	const unsent = unsentPart(publication, renditionId);
+	const outcome = await duplicatePublicationAsDraft(unsent, {
+		...options,
+		failureMessage: m.publication_edit_retry_failed()
+	});
+	if (outcome.status === 'created') rememberRefusals(outcome.draft.id, unsent);
+	return outcome;
 }
 
 /** Copies the provider permalink for a published post, otherwise the post's app URL. */

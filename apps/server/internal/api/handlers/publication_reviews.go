@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -19,6 +20,7 @@ import (
 	"github.com/openpost/backend/internal/services/publicationauth"
 	"github.com/openpost/backend/internal/services/publicationtracking"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
+	"github.com/openpost/backend/internal/usernames"
 	"github.com/openpost/backend/internal/youtubepolicy"
 	"github.com/uptrace/bun"
 )
@@ -131,7 +133,7 @@ func (h *PublicationHandler) requestPublicationReviewTx(ctx context.Context, tx 
 		return PublicationReviewResponse{}, false, err
 	}
 	if notify {
-		if err := h.notifyPublicationReview(ctx, tx, review, review.ReviewerID, "pending", false); err != nil {
+		if err := h.notifyPublicationReview(ctx, tx, review, false); err != nil {
 			return PublicationReviewResponse{}, false, err
 		}
 	}
@@ -215,7 +217,7 @@ func (h *PublicationHandler) decidePublicationReviewTx(ctx context.Context, tx b
 		return PublicationReviewResponse{}, false, err
 	}
 	if notify {
-		if err := h.notifyPublicationReview(ctx, tx, review, review.RequestedBy, review.Decision, !sent.scheduledAt.IsZero()); err != nil {
+		if err := h.notifyPublicationReview(ctx, tx, review, !sent.scheduledAt.IsZero()); err != nil {
 			return PublicationReviewResponse{}, false, err
 		}
 	}
@@ -351,15 +353,40 @@ func (h *PublicationHandler) invalidatePublicationReviewTx(ctx context.Context, 
 	return true, err
 }
 
-func (h *PublicationHandler) notifyPublicationReview(ctx context.Context, tx bun.Tx, review models.PublicationReview, recipientID, state string, scheduled bool) error {
+// notifyPublicationReview tells the reviewer that a post waits for them or, once
+// they decided, the author what they decided.
+func (h *PublicationHandler) notifyPublicationReview(ctx context.Context, tx bun.Tx, review models.PublicationReview, scheduled bool) error {
 	if h.notifications == nil {
 		return nil
 	}
-	outcome, err := notifications.NewPostReviewOutcome(notifications.PostReviewFacts{RecipientUserID: recipientID, WorkspaceID: review.WorkspaceID, PublicationID: review.PublicationID, ReviewID: review.ID, State: state, Scheduled: scheduled})
+	facts := notifications.PostReviewFacts{RecipientUserID: review.RequestedBy, WorkspaceID: review.WorkspaceID, PublicationID: review.PublicationID, ReviewID: review.ID, State: review.Decision, Scheduled: scheduled, Text: review.Feedback}
+	actorID := review.ReviewerID
+	if review.Decision == "" {
+		var submitted struct {
+			SourceText string `json:"source_text"`
+		}
+		if err := json.Unmarshal([]byte(review.SnapshotJSON), &submitted); err != nil {
+			return err
+		}
+		facts.RecipientUserID, facts.State, actorID = review.ReviewerID, "pending", review.RequestedBy
+		facts.Text = cmp.Or(strings.TrimSpace(submitted.SourceText), review.Note)
+	}
+	var err error
+	if facts.ActorName, err = personName(ctx, tx, actorID); err != nil {
+		return err
+	}
+	outcome, err := notifications.NewPostReviewOutcome(facts)
 	if err != nil {
 		return err
 	}
 	return h.notifications.RecordWithDB(ctx, tx, outcome)
+}
+
+// personName is what colleagues call a person.
+func personName(ctx context.Context, db bun.IDB, userID string) (string, error) {
+	var person models.User
+	err := db.NewSelect().Model(&person).Column("display_name", "username").Where("id = ?", userID).Scan(ctx)
+	return usernames.Called(person.DisplayName, person.Username, userID), err
 }
 
 func replayPublicationReviewTx(ctx context.Context, tx bun.Tx, post *models.Publication, userID string, input *PublicationReviewInput) (*PublicationReviewResponse, error) {

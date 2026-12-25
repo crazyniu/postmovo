@@ -7,13 +7,13 @@ import { resolveAppPath } from '#lib/app-path.ts';
 import type { PlannableDraft } from '#lib/calendar/draft-plan.ts';
 import type { ObjectMenuEntry } from '#lib/components/object-menu-entries.svelte';
 import { createComposerPublicationClient } from '#lib/composer/publication-client.ts';
-import { unsentPart } from '#lib/delivery-presentation.ts';
 import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 import { requestDestructiveAction } from '#lib/destructive-action.ts';
 import { toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	copyPublicationLink,
+	draftToMend,
 	duplicatePublicationAsDraft
 } from '#lib/publications/post-actions.ts';
 import { publicationDeleteKind, publicationMenuEntries } from '#lib/publications/post-menu.ts';
@@ -136,9 +136,8 @@ export class PostCommands {
 	}
 	/** A refused post can't pass again: this edits a copy for the accounts that did not get it. */
 	async editAndRetry(post: Publication, rendition: Rendition) {
-		const outcome = await duplicatePublicationAsDraft(unsentPart(post, rendition.id), {
-			idempotencyKey: this.#edits.of(rendition.id),
-			failureMessage: m.publication_edit_retry_failed()
+		const outcome = await draftToMend(post, rendition.id, {
+			idempotencyKey: this.#edits.of(rendition.id)
 		});
 		if (outcome.status === 'failed') showToast(outcome.message, 'error');
 		if (outcome.status === 'created') await openComposerDialog(postHref(outcome.draft));

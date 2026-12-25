@@ -10,7 +10,9 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { createRequestedChanges } from '../approvals/requested-changes.svelte.ts';
 	import { commentsHref } from '../community/comments-href.ts';
+	import ApprovalBanner from '../composer/approval-banner.svelte';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
 	import ChannelNumbers from './channel-numbers.svelte';
@@ -84,6 +86,11 @@
 	const commentsOf = (rendition: Rendition) =>
 		commentsHref({ publicationId: publication?.id ?? '', renditionId: rendition.id });
 	const leave = () => (open = false);
+	const changes = createRequestedChanges(() => ({
+		workspaceId,
+		publicationId: publication?.id ?? '',
+		reviewState: publication?.review_state
+	}));
 	// Each network says how it stands; a draft has no such word of its own.
 	const stateShown = $derived(
 		Boolean(publication && (publication.status === 'draft' || !renditions.length))
@@ -133,6 +140,9 @@
 			<!-- The next post starts at its top. -->
 			{#key publication.id}
 				<Drawer.Body>
+					{#if changes.latest}
+						<ApprovalBanner state="changes_requested" changes={changes.latest} />
+					{/if}
 					<section aria-label={m.settings_instance_content()} data-testid="post-drawer-content">
 						<PostSummary {publication} />
 						{#if tags.length}

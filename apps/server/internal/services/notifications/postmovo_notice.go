@@ -199,7 +199,7 @@ func reviewNotice(w wording.Words, f facts) notice {
 		}
 		return text
 	case "changes_requested":
-		return notice{title: w.Say("review_changes_requested"), body: w.Say("postmovo_notice_changes_body"), action: w.Say("workspace_activation_view_publication")}
+		return notice{title: w.Say("review_changes_requested"), body: f.saidBy(w.Say("postmovo_notice_changes_body")), action: w.Say("workspace_activation_view_publication")}
 	case reviewStateYouTubeVideo:
 		text := notice{title: w.Say("postmovo_notice_video"), body: w.Say("postmovo_notice_video_body"), action: w.Say("postmovo_notice_video_open")}
 		if due, _ := f["due"].(bool); due {
@@ -210,10 +210,23 @@ func reviewNotice(w wording.Words, f facts) notice {
 		return notice{title: w.Say("postmovo_notice_prepared"), body: w.Say("postmovo_notice_prepared_body"), action: w.Say("postmovo_notice_prepared_open")}
 	}
 	if posts < 2 {
-		return notice{title: w.Say("postmovo_notice_review"), body: w.Say("postmovo_notice_review_body"), action: w.Say("postmovo_notice_review_open")}
+		return notice{title: w.Say("postmovo_notice_review"), body: f.saidBy(w.Say("postmovo_notice_review_body")), action: w.Say("postmovo_notice_review_open")}
 	}
 	return notice{
 		title: w.Say("postmovo_notice_reviews", "count", count),
 		body:  w.Say("postmovo_notice_reviews_body"), action: w.Say("postmovo_notice_review_open"),
 	}
+}
+
+// saidBy quotes the post or the wishes the event is about, after the name of
+// whoever they come from. Without a quote it says the general sentence.
+func (f facts) saidBy(otherwise string) string {
+	name, text := f.text("actor_name"), f.text("text")
+	switch {
+	case text == "":
+		return otherwise
+	case name == "":
+		return text
+	}
+	return name + ": " + text
 }

@@ -455,7 +455,7 @@
 					: ''}
 			>
 				{#if setting.key === coverKey}
-					<p class="text-muted-foreground">{m.compose_cover()}</p>
+					<Label for={fieldId(setting.key)}>{m.compose_cover()}</Label>
 					<Button
 						id={fieldId(setting.key)}
 						class="mt-1"
@@ -478,9 +478,7 @@
 						</code>
 					{/if}
 				{:else if control === 'optional_boolean'}
-					<label class="text-muted-foreground" for={fieldId(setting.key)}>
-						{settingLabel(setting)}
-					</label>
+					<Label for={fieldId(setting.key)}>{settingLabel(setting)}</Label>
 					<AppSelect
 						id={fieldId(setting.key)}
 						ariaLabel={settingLabel(setting)}

@@ -225,17 +225,21 @@ export interface PlacedEntry<T> {
 	length: number;
 	column: number;
 	columns: number;
+	/** How many entries found no room beside this one. */
+	more: number;
 }
 
 /**
  * Where a day's entries stand in its column of the week: those that would
  * cover one another stand side by side, at most `most` of them, and a card is
- * cut short where the next one in its place begins.
+ * cut short where the next one in its place begins. An entry that would leave
+ * the one before it less than `least` minutes is only counted.
  */
 export function placeEntries<T>(
 	entries: readonly { item: T; start: number }[],
 	card: number,
-	most: number
+	most: number,
+	least: number
 ): PlacedEntry<T>[] {
 	const placed: PlacedEntry<T>[] = [];
 	// The entries that touch one another share the day's width.
@@ -256,11 +260,20 @@ export function placeEntries<T>(
 		const column =
 			free >= 0 ? free : last.length < most ? last.length : ends.indexOf(Math.min(...ends));
 		const before = last[column];
-		if (before) before.length = Math.min(card, Math.max(0, start - before.start));
-		const entry = { item, start, length: card, column, columns: 1 };
+		if (before && start - before.start < least) {
+			before.more += 1;
+			continue;
+		}
+		const entry = { item, start, length: card, column, columns: 1, more: 0 };
+		if (before && before.start + card > start) {
+			// The number moves on to the card that stands whole.
+			before.length = start - before.start;
+			entry.more = before.more;
+			before.more = 0;
+		}
 		last[column] = entry;
 		run.push(entry);
 	}
 	close();
-	return placed.filter((entry) => entry.length > 0);
+	return placed;
 }

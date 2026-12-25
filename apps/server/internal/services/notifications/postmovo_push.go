@@ -246,11 +246,12 @@ type pushWords struct {
 	live, liveOn, failed, failedOn, risk, signedOut, signedOutText string
 	comment, mention, review, by, replyFailed, replyFailedText     string
 	turn, turnText, slots, slot, slotsText                         string
-	toReview, toReviewText, approved, approvedText                 string
+	toReview, toReviewText, approved, approvedText, plannedText    string
 	video, videoText, videoDueText, reply, replyText               string
 	changes, changesText, invite, inviteText                       string
 }
 
+//nolint:dupl // One table of the same words per language.
 var pushWordsEnglish = pushWords{
 	live: "Your post is live", liveOn: "On %s",
 	failed: "A post didn’t go out", failedOn: "Not on %s",
@@ -263,11 +264,12 @@ var pushWordsEnglish = pushWords{
 	video: "A YouTube video needs your OK", videoText: "Look at it and approve it. It then goes out at its time.",
 	videoDueText: "Its time has come. Approve it, and it goes out right away.",
 	reply:        "A YouTube reply needs your OK", replyText: "It waits under the comment until you send it.",
-	approved: "Your post is approved", approvedText: "You can plan it or post it now.",
+	approved: "Your post is approved", approvedText: "You can plan it or post it now.", plannedText: "It’s planned and goes out by itself.",
 	changes: "A change was asked for", changesText: "Read the comment and send a new version.",
 	invite: "You’re invited to a workspace", inviteText: "Open PostMovo to look at it.",
 }
 
+//nolint:dupl // One table of the same words per language.
 var pushWordsChinese = pushWords{
 	live: "帖子已发出", liveOn: "已发到 %s",
 	failed: "有帖子没发出去", failedOn: "%s 没有收到",
@@ -280,7 +282,7 @@ var pushWordsChinese = pushWords{
 	video: "有 YouTube 视频等你确认", videoText: "看一看，确认后到时间就发出。",
 	videoDueText: "发布时间到了，确认后马上发出。",
 	reply:        "有 YouTube 回复等你确认", replyText: "回复写好了，等你点发送。",
-	approved: "帖子已通过", approvedText: "现在可以排期或直接发布。",
+	approved: "帖子已通过", approvedText: "现在可以排期或直接发布。", plannedText: "已经排好，到时间自动发出。",
 	changes: "对方希望修改", changesText: "看看意见，再发一版。",
 	invite: "有人邀请你加入工作区", inviteText: "打开 PostMovo 看一看。",
 }
@@ -339,11 +341,14 @@ func (w pushWords) of(note models.UserNotification, f facts) (title, body string
 		case reviewStateYouTubeReply:
 			return w.reply, w.replyText
 		case "approved":
+			if planned, _ := f["scheduled"].(bool); planned {
+				return w.approved, w.plannedText
+			}
 			return w.approved, w.approvedText
 		case "changes_requested":
-			return w.changes, w.changesText
+			return w.changes, f.saidBy(w.changesText)
 		}
-		return w.toReview, w.toReviewText
+		return w.toReview, f.saidBy(w.toReviewText)
 	case TypeWorkspaceInvite:
 		return w.invite, w.inviteText
 	}

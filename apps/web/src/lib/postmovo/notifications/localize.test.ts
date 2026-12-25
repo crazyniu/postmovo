@@ -115,6 +115,12 @@ describe('localizeNotification', () => {
 			'Approve it or ask for changes.',
 			'Review now'
 		]);
+		expect(
+			said('post_review', { state: 'pending', actor_name: 'Mia', text: 'Opening day' })[1]
+		).toBe('Mia: Opening day');
+		expect(said('post_review', { state: 'changes_requested', text: 'New price' })[1]).toBe(
+			'New price'
+		);
 		expect(said('post_review', { state: 'pending', review_ids: ['r1', 'r2'] })[0]).toBe(
 			'2 posts ready for your review'
 		);

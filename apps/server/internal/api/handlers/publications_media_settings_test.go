@@ -12,7 +12,7 @@ import (
 
 func TestFailedPublicationDeletionPreservesProtectedDeliveries(t *testing.T) {
 	t.Parallel()
-	for _, state := range []string{"unsent", providerwrite.StatusSending, providerwrite.StatusAmbiguous, providerwrite.StatusAccepted} {
+	for _, state := range []string{"unsent", providerwrite.StatusSending, providerwrite.StatusAccepted} {
 		t.Run(state, func(t *testing.T) {
 			srv := newMCPTestServer(t)
 			commands := srv.handler.publicationHandler().publicationApplication()

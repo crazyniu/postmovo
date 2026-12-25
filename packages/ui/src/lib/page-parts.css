@@ -146,6 +146,8 @@
   }
   [data-slot="card-picture"] {
     display: grid;
+    /* The frame keeps its height, so a tall picture is cut on both sides. */
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     position: relative;
     place-items: center;
     aspect-ratio: 4 / 3;
@@ -407,7 +409,24 @@
   }
   [data-slot="calendar-place"] {
     position: absolute;
+    display: flex;
+    flex-direction: column;
     padding: 1px 2px;
+    container-type: inline-size;
+  }
+  [data-slot="calendar-place"] > [data-slot="calendar-entry"] {
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+  [data-slot="calendar-place"][data-low] > [data-slot="calendar-entry"] {
+    padding-block: 0;
+  }
+  [data-slot="calendar-place"] > [data-slot="calendar-more"] {
+    flex: none;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   [data-slot="calendar-column"] [data-slot="calendar-new"],
   [data-slot="calendar-target"] {
@@ -479,19 +498,55 @@
     align-items: center;
     gap: 2px;
   }
+  [data-slot="calendar-entry-rest"] {
+    padding-inline: 0.125rem;
+    color: var(--muted-foreground);
+    font-size: var(--text-xs);
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* What stands for the rest on a card that shares its day's width with another. */
+  :is([data-slot="calendar-entry"], [data-slot="calendar-more"]) [data-narrow] {
+    display: none;
+  }
+  /* Words without room for a few letters drop to a second line, which is cut off. */
   [data-slot="calendar-entry"][data-look="line"] {
     display: flex;
-    align-items: center;
-    gap: 0.375rem;
+    flex-wrap: wrap;
+    align-content: start;
+    column-gap: 0.375rem;
     width: 100%;
     height: 1.875rem;
     padding-inline: 0.375rem;
+    overflow: hidden;
+    line-height: 1.875rem;
+  }
+  [data-slot="calendar-entry-lead"] {
+    display: contents;
+  }
+  [data-slot="calendar-entry"][data-look="line"] [data-slot="calendar-entry-lead"] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    column-gap: inherit;
+    height: 1lh;
+  }
+  /* The outlines of two drafts never touch, and lines and words of all posts stay in step. */
+  [data-slot="calendar-entry"][data-look="line"][data-state="draft"] {
+    height: 1.625rem;
+    margin-block: 2px;
+    padding-inline: calc(0.375rem - 1px);
+    line-height: 1.5rem;
+  }
+  [data-state="draft"] + [data-slot="calendar-entry"][data-look="line"][data-state="draft"] {
+    margin-top: 4px;
   }
   [data-slot="calendar-entry"][data-look="line"]:hover {
     background: var(--muted);
   }
   [data-slot="calendar-entry"][data-look="line"] [data-slot="calendar-entry-words"] {
-    min-width: 0;
+    flex: 1 1 1.5rem;
+    min-width: 1.5rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -502,10 +557,10 @@
     align-content: start;
     column-gap: 0.25rem;
     width: 100%;
-    height: 100%;
     padding: 0.25rem 0.375rem;
     overflow: hidden;
     background: var(--card);
+    container-type: size;
   }
   [data-slot="calendar-entry"][data-look="card"]:not([data-state="draft"]) {
     border: 1px solid var(--border);
@@ -522,13 +577,48 @@
     -webkit-line-clamp: 2;
     overflow-wrap: anywhere;
   }
-  /* Beside another card the networks stand under the time, with one line of text. */
+  /* The networks stand under the time, with one line of text. */
   @container (max-width: 8rem) {
     [data-look="card"] :is([data-slot="calendar-entry-time"], [data-slot="calendar-entry-marks"]) {
       grid-column: 1 / -1;
     }
-    [data-look="card"] [data-slot="calendar-entry-words"] {
+    [data-slot="calendar-entry"][data-look="card"] [data-slot="calendar-entry-words"] {
+      display: block;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  @container (max-width: 4rem) {
+    :is([data-look="card"], [data-slot="calendar-more"]) [data-wide] {
+      display: none;
+    }
+    :is([data-look="card"], [data-slot="calendar-more"]) [data-narrow] {
+      display: inline;
+    }
+  }
+  /* What finds no room is left out, not cut in half. */
+  @container (max-height: 3.7rem) {
+    [data-slot="calendar-entry"][data-look="card"] [data-slot="calendar-entry-words"] {
       -webkit-line-clamp: 1;
+    }
+  }
+  @container (max-height: 2.4rem) or ((max-width: 8rem) and (max-height: 3.45rem)) {
+    [data-slot="calendar-entry"][data-look="card"] [data-slot="calendar-entry-words"] {
+      display: none;
+    }
+  }
+  /* A low card has one row: the time and the first mark beside it. */
+  @container (max-width: 8rem) and (max-height: 2.2rem) {
+    [data-look="card"] :is([data-slot="calendar-entry-time"], [data-slot="calendar-entry-marks"]) {
+      grid-column: auto;
+    }
+    [data-look="card"] [data-slot="calendar-entry-marks"] > :not(:first-child) {
+      display: none;
+    }
+  }
+  @container (max-width: 3.5rem) and (max-height: 2.2rem) {
+    [data-look="card"] [data-slot="calendar-entry-marks"] {
+      display: none;
     }
   }
 
@@ -1587,8 +1677,10 @@
     outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
     outline-offset: -2px;
   }
+  /* A post taller than the window scrolls instead of being cut. */
   [data-slot="preview-stage"] {
     display: grid;
+    grid-auto-rows: max-content;
     flex: 1 1 0%;
     align-content: safe center;
     justify-items: center;
@@ -1599,6 +1691,10 @@
   [data-slot="preview-card"] {
     width: 100%;
     max-width: 25rem;
+  }
+  /* An upright video fills its card: no empty strips beside it. */
+  [data-slot="preview-card"]:has(.vertical-preview) {
+    max-width: 22rem;
   }
   [data-slot="preview-status"] {
     display: flex;

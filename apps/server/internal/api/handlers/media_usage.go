@@ -9,6 +9,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/uptrace/bun"
 )
@@ -58,6 +59,7 @@ func (h *MediaHandler) mediaTagsByMedia(ctx context.Context, mediaIDs []string) 
 }
 
 // A post counts once per media item even when several segments or destinations use it.
+// The arguments are the media IDs and medialifecycle.SettingReferences.
 const mediaPublicationReferences = `
 	SELECT media_id, publication_id FROM publication_assets WHERE media_id IN (?0)
 	UNION
@@ -73,7 +75,10 @@ const mediaPublicationReferences = `
 	FROM rendition_segment_media m
 	JOIN rendition_segments s ON s.id = m.rendition_segment_id
 	JOIN renditions r ON r.id = s.rendition_id
-	WHERE m.media_id IN (?0)`
+	WHERE m.media_id IN (?0)
+	UNION
+	SELECT named.media_id, named.publication_id FROM (?1) AS named
+	WHERE named.media_id IN (?0)`
 
 func mediaUsageSummariesWithDB(ctx context.Context, db bun.IDB, workspaceID string, mediaIDs []string) (map[string]mediaUsageSummary, error) {
 	summaries := make(map[string]mediaUsageSummary, len(mediaIDs))
@@ -89,8 +94,9 @@ func mediaUsageSummariesWithDB(ctx context.Context, db bun.IDB, workspaceID stri
 		SELECT reference.media_id, publication.status, COUNT(*) AS usage_count
 		FROM (`+mediaPublicationReferences+`) AS reference
 		JOIN publications publication ON publication.id = reference.publication_id
-		WHERE publication.workspace_id = ?1
-		GROUP BY reference.media_id, publication.status`, bun.List(mediaIDs), workspaceID,
+		WHERE publication.workspace_id = ?2
+		GROUP BY reference.media_id, publication.status`,
+		bun.List(mediaIDs), medialifecycle.SettingReferences(workspaceID), workspaceID,
 	).Scan(ctx, &publicationRows); err != nil {
 		return nil, err
 	}
@@ -152,7 +158,8 @@ func (h *MediaHandler) publicationsUsingMedia(ctx context.Context, workspaceID, 
 	err := h.db.NewSelect().
 		Model(&publications).
 		ModelTableExpr("publications AS publication").
-		Join("JOIN ("+mediaPublicationReferences+") AS reference ON reference.publication_id = publication.id", mediaID).
+		Join("JOIN ("+mediaPublicationReferences+") AS reference ON reference.publication_id = publication.id",
+			mediaID, medialifecycle.SettingReferences(workspaceID)).
 		Where("publication.workspace_id = ?", workspaceID).
 		Order("publication.updated_at DESC", "publication.id ASC").
 		Scan(ctx)

@@ -163,7 +163,7 @@
 			class="shrink-0">{status}</Badge
 		>
 	</div>
-	<div class="grid gap-2 ps-19 pe-3 pb-3 empty:hidden">
+	<div class="grid gap-2 ps-19 pe-3 pb-3 not-has-[*]:hidden">
 		{#if help}<p class="text-muted-foreground">{help}</p>{/if}
 		{#if rendition.status === 'failed' && rendition.error_message}
 			<p class={again ? 'text-muted-foreground' : 'text-destructive'}>

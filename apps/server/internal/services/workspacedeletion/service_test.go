@@ -64,20 +64,63 @@ func TestPostsScheduledForLaterDoNotBlockDeletion(t *testing.T) {
 	for _, test := range []struct {
 		name, kind, status string
 		runAt              time.Time
-		pending            int
+		pending            bool
 	}{
-		{"post for next week", jobregistry.TypePublishPublication, jobregistry.StatusPending, now.Add(7 * 24 * time.Hour), 0},
-		{"account check before it", jobregistry.TypeScheduledAccountCheck, jobregistry.StatusPending, now.Add(6 * 24 * time.Hour), 0},
-		{"post due in a moment", jobregistry.TypePublishPublication, jobregistry.StatusPending, now.Add(time.Minute), 1},
-		{"post being published", jobregistry.TypePublishPublication, jobregistry.StatusProcessing, now.Add(time.Hour), 1},
-		{"reply waiting for a retry", jobregistry.TypeEngagementAction, jobregistry.StatusPending, now.Add(time.Hour), 1},
+		{"post for next week", jobregistry.TypePublishPublication, jobregistry.StatusPending, now.Add(7 * 24 * time.Hour), false},
+		{"account check before it", jobregistry.TypeScheduledAccountCheck, jobregistry.StatusPending, now.Add(6 * 24 * time.Hour), false},
+		{"post due in a moment", jobregistry.TypePublishPublication, jobregistry.StatusPending, now.Add(time.Minute), true},
+		{"post being published", jobregistry.TypePublishPublication, jobregistry.StatusProcessing, now.Add(time.Hour), true},
+		{"reply waiting for a retry", jobregistry.TypeEngagementAction, jobregistry.StatusPending, now.Add(time.Hour), true},
 	} {
 		job.Type, job.Status, job.RunAt = test.kind, test.status, test.runAt
 		_, err := db.NewInsert().Model(job).On("CONFLICT (id) DO UPDATE").
 			Set("type = EXCLUDED.type, status = EXCLUDED.status, run_at = EXCLUDED.run_at").Exec(ctx)
 		require.NoError(t, err, test.name)
-		work, err := InspectPendingWorkWithReferences(ctx, db, []string{"ws-1"}, nil)
+		pending, _, err := (&Service{}).jobBlockers(ctx, db, "ws-1")
 		require.NoError(t, err, test.name)
-		require.Equal(t, test.pending, work.Jobs, test.name)
+		require.Equal(t, test.pending, pending, test.name)
+	}
+}
+
+// A write that a job still finishes holds the deletion back. One that only a
+// person can settle does not, or the Workspace could never be deleted.
+func TestWritesNobodyFinishesDoNotBlockDeletion(t *testing.T) {
+	db := testdb.New(t)
+	ctx := t.Context()
+	for _, statement := range []string{
+		`INSERT INTO users (id, email, password_hash) VALUES ('user-1', 'owner@example.com', 'x')`,
+		`INSERT INTO organizations (id, name, created_by) VALUES ('org-1', 'Organization', 'user-1')`,
+		`INSERT INTO workspaces (id, organization_id, name) VALUES ('ws-1', 'org-1', 'Workspace'), ('ws-2', 'org-1', 'Other')`,
+		`INSERT INTO social_accounts (id, workspace_id, slug, platform, account_id, access_token_encrypted) VALUES ('account-1', 'ws-1', 'tiktok', 'tiktok', 'tiktok-1', '')`,
+		`INSERT INTO jobs (id, type, payload, status, run_at) VALUES
+			('waiting', 'engagement_action', '{}', 'pending', now() + interval '1 hour'),
+			('given-up', 'engagement_action', '{}', 'failed', now())`,
+	} {
+		_, err := db.ExecContext(ctx, statement)
+		require.NoError(t, err, statement)
+	}
+	for _, test := range []struct {
+		name, job, status, state string
+		blocked                  bool
+	}{
+		{"about to be sent", "waiting", "prepared", "", true},
+		{"processed by the network", "waiting", "sending", "video_processing", true},
+		{"waiting in the TikTok app", "waiting", "sending", "inbox_delivered", false},
+		{"interrupted, its job gave up", "given-up", "sending", "", false},
+		{"outcome unknown", "given-up", "ambiguous", "", false},
+		{"published", "given-up", "accepted", "", false},
+	} {
+		attempt := &models.ProviderWriteAttempt{
+			ID: "attempt-1", OperationID: "operation-1", AttemptNumber: 1, JobID: test.job, WorkspaceID: "ws-1",
+			SocialAccountID: "account-1", TargetKey: "tiktok", Provider: "tiktok", Operation: "publish",
+			PayloadFingerprint: "sha256:fingerprint", Status: test.status, ProviderState: test.state,
+			SubmissionState: "pending", RetrySafety: "never",
+		}
+		_, err := db.NewInsert().Model(attempt).On("CONFLICT (id) DO UPDATE").
+			Set("job_id = EXCLUDED.job_id, status = EXCLUDED.status, provider_state = EXCLUDED.provider_state").Exec(ctx)
+		require.NoError(t, err, test.name)
+		blockers, err := (&Service{}).blockers(ctx, db, &models.Workspace{ID: "ws-1", OrganizationID: "org-1"})
+		require.NoError(t, err, test.name)
+		require.Equal(t, test.blocked, len(blockers) > 0, test.name)
 	}
 }

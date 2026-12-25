@@ -400,17 +400,17 @@ func (e *instagramPublishOutcome) Unwrap() error { return e.err }
 
 func (i *InstagramAdapter) publish(ctx context.Context, accessToken, instagramUserID string, req *PublishRequest) (string, error) {
 	if err := i.validateLoginSettings(req); err != nil {
-		return "", err
+		return "", beforePublishing(err)
 	}
 	if req.ReplyToID != "" {
 		return i.publishCommentReply(ctx, accessToken, req.ReplyToID, req.Content)
 	}
 	if len(req.PlatformMediaIDs) == 0 || len(req.PlatformMediaIDs) != len(req.Media) {
-		return "", fmt.Errorf("instagram publishing requires media attachment metadata")
+		return "", beforePublishing(fmt.Errorf("instagram publishing requires media attachment metadata"))
 	}
 	for _, mediaURL := range req.PlatformMediaIDs {
 		if !strings.HasPrefix(mediaURL, "https://") {
-			return "", fmt.Errorf("instagram requires a publicly-accessible HTTPS media URL. Set OPENPOST_MEDIA_URL to your public media base URL")
+			return "", beforePublishing(fmt.Errorf("instagram requires a publicly-accessible HTTPS media URL. Set OPENPOST_MEDIA_URL to your public media base URL"))
 		}
 	}
 	if instagramIsStory(req) {
@@ -422,7 +422,7 @@ func (i *InstagramAdapter) publish(ctx context.Context, accessToken, instagramUs
 
 	containerID, err := i.createMediaContainer(ctx, accessToken, instagramUserID, req.Content, req.PlatformMediaIDs[0], isVideoMime(req.Media[0].MimeType), false, req, mediaSettingsAt(req, 0), mediaAltTextAt(req, 0))
 	if err != nil {
-		return "", err
+		return "", beforePublishing(err)
 	}
 	if err := checkpointInstagramFinalContainer(req, containerID); err != nil {
 		return "", err
@@ -558,7 +558,7 @@ const instagramCarouselMaxItems = providerlimits.InstagramCarouselMaxItems
 
 func (i *InstagramAdapter) publishCarousel(ctx context.Context, accessToken, instagramUserID string, req *PublishRequest) (string, error) {
 	if len(req.PlatformMediaIDs) < 2 || len(req.PlatformMediaIDs) > instagramCarouselMaxItems {
-		return "", fmt.Errorf("instagram carousel requires 2-%d media items", instagramCarouselMaxItems)
+		return "", beforePublishing(fmt.Errorf("instagram carousel requires 2-%d media items", instagramCarouselMaxItems))
 	}
 	childIDs := make([]string, 0, len(req.PlatformMediaIDs))
 	for index, mediaURL := range req.PlatformMediaIDs {

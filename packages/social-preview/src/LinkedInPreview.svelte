@@ -38,7 +38,7 @@
 
 {#snippet postText(segment: PreviewSegment)}
   <div class="post-text">
-    {#if editing()?.text}{@render editing()!.text!(segment)}{:else}<PreviewText text={segment.text || t().yourPost} lines={2} buttonLabel={`… ${t().moreLower}`} platform="linkedin" mentions={segment.text ? segment.mentions : undefined} />{/if}
+    {#if editing()?.text}{@render editing()!.text!(segment)}{:else}<PreviewText text={segment.text || t().yourPost} lines={2} buttonLabel={t().moreLower} platform="linkedin" mentions={segment.text ? segment.mentions : undefined} />{/if}
   </div>
 {/snippet}
 
