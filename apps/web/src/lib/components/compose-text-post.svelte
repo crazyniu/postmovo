@@ -112,7 +112,11 @@
 	import { createRequestedChanges } from '#lib/postmovo/approvals/requested-changes.svelte.ts';
 	import { refreshSignedOut } from '#lib/postmovo/channels/reconnect.ts';
 	import { showToast } from '#lib/toast.ts';
-	import { planLockedChannels } from '#lib/postmovo/billing/plan-standing.svelte.ts';
+	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
+	import {
+		canLeaveFreePlan,
+		planLockedChannels
+	} from '#lib/postmovo/billing/plan-standing.svelte.ts';
 	import { rememberAccounts, usualAccounts } from '#lib/postmovo/composer/usual-accounts.ts';
 	import ComposerTags from '#lib/postmovo/composer/composer-tags.svelte';
 	import { formatText } from '#lib/postmovo/format/unicode-format.ts';
@@ -226,7 +230,7 @@
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import { celebrateSchedule } from '#lib/celebrate-schedule.ts';
 	import AppToast from './app-toast.svelte';
-	import { toUserMessage, UserFacingError } from '#lib/errors.ts';
+	import { errorStatus, toUserMessage, UserFacingError } from '#lib/errors.ts';
 	import { destinationMediaRequirement } from './compose/destination-media';
 	import DestructiveConfirmDialog from './destructive-confirm-dialog.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
@@ -526,6 +530,8 @@
 	let isDeleting = $state(false);
 	let showDeleteConfirm = $state(false);
 	let error = $state('');
+	// PostMovo fork: what the Free plan had no room for, and the words that said so.
+	let freePlanLimit = $state.raw<{ message: string; again: () => void }>();
 	let success = $state('');
 	let activationPublicationID = $state('');
 	let draftConflict = $state(false);
@@ -3509,6 +3515,16 @@
 		return selectedAccountIds.length === 0 ? m.compose_select_account() : '';
 	}
 
+	function offerPlans(cause: unknown, again: () => void) {
+		if (errorStatus(cause) !== 402 || !canLeaveFreePlan(selectedWorkspaceId)) return;
+		freePlanLimit = { message: error, again };
+	}
+
+	/** Once there is a plan, what was refused goes out by itself. */
+	async function leaveFreePlan() {
+		if (await planDialog.ask('plans')) freePlanLimit?.again();
+	}
+
 	async function saveEditedPost(navigateOnSuccess = true): Promise<boolean> {
 		if (!publicationId || !initialPublication) return false;
 		error = submissionError();
@@ -3557,7 +3573,8 @@
 					throw new UserFacingError(
 						blockingIssue
 							? m.compose_fix_before_scheduling({ issue: blockingIssueSummary(blockingIssue) })
-							: toUserMessage(scheduleError, m.compose_schedule_failed())
+							: toUserMessage(scheduleError, m.compose_schedule_failed()),
+						{ cause: scheduleError }
 					);
 				}
 			}
@@ -3581,6 +3598,7 @@
 			return true;
 		} catch (cause) {
 			error = toUserMessage(cause, m.compose_save_changes_failed());
+			offerPlans(cause, () => void saveEditedPost(navigateOnSuccess));
 			soundPreferences.play('error');
 			return false;
 		} finally {
@@ -3686,7 +3704,8 @@
 						: toUserMessage(
 								actionError,
 								publishNow ? m.compose_publish_failed() : m.compose_schedule_failed()
-							)
+							),
+					{ cause: actionError }
 				);
 			}
 			if (action?.workspace_activated && action.activation_publication_id) {
@@ -3743,6 +3762,7 @@
 			}
 		} catch (cause) {
 			error = toUserMessage(cause, m.compose_publish_failed());
+			offerPlans(cause, () => void publish(publishNow));
 			soundPreferences.play('error');
 		} finally {
 			isSubmitting = false;
@@ -5505,10 +5525,14 @@
 		<div data-slot="split-form">
 			<div data-slot="split-form-body">
 				{#if error}
+					{#snippet plans()}
+						<Button variant="outline" onclick={leaveFreePlan}>{m.postmovo_plan_choose()}</Button>
+					{/snippet}
 					<div {@attach (node) => node.scrollIntoView({ block: 'nearest' })}>
 						<InlineNotice
 							tone="error"
 							message={error}
+							actions={error === freePlanLimit?.message ? plans : undefined}
 							dismissLabel={m.common_dismiss()}
 							onDismiss={() => (error = '')}
 						/>

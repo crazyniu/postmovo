@@ -81,7 +81,7 @@
 	"PostMovo couldn't confirm that %s deleted the post. Try again.": "PostMovo 无法确认 $1 是否已删除这篇帖子。请重试。",
 	"PostMovo can't reach %s right now. Try again later.": "PostMovo 暂时连不上 $1。请稍后再试。",
 	"The Free plan holds %d ideas. Delete some or choose a plan to keep more.": "免费版最多保存 $1 个灵感。请删除一些，或选择套餐保存更多。",
-	"The Free plan holds %d scheduled posts per channel, and %s is full. Choose a plan to schedule more.": "免费版每个渠道最多排期 $1 篇帖子，$2 已满。选择套餐即可排期更多。",
+	"The Free plan holds %d scheduled posts per channel, and there is no room left on %s. Choose a plan to schedule more.": "免费版每个渠道最多排期 $1 篇帖子，$2 已满。选择套餐即可排期更多。",
 	"The Free plan holds %d scheduled thread. Choose a plan to schedule more.": "免费版最多排期 $1 个帖子串。选择套餐即可排期更多。",
 	"Your plan keeps %d %s. Revoke one or upgrade to create another.": "$2在当前套餐中最多保留 $1 个。请撤销一个，或升级套餐后再创建。",
 	"You can keep %d %s. Revoke one to create another.": "$2最多保留 $1 个。请先撤销一个再创建。",
