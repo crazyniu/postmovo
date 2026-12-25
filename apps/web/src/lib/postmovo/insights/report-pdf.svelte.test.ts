@@ -74,3 +74,16 @@ it('starts an Arabic report at the right margin, with words that can be read', a
 	// The charts of the app run from left to right in every language.
 	expect(texts.get('first day')?.at).toBeLessThan(texts.get('last day')?.at ?? 0);
 });
+
+it('lists every channel, on as many pages as they need', async () => {
+	const names = Array.from({ length: 25 }, (_, index) => `Channel ${index + 1}`);
+	const texts = await drawnTexts({
+		...report('Summary'),
+		sections: ['performance'],
+		table: { head: ['Channel', 'Posts'], rows: names.map((name) => ({ cells: [name, '1'] })) }
+	});
+
+	expect([...texts.keys()].filter((text) => names.includes(text))).toEqual(names);
+	// The cover and two pages of channels.
+	expect(texts.has('3 / 3')).toBe(true);
+});

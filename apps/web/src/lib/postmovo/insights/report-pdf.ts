@@ -292,10 +292,13 @@ function drawTop(input: ReportInput) {
 	return { canvas, ctx };
 }
 
-function drawPerformance(input: ReportInput) {
+/** What fits on a page above the footer. */
+const performanceRows = 24;
+
+function drawPerformance(input: ReportInput, rows: ReportRow[]) {
 	const { canvas, ctx } = newPage();
 	let y = heading(ctx, input.labels.performance, input.compared);
-	const { head, rows } = input.table;
+	const { head } = input.table;
 	if (!rows.length) {
 		text(ctx, input.labels.noData, margin, y + 10, 13, muted);
 		return { canvas, ctx };
@@ -320,7 +323,7 @@ function drawPerformance(input: ReportInput) {
 		return height * (size + 4);
 	};
 	y += drawRow(head, muted, 11, 500, 2) - 4;
-	for (const row of rows.slice(0, 24)) {
+	for (const row of rows) {
 		ctx.fillStyle = line;
 		ctx.fillRect(margin, y, pageWidth - margin * 2, 1);
 		y += 26;
@@ -352,7 +355,13 @@ export async function buildReportPdf(input: ReportInput): Promise<Blob> {
 	const drawn = [drawCover(input)];
 	if (input.sections.includes('summary')) drawn.push(drawSummary(input));
 	if (input.sections.includes('top')) drawn.push(drawTop(input));
-	if (input.sections.includes('performance')) drawn.push(drawPerformance(input));
+	if (input.sections.includes('performance')) {
+		const { rows } = input.table;
+		// Without channels there is still one page, which says so.
+		for (let start = 0; start === 0 || start < rows.length; start += performanceRows) {
+			drawn.push(drawPerformance(input, rows.slice(start, start + performanceRows)));
+		}
+	}
 	drawn.forEach(({ ctx }, index) => {
 		footer(
 			ctx,
