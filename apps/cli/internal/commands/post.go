@@ -513,18 +513,30 @@ func resolveAccounts(cmd *cobra.Command, client *api.Client, workspaceID string,
 
 func resolveMedia(cmd *cobra.Command, client *api.Client, workspaceID string, mediaValues, altValues []string) ([]string, error) {
 	inputs := resolveMediaInputs(mediaValues, altValues)
-	if len(inputs) == 0 {
-		return []string{}, nil
+	existing, err := client.FindMediaIDs(cmd.Context(), workspaceID, mediaIDCandidates(inputs))
+	if err != nil {
+		return nil, err
 	}
-	existing := map[string]bool{}
-	list, _ := client.ListMedia(cmd.Context(), workspaceID, 200, nil)
-	for _, item := range list {
-		existing[item.ID] = true
+	return resolveKnownMedia(cmd, client, workspaceID, inputs, existing)
+}
+
+// A path that is not a local file is not a media ID. The API generates opaque
+// workspace media IDs; don't infer existence from their spelling.
+func mediaIDCandidates(inputs []mediaInput) []string {
+	var ids []string
+	for _, input := range inputs {
+		if !input.localFile && !strings.ContainsAny(input.value, `/\.`) {
+			ids = append(ids, input.value)
+		}
 	}
+	return ids
+}
+
+func resolveKnownMedia(cmd *cobra.Command, client *api.Client, workspaceID string, inputs []mediaInput, existing map[string]bool) ([]string, error) {
 	out := make([]string, 0, len(inputs))
 	for _, input := range inputs {
 		value := input.value
-		if strings.HasPrefix(value, "med_") || existing[value] {
+		if existing[value] {
 			out = append(out, value)
 			continue
 		}

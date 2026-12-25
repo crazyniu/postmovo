@@ -203,7 +203,7 @@ func TestPostCreateMapsFormatsToDestinationPayloads(t *testing.T) {
 						{"id":"acc_tt","platform":"tiktok","is_active":true}
 					]`))
 				case "GET /api/v1/media":
-					_, _ = w.Write([]byte(`{"media":[]}`))
+					_, _ = w.Write([]byte(`{"media":[{"id":"med_video"}],"total":1}`))
 				case "POST /api/v1/publications":
 					var got struct {
 						Renditions []api.RenditionInput `json:"renditions"`
