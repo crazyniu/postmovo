@@ -53,6 +53,12 @@ const pages = {
 		description:
 			'Write one post, adjust it for each network and schedule it everywhere at once: YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram and more.'
 	},
+	// The page about the MCP server.
+	mcp: {
+		title: 'Social media MCP server for AI agents - PostMovo',
+		description:
+			"PostMovo's MCP server lets Claude, ChatGPT, Cursor, Codex and any MCP client schedule and publish posts. Paste one URL and sign in; no API key to copy."
+	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} scheduler: {formats} - PostMovo',

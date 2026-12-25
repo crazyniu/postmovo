@@ -17,6 +17,7 @@
 	import HeroStage from './HeroStage.svelte';
 	import PlatformList from './PlatformList.svelte';
 	import TerminalMock from './TerminalMock.svelte';
+	import mcpTexts from './i18n/messages/en/mcp';
 	import { reveal } from './motion';
 	import { pricingLine } from './pricing';
 	import {
@@ -206,7 +207,7 @@
 				<p>Give your agent this prompt. It is the same for every agent.</p>
 			</div>
 			<div class="pm-hub-prompt" use:reveal>
-				<CodeBlock label="Setup prompt" code={setupPrompt} wrap />
+				<CodeBlock texts={mcpTexts.copy} label="Setup prompt" code={setupPrompt} wrap />
 			</div>
 			<ol class="pm-grid3 pm-stepcards">
 				<li class="pm-box" use:reveal>
@@ -434,7 +435,7 @@
 				<h2 id="pm-hub-platforms">Which platforms can AI agents post to?</h2>
 				<p>Every network PostMovo supports, {channelList.length} in total.</p>
 			</div>
-			<PlatformList />
+			<PlatformList texts={mcpTexts.platforms} />
 		</div>
 	</section>
 

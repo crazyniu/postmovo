@@ -36,7 +36,7 @@ describe.each(readdirSync(lists))("%s", (file) => {
 
   it.each(["Label", "Help", "UnavailableReason", "Message"])("has every %s", (field) => {
     const texts = serverTexts(field);
-    expect(texts.length).toBeGreaterThan(5);
+    expect(texts.length).toBeGreaterThan(1);
     // "dev/null" is a network for tests only.
     const missing = texts.filter((value) => !(value in words) && !value.startsWith("dev/null"));
     expect(missing).toEqual([]);

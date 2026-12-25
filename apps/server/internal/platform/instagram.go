@@ -504,13 +504,6 @@ func (i *InstagramAdapter) createMediaContainer(ctx context.Context, accessToken
 		}
 		values["user_tags"] = normalized
 	}
-	if productTags := settingString(mediaSettings, "product_tags"); productTags != "" {
-		normalized, err := instagramMediaTags(productTags, "product_id", 5, false)
-		if err != nil {
-			return "", err
-		}
-		values["product_tags"] = normalized
-	}
 
 	respBody, err := doMetaPropagationForm(ctx, i.graphURL(instagramUserID+"/media"), values, metaCodeKey{code: "9004", subcode: "2207052"})
 	if err != nil {
@@ -528,7 +521,7 @@ func (i *InstagramAdapter) createMediaContainer(ctx context.Context, accessToken
 // and a Story may leave it out.
 func instagramUserTags(raw string, video, story bool) (string, error) {
 	if !video {
-		return instagramMediaTags(raw, "username", providerlimits.InstagramMaxUserTags, !story)
+		return instagramUsernameTags(raw, !story)
 	}
 	var tags []struct {
 		Username string `json:"username"`
@@ -540,38 +533,38 @@ func instagramUserTags(raw string, video, story bool) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("encoding instagram username tags: %w", err)
 	}
-	return instagramMediaTags(string(names), "username", providerlimits.InstagramMaxUserTags, false)
+	return instagramUsernameTags(string(names), false)
 }
 
-func instagramMediaTags(raw, valueKey string, maximum int, coordinatesRequired bool) (string, error) {
+func instagramUsernameTags(raw string, coordinatesRequired bool) (string, error) {
 	var tags []map[string]interface{}
 	if err := json.Unmarshal([]byte(raw), &tags); err != nil {
-		return "", fmt.Errorf("instagram %s tags must be a JSON array", valueKey)
+		return "", fmt.Errorf("instagram username tags must be a JSON array")
 	}
-	if len(tags) > maximum {
-		return "", fmt.Errorf("instagram supports at most %d %s tags", maximum, valueKey)
+	if len(tags) > providerlimits.InstagramMaxUserTags {
+		return "", fmt.Errorf("instagram supports at most %d username tags", providerlimits.InstagramMaxUserTags)
 	}
 	for _, tag := range tags {
-		if strings.TrimSpace(fmt.Sprint(tag[valueKey])) == "" {
-			return "", fmt.Errorf("instagram %s tag is missing %s", valueKey, valueKey)
+		if username, _ := tag["username"].(string); strings.TrimSpace(username) == "" {
+			return "", fmt.Errorf("instagram username tag is missing username")
 		}
 		for _, coordinate := range []string{"x", "y"} {
 			rawCoordinate, exists := tag[coordinate]
 			if !exists {
 				if coordinatesRequired {
-					return "", fmt.Errorf("instagram %s tag is missing %s", valueKey, coordinate)
+					return "", fmt.Errorf("instagram username tag is missing %s", coordinate)
 				}
 				continue
 			}
 			coordinateValue, ok := rawCoordinate.(float64)
 			if !ok || coordinateValue < 0 || coordinateValue > 1 {
-				return "", fmt.Errorf("instagram %s tag %s must be between 0 and 1", valueKey, coordinate)
+				return "", fmt.Errorf("instagram username tag %s must be between 0 and 1", coordinate)
 			}
 		}
 	}
 	encoded, err := json.Marshal(tags)
 	if err != nil {
-		return "", fmt.Errorf("encoding instagram %s tags: %w", valueKey, err)
+		return "", fmt.Errorf("encoding instagram username tags: %w", err)
 	}
 	return string(encoded), nil
 }

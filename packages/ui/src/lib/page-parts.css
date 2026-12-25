@@ -1541,6 +1541,14 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* Several accounts of a row lie half over each other, the first one on top. */
+  [data-slot="destination-pictures"] {
+    display: flex;
+    flex: none;
+  }
+  [data-slot="destination-pictures"] > * + * {
+    margin-inline-start: -0.375rem;
+  }
   [data-slot="char-count"] {
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;

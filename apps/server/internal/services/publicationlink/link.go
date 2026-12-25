@@ -115,10 +115,9 @@ func linkCardBlocked(provider string, mode Mode, values map[string]any, mediaCou
 	}
 	if provider == "threads" {
 		textAttachment, _ := values["text_attachment_plaintext"].(string)
-		gifID, _ := values["gif_id"].(string)
-		if strings.TrimSpace(textAttachment) != "" || strings.TrimSpace(gifID) != "" {
+		if strings.TrimSpace(textAttachment) != "" {
 			if mode == ModeCustom {
-				return true, fmt.Errorf("threads link cards cannot be combined with a text attachment or GIF")
+				return true, fmt.Errorf("threads link cards cannot be combined with a text attachment")
 			}
 			return true, nil
 		}

@@ -36,7 +36,7 @@ const leading = {
 	],
 	linkedin: ['first_comment', 'visibility'],
 	x: ['reply_settings', 'made_with_ai', 'paid_partnership'],
-	threads: ['topic_tag', 'reply_control', 'spoiler', 'ghost_post'],
+	threads: ['topic_tag', 'reply_control', 'spoiler'],
 	bluesky: ['reply_gate', 'languages', 'self_labels'],
 	mastodon: ['visibility', 'sensitive', 'spoiler_text'],
 	pixelfed: ['visibility', 'sensitive', 'spoiler_text'],

@@ -46,6 +46,12 @@ const pages: typeof en = {
 		description:
 			'게시물을 한 번 쓰고 SNS마다 다듬어 YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram 등에 한 번에 예약하세요.'
 	},
+	// The page about the MCP server.
+	mcp: {
+		title: 'AI 에이전트용 소셜 미디어 MCP 서버 - PostMovo',
+		description:
+			'PostMovo MCP 서버로 Claude, ChatGPT, Cursor, Codex 등 모든 MCP 클라이언트에서 게시물을 예약하고 게시하세요. URL 하나로 로그인, API 키 불필요.'
+	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} 예약 게시 도구: {formats} - PostMovo',

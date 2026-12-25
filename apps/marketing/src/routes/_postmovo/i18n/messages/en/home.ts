@@ -77,7 +77,15 @@ const home = {
 			'Schedule this week’s three Shorts to YouTube, TikTok and Instagram, one per day at 6pm.',
 		chatReply:
 			'Done. I found your three videos, wrote a caption for each network and queued them for Mon, Wed and Fri at 6:00 PM. Please approve the ones for YouTube in PostMovo.',
-		chatDone: 'Scheduled in PostMovo'
+		chatDone: 'Scheduled in PostMovo',
+		// The words of the chat app the sample is drawn in.
+		chatApp: {
+			using: 'Using PostMovo',
+			newChat: 'New chat',
+			search: 'Search chats',
+			library: 'Library',
+			ask: 'Ask anything'
+		}
 	},
 	// YouTube's rules ask for this; the privacy policy says the same. Change them together.
 	youtube: {

@@ -19,10 +19,13 @@
 	import CtaBand from './CtaBand.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import HeroStage from './HeroStage.svelte';
+	import Linked from './Linked.svelte';
 	import PlatformList from './PlatformList.svelte';
 	import TerminalMock from './TerminalMock.svelte';
+	import { fill, localize, messages, named } from './i18n';
+	import type { McpMessages } from './i18n/messages/en/mcp';
 	import { reveal } from './motion';
-	import { pricingLine } from './pricing';
+	import { localPricingLine } from './pricing';
 	import {
 		agentDocsUrl,
 		agents,
@@ -34,176 +37,86 @@
 		signupUrl
 	} from './site';
 
+	// `texts` is the page's language (`i18n/messages/*/mcp.ts`). The agent guides and the docs it
+	// links to exist in English only.
+	let { texts: t }: { texts: McpMessages } = $props();
+
+	const count = channelList.length;
 	const mcpAgents = agents.filter((agent) => agent.slug !== 'grok-bot');
-	const featured = ['claude', 'chatgpt', 'cursor'].flatMap(
-		(slug) => agents.find((agent) => agent.slug === slug) ?? []
+	const featured = $derived(
+		(['claude', 'chatgpt', 'cursor'] as const).flatMap((slug) => {
+			const agent = agents.find((candidate) => candidate.slug === slug);
+			return agent ? [{ ...agent, tagline: t.connect.taglines[slug] }] : [];
+		})
+	);
+	const surface = (agent: (typeof agents)[number]) =>
+		named(t.clients.surfaces, agent.slug) ?? agent.surface;
+
+	const features = $derived([
+		{ icon: MessageSquare, ...t.what.ask },
+		{ icon: Globe, ...t.what.networks, title: fill(t.what.networks.title, { count }) },
+		{ icon: Link, ...t.what.connect },
+		{ icon: CalendarClock, ...t.what.schedule },
+		{ icon: ChartLine, ...t.what.results },
+		{ icon: KeyRound, ...t.what.account }
+	]);
+
+	// Real tool names from the MCP tool reference. The others change posts: they need full access.
+	const readOnlyTools: ReadonlySet<string> = new Set([
+		'list_workspaces',
+		'list_accounts',
+		'list_posts',
+		'get_post',
+		'validate_post',
+		'suggest_next_slot',
+		'get_post_metrics',
+		'list_inbox'
+	]);
+	const tools = $derived(
+		Object.entries(t.tools.list).map(([name, text]) => ({
+			name,
+			text,
+			full: !readOnlyTools.has(name)
+		}))
 	);
 
-	const features = [
-		{
-			icon: MessageSquare,
-			title: 'Just ask, in plain English',
-			text: 'Tell your AI what to post and when. It writes it, schedules it and publishes it for you.'
-		},
-		{
-			icon: Globe,
-			title: `${channelList.length} networks at once`,
-			text: 'Post to YouTube, TikTok, Instagram, LinkedIn, X and more from a single conversation.'
-		},
-		{
-			icon: Link,
-			title: 'Connect once with a prompt',
-			text: 'No installs. Give ChatGPT, Claude, Cursor or Codex one prompt and sign in.'
-		},
-		{
-			icon: CalendarClock,
-			title: 'Schedule ahead',
-			text: 'Ask your AI to plan a week of content and pick the times. PostMovo publishes on schedule.'
-		},
-		{
-			icon: ChartLine,
-			title: 'Results and comments',
-			text: 'Your AI can read post numbers and the comments in your Inbox, and reply to them.'
-		},
-		{
-			icon: KeyRound,
-			title: 'Stays in your account',
-			text: 'The connection signs in with your own PostMovo account, for one workspace or all of them.'
-		}
-	];
+	const security = $derived([
+		{ icon: KeyRound, ...t.security.oauth },
+		{ icon: Eye, ...t.security.access },
+		{ icon: ShieldCheck, ...t.security.channels },
+		{ icon: Undo2, ...t.security.revoke }
+	]);
 
-	// Real tool names from the MCP tool reference. `full` tools need full access.
-	const tools = [
-		{ name: 'list_workspaces', text: 'List the workspaces you can use', full: false },
-		{ name: 'list_accounts', text: 'List your connected channels', full: false },
-		{ name: 'list_posts', text: 'Find posts by status or date', full: false },
-		{ name: 'get_post', text: 'Read one post and its variants', full: false },
-		{ name: 'validate_post', text: 'Check a post against each network’s rules', full: false },
-		{ name: 'suggest_next_slot', text: 'Find the next open posting time', full: false },
-		{ name: 'get_post_metrics', text: 'Read a post’s numbers', full: false },
-		{ name: 'list_inbox', text: 'Read the comments in your Inbox', full: false },
-		{ name: 'create_post', text: 'Save a new draft', full: true },
-		{ name: 'set_post_variants', text: 'Write a version for each channel', full: true },
-		{ name: 'upload_media_from_url', text: 'Attach media from a link', full: true },
-		{ name: 'add_post_to_queue', text: 'Add a post to a channel’s queue', full: true },
-		{ name: 'schedule_post', text: 'Schedule a post for a set time', full: true },
-		{ name: 'publish_post_now', text: 'Publish a post right away', full: true },
-		{ name: 'retry_failed_variants', text: 'Retry variants a network rejected', full: true },
-		{ name: 'reply_to_comment', text: 'Reply to a comment', full: true },
-		{ name: 'pause_channel_queue', text: 'Pause a channel’s queue', full: true }
-	];
+	const chats = $derived([
+		{ agent: 'Claude', icon: 'claude', ...t.chats.claude },
+		{ agent: 'ChatGPT', icon: 'chatgpt', ...t.chats.chatgpt },
+		{ agent: 'Cursor', icon: 'cursor', ...t.chats.cursor }
+	]);
 
-	const security = [
-		{
-			icon: KeyRound,
-			title: 'OAuth sign-in, no API key',
-			text: 'Your client opens a PostMovo sign-in in the browser. No key or password is pasted into a chat.'
-		},
-		{
-			icon: Eye,
-			title: 'Read-only or full access',
-			text: 'Your client asks for mcp:read to review schedules and results, or mcp:full to create, schedule and publish. The sign-in page shows which.'
-		},
-		{
-			icon: ShieldCheck,
-			title: 'Only your connected channels',
-			text: 'Your AI reaches only the channels connected in your PostMovo workspace, within each network’s rules.'
-		},
-		{
-			icon: Undo2,
-			title: 'Revoke at any time',
-			text: 'Remove a client’s access from PostMovo whenever you like. Drafts stay on your calendar for review.'
-		}
-	];
-
-	const chats = [
-		{
-			agent: 'Claude',
-			icon: 'claude',
-			prompt: 'List my connected channels, then draft a post announcing our new feature for each.',
-			reply:
-				'You have YouTube, TikTok and Instagram connected. I saved three drafts, one per channel, for your review.',
-			done: 'Saved as drafts in PostMovo'
-		},
-		{
-			agent: 'ChatGPT',
-			icon: 'chatgpt',
-			prompt: 'Schedule this week’s three videos to YouTube, one per day at 10am.',
-			reply: 'Done. Monday, Tuesday and Wednesday at 10:00 AM are booked on YouTube.',
-			done: 'Scheduled in PostMovo'
-		},
-		{
-			agent: 'Cursor',
-			icon: 'cursor',
-			prompt: 'Which of last week’s posts got the most views? Reply to new comments on it.',
-			reply:
-				'Your launch video led with the most views. I replied to the two new comments that asked about pricing.',
-			done: 'Replied in PostMovo'
-		}
-	];
-
-	const faqs: FaqItem[] = [
-		{
-			question: 'What is an MCP server?',
-			answer: [
-				'The Model Context Protocol is the standard way AI assistants connect to apps. An MCP server exposes an app’s actions as tools the assistant can call. PostMovo’s server exposes your channels, posts, media, comments and numbers.'
-			]
-		},
-		{
-			question: 'Is the MCP link secret?',
-			answer: [
-				`No. ${mcpUrl} is the same for everyone. Access comes from signing in to your PostMovo account, not from the link.`
-			]
-		},
-		{
-			question: 'What access does my assistant get?',
-			answer: [
-				'The sign-in page shows it before you allow it: read-only access (mcp:read) to review schedules and results, or full access (mcp:full) to create, schedule and publish. A client that asks for neither gets full access, so set mcp:read in its configuration when it should only look. You can limit the connection to one workspace and revoke it from PostMovo at any time.'
-			]
-		},
-		{
-			question: 'Can my assistant post to YouTube?',
-			answer: [
-				'Yes. It writes the title and the description, adds the video and schedules it as on every other network. PostMovo then asks you to approve the video, because YouTube’s rules want your approval of each upload, and publishes it at its time.',
-				'The same goes for a reply to a comment: it waits until you send it in PostMovo.'
-			]
-		},
-		{
-			question: 'My client asks for an OAuth client ID. What do I enter?',
-			answer: [
-				'Any name works: enter ChatGPT in ChatGPT, for example, and leave the secret empty. Claude, Cursor, VS Code and Gemini CLI register by themselves.'
-			]
-		},
-		{
-			question: 'How much does it cost?',
-			answer: [`The MCP server has no separate charge and works on every plan. ${pricingLine}`]
-		}
-	];
+	const faqs: FaqItem[] = $derived(
+		t.faq.items.map((item) => ({
+			question: item.question,
+			answer: item.answer.map((part) =>
+				fill(part, { mcpUrl, pricing: localPricingLine(messages().pricing) })
+			)
+		}))
+	);
 </script>
 
 <div class="pm-site pm-page" style:--accent="#6a16d1">
 	<HeroStage
-		label="PostMovo MCP server"
-		title="Social Media MCP Server for AI Agents"
-		bullets={[
-			'Works with Claude, ChatGPT, Cursor, Codex and any MCP client',
-			`Schedule and publish to ${channelList.length} networks by asking`,
-			'One prompt and a browser sign-in. No API key'
-		]}
+		label={t.hero.label}
+		title={t.hero.title}
+		bullets={t.hero.bullets.map((bullet) => fill(bullet, { count }))}
 	>
 		{#snippet badge()}<span class="pm-plugtile"><Plug aria-hidden="true" /></span>{/snippet}
 		{#snippet actions()}
 			<a class="pm-btn pm-btn--primary" href={signupUrl}
-				>Get started<ChevronsRight aria-hidden="true" /></a
+				>{t.hero.cta}<ChevronsRight aria-hidden="true" /></a
 			>
-			<a class="pm-btn" href={docsLinks.mcp}><BookOpen aria-hidden="true" />Read the docs</a>
+			<a class="pm-btn" href={docsLinks.mcp}><BookOpen aria-hidden="true" />{t.hero.docs}</a>
 		{/snippet}
-		{#snippet note()}
-			PostMovo MCP lets AI agents use your PostMovo account through the Model Context Protocol.
-			Please make sure there is always a human in the loop. See every <a href="/agents"
-				>AI agent guide</a
-			>.
-		{/snippet}
+		{#snippet note()}<Linked text={t.hero.note} href="/agents" />{/snippet}
 		{#snippet art()}
 			<span class="pm-plugtile pm-plugtile--big"><Plug aria-hidden="true" /></span>
 		{/snippet}
@@ -212,11 +125,9 @@
 	<section class="pm-sec" aria-labelledby="pm-mcp-what">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-mcp-what">What is a social media MCP server?</h2>
+				<h2 id="pm-mcp-what">{t.what.title}</h2>
 				<p>
-					A social media MCP server lets an AI assistant post for you. PostMovo’s server exposes
-					your channels, posts, media, comments and numbers as tools, so Claude, ChatGPT or Cursor
-					can draft, schedule and publish when you ask.
+					{t.what.text}
 				</p>
 			</div>
 			<div class="pm-grid3">
@@ -234,10 +145,9 @@
 	<section class="pm-sec" aria-labelledby="pm-mcp-tools">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-mcp-tools">What can PostMovo MCP do?</h2>
+				<h2 id="pm-mcp-tools">{t.tools.title}</h2>
 				<p>
-					These are the tools your AI gets. Read-only access covers looking things up; full access
-					adds the tools that change posts or reach a network.
+					{t.tools.text}
 				</p>
 			</div>
 			<!-- A wide table scrolls sideways, so the keyboard has to reach the box. -->
@@ -246,10 +156,10 @@
 				<table>
 					<thead>
 						<tr>
-							<th scope="col">Tool</th>
-							<th scope="col">What it does</th>
-							<th scope="col" class="pm-cell-c">Read-only</th>
-							<th scope="col" class="pm-cell-c pm-hl">Full access</th>
+							<th scope="col">{t.tools.tool}</th>
+							<th scope="col">{t.tools.does}</th>
+							<th scope="col" class="pm-cell-c">{t.tools.readOnly}</th>
+							<th scope="col" class="pm-cell-c pm-hl">{t.tools.full}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -258,19 +168,18 @@
 								<th scope="row"><code>{tool.name}</code></th>
 								<td>{tool.text}</td>
 								<td class="pm-cell-c">
-									{#if tool.full}<span class="pm-no" aria-label="No">–</span>{:else}<Check
-											aria-label="Yes"
+									{#if tool.full}<span class="pm-no" aria-label={t.tools.no}>–</span>{:else}<Check
+											aria-label={t.tools.yes}
 										/>{/if}
 								</td>
-								<td class="pm-cell-c pm-hl"><Check aria-label="Yes" /></td>
+								<td class="pm-cell-c pm-hl"><Check aria-label={t.tools.yes} /></td>
 							</tr>
 						{/each}
 					</tbody>
 				</table>
 			</div>
 			<p class="pm-fine pm-after" use:reveal>
-				Full descriptions in the <a href="{docsUrl}/mcp/mcp-guide/tool-reference">tool reference</a
-				>.
+				<Linked text={t.tools.reference} href="{docsUrl}/mcp/mcp-guide/tool-reference" />
 			</p>
 		</div>
 	</section>
@@ -278,41 +187,33 @@
 	<section class="pm-sec" aria-labelledby="pm-mcp-connect">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-mcp-connect">How do I connect an AI agent to the PostMovo MCP server?</h2>
-				<p>Paste one prompt, sign in, and ask. It takes a few minutes.</p>
+				<h2 id="pm-mcp-connect">{t.connect.title}</h2>
+				<p>{t.connect.text}</p>
 			</div>
 			<div class="pm-two">
 				<div class="pm-box pm-feature" use:reveal>
-					<h3>Give your agent this prompt</h3>
-					<p>The same prompt for every agent. It holds no secret.</p>
-					<CodeBlock label="Setup prompt" code={setupPrompt} wrap />
-					<p>Does your client only ask for an address? Paste this link.</p>
-					<CodeBlock label="PostMovo MCP link" code={mcpUrl} />
+					<h3>{t.connect.promptTitle}</h3>
+					<p>{t.connect.promptText}</p>
+					<CodeBlock texts={t.copy} label={t.connect.promptLabel} code={setupPrompt} wrap />
+					<p>{t.connect.linkText}</p>
+					<CodeBlock texts={t.copy} label={t.connect.linkLabel} code={mcpUrl} />
 				</div>
 				<div class="pm-box pm-feature" use:reveal={{ delay: 100 }}>
-					<h3>Sign in and allow access</h3>
+					<h3>{t.connect.signInTitle}</h3>
 					<p>
-						Your client opens a PostMovo sign-in in the browser. Pick the workspace, choose Allow
-						access, then ask “list my connected channels” to check the connection.
+						{t.connect.signInText}
 					</p>
 					<ul class="pm-checklist">
-						<li><Check aria-hidden="true" />No API key to copy</li>
-						<li><Check aria-hidden="true" />One workspace or all of them</li>
-						<li><Check aria-hidden="true" />Revoke from PostMovo at any time</li>
+						{#each t.connect.points as point (point)}<li>
+								<Check aria-hidden="true" />{point}
+							</li>{/each}
 					</ul>
 				</div>
 			</div>
 			<ol class="pm-steps-row">
-				<li use:reveal><span>1</span>Copy the setup prompt.</li>
-				<li use:reveal={{ delay: 90 }}>
-					<span>2</span>Paste it into your agent. It adds the server, or shows you where to click.
-				</li>
-				<li use:reveal={{ delay: 180 }}>
-					<span>3</span>Sign in to PostMovo when the client asks and allow access.
-				</li>
-				<li use:reveal={{ delay: 270 }}>
-					<span>4</span>Ask your agent to post. Start with drafts.
-				</li>
+				{#each t.connect.steps as step, index (step)}<li use:reveal={{ delay: index * 90 }}>
+						<span>{index + 1}</span>{step}
+					</li>{/each}
 			</ol>
 			<div class="pm-grid3 pm-clients">
 				{#each featured as agent, index (agent.slug)}
@@ -325,12 +226,12 @@
 							<AgentIcon icon={agent.icon} size={34} />
 							<div>
 								<h3>{agent.name}</h3>
-								<small>{agent.surface}</small>
+								<small>{surface(agent)}</small>
 							</div>
 						</div>
 						<p>{agent.tagline}</p>
 						<a class="pm-btn pm-btn--primary pm-client-btn" href="/agents/{agent.slug}"
-							>Set up {agent.name}</a
+							>{fill(t.connect.setUp, { name: agent.name })}</a
 						>
 					</div>
 				{/each}
@@ -341,10 +242,9 @@
 	<section class="pm-sec" aria-labelledby="pm-mcp-ref">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-mcp-ref">Install reference by client</h2>
+				<h2 id="pm-mcp-ref">{t.clients.title}</h2>
 				<p>
-					Most clients use the same link. Each guide has the exact steps and what to do if it
-					doesn’t connect.
+					{t.clients.text}
 				</p>
 			</div>
 			<!-- A wide table scrolls sideways, so the keyboard has to reach the box. -->
@@ -353,8 +253,8 @@
 				<table>
 					<thead>
 						<tr
-							><th scope="col">Client</th><th scope="col">Where you add it</th><th scope="col"
-								>Setup</th
+							><th scope="col">{t.clients.client}</th><th scope="col">{t.clients.where}</th><th
+								scope="col">{t.clients.setup}</th
 							></tr
 						>
 					</thead>
@@ -366,8 +266,12 @@
 										><AgentIcon icon={agent.icon} size={26} />{agent.name}</a
 									>
 								</th>
-								<td>{agent.surface}</td>
-								<td><a href={agentDocsUrl(agent.docs)}>{agent.name} guide</a></td>
+								<td>{surface(agent)}</td>
+								<td
+									><a href={agentDocsUrl(agent.docs)}
+										>{fill(t.clients.guide, { name: agent.name })}</a
+									></td
+								>
 							</tr>
 						{/each}
 					</tbody>
@@ -380,15 +284,15 @@
 		<div class="pm-wrap">
 			<div class="pm-box pm-nomcp" use:reveal>
 				<div>
-					<h2 id="pm-mcp-nomcp">Using an agent that does not support MCP?</h2>
+					<h2 id="pm-mcp-nomcp">{t.cli.title}</h2>
 					<p>
-						Any agent that runs shell commands can use the PostMovo CLI. Every command can print
-						JSON, so the agent reads results instead of guessing. Bots and your own apps can use the
-						API.
+						{t.cli.text}
 					</p>
 					<p class="pm-fine">
-						<a href={docsLinks.cli}>CLI docs</a> · <a href={docsLinks.api}>API docs</a> ·
-						<a href="/agents">All AI agents</a>
+						<a href={docsLinks.cli}>{t.cli.cliDocs}</a> ·
+						<a href={docsLinks.api}>{t.cli.apiDocs}</a>
+						·
+						<a href="/agents">{t.cli.agents}</a>
 					</p>
 				</div>
 				<TerminalMock
@@ -407,10 +311,9 @@
 	<section class="pm-orbit-band" aria-labelledby="pm-mcp-orbit">
 		<div class="pm-wrap">
 			<div class="pm-band-head" use:reveal>
-				<h2 id="pm-mcp-orbit">One MCP link powers every channel you run</h2>
+				<h2 id="pm-mcp-orbit">{t.orbit.title}</h2>
 				<p>
-					Connect your accounts in PostMovo once. Any MCP client can then post to any of them, and
-					PostMovo publishes at the time you set.
+					{t.orbit.text}
 				</p>
 			</div>
 			<ChannelOrbit>
@@ -422,8 +325,8 @@
 	<section class="pm-sec" aria-labelledby="pm-mcp-secure">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-mcp-secure">Is the PostMovo MCP server secure?</h2>
-				<p>Your AI works inside your PostMovo account, with the access you approve.</p>
+				<h2 id="pm-mcp-secure">{t.security.title}</h2>
+				<p>{t.security.text}</p>
 			</div>
 			<div class="pm-two">
 				{#each security as item, index (item.title)}
@@ -440,9 +343,9 @@
 	<section class="pm-sec" aria-labelledby="pm-mcp-ask">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-mcp-ask">What can you ask your AI to do?</h2>
+				<h2 id="pm-mcp-ask">{t.chats.title}</h2>
 				<p>
-					Anything you would ask a teammate who runs your social accounts. Sample conversations.
+					{t.chats.text}
 				</p>
 			</div>
 			<div class="pm-grid3">
@@ -465,30 +368,30 @@
 	<section class="pm-sec" aria-labelledby="pm-mcp-platforms">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-mcp-platforms">Which platforms can my AI post to?</h2>
-				<p>Every network PostMovo supports, {channelList.length} in total.</p>
+				<h2 id="pm-mcp-platforms">{t.platforms.title}</h2>
+				<p>{fill(t.platforms.text, { count })}</p>
 			</div>
-			<PlatformList />
+			<PlatformList texts={t.platforms} />
 		</div>
 	</section>
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-faq">
 		<div class="pm-wrap">
-			<Faq items={faqs} layout="card" title="Frequently Asked Questions" id="pm-mcp-faq" />
+			<Faq items={faqs} layout="card" title={t.faq.title} id="pm-mcp-faq" />
 		</div>
 	</section>
 
 	<section class="pm-sec" aria-labelledby="pm-mcp-guides">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-mcp-guides">Setup guides by agent</h2>
+				<h2 id="pm-mcp-guides">{t.clients.guidesTitle}</h2>
 			</div>
 			<ul class="pm-guides">
 				{#each agents as agent, index (agent.slug)}
 					<li use:reveal={{ delay: (index % 3) * 60 }}>
 						<a class="pm-box pm-card" href="/agents/{agent.slug}">
 							<AgentIcon icon={agent.icon} size={30} />
-							<span><b>{agent.name}</b><small>{agent.surface}</small></span>
+							<span><b>{agent.name}</b><small>{surface(agent)}</small></span>
 						</a>
 					</li>
 				{/each}
@@ -497,10 +400,10 @@
 	</section>
 
 	<CtaBand
-		title="Let your AI run your social media"
-		text="Add the PostMovo MCP link to your assistant and post everywhere by asking."
-		primary={{ label: 'Get started', href: signupUrl }}
-		secondary={{ label: 'See pricing', href: '/pricing' }}
+		title={t.cta.title}
+		text={t.cta.text}
+		primary={{ label: t.cta.primary, href: signupUrl }}
+		secondary={{ label: t.cta.secondary, href: localize('/pricing') }}
 		accent="#6a16d1"
 	/>
 </div>

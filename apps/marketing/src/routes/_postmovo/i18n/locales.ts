@@ -36,6 +36,7 @@ export const localizedPaths: ReadonlySet<string> = new Set([
 	'/pricing',
 	'/features',
 	'/channels',
+	'/mcp',
 	...postmovoChannels.map((channel) => `/channels/${channel.slug}`),
 	...postmovoFeatures.map((feature) => `/features/${feature.slug}`)
 ]);

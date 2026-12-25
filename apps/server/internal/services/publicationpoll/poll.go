@@ -142,8 +142,7 @@ func resolveNative(content Content, answers []string, provider, outputProfile, b
 			fields[field.Key] = field
 		}
 	}
-	field, supported := fields["poll_options"]
-	if !supported || field.UnavailableReason != "" {
+	if _, supported := fields["poll_options"]; !supported {
 		return body, values, fmt.Errorf("this destination cannot publish a native poll. Choose a text version or post without the poll")
 	}
 	values["poll_options"] = strings.Join(answers, "\n")

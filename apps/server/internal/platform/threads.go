@@ -545,21 +545,11 @@ func applyThreadsSettings(payload map[string]string, req *PublishRequest) error 
 		}
 		payload["link_attachment"] = linkAttachment
 	}
-	if settingBool(req.Settings, "ghost_post") {
-		payload["is_ghost_post"] = "true"
-	}
-	if settingBool(req.Settings, "reply_approvals") {
-		payload["enable_reply_approvals"] = "true"
-	}
 
 	options := separatedSettingValues(req.Settings, "poll_options")
 	textAttachment := settingString(req.Settings, "text_attachment_plaintext")
 	textAttachmentLink := settingString(req.Settings, "text_attachment_link_url")
-	gifID := settingString(req.Settings, "gif_id")
-	if err := applyThreadsTextAttachment(payload, req, options, textAttachment, textAttachmentLink, gifID); err != nil {
-		return err
-	}
-	if err := applyThreadsGIFAttachment(payload, req, options, textAttachment, gifID); err != nil {
+	if err := applyThreadsTextAttachment(payload, req, options, textAttachment, textAttachmentLink); err != nil {
 		return err
 	}
 	return applyThreadsPollAttachment(payload, req, options)
@@ -585,7 +575,6 @@ func applyThreadsTextAttachment(
 	options []string,
 	textAttachment string,
 	textAttachmentLink string,
-	gifID string,
 ) error {
 	if textAttachmentLink != "" && textAttachment == "" {
 		return fmt.Errorf("threads text attachment links require text attachment content")
@@ -599,8 +588,8 @@ func applyThreadsTextAttachment(
 	if len(req.PlatformMediaIDs) > 0 {
 		return fmt.Errorf("threads text attachments require a text-only post")
 	}
-	if len(options) > 0 || payload["link_attachment"] != "" || gifID != "" {
-		return fmt.Errorf("threads text attachments cannot be combined with polls, link attachments, or GIFs")
+	if len(options) > 0 || payload["link_attachment"] != "" {
+		return fmt.Errorf("threads text attachments cannot be combined with polls or link attachments")
 	}
 	attachment := map[string]string{"plaintext": textAttachment}
 	if textAttachmentLink != "" {
@@ -611,30 +600,6 @@ func applyThreadsTextAttachment(
 		return fmt.Errorf("encoding threads text attachment: %w", err)
 	}
 	payload["text_attachment"] = string(encoded)
-	return nil
-}
-
-func applyThreadsGIFAttachment(
-	payload map[string]string,
-	req *PublishRequest,
-	options []string,
-	textAttachment string,
-	gifID string,
-) error {
-	if gifID == "" {
-		return nil
-	}
-	if len(req.PlatformMediaIDs) > 0 {
-		return fmt.Errorf("threads GIF attachments require a text-only post")
-	}
-	if len(options) > 0 || payload["link_attachment"] != "" || textAttachment != "" {
-		return fmt.Errorf("threads GIF attachments cannot be combined with polls, link attachments, or text attachments")
-	}
-	encoded, err := json.Marshal(map[string]string{"gif_id": gifID, "provider": "GIPHY"})
-	if err != nil {
-		return fmt.Errorf("encoding threads GIF attachment: %w", err)
-	}
-	payload["gif_attachment"] = string(encoded)
 	return nil
 }
 

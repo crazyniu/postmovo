@@ -50,7 +50,7 @@ Business Suite asks for a date and an hour for every post, and it stays inside M
 1. Open **Connections**, choose **New connection**, then **Connect** beside [Facebook](/channels/facebook), and connect your Page.
 2. Open **Posts → Queues**, choose **Configure** in its row and set the posting times, for example Tuesday and Friday at 5 PM.
 3. Choose **Create post** and write the post. Add a picture, 2 to 10 photos, a Reel or a longer video.
-4. In the Facebook row, add a **First comment** if the link should stand there, a title for a video, or a colored **Text background** for a short sentence.
+4. In the Facebook row, add a **First comment** if the link should stand there, or a title for a video.
 5. Choose **Queue** under **When to post**. The post takes the next free posting time.
 
 Customers who left Facebook need the opening hours too. Add [Instagram](/channels/instagram), [Telegram](/channels/telegram) or [Google Business](/channels/googlebusiness) to the same post. If one of them needs other words, open its row and turn on **Write a different text**.

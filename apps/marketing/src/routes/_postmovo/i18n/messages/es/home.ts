@@ -79,7 +79,14 @@ const home: typeof en = {
 			'Programa los tres Shorts de esta semana en YouTube, TikTok e Instagram, uno al día a las 6 de la tarde.',
 		chatReply:
 			'Listo. Encontré tus tres videos, escribí un texto para cada red y los puse en cola para el lunes, el miércoles y el viernes a las 18:00. Solo falta que apruebes los de YouTube en PostMovo.',
-		chatDone: 'Programado en PostMovo'
+		chatDone: 'Programado en PostMovo',
+		chatApp: {
+			using: 'Usando PostMovo',
+			newChat: 'Nuevo chat',
+			search: 'Buscar chats',
+			library: 'Biblioteca',
+			ask: 'Pregunta lo que quieras'
+		}
 	},
 	youtube: {
 		title: 'Tú apruebas cada vídeo y cada respuesta en YouTube',

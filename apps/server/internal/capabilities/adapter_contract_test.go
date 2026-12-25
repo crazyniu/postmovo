@@ -14,7 +14,6 @@ func TestMediaSettingScopesMatchAdapterContract(t *testing.T) {
 		"focal_point":  true,
 		"tagged_users": true,
 		"user_tags":    true,
-		"product_tags": true,
 	}
 	for _, capability := range capabilities.All() {
 		for _, setting := range capability.Settings {

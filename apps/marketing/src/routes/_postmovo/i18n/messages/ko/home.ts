@@ -79,7 +79,14 @@ const home: typeof en = {
 			'이번 주 Shorts 3개를 YouTube, TikTok, Instagram에 하루에 하나씩 오후 6시로 예약해 줘.',
 		chatReply:
 			'완료했습니다. 동영상 3개를 찾아 SNS별로 캡션을 쓰고, 월·수·금 오후 6:00에 예약해 두었습니다. YouTube에 올릴 동영상은 PostMovo에서 승인해 주세요.',
-		chatDone: 'PostMovo에 예약됨'
+		chatDone: 'PostMovo에 예약됨',
+		chatApp: {
+			using: 'PostMovo 사용 중',
+			newChat: '새 채팅',
+			search: '채팅 검색',
+			library: '라이브러리',
+			ask: '무엇이든 물어보세요'
+		}
 	},
 	youtube: {
 		title: 'YouTube 업로드와 답글은 매번 직접 승인합니다',

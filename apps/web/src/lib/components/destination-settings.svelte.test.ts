@@ -196,32 +196,26 @@ describe('DestinationSettings', () => {
 		expect(document.querySelector('input[type="number"]')).toBeNull();
 	});
 
-	it('keeps unavailable X capabilities out of the main settings while retaining their reasons', async () => {
-		const quoteReason = 'Quote publishing requires X Enterprise API access.';
-		const communityReason =
-			'X has not granted this account access to Community publishing options.';
-		const locationReason = 'X has not granted this account access to location publishing options.';
+	const noSpeech = 'The bot may not send text-to-speech messages in this channel.';
+	const noFollowers = 'Only announcement channels have followers.';
+	const noMembers =
+		'Turn on Server Members Intent for this bot in the Discord Developer Portal (Bot, Privileged Gateway Intents).';
+
+	it('keeps unavailable settings out of the main list while retaining their reasons', async () => {
 		const screen = await render(DestinationSettings, {
 			props: {
-				account: xAccount,
+				account: discordAccount,
 				settings: [
-					setting('quote_url', 'Quote post', {
-						control: 'quote_url',
-						unavailable_reason: quoteReason
+					setting('tts', 'Text-to-speech', { type: 'boolean', unavailable_reason: noSpeech }),
+					setting('crosspost', 'Send to followers', {
+						type: 'boolean',
+						unavailable_reason: noFollowers
 					}),
-					setting('community_id', 'Community', {
-						group: 'distribution',
+					setting('mention_user_ids', 'Mention people', {
 						control: 'remote_picker',
 						type: 'select',
-						options_source: 'x_communities',
-						unavailable_reason: communityReason
-					}),
-					setting('location_id', 'Location', {
-						group: 'media_accessibility',
-						control: 'remote_picker',
-						type: 'select',
-						options_source: 'x_locations',
-						unavailable_reason: locationReason
+						options_source: 'discord_members',
+						unavailable_reason: noMembers
 					})
 				],
 				values: {},
@@ -230,41 +224,35 @@ describe('DestinationSettings', () => {
 		});
 
 		await expect.element(screen.getByText('Unavailable (3)')).toBeVisible();
-		await expect.element(screen.getByText(quoteReason)).not.toBeVisible();
+		await expect.element(screen.getByText(noSpeech)).not.toBeVisible();
 		await screen.getByText('Unavailable (3)').click();
-		await expect.element(screen.getByText(quoteReason)).toBeVisible();
-		await expect.element(screen.getByText(communityReason)).toBeVisible();
-		await expect.element(screen.getByText(locationReason)).toBeVisible();
+		await expect.element(screen.getByText(noSpeech)).toBeVisible();
+		await expect.element(screen.getByText(noFollowers)).toBeVisible();
+		await expect.element(screen.getByText(noMembers)).toBeVisible();
 		expect(document.querySelector('[data-setting]')).toBeNull();
 		expect(document.querySelectorAll('input[placeholder="Search options"]')).toHaveLength(0);
 	});
 
 	it('keeps an authored unsupported value and its reason inspectable', async () => {
-		const quoteReason = 'Quote publishing requires X Enterprise API access.';
 		const screen = await render(DestinationSettings, {
 			props: {
-				account: xAccount,
+				account: discordAccount,
 				settings: [
-					setting('quote_url', 'Quote post', {
-						control: 'quote_url',
-						unavailable_reason: quoteReason
-					}),
-					setting('community_id', 'Community', {
-						control: 'remote_picker',
-						type: 'select',
-						options_source: 'x_communities',
-						unavailable_reason: 'Community publishing is unavailable.'
+					setting('mention_user_ids', 'Mention people', { unavailable_reason: noMembers }),
+					setting('crosspost', 'Send to followers', {
+						type: 'boolean',
+						unavailable_reason: noFollowers
 					})
 				],
-				values: { quote_url: 'https://x.com/example/status/1' },
+				values: { mention_user_ids: '80351110224678912' },
 				onChange: vi.fn()
 			}
 		});
 
-		await expect.element(screen.getByText(quoteReason)).toBeVisible();
-		await expect.element(screen.getByText('https://x.com/example/status/1')).toBeVisible();
+		await expect.element(screen.getByText(noMembers)).toBeVisible();
+		await expect.element(screen.getByText('80351110224678912')).toBeVisible();
 		await expect.element(screen.getByText('Unavailable (1)')).toBeVisible();
-		await expect.element(screen.getByText('Quote post')).toBeVisible();
+		await expect.element(screen.getByText('Mention people')).toBeVisible();
 	});
 
 	describe('setting rules', () => {

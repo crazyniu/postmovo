@@ -11,8 +11,7 @@
 	}
 
 	interface EncodedMediaTag {
-		username?: string;
-		product_id?: string;
+		username: string;
 		x?: number;
 		y?: number;
 	}
@@ -37,17 +36,16 @@
 	interface Props {
 		id: string;
 		value?: string;
-		valueKey: 'username' | 'product_id';
 		maximum?: number;
 		disabled?: boolean;
 		onChange: (value: string) => void;
 	}
 
-	let { id, value = '', valueKey, maximum = 20, disabled = false, onChange }: Props = $props();
+	let { id, value = '', maximum = 20, disabled = false, onChange }: Props = $props();
 
-	const tags = $derived(parseTags(value, valueKey));
+	const tags = $derived(parseTags(value));
 
-	function parseTags(raw: string, key: Props['valueKey']): MediaTag[] {
+	function parseTags(raw: string): MediaTag[] {
 		if (!raw.trim()) return [];
 		try {
 			const parsed: StoredMediaTagValue = JSON.parse(raw);
@@ -55,7 +53,7 @@
 			return parsed.map((tag) => {
 				const fields = storedTagFields(tag);
 				return {
-					value: storedTagString(fields.get(key)),
+					value: storedTagString(fields.get('username')),
 					x: fields.has('x') ? storedTagString(fields.get('x')) : '',
 					y: fields.has('y') ? storedTagString(fields.get('y')) : ''
 				};
@@ -69,7 +67,7 @@
 		const encoded = next
 			.filter((tag) => tag.value.trim() || tag.x || tag.y)
 			.map((tag) => {
-				const encodedTag: EncodedMediaTag = { [valueKey]: tag.value.trim() };
+				const encodedTag: EncodedMediaTag = { username: tag.value.trim() };
 				const x = Number(tag.x);
 				const y = Number(tag.y);
 				if (tag.x !== '' && Number.isFinite(x)) encodedTag.x = x;
@@ -99,16 +97,12 @@
 	{#each tags as tag, index (`${id}-${index}`)}
 		<div class="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_2.75rem] items-end gap-2">
 			<div>
-				<label class="sr-only" for="{id}-value-{index}">
-					{valueKey === 'username' ? m.common_username() : m.compose_media_tag_product()}
-				</label>
+				<label class="sr-only" for="{id}-value-{index}">{m.common_username()}</label>
 				<Input
 					id="{id}-value-{index}"
 					class="h-11"
 					value={tag.value}
-					placeholder={valueKey === 'username'
-						? m.common_username()
-						: m.compose_media_tag_product()}
+					placeholder={m.common_username()}
 					{disabled}
 					oninput={(event) => updateTag(index, 'value', event.currentTarget.value)}
 				/>

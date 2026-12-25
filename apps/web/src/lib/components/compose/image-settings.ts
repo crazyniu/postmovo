@@ -23,20 +23,20 @@ export function fittedImageSettings(
 	const sy = (original.height * scale) / fitted.height;
 	const position = (value: number, factor: number) =>
 		Math.max(0, Math.min(1, (1 - factor) / 2 + value * factor));
-	for (const key of ['user_tags', 'product_tags']) {
-		const raw = parseComposerSettingOptionalString(settings[key]);
-		if (!raw) continue;
+	const userTags = parseComposerSettingOptionalString(settings.user_tags);
+	if (userTags) {
 		try {
-			const parsed = imageTags.safeParse(JSON.parse(raw));
-			if (!parsed.success) continue;
-			next[key] = JSON.stringify(
-				parsed.data.map((tag) => {
-					const moved = { ...tag };
-					if (tag.x !== undefined) moved.x = position(tag.x, sx);
-					if (tag.y !== undefined) moved.y = position(tag.y, sy);
-					return moved;
-				})
-			);
+			const parsed = imageTags.safeParse(JSON.parse(userTags));
+			if (parsed.success) {
+				next.user_tags = JSON.stringify(
+					parsed.data.map((tag) => {
+						const moved = { ...tag };
+						if (tag.x !== undefined) moved.x = position(tag.x, sx);
+						if (tag.y !== undefined) moved.y = position(tag.y, sy);
+						return moved;
+					})
+				);
+			}
 		} catch {
 			/* Retain invalid authored settings for correction. */
 		}

@@ -19,6 +19,7 @@
 	import { agentArt } from './art';
 	import type { AgentSetup } from './content/agent-setup';
 	import type { PostCardData } from './content/cards';
+	import mcpTexts from './i18n/messages/en/mcp';
 	import { play, reveal } from './motion';
 	import { pricingLine } from './pricing';
 	import {
@@ -206,7 +207,7 @@
 					<div class="pm-step-top">Connect<small>a few minutes</small></div>
 					<h3>Add PostMovo to {agent.name}</h3>
 					<p class="pm-muted">{setup.needs}</p>
-					<CodeBlock label={setup.snippet.label} code={setup.snippet.code} />
+					<CodeBlock texts={mcpTexts.copy} label={setup.snippet.label} code={setup.snippet.code} />
 					<p class="pm-fine">
 						{usesApi
 							? 'The Bot reads your schedule with a read-only key. Give it a key that can change things only when it should create drafts.'
@@ -252,7 +253,11 @@
 						<span>{index + 1}</span>
 						<h3>{step.title}</h3>
 						<p>{step.text}</p>
-						{#if step.code}<CodeBlock label={step.code.label} code={step.code.code} />{/if}
+						{#if step.code}<CodeBlock
+								texts={mcpTexts.copy}
+								label={step.code.label}
+								code={step.code.code}
+							/>{/if}
 					</li>
 				{/each}
 			</ol>
@@ -382,7 +387,7 @@
 					your accounts in PostMovo once, then post to any of them just by asking.
 				</p>
 			</div>
-			<PlatformList />
+			<PlatformList texts={mcpTexts.platforms} />
 		</div>
 	</section>
 

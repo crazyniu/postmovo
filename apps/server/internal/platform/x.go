@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -772,27 +771,16 @@ func buildXTweetPayload(req *PublishRequest) (map[string]interface{}, error) {
 		jsonFieldText: text,
 	}
 
-	attachmentKinds := 0
 	if len(req.PlatformMediaIDs) > 0 {
-		attachmentKinds++
 		payload["media"] = map[string]interface{}{
 			"media_ids": req.PlatformMediaIDs,
 		}
 	}
-	quoteTweetID, err := xQuoteTweetID(req.Settings)
-	if err != nil {
-		return nil, err
-	}
-	if quoteTweetID != "" {
-		attachmentKinds++
-		payload["quote_tweet_id"] = quoteTweetID
-	}
 	if poll := xPollPayload(req.Settings); poll != nil {
-		attachmentKinds++
+		if len(req.PlatformMediaIDs) > 0 {
+			return nil, fmt.Errorf("x polls cannot be combined with media")
+		}
 		payload["poll"] = poll
-	}
-	if attachmentKinds > 1 {
-		return nil, fmt.Errorf("x post can include only one of media, poll, or quote tweet")
 	}
 
 	if req.ReplyToID != "" {
@@ -805,12 +793,6 @@ func buildXTweetPayload(req *PublishRequest) (map[string]interface{}, error) {
 			return nil, fmt.Errorf("x reply_settings %q is not supported", replySettings)
 		}
 		payload["reply_settings"] = replySettings
-	}
-	if communityID := settingString(req.Settings, "community_id"); communityID != "" {
-		payload["community_id"] = communityID
-	}
-	if locationID := settingString(req.Settings, "location_id"); locationID != "" {
-		payload["geo"] = map[string]interface{}{"place_id": locationID}
 	}
 	if taggedUserIDs := XTaggedUserEntries(req.MediaSettings); len(taggedUserIDs) > 0 {
 		if len(taggedUserIDs) > xMaxTaggedUsers {
@@ -837,35 +819,6 @@ func buildXTweetPayload(req *PublishRequest) (map[string]interface{}, error) {
 		payload["made_with_ai"] = true
 	}
 	return payload, nil
-}
-
-func xQuoteTweetID(settings map[string]interface{}) (string, error) {
-	if legacyID := settingString(settings, "quote_tweet_id"); legacyID != "" {
-		return legacyID, nil
-	}
-	raw := settingString(settings, "quote_url")
-	if raw == "" {
-		return "", nil
-	}
-	parsed, err := url.Parse(raw)
-	if err != nil {
-		return "", fmt.Errorf("x quote_url is invalid")
-	}
-	host := strings.ToLower(parsed.Hostname())
-	if host != "x.com" && host != "twitter.com" && host != "www.x.com" && host != "www.twitter.com" {
-		return "", fmt.Errorf("x quote_url must be an X post URL")
-	}
-	parts := strings.Split(strings.Trim(parsed.Path, "/"), "/")
-	for index := 0; index+1 < len(parts); index++ {
-		if parts[index] != "status" {
-			continue
-		}
-		if _, err := strconv.ParseUint(parts[index+1], 10, 64); err != nil {
-			return "", fmt.Errorf("x quote_url contains an invalid post id")
-		}
-		return parts[index+1], nil
-	}
-	return "", fmt.Errorf("x quote_url must contain a status id")
 }
 
 // XTaggedUserEntries returns the authored tagged-user entries collected from

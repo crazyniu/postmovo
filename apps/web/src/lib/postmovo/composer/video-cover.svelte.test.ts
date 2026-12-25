@@ -88,7 +88,7 @@ it('drops a moment of the old video with the video, but keeps a picture of the a
 		youtube: { thumbnail_media_id: '' }
 	});
 
-	cover.edit('youtube');
+	cover.edit(['youtube']);
 	await cover.save(null, ownPicture());
 	composer.posts = [{ key: 'p1', mediaIds: ['third-clip'] }];
 	flushSync();
