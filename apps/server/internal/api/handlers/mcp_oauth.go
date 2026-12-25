@@ -172,8 +172,14 @@ func (h *MCPOAuthHandler) token(c echo.Context) error {
 	if err := c.Request().ParseForm(); err != nil {
 		return h.oauthError(c, http.StatusBadRequest, "invalid_request", "Invalid form body")
 	}
+	// The answers hold secrets (RFC 6749 section 5.1).
+	c.Response().Header().Set("Cache-Control", "no-store")
 	grantType := c.FormValue("grant_type")
-	if h.externalApps != nil && (grantType == "refresh_token" || strings.HasPrefix(c.FormValue("code"), "op_auth_")) {
+	if grantType == grantRefreshToken && strings.HasPrefix(c.FormValue("refresh_token"), apitokens.RenewalPrefix) {
+		result, err := h.service.Refresh(c.Request().Context(), c.FormValue("refresh_token"), c.FormValue("client_id"), c.FormValue("resource"))
+		return h.tokenResponse(c, result, err)
+	}
+	if h.externalApps != nil && (grantType == grantRefreshToken || strings.HasPrefix(c.FormValue("code"), "op_auth_")) {
 		return h.externalApplicationToken(c, grantType)
 	}
 	result, err := h.service.ExchangeCode(c.Request().Context(), mcpoauth.TokenRequest{
@@ -185,17 +191,27 @@ func (h *MCPOAuthHandler) token(c echo.Context) error {
 		Resource:          c.FormValue("resource"),
 		AcceptedResources: mcpResources(requestBaseURL(c.Request(), h.publicURL), h.mcpURL),
 	})
+	return h.tokenResponse(c, result, err)
+}
+
+func (h *MCPOAuthHandler) tokenResponse(c echo.Context, result *mcpoauth.TokenResult, err error) error {
 	if err != nil {
 		status, code, description := mcpOAuthError(err)
 		return h.oauthError(c, status, code, description)
 	}
-	return c.JSON(http.StatusOK, map[string]any{
+	body := map[string]any{
 		"access_token": result.AccessToken,
 		"token_type":   "Bearer",
 		"expires_in":   result.ExpiresIn,
-		"scope":        result.Scope,
 		"resource":     result.Resource,
-	})
+	}
+	if result.Scope != "" {
+		body["scope"] = result.Scope
+	}
+	if result.RefreshToken != "" {
+		body["refresh_token"] = result.RefreshToken
+	}
+	return c.JSON(http.StatusOK, body)
 }
 
 func (h *MCPOAuthHandler) externalApplicationToken(c echo.Context, grantType string) error {
@@ -212,7 +228,7 @@ func (h *MCPOAuthHandler) externalApplicationToken(c echo.Context, grantType str
 		result *externalapps.TokenResult
 		err    error
 	)
-	if grantType == "refresh_token" {
+	if grantType == grantRefreshToken {
 		result, err = h.externalApps.Refresh(c.Request().Context(), externalapps.RefreshInput{
 			ClientID: clientID, ClientSecret: clientSecret, RefreshToken: c.FormValue("refresh_token"),
 			Resource: c.FormValue("resource"), MCPResources: mcpResources(requestBaseURL(c.Request(), h.publicURL), h.mcpURL),
@@ -292,7 +308,7 @@ func mcpOAuthError(err error) (int, string, string) {
 	case errors.Is(err, mcpoauth.ErrInvalidClient):
 		return http.StatusBadRequest, "invalid_client", "Invalid OAuth client"
 	case errors.Is(err, mcpoauth.ErrInvalidGrant):
-		return http.StatusBadRequest, "invalid_grant", "Invalid or expired authorization code"
+		return http.StatusBadRequest, "invalid_grant", "Invalid or expired sign-in. Connect again."
 	case errors.Is(err, mcpoauth.ErrUnsupportedGrant):
 		return http.StatusBadRequest, "unsupported_grant_type", "Unsupported grant type"
 	case errors.Is(err, mcpoauth.ErrUnsupportedPKCE):

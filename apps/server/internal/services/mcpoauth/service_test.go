@@ -172,6 +172,28 @@ func TestExchangeCodeRejectsWrongVerifierAndResource(t *testing.T) {
 	require.ErrorIs(t, err, ErrUnsupportedResource)
 }
 
+// An organization's identity provider vouches for a time it chose itself.
+func TestSignInBoundToAnIdentityProviderCannotRenewItself(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	db := newMCPOAuthTestDB(t)
+	seedMCPOAuthUser(ctx, t, db)
+	service := NewService(db, apitokens.NewService(db), "client-key")
+	verifier := strings.Repeat("d", 43)
+	for provider, renewable := range map[string]bool{"": true, "provider-1": false} {
+		created, err := service.CreateAuthorizationCode(ctx, AuthorizationRequest{
+			UserID: "user-1", ResponseType: "code", ClientID: "Tool", RedirectURI: "http://localhost:4000/cb",
+			CodeChallenge: pkceChallenge(verifier), CodeChallengeMethod: CodeChallengeMethodS256, IdentityProviderID: provider,
+		})
+		require.NoError(t, err)
+		exchanged, err := service.ExchangeCode(ctx, TokenRequest{
+			GrantType: "authorization_code", Code: created.Code, RedirectURI: "http://localhost:4000/cb", ClientID: "Tool", CodeVerifier: verifier,
+		})
+		require.NoError(t, err)
+		require.Equal(t, renewable, exchanged.RefreshToken != "", provider)
+	}
+}
+
 func newMCPOAuthTestDB(t *testing.T) *bun.DB {
 	t.Helper()
 

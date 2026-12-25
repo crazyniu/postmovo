@@ -13,6 +13,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/apitokens"
 	"github.com/openpost/backend/internal/services/externalapps"
 	"github.com/stretchr/testify/require"
 )
@@ -222,6 +223,12 @@ func mcpToolNames(t *testing.T, listed map[string]any) []string {
 // exchanges the code, the way the tool and the consent page do.
 func (s *mcpOAuthTestServer) connectTool(t *testing.T, body map[string]any, returnTo, scope string) string {
 	t.Helper()
+	token, _, _ := s.connectRenewableTool(t, body, returnTo, scope)
+	return token
+}
+
+func (s *mcpOAuthTestServer) connectRenewableTool(t *testing.T, body map[string]any, returnTo, scope string) (access, refresh, clientID string) {
+	t.Helper()
 	resp := s.request(t, http.MethodPost, "/oauth/register", body, "")
 	require.Equal(t, http.StatusCreated, resp.Code, resp.Body.String())
 	var registered struct {
@@ -256,11 +263,89 @@ func (s *mcpOAuthTestServer) connectTool(t *testing.T, body map[string]any, retu
 		"client_id": {registered.ClientID}, "code_verifier": {verifier}, "resource": {"https://app.openpost.test/mcp"},
 	})
 	require.Equal(t, http.StatusOK, tokenResp.Code, tokenResp.Body.String())
+	require.Equal(t, "no-store", tokenResp.Header().Get("Cache-Control"))
 	var token struct {
-		AccessToken string `json:"access_token"`
+		AccessToken  string `json:"access_token"`
+		RefreshToken string `json:"refresh_token"`
 	}
 	require.NoError(t, json.Unmarshal(tokenResp.Body.Bytes(), &token))
-	return token.AccessToken
+	return token.AccessToken, token.RefreshToken, registered.ClientID
+}
+
+// A tool that is in use never has to be connected again, and the person sees
+// one entry for it that ends everything.
+func TestToolsRenewTheirSignIn(t *testing.T) {
+	t.Parallel()
+	srv := newMCPOAuthTestServer(t)
+	const returnTo = "http://localhost:41234/oauth/callback"
+	connect := func(t *testing.T) (access, refresh, clientID string) {
+		return srv.connectRenewableTool(t, map[string]any{"client_name": "Tool", "redirect_uris": []string{returnTo}}, returnTo, "mcp:full")
+	}
+	renew := func(t *testing.T, refresh, clientID, resource string) (int, map[string]any) {
+		form := url.Values{"grant_type": {"refresh_token"}, "refresh_token": {refresh}, "client_id": {clientID}}
+		if resource != "" {
+			form.Set("resource", resource)
+		}
+		resp := srv.form(t, "/oauth/token", form)
+		var body map[string]any
+		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &body))
+		return resp.Code, body
+	}
+	works := func(t *testing.T, token string) bool {
+		resp := srv.request(t, http.MethodPost, "/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "ping"}, token)
+		return resp.Code == http.StatusOK
+	}
+
+	t.Run("after the access token ran out", func(t *testing.T) {
+		access, refresh, clientID := connect(t)
+		require.True(t, works(t, access))
+		_, err := srv.db.ExecContext(t.Context(), "UPDATE api_tokens SET expires_at = now() - interval '1 day' WHERE token_prefix = ?", tokenPrefix(t, access))
+		require.NoError(t, err)
+		code, body := renew(t, refresh, clientID, "https://app.openpost.test/mcp/")
+		require.Equal(t, http.StatusOK, code, body)
+		next, _ := body["access_token"].(string)
+		require.True(t, works(t, next))
+		require.False(t, works(t, access), "the token it replaces stops working")
+		require.InDelta(t, apitokens.DefaultExpiration.Seconds(), body["expires_in"], 5)
+		require.NotEqual(t, refresh, body["refresh_token"])
+
+		code, body = renew(t, refresh, clientID, "")
+		require.Equal(t, http.StatusBadRequest, code, "a refresh token works once")
+		require.Equal(t, "invalid_grant", body["error"])
+		var rows int
+		require.NoError(t, srv.db.NewRaw("SELECT count(*) FROM api_tokens WHERE client_id = ?", clientID).Scan(t.Context(), &rows))
+		require.Equal(t, 1, rows, "the sign-in stays one entry")
+	})
+	t.Run("not for others", func(t *testing.T) {
+		_, refresh, clientID := connect(t)
+		code, _ := renew(t, refresh, "another-client", "")
+		require.Equal(t, http.StatusBadRequest, code)
+		code, _ = renew(t, refresh, clientID, "https://elsewhere.example/mcp")
+		require.Equal(t, http.StatusBadRequest, code)
+		code, _ = renew(t, refresh, clientID, "")
+		require.Equal(t, http.StatusOK, code, "a refused try costs nothing")
+	})
+	t.Run("not after it was ended", func(t *testing.T) {
+		access, refresh, clientID := connect(t)
+		_, err := srv.db.ExecContext(t.Context(), "UPDATE api_tokens SET revoked_at = now() WHERE token_prefix = ?", tokenPrefix(t, access))
+		require.NoError(t, err)
+		code, _ := renew(t, refresh, clientID, "")
+		require.Equal(t, http.StatusBadRequest, code)
+	})
+	t.Run("not after a long rest", func(t *testing.T) {
+		access, refresh, clientID := connect(t)
+		_, err := srv.db.ExecContext(t.Context(), "UPDATE api_tokens SET refresh_expires_at = now() WHERE token_prefix = ?", tokenPrefix(t, access))
+		require.NoError(t, err)
+		code, _ := renew(t, refresh, clientID, "")
+		require.Equal(t, http.StatusBadRequest, code)
+	})
+	t.Run("a tool that signs out with its refresh token ends both", func(t *testing.T) {
+		access, refresh, clientID := connect(t)
+		require.Equal(t, http.StatusOK, srv.form(t, "/oauth/revoke", url.Values{"token": {refresh}}).Code)
+		require.False(t, works(t, access))
+		code, _ := renew(t, refresh, clientID, "")
+		require.Equal(t, http.StatusBadRequest, code)
+	})
 }
 
 // The registrations are what these tools really send.

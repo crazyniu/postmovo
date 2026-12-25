@@ -97,10 +97,12 @@ type TokenRequest struct {
 
 type TokenResult struct {
 	AccessToken string
-	TokenPrefix string
-	Scope       string
-	ExpiresIn   int
-	Resource    string
+	// RefreshToken is empty when the sign-in can't renew itself.
+	RefreshToken string
+	TokenPrefix  string
+	Scope        string
+	ExpiresIn    int
+	Resource     string
 }
 
 type clientMetadata struct {
@@ -267,16 +269,39 @@ func (s *Service) ExchangeCode(ctx context.Context, input TokenRequest) (*TokenR
 		AssuredAt:          code.AssuredAt,
 		Audience:           code.Resource,
 		ClientID:           code.ClientID,
+		// What an organization's identity provider vouched for ends when it said
+		// so. Only a new sign-in can ask it again.
+		Renewable: code.IdentityProviderID == "",
 	})
 	if err != nil {
 		return nil, err
 	}
 	return &TokenResult{
-		AccessToken: generated.Token,
-		TokenPrefix: generated.Model.TokenPrefix,
-		Scope:       code.Scope,
-		ExpiresIn:   int(expiresAt.Sub(now).Seconds()),
-		Resource:    code.Resource,
+		AccessToken:  generated.Token,
+		RefreshToken: generated.RefreshToken,
+		TokenPrefix:  generated.Model.TokenPrefix,
+		Scope:        code.Scope,
+		ExpiresIn:    int(expiresAt.Sub(now).Seconds()),
+		Resource:     code.Resource,
+	}, nil
+}
+
+// Refresh renews the sign-in of a tool. The scope stays the one that was
+// granted, so the result does not name it again.
+func (s *Service) Refresh(ctx context.Context, refreshToken, clientID, resource string) (*TokenResult, error) {
+	renewed, err := s.tokens.Renew(ctx, refreshToken, clientID, trimResource(resource))
+	if errors.Is(err, apitokens.ErrInvalidToken) {
+		return nil, ErrInvalidGrant
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &TokenResult{
+		AccessToken:  renewed.Token,
+		RefreshToken: renewed.RefreshToken,
+		TokenPrefix:  renewed.Model.TokenPrefix,
+		ExpiresIn:    int(renewed.Model.ExpiresAt.Sub(s.now()).Round(time.Second).Seconds()),
+		Resource:     renewed.Model.Audience,
 	}, nil
 }
 
