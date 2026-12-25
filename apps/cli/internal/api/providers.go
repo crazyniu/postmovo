@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 )
@@ -124,6 +125,6 @@ func (c *Client) GetProviderReadiness(ctx context.Context, workspaceID string) (
 	return out.Providers, nil
 }
 
-func (c *Client) ListCapabilities(ctx context.Context) (*CapabilityCatalog, error) {
-	return doJSON[CapabilityCatalog](ctx, c, http.MethodGet, "/api/v1/capabilities", nil)
+func (c *Client) ListCapabilities(ctx context.Context) (json.RawMessage, *CapabilityCatalog, error) {
+	return Call[CapabilityCatalog](ctx, c, http.MethodGet, "/capabilities", nil, nil)
 }

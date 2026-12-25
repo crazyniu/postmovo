@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"encoding/json"
 	"slices"
 	"strconv"
 	"strings"
@@ -108,12 +109,13 @@ func newProviderCapabilitiesCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			catalog, err := client.ListCapabilities(cmd.Context())
+			raw, catalog, err := client.ListCapabilities(cmd.Context())
 			if err != nil {
 				return err
 			}
 			filtered := catalog.Capabilities[:0]
-			for _, capability := range catalog.Capabilities {
+			selected := make([]int, 0, len(catalog.Capabilities))
+			for i, capability := range catalog.Capabilities {
 				if providerFilter != "" && capability.Provider != providerFilter {
 					continue
 				}
@@ -121,12 +123,20 @@ func newProviderCapabilitiesCmd() *cobra.Command {
 					continue
 				}
 				filtered = append(filtered, capability)
+				selected = append(selected, i)
 			}
 			catalog.Capabilities = filtered
 
 			p := printerFrom(cfg)
 			if cfg.AsJSON {
-				return p.PrintJSON(catalog)
+				if providerFilter == "" && profileFilter == "" {
+					return p.PrintJSON(raw)
+				}
+				document, err := filterCapabilityJSON(raw, selected)
+				if err != nil {
+					return err
+				}
+				return p.PrintJSON(document)
 			}
 			if len(catalog.Capabilities) == 0 {
 				p.Printf("No publishing capabilities match the selected filters.")
@@ -152,6 +162,29 @@ func newProviderCapabilitiesCmd() *cobra.Command {
 	cmd.Flags().StringVar(&providerFilter, "provider", "", "filter by provider key")
 	cmd.Flags().StringVar(&profileFilter, "content-profile", "", "filter by input or output content profile")
 	return cmd
+}
+
+// Preserve the full wire document for script callers, changing only the list
+// of capabilities they selected. Typed table views know only a few columns.
+func filterCapabilityJSON(raw json.RawMessage, selected []int) (map[string]json.RawMessage, error) {
+	var document map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &document); err != nil {
+		return nil, err
+	}
+	var items []json.RawMessage
+	if err := json.Unmarshal(document["capabilities"], &items); err != nil {
+		return nil, err
+	}
+	filtered := make([]json.RawMessage, 0, len(selected))
+	for _, i := range selected {
+		filtered = append(filtered, items[i])
+	}
+	encoded, err := json.Marshal(filtered)
+	if err != nil {
+		return nil, err
+	}
+	document["capabilities"] = encoded
+	return document, nil
 }
 
 func formatOptionalInt(value int) string {
