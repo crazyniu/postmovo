@@ -35,7 +35,8 @@ const (
 	discordApplicationGuildMembers      = uint64(1 << 14)
 	discordApplicationGuildMembersLite  = uint64(1 << 15)
 	discordInstallPermissions           = discordPermissionViewChannel | discordPermissionSendMessages |
-		discordPermissionEmbedLinks | discordPermissionAttachFiles | discordPermissionReadMessageHistory
+		discordPermissionEmbedLinks | discordPermissionAttachFiles | discordPermissionReadMessageHistory |
+		discordPermissionCreateEvents | discordPermissionPinMessages
 	discordGuildCredentialPrefix        = "discord-guild:"
 	discordChannelPermissionLostCode    = "discord_channel_permission_lost"
 	discordAttachmentPermissionLostCode = "discord_attach_files_permission_lost"
@@ -690,6 +691,7 @@ type discordRole struct {
 	Permissions string `json:"permissions"`
 	Mentionable bool   `json:"mentionable"`
 	Managed     bool   `json:"managed"`
+	Position    int    `json:"position"`
 }
 
 type discordGuild struct {

@@ -142,6 +142,12 @@ func (a analytics) FetchContentAnalytics(ctx context.Context, token string, inpu
 	return through(ctx, a.cloud, token, relay.ContentAnalytics, input)
 }
 
+type audience struct{ cloud *Cloud }
+
+func (a audience) FetchAudience(ctx context.Context, token string, input platform.AccountAnalyticsRequest) (platform.Audience, error) {
+	return through(ctx, a.cloud, token, relay.Audience, input)
+}
+
 type measurements struct{ cloud *Cloud }
 
 func (m measurements) FetchAccountAnalyticsMeasurements(ctx context.Context, token string, input platform.AccountAnalyticsRequest) (platform.AnalyticsMeasurements, error) {
@@ -242,6 +248,7 @@ type instagram struct {
 	channels
 	engagement
 	analytics
+	audience
 	links
 	search
 	deletion
@@ -251,6 +258,7 @@ type threads struct {
 	channels
 	engagement
 	analytics
+	audience
 	links
 	search
 	activity
@@ -346,10 +354,10 @@ func (c *Cloud) Adapters() map[string]platform.Adapter {
 			channels: on(capabilities.ProviderFacebook), engagement: engagement{c, fb}, analytics: analytics{c, fb}, links: links{c}, deletion: deletion{c},
 		},
 		capabilities.ProviderInstagram: instagram{
-			channels: on(capabilities.ProviderInstagram), engagement: engagement{c, ig}, analytics: analytics{c, ig}, links: links{c}, search: search{c}, deletion: deletion{c},
+			channels: on(capabilities.ProviderInstagram), engagement: engagement{c, ig}, analytics: analytics{c, ig}, audience: audience{c}, links: links{c}, search: search{c}, deletion: deletion{c},
 		},
 		capabilities.ProviderThreads: threads{
-			channels: on(capabilities.ProviderThreads), engagement: engagement{c, th}, analytics: analytics{c, th}, links: links{c}, search: search{c}, activity: activity{c, th},
+			channels: on(capabilities.ProviderThreads), engagement: engagement{c, th}, analytics: analytics{c, th}, audience: audience{c}, links: links{c}, search: search{c}, activity: activity{c, th},
 		},
 		capabilities.ProviderTikTok: tiktok{channels: on(capabilities.ProviderTikTok), analytics: analytics{c, tt}, limits: limits{c, tt}, choices: choices{c}, words: tt},
 		capabilities.ProviderGoogleBusiness: googleBusiness{
@@ -357,7 +365,7 @@ func (c *Cloud) Adapters() map[string]platform.Adapter {
 			choices: choices{c}, search: search{c}, links: links{c}, activity: activity{c, business}, reviews: reviews{c},
 		},
 		capabilities.ProviderPinterest: pinterest{
-			channels: on(capabilities.ProviderPinterest), analytics: analytics{c, pins}, measurements: measurements{c}, choices: choices{c}, search: search{c},
+			channels: on(capabilities.ProviderPinterest), analytics: analytics{c, pins}, measurements: measurements{c}, choices: choices{c}, search: search{c}, newChoice: newChoice{c},
 		},
 		capabilities.ProviderLinkedIn: linkedIn{channels: on(capabilities.ProviderLinkedIn), engagement: engagement{c, li}, analytics: analytics{c, li}, accounts: li},
 		capabilities.ProviderX:        on(capabilities.ProviderX),

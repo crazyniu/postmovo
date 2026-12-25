@@ -88,6 +88,7 @@ type PublishingOptionsOutput struct {
 func (h *DestinationOptionsHandler) RegisterRoutes(api huma.API) {
 	h.registerPublishingOptions(api)
 	h.registerCreatePublishingOption(api)
+	h.registerNetworkActions(api)
 	h.registerMentionLookup(api)
 	huma.Register(api, huma.Operation{
 		OperationID: "get-account-destination-options",

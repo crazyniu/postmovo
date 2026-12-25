@@ -93,6 +93,15 @@ postmovo account options youtube youtube_playlists --search launch
 postmovo account create-option pinterest pinterest_boards "Winter recipes"
 ```
 
+Pin a published post, see who follows a channel, and run a Discord server's
+events and roles:
+
+```sh
+postmovo post pin <post-id> bluesky
+postmovo analytics audience instagram
+postmovo discord events community
+```
+
 List commands return one page; `--all` reads every page. Send any other request
 of the API with `postmovo api`:
 

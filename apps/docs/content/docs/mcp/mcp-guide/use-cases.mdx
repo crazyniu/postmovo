@@ -79,6 +79,22 @@ Prepare the Acme workspace's YouTube video draft: put it into the "Launches" pla
 
 `get_channel_settings` tells the assistant which settings the channel takes and which values they allow. `list_channel_options` finds what only the network knows, such as playlists, boards or Discord channels. `create_channel_option` creates a new Pinterest board or section.
 
+## Run a Discord server's events
+
+```text
+Create an event "Launch party" in the Acme Discord server for next Friday, 18:00 to 20:00, at https://example.com/live. Show me the text first.
+```
+
+`save_discord_event` creates or changes an event, `list_discord_events` shows them, and `set_discord_member_role` gives a member a role. The channel must be connected with the PostMovo bot.
+
+## Pin a post and see who follows you
+
+```text
+Pin yesterday's launch post on Bluesky. Then tell me which countries follow our Instagram channel.
+```
+
+`pin_post` works on Mastodon, Bluesky, WordPress, Discord and Telegram. `get_audience` reads age, gender, country and city of the followers of Instagram and Threads channels with at least 100 followers.
+
 ## Ask for approval
 
 ```text

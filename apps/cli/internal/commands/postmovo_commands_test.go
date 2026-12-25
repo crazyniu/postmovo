@@ -433,3 +433,48 @@ func TestImportPreservesBlankAltTextSlots(t *testing.T) {
 		t.Fatalf("file alt text = %+v", inputs)
 	}
 }
+
+func TestPinAudienceAndDiscordCommands(t *testing.T) {
+	server := newCommandServer(t, map[string]string{
+		"PUT /publications/post-1/renditions/acc-1/pin":     `{"publication_id":"post-1","account_id":"acc-1","pinned":false}`,
+		"GET /accounts/acc-1/audience":                      `{"breakdowns":[{"by":"country","shares":[{"value":"TW","followers":120,"percent":66.7}]}]}`,
+		"GET /accounts/acc-1/discord/events":                `{"events":[{"id":"e-1","name":"Launch","starts_at":"2030-01-01T10:00:00Z","status":"scheduled","interested":3,"channel_id":"9"}]}`,
+		"POST /accounts/acc-1/discord/events":               `{"id":"e-2","name":"Party","starts_at":"2030-01-02T10:00:00Z","url":"https://discord.com/events/1/e-2"}`,
+		"PATCH /accounts/acc-1/discord/events/e-2":          `{"id":"e-2","name":"Party","starts_at":"2030-01-02T10:00:00Z"}`,
+		"DELETE /accounts/acc-1/discord/events/e-2":         ``,
+		"GET /accounts/acc-1/discord/roles":                 `{"roles":[{"id":"r-1","name":"Moderator","assignable":false,"unavailable":"This role can run the server."}]}`,
+		"PUT /accounts/acc-1/discord/members/m-1/roles/r-1": ``,
+	})
+	run := func(args ...string) string {
+		t.Helper()
+		output, err := server.run(t, args...)
+		if err != nil {
+			t.Fatalf("%v: %v", args, err)
+		}
+		return output
+	}
+	last := func() recordedRequest { return server.writes[len(server.writes)-1] }
+
+	mustContain(t, run("post", "unpin", "post-1", "news"), "no longer pinned")
+	if last().body["pinned"] != false {
+		t.Errorf("body = %v", last().body)
+	}
+	mustContain(t, run("analytics", "audience", "news"), "TW", "120", "66.7%")
+	server.routes["GET /accounts/acc-1/audience"] = `{"breakdowns":[]}`
+	mustContain(t, run("analytics", "audience", "news"), "at least 100 followers")
+	mustContain(t, run("discord", "events", "news"), "e-1", "Launch", "channel 9")
+	mustContain(t, run("discord", "event", "create", "news", "Party", "--start", "2030-01-02T10:00:00Z", "--end", "2030-01-02T11:00:00Z", "--location", "Here"), "https://discord.com/events/1/e-2")
+	if body := last().body; body["name"] != "Party" || body["starts_at"] != "2030-01-02T10:00:00Z" || body["ends_at"] != "2030-01-02T11:00:00Z" || body["location"] != "Here" || len(body) != 4 {
+		t.Errorf("body = %v", body)
+	}
+	run("discord", "event", "update", "news", "e-2", "--description", "")
+	if body := last().body; body["description"] != "" || len(body) != 1 {
+		t.Errorf("an empty description clears it: body = %v", body)
+	}
+	if _, err := server.run(t, "discord", "event", "update", "news", "e-2"); err == nil {
+		t.Error("an update without a change was sent")
+	}
+	mustContain(t, run("--yes", "discord", "event", "delete", "news", "e-2"), "Deleted event e-2")
+	mustContain(t, run("discord", "roles", "news"), "Moderator", "can run the server")
+	mustContain(t, run("discord", "role", "add", "news", "m-1", "r-1"), "now has role r-1")
+}

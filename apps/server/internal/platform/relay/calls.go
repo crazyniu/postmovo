@@ -65,6 +65,10 @@ var (
 		return network.FetchContentAnalyticsMeasurements(ctx, channel.AccessToken, channel.contentAnalytics(input))
 	})
 
+	Audience = reads("audience", func(ctx context.Context, network platform.AudienceProvider, channel Channel, input platform.AccountAnalyticsRequest) (platform.Audience, error) {
+		return network.FetchAudience(ctx, channel.AccessToken, channel.accountAnalytics(input))
+	})
+
 	Comments = reads("comments", func(ctx context.Context, network platform.CommentAdapter, channel Channel, input Post) ([]platform.Comment, error) {
 		return network.ListComments(ctx, channel.AccessToken, channel.ExternalID, input.ExternalID)
 	})
