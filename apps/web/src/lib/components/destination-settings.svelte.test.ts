@@ -86,7 +86,7 @@ describe('DestinationSettings', () => {
 				onChange
 			}
 		});
-		await screen.getByRole('button', { name: 'Who can view this post' }).click();
+		await screen.getByRole('combobox', { name: 'Who can view this post' }).click();
 		await screen.getByRole('option', { name: 'Only me' }).click();
 		expect(onChange).toHaveBeenCalledWith('privacy_level', 'SELF_ONLY');
 	});
@@ -106,7 +106,7 @@ describe('DestinationSettings', () => {
 				onChange
 			}
 		});
-		const choice = screen.getByRole('button', {
+		const choice = screen.getByRole('combobox', {
 			name: 'Made for kids',
 			exact: true
 		});
@@ -531,7 +531,7 @@ describe('DestinationSettings', () => {
 				}
 			});
 
-			const trigger = screen.getByRole('button', { name: 'Mentions', exact: true });
+			const trigger = screen.getByRole('combobox', { name: 'Mentions', exact: true });
 			await expect.element(trigger).toHaveTextContent('No mentions');
 			await trigger.click();
 
@@ -566,7 +566,7 @@ describe('DestinationSettings', () => {
 				props: { ...props, values: { channel_id: 'channel-1' } }
 			});
 			await expect.element(fresh.getByRole('combobox', { name: 'Channel' })).toBeVisible();
-			expect(fresh.getByRole('button', { name: 'Mentions', exact: true }).query()).toBeNull();
+			expect(fresh.getByRole('combobox', { name: 'Mentions', exact: true }).query()).toBeNull();
 			expect(fresh.getByText(/Unavailable/).query()).toBeNull();
 			await fresh.unmount();
 
@@ -581,7 +581,7 @@ describe('DestinationSettings', () => {
 				}
 			});
 			await expect
-				.element(saved.getByRole('button', { name: 'Mentions', exact: true }))
+				.element(saved.getByRole('combobox', { name: 'Mentions', exact: true }))
 				.toHaveTextContent('Selected people or roles');
 			await expect
 				.element(saved.getByRole('button', { name: 'Remove @Launch crew', exact: true }))
@@ -607,7 +607,7 @@ describe('DestinationSettings', () => {
 				}
 			});
 
-			const trigger = screen.getByRole('button', { name: 'Mentions', exact: true });
+			const trigger = screen.getByRole('combobox', { name: 'Mentions', exact: true });
 			await expect.element(trigger).toHaveTextContent('@everyone and @here');
 			await trigger.click();
 			const everyoneOption = screen.getByRole('option', { name: /@everyone and @here/ });

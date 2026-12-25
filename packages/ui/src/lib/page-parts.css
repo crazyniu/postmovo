@@ -5,6 +5,13 @@
  * for is that component, and only its place on the page is set here.
  */
 @layer utilities {
+  /* A bubble that takes no clicks lets them through to what it covers. The
+     library switches them on in the element's own style. */
+  [data-bits-floating-content-wrapper]:has(> .pointer-events-none),
+  [data-bits-floating-content-wrapper] > .pointer-events-none {
+    pointer-events: none !important;
+  }
+
   /* Times are typed; the calendar field picks the day. */
   [data-slot="input"][type="time"]::-webkit-calendar-picker-indicator {
     display: none;

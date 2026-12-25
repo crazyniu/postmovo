@@ -50,7 +50,7 @@ it('removes the member it asked about and keeps the last admin', async () => {
 	await row('Ben Ode').getByRole('button', { name: 'More actions' }).click();
 	await page.getByRole('menuitem', { name: 'Remove' }).click();
 	await expect.element(page.getByText(/ben@example\.com will lose workspace access/)).toBeVisible();
-	await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
 	await expect.poll(() => remove.mock.calls.length).toBe(1);
 	expect(remove).toHaveBeenCalledWith('/workspaces/{id}/members/{user_id}', {
 		params: { path: { id: 'workspace-1', user_id: 'ben' } }
