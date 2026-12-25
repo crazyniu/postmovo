@@ -87,8 +87,10 @@ function turnedBack(ctx: Ctx, x: number, width: number, draw: (x: number) => voi
 
 const strong = /[\p{L}\u200e\u200f]/u;
 const rightToLeft = /[\u0590-\u08ff\u200f\ufb1d-\ufdff\ufe70-\ufefc]/;
-/** A text runs the way its first letter does, as with `dir="auto"`. */
-const runsLeft = (value: string) => rightToLeft.test(strong.exec(value)?.[0] ?? '');
+const isolatedParts = /\u2068[^\u2069]*\u2069/gu;
+/** A text runs the way its first letter outside isolated parts does, as with `dir="auto"`. */
+const runsLeft = (value: string) =>
+	rightToLeft.test(strong.exec(value.replace(isolatedParts, ''))?.[0] ?? '');
 
 function newPage() {
 	const canvas = document.createElement('canvas');

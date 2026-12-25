@@ -32,9 +32,9 @@ export function getCurrentLocale(): Locale {
 }
 
 /**
- * The parts of one line with a dot between them; empty ones are left out. In a
- * right-to-left language each part is isolated: otherwise the number of
- * "Facebook · 25 ديسمبر" is read with the network and the date falls apart.
+ * The parts of one line with a dot between them; empty ones are left out. Parts that run from
+ * right to left are isolated: otherwise the number of "Facebook · 25 ديسمبر" is read with the
+ * network and the date falls apart.
  */
 export function dotted(parts: readonly (string | number | false | null | undefined)[]): string {
 	return joined(parts.filter((part) => part || part === 0).map(String), ' · ');
@@ -67,9 +67,14 @@ function comma(locale: Locale): string {
 	}
 }
 
-/** A handle, a size or a date that keeps its own order inside right-to-left text. */
+const rightToLeft = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+
+/**
+ * A handle, a size or a date that keeps its own order inside right-to-left text, or an Arabic or
+ * Hebrew name inside a line that runs from left to right.
+ */
 export function isolated(text: string): string {
-	return getTextDirection() === 'rtl' ? `\u2068${text}\u2069` : text;
+	return getTextDirection() === 'rtl' || rightToLeft.test(text) ? `\u2068${text}\u2069` : text;
 }
 
 /** "+12" and "−12". In right-to-left text the sign would slip behind its number without the mark. */

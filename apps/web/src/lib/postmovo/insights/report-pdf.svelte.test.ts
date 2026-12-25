@@ -58,9 +58,12 @@ async function drawnTexts(input: ReportInput) {
 }
 
 it('starts at the left margin of the page', async () => {
-	const texts = await drawnTexts(report('Summary'));
+	const name = '\u2068مقهى\u2069 · October';
+	const texts = await drawnTexts({ ...report('Summary'), name });
 
 	expect(texts.get('Summary')).toEqual({ at: 64, align: 'left', direction: 'ltr', turn: 1 });
+	// An Arabic name does not turn the line around it.
+	expect(texts.get(name)).toMatchObject({ at: 64, direction: 'ltr' });
 });
 
 it('starts an Arabic report at the right margin, with words that can be read', async () => {
