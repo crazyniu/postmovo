@@ -18,7 +18,6 @@
 	import { downloadBlob } from '#lib/download-blob.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import ApiButton from '#lib/postmovo/api/api-button.svelte';
 	import type { MoreAction } from '#lib/postmovo/kit/actions.ts';
 	import DataTable from '#lib/postmovo/kit/data-table.svelte';
 	import type { PickOption } from '#lib/postmovo/kit/options.ts';
@@ -327,7 +326,6 @@
 				<Button variant="outline" onclick={() => openDrawer('clicks')} data-testid="links-clicks">
 					<ThemeIcon role="analytics" class="size-4" />{m.common_clicks()}
 				</Button>
-				<ApiButton page="links" />
 				{#if canEdit && hasDomain}
 					<Button onclick={() => edit()} data-testid="links-new">
 						<ThemeIcon role="add" class="size-4" />{m.links_new()}

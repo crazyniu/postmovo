@@ -35,7 +35,7 @@
 		signupUrl
 	} from './site';
 
-	// The header: three menus and Pricing, after Buffer's layout. Features and Resources list a
+	// The header: three menus, then MCP, Docs and Pricing, after Buffer's layout. Features and Resources list a
 	// title with one line of description; Integrations puts channels beside AI agents. Every link
 	// is in the page from the first render, so a closed menu is still followed by crawlers.
 	type MenuId = 'features' | 'integrations' | 'resources';
@@ -93,7 +93,7 @@
 	// `sections` are the site areas that mark a menu as the current one.
 	const menus: readonly { id: MenuId; sections: readonly string[] }[] = [
 		{ id: 'features', sections: ['/features'] },
-		{ id: 'integrations', sections: ['/channels', '/agents', '/mcp'] },
+		{ id: 'integrations', sections: ['/channels', '/agents'] },
 		{ id: 'resources', sections: ['/blog', '/news'] }
 	];
 
@@ -239,6 +239,7 @@
 					</div>
 				</div>
 			{/each}
+			<a href={localize('/mcp')} aria-current={current('/mcp')}>MCP</a>
 			<a class="pm-nav-docs" href={docsUrl}>{docsLabel}</a>
 			<a href={localize('/pricing')} aria-current={current('/pricing')}>{t.pricing}</a>
 		</nav>
@@ -319,6 +320,7 @@
 						</div>
 					{/if}
 				{/each}
+				<a class="pm-mobile-row" href={localize('/mcp')}>MCP</a>
 				<a class="pm-mobile-row" href={docsUrl}>{docsLabel}</a>
 				<a class="pm-mobile-row" href={localize('/pricing')}>{t.pricing}</a>
 				<LanguageMenu variant="drawer" />
@@ -685,7 +687,7 @@
 		gap: 10px;
 		margin-top: 20px;
 	}
-	/* The row has to hold the logo, five links, the language, Log in and the button. Spanish,
+	/* The row has to hold the logo, six links, the language, Log in and the button. Spanish,
 	   Portuguese, French and German labels are long enough to need the tight spacing at every
 	   width; the other languages take it on narrower screens. */
 	:global(html:is(:lang(es), :lang(pt), :lang(fr), :lang(de))) .pm-nav-row {
@@ -731,7 +733,7 @@
 		}
 	}
 	/* Docs is also the third entry of the Resources menu, so the link gives way first. */
-	@media (max-width: 1220px) {
+	@media (max-width: 1270px) {
 		.pm-nav-links > .pm-nav-docs {
 			display: none;
 		}

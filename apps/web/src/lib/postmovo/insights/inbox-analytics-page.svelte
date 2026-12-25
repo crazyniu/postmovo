@@ -9,7 +9,6 @@
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
-	import ApiButton from '../api/api-button.svelte';
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import FirstChannel from '../channels/first-channel.svelte';
 	import ChartCard from '../kit/chart-card.svelte';
@@ -167,9 +166,7 @@
 				today={() => dayInZone(new Date(), timeZone)}
 				accounts={scope.accounts}
 				groups={scope.groups}
-			>
-				<div class="ms-auto"><ApiButton page="analytics" /></div>
-			</InsightsToolbar>
+			/>
 		{/if}
 	{/snippet}
 

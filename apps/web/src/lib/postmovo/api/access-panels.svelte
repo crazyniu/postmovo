@@ -1,6 +1,6 @@
 <script lang="ts">
-	// What a developer needs beside a key: the two addresses, a first request to
-	// copy, and how much of the plan's requests is used.
+	// What a developer needs beside a key: the API's address, and how much of the
+	// plan's requests is used.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Button } from '@openpost/ui/components/button';
 	import { Panel } from '@openpost/ui/components/panel';
@@ -9,14 +9,10 @@
 	import { planDialog } from '../billing/plan-dialog-state.svelte.ts';
 	import CopyLine from '../kit/copy-line.svelte';
 	import Meter from '../kit/meter.svelte';
-	import { createApiAddress, createMcpAddress } from '../service-addresses.svelte.ts';
+	import { createApiAddress } from '../service-addresses.svelte.ts';
 	import { apiUsageQueryOptions } from './api-access.ts';
 
 	const apiAddress = createApiAddress();
-	const mcpAddress = createMcpAddress();
-	const firstCall = $derived(
-		`curl -H "Authorization: Bearer $POSTMOVO_TOKEN" ${apiAddress.current}/workspaces`
-	);
 	const usageQuery = createQuery(() => apiUsageQueryOptions());
 	const usage = $derived(usageQuery.data);
 	const number = $derived(new Intl.NumberFormat(getLocaleTag()));
@@ -41,15 +37,6 @@
 
 <Panel title={m.postmovo_api_address()}>
 	<CopyLine value={apiAddress.current} label={m.postmovo_api_address()} testId="api-address" />
-</Panel>
-<Panel title={m.postmovo_api_mcp_address()}>
-	<CopyLine value={mcpAddress.current} label={m.postmovo_api_mcp_address()} testId="mcp-address" />
-</Panel>
-<Panel title={m.postmovo_api_first_call()}>
-	<div class="grid gap-2">
-		<p class="text-muted-foreground">{m.postmovo_api_first_call_body()}</p>
-		<CopyLine value={firstCall} label={m.postmovo_api_first_call()} />
-	</div>
 </Panel>
 {#if usage?.metered}
 	<Panel title={m.media_filter_usage()} data-testid="api-usage">

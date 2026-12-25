@@ -26,7 +26,6 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
-	import ApiButton from '../api/api-button.svelte';
 	import { planDialog } from '../billing/plan-dialog-state.svelte.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import AddToGroupDrawer from '../channel-groups/add-to-group-drawer.svelte';
@@ -399,7 +398,6 @@
 							<ThemeIcon role="add" class="size-4" />{m.postmovo_ideas_new_group()}
 						</Button>
 					{/if}
-					<ApiButton page="connections" />
 					{#if canConnect}
 						<Button onclick={() => connectDialog.show()}>
 							<ThemeIcon role="add" class="size-4" />{m.postmovo_connections_new()}

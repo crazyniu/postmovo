@@ -92,8 +92,6 @@
     [data-slot="calendar"],
     [data-slot="calendar-undated"],
     [data-slot="switch-row"],
-    [data-slot="endpoint-list"],
-    [data-slot="ai-box"],
     [data-slot="content-box"],
     [data-slot="destination-list"],
     [data-slot="preview-card"]
@@ -797,17 +795,6 @@
     color: var(--muted-foreground);
   }
 
-  [data-slot="agent-tile"] {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 1.875rem;
-    aspect-ratio: 1;
-    border: 1px solid var(--border);
-    border-radius: 0.375rem;
-    background: var(--card);
-  }
-
   /* Steps: numbered things to do, one below the other. */
   [data-slot="step"] {
     display: grid;
@@ -831,103 +818,6 @@
     display: grid;
     grid-column: 2;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--theme-control-gap);
-  }
-
-  /* Code box: a few lines to copy, under the choice of what they are for. */
-  [data-slot="code-box"] {
-    border: 1px solid var(--border);
-    border-radius: var(--theme-radius-lg);
-  }
-  [data-slot="code-box-head"] {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--theme-control-gap);
-    padding: var(--theme-panel-padding);
-    border-block-end: 1px solid var(--border);
-    background: var(--background);
-  }
-  [data-slot="code-box"] pre {
-    padding: var(--theme-page-gutter);
-    font-size: var(--text-xs);
-    line-height: 1.25rem;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-  }
-
-  /* What the API does: rows that open to a request, two small buttons at the end. */
-  [data-slot="endpoint-list"] > [data-slot="collapsible"] + [data-slot="collapsible"] {
-    border-block-start: 1px solid var(--border);
-  }
-  [data-slot="endpoint-list"] > [data-slot="collapsible"][data-state="open"] {
-    background: var(--background);
-  }
-  [data-slot="endpoint"] {
-    display: flex;
-    align-items: center;
-    padding-inline-end: var(--theme-panel-padding);
-  }
-  [data-slot="endpoint"] > [data-slot="collapsible-trigger"] {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--theme-page-gutter);
-    min-width: 0;
-    min-height: 2.75rem;
-    padding-inline: var(--theme-page-gutter) var(--theme-control-gap);
-    text-align: start;
-  }
-  [data-slot="endpoint"] > [data-slot="collapsible-trigger"]:focus-visible,
-  [data-slot="ai-box"] > [data-slot="collapsible-trigger"]:focus-visible {
-    outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
-    outline-offset: -2px;
-  }
-  [data-slot="endpoint"] code {
-    min-width: 0;
-    margin-inline-start: auto;
-    overflow: hidden;
-    color: var(--muted-foreground);
-    font-size: var(--text-xs);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  [data-slot="endpoint-body"] {
-    padding: 0 var(--theme-page-gutter) var(--theme-page-gutter);
-  }
-  [data-slot="endpoint-body"] [data-slot="code-box"],
-  [data-slot="ai-box"] [data-slot="code-box"] {
-    background: var(--card);
-  }
-
-  /* A start for assistants and editors, on the picture's dotted ground. */
-  [data-slot="ai-box"] {
-    background:
-      radial-gradient(var(--border) 1px, transparent 1px) 0 0 / 0.75rem 0.75rem,
-      color-mix(in oklab, var(--primary) 5%, var(--card));
-  }
-  [data-slot="ai-box"] > [data-slot="collapsible-trigger"] {
-    display: flex;
-    align-items: center;
-    gap: var(--theme-control-gap);
-    width: 100%;
-    min-height: 2.75rem;
-    padding-inline: var(--theme-page-gutter);
-    font-weight: 500;
-    text-align: start;
-  }
-  [data-slot="ai-box"] > [data-slot="collapsible-trigger"] > :last-child {
-    margin-inline-start: auto;
-  }
-  [data-slot="ai-box-body"] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--theme-page-gutter);
-    padding: 0 var(--theme-page-gutter) var(--theme-page-gutter);
-  }
-  [data-slot="ai-box-places"] {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--theme-control-gap);
   }
 

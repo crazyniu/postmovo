@@ -21,7 +21,6 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
 	import { dotted } from '#lib/i18n.ts';
-	import ApiButton from '../api/api-button.svelte';
 	import XRepliesNotice from '../billing/x-replies-notice.svelte';
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import FirstChannel from '../channels/first-channel.svelte';
@@ -223,7 +222,6 @@
 		</Button>
 	{/if}
 	<FilterMenu groups={filterGroups} testId="inbox-filter" />
-	<ApiButton page="inbox" compact />
 {/snippet}
 
 {#snippet order()}

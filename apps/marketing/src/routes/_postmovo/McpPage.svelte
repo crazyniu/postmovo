@@ -23,7 +23,7 @@
 	import TerminalMock from './TerminalMock.svelte';
 	import { reveal } from './motion';
 	import { pricingLine } from './pricing';
-	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, mcpUrl, signupUrl } from './site';
+	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, mcpUrl, setupPrompt, signupUrl } from './site';
 
 	const mcpAgents = agents.filter((agent) => agent.slug !== 'grok-bot');
 	const featured = ['claude', 'chatgpt', 'cursor'].flatMap(
@@ -43,8 +43,8 @@
 		},
 		{
 			icon: Link,
-			title: 'Connect once with a link',
-			text: 'No installs. Add one URL to ChatGPT, Claude, Cursor or Codex and sign in.'
+			title: 'Connect once with a prompt',
+			text: 'No installs. Give ChatGPT, Claude, Cursor or Codex one prompt and sign in.'
 		},
 		{
 			icon: CalendarClock,
@@ -179,7 +179,7 @@
 		bullets={[
 			'Works with Claude, ChatGPT, Cursor, Codex and any MCP client',
 			`Schedule and publish to ${channelList.length} networks by asking`,
-			'One link and a browser sign-in. No API key'
+			'One prompt and a browser sign-in. No API key'
 		]}
 	>
 		{#snippet badge()}<span class="pm-plugtile"><Plug aria-hidden="true" /></span>{/snippet}
@@ -270,12 +270,14 @@
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-mcp-connect">How do I connect an AI agent to the PostMovo MCP server?</h2>
-				<p>Add one link, sign in, and ask. It takes a few minutes.</p>
+				<p>Paste one prompt, sign in, and ask. It takes a few minutes.</p>
 			</div>
 			<div class="pm-two">
 				<div class="pm-box pm-feature" use:reveal>
-					<h3>Copy the PostMovo MCP link</h3>
-					<p>The same link for every user and every client. It is not a secret.</p>
+					<h3>Give your agent this prompt</h3>
+					<p>The same prompt for every agent. It holds no secret.</p>
+					<CodeBlock label="Setup prompt" code={setupPrompt} wrap />
+					<p>Does your client only ask for an address? Paste this link.</p>
 					<CodeBlock label="PostMovo MCP link" code={mcpUrl} />
 				</div>
 				<div class="pm-box pm-feature" use:reveal={{ delay: 100 }}>
@@ -292,10 +294,9 @@
 				</div>
 			</div>
 			<ol class="pm-steps-row">
-				<li use:reveal><span>1</span>Copy the PostMovo MCP link.</li>
+				<li use:reveal><span>1</span>Copy the setup prompt.</li>
 				<li use:reveal={{ delay: 90 }}>
-					<span>2</span>Add it to your AI client as a remote (Streamable HTTP) MCP server or custom
-					connector.
+					<span>2</span>Paste it into your agent. It adds the server, or shows you where to click.
 				</li>
 				<li use:reveal={{ delay: 180 }}>
 					<span>3</span>Sign in to PostMovo when the client asks and allow access.

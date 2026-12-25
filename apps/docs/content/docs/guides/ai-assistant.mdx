@@ -18,20 +18,21 @@ The connection uses MCP, an open standard that most assistants support. There is
 ## Connect the assistant
 
 <Steps>
-  <Step title="Copy the server address.">
-    It is `https://mcp.postmovo.com`. **Settings → Integrations** shows it with a copy button.
+  <Step title="Copy the setup prompt.">
+    Choose **MCP** at the top of PostMovo, then **Copy prompt**. **Home** and **Settings →
+    Integrations** show the same prompt.
   </Step>
-  <Step title="Add it to your assistant as a connector.">
-    In Claude, open **Settings → Connectors** and choose **Add custom connector**. Other assistants
-    have a similar place. The [setup guides](/mcp) cover each one.
+  <Step title="Paste it into your assistant.">
+    The prompt is the same for every assistant. Claude Code, Codex, Cursor and others that can change
+    their own settings add PostMovo themselves. A chat assistant such as Claude or ChatGPT shows you
+    where to add the connector; the address is `https://mcp.postmovo.com`. The [setup guides](/mcp)
+    show each one.
   </Step>
   <Step title="Sign in to PostMovo and approve.">
     The assistant opens a PostMovo page. It lists what the assistant will and will not be able to
     do. With several workspaces, pick one or **All my workspaces**. Then choose **Allow access**.
   </Step>
 </Steps>
-
-For an agent that can run commands, such as Claude Code, Codex or Cursor, there is a shorter way. Copy the text under **Paste this in your agent** on **Home** and send it to the agent. It sets up the connection, and you approve it in the browser.
 
 ## Know the two kinds of access
 

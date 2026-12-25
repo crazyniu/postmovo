@@ -20,7 +20,6 @@
 	import { canOpenSettings } from '#lib/settings-navigation.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
-	import ApiButton from '../api/api-button.svelte';
 	import type { MoreAction } from '../kit/actions.ts';
 	import DataTable from '../kit/data-table.svelte';
 	import { openNewFromAddress } from '../kit/open-new.svelte.ts';
@@ -255,10 +254,6 @@
 				{/snippet}
 			</InlineNotice>
 		{:else if !webhooks.length}
-			<Toolbar.Root>
-				<Toolbar.Fill />
-				<ApiButton page="webhooks" />
-			</Toolbar.Root>
 			<EmptyState
 				themeIconRole="swap"
 				title={m.postmovo_webhooks_empty_title()}
@@ -282,7 +277,6 @@
 							onclear={() => (search = '')}
 						/>
 					</Toolbar.Fill>
-					<ApiButton page="webhooks" />
 					<Button onclick={() => show()} data-testid="webhooks-add">
 						<ThemeIcon role="add" class="size-4" />{m.postmovo_webhooks_add()}
 					</Button>

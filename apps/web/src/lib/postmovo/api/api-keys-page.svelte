@@ -29,7 +29,6 @@
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import { apiUsageQueryOptions, revokeAPIToken } from './api-access.ts';
 	import AccessPanels from './access-panels.svelte';
-	import ApiButton from './api-button.svelte';
 	import AppClients from './app-clients.svelte';
 	import { filterKeys, hasRoom, personalKeys, type KeyFilter } from './api.ts';
 	import KeyDrawer from './key-drawer.svelte';
@@ -198,7 +197,6 @@
 				onpick={(value) => (filter.scope = value)}
 				testId="api-keys-permission"
 			/>
-			<ApiButton page="keys"><AccessPanels /></ApiButton>
 			<Button disabled={!room} onclick={() => makeKey()} data-testid="api-new-key">
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_home_create_key()}
 			</Button>
@@ -252,6 +250,7 @@
 			/>
 		{/if}
 		<AppClients limit={usageQuery.data?.app_clients} />
+		<AccessPanels />
 	</div>
 </PageContainer>
 

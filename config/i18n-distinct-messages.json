@@ -6,7 +6,6 @@
   "Edit post": ["publication_edit_title", "series_edit_post"],
   "Expired": ["settings_invitation_status_expired", "settings_token_status_expired"],
   "Favorite": ["media_favorite", "preview_favorite"],
-  "Feedback": ["postmovo_nav_feedback", "review_feedback"],
   "Feeds": ["postmovo_nav_feeds", "preview_feeds"],
   "Format": ["video_editor_export_container", "video_editor_format"],
   "Groups": ["postmovo_connections_groups", "preview_groups"],
