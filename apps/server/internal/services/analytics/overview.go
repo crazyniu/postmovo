@@ -31,8 +31,10 @@ type Summary struct {
 	Followers     MetricSummary `json:"followers"`
 	FollowerScope string        `json:"follower_scope" enum:"account_wide"`
 	Engagement    MetricSummary `json:"engagement"`
-	// RatedEngagement is the engagement rate's numerator, over Visibility.
+	// RatedEngagement is the engagement rate's numerator over paired visibility.
 	RatedEngagement MetricSummary `json:"rated_engagement" doc:"Engagement of the posts that also report visibility; divide it by visibility for the engagement rate"`
+	// RatedVisibility is visibility of posts that also report engagement. It is used by the MCP projection.
+	RatedVisibility MetricSummary `json:"-"`
 	Views           MetricSummary `json:"views"`
 	Impressions     MetricSummary `json:"impressions"`
 	Reach           MetricSummary `json:"reach"`
@@ -802,6 +804,7 @@ func summarizeWholeAccountContent(content []ContentOverview) Summary {
 		if platform.HasEngagementMetric(compatible) {
 			summary.Engagement.Measured++
 			addRatedEngagement(&summary.RatedEngagement, visibility, compatible)
+			addVisibility(&summary.RatedVisibility, visibility)
 		}
 		addMeasuredSummary(&summary.Views, compatible, platform.MetricViews)
 		addMeasuredSummary(&summary.Impressions, compatible, platform.MetricImpressions)
