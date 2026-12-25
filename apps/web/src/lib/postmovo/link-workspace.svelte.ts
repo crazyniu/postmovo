@@ -31,9 +31,11 @@ export function followLinkWorkspace() {
 	const wanted = $derived(page.url.searchParams.get('workspace_id') ?? '');
 	const arrived = $derived(!wanted || workspaceCtx.currentWorkspace?.id === wanted);
 	let followed = '';
+	let generation = 0;
 	let settled = $state('');
 	$effect(() => {
 		const { workspaces, loading } = workspaceCtx;
+		if (!wanted) followed = '';
 		if (!wanted || clearing === wanted || loading || workspaces.length === 0) return;
 		if (arrived) {
 			untrack(() => void clearAddress(wanted));
@@ -41,6 +43,7 @@ export function followLinkWorkspace() {
 		}
 		if (followed === wanted) return;
 		followed = wanted;
+		const request = ++generation;
 		untrack(() => {
 			const link = wanted;
 			const target = workspaces.find(({ id }) => id === link);
@@ -48,9 +51,12 @@ export function followLinkWorkspace() {
 				settled = link;
 				return;
 			}
-			void workspaceCtx
-				.setWorkspace(target, () => page.url.searchParams.get('workspace_id') === link)
-				.finally(() => (settled = link));
+			settled = '';
+			const current = () =>
+				generation === request && page.url.searchParams.get('workspace_id') === link;
+			void workspaceCtx.setWorkspace(target, current).finally(() => {
+				if (current()) settled = link;
+			});
 			// The switch may take this page away before the effect runs again.
 			if (workspaceCtx.currentWorkspace?.id === link) void clearAddress(link);
 		});
