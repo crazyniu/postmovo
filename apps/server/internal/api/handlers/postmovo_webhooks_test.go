@@ -101,6 +101,8 @@ func TestWorkspaceWebhooks(t *testing.T) {
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &deliveries))
 	require.NotNil(t, deliveries.Deliveries)
 	require.Empty(t, deliveries.Deliveries)
+	require.Equal(t, http.StatusNotFound, srv.getJSON(t, "/api/v1/webhooks/deliveries/missing?workspace_id=ws-1", "web-token").Code)
+	require.Equal(t, http.StatusForbidden, srv.getJSON(t, "/api/v1/webhooks/deliveries/missing?workspace_id=ws-1", "viewer-token").Code)
 	require.Equal(t, http.StatusNotFound, srv.postJSON(t, "/api/v1/webhooks/deliveries/missing/resend", map[string]any{"workspace_id": "ws-1"}, "web-token").Code)
 
 	test := func(token string) (int, string) {

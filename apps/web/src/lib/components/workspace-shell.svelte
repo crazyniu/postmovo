@@ -14,6 +14,7 @@
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
 	import ConnectDialogHost from '#lib/postmovo/channels/connect-dialog-host.svelte';
 	import ConnectionArrival from '#lib/postmovo/channels/connection-arrival.svelte';
+	import { watchWorkspaceAccess } from '#lib/postmovo/frame/access-watch.ts';
 	import AppStrip, { appStripHeight } from '#lib/postmovo/frame/app-strip.svelte';
 	import TopBar from '#lib/postmovo/frame/top-bar.svelte';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
@@ -31,6 +32,7 @@
 	let stripShown = $state(false);
 
 	$effect(() => trackOnScreenKeyboard());
+	$effect(() => watchWorkspaceAccess());
 
 	function startNewPost(event: MouseEvent) {
 		if (!ui.startNewPost()) event.preventDefault();

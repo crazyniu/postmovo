@@ -43,6 +43,7 @@ type Webhook struct {
 	Enabled             bool       `json:"enabled"`
 	Failing             bool       `json:"failing" doc:"Recent deliveries keep failing"`
 	ConsecutiveFailures int        `json:"consecutive_failures"`
+	PausedAt            *time.Time `json:"paused_at,omitempty" doc:"Set while PostMovo keeps the endpoint off because it failed for a day. Turning it on again clears it"`
 	LastDeliveryAt      *time.Time `json:"last_delivery_at,omitempty"`
 	CreatedAt           time.Time  `json:"created_at"`
 }
@@ -60,13 +61,23 @@ func (h *WebhooksHandler) response(webhook models.WorkspaceWebhook) (Webhook, er
 	if !webhook.LastDeliveryAt.IsZero() {
 		out.LastDeliveryAt = &webhook.LastDeliveryAt
 	}
+	if !webhook.PausedAt.IsZero() {
+		out.PausedAt = &webhook.PausedAt
+	}
 	return out, nil
+}
+
+// ListedWebhook is an endpoint with how its deliveries went lately.
+type ListedWebhook struct {
+	Webhook
+	Delivered int `json:"delivered_7d" doc:"Deliveries of the last 7 days that arrived"`
+	Failed    int `json:"failed_7d" doc:"Deliveries of the last 7 days that failed"`
 }
 
 type WebhookListOutput struct {
 	Body struct {
-		Webhooks []Webhook `json:"webhooks"`
-		Events   []string  `json:"events" doc:"Event types an endpoint can subscribe to"`
+		Webhooks []ListedWebhook `json:"webhooks"`
+		Events   []string        `json:"events" doc:"Event types an endpoint can subscribe to"`
 	}
 }
 
@@ -145,6 +156,16 @@ func deliveryResponse(delivery models.WorkspaceWebhookDelivery) WebhookDelivery 
 	return out
 }
 
+type WebhookDeliveryDetailOutput struct {
+	Body struct {
+		WebhookDelivery
+		URL          string   `json:"url" doc:"Where it goes"`
+		HeaderNames  []string `json:"header_names" doc:"The headers the endpoint adds. Their values are not returned"`
+		Payload      string   `json:"payload" doc:"The JSON body as it is sent"`
+		ResponseBody string   `json:"response_body,omitempty" doc:"The start of the endpoint's last answer, up to 4096 bytes"`
+	}
+}
+
 type WebhookDeliveriesOutput struct {
 	Body struct {
 		Deliveries []WebhookDelivery `json:"deliveries"`
@@ -188,6 +209,8 @@ func (h *WebhooksHandler) RegisterRoutes(api huma.API) {
 		"Deletes an endpoint and its delivery history.", 404), h.delete)
 	huma.Register(api, op("list-webhook-deliveries", http.MethodGet, "/webhooks/deliveries", "List webhook deliveries",
 		"Lists recent deliveries, newest first.", 400), h.deliveries)
+	huma.Register(api, op("get-webhook-delivery", http.MethodGet, "/webhooks/deliveries/{id}", "Get a webhook delivery",
+		"One delivery with what was sent and what the endpoint answered.", 404), h.delivery)
 	huma.Register(api, op("resend-webhook-delivery", http.MethodPost, "/webhooks/deliveries/{id}/resend", "Resend a delivery",
 		"Sends a delivery again.", 404), h.resend)
 	huma.Register(api, op("test-webhook", http.MethodPost, "/webhooks/{id}/test", "Send a test event",
@@ -220,15 +243,20 @@ func (h *WebhooksHandler) list(ctx context.Context, input *WebhookWorkspaceInput
 	if err != nil {
 		return nil, webhookError(err)
 	}
+	healths, err := h.webhooks.Healths(ctx, input.WorkspaceID)
+	if err != nil {
+		return nil, webhookError(err)
+	}
 	out := &WebhookListOutput{}
 	out.Body.Events = workspacewebhooks.Events
-	out.Body.Webhooks = make([]Webhook, 0, len(webhooks))
+	out.Body.Webhooks = make([]ListedWebhook, 0, len(webhooks))
 	for _, webhook := range webhooks {
 		shown, err := h.response(webhook)
 		if err != nil {
 			return nil, err
 		}
-		out.Body.Webhooks = append(out.Body.Webhooks, shown)
+		health := healths[webhook.ID]
+		out.Body.Webhooks = append(out.Body.Webhooks, ListedWebhook{Webhook: shown, Delivered: health.Delivered, Failed: health.Failed})
 	}
 	return out, nil
 }
@@ -307,6 +335,25 @@ func (h *WebhooksHandler) deliveries(ctx context.Context, input *WebhookDeliveri
 	for _, delivery := range deliveries {
 		out.Body.Deliveries = append(out.Body.Deliveries, deliveryResponse(delivery))
 	}
+	return out, nil
+}
+
+func (h *WebhooksHandler) delivery(ctx context.Context, input *WebhookIDInput) (*WebhookDeliveryDetailOutput, error) {
+	if err := h.authorize(ctx, input.WorkspaceID); err != nil {
+		return nil, err
+	}
+	delivery, webhook, err := h.webhooks.Delivery(ctx, input.WorkspaceID, input.ID)
+	if err != nil {
+		return nil, webhookError(err)
+	}
+	headers, err := h.webhooks.HeaderNames(webhook)
+	if err != nil {
+		return nil, webhookError(err)
+	}
+	out := &WebhookDeliveryDetailOutput{}
+	out.Body.WebhookDelivery, out.Body.URL = deliveryResponse(delivery), webhook.URL
+	out.Body.HeaderNames = append([]string{}, headers...)
+	out.Body.Payload, out.Body.ResponseBody = delivery.PayloadJSON, delivery.ResponseBody
 	return out, nil
 }
 

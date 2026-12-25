@@ -29,7 +29,7 @@ A webhook tells your server about an event when it happens, so you do not poll t
   <Step title="Check a delivery.">
     [Send a test event](#send-a-test-event) or schedule a post, then choose **View logs** in the
     endpoint's menu. Each row shows the event and what your server answered. Select a row to see the
-    request, or to send it again.
+    request and the answer, to copy it as a cURL command, or to send it again.
   </Step>
 </Steps>
 
@@ -190,9 +190,13 @@ curl https://api.postmovo.com/v1/webhooks/$WEBHOOK_ID/test \
 
 ## When an endpoint keeps failing
 
-After 5 failed deliveries in a row the endpoint shows **Failing**. The person who added it and the workspace admins get a notification. Fix your server, then open **Logs** and choose **Resend** on each failed delivery.
+After 5 failed deliveries in a row the endpoint shows **Failing**. The person who added it and the workspace admins get a notification. Fix your server, then open **Logs** and choose **Resend** on each failed delivery. PostMovo waits for your server and says what it answered.
 
-The endpoint's menu pauses it, changes its address or events, or deletes it. A paused endpoint receives nothing.
+An endpoint that takes nothing for a whole day, over at least 20 attempts, is paused, and the same people hear of it. Repair it, then choose **Resume** on the **Webhooks** page. Events of the time in between are not sent later.
+
+The list on the **Webhooks** page shows how many deliveries of the last 7 days arrived. The endpoint's menu pauses it, changes its address or events, or deletes it. A paused endpoint receives nothing.
+
+From the API, `GET /webhooks/deliveries/{id}` returns the body that was sent and the first 4,096 bytes of your server's last answer.
 
 ## Manage webhooks from the API
 

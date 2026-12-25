@@ -116,16 +116,25 @@ func noticeOf(w wording.Words, topic string, f facts) notice {
 			body:  f.text("text"), action: w.Say("common_open_post"),
 		}
 	case TypeWebhookFailing:
-		host := f.text("url")
-		if parsed, err := url.Parse(host); err == nil && parsed.Host != "" {
-			host = parsed.Host
-		}
-		return notice{
-			title: w.Say("notifications_event_webhook_failing"),
-			body:  w.Say("postmovo_notice_webhook_body", "host", host), action: w.Say("postmovo_notice_webhook_open"),
-		}
+		return webhookNotice(w, f)
 	}
 	return notice{}
+}
+
+func webhookNotice(w wording.Words, f facts) notice {
+	host := f.text("url")
+	if parsed, err := url.Parse(host); err == nil && parsed.Host != "" {
+		host = parsed.Host
+	}
+	text := notice{
+		title: w.Say("notifications_event_webhook_failing"),
+		body:  w.Say("postmovo_notice_webhook_body", "host", host), action: w.Say("postmovo_notice_webhook_open"),
+	}
+	if f.text("state") == webhookPaused {
+		text.title = w.Say("postmovo_notice_webhook_paused")
+		text.body = w.Say("postmovo_notice_webhook_paused_body", "host", host)
+	}
+	return text
 }
 
 func postNotice(w wording.Words, topic string, f facts) notice {

@@ -175,20 +175,6 @@ export interface APITokenSummary {
 	status: 'active' | 'expired' | 'revoked';
 }
 
-export interface MCPActivityItem {
-	id: string;
-	workspace_id?: string;
-	client_id?: string;
-	client_name?: string;
-	client_scope?: string;
-	client_token_prefix?: string;
-	tool_name: string;
-	status: string;
-	error_message?: string;
-	duration_ms: number;
-	created_at: string;
-}
-
 export interface TeamMember {
 	user_id: string;
 	email: string;

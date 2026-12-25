@@ -17,8 +17,8 @@ export interface TableColumn<Row> {
 	end?: boolean;
 	/** What clicking the head sorts the rows by. Only for lists that are read whole. */
 	by?: (row: Row) => string | number | null | undefined;
-	/** Clicking the head has the page put the highest first. */
-	sort?: { on: boolean; run: () => void };
+	/** Clicking the head has the page put the highest first, or the lowest with `up`. */
+	sort?: { on: boolean; up?: boolean; run: () => void };
 }
 
 /** A date from the server as a number to sort by. */

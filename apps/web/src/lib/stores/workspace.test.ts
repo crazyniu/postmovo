@@ -498,7 +498,6 @@ describe('workspace settings state', () => {
 		const context = new WorkspaceContext(true);
 		context.workspaces = [workspaceA];
 		queryClient.setQueryData(developerQueryKeys.apiTokens(), [{ id: 'token-1' }]);
-		queryClient.setQueryData(developerQueryKeys.mcpActivity(8), [{ id: 'call-1' }]);
 
 		await context.deleteWorkspace(workspaceA.id, {
 			confirmName: workspaceA.name,
@@ -506,7 +505,6 @@ describe('workspace settings state', () => {
 		});
 
 		expect(queryClient.getQueryState(developerQueryKeys.apiTokens())?.isInvalidated).toBe(true);
-		expect(queryClient.getQueryState(developerQueryKeys.mcpActivity(8))?.isInvalidated).toBe(true);
 	});
 
 	it('ignores settings that arrive after a newer workspace switch', async () => {

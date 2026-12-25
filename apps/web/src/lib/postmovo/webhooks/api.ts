@@ -7,12 +7,15 @@ import { queryClient } from '#lib/query/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 
 export type Webhook = components['schemas']['Webhook'];
+/** An endpoint in the list, with how its deliveries went lately. */
+export type ListedWebhook = components['schemas']['ListedWebhook'];
 export type WebhookHeader = components['schemas']['WebhookHeader'];
 export type WebhookDelivery = components['schemas']['WebhookDelivery'];
+export type WebhookDeliveryDetail = components['schemas']['WebhookDeliveryDetailOutputBody'];
 
 const webhooksKey = (workspaceId: string) => ['postmovo', 'webhooks', workspaceId] as const;
-const deliveriesKey = (workspaceId: string, limit: number) =>
-	['postmovo', 'webhooks', workspaceId, 'deliveries', limit] as const;
+const deliveryKey = (workspaceId: string, id: string) =>
+	['postmovo', 'webhooks', workspaceId, 'delivery', id] as const;
 
 export function webhooksQueryOptions(workspaceId: string) {
 	return {
@@ -34,22 +37,23 @@ export function webhooksQueryOptions(workspaceId: string) {
 	};
 }
 
-export function webhookDeliveriesQueryOptions(workspaceId: string, limit = 10) {
+/** One delivery with what was sent and what the endpoint answered. */
+export function webhookDeliveryQueryOptions(workspaceId: string, id: string) {
 	return {
-		enabled: Boolean(workspaceId),
+		enabled: Boolean(workspaceId && id),
 		staleTime: 15_000,
-		queryKey: deliveriesKey(workspaceId, limit),
+		queryKey: deliveryKey(workspaceId, id),
 		queryFn: async ({ signal }: { signal: AbortSignal }) => {
 			const { data } = await queryGET({
 				signal,
-				fallback: m.postmovo_webhooks_load_failed(),
+				fallback: m.postmovo_logs_delivery_failed(),
 				request: (requestSignal) =>
-					client.GET('/webhooks/deliveries', {
-						params: { query: { workspace_id: workspaceId, limit } },
+					client.GET('/webhooks/deliveries/{id}', {
+						params: { path: { id }, query: { workspace_id: workspaceId } },
 						signal: requestSignal
 					})
 			});
-			return data.deliveries ?? [];
+			return data;
 		}
 	};
 }
@@ -152,7 +156,18 @@ export async function deleteWebhook(workspaceId: string, id: string) {
 	}
 }
 
-export async function resendDelivery(workspaceId: string, id: string) {
+/** How often a resent delivery is looked at before its result is left to Logs. */
+const resendLooks = 20;
+
+/**
+ * Sends a delivery again and waits for what comes of it. Still pending means
+ * that the endpoint has not answered yet.
+ */
+export async function resendDelivery(
+	workspaceId: string,
+	id: string,
+	pause = 1000
+): Promise<WebhookDelivery> {
 	try {
 		await ensure(
 			client.POST('/webhooks/deliveries/{id}/resend', {
@@ -160,6 +175,17 @@ export async function resendDelivery(workspaceId: string, id: string) {
 				body: { workspace_id: workspaceId }
 			})
 		);
+		for (let look = 1; ; look += 1) {
+			await new Promise((resolve) => setTimeout(resolve, pause));
+			const delivery = await queryClient.fetchQuery({
+				...webhookDeliveryQueryOptions(workspaceId, id),
+				staleTime: 0
+			});
+			// A refused attempt is repeated later; its answer is the result to show now.
+			const answered =
+				delivery.status !== 'pending' || delivery.response_status || delivery.last_error;
+			if (answered || look >= resendLooks) return delivery;
+		}
 	} finally {
 		refresh(workspaceId);
 	}

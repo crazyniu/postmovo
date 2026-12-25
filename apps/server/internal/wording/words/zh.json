@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "查看视频",
   "postmovo_notice_webhook_body": "PostMovo 连续几次无法把事件送到 {host}。请检查端点，然后重新发送失败的投递。",
   "postmovo_notice_webhook_open": "打开 Webhook",
+  "postmovo_notice_webhook_paused": "Webhook 已暂停",
+  "postmovo_notice_webhook_paused_body": "{host} 一整天没有收下任何事件，PostMovo 已停止向它发送。修好后请重新启用。",
   "postmovo_notification_at_risk_body": "请在下一次排期前重新连接该渠道。",
   "postmovo_notification_at_risk_on": "请在下一次排期前重新连接 {channel}。",
   "postmovo_notification_at_risk_title": "排期帖子可能无法发出",

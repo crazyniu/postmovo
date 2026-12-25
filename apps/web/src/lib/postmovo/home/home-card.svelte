@@ -9,6 +9,7 @@
 		icon,
 		name,
 		picture,
+		pictureActs = false,
 		action,
 		children,
 		testId
@@ -16,6 +17,8 @@
 		icon: ThemeIconRole;
 		name: string;
 		picture?: Snippet;
+		/** Parts of the picture can be clicked, so everyone gets to know of it. */
+		pictureActs?: boolean;
 		/** Beside the name. */
 		action?: Snippet;
 		children: Snippet;
@@ -24,7 +27,11 @@
 </script>
 
 <Card.Root role="region" data-slot="home-card" aria-label={name} data-testid={testId}>
-	{#if picture}<div data-slot="picture" dir="ltr" aria-hidden="true">{@render picture()}</div>{/if}
+	{#if picture}
+		<div data-slot="picture" dir="ltr" aria-hidden={pictureActs ? undefined : 'true'}>
+			{@render picture()}
+		</div>
+	{/if}
 	<div data-slot="home-card-body">
 		<div data-slot="home-card-head">
 			<span data-slot="name-tag"><ThemeIcon role={icon} class="size-3.5" />{name}</span>

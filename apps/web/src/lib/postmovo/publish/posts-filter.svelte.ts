@@ -1,9 +1,9 @@
 // The Posts page's search and filters. The address holds them all, so a view
 // can be saved, shared and returned to; the calendar uses the same ones.
-import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import type { SocialAccount } from '#lib/api/client.ts';
 import { groupAccountIds, type ChannelGroup } from '../channel-groups/groups.ts';
+import { addressList, changeAddress } from '../kit/address.ts';
 import { matchesTags } from '../tags/tags.ts';
 import {
 	channelSelection,
@@ -27,21 +27,10 @@ interface Context {
 
 export function createPostsFilter(context: () => Context) {
 	const params = $derived(page.url.searchParams);
-	const listed = (name: string) => (params.get(name) ?? '').split(',').filter(Boolean);
-	function set(changes: Record<string, string | readonly string[]>) {
-		const url = new URL(page.url.href);
-		for (const [key, value] of Object.entries(changes)) {
-			const text = [value].flat().join(',');
-			if (text) url.searchParams.set(key, text);
-			else url.searchParams.delete(key);
-		}
-		void goto(url, { replace: true, reset: false });
-	}
-
 	const statuses = $derived(statusesFromURL(page.url));
-	const sources = $derived(listed('source'));
-	const groupIds = $derived(listed('groups'));
-	const tagIds = $derived(listed('tags'));
+	const sources = $derived(addressList('source'));
+	const groupIds = $derived(addressList('groups'));
+	const tagIds = $derived(addressList('tags'));
 	const platform = $derived(params.get('platform') ?? '');
 	const range = $derived(context().dated ? postDateRange(page.url) : '');
 	const sort = $derived(postSort(page.url));
@@ -68,7 +57,7 @@ export function createPostsFilter(context: () => Context) {
 	$effect(() => {
 		const value = search.trim();
 		if (value === (page.url.searchParams.get('q') ?? '')) return;
-		const pause = setTimeout(() => set({ q: value }), 400);
+		const pause = setTimeout(() => changeAddress({ q: value }), 400);
 		return () => clearTimeout(pause);
 	});
 
@@ -145,18 +134,18 @@ export function createPostsFilter(context: () => Context) {
 		matches,
 		matchesPost,
 		matchesNetwork,
-		set,
+		set: changeAddress,
 		setStatuses(values: readonly string[]) {
 			// The former tabs and the calendar's choice give way to it.
-			set({ status: values, tab: '', posts: '' });
+			changeAddress({ status: values, tab: '', posts: '' });
 		},
 		setAccounts(ids: readonly string[]) {
 			const every = context().accounts.map((account) => account.id);
-			set({ ...channelSelectionParams(ids.length ? ids : every, every) });
+			changeAddress({ ...channelSelectionParams(ids.length ? ids : every, every) });
 		},
 		clear() {
 			search = '';
-			set({
+			changeAddress({
 				q: '',
 				status: '',
 				tab: '',

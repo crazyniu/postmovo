@@ -15,6 +15,7 @@
 		onConnected,
 		firstChannel = false,
 		reconnecting,
+		starting,
 		onCancel,
 		draftId = ''
 	}: {
@@ -23,6 +24,8 @@
 		firstChannel?: boolean;
 		/** Signs this account in again, straight at its network. */
 		reconnecting?: SocialAccount;
+		/** The network whose sign-in opens at once, over the others. */
+		starting?: string;
 		/** That sign-in was closed before it finished. */
 		onCancel?: () => void;
 		/** The draft to come back to after a sign-in elsewhere. */
@@ -51,6 +54,7 @@
 	{links}
 	{firstChannel}
 	{reconnecting}
+	{starting}
 	{onCancel}
 	onContinue={continueConnection}
 	{onConnected}

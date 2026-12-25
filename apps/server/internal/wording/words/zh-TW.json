@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "查看影片",
   "postmovo_notice_webhook_body": "PostMovo 連續幾次無法把事件送到 {host}。請檢查端點，然後重新傳送失敗的項目。",
   "postmovo_notice_webhook_open": "開啟 Webhook",
+  "postmovo_notice_webhook_paused": "Webhook 已暫停",
+  "postmovo_notice_webhook_paused_body": "{host} 一整天沒有收下任何事件，PostMovo 已停止向它傳送。修好後請重新啟用。",
   "postmovo_notification_at_risk_body": "請在下一則排程貼文發佈前重新連結頻道。",
   "postmovo_notification_at_risk_on": "請在下一則排程貼文發佈前重新連結 {channel}。",
   "postmovo_notification_at_risk_title": "排程貼文可能無法發佈",

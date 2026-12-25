@@ -6,10 +6,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
 
@@ -271,13 +273,13 @@ func TestResendKeepsOneWaitingJobAndLateAnswersKeepTheResult(t *testing.T) {
 
 	// It arrives although another attempt failed meanwhile; the queued job then
 	// has nothing left to send.
-	require.NoError(t, service.recordOutcome(ctx, webhook.ID, sending, StatusFailed, http.StatusBadGateway, "first answer"))
-	require.NoError(t, service.recordOutcome(ctx, webhook.ID, sending, StatusDelivered, http.StatusNoContent, ""))
+	require.NoError(t, service.recordOutcome(ctx, webhook.ID, sending, StatusFailed, answer{status: http.StatusBadGateway}, "first answer"))
+	require.NoError(t, service.recordOutcome(ctx, webhook.ID, sending, StatusDelivered, answer{status: http.StatusNoContent}, ""))
 	require.NoError(t, service.HandleJob(ctx, waiting[0].Payload))
 	require.Empty(t, *got)
 
 	// A late failure changes neither the delivery nor the endpoint's streak.
-	require.NoError(t, service.recordOutcome(ctx, webhook.ID, sending, StatusFailed, http.StatusInternalServerError, "late failure"))
+	require.NoError(t, service.recordOutcome(ctx, webhook.ID, sending, StatusFailed, answer{status: http.StatusInternalServerError}, "late failure"))
 	delivered := load()
 	require.Equal(t, StatusDelivered, delivered.Status)
 	require.Equal(t, http.StatusNoContent, delivered.ResponseStatus)
@@ -299,6 +301,50 @@ func queuedDelivery(t *testing.T, service *Service, db *bun.DB, endpoint string)
 	require.NoError(t, err)
 	require.Len(t, deliveries, 1)
 	return deliveries[0].ID, `{"delivery_id":"` + deliveries[0].ID + `"}`
+}
+
+func TestAnEndpointThatFailsForADayIsPausedAndSaysWhatItAnswered(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	service, db, _, _ := newTestService(t, http.StatusOK)
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+		_, err := io.WriteString(w, "no\x00 room "+strings.Repeat("x", MaxAnswer))
+		assert.NoError(t, err)
+	}))
+	t.Cleanup(server.Close)
+	service.httpClient = server.Client()
+	service.WithNotifications(notifications.NewService(db))
+	now := time.Now().UTC().Truncate(time.Microsecond)
+	service.now = func() time.Time { return now }
+	deliveryID, payload := queuedDelivery(t, service, db, server.URL)
+
+	for range PauseAfter {
+		require.Error(t, service.HandleJob(ctx, payload))
+	}
+	delivery, webhook, err := service.Delivery(ctx, "ws-1", deliveryID)
+	require.NoError(t, err)
+	require.True(t, webhook.Enabled, "a short outage pauses nothing")
+	require.Equal(t, http.StatusBadGateway, delivery.ResponseStatus)
+	require.True(t, strings.HasPrefix(delivery.ResponseBody, "no room xxx"))
+	require.LessOrEqual(t, len(delivery.ResponseBody), MaxAnswer)
+	_, _, err = service.Delivery(ctx, "ws-2", deliveryID)
+	require.ErrorIs(t, err, ErrNotFound)
+
+	now = now.Add(PauseAfterTime)
+	require.Error(t, service.HandleJob(ctx, payload))
+	webhook, err = service.Get(ctx, "ws-1", webhook.ID)
+	require.NoError(t, err)
+	require.False(t, webhook.Enabled)
+	require.True(t, webhook.PausedAt.Equal(now))
+	health, err := service.Healths(ctx, "ws-1")
+	require.NoError(t, err)
+	require.Equal(t, Health{WebhookID: webhook.ID, Failed: 1}, health[webhook.ID])
+
+	on := true
+	webhook, err = service.Update(ctx, "ws-1", webhook.ID, Update{Enabled: &on})
+	require.NoError(t, err)
+	require.True(t, webhook.Enabled && webhook.PausedAt.IsZero() && webhook.FailingSince.IsZero())
 }
 
 func TestResendDuringASlowRequestWaitsForItsAnswer(t *testing.T) {
