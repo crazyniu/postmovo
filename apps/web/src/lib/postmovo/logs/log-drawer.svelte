@@ -113,7 +113,7 @@
 					<PanelRow label={detail.label}>
 						{#if detail.copy}
 							<span class="flex min-w-0 items-center gap-1">
-								<span class="min-w-0 font-mono break-all">{detail.value}</span>
+								<bdi class="min-w-0 font-mono break-all">{detail.value}</bdi>
 								<Button
 									variant="ghost"
 									size="icon-sm"

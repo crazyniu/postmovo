@@ -37,7 +37,7 @@
 	</span>
 {/snippet}
 {#snippet textCell(snippet: Snippet)}
-	<span class="block truncate text-muted-foreground"><bdi>{snippet.body}</bdi></span>
+	<span class="block truncate text-muted-foreground">{snippet.body}</span>
 {/snippet}
 
 <ListPanel

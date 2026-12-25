@@ -16,6 +16,15 @@ export async function readCatalogs(root) {
 }
 
 /**
+ * A cut line and a `<bdi>` run the way their first letter does. An Arabic text that begins with a
+ * Latin word or a value needs U+200F before it, or the whole text would run from the left.
+ */
+export function missesArabicMark(text) {
+  const first = text.match(/\{[^}]*\}|%[ds]|\$\d|[A-Za-z]|\p{Script=Arabic}|[\u200e\u200f]/u)?.[0];
+  return /\p{Script=Arabic}/u.test(text) && !/^[\p{Script=Arabic}\u200e\u200f]/u.test(first ?? "");
+}
+
+/**
  * A message counts as translated when the locale has its own non-empty text.
  * Missing messages fall back to the base locale at runtime, and a copy of the
  * base text is still untranslated, so neither counts.

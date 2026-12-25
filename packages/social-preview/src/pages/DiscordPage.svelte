@@ -26,7 +26,7 @@
     <div class="discord-home">
       <PlatformGlyph platform="discord" label="Discord" />
     </div>
-    {#each ["OP", "DS", "UI", "+"] as server (server)}<span>{server}</span>{/each}
+    {#each ["PM", "DS", "UI", "+"] as server (server)}<span>{server}</span>{/each}
   </aside>
   <aside class="channel-rail">
     <header><strong>OpenPost</strong><ChevronDown /></header>

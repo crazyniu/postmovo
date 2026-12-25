@@ -10,6 +10,7 @@
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { triesAgain } from '#lib/delivery-outcome.ts';
+	import { dotted } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { settingLabel } from '#lib/setting-label.ts';
@@ -133,9 +134,7 @@
 			/>
 			<span class="grid min-w-0 leading-5">
 				<span class="truncate">{channel.name}</span>
-				<span class="truncate text-muted-foreground"
-					>{network}{#if when}{` · ${when}`}{/if}</span
-				>
+				<span class="truncate text-muted-foreground">{dotted([network, when])}</span>
 			</span>
 		</Collapsible.Trigger>
 		{#if url}

@@ -137,6 +137,13 @@ func TestArabicNameStandsBesideItsPicture(t *testing.T) {
 	require.Greater(t, ink, 50)
 }
 
+func TestInitialIsALetterOfTheName(t *testing.T) {
+	t.Parallel()
+	for name, want := range map[string]string{"window seat": "W", "☕ Coffee": "C", "(new) shop": "N", " 7 Hills": "7", "مقهى": "م", "🎉": "🎉", " ": "?"} {
+		require.Equal(t, want, initialOf(name), name)
+	}
+}
+
 func TestInitialStandsInTheMiddleOfItsDisc(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"Ivy", "Window Seat", "مقهى"} {

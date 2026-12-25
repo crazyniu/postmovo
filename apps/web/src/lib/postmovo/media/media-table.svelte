@@ -84,7 +84,7 @@
 		>
 		<div class="min-w-0 flex-1">
 			<CellButton title={fileName(media)} onclick={() => onopen(media)}
-				><bdi>{fileName(media)}</bdi></CellButton
+				>{fileName(media)}</CellButton
 			>
 			{#if progress !== null}
 				<p class="truncate text-muted-foreground">
@@ -105,7 +105,7 @@
 {/snippet}
 {#snippet tagsCell(media: MediaItem)}
 	{@const names = commaList(tagNames(media))}
-	<span class="block max-w-40 truncate" title={names}><bdi>{names || '–'}</bdi></span>
+	<span class="block max-w-40 truncate" title={names}>{names || '–'}</span>
 {/snippet}
 
 <DataTable

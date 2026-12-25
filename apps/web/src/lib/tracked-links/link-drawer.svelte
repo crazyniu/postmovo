@@ -142,7 +142,7 @@
 									>
 										<span class="min-w-0 flex-1">
 											<span class="block truncate font-medium"
-												><bdi>{post.title || m.common_untitled_post()}</bdi></span
+												>{post.title || m.common_untitled_post()}</span
 											>
 											<span class="block text-muted-foreground"
 												>{formatMoment(post.publishedAt)}</span

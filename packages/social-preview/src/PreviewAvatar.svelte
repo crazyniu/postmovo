@@ -18,13 +18,14 @@
   }: Props = $props();
   let failedUrl = $state<string | undefined>();
   let loadedUrl = $state<string | undefined>();
+  // Letters and numbers only: an emoji or a bracket before a word is no initial.
   const initials = $derived(
     identity.displayName
       .split(/\s+/u)
-      .filter(Boolean)
+      .flatMap((word) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? [])
       .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join("") || "OP",
+      .join("")
+      .toUpperCase() || "?",
   );
   const showImage = $derived(
     Boolean(identity.avatarUrl) && failedUrl !== identity.avatarUrl,

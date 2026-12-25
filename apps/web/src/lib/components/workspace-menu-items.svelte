@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import { workspaceInitials } from '#lib/postmovo/account/workspace-initials.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -34,10 +35,6 @@
 		touchSize ? 'min-h-11 gap-3' : 'min-h-8 gap-2 text-sm [@media(pointer:coarse)]:min-h-11'
 	);
 	const unsavedChanges = getOptionalUnsavedChanges();
-
-	function initial(value: string) {
-		return (Array.from(value.trim())[0] ?? 'P').toUpperCase();
-	}
 
 	function avatarURL(workspace: Pick<Workspace, 'avatar_url'>) {
 		return getAuthenticatedMediaURL(workspace.avatar_url.trim());
@@ -74,7 +71,7 @@
 		{#if imageURL}
 			<img src={imageURL} alt="" class="size-full object-cover" />
 		{:else}
-			{initial(workspace.name)}
+			{Array.from(workspaceInitials(workspace.name))[0]}
 		{/if}
 	</span>
 {/snippet}

@@ -148,7 +148,7 @@
 				<Panel title={m.settings_external_app_redirects()}>
 					<ul class="grid gap-1">
 						{#each client.redirect_uris ?? [] as uri (uri)}
-							<li class="font-mono break-all">{uri}</li>
+							<li class="font-mono break-all"><bdi>{uri}</bdi></li>
 						{/each}
 					</ul>
 				</Panel>

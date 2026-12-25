@@ -54,12 +54,12 @@
 			{#if blocked?.reason}<InlineNotice tone="info" message={blocked.reason} />{/if}
 			<Panel>
 				{#if key.owner_name}
-					<PanelRow label={m.postmovo_api_member()}>{key.owner_name}</PanelRow>
+					<PanelRow label={m.postmovo_api_member()}><bdi>{key.owner_name}</bdi></PanelRow>
 				{/if}
 				<PanelRow label={m.postmovo_api_key()}>
-					<span class="font-mono">{key.token_prefix}…</span>
+					<bdi class="font-mono">{key.token_prefix}…</bdi>
 				</PanelRow>
-				<PanelRow label={m.settings_workspace()}>{workspace}</PanelRow>
+				<PanelRow label={m.settings_workspace()}><bdi>{workspace}</bdi></PanelRow>
 				<PanelRow label={m.media_created()}>{time(key.created_at)}</PanelRow>
 				<PanelRow label={m.settings_last_used()}>
 					{time(key.last_used_at) || m.postmovo_api_never_used()}

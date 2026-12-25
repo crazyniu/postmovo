@@ -11,9 +11,11 @@ import (
 	"image/jpeg"
 	"math"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"unicode"
 
 	"github.com/disintegration/imaging"
 	textrender "github.com/go-text/render"
@@ -384,12 +386,21 @@ func paintAvatar(canvas *image.RGBA, text *lineBuffer, avatar image.Image, name 
 	if avatar != nil {
 		draw.DrawMask(canvas, avatarRect, avatar, image.Point{}, avatarMask(), image.Point{}, draw.Over)
 	} else {
-		letter := "O"
-		if runes := []rune(strings.TrimSpace(name)); len(runes) > 0 {
-			letter = strings.ToUpper(string(runes[0]))
-		}
-		drawInitial(canvas, text, letter, faces, avatarRect, initialInk)
+		drawInitial(canvas, text, initialOf(name), faces, avatarRect, initialInk)
 	}
+}
+
+// initialOf is the first letter or number of a name, as the web app's avatars have it, or its first
+// sign when it has neither.
+func initialOf(name string) string {
+	signs := []rune(strings.TrimSpace(name))
+	if len(signs) == 0 {
+		return "?"
+	}
+	first := max(0, slices.IndexFunc(signs, func(sign rune) bool {
+		return unicode.IsLetter(sign) || unicode.IsNumber(sign)
+	}))
+	return strings.ToUpper(string(signs[first]))
 }
 
 // drawInitial puts a letter in the middle of the disc by what is seen of it: an "I" is narrow, and

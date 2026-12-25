@@ -179,6 +179,7 @@
 				</Dialog.Description>
 			</Dialog.Header>
 			<ol
+				dir="ltr"
 				class="grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border bg-background p-3 font-mono text-sm"
 				aria-label={m.settings_recovery_codes_list_label()}
 				data-testid="recovery-code-list"
