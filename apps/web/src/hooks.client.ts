@@ -82,6 +82,8 @@ function installStartupFallback(): () => void {
 }
 
 export function initializeClientErrors() {
+	// Until here app.html watched for files that do not arrive.
+	window.onunhandledrejection = null;
 	uninstallChunkRecovery?.();
 	uninstallStartupFallback?.();
 	// A fresh controller per initialization keeps single-flight state scoped
