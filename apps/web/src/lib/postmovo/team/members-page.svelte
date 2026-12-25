@@ -61,6 +61,9 @@
 		type TeamRow
 	} from './members.ts';
 	import TeamPlanNotice from './team-plan-notice.svelte';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
+
+	followLinkWorkspace();
 
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const userId = $derived($auth.user?.id ?? '');

@@ -39,6 +39,9 @@
 	import LinkQRDialog from './link-qr-dialog.svelte';
 	import LinkStatus from './link-status.svelte';
 	import { destinationLabel } from './utm.ts';
+	import { followLinkWorkspace } from '#lib/postmovo/link-workspace.svelte.ts';
+
+	followLinkWorkspace();
 
 	let {
 		workspaceId,

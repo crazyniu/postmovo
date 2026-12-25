@@ -15,6 +15,9 @@
 	import AssistantsCard from './assistants-card.svelte';
 	import ChannelsCard from './channels-card.svelte';
 	import StartCard from './start-card.svelte';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
+
+	followLinkWorkspace();
 
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');

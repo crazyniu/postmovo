@@ -31,6 +31,9 @@
 	import { rangeDays } from './insights.ts';
 	import { compact, dateRange, movedSince, rateText, shortHours, stepName } from './metrics.ts';
 	import { createInsightsScope } from './scope.svelte.ts';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
+
+	followLinkWorkspace();
 
 	const scope = createInsightsScope();
 	const { filter } = scope;
