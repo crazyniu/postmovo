@@ -13,7 +13,7 @@
 	import Meter from '../kit/meter.svelte';
 	import MoreMenu from '../kit/more-menu.svelte';
 	import MediaPicture from './media-picture.svelte';
-	import { fileName, length, problemOf, progressOf, purgeNote } from './media-words.ts';
+	import { fileName, isGone, length, problemOf, progressOf, purgeNote } from './media-words.ts';
 
 	let {
 		media,
@@ -122,7 +122,7 @@
 		</div>
 	{:else if problem}
 		<p class="line-clamp-2 text-destructive">{problem}</p>
-		{#if changeable && isVideo(media.mime_type)}
+		{#if changeable && isVideo(media.mime_type) && !isGone(media)}
 			<span data-above class="flex"
 				><Button variant="outline" onclick={onretry}>{m.common_retry()}</Button></span
 			>

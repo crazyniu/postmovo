@@ -98,3 +98,38 @@ it('offers files in the trash only their way back', async () => {
 	expect(restore.mock.calls[0]?.[0]).toContain('/media/');
 	expect(JSON.stringify(restore.mock.calls[0]?.[1])).toContain('old');
 });
+
+it('shows deleted files without offering impossible file operations', async () => {
+	await show([
+		file('gone', 'gone.mp4', {
+			mime_type: 'video/mp4',
+			processing_status: 'failed',
+			analysis_status: 'deleted',
+			size: 0
+		}),
+		file('failed', 'failed.mp4', {
+			mime_type: 'video/mp4',
+			processing_status: 'failed',
+			analysis_status: 'failed'
+		})
+	]);
+	const gone = page.getByTestId('media-card').filter({ hasText: 'gone.mp4' });
+	const failed = page.getByTestId('media-card').filter({ hasText: 'failed.mp4' });
+	await expect.element(gone.getByText('Deleted 90 days after your plan ended.')).toBeVisible();
+	expect(gone.getByRole('button', { name: 'Try again' }).elements()).toHaveLength(0);
+	await expect.element(failed.getByRole('button', { name: 'Try again' })).toBeVisible();
+	await gone.getByRole('button', { name: 'Open details for gone.mp4' }).click();
+	const drawer = page.getByRole('dialog');
+	await expect.element(drawer.getByRole('heading', { name: 'gone.mp4' })).toBeVisible();
+	expect(drawer.getByRole('button', { name: 'Use in post' }).elements()).toHaveLength(0);
+	expect(drawer.getByRole('button', { name: 'Try again' }).elements()).toHaveLength(0);
+});
+
+it('does not silently discard deleted files from a mixed Use in post selection', async () => {
+	await show([file('gone', 'gone.jpg', { analysis_status: 'deleted', size: 0 }), files[0]]);
+	await page.getByRole('checkbox', { name: 'Select gone.jpg' }).click();
+	await page.getByRole('checkbox', { name: 'Select one.jpg' }).click();
+	await expect.element(page.getByRole('button', { name: 'Use in post' })).toBeDisabled();
+	await page.getByRole('checkbox', { name: 'Select gone.jpg' }).click();
+	await expect.element(page.getByRole('button', { name: 'Use in post' })).toBeEnabled();
+});
