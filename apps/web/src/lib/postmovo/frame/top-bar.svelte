@@ -74,7 +74,7 @@
 			<BookOpen aria-hidden="true" />{m.postmovo_nav_docs()}
 		</Button>
 		<Button variant="outline" href={SUPPORT_URL}>
-			<MessageCircle aria-hidden="true" />{m.preview_support()}
+			<MessageCircle aria-hidden="true" />{m.postmovo_nav_support()}
 		</Button>
 	</div>
 </div>

@@ -93,16 +93,18 @@
 		onSelect={() => open('/settings?tab=plans')}
 		data-testid="account-menu-upgrade"
 	>
-		<ThemeIcon role="launch" class="size-4 text-muted-foreground" />{plan.plan === 'none'
-			? m.postmovo_plan_choose()
-			: m.postmovo_plan_upgrade()}
-		{#if plan.trialActive}
-			<span class="ms-auto text-xs text-muted-foreground"
-				>{plan.trialDaysLeft > 1
-					? m.postmovo_usage_trial({ plan: planName(plan.plan), days: plan.trialDaysLeft })
-					: m.postmovo_usage_trial_one({ plan: planName(plan.plan) })}</span
-			>
-		{/if}
+		<ThemeIcon role="launch" class="size-4 text-muted-foreground" />
+		<!-- Two short texts on one line, or the second below the first. -->
+		<span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+			<span>{plan.plan === 'none' ? m.postmovo_plan_choose() : m.postmovo_plan_upgrade()}</span>
+			{#if plan.trialActive}
+				<span class="text-xs text-muted-foreground"
+					>{plan.trialDaysLeft > 1
+						? m.postmovo_usage_trial({ plan: planName(plan.plan), days: plan.trialDaysLeft })
+						: m.postmovo_usage_trial_one({ plan: planName(plan.plan) })}</span
+				>
+			{/if}
+		</span>
 	</DropdownMenu.Item>
 {/if}
 <DropdownMenu.Item

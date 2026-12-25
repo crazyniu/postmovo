@@ -17,6 +17,7 @@ import {
 } from '@openpost/query-catalog';
 import type { MentionCandidate, MentionProfile } from '@openpost/platform-text/mentions';
 import { m } from '#lib/paraglide/messages.js';
+import { dotted } from '#lib/i18n.ts';
 
 const api: SavedMentionQueryAPI = {
 	async listSavedMentions(workspaceId, signal) {
@@ -43,7 +44,7 @@ export function querySavedMentions(workspaceId: string, signal: AbortSignal) {
 export function savedMentionCandidate(entry: SavedMention): MentionCandidate {
 	return {
 		label: entry.name,
-		detail: entry.profiles.map((profile) => profile.text).join(' · '),
+		detail: dotted(entry.profiles.map((profile) => profile.text)),
 		target: { provider: 'workspace', kind: 'profile', id: entry.id, profiles: entry.profiles }
 	};
 }

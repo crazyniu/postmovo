@@ -149,7 +149,7 @@
             identity={model.identity}
             size={28}
           />{/if}
-        <strong
+        <strong dir="auto"
           >{platform === "facebook"
             ? (model.identity.displayName || t().yourName)
             : `@${handle}`}</strong

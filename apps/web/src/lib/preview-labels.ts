@@ -126,7 +126,7 @@ export function previewLabels(): PreviewLabels {
 		profile: m.common_profile(),
 		settings: m.common_settings(),
 		create: m.common_create(),
-		saved: m.image_editor_saved(),
+		saved: m.preview_saved(),
 		groups: m.preview_groups(),
 		friends: m.preview_friends(),
 		feeds: m.preview_feeds(),

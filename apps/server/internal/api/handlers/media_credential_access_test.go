@@ -245,6 +245,32 @@ func TestDeniedMediaRequestsDoNotReturnOriginalsOrPreviews(t *testing.T) {
 	}
 }
 
+// A text card has no smaller copies. Its thumbnail address must still show it:
+// every list of posts asks there first.
+func TestTextCardThumbnailServesTheCard(t *testing.T) {
+	t.Parallel()
+	storage := newFakeDirectUploadStorage()
+	srv := newMediaDirectUploadTestServer(t, storage, entitlements.NewSelfHostedService())
+	storage.objects["card.jpg"] = []byte("card bytes")
+	_, err := srv.db.NewInsert().Model(&[]models.MediaAttachment{
+		{ID: "card", WorkspaceID: "ws-1", FilePath: "card.jpg", MimeType: "image/jpeg", Source: "text_card", ThumbnailsJSON: "{}"},
+		{ID: "upload", WorkspaceID: "ws-1", FilePath: "card.jpg", MimeType: "image/jpeg", Source: "upload", ThumbnailsJSON: "{}"},
+	}).Exec(t.Context())
+	require.NoError(t, err)
+	request := func(path string) *httptest.ResponseRecorder {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
+		req.Header.Set("Authorization", "Bearer web-token")
+		response := httptest.NewRecorder()
+		srv.echo.ServeHTTP(response, req)
+		return response
+	}
+	card := request("/media/card/thumb/md")
+	require.Equal(t, http.StatusOK, card.Code)
+	require.Equal(t, "image/jpeg", card.Header().Get("Content-Type"))
+	require.Equal(t, "card bytes", card.Body.String())
+	require.Equal(t, http.StatusNotFound, request("/media/upload/thumb/md").Code)
+}
+
 func TestTrashedMediaPreviewsServeOnlyForTheTrashView(t *testing.T) {
 	t.Parallel()
 	storage := newFakeDirectUploadStorage()

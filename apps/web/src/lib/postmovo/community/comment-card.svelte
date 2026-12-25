@@ -10,6 +10,7 @@
 	import { formatActivityTime } from '#lib/relative-time.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { dotted } from '#lib/i18n.ts';
 	import CommentWords from './comment-words.svelte';
 	import {
 		commentUrl,
@@ -72,9 +73,7 @@
 {/snippet}
 {#snippet answer(author: string, at: string | undefined, text: string, testId?: string)}
 	<li data-testid={testId}>
-		<span class="text-muted-foreground"
-			>{[author, at && formatActivityTime(at)].filter(Boolean).join(' · ')}</span
-		>
+		<span class="text-muted-foreground">{dotted([author, at && formatActivityTime(at)])}</span>
 		<CommentWords {text} platform={item.platform} />
 	</li>
 {/snippet}

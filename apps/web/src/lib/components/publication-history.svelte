@@ -12,7 +12,7 @@
 	import PublicationDeliveryCard from '#lib/components/publication-delivery-card.svelte';
 	import { mediaFailureDetails } from '#lib/delivery-report.ts';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { getPlatformName } from '#lib/utils.ts';
@@ -310,7 +310,7 @@
 							</time>
 						</p>
 						{#if eventDetails(event).length > 0}
-							<p class="mt-1 text-xs text-muted-foreground">{eventDetails(event).join(' · ')}</p>
+							<p class="mt-1 text-xs text-muted-foreground">{dotted(eventDetails(event))}</p>
 						{/if}
 						{#if event.scheduled_at}
 							<p class="mt-1 text-xs text-muted-foreground">

@@ -126,7 +126,8 @@
 	<span class="block max-w-40 truncate">{workspaceName(key.workspace_id)}</span>
 {/snippet}
 {#snippet createdCell(key: APITokenSummary)}{date(key.created_at)}{/snippet}
-{#snippet usedCell(key: APITokenSummary)}{date(key.last_used_at) || m.settings_never()}{/snippet}
+{#snippet usedCell(key: APITokenSummary)}{date(key.last_used_at) ||
+		m.postmovo_api_never_used()}{/snippet}
 {#snippet expiresCell(key: APITokenSummary)}{date(key.expires_at) || m.settings_never()}{/snippet}
 {#snippet permissionCell(key: APITokenSummary)}{scopeLabel(key.scope)}{/snippet}
 {#snippet statusCell(key: APITokenSummary)}

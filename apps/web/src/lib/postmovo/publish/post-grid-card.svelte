@@ -8,6 +8,7 @@
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { dotted } from '#lib/i18n.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
 	import PostIdChip from './post-id-chip.svelte';
@@ -107,7 +108,7 @@
 		<p class="break-words text-warning-foreground">{row.warning}</p>
 	{/if}
 	<p class="mt-auto truncate text-muted-foreground">
-		{note ? `${when} · ${note}` : when}
+		{dotted([when, note])}
 	</p>
 	<div data-above class="flex min-w-0 items-center gap-1.5 overflow-hidden">
 		<PostIdChip id={publication.id} />

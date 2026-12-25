@@ -5,6 +5,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
+	import { dotted } from '#lib/i18n.ts';
 	import PollContentFields from './poll-content-fields.svelte';
 	import PollDestinationEditor from './poll-destination-editor.svelte';
 	import {
@@ -134,7 +135,7 @@
 		</div>
 		<p class="mt-1 ps-8 text-sm break-words">{content.question}</p>
 		<p class="mt-1 line-clamp-2 ps-8 text-xs break-words text-muted-foreground">
-			{content.options.map((option) => option.text).join(' · ')}
+			{dotted(content.options.map((option) => option.text))}
 		</p>
 		{#if activeDestination}
 			<div class="mt-3">

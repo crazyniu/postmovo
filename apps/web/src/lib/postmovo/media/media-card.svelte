@@ -8,6 +8,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { formatSize, isVideo, type MediaItem } from '#lib/media-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { dotted } from '#lib/i18n.ts';
 	import ActionButtons from '../kit/action-buttons.svelte';
 	import type { MoreAction } from '../kit/actions.ts';
 	import Meter from '../kit/meter.svelte';
@@ -113,7 +114,7 @@
 	<p class={['text-muted-foreground', !trashed && 'truncate']}>
 		{trashed
 			? purgeNote(media, formatDate)
-			: `${formatSize(media.size)} · ${formatDate(media.created_at)}`}
+			: dotted([formatSize(media.size), formatDate(media.created_at)])}
 	</p>
 	{#if progress !== null}
 		<div class="grid gap-1.5" aria-live="polite">

@@ -33,6 +33,7 @@
 	import InlineNotice from './inline-notice.svelte';
 	import PublicationReviewPreview from './publication-review-preview.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { dotted } from '#lib/i18n.ts';
 	let {
 		workspaceId,
 		publicationId = '',
@@ -300,9 +301,10 @@
 									class="space-y-2 border-t pt-3"
 								>
 									<p class="text-sm">
-										{new Date(review.created_at).toLocaleString()} · {review.decision
-											? stateLabel(review.decision)
-											: m.review_pending()}
+										{dotted([
+											new Date(review.created_at).toLocaleString(),
+											review.decision ? stateLabel(review.decision) : m.review_pending()
+										])}
 									</p>
 									{#if !review.current}<p class="text-xs text-muted-foreground">
 											{m.review_previous_version()}

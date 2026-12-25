@@ -99,7 +99,7 @@
   "postmovo_notification_mention_body": "أشار إليك أحدهم.",
   "postmovo_notification_mention_by": "أشار إليك {author} على {network}.",
   "postmovo_notification_mention_title": "إشارة جديدة",
-  "postmovo_notification_open_community": "فتح المجتمع",
+  "postmovo_notification_open_community": "فتح صندوق الوارد",
   "postmovo_notification_published_body": "تم نشره على كل القنوات التي اخترتها.",
   "postmovo_notification_published_on": "تم نشره على {channels}.",
   "postmovo_notification_reply_failed_body": "تعذّر إرسال ردك. حاول مجددًا من المجتمع.",

@@ -11,6 +11,7 @@
 	import { completeDestructiveAction } from '#lib/destructive-action-outcome.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
+	import { dotted } from '#lib/i18n.ts';
 	import { excerptText, renditionTitle } from './post-title.ts';
 	import { deleteFromNetwork } from './network-deletion.ts';
 	import type { Publication, Rendition } from './queue.ts';
@@ -108,7 +109,7 @@
 		<div class="rounded-lg border bg-muted/30 px-3 py-2.5 text-sm">
 			<p dir="auto" class="line-clamp-2 font-medium break-words">{summary}</p>
 			<p class="mt-0.5 truncate text-xs text-muted-foreground">
-				{channelName} · {network} · {when}
+				{dotted([channelName, network, when])}
 			</p>
 		</div>
 		{#if reconnect}

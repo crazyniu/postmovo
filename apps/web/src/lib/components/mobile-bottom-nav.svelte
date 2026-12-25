@@ -70,7 +70,7 @@
 			case 'analytics':
 				return m.common_analytics();
 			case 'new':
-				return m.sidebar_new();
+				return m.common_create();
 			case 'communications':
 				return m.common_inbox();
 			case 'publications':

@@ -99,7 +99,7 @@
   "postmovo_notification_mention_body": "누군가 회원님을 멘션했습니다.",
   "postmovo_notification_mention_by": "{author}님이 {network}에서 멘션했습니다.",
   "postmovo_notification_mention_title": "새 멘션",
-  "postmovo_notification_open_community": "커뮤니티 열기",
+  "postmovo_notification_open_community": "수신함 열기",
   "postmovo_notification_published_body": "선택한 모든 채널에 게시되었습니다.",
   "postmovo_notification_published_on": "{channels}에 게시되었습니다.",
   "postmovo_notification_reply_failed_body": "답글을 보내지 못했습니다. 커뮤니티에서 다시 시도하세요.",

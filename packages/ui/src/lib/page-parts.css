@@ -37,6 +37,9 @@
     min-width: 0;
     flex: 1 1 14rem;
   }
+  [data-slot="page-toolbar-fill"][data-narrow] {
+    flex-basis: 8rem;
+  }
 
   /* Note: one quiet line that says what the list below is about. */
   [data-slot="page-note"] {
@@ -962,6 +965,11 @@
     left: calc(50% + var(--x, 0rem));
     top: var(--y, 0rem);
     transform: rotate(var(--turn, 0deg));
+  }
+  /* Held by its other end: a long name grows away from what stands beside it. */
+  [data-slot="picture-piece"][data-end] {
+    right: calc(50% - var(--x, 0rem));
+    left: auto;
   }
   [data-slot="picture-tile"] {
     display: block;

@@ -26,6 +26,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { dotted } from '#lib/i18n.ts';
 	import { z } from 'zod';
 	let {
 		build,
@@ -242,9 +243,11 @@
 			{:else}<p class="text-sm whitespace-pre-wrap">{item.brief}</p>{/if}
 			<p class="text-sm text-muted-foreground">{item.evidence}</p>
 			<p class="text-xs text-muted-foreground">
-				{(item.source_refs ?? [])
-					.map((ref) => build.result?.sources?.find((source) => source.id === ref)?.label ?? ref)
-					.join(' · ')}
+				{dotted(
+					(item.source_refs ?? []).map(
+						(ref) => build.result?.sources?.find((source) => source.id === ref)?.label ?? ref
+					)
+				)}
 			</p>
 			{#if errors[item.id]}<InlineNotice tone="error" message={errors[item.id]} />{/if}
 			{#if child?.state === 'committed'}<Button
