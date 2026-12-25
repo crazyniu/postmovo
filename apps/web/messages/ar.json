@@ -2100,7 +2100,7 @@
 	"postmovo_goal_save_failed": "تعذّر على PostMovo حفظ هدف النشر.",
 	"postmovo_goal_load_failed": "تعذّر على PostMovo تحميل هدف النشر.",
 	"postmovo_channel_refresh": "تحديث الاتصال",
-	"postmovo_format_short": "قصير",
+	"postmovo_format_short": "Short",
 	"postmovo_privacy_unlisted": "غير مدرج",
 	"postmovo_privacy_private": "خاص",
 	"postmovo_admin_media_library": "مكتبة الوسائط",
