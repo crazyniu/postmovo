@@ -25,6 +25,8 @@ function post(id: string, sent: Sent[], status = 'published'): Publication {
 		}))
 	} as Publication;
 }
+/** What a request names in its path. */
+type Request = { params: { path: { id: string; account_id?: string } } };
 const deleted: string[] = [];
 const refusals = new Map<string, string>();
 const asked: string[] = [];
@@ -61,16 +63,16 @@ beforeEach(() => {
 	asked.length = 0;
 	refusals.clear();
 	serve({});
-	vi.spyOn(client, 'POST').mockImplementation(async (_path, options) => {
-		const account = options?.params?.path?.account_id ?? '';
+	vi.spyOn(client, 'POST').mockImplementation(async (_path, request?: Request) => {
+		const account = request?.params.path.account_id ?? '';
 		asked.push(account);
 		const reason = refusals.get(account);
 		return accepted(
 			reason ? { state: 'failed', error_message: reason } : { supported: true, state: 'deleted' }
 		);
 	});
-	vi.spyOn(client, 'DELETE').mockImplementation(async (_path, options) => {
-		deleted.push(options?.params?.path?.id ?? '');
+	vi.spyOn(client, 'DELETE').mockImplementation(async (_path, request?: Request) => {
+		deleted.push(request?.params.path.id ?? '');
 		return accepted();
 	});
 });
