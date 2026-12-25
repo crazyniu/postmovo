@@ -81,96 +81,99 @@
 	</div>
 {/snippet}
 
-<section
-	aria-labelledby="{uid}-numbers"
-	aria-busy={analytics.refreshing}
-	data-testid="post-numbers"
->
-	<div class="mb-2 flex min-h-8 items-center gap-1">
-		<svelte:element this={`h${headingLevel}`} id="{uid}-numbers" class="text-sm font-semibold"
-			>{m.common_analytics()}</svelte:element
-		>
-		{#if analytics.updatedAt}
-			<Tip label={formatFullTimestamp(analytics.updatedAt)}>
-				{#snippet trigger(props)}
-					<time
-						{...props}
-						tabindex="-1"
-						class="ms-auto text-xs text-muted-foreground"
-						datetime={analytics.updatedAt}
-						>{m.links_updated({ time: formatActivityTime(analytics.updatedAt) })}</time
-					>
-				{/snippet}
-			</Tip>
-		{/if}
-		{#if canRefresh}
-			<Button
-				variant="ghost"
-				size="icon"
-				class={['-me-1.5 text-muted-foreground', !analytics.updatedAt && 'ms-auto']}
-				aria-label={m.common_refresh()}
-				aria-disabled={analytics.refreshing}
-				onclick={() => void analytics.refresh()}
+<!-- Of a post on several channels, each channel says itself that it gives no numbers. -->
+{#if missing || !analytics.none}
+	<section
+		aria-labelledby="{uid}-numbers"
+		aria-busy={analytics.refreshing}
+		data-testid="post-numbers"
+	>
+		<div class="mb-2 flex min-h-8 items-center gap-1">
+			<svelte:element this={`h${headingLevel}`} id="{uid}-numbers" class="text-sm font-semibold"
+				>{m.common_analytics()}</svelte:element
 			>
-				<ThemeIcon
-					role="refresh"
-					class={[
-						'size-4',
-						analytics.refreshing &&
-							'animate-spin motion-reduce:animate-none motion-reduce:opacity-40'
-					]}
-				/>
-			</Button>
-		{/if}
-	</div>
-	{#if any}
-		<div class="overflow-hidden rounded-xl border bg-card">
-			{#if charted}
-				<div class="border-b p-3" data-testid="post-numbers-growth">
-					<p class="text-xs text-muted-foreground">{numberLabel(totals, 'seen')}</p>
-					<p class="mt-0.5 mb-3 text-2xl font-semibold tabular-nums">
-						<NumberValue numbers={totals} name="seen" />
-					</p>
-					{#if growth.length > 2}
-						<AreaChart
-							data={growth}
-							x={(point) => shortDay(point.date)}
-							at={(point) => Date.parse(point.date)}
-							series={[
-								{ label: numberLabel(totals, 'seen'), value: 'value', color: 'var(--primary)' }
-							]}
-							height={chartHeight}
-							locale={getLocaleTag()}
-							ariaLabel={numberLabel(totals, 'seen')}
-						/>
-					{:else}
-						<Skeleton style="height: {chartHeight}px" />
-					{/if}
-				</div>
+			{#if analytics.updatedAt}
+				<Tip label={formatFullTimestamp(analytics.updatedAt)}>
+					{#snippet trigger(props)}
+						<time
+							{...props}
+							tabindex="-1"
+							class="ms-auto text-xs text-muted-foreground"
+							datetime={analytics.updatedAt}
+							>{m.links_updated({ time: formatActivityTime(analytics.updatedAt) })}</time
+						>
+					{/snippet}
+				</Tip>
 			{/if}
-			{#if tiles.length > 0}
-				<dl class={['grid grid-cols-2', columns]}>
-					{#each tiles as key (key)}
-						{@render tile(numberLabel(totals, key), numberLabels[key].icon, key)}
-					{/each}
-					{#if rate !== undefined}{@render tile(m.analytics_engagement_rate(), undefined)}{/if}
-				</dl>
+			{#if canRefresh && !analytics.none}
+				<Button
+					variant="ghost"
+					size="icon"
+					class={['-me-1.5 text-muted-foreground', !analytics.updatedAt && 'ms-auto']}
+					aria-label={m.common_refresh()}
+					aria-disabled={analytics.refreshing}
+					onclick={() => void analytics.refresh()}
+				>
+					<ThemeIcon
+						role="refresh"
+						class={[
+							'size-4',
+							analytics.refreshing &&
+								'animate-spin motion-reduce:animate-none motion-reduce:opacity-40'
+						]}
+					/>
+				</Button>
 			{/if}
 		</div>
-		{#if missing}
-			<p class="mt-2 text-xs text-muted-foreground"><NumbersNote {missing} {accountId} /></p>
+		{#if any}
+			<div class="overflow-hidden rounded-xl border bg-card">
+				{#if charted}
+					<div class="border-b p-3" data-testid="post-numbers-growth">
+						<p class="text-xs text-muted-foreground">{numberLabel(totals, 'seen')}</p>
+						<p class="mt-0.5 mb-3 text-2xl font-semibold tabular-nums">
+							<NumberValue numbers={totals} name="seen" />
+						</p>
+						{#if growth.length > 2}
+							<AreaChart
+								data={growth}
+								x={(point) => shortDay(point.date)}
+								at={(point) => Date.parse(point.date)}
+								series={[
+									{ label: numberLabel(totals, 'seen'), value: 'value', color: 'var(--primary)' }
+								]}
+								height={chartHeight}
+								locale={getLocaleTag()}
+								ariaLabel={numberLabel(totals, 'seen')}
+							/>
+						{:else}
+							<Skeleton style="height: {chartHeight}px" />
+						{/if}
+					</div>
+				{/if}
+				{#if tiles.length > 0}
+					<dl class={['grid grid-cols-2', columns]}>
+						{#each tiles as key (key)}
+							{@render tile(numberLabel(totals, key), numberLabels[key].icon, key)}
+						{/each}
+						{#if rate !== undefined}{@render tile(m.analytics_engagement_rate(), undefined)}{/if}
+					</dl>
+				{/if}
+			</div>
+			{#if missing}
+				<p class="mt-2 text-xs text-muted-foreground"><NumbersNote {missing} {accountId} /></p>
+			{/if}
+		{:else if analytics.failed}
+			<InlineNotice tone="error" message={m.analytics_failed_load()}>
+				{#snippet actions()}
+					<Button variant="outline" onclick={analytics.retry}>{m.common_retry()}</Button>
+				{/snippet}
+			</InlineNotice>
+		{:else if analytics.loading}
+			<Skeleton class={['rounded-xl', analytics.growthLoading ? 'h-90' : 'h-[4.5rem]']} />
+		{:else}
+			<p class="text-muted-foreground">
+				{#if missing}<NumbersNote {missing} {accountId} />{:else}{m.postmovo_post_no_numbers()}{/if}
+			</p>
 		{/if}
-	{:else if analytics.failed}
-		<InlineNotice tone="error" message={m.analytics_failed_load()}>
-			{#snippet actions()}
-				<Button variant="outline" onclick={analytics.retry}>{m.common_retry()}</Button>
-			{/snippet}
-		</InlineNotice>
-	{:else if analytics.loading}
-		<Skeleton class={['rounded-xl', analytics.growthLoading ? 'h-90' : 'h-[4.5rem]']} />
-	{:else}
-		<p class="text-muted-foreground">
-			{#if missing}<NumbersNote {missing} {accountId} />{:else}{m.postmovo_post_no_numbers()}{/if}
-		</p>
-	{/if}
-</section>
+	</section>
+{/if}

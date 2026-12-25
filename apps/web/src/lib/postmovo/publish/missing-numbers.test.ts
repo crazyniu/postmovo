@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { m } from '#lib/paraglide/messages.js';
-import { missingNumbers } from './missing-numbers.ts';
+import { givesNoNumbers, missingNumbers } from './missing-numbers.ts';
 
 const reel = { platform: 'instagram', delivery_mode: 'automatic' as const };
 const because = (
@@ -46,6 +46,18 @@ describe('missingNumbers', () => {
 		expect(because({ status: 'pending', error_code: 'post_not_public' })?.text).toBe(
 			m.postmovo_numbers_not_public({ network: 'Instagram' })
 		);
+	});
+
+	it('gives up on a network only when no reading can bring numbers', () => {
+		expect(givesNoNumbers({ status: 'unsupported' })).toBe(true);
+		expect(givesNoNumbers({ status: 'permission_required', error_code: 'feature_disabled' })).toBe(
+			true
+		);
+		expect(givesNoNumbers({ status: 'permission_required', error_code: 'missing_scope' })).toBe(
+			false
+		);
+		expect(givesNoNumbers({ status: 'pending' })).toBe(false);
+		expect(givesNoNumbers(undefined)).toBe(false);
 	});
 
 	it('knows a post its author sent by hand and one that is off its network', () => {
