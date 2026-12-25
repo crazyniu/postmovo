@@ -47,6 +47,7 @@
 		post: typeof client.POST;
 		cache: Pick<QueryClient, 'fetchQuery'>;
 		navigate: typeof goto;
+		leave: (url: string) => void;
 	}
 
 	const defaultDependencies: OAuthAuthorizeDependencies = {
@@ -56,7 +57,8 @@
 		get: client.GET,
 		post: client.POST,
 		cache: queryClient,
-		navigate: goto
+		navigate: goto,
+		leave: (url) => (window.location.href = url)
 	};
 
 	let { dependencies = defaultDependencies }: { dependencies?: OAuthAuthorizeDependencies } =
@@ -190,7 +192,7 @@
 	function goBack(url: string) {
 		redirecting = true;
 		if (!/^https?:/.test(url)) editorLink = url;
-		window.location.href = url;
+		dependencies.leave(url);
 	}
 
 	async function submit(approved: boolean) {
