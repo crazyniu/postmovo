@@ -2768,7 +2768,6 @@
 	"postmovo_connect_kind_communities": "Topluluklar",
 	"postmovo_connect_wordpress": "Makaleleri kendi WordPress sitende yayınla. WordPress'te Users › Profile bölümünden bir uygulama parolası oluştur.",
 	"postmovo_connect_devto": "Makaleleri dev.to'da yayınla. DEV'de Settings › Extensions bölümünden bir API anahtarı oluştur.",
-	"postmovo_connect_hashnode": "Makaleleri Hashnode blogunda yayınla. Hashnode, API'sini yalnızca Pro planındaki bloglara açar.",
 	"postmovo_connect_nostr": "Notları herkese açık Nostr relay'lerinde yayınla. PostMovo bunları özel anahtarınla imzalar ve şifreli olarak saklar.",
 	"postmovo_connect_listmonk": "Gönderiyi kendi listmonk sunucundan e-posta olarak gönder. Orada Admin › Users bölümünden bir API kullanıcısı oluştur.",
 	"postmovo_connect_kind_whop": "Forumlar",

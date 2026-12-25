@@ -52,7 +52,6 @@ var providerAppContracts = map[string]ProviderAppContract{
 	providerPieFed + ":" + ConnectionModeAppPassword:       {Provider: providerPieFed, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerWordPress + ":" + ConnectionModeAppPassword:    {Provider: providerWordPress, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerDevTo + ":" + ConnectionModeAppPassword:        {Provider: providerDevTo, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
-	providerHashnode + ":" + ConnectionModeAppPassword:     {Provider: providerHashnode, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerNostr + ":" + ConnectionModeAppPassword:        {Provider: providerNostr, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerListmonk + ":" + ConnectionModeAppPassword:     {Provider: providerListmonk, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
 	providerWhop + ":" + ConnectionModeAppPassword:         {Provider: providerWhop, ConnectionMode: ConnectionModeAppPassword, AdapterBacked: true, BuiltIn: true},
@@ -133,7 +132,7 @@ func normalizeConnectionMode(provider, connectionMode string, app AppConfig) str
 	case providerMastodon, providerPixelfed:
 		return ConnectionModeOAuthOOB
 	case providerPeerTube, providerLemmy, providerPieFed,
-		providerWordPress, providerDevTo, providerHashnode, providerNostr, providerListmonk, providerWhop:
+		providerWordPress, providerDevTo, providerNostr, providerListmonk, providerWhop:
 		return ConnectionModeAppPassword
 	default:
 		return ConnectionModeOAuth

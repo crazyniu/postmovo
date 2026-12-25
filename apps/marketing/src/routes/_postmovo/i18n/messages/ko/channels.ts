@@ -220,10 +220,6 @@ const channels: typeof en = {
 				connect: 'DEV의 Settings › Extensions에 있는 API 키를 붙여 넣으세요.',
 				rule: '글에는 제목이 필요하고 태그를 달 수 있습니다. 커버는 이미지 링크로 넣습니다.'
 			},
-			hashnode: {
-				connect: '액세스 토큰을 붙여 넣으세요. 블로그에는 Hashnode Pro가 필요합니다.',
-				rule: '글에는 제목이 필요하며, 선택한 블로그에 게시됩니다.'
-			},
 			nostr: {
 				connect: '개인 키를 입력하세요. PostMovo는 키를 암호화해 보관합니다.',
 				rule: '릴레이가 더 짧은 자체 제한을 둘 수 있습니다.'

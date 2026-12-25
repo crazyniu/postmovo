@@ -228,10 +228,6 @@ const channels: typeof en = {
 				connect: 'Cole uma chave de API de Settings › Extensions no DEV.',
 				rule: 'Um artigo precisa de título e pode ter tags. A capa é um link para uma imagem.'
 			},
-			hashnode: {
-				connect: 'Cole seu token de acesso. O blog precisa do Hashnode Pro.',
-				rule: 'Um artigo precisa de título e vai para o blog que você escolher.'
-			},
 			nostr: {
 				connect: 'Informe sua chave privada. O PostMovo a guarda criptografada.',
 				rule: 'Um relay pode ter um limite próprio, mais curto.'

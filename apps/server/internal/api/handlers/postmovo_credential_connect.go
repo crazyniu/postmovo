@@ -31,7 +31,6 @@ var credentialNetworkCapabilities = []string{"Articles", "Scheduling", "Platform
 var credentialNetworkCatalog = []ProviderInfo{
 	{Platform: "wordpress", DisplayName: "WordPress", Description: "Publish articles to your own WordPress site.", Capabilities: credentialNetworkCapabilities},
 	{Platform: "devto", DisplayName: "DEV", Description: "Publish articles to dev.to.", Capabilities: credentialNetworkCapabilities},
-	{Platform: "hashnode", DisplayName: "Hashnode", Description: "Publish articles to a Hashnode blog on its Pro plan.", Capabilities: credentialNetworkCapabilities},
 	{Platform: "nostr", DisplayName: "Nostr", Description: "Post notes to public Nostr relays.", Capabilities: []string{"Text posts", "Image posts", "Scheduling", "MCP workflows"}},
 	{Platform: "listmonk", DisplayName: "listmonk", Description: "Send emails to a list on your own listmonk server.", Capabilities: []string{"Email campaigns", "Scheduling", "MCP workflows"}},
 	{Platform: "whop", DisplayName: "Whop", Description: "Post to the forums of your Whop business.", Capabilities: []string{"Forum posts", "Image posts", "Scheduling", "MCP workflows"}},

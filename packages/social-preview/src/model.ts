@@ -26,7 +26,6 @@ export const previewPlatforms = [
   "kick",
   "wordpress",
   "devto",
-  "hashnode",
   "listmonk",
   "dribbble",
 ] as const;
@@ -267,7 +266,6 @@ export const previewCapabilities: Record<PreviewPlatform, PreviewCapability> = {
   kick: { formats: ["post"], media: [] },
   wordpress: { formats: ["post"], media: commonMedia },
   devto: { formats: ["post"], media: commonMedia },
-  hashnode: { formats: ["post"], media: commonMedia },
   listmonk: { formats: ["post"], media: commonMedia },
   dribbble: { formats: ["post"], media: ["image"], maxImages: 1 },
 };
@@ -300,7 +298,6 @@ export const platformNames: Record<PreviewPlatformKey, string> = {
   kick: "Kick",
   wordpress: "WordPress",
   devto: "DEV",
-  hashnode: "Hashnode",
   listmonk: "listmonk",
   dribbble: "Dribbble",
   unsupported: "Unsupported account",

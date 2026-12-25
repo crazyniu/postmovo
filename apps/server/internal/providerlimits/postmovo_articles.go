@@ -7,10 +7,6 @@ const (
 	ArticleTextLimit = 100000
 	// DevToMaxTags: developers.forem.com/api/v1, "Publish article".
 	DevToMaxTags = 4
-	// HashnodeMaxTags and HashnodeTextLimit: github.com/Hashnode/gql-skill.
-	// The API takes 100 KB per request, which also holds the other fields.
-	HashnodeMaxTags   = 15
-	HashnodeTextLimit = 90000
 	// NostrTextLimit keeps a note under the 64 KB message size the public
 	// relays announce, also in scripts with three bytes per character.
 	NostrTextLimit = 15000

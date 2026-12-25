@@ -7,7 +7,6 @@
 	import piefed from '../../../../../assets/logos/piefed.svg?raw';
 	import wordpress from '../../../../../assets/logos/wordpress.svg?raw';
 	import devto from '../../../../../assets/logos/devto.svg?raw';
-	import hashnode from '../../../../../assets/logos/hashnode.svg?raw';
 	import nostr from '../../../../../assets/logos/nostr.svg?raw';
 	import listmonk from '../../../../../assets/logos/listmonk.svg?raw';
 	import whop from '../../../../../assets/logos/whop.svg?raw';
@@ -46,7 +45,6 @@
 		['piefed', piefed],
 		['wordpress', wordpress],
 		['devto', devto],
-		['hashnode', hashnode],
 		['nostr', nostr],
 		['listmonk', listmonk],
 		['whop', whop],

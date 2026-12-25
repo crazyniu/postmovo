@@ -2765,7 +2765,6 @@
 	"postmovo_connect_kind_communities": "社区",
 	"postmovo_connect_wordpress": "把文章发布到你自己的 WordPress 网站。请在 WordPress 的“用户 › 个人资料”中创建应用程序密码。",
 	"postmovo_connect_devto": "把文章发布到 dev.to。请在 DEV 的 Settings › Extensions 中创建 API 密钥。",
-	"postmovo_connect_hashnode": "把文章发布到你的 Hashnode 博客。Hashnode 只向 Pro 套餐的博客开放 API。",
 	"postmovo_connect_nostr": "把内容发布到公开的 Nostr 中继。PostMovo 用你的私钥签名，并加密保存。",
 	"postmovo_connect_listmonk": "通过你自己的 listmonk 服务器把帖子作为邮件发送。请在 Admin › Users 中创建 API 用户。",
 	"postmovo_connect_kind_whop": "论坛",

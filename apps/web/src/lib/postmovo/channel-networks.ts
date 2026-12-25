@@ -20,7 +20,6 @@ const networks = [
 	'piefed',
 	'wordpress',
 	'devto',
-	'hashnode',
 	'nostr',
 	'listmonk',
 	'whop',

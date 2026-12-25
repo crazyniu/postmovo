@@ -23,7 +23,6 @@ const accountKinds = new Map<string, () => string>([
 	['piefed', () => m.postmovo_connect_kind_communities()],
 	['wordpress', () => m.postmovo_connect_kind_wordpress()],
 	['devto', () => m.postmovo_connect_kind_articles()],
-	['hashnode', () => m.postmovo_connect_kind_articles()],
 	['nostr', () => m.common_profile()],
 	['listmonk', () => m.postmovo_connect_kind_listmonk()],
 	['whop', () => m.postmovo_connect_kind_whop()],

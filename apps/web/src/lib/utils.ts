@@ -51,8 +51,6 @@ export function getPlatformName(platform: string): string {
 			return 'WordPress';
 		case 'devto':
 			return 'DEV';
-		case 'hashnode':
-			return 'Hashnode';
 		case 'nostr':
 			return 'Nostr';
 		case 'listmonk':
@@ -213,7 +211,6 @@ export const PLATFORM_COLORS = {
 	piefed: 'bg-blue-500',
 	wordpress: 'bg-sky-700',
 	devto: 'bg-black',
-	hashnode: 'bg-blue-600',
 	nostr: 'bg-purple-600',
 	listmonk: 'bg-blue-700',
 	whop: 'bg-orange-600',

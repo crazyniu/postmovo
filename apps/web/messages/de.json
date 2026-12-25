@@ -2768,7 +2768,6 @@
 	"postmovo_connect_kind_communities": "Communitys",
 	"postmovo_connect_wordpress": "Artikel auf deiner eigenen WordPress-Website veröffentlichen. Erstelle unter „Benutzer › Profil“ in WordPress ein Anwendungspasswort.",
 	"postmovo_connect_devto": "Artikel auf dev.to veröffentlichen. Erstelle unter „Settings › Extensions“ in DEV einen API-Schlüssel.",
-	"postmovo_connect_hashnode": "Artikel auf deinem Hashnode-Blog veröffentlichen. Hashnode stellt seine API nur Blogs im Pro-Tarif zur Verfügung.",
 	"postmovo_connect_nostr": "Notizen auf öffentlichen Nostr-Relays veröffentlichen. PostMovo signiert sie mit deinem privaten Schlüssel und speichert ihn verschlüsselt.",
 	"postmovo_connect_listmonk": "Einen Beitrag von deinem eigenen listmonk-Server als E-Mail senden. Erstelle dort unter „Admin › Users“ einen API-Benutzer.",
 	"postmovo_connect_kind_whop": "Foren",

@@ -2768,7 +2768,6 @@
 	"postmovo_connect_kind_communities": "Сообщества",
 	"postmovo_connect_wordpress": "Публикуйте статьи на собственном сайте WordPress. Создайте пароль приложения в WordPress: Users › Profile.",
 	"postmovo_connect_devto": "Публикуйте статьи на dev.to. Создайте API-ключ в DEV: Settings › Extensions.",
-	"postmovo_connect_hashnode": "Публикуйте статьи в своём блоге Hashnode. Hashnode открывает API только для блогов на тарифе Pro.",
 	"postmovo_connect_nostr": "Публикуйте заметки в открытых ретрансляторах Nostr. PostMovo подписывает их вашим закрытым ключом и хранит его в зашифрованном виде.",
 	"postmovo_connect_listmonk": "Отправляйте пост как письмо со своего сервера listmonk. Создайте пользователя API: Admin › Users.",
 	"postmovo_connect_kind_whop": "Форумы",

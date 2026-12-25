@@ -222,10 +222,6 @@ const channels: typeof en = {
 				connect: '貼上 DEV 的 Settings › Extensions 裡的 API 金鑰。',
 				rule: '文章需要標題，可以加標籤。封面是圖片的連結。'
 			},
-			hashnode: {
-				connect: '貼上你的存取權杖。部落格需要 Hashnode Pro。',
-				rule: '文章需要標題，並發佈到你選擇的部落格。'
-			},
 			nostr: {
 				connect: '輸入你的私鑰，PostMovo 會加密保存。',
 				rule: '中繼站可以另訂更短的上限。'

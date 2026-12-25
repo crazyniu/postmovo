@@ -12,7 +12,6 @@
     kick: "chat",
     wordpress: "article",
     devto: "article",
-    hashnode: "article",
     listmonk: "article",
     dribbble: "shot",
   } as const satisfies Partial<Record<PreviewPlatform, string>>;
