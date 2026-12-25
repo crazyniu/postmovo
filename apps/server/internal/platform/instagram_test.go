@@ -630,7 +630,7 @@ func TestInstagramReelFeedSharing(t *testing.T) {
 	}{
 		"shown in the feed unless turned off": {"short_video", nil, []string{"true"}},
 		"turned off":                          {"short_video", map[string]interface{}{"share_to_feed": false}, []string{"false"}},
-		"trial reel stays out of the feed":    {"short_video", map[string]interface{}{"is_trial_reel": true, "graduation_strategy": "MANUAL"}, []string{"false"}},
+		"trial reel stays out of the feed":    {"short_video", map[string]interface{}{"is_trial_reel": true, "graduation_strategy": "MANUAL", "share_to_feed": true}, []string{"false"}},
 		"a story has no such choice":          {"story", nil, nil},
 	} {
 		t.Run(name, func(t *testing.T) {

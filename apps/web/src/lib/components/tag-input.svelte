@@ -145,7 +145,7 @@
 				aria-label={m.compose_remove_tag({ tag })}
 				onclick={() => removeTag(index)}
 			>
-				<ThemeIcon role="remove" class="size-3" />
+				<ThemeIcon role="close" class="size-3" />
 			</Button>
 		</span>
 	{/each}

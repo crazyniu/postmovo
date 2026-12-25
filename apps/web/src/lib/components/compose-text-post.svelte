@@ -4722,6 +4722,7 @@
 	}
 	/** How much of a network's text limit an account's longest part uses. */
 	function textUsage(account: SocialAccount): { count: number; limit: number } | undefined {
+		if (isTextlessStory(account)) return undefined;
 		const [limit] = uniquePlatformLimits([account], capabilityResolver.resolvedCapabilities);
 		if (!limit) return undefined;
 		const texts =
@@ -4750,6 +4751,13 @@
 		if (!value || !metaNetwork(getPlatformKey(account.platform))) return value;
 		const same = (option: FormatChoice) => metaKind(option.value) === metaKind(value);
 		return destinationFormatOptions(account).find(same)?.value ?? value;
+	}
+	/** A Story of Instagram or Facebook goes out without the post's text. */
+	function isTextlessStory(account: SocialAccount): boolean {
+		return (
+			metaNetwork(getPlatformKey(account.platform)) !== undefined &&
+			metaKind(formatValue(account)) === 'story'
+		);
 	}
 	function formatValue(account: SocialAccount): string {
 		return (
@@ -5438,8 +5446,7 @@
 			/>
 		{/if}
 	{/each}
-	<!-- A Story shows no text. -->
-	{#if !(metaNetwork(getPlatformKey(account.platform)) && metaKind(formatValue(account)) === 'story')}
+	{#if !isTextlessStory(account)}
 		<SwitchRow
 			label={m.postmovo_composer_own_text()}
 			icon="edit"

@@ -486,9 +486,9 @@ func (i *InstagramAdapter) createMediaContainer(ctx context.Context, accessToken
 		values["cover_url"] = coverURL
 	}
 	// A Trial Reel is shown to people who do not follow the account, so it has
-	// no place in the feed unless the author asked for it.
+	// no place in the feed. The composer sends the usual choice along.
 	if instagramIsReel(req) && !carouselItem {
-		shared := settingBoolDefault(req.Settings, "share_to_feed", !settingBool(req.Settings, "is_trial_reel"))
+		shared := !settingBool(req.Settings, "is_trial_reel") && settingBoolDefault(req.Settings, "share_to_feed", true)
 		values["share_to_feed"] = strconv.FormatBool(shared)
 	}
 	if altText != "" && !video && !instagramIsStory(req) {

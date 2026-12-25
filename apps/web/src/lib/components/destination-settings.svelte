@@ -152,6 +152,7 @@
 		return (
 			// The trial Reel's own choice holds it.
 			setting.key !== 'graduation_strategy' &&
+			!(setting.key === 'share_to_feed' && booleanOn('is_trial_reel')) &&
 			(!coverSettingKeys.has(setting.key) || setting.key === coverKey) &&
 			setting.key !== 'text_card' &&
 			!setting.key.startsWith('text_card_') &&
@@ -277,7 +278,10 @@
 
 	/** A title is read as one line, so it gets the whole row. */
 	function isLongLine(setting: SettingDefinition): boolean {
-		return setting.type === 'text' && (setting.constraints?.max_length ?? 0) >= 80;
+		return (
+			setting.key === 'video_title' ||
+			(setting.type === 'text' && (setting.constraints?.max_length ?? 0) >= 80)
+		);
 	}
 
 	/** A field with a limit shows how much of it is used, beside its name. */
@@ -701,7 +705,7 @@
 								onChange={(value) => onChange(setting.key, value)}
 							/>
 						</div>
-					{:else if account.platform === 'instagram' && setting.key === 'collaborators'}
+					{:else if getPlatformKey(account.platform) === 'instagram' && setting.key === 'collaborators'}
 						<PeopleInput
 							id={fieldId(setting.key)}
 							names={selectedChoices(setting.key)}
