@@ -7,6 +7,9 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // answerStatus answers a status the way Mastodon's own apps do. It names the
@@ -32,8 +35,23 @@ func (m *MastodonAdapter) answerStatus(ctx context.Context, accessToken, account
 	return result.ExternalID, err
 }
 
-// namesHandle reports whether a text names exactly this account: "@maria" is
-// neither "@maria2" nor "@maria@elsewhere.example".
+// A mention includes the whole username and its optional federation domain.
+// Dots and hyphens inside those names are not sentence punctuation.
+var mastodonAnswerMentionPattern = regexp.MustCompile(`(?i)@[a-z0-9_]+(?:[.-]+[a-z0-9_]+)*(?:@[\p{L}\p{N}\p{M}_ßς۽۾་〇]+(?:[.-]+[\p{L}\p{N}\p{M}_ßς۽۾་〇]+)*)?`)
+
+// namesHandle reports whether the text names exactly this account, excluding
+// email addresses and URL paths, and leaving trailing punctuation outside it.
 func namesHandle(text, handle string) bool {
-	return regexp.MustCompile(`(?i)(^|[^\w@/])@` + regexp.QuoteMeta(handle) + `($|[^\w@])`).MatchString(text)
+	for _, match := range mastodonAnswerMentionPattern.FindAllStringIndex(text, -1) {
+		if match[0] > 0 {
+			before, _ := utf8.DecodeLastRuneInString(text[:match[0]])
+			if before == '@' || before == '/' || before == '=' || before == '_' || unicode.IsLetter(before) || unicode.IsNumber(before) || unicode.IsMark(before) {
+				continue
+			}
+		}
+		if strings.EqualFold(text[match[0]+1:match[1]], handle) {
+			return true
+		}
+	}
+	return false
 }
