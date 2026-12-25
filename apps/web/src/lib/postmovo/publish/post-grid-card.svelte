@@ -1,17 +1,21 @@
 <script lang="ts">
 	// One post as a card: its accounts, how it stands, its picture beside three
-	// lines of text, when it goes or went out, and its id. A click anywhere
-	// opens the details.
+	// lines of text, its numbers, when it goes or went out, and its id. A click
+	// anywhere opens it; a mark at the top leads to the post on its network.
 	import type { Snippet } from 'svelte';
 	import { Badge } from '@openpost/ui/components/badge';
+	import { Button } from '@openpost/ui/components/button';
 	import * as CardGrid from '@openpost/ui/components/card-grid';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
-	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { andMore, dotted } from '#lib/i18n.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
+	import { numberLabel, numberLabels, shortNumber } from './number-labels.ts';
+	import type { PostStep } from './post-commands.svelte.ts';
 	import PostIdChip from './post-id-chip.svelte';
+	import PostNetworks from './post-networks.svelte';
+	import { cardNumbers, type PostNumbers } from './post-numbers.ts';
 	import PostPicture from './post-picture.svelte';
 	import type { PostRow } from './post-views.ts';
 	import { excerptText, sharedTitle, shortName, titleAbove } from './post-title.ts';
@@ -22,6 +26,9 @@
 		when,
 		note = '',
 		tags = [],
+		numbers,
+		step,
+		busy = false,
 		onopen,
 		selected = false,
 		onselect,
@@ -33,6 +40,12 @@
 		/** A short line after the date, such as the app that made the post. */
 		note?: string;
 		tags?: readonly Tag[];
+		/** What its networks counted, once the post is out. */
+		numbers?: PostNumbers | undefined;
+		/** What gets the post further: another try, a sign-in, an approval. */
+		step?: PostStep | undefined;
+		/** Something is being done with a post, so nothing else starts. */
+		busy?: boolean;
 		onopen: () => void;
 		selected?: boolean;
 		/** Chooses the post for what is done with several; no box without it. */
@@ -40,8 +53,8 @@
 		menu?: Snippet;
 	} = $props();
 
-	const shown = 5;
 	const publication = $derived(row.publication);
+	const counted = $derived(numbers ? cardNumbers(numbers) : []);
 	const words = $derived(excerptText(publication));
 	const title = $derived(titleAbove(sharedTitle(publication), words));
 	const text = $derived(words || (title ? '' : m.common_untitled_post()));
@@ -53,21 +66,7 @@
 	data-state={selected ? 'selected' : undefined}
 >
 	<div class="flex min-h-8 items-start gap-1.5">
-		{#each row.channels.slice(0, shown) as channel (channel.id)}
-			<SocialAccountAvatar
-				name={channel.name}
-				platform={channel.platform}
-				avatarUrl={channel.avatarUrl}
-			/>
-		{:else}
-			<span class="self-center text-muted-foreground">{m.postmovo_posts_no_channel()}</span>
-		{/each}
-		{#if row.channels.length > shown}
-			<span class="self-center text-muted-foreground tabular-nums"
-				>{andMore(row.channels.length - shown)}</span
-			>
-		{/if}
-		<span class="sr-only">{row.channels.map((channel) => channel.name).join(', ')}</span>
+		<PostNetworks channels={row.channels} pictures {onopen} none={m.postmovo_posts_no_channel()} />
 		<span data-above class="ms-auto -me-1 flex shrink-0 items-center gap-1">
 			{#if onselect}
 				<span
@@ -87,7 +86,19 @@
 			{@render menu?.()}
 		</span>
 	</div>
-	<div class="flex"><Badge variant={row.tone}>{row.status}</Badge></div>
+	<div class="flex min-h-6 items-center gap-1.5">
+		<Badge variant={row.tone}>{row.status}</Badge>
+		{#if step}
+			<Button
+				data-above
+				variant="outline"
+				size="xs"
+				disabled={busy}
+				onclick={step.run}
+				data-testid="post-step">{step.label}</Button
+			>
+		{/if}
+	</div>
 	<div class="flex min-w-0 items-start gap-2.5">
 		<PostPicture {publication} size={60} name={shortName(title || text)} />
 		<button
@@ -106,6 +117,21 @@
 		<p class="break-words text-destructive">{row.error}</p>
 	{:else if row.warning}
 		<p class="break-words text-warning-foreground">{row.warning}</p>
+	{/if}
+	{#if counted.length && numbers}
+		<ul
+			class="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground"
+			data-testid="post-card-numbers"
+		>
+			{#each counted as key (key)}
+				{@const Icon = numberLabels[key].icon}
+				{@const label = numberLabel(numbers, key)}
+				<li data-above class="flex items-center gap-1 tabular-nums" title={label}>
+					<Icon class="size-3.5" aria-hidden="true" /><span class="sr-only">{label}</span
+					>{shortNumber(numbers, key)}
+				</li>
+			{/each}
+		</ul>
 	{/if}
 	<p class="mt-auto truncate text-muted-foreground">
 		{dotted([when, note])}

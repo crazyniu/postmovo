@@ -3,7 +3,6 @@
 	// its time with its networks and how it starts; resting the pointer on it
 	// shows it larger, a click opens its details, and dragging moves it. The
 	// drafts without a day wait in a list beside it.
-	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { schedulingPublicationsQueryOptions } from '@openpost/query-catalog';
@@ -60,8 +59,7 @@
 		commands,
 		onzone,
 		onnew,
-		onopen,
-		dayCard
+		onopen
 	}: {
 		workspaceId: string;
 		/** The zone the calendar shows. */
@@ -80,8 +78,6 @@
 		onnew: (event: MouseEvent) => void;
 		/** Opens a post's details. */
 		onopen: (post: Publication) => void;
-		/** One post in the day's drawer; its second argument opens the details. */
-		dayCard: Snippet<[CalendarGroup, () => void]>;
 	} = $props();
 
 	let now = $state(new Date());
@@ -196,10 +192,13 @@
 <svelte:window onscrollcapture={hidePeek} />
 
 {#snippet entry(item: CalendarGroup)}
+	{@render post(item, mode === 'month' ? 'line' : 'card')}
+{/snippet}
+{#snippet post(item: CalendarGroup, look: 'line' | 'card')}
 	{@const row = rowOf(item)}
 	<CalendarEntry
 		entry={item}
-		look={mode === 'month' ? 'line' : 'card'}
+		{look}
 		time={dates.short(item.at)}
 		narrowTime={dates.bare(item.at)}
 		status={row.status}
@@ -217,6 +216,7 @@
 		onpointerleave={hidePeek}
 		onclick={() => {
 			hidePeek();
+			drawerOpen = false;
 			onopen(item.publication);
 		}}
 	/>
@@ -343,15 +343,19 @@
 
 <CalendarDayDrawer
 	bind:open={drawerOpen}
+	day={drawerDay}
 	title={drawerDay && labels.long(drawerDay)}
-	items={posts(drawerDay)}
-	newHref={drawerDay ? newOnDay(drawerDay) : ''}
+	startHref={drawerDay ? newOnDay(drawerDay) : ''}
+	{today}
+	{nowMinutes}
+	{timeZone}
+	{labels}
+	{posts}
+	ready={!publicationsQuery.isPending}
+	{moves}
+	formatTime={dates.time}
+	{newHref}
 	{onnew}
 >
-	{#snippet card(item)}
-		{@render dayCard(item, () => {
-			drawerOpen = false;
-			onopen(item.publication);
-		})}
-	{/snippet}
+	{#snippet entry(item)}{@render post(item, 'card')}{/snippet}
 </CalendarDayDrawer>

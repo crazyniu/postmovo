@@ -1,6 +1,6 @@
 <script lang="ts">
-	// PostMovo fork: the networks themselves, in the page, while a workspace has
-	// no channel. The sign-in flow loads with them.
+	// The networks themselves, in the page: fewer and calmer while a workspace
+	// has no channel, else all of them. The sign-in flow loads with them.
 	import { Button } from '@openpost/ui/components/button';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -8,6 +8,7 @@
 	import { announceConnected } from './connected.ts';
 	import NetworkTilesPending from './network-tiles-pending.svelte';
 
+	let { firstChannel = false }: { firstChannel?: boolean } = $props();
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const load = () => import('./connect-networks.svelte');
 	let networks = $state.raw(load());
@@ -17,7 +18,7 @@
 	<NetworkTilesPending />
 {:then { default: ConnectNetworks }}
 	<ConnectNetworks
-		firstChannel
+		{firstChannel}
 		onConnected={(accountIDs) => void announceConnected(accountIDs, workspaceId)}
 	/>
 {:catch}

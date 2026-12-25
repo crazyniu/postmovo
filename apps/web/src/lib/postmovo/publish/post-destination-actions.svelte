@@ -5,12 +5,13 @@
 	import { Spinner } from '@openpost/ui/components/spinner';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { triesAgain } from '#lib/delivery-outcome.ts';
-	import { deliveryNeedsEdit, deliveryRecoveryAction } from '#lib/delivery-presentation.ts';
+	import { deliveryRecoveryAction } from '#lib/delivery-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { reconnectAction } from '../channels/reconnect.ts';
 	import { networkPresence } from './network-deletion.ts';
 	import type { PostCommands } from './post-commands.svelte.ts';
+	import { remedyFor } from './post-remedy.ts';
 	import { awaitsVideoApproval } from './post-views.ts';
 	import type { Publication, Rendition } from './queue.ts';
 	import VideoApproval from './video-approval.svelte';
@@ -35,9 +36,7 @@
 	const recovery = $derived(deliveryRecoveryAction(rendition.delivery, rendition.status));
 	const presence = $derived(networkPresence(rendition));
 	const signIn = $derived(reconnectAction(account));
-	const needsEdit = $derived(
-		recovery === 'manual_resolution' || (recovery === 'retry' && deliveryNeedsEdit(rendition))
-	);
+	const remedy = $derived(remedyFor(rendition));
 	const at = $derived(rendition.network_deletion?.at);
 </script>
 
@@ -51,18 +50,18 @@
 		{#if recovery === 'manual_resolution' && !rendition.error_message}
 			<p class="text-muted-foreground">{m.publication_delivery_manual_resolution_help()}</p>
 		{/if}
-		{#if signIn || needsEdit || recovery === 'retry'}
+		{#if signIn || remedy}
 			<div class="flex flex-wrap gap-2">
 				{#if signIn}
 					<Button onclick={signIn}>{m.postmovo_publish_reconnect_channel()}</Button>
 				{/if}
-				{#if needsEdit}
+				{#if remedy === 'edit'}
 					<Button
 						variant="outline"
 						onclick={() => void commands.editAndRetry(publication, rendition)}
 						>{m.publication_delivery_edit_retry()}</Button
 					>
-				{:else if recovery === 'retry'}
+				{:else if remedy === 'retry'}
 					<!-- After signing in again the same post can go out. -->
 					<Button
 						variant="outline"

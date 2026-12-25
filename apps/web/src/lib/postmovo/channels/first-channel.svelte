@@ -4,7 +4,7 @@
 	// is for once one is connected.
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import ConnectFirst from './connect-first.svelte';
+	import ConnectHere from './connect-here.svelte';
 
 	let { text }: { text: string } = $props();
 	const uid = $props.id();
@@ -24,5 +24,5 @@
 			{canConnect ? text : m.postmovo_first_channel_ask()}
 		</p>
 	</div>
-	{#if canConnect}<ConnectFirst />{/if}
+	{#if canConnect}<ConnectHere firstChannel />{/if}
 </section>

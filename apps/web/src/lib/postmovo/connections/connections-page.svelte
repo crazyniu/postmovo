@@ -33,28 +33,33 @@
 	import GroupDrawer from '../channel-groups/group-drawer.svelte';
 	import { groupAccountIds } from '../channel-groups/groups.ts';
 	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
+	import ConnectHere from '../channels/connect-here.svelte';
 	import ConnectionReturn from '../channels/connection-return.svelte';
 	import FirstChannel from '../channels/first-channel.svelte';
 	import QueuePauseConfirm from '../channels/queue-pause-confirm.svelte';
 	import { resumeQueue } from '../channels/queue-pause.ts';
 	import AccountLine from '../kit/account-line.svelte';
 	import type { MoreAction } from '../kit/actions.ts';
+	import { addressList, setAddress } from '../kit/address.ts';
+	import { createAddressSearch } from '../kit/address-search.svelte.ts';
 	import DataTable from '../kit/data-table.svelte';
 	import FilterMenu from '../kit/filter-menu.svelte';
 	import type { FilterGroup, PickOption } from '../kit/options.ts';
+	import ListHeading from '../kit/list-heading.svelte';
 	import PickMenu from '../kit/pick-menu.svelte';
 	import SelectionBar from '../kit/selection-bar.svelte';
 	import ShortId from '../kit/short-id.svelte';
+	import type { TableOrder } from '../kit/sort-rows.ts';
 	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
-	import { queuePausesQueryOptions } from '../shell.ts';
+	import { channelQueueCountsQueryOptions, queuePausesQueryOptions } from '../shell.ts';
 	import ConnectionDrawer from './connection-drawer.svelte';
 	import ConnectionStatus from './connection-status.svelte';
 	import {
 		accountGroups,
 		connectionStatus,
-		everyConnection,
-		filterConnections
+		filterConnections,
+		type ConnectionFilter
 	} from './connections.ts';
 	import { networkType, networkTypeLabel, networkTypes } from './network-types.ts';
 
@@ -80,7 +85,28 @@
 	const groups = $derived(groupsQuery.data ?? []);
 	const paused = $derived(new Set((pauses.data ?? []).map((pause) => pause.social_account_id)));
 
-	const filter = $state({ ...everyConnection });
+	// The address keeps the search, the filters and the order.
+	const search = createAddressSearch();
+	const params = $derived(page.url.searchParams);
+	const filter = $derived<ConnectionFilter>({
+		search: search.words,
+		group: params.get('group') ?? '',
+		statuses: addressList('status'),
+		types: addressList('type'),
+		platforms: addressList('platform')
+	});
+	const narrowed = $derived(
+		[search.words.trim(), filter.group, filter.statuses, filter.types, filter.platforms].some(
+			(part) => part.length > 0
+		)
+	);
+	const order = $derived.by((): TableOrder | undefined => {
+		const kept = params.get('sort') ?? '';
+		const down = kept.startsWith('-');
+		return kept ? { id: down ? kept.slice(1) : kept, down } : undefined;
+	});
+	const setOrder = (next: TableOrder | undefined) =>
+		void setAddress({ sort: next ? `${next.down ? '-' : ''}${next.id}` : '' });
 	const shown = $derived(filterConnections(accounts, groups, paused, filter));
 	let selected = $state<string[]>([]);
 	const chosen = $derived(accounts.filter((account) => selected.includes(account.id)));
@@ -129,6 +155,20 @@
 
 	// A sign-in shared with other accounts stays; otherwise disconnecting removes it.
 	const sharesSignIn = (account: SocialAccount) => (account.grant_destination_count ?? 0) > 1;
+	// Their planned posts stay, so the question says how many are left hanging.
+	const queueCounts = createQuery(() => ({
+		...channelQueueCountsQueryOptions(workspaceId),
+		enabled: removeOpen && Boolean(workspaceId)
+	}));
+	const waitingPosts = $derived.by(() => {
+		const count = (queueCounts.data ?? [])
+			.filter((item) => removing.some(({ id }) => id === item.social_account_id))
+			.reduce((sum, item) => sum + item.queued, 0);
+		if (!count) return '';
+		return count === 1
+			? m.postmovo_connections_disconnect_posts_one()
+			: m.postmovo_connections_disconnect_posts({ count });
+	});
 	const removal = $derived.by(() => {
 		const [account] = removing;
 		if (!account) return { title: '', body: '' };
@@ -247,6 +287,7 @@
 		}))
 	]);
 	const platforms = $derived([...new Set(accounts.map((account) => account.platform))]);
+	const countOf = (matches: (account: SocialAccount) => boolean) => accounts.filter(matches).length;
 	const types = $derived(
 		networkTypes.filter((type) => platforms.some((platform) => networkType(platform) === type))
 	);
@@ -258,16 +299,23 @@
 				{ value: 'connected', label: m.postmovo_tools_connected() },
 				{ value: 'reconnect', label: m.postmovo_connections_needs_reconnect() },
 				{ value: 'paused', label: m.postmovo_queue_paused_chip() }
-			],
+			].map((option) => ({
+				...option,
+				count: countOf((account) => statusOf(account) === option.value)
+			})),
 			chosen: filter.statuses,
-			onchange: (next) => (filter.statuses = next)
+			onchange: (next) => void setAddress({ status: next })
 		},
 		{
 			id: 'type',
 			label: m.common_category(),
-			options: types.map((type) => ({ value: type, label: networkTypeLabel(type) })),
+			options: types.map((type) => ({
+				value: type,
+				label: networkTypeLabel(type),
+				count: countOf((account) => networkType(account.platform) === type)
+			})),
 			chosen: filter.types,
-			onchange: (next) => (filter.types = next)
+			onchange: (next) => void setAddress({ type: next })
 		},
 		{
 			id: 'platform',
@@ -275,10 +323,11 @@
 			options: platforms.map((platform) => ({
 				value: platform,
 				label: getPlatformName(platform),
-				platform
+				platform,
+				count: countOf((account) => account.platform === platform)
 			})),
 			chosen: filter.platforms,
-			onchange: (next) => (filter.platforms = next)
+			onchange: (next) => void setAddress({ platform: next })
 		}
 	]);
 
@@ -366,8 +415,8 @@
 						<ListSearch
 							label={m.common_search()}
 							clearLabel={m.posts_clear_search()}
-							bind:value={filter.search}
-							onclear={() => (filter.search = '')}
+							bind:value={search.words}
+							onclear={() => (search.words = '')}
 						/>
 					</Toolbar.Fill>
 					{#if canEdit}
@@ -377,7 +426,7 @@
 							label={m.postmovo_groups_title()}
 							value={filter.group}
 							options={groupOptions}
-							onpick={(value) => (filter.group = value)}
+							onpick={(value) => void setAddress({ group: value })}
 							testId="connections-group"
 						>
 							{#snippet footer()}
@@ -413,6 +462,7 @@
 				rowName={(account) => socialAccountName(account)}
 				selectable={canEdit}
 				bind:selected
+				bind:order={() => order, setOrder}
 				onopen={(account) => openDetails(account.id)}
 				actions={rowActions}
 				muted={(account) => statusOf(account) === 'reconnect'}
@@ -420,6 +470,12 @@
 				testId="connections"
 				rowTestId="connection"
 			/>
+			{#if canConnect && !narrowed && !chosen.length}
+				<section data-slot="page-stack" aria-labelledby="connect-networks-title">
+					<ListHeading id="connect-networks-title" title={m.postmovo_connections_networks()} />
+					<ConnectHere />
+				</section>
+			{/if}
 		</div>
 	{/if}
 </PageContainer>
@@ -456,7 +512,7 @@
 <DestructiveConfirmDialog
 	bind:open={removeOpen}
 	title={removal.title}
-	description={removal.body}
+	description={[removal.body, waitingPosts].filter(Boolean).join(' ')}
 	confirmLabel={m.settings_disconnect()}
 	onConfirm={confirmRemove}
 />

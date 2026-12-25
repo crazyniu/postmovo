@@ -17,7 +17,7 @@ const viewPages: readonly { path: string; name: () => string }[] = [
 ];
 
 // The workspace is the view's own, and one-shot parameters are not filters.
-const transient = new Set(['workspace_id', 'goal', 'post', 'publication']);
+const transient = new Set(['workspace_id', 'goal', 'post', 'publication', 'open']);
 
 function filters(search: string): [string, string][] {
 	return [...new URLSearchParams(search)]

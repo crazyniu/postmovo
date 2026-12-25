@@ -1,55 +1,50 @@
 <script lang="ts">
-	// One day of the calendar with all its posts, as the cards of the list.
-	import type { Snippet } from 'svelte';
+	// One day of the calendar by its hours, with every post of it. It starts at
+	// the first one; a click on a free hour to come starts a post there.
+	import type { ComponentProps } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Drawer from '@openpost/ui/components/drawer';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { CalendarGroup } from './calendar.ts';
+	import CalendarWeek from './calendar-week.svelte';
 
 	let {
 		open = $bindable(false),
+		day,
 		title,
-		items,
-		card,
-		newHref = '',
-		onnew
+		startHref = '',
+		onnew,
+		posts,
+		...hours
 	}: {
 		open?: boolean;
+		day: string;
 		title: string;
-		items: readonly CalendarGroup[];
-		card: Snippet<[CalendarGroup]>;
 		/** Where a new post for this day starts; empty for a past day or a viewer. */
-		newHref?: string;
-		onnew: (event: MouseEvent) => void;
-	} = $props();
+		startHref?: string;
+	} & Omit<ComponentProps<typeof CalendarWeek>, 'days' | 'alone' | 'onday'> = $props();
+
+	const count = $derived(posts(day).length);
+	function startNew(event: MouseEvent) {
+		onnew(event);
+		if (!event.defaultPrevented) open = false;
+	}
 </script>
 
 <Drawer.Root bind:open>
-	<Drawer.Content data-testid="calendar-day-drawer">
+	<Drawer.Content size="wide" data-testid="calendar-day-drawer">
 		<Drawer.Header
 			{title}
-			description={items.length === 1
+			description={count === 1
 				? m.activity_thread_post_one({ count: 1 })
-				: m.calendar_day_posts_summary({ count: items.length })}
+				: m.calendar_day_posts_summary({ count })}
 		/>
-		<Drawer.Body>
-			{#each items as item (item.key)}
-				{@render card(item)}
-			{:else}
-				<p class="py-10 text-center text-muted-foreground">{m.postmovo_calendar_day_empty()}</p>
-			{/each}
+		<Drawer.Body class="grid-rows-[minmax(0,1fr)]">
+			{#if day}<CalendarWeek days={[day]} alone {posts} {...hours} onnew={startNew} />{/if}
 		</Drawer.Body>
-		{#if newHref}
+		{#if startHref}
 			<Drawer.Footer>
-				<Button
-					href={newHref}
-					onclick={(event: MouseEvent) => {
-						onnew(event);
-						if (!event.defaultPrevented) open = false;
-					}}
-					data-testid="calendar-day-new"
-				>
+				<Button href={startHref} onclick={startNew} data-testid="calendar-day-new">
 					<ThemeIcon role="add" class="size-4" />{m.common_create_post()}
 				</Button>
 			</Drawer.Footer>

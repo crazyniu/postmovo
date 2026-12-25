@@ -35,6 +35,8 @@ export interface AccountManagementProps {
 	onConnected: (accountIDs: string[]) => void;
 	/** PostMovo fork: the workspace has no channel yet, so the networks are fewer and calmer. */
 	firstChannel?: boolean;
+	/** What the list of networks says about each besides its name. */
+	factsOf?: (platform: string) => { connected: number; posts: readonly string[] };
 	/** PostMovo fork: signs this account in again; its network is then the only one here. */
 	reconnecting?: SocialAccount;
 	/** PostMovo fork: that sign-in was closed before it finished. */

@@ -1,11 +1,11 @@
 <script lang="ts">
 	// Every account's queue: its posting times, its next free one, what waits
-	// in it, and whether it runs. "Configure" opens the times of one account.
+	// in it, and whether it runs. A row opens the times of one account; below
+	// them stand the next posts to go out.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { page } from '$app/state';
 	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import { Badge } from '@openpost/ui/components/badge';
-	import { Button } from '@openpost/ui/components/button';
 	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -19,8 +19,12 @@
 	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
 	import { channelGroupsQueryOptions } from '../channel-groups/api.ts';
 	import { groupAccountIds } from '../channel-groups/groups.ts';
+	import QueuePauseConfirm from '../channels/queue-pause-confirm.svelte';
+	import { resumeQueue } from '../channels/queue-pause.ts';
 	import FirstChannel from '../channels/first-channel.svelte';
 	import AccountLine from '../kit/account-line.svelte';
+	import type { MoreAction } from '../kit/actions.ts';
+	import CellButton from '../kit/cell-button.svelte';
 	import DataTable from '../kit/data-table.svelte';
 	import type { PickOption } from '../kit/options.ts';
 	import PickMenu from '../kit/pick-menu.svelte';
@@ -30,6 +34,7 @@
 	import { channelQueueCountsQueryOptions, queuePausesQueryOptions } from '../shell.ts';
 	import QueueDrawer from './queue-drawer.svelte';
 	import QueueTimes from './queue-times.svelte';
+	import WaitingPosts from './waiting-posts.svelte';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 
 	followLinkWorkspace();
@@ -142,13 +147,47 @@
 			label: m.common_status(),
 			cell: status,
 			by: (account) => Number(paused.has(account.id))
-		},
-		{ id: 'configure', label: '', cell: configure, end: true }
+		}
 	]);
+
+	let pausing = $state.raw<SocialAccount>();
+	let pauseOpen = $state(false);
+	function rowActions(account: SocialAccount): MoreAction[] {
+		const actions: MoreAction[] = [
+			{
+				id: 'edit',
+				label: m.common_edit(),
+				icon: 'edit',
+				run: () => configureQueue(account.id)
+			}
+		];
+		if (canEdit && pauses.isSuccess)
+			actions.push(
+				paused.has(account.id)
+					? {
+							id: 'resume',
+							label: m.video_editor_queue_resume(),
+							icon: 'launch',
+							run: () => void resumeQueue(workspaceId, account.id)
+						}
+					: {
+							id: 'pause',
+							label: m.video_editor_queue_pause(),
+							icon: 'time',
+							run: () => {
+								pausing = account;
+								pauseOpen = true;
+							}
+						}
+			);
+		return actions;
+	}
 </script>
 
 {#snippet accountCell(account: SocialAccount)}
-	<AccountLine {account} />
+	<CellButton class="block" onclick={() => configureQueue(account.id)}>
+		<AccountLine {account} />
+	</CellButton>
 {/snippet}
 {#snippet times(account: SocialAccount)}<QueueTimes
 		{workspaceId}
@@ -168,11 +207,6 @@
 	{:else}
 		<Badge variant="success">{m.workflows_active()}</Badge>
 	{/if}
-{/snippet}
-{#snippet configure(account: SocialAccount)}
-	<Button variant="outline" onclick={() => configureQueue(account.id)}
-		>{m.postmovo_queues_configure()}</Button
-	>
 {/snippet}
 
 <svelte:head>
@@ -227,14 +261,24 @@
 				rowId={(account) => account.id}
 				rowName={(account) => socialAccountName(account)}
 				onopen={(account) => configureQueue(account.id)}
+				actions={rowActions}
 				empty={m.account_picker_no_matches()}
 				testId="queues"
 				rowTestId="queue"
 			/>
 			<p class="text-muted-foreground">{m.postmovo_queues_hint()}</p>
+			<WaitingPosts {workspaceId} {accounts} {shown} {paused} {dates} />
 		</div>
 	{/if}
 </PageContainer>
 {#if opened}
 	<QueueDrawer bind:open={drawerOpen} {workspaceId} account={opened} />
+{/if}
+{#if pausing}
+	<QueuePauseConfirm
+		bind:open={pauseOpen}
+		{workspaceId}
+		channelId={pausing.id}
+		channelName={socialAccountName(pausing)}
+	/>
 {/if}
