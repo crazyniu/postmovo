@@ -19,6 +19,7 @@ on:
     paths:
       - apps/docs/**
       - apps/marketing/**
+      - skills/**
       - packages/social-images/**
       - scripts/social-images/**
       - scripts/*public-site*
