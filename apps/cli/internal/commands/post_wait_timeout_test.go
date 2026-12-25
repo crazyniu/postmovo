@@ -33,11 +33,22 @@ func TestPostWaitTimeoutBoundsTheReadItself(t *testing.T) {
 func TestPostWaitDoesNotReturnBeforeShortDeadline(t *testing.T) {
 	server := newCommandServer(t, map[string]string{"GET /publications/p-1": `{"id":"p-1","status":"publishing","renditions":[{"platform":"x","status":"publishing"}]}`})
 	start := time.Now()
-	_, err := server.run(t, "post", "wait", "p-1", "--timeout", "40ms")
-	if err == nil || !strings.Contains(err.Error(), "still publishing after 40ms") {
+	_, err := server.run(t, "post", "wait", "p-1", "--timeout", "300ms")
+	if err == nil || !strings.Contains(err.Error(), "still publishing after 300ms") {
 		t.Fatalf("unexpected wait error %v", err)
 	}
-	if elapsed := time.Since(start); elapsed < 35*time.Millisecond {
-		t.Errorf("reported 40ms timeout after only %s", elapsed)
+	if elapsed := time.Since(start); elapsed < 290*time.Millisecond {
+		t.Errorf("reported a timeout of 300ms after only %s", elapsed)
+	}
+}
+
+func TestPostWaitSaysWhyThePostCouldNotBeRead(t *testing.T) {
+	postPollInterval = time.Millisecond
+	t.Cleanup(func() { postPollInterval = 5 * time.Second })
+	server := newCommandServer(t, map[string]string{"GET /publications/p-1": `{"detail":"maintenance"}`})
+	server.status["GET /publications/p-1"] = http.StatusServiceUnavailable
+	_, err := server.run(t, "post", "wait", "p-1", "--timeout", "300ms")
+	if err == nil || !strings.Contains(err.Error(), "maintenance") {
+		t.Fatalf("err = %v, want the answer of the server", err)
 	}
 }
