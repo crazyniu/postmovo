@@ -134,6 +134,7 @@
 	import MediaProblems from '#lib/postmovo/composer/media-problems.svelte';
 	import { mediaProblems } from '#lib/postmovo/composer/media-problems.ts';
 	import { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
+	import { catalogWords } from '#lib/postmovo/composer/catalog-words.svelte.ts';
 	import { leadingSettings } from '#lib/postmovo/composer/leading-settings.ts';
 	import { linksInPart, splitText } from '#lib/postmovo/composer/split-text.ts';
 	import { titleFromText, youtubeTitle } from '#lib/postmovo/composer/title-from-text.ts';
@@ -889,12 +890,13 @@
 		// The server measures the parts one by one. Here they go out as one post.
 		const joined = isThread && resolved?.segment_strategy === 'join' && textUsage(account);
 		if (!joined || joined.count <= joined.limit || issues.some(isTextLimitIssue)) return issues;
-		const message = `Text is over the ${joined.limit} character limit`;
+		const message = catalogWords(`Text is over the ${joined.limit} character limit`);
 		return [
 			...issues,
 			{
 				severity: 'error',
 				code: 'text_too_long',
+				provider: getPlatformKey(account.platform),
 				field: 'body',
 				message,
 				fallback_message: message

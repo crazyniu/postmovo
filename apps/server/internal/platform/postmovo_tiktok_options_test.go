@@ -18,9 +18,8 @@ func TestTikTokListsTheAudiencesOfTheAccount(t *testing.T) {
 	var adapter DestinationOptionsProvider = &TikTokAdapter{}
 	groups, err := adapter.ListDestinationOptions(t.Context(), "token", DestinationOptionsInput{})
 	require.NoError(t, err)
-	var audiences []string
-	for _, option := range groups["tiktok_privacy_levels"] {
-		audiences = append(audiences, option.Value)
-	}
-	require.Equal(t, []string{"PUBLIC_TO_EVERYONE", "SELF_ONLY"}, audiences)
+	audiences := groups["tiktok_privacy_levels"]
+	require.Len(t, audiences, 2)
+	require.Equal(t, "PUBLIC_TO_EVERYONE", audiences[0].Value)
+	require.Equal(t, "SELF_ONLY", audiences[1].Value)
 }

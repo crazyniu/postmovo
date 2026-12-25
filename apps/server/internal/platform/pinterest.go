@@ -658,15 +658,6 @@ func validatePinterestVideoUpload(req UploadMediaRequest) error {
 	if req.OpenReaderAt == nil {
 		return fmt.Errorf("pinterest video upload requires a restartable media reader")
 	}
-	if req.ThumbnailReader == nil {
-		return fmt.Errorf("pinterest video Pins require a cover image")
-	}
-	if mimeType := strings.ToLower(strings.TrimSpace(req.ThumbnailMimeType)); mimeType != "image/jpeg" && mimeType != "image/png" {
-		return fmt.Errorf("pinterest video cover must be a JPEG or PNG image")
-	}
-	if req.ThumbnailSize <= 0 {
-		return fmt.Errorf("pinterest video cover must not be empty")
-	}
 	return nil
 }
 
