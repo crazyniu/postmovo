@@ -52,7 +52,11 @@ func (s *Service) PostNumbers(ctx context.Context, workspaceID, publicationID st
 		return result, err
 	}
 	for _, rendition := range renditions {
-		item := buildContentOverview(rendition, publications[publicationID], accounts[rendition.SocialAccountID], states[stateID(subjectRendition, rendition.ID)], s.now())
+		account, state := accounts[rendition.SocialAccountID], states[stateID(subjectRendition, rendition.ID)]
+		item := buildContentOverview(rendition, publications[publicationID], account, state, s.now())
+		if state.ID == "" && account.ID != "" {
+			s.sayWhyNothingComes(ctx, &item, account)
+		}
 		item.AccountID = rendition.SocialAccountID
 		item.Engagement = projectedContentEngagement(item.Metrics, item.MetricMetadata)
 		result.Renditions = append(result.Renditions, item)
@@ -70,6 +74,15 @@ func (s *Service) PostNumbers(ctx context.Context, workspaceID, publicationID st
 	}
 	result.Refreshing, err = s.isReading(ctx, renditions)
 	return result, err
+}
+
+// sayWhyNothingComes gives a destination that was never read its reason before
+// the first reading finds it out: no numbers are on their way.
+func (s *Service) sayWhyNothingComes(ctx context.Context, item *ContentOverview, account models.SocialAccount) {
+	if _, reason := s.contentAdapter(ctx, account); reason != nil {
+		item.Status, item.ErrorCode, item.ErrorMessage = string(reason.status), reason.code, reason.message
+		item.MetricAvailability = metricAvailability(item.Status, item.Metrics, item.MetricMetadata)
+	}
 }
 
 // RefreshPost asks the networks for one post's numbers now and returns how many

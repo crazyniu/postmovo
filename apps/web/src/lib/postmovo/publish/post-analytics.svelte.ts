@@ -9,7 +9,7 @@ import { m } from '#lib/paraglide/messages.js';
 import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { showToast } from '#lib/toast.ts';
-import type { ChannelReport } from './missing-numbers.ts';
+import { givesNoNumbers, type ChannelReport } from './missing-numbers.ts';
 import { numbersByRendition, sumNumbers, type PostNumbers } from './post-numbers.ts';
 
 interface Source {
@@ -101,6 +101,13 @@ export function createPostAnalytics(source: () => Source) {
 		},
 		get totals() {
 			return totals;
+		},
+		/** None of its networks ever gives numbers for a post. */
+		get none() {
+			return (
+				reports !== undefined &&
+				post.renditionIds.every((id) => givesNoNumbers(reportByRendition.get(id)))
+			);
 		},
 		/** Views or impressions so far, at the end of each day they were read. */
 		get growth() {

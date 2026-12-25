@@ -17,6 +17,14 @@ export interface MissingNumbers {
 // The network was never asked: PostMovo has no access of its own to it.
 const noAccess = ['feature_disabled', 'provider_readiness_blocked'];
 
+/** No numbers will ever come from this channel for the post. */
+export function givesNoNumbers(report: Pick<ChannelReport, 'status' | 'error_code'> | undefined) {
+	return (
+		report?.status === 'unsupported' ||
+		(report?.status === 'permission_required' && noAccess.includes(report.error_code ?? ''))
+	);
+}
+
 /** Null when the numbers are there, still being read, or the channel says why already. */
 export function missingNumbers(
 	rendition: Pick<Rendition, 'platform' | 'delivery_mode' | 'network_deletion'>,
@@ -32,15 +40,12 @@ export function missingNumbers(
 	if (report.error_code === 'post_not_public') {
 		return because(m.postmovo_numbers_not_public({ network }));
 	}
+	if (givesNoNumbers(report)) return because(m.postmovo_numbers_none({ network }));
 	switch (report.status) {
 		case 'ok':
 			return hasNumbers ? null : because(m.postmovo_post_no_numbers());
 		case 'permission_required':
-			return noAccess.includes(report.error_code ?? '')
-				? because(m.postmovo_numbers_none({ network }))
-				: because(m.postmovo_insights_take_reconnect({ channel }), true);
-		case 'unsupported':
-			return because(m.postmovo_numbers_none({ network }));
+			return because(m.postmovo_insights_take_reconnect({ channel }), true);
 		case 'not_found':
 			// A post that was never read may only be too new for its network to find.
 			return because(

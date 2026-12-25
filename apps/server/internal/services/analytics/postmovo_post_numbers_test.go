@@ -100,6 +100,21 @@ func TestPostNumbersListEveryDestinationAndItsGrowth(t *testing.T) {
 	require.Empty(t, numbers.Renditions)
 }
 
+func TestANetworkWithoutNumbersSaysSoBeforeItsFirstReading(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)
+	service, _ := seedPostOnThreeChannels(t, now)
+	service.SetProvider("test", &fakeAnalyticsAdapter{support: platform.AnalyticsSupport{Account: true, ContentUnavailable: "No numbers for posts."}})
+
+	numbers, err := service.PostNumbers(t.Context(), "workspace-1", "post")
+	require.NoError(t, err)
+	early, late := numbers.Renditions[0], numbers.Renditions[1]
+	require.Equal(t, string(platform.AnalyticsStatusOK), early.Status, "what was read stays")
+	require.Equal(t, string(platform.AnalyticsStatusUnsupported), late.Status)
+	require.Equal(t, "content_analytics_not_supported", late.ErrorCode)
+	require.Equal(t, "unavailable", late.MetricAvailability)
+}
+
 func TestANetworkIsNotAskedBeforeTheTimeItNamed(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)
