@@ -429,11 +429,9 @@ func isSlotOccupied(scheduledPublications []models.Publication, slotTime time.Ti
 		if sameMinute(publication.ScheduledAt, slotTime) {
 			return true
 		}
-		existingDelay := workspaceDelayMinutes
-		if publication.RandomDelayExplicit {
-			existingDelay = publication.RandomDelayMinutes
-		}
-		window := time.Duration(existingDelay+workspaceDelayMinutes) * time.Minute
+		// Already queued posts save their effective delay when scheduled,
+		// including inherited settings. The new post's delay may be different.
+		window := time.Duration(publication.RandomDelayMinutes+workspaceDelayMinutes) * time.Minute
 		if window > 0 && absDuration(publication.ScheduledAt.Sub(slotTime)) < window {
 			return true
 		}

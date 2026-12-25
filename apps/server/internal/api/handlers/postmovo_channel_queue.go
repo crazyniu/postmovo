@@ -150,7 +150,7 @@ func loadChannelNextSlotExcluding(
 		return nil, time.Time{}, suggested, err
 	}
 	for _, at := range reserved {
-		taken = append(taken, models.Publication{ScheduledAt: at})
+		taken = append(taken, models.Publication{ScheduledAt: at, RandomDelayMinutes: randomDelayMinutes})
 	}
 	slot, at := findNextConfiguredScheduleSlotTime(now, loc, schedules, taken, randomDelayMinutes)
 	return slot, at, suggested, nil
