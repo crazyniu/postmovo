@@ -223,9 +223,9 @@ func (d *DiscordBotAdapter) writeEvent(ctx context.Context, method, path, guildI
 func discordEventPayload(input DiscordEventChange) (map[string]any, error) {
 	payload := map[string]any{}
 	if input.Name != nil {
-		name := strings.TrimSpace(*input.Name)
-		if name == "" || utf8.RuneCountInString(name) > discordEventNameMax {
-			return nil, fmt.Errorf("%w: the name needs 1 to %d characters", ErrOptionInput, discordEventNameMax)
+		name, err := discordEventText("name", *input.Name, discordEventNameMax)
+		if err != nil {
+			return nil, err
 		}
 		payload["name"] = name
 	}
@@ -238,22 +238,13 @@ func discordEventPayload(input DiscordEventChange) (map[string]any, error) {
 			payload["description"] = nil
 		}
 	}
-	if input.StartsAt != nil {
-		if !input.StartsAt.After(time.Now()) {
-			return nil, fmt.Errorf("%w: the start must be in the future", ErrOptionInput)
-		}
-		payload["scheduled_start_time"] = input.StartsAt.UTC().Format(time.RFC3339)
-	}
-	if input.EndsAt != nil {
-		if input.StartsAt != nil && !input.EndsAt.After(*input.StartsAt) {
-			return nil, fmt.Errorf("%w: the end must come after the start", ErrOptionInput)
-		}
-		payload["scheduled_end_time"] = input.EndsAt.UTC().Format(time.RFC3339)
+	if err := addDiscordEventTimes(payload, input); err != nil {
+		return nil, err
 	}
 	if input.Location != nil {
-		location := strings.TrimSpace(*input.Location)
-		if location == "" || utf8.RuneCountInString(location) > discordEventLocationMax {
-			return nil, fmt.Errorf("%w: the location needs 1 to %d characters", ErrOptionInput, discordEventLocationMax)
+		location, err := discordEventText("location", *input.Location, discordEventLocationMax)
+		if err != nil {
+			return nil, err
 		}
 		payload["entity_type"], payload["channel_id"] = discordEventElsewhere, nil
 		payload["entity_metadata"] = map[string]string{"location": location}
@@ -262,6 +253,30 @@ func discordEventPayload(input DiscordEventChange) (map[string]any, error) {
 		payload["channel_id"], payload["entity_metadata"] = *input.ChannelID, nil
 	}
 	return payload, nil
+}
+
+func discordEventText(field, value string, limit int) (string, error) {
+	value = strings.TrimSpace(value)
+	if value == "" || utf8.RuneCountInString(value) > limit {
+		return "", fmt.Errorf("%w: the %s needs 1 to %d characters", ErrOptionInput, field, limit)
+	}
+	return value, nil
+}
+
+func addDiscordEventTimes(payload map[string]any, input DiscordEventChange) error {
+	if input.StartsAt != nil {
+		if !input.StartsAt.After(time.Now()) {
+			return fmt.Errorf("%w: the start must be in the future", ErrOptionInput)
+		}
+		payload["scheduled_start_time"] = input.StartsAt.UTC().Format(time.RFC3339)
+	}
+	if input.EndsAt != nil {
+		if input.StartsAt != nil && !input.EndsAt.After(*input.StartsAt) {
+			return fmt.Errorf("%w: the end must come after the start", ErrOptionInput)
+		}
+		payload["scheduled_end_time"] = input.EndsAt.UTC().Format(time.RFC3339)
+	}
+	return nil
 }
 
 // eventChannelType looks the channel up in the server's own list: one bot

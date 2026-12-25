@@ -107,7 +107,7 @@ func TestDiscordGivesOnlyHarmlessRolesBelowItsOwn(t *testing.T) {
 
 	roles, err := adapter.ListRoles(t.Context(), discordEventsServer)
 	require.NoError(t, err)
-	names, assignable := []string{}, []string{}
+	names, assignable := make([]string, 0, len(roles)), []string{}
 	for _, role := range roles {
 		names = append(names, role.Name)
 		if role.Assignable {

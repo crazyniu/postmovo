@@ -26,17 +26,17 @@ func (a *networkActionsAdapter) PinPublishedPost(_ context.Context, _ string, po
 
 func (a *networkActionsAdapter) ListEvents(_ context.Context, guildID string) ([]platform.DiscordEvent, error) {
 	a.calls = append(a.calls, "events "+guildID)
-	return []platform.DiscordEvent{{ID: "1", Name: "Launch"}}, a.fail
+	return []platform.DiscordEvent{{ID: "1", Name: "Launch", Status: "scheduled"}}, a.fail
 }
 
 func (a *networkActionsAdapter) CreateEvent(_ context.Context, guildID string, input platform.DiscordEventChange) (platform.DiscordEvent, error) {
 	a.calls = append(a.calls, "create "+guildID+" "+*input.Name)
-	return platform.DiscordEvent{ID: "1", Name: *input.Name}, a.fail
+	return platform.DiscordEvent{ID: "1", Name: *input.Name, Status: "scheduled"}, a.fail
 }
 
 func (a *networkActionsAdapter) UpdateEvent(_ context.Context, guildID, eventID string, _ platform.DiscordEventChange) (platform.DiscordEvent, error) {
 	a.calls = append(a.calls, "update "+guildID+" "+eventID)
-	return platform.DiscordEvent{ID: eventID}, a.fail
+	return platform.DiscordEvent{ID: eventID, Status: "scheduled"}, a.fail
 }
 
 func (a *networkActionsAdapter) DeleteEvent(_ context.Context, guildID, eventID string) error {
