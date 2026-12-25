@@ -23,6 +23,13 @@ FROM (VALUES
     ('by-token-of-admin', 'api', 'admin', '', 'token')
 ) AS sent (id, origin, person, session, token);
 
+-- A feed with an item known by a long identifier.
+INSERT INTO content_feeds (id, workspace_id, url)
+VALUES ('feed', 'workspace', 'https://example.test/feed');
+
+INSERT INTO content_feed_items (id, feed_id, workspace_id, guid)
+VALUES ('long', 'feed', 'workspace', repeat('long name ', 120)), ('short', 'feed', 'workspace', 'short name');
+
 -- Tables whose rules a plain row does not meet.
 INSERT INTO bot_connection_nonces (id, provider, workspace_id, created_by_user_id, nonce_hash, expires_at)
 VALUES ('nonce', 'telegram', 'workspace', 'admin', repeat('0', 64), now());

@@ -510,8 +510,9 @@ func (s *Service) send(ctx context.Context, endpoint, secret string, delivery mo
 }
 
 // recordOutcome writes the delivery and the endpoint's counters together. A
-// failure counts only while the delivery is as it was loaded before the
-// network call; a message that arrived counts whatever else happened.
+// failure counts only while the delivery is as its attempt claimed it: one that
+// comes back after its lease leaves the message to the attempt that followed.
+// A message that arrived counts whatever else happened.
 func (s *Service) recordOutcome(ctx context.Context, webhookID string, delivery models.WorkspaceWebhookDelivery, status string, responseStatus int, message string) error {
 	var webhook models.WorkspaceWebhook
 	err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
@@ -523,7 +524,8 @@ func (s *Service) recordOutcome(ctx context.Context, webhookID string, delivery 
 		if status == StatusDelivered {
 			query = query.Set("delivered_at = ?", now).Where("status <> ?", StatusDelivered)
 		} else {
-			query = query.Where("attempt_count = ? AND updated_at = ? AND status = ?", delivery.AttemptCount, delivery.UpdatedAt, delivery.Status)
+			query = query.Where("attempt_count = ? AND updated_at = ? AND status = ?", delivery.AttemptCount, delivery.UpdatedAt, delivery.Status).
+				Where("sending_until IS NOT DISTINCT FROM ?", bun.NullTime{Time: delivery.SendingUntil})
 		}
 		if status == StatusFailed || status == StatusDelivered {
 			query = query.Set("attempt_count = attempt_count + 1")
