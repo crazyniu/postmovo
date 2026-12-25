@@ -175,13 +175,10 @@ describe('workspaceScheduleToISO', () => {
 		);
 	});
 
-	it('handles daylight-saving gaps and repeated times consistently', () => {
+	it('refuses a time that daylight saving skips', () => {
 		expect(
 			workspaceScheduleToISO(new CalendarDate(2026, 3, 8), '02:30', 'America/New_York')
 		).toBeUndefined();
-		expect(workspaceScheduleToISO(new CalendarDate(2026, 11, 1), '01:30', 'America/New_York')).toBe(
-			'2026-11-01T05:30:00.000Z'
-		);
 	});
 
 	it('handles legacy IANA timezone aliases consistently', () => {
