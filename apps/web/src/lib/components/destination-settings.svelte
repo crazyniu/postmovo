@@ -284,8 +284,22 @@
 	}
 
 	/** TikTok takes a post straight to the profile or as a draft to finish in its app. */
+	function postingMethod(setting: SettingDefinition): string {
+		return valueAsString(setting.key) || defaultSelectOption(setting);
+	}
+
 	function sendsToInbox(setting: SettingDefinition): boolean {
-		return (valueAsString(setting.key) || defaultSelectOption(setting)) === 'UPLOAD';
+		return postingMethod(setting) === 'UPLOAD';
+	}
+
+	function canSwitchPostingMethod(setting: SettingDefinition): boolean {
+		const next = sendsToInbox(setting) ? 'DIRECT_POST' : 'UPLOAD';
+		return (setting.options ?? []).includes(next);
+	}
+
+	function selectPostingMethod(setting: SettingDefinition, on: boolean): void {
+		const next = on ? 'UPLOAD' : 'DIRECT_POST';
+		if ((setting.options ?? []).includes(next)) onChange(setting.key, next);
 	}
 
 	function changeText(setting: SettingDefinition, value: string): void {
@@ -538,14 +552,20 @@
 							{valueAsString(setting.key)}
 						</code>
 					{/if}
-				{:else if setting.key === 'content_posting_method'}
-					{@const onlyWay = (setting.options ?? []).length < 2}
+				{:else if setting.key === 'content_posting_method' && ['UPLOAD', 'DIRECT_POST'].includes(postingMethod(setting))}
+					{@const options = setting.options ?? []}
 					<SwitchRow
 						label={m.postmovo_tiktok_inbox()}
-						description={onlyWay ? m.postmovo_tiktok_only_way() : m.postmovo_tiktok_inbox_about()}
+						description={options.length === 0
+							? m.compose_no_provider_options({ setting: settingLabel(setting) })
+							: options.length === 1
+								? options.includes('UPLOAD')
+									? m.postmovo_tiktok_only_way()
+									: m.postmovo_option_post_directly()
+								: m.postmovo_tiktok_inbox_about()}
 						checked={sendsToInbox(setting)}
-						disabled={onlyWay}
-						onchange={(on) => onChange(setting.key, on ? 'UPLOAD' : 'DIRECT_POST')}
+						disabled={!canSwitchPostingMethod(setting)}
+						onchange={(on) => selectPostingMethod(setting, on)}
 					/>
 				{:else if control === 'optional_boolean'}
 					<Label for={fieldId(setting.key)}>{settingLabel(setting)}</Label>

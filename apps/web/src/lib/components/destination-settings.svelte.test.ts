@@ -716,6 +716,32 @@ describe('PostMovo settings of single networks', () => {
 		await expect.element(screen.getByRole('switch')).toBeChecked();
 	});
 
+	it('lets a saved TikTok mode be corrected when the other mode is the only one available', async () => {
+		const onChange = vi.fn();
+		const props = (allowed: string, saved: string) => ({
+			account: { ...xAccount, platform: 'tiktok' },
+			settings: [setting('content_posting_method', 'Posting', { ...video, options: [allowed] })],
+			values: { content_posting_method: saved },
+			onChange
+		});
+		const screen = await render(DestinationSettings, {
+			props: props('UPLOAD', 'DIRECT_POST')
+		});
+		await expect.element(screen.getByRole('switch')).toBeEnabled();
+		await screen.getByRole('switch').click();
+		expect(onChange).toHaveBeenLastCalledWith('content_posting_method', 'UPLOAD');
+		await screen.rerender(props('UPLOAD', 'UPLOAD'));
+		await expect.element(screen.getByRole('switch')).toBeDisabled();
+
+		await screen.rerender(props('DIRECT_POST', 'UPLOAD'));
+		await expect.element(screen.getByRole('switch')).toBeEnabled();
+		await screen.getByRole('switch').click();
+		expect(onChange).toHaveBeenLastCalledWith('content_posting_method', 'DIRECT_POST');
+		await screen.rerender(props('DIRECT_POST', 'DIRECT_POST'));
+		await expect.element(screen.getByRole('switch')).toBeDisabled();
+		await expect.element(screen.getByText('Post directly')).toBeVisible();
+	});
+
 	it('completes a web address when the field is left', async () => {
 		const onChange = vi.fn();
 		const screen = await render(DestinationSettings, {
