@@ -128,4 +128,39 @@ test.describe("when the first file does not arrive", () => {
     await expect(email).toBeVisible({ timeout: 30_000 });
     expect(loads).toBe(4);
   });
+
+  test("a long first-file timeout still offers a manual reload after one attempt", async ({
+    page,
+  }) => {
+    let loads = 0;
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) loads += 1;
+    });
+    // Simulate the time that elapses during a slow network timeout on each new document.
+    await page.addInitScript(() => {
+      const key = "startup-fixture-load";
+      const load = Number(sessionStorage.getItem(key) ?? 0) + 1;
+      sessionStorage.setItem(key, String(load));
+      const now = Date.now.bind(Date);
+      Date.now = () => now() + load * 61_000;
+    });
+    await page.route("**/_app/immutable/entry/start.*.js", (route) =>
+      [1, 2, 4].includes(loads) ? route.abort() : route.continue(),
+    );
+    const email = page.locator('input[type="email"]');
+    await page.goto("/login");
+    const reload = page.getByRole("button", { name: "Reload" });
+    await expect(reload).toBeVisible({ timeout: 30_000 });
+    await expect(reload).toHaveCount(1);
+    expect(loads).toBe(2);
+
+    await reload.click();
+    await expect(email).toBeVisible({ timeout: 30_000 });
+    expect(loads).toBe(3);
+
+    // A healthy startup ends the failed chain; a new failure after the cooldown can retry.
+    await page.goto("/login");
+    await expect(email).toBeVisible({ timeout: 30_000 });
+    expect(loads).toBe(5);
+  });
 });

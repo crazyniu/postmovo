@@ -95,6 +95,11 @@ export function initializeClientErrors() {
 
 export function markHealthyNavigation() {
 	appStarted = true;
+	try {
+		sessionStorage.removeItem('openpost:first-files:pending');
+	} catch {
+		// Storage can be unavailable; startup recovery then remains manual.
+	}
 	chunkRecovery.markHealthyNavigation();
 }
 
