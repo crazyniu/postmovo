@@ -26,7 +26,10 @@
 	import { coverSettingKeys } from '#lib/postmovo/composer/cover.ts';
 	import LanguagePicker from '#lib/postmovo/composer/language-picker.svelte';
 	import { choiceLabel } from '#lib/postmovo/composer/option-labels.ts';
+	import PeopleInput from '#lib/postmovo/composer/people-input.svelte';
 	import SettingFile from '#lib/postmovo/composer/setting-file.svelte';
+	import TagPeople from '#lib/postmovo/composer/tag-people.svelte';
+	import TrialReel from '#lib/postmovo/composer/trial-reel.svelte';
 	import { settingLabel, staticAudienceLabel } from '#lib/setting-label.ts';
 	import SwitchRow from '#lib/postmovo/kit/switch-row.svelte';
 	import DiscordEmbedEditor from './discord-embed-editor.svelte';
@@ -142,8 +145,13 @@
 	const coverKey = $derived(
 		onEditCover && settings.find((setting) => coverSettingKeys.has(setting.key))?.key
 	);
+	// Tagged people have their own switch instead of a field on every file.
+	const tagsPeople = (setting: SettingDefinition) => setting.key === 'user_tags';
 	function shownSetting(setting: SettingDefinition): boolean {
+		if (tagsPeople(setting)) return mediaItems.length > 0 && Boolean(onMediaChange);
 		return (
+			// The trial Reel's own choice holds it.
+			setting.key !== 'graduation_strategy' &&
 			(!coverSettingKeys.has(setting.key) || setting.key === coverKey) &&
 			setting.key !== 'text_card' &&
 			!setting.key.startsWith('text_card_') &&
@@ -179,7 +187,9 @@
 			formatValue !== 'instagram.reel' &&
 			(textCardAttachmentCount === 0 || values.text_card === 'always')
 	);
-	const mediaSettings = $derived(settings.filter((setting) => setting.scope === 'media_item'));
+	const mediaSettings = $derived(
+		settings.filter((setting) => setting.scope === 'media_item' && !tagsPeople(setting))
+	);
 	const fileSettings = $derived(
 		mediaItems.length > 0 && mediaSettings.some((setting) => !setting.unavailable_reason)
 	);
@@ -376,9 +386,6 @@
 			if (option === 'everyone') return m.compose_setting_mention_everyone();
 			return m.compose_setting_mention_selected();
 		}
-		if (setting.key === 'graduation_strategy' && option === 'SS_PERFORMANCE') {
-			return m.compose_setting_graduation_performance();
-		}
 		return choiceLabel(setting.key, option);
 	}
 
@@ -444,6 +451,7 @@
 				setting.type === 'textarea' ||
 				setting.type === 'tags' ||
 				setting.type === 'boolean' ||
+				tagsPeople(setting) ||
 				isLongLine(setting) ||
 				control === 'structured_editor' ||
 				control === 'chips' ||
@@ -465,6 +473,26 @@
 					>
 						<ThemeIcon role="image" class="size-3.5" />{m.common_edit()}
 					</Button>
+				{:else if tagsPeople(setting)}
+					<TagPeople
+						files={mediaItems.map(({ id, mimeType }) => ({
+							id,
+							mimeType,
+							tags: valueAsString(setting.key, mediaValues[id] ?? {})
+						}))}
+						maximum={setting.constraints?.max_items ?? 20}
+						onChange={(mediaId, tags) => onMediaChange?.(mediaId, setting.key, tags)}
+					/>
+				{:else if setting.key === 'is_trial_reel'}
+					<TrialReel
+						id={fieldId(setting.key)}
+						on={booleanOn(setting.key)}
+						graduation={valueAsString('graduation_strategy')}
+						onChange={(on, graduation) => {
+							onChange(setting.key, on);
+							onChange('graduation_strategy', graduation);
+						}}
+					/>
 				{:else if setting.unavailable_reason && !lockedInteraction(setting)}
 					<p id={fieldId(setting.key)} tabindex="-1" class="text-foreground">
 						{settingLabel(setting)}
@@ -673,6 +701,13 @@
 								onChange={(value) => onChange(setting.key, value)}
 							/>
 						</div>
+					{:else if account.platform === 'instagram' && setting.key === 'collaborators'}
+						<PeopleInput
+							id={fieldId(setting.key)}
+							names={selectedChoices(setting.key)}
+							maximum={setting.constraints?.max_items ?? 3}
+							onChange={(names) => onChange(setting.key, names.join(', '))}
+						/>
 					{:else if ['tags', 'user_picker', 'media_tags'].includes(control)}
 						<TagInput
 							id={fieldId(setting.key)}
@@ -699,6 +734,9 @@
 								? 'mt-1 max-h-48 min-h-20 overflow-y-auto'
 								: 'mt-1 min-h-20'}
 							value={valueAsString(setting.key)}
+							placeholder={setting.key === 'first_comment'
+								? m.postmovo_first_comment_placeholder()
+								: undefined}
 							aria-invalid={youtubeDescriptionInvalid(setting)}
 							aria-describedby={account.platform === 'youtube' && setting.key === 'description'
 								? /[<>]/.test(valueAsString(setting.key))
@@ -886,7 +924,6 @@
 													value={valueAsString(setting.key, scopedValues)}
 													valueKey={setting.key === 'product_tags' ? 'product_id' : 'username'}
 													maximum={setting.constraints?.max_items ?? 20}
-													coordinatesRequired={setting.key === 'user_tags'}
 													disabled={Boolean(setting.unavailable_reason)}
 													onChange={(value) => onMediaChange?.(item.id, setting.key, value)}
 												/>

@@ -944,7 +944,6 @@
 	"compose_setting_mention_selected": "Personas o roles seleccionados",
 	"compose_setting_mention_everyone": "@everyone y @here",
 	"compose_setting_option_unavailable": "No disponible para este canal",
-	"compose_setting_graduation_performance": "Según el rendimiento",
 	"compose_setting_license_creative_commons": "Creative Commons",
 	"compose_setting_license_youtube": "Licencia estándar de YouTube",
 	"compose_account_error": "{account}: {message}",

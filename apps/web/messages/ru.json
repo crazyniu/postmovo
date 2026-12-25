@@ -944,7 +944,6 @@
 	"compose_setting_mention_selected": "Выбранные люди или роли",
 	"compose_setting_mention_everyone": "@everyone и @here",
 	"compose_setting_option_unavailable": "Недоступно для этого канала",
-	"compose_setting_graduation_performance": "По результатам",
 	"compose_setting_license_creative_commons": "Creative Commons",
 	"compose_setting_license_youtube": "Стандартная лицензия YouTube",
 	"compose_account_error": "{account}: {message}",

@@ -8,12 +8,32 @@
 
 	interface Props {
 		id: string;
+		/** For screen readers, where no visible label belongs to the field. */
+		label?: string;
 		value?: string;
 		placeholder?: string;
+		/** Shown before every entry, such as "@". */
+		mark?: string;
+		maximum?: number;
+		/** An entry as it is kept, or nothing when it is not valid. */
+		read?: (text: string) => string | undefined;
+		/** Says what a valid entry looks like. */
+		invalid?: string;
 		onChange: (value: string) => void;
 	}
 
-	let { id, value = '', placeholder = m.compose_tags_placeholder(), onChange }: Props = $props();
+	let {
+		id,
+		label,
+		value = '',
+		placeholder = m.compose_tags_placeholder(),
+		mark = '',
+		maximum = Infinity,
+		read = (text) => text,
+		invalid = '',
+		onChange
+	}: Props = $props();
+	let refused = $state(false);
 	let draft = $state('');
 	let isComposing = $state(false);
 	let armedTag = $state('');
@@ -24,6 +44,7 @@
 			.split(/,|\n/)
 			.map((tag) => tag.trim())
 			.filter(Boolean)
+			.map((tag) => read(tag) ?? tag)
 	);
 	const motionDuration = (duration: number) =>
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -45,11 +66,15 @@
 			armedTag = '';
 			return;
 		}
+		const entries = additions.map(read).filter((tag) => tag !== undefined);
+		refused = entries.length < additions.length;
+		if (refused) return;
 		const seen = tags.map((tag) => tag.toLocaleLowerCase());
 		const next = [...tags];
 		let added = '';
 		let duplicate = '';
-		for (const tag of additions) {
+		for (const tag of entries) {
+			if (next.length >= maximum) break;
 			const normalized = tag.toLocaleLowerCase();
 			if (seen.includes(normalized)) {
 				duplicate = duplicate || tag;
@@ -111,7 +136,7 @@
 			out:scale={{ duration: motionDuration(120), start: 0.9 }}
 			animate:flip={{ duration: motionDuration(160) }}
 		>
-			<span class="min-w-0 break-words">{tag}</span>
+			<span class="min-w-0 break-words">{mark}{tag}</span>
 			<Button
 				type="button"
 				variant="ghost"
@@ -124,24 +149,35 @@
 			</Button>
 		</span>
 	{/each}
-	<Input
-		bind:ref={inputRef}
-		{id}
-		class="h-11 min-w-28 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 sm:h-7 dark:bg-transparent"
-		bind:value={draft}
-		{placeholder}
-		oncompositionstart={() => (isComposing = true)}
-		oncompositionend={() => (isComposing = false)}
-		oninput={() => (armedTag = '')}
-		onkeydown={handleKeydown}
-		onblur={() => {
-			if (!isComposing) commitDraft();
-		}}
-	/>
+	{#if tags.length < maximum}
+		<Input
+			bind:ref={inputRef}
+			{id}
+			aria-label={label}
+			aria-invalid={refused || undefined}
+			aria-describedby={refused ? `${id}-invalid` : undefined}
+			class="h-11 min-w-28 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 sm:h-7 dark:bg-transparent"
+			bind:value={draft}
+			{placeholder}
+			oncompositionstart={() => (isComposing = true)}
+			oncompositionend={() => (isComposing = false)}
+			oninput={() => {
+				armedTag = '';
+				refused = false;
+			}}
+			onkeydown={handleKeydown}
+			onblur={() => {
+				if (!isComposing) commitDraft();
+			}}
+		/>
+	{/if}
 	<div class="sr-only" role="status" aria-live="polite" aria-atomic="true">
 		{status}
 	</div>
 </div>
+{#if refused && invalid}
+	<p id="{id}-invalid" class="mt-1 text-xs text-destructive" role="alert">{invalid}</p>
+{/if}
 
 <style>
 	.tag-chip-armed {

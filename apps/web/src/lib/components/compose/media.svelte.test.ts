@@ -283,3 +283,20 @@ it('describes a video for its own post and channel while it uploads', () => {
 	media.pasteMediaUploadQueue.remove(id);
 	expect(media.localVideos.size).toBe(0);
 });
+
+it('keeps following the post while an account has people tagged on its files', () => {
+	const { host, media } = setup();
+	const tags = { bsky: { user_tags: '[{"username":"ana"}]' } };
+	Object.assign(host, { mediaSettingsByAccount: { big: tags } });
+
+	media.carryFileSettings('bsky', 0);
+	expect(host.getVariantMediaIds('bsky', 'p1')).toEqual(['big']);
+	expect(media.isFitDerived('bsky', 'p1')).toBe(true);
+
+	host.posts = [{ key: 'p1', mediaIds: ['big', 'new'] }];
+	media.releaseStaleFits();
+	expect(host.getVariantMediaIds('bsky', 'p1')).toEqual(['big', 'new']);
+	// Its own list, or the tags would not be stored with it.
+	expect(host.variants.get('bsky')?.p1).toMatchObject({ mediaInherited: false });
+	expect(media.isFitDerived('bsky', 'p1')).toBe(true);
+});

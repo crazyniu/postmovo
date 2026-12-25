@@ -6,7 +6,11 @@
 	interface BarChoice {
 		value: Value;
 		label: string;
+		/** A few words beside the name, such as how much it holds. */
+		detail?: string;
 		disabled?: boolean;
+		/** Why it cannot be chosen, shown on hover. */
+		reason?: string;
 	}
 
 	let {
@@ -50,10 +54,17 @@
 			for={id}
 			class="min-w-26 flex-1 cursor-pointer *:data-[slot=field]:py-1.5"
 			data-value={option.value}
+			title={option.reason || undefined}
 		>
 			<Field.Root orientation="horizontal" data-disabled={disabled || option.disabled || undefined}>
 				<RadioGroup.Item {id} value={option.value} disabled={option.disabled} />
-				<Field.Title class="min-w-0 truncate">{option.label}</Field.Title>
+				<Field.Title class="min-w-0 truncate">
+					{option.label}
+					{#if option.detail}
+						<span class="font-normal text-muted-foreground">{option.detail}</span>
+					{/if}
+					{#if option.reason}<span class="sr-only">{option.reason}</span>{/if}
+				</Field.Title>
 			</Field.Root>
 		</Field.Label>
 	{/each}

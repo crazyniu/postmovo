@@ -944,7 +944,6 @@
 	"compose_setting_mention_selected": "선택한 사람 또는 역할",
 	"compose_setting_mention_everyone": "@everyone 및 @here",
 	"compose_setting_option_unavailable": "이 채널에서는 사용할 수 없음",
-	"compose_setting_graduation_performance": "성과 기준",
 	"compose_setting_license_creative_commons": "크리에이티브 커먼즈",
 	"compose_setting_license_youtube": "표준 YouTube 라이선스",
 	"compose_account_error": "{account}: {message}",

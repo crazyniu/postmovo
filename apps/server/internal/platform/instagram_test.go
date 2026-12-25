@@ -649,3 +649,67 @@ func TestInstagramReelFeedSharing(t *testing.T) {
 		})
 	}
 }
+
+func TestInstagramAILabelAndPeopleTags(t *testing.T) {
+	originalClient := httpClient
+	defer func() { httpClient = originalClient }()
+	const people = `[{"username":"ana","x":0.5,"y":0.5}]`
+	labelled := map[string]interface{}{"is_ai_generated": true}
+	for name, tc := range map[string]struct {
+		profile  string
+		video    bool
+		child    bool
+		settings map[string]interface{}
+		tags     string
+		wantAI   []string
+		wantTags string
+		wantErr  bool
+	}{
+		"picture":                             {"image_post", false, false, labelled, people, []string{"true"}, people, false},
+		"picture without a position":          {"image_post", false, false, nil, `[{"username":"ana"}]`, nil, "", true},
+		"video tags carry no position":        {"short_video", true, false, labelled, people, []string{"true"}, `[{"username":"ana"}]`, false},
+		"story picture may omit the position": {"story", false, false, nil, `[{"username":"ana"}]`, nil, `[{"username":"ana"}]`, false},
+		"carousel item is not labelled":       {"carousel", false, true, labelled, people, nil, people, false},
+		"nothing asked for":                   {"image_post", false, false, map[string]interface{}{"is_ai_generated": false}, "", nil, "", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			containers := 0
+			httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				require.NoError(t, req.ParseForm())
+				containers++
+				require.Equal(t, tc.wantAI, req.PostForm["is_ai_generated"])
+				if tc.wantTags == "" {
+					require.Empty(t, req.PostForm["user_tags"])
+				} else {
+					require.JSONEq(t, tc.wantTags, req.PostForm.Get("user_tags"))
+				}
+				return jsonResponse(req, `{"id":"container-1"}`), nil
+			})}
+			_, err := NewInstagramAdapter("", "", "").createMediaContainer(t.Context(), "token", "ig-1", "Launch", "https://media.example/file", tc.video, tc.child, &PublishRequest{Profile: tc.profile, Settings: tc.settings}, map[string]interface{}{"user_tags": tc.tags}, "")
+			if tc.wantErr {
+				require.Error(t, err)
+				require.Zero(t, containers)
+				return
+			}
+			require.NoError(t, err)
+			require.Equal(t, 1, containers)
+		})
+	}
+}
+
+func TestInstagramCarouselCarriesTheAILabel(t *testing.T) {
+	originalClient := httpClient
+	defer func() { httpClient = originalClient }()
+	var labels [][]string
+	httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		require.NoError(t, req.ParseForm())
+		labels = append(labels, req.PostForm["is_ai_generated"])
+		return jsonResponse(req, `{"id":"carousel-1"}`), nil
+	})}
+	adapter := NewInstagramAdapter("", "", "")
+	for _, on := range []bool{true, false} {
+		_, err := adapter.createCarouselContainer(t.Context(), "token", "ig-1", &PublishRequest{Profile: "carousel", Settings: map[string]interface{}{"is_ai_generated": on}}, []string{"a", "b"})
+		require.NoError(t, err)
+	}
+	require.Equal(t, [][]string{{"true"}, nil}, labels)
+}

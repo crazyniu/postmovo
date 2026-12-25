@@ -43,6 +43,9 @@ func ValidateInstagramAltText(altText string) error {
 	return nil
 }
 
+// InstagramMaxUserTags is the number of accounts one picture or video may tag.
+const InstagramMaxUserTags = 20
+
 const (
 	InstagramTrialReelProfileRequired      = "instagram_trial_reel_profile_required"
 	InstagramTrialReelCollaboratorConflict = "instagram_trial_reel_collaborators_conflict"
@@ -73,7 +76,7 @@ func InstagramCollaborators(raw string) []string {
 	values := strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == '\n' })
 	clean := make([]string, 0, len(values))
 	for _, value := range values {
-		if value = strings.TrimSpace(value); value != "" {
+		if value = strings.TrimPrefix(strings.TrimSpace(value), "@"); value != "" {
 			clean = append(clean, value)
 		}
 	}
@@ -82,6 +85,12 @@ func InstagramCollaborators(raw string) []string {
 
 func InstagramOmitsCollaborators(profile string) bool {
 	return profile == "story"
+}
+
+// StoryOmitsFirstComment reports formats without public comments: a Story of
+// Instagram or a Facebook Page is answered in private messages only.
+func StoryOmitsFirstComment(provider, profile string) bool {
+	return profile == "story" && (provider == "instagram" || provider == "facebook")
 }
 
 func ValidateInstagramSettings(profile string, trialReel bool, collaborators []string) []InstagramSettingsViolation {

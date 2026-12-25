@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/providerlimits"
 	"github.com/openpost/backend/internal/services/lifecycle"
 	"github.com/openpost/backend/internal/services/providerwrite"
 	"github.com/openpost/backend/internal/services/publicationauth"
@@ -43,6 +44,9 @@ func (s *Service) publishFirstCommentBestEffort(
 	publication, rendition := target.publication, target.rendition
 	platformName := rendition.Platform
 	message := platform.FirstCommentMessage(platformName, settings)
+	if providerlimits.StoryOmitsFirstComment(platformName, rendition.Profile) {
+		return
+	}
 	if strings.TrimSpace(message) == "" || strings.TrimSpace(externalID) == "" {
 		return
 	}
