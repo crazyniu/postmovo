@@ -476,6 +476,9 @@ func (i *InstagramAdapter) createMediaContainer(ctx context.Context, accessToken
 		trialParams, _ := json.Marshal(map[string]string{"graduation_strategy": graduation})
 		values["trial_params"] = string(trialParams)
 	}
+	if settingBool(req.Settings, "is_ai_generated") && !carouselItem {
+		values["is_ai_generated"] = "true"
+	}
 	if thumb := settingString(req.Settings, "thumbnail_timestamp_ms"); thumb != "" && video && !carouselItem {
 		values["thumb_offset"] = thumb
 	}
@@ -483,9 +486,9 @@ func (i *InstagramAdapter) createMediaContainer(ctx context.Context, accessToken
 		values["cover_url"] = coverURL
 	}
 	// A Trial Reel is shown to people who do not follow the account, so it has
-	// no place in the feed unless the author asked for it.
+	// no place in the feed. The composer sends the usual choice along.
 	if instagramIsReel(req) && !carouselItem {
-		shared := settingBoolDefault(req.Settings, "share_to_feed", !settingBool(req.Settings, "is_trial_reel"))
+		shared := !settingBool(req.Settings, "is_trial_reel") && settingBoolDefault(req.Settings, "share_to_feed", true)
 		values["share_to_feed"] = strconv.FormatBool(shared)
 	}
 	if altText != "" && !video && !instagramIsStory(req) {
@@ -495,7 +498,7 @@ func (i *InstagramAdapter) createMediaContainer(ctx context.Context, accessToken
 		values["alt_text"] = altText
 	}
 	if userTags := settingString(mediaSettings, "user_tags"); userTags != "" {
-		normalized, err := instagramMediaTags(userTags, "username", 20, !instagramIsStory(req))
+		normalized, err := instagramUserTags(userTags, video, instagramIsStory(req))
 		if err != nil {
 			return "", err
 		}
@@ -519,6 +522,25 @@ func (i *InstagramAdapter) createMediaContainer(ctx context.Context, accessToken
 		i.logRequestFailure("media_create", instagramUserID, err)
 	}
 	return id, err
+}
+
+// instagramUserTags places people on a picture. A video has no position to tag,
+// and a Story may leave it out.
+func instagramUserTags(raw string, video, story bool) (string, error) {
+	if !video {
+		return instagramMediaTags(raw, "username", providerlimits.InstagramMaxUserTags, !story)
+	}
+	var tags []struct {
+		Username string `json:"username"`
+	}
+	if err := json.Unmarshal([]byte(raw), &tags); err != nil {
+		return "", fmt.Errorf("instagram username tags must be a JSON array")
+	}
+	names, err := json.Marshal(tags)
+	if err != nil {
+		return "", fmt.Errorf("encoding instagram username tags: %w", err)
+	}
+	return instagramMediaTags(string(names), "username", providerlimits.InstagramMaxUserTags, false)
 }
 
 func instagramMediaTags(raw, valueKey string, maximum int, coordinatesRequired bool) (string, error) {
@@ -663,6 +685,10 @@ func (i *InstagramAdapter) createCarouselContainer(ctx context.Context, accessTo
 	}
 	if locationID := settingString(req.Settings, "location_id"); locationID != "" {
 		values["location_id"] = locationID
+	}
+	// Meta takes the label on the carousel itself, never on its items.
+	if settingBool(req.Settings, "is_ai_generated") {
+		values["is_ai_generated"] = "true"
 	}
 	respBody, err := DoFormURLEncoded(ctx, http.MethodPost, i.graphURL(instagramUserID+"/media"), values, nil)
 	if err != nil {

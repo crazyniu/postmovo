@@ -374,6 +374,7 @@
 	"Account limits were verified but could not be cached.": "已驗證帳號限制，但無法快取。",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikTok 可能需要幾分鐘處理你的 $1，之後才會顯示在你的個人檔案中。",
 	"Image is %.2f MB; the maximum is %.2f MB. Resize or replace this image.": "圖片大小為 $1 MB，上限為 $2 MB。請調整大小或替換此圖片。",
+	"A Story takes one picture or video. Remove the others, or choose Feed to post them together.": "限時動態只能放一張圖片或一部影片。請移除多餘的，或選擇「動態」一起發佈。",
 	"Remove media until this destination has no more than %d item(s).": "請移除媒體，讓此頻道的項目不超過 $1 個。",
 	"Media is %dx%d; images support at most %d pixels on the shorter side": "媒體尺寸為 $1x$2；圖片短邊最多只能有 $3 像素",
 	"This account currently supports at most %d poll options.": "此帳號目前最多支援 $1 個投票選項。",

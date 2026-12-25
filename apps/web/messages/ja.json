@@ -944,7 +944,6 @@
 	"compose_setting_mention_selected": "選択したユーザーやロール",
 	"compose_setting_mention_everyone": "@everyoneと@here",
 	"compose_setting_option_unavailable": "このチャンネルでは利用できません",
-	"compose_setting_graduation_performance": "パフォーマンスに基づく",
 	"compose_setting_license_creative_commons": "クリエイティブ・コモンズ",
 	"compose_setting_license_youtube": "標準の YouTube ライセンス",
 	"compose_account_error": "{account}: {message}",

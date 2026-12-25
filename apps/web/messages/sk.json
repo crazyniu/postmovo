@@ -944,7 +944,6 @@
 	"compose_setting_mention_selected": "Vybrané osoby alebo roly",
 	"compose_setting_mention_everyone": "@everyone a @here",
 	"compose_setting_option_unavailable": "Pre tento kanál nie je k dispozícii",
-	"compose_setting_graduation_performance": "Podľa výkonnosti",
 	"compose_setting_license_creative_commons": "Creative Commons",
 	"compose_setting_license_youtube": "Štandardná licencia YouTube",
 	"compose_account_error": "{account}: {message}",

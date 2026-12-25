@@ -39,20 +39,11 @@
 		value?: string;
 		valueKey: 'username' | 'product_id';
 		maximum?: number;
-		coordinatesRequired?: boolean;
 		disabled?: boolean;
 		onChange: (value: string) => void;
 	}
 
-	let {
-		id,
-		value = '',
-		valueKey,
-		maximum = 20,
-		coordinatesRequired = false,
-		disabled = false,
-		onChange
-	}: Props = $props();
+	let { id, value = '', valueKey, maximum = 20, disabled = false, onChange }: Props = $props();
 
 	const tags = $derived(parseTags(value, valueKey));
 
@@ -132,7 +123,6 @@
 					max="1"
 					step="0.01"
 					value={tag.x}
-					aria-required={coordinatesRequired}
 					{disabled}
 					oninput={(event) => updateTag(index, 'x', event.currentTarget.value)}
 				/>
@@ -147,7 +137,6 @@
 					max="1"
 					step="0.01"
 					value={tag.y}
-					aria-required={coordinatesRequired}
 					{disabled}
 					oninput={(event) => updateTag(index, 'y', event.currentTarget.value)}
 				/>

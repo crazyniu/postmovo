@@ -141,6 +141,14 @@
 	import DestinationRow from '#lib/postmovo/composer/destination-row.svelte';
 	import MediaBar from '#lib/postmovo/composer/media-bar.svelte';
 	import { mediaMisfit } from '#lib/postmovo/composer/media-fit.ts';
+	import {
+		keptChoice,
+		metaFormatChoices,
+		metaKind,
+		metaNetwork,
+		type FormatChoice,
+		type PostFile
+	} from '#lib/postmovo/composer/meta-formats.ts';
 	import PreviewPane from '#lib/postmovo/composer/preview-pane.svelte';
 	import ReusePanel from '#lib/postmovo/composer/reuse-panel.svelte';
 	import SubmitBar from '#lib/postmovo/composer/submit-bar.svelte';
@@ -803,7 +811,18 @@
 	const composerMediaLimit = MAX_COMPOSER_DRAFT_MEDIA;
 	/** What most YouTube videos need; the network's other fields wait below these. */
 	const firstSettings = new Map<string, readonly string[]>([
-		['instagram', ['collaborators', 'first_comment']],
+		[
+			'instagram',
+			[
+				'is_trial_reel',
+				'collaborators',
+				'user_tags',
+				'first_comment',
+				'cover_media_id',
+				'is_ai_generated'
+			]
+		],
+		['facebook', ['video_title', 'first_comment']],
 		[
 			'tiktok',
 			[
@@ -1814,7 +1833,7 @@
 	) {
 		for (let index = 0; index < posts.length; index++) {
 			const ids = getVariantMediaIds(account.id, posts[index].key) ?? posts[index].mediaIds;
-			if (ids.includes(mediaID)) composerMedia.setVariantMediaIds(account.id, index, [...ids]);
+			if (ids.includes(mediaID)) composerMedia.carryFileSettings(account.id, index);
 		}
 		mediaSettingsByAccount = {
 			...mediaSettingsByAccount,
@@ -2159,6 +2178,7 @@
 		captionMentionsByAccount = hydrated.captionMentionsByAccount;
 		settingsByAccount = hydrated.settingsByAccount;
 		variants = normalizeVariantsMap(hydrated.variants, posts);
+		composerMedia.followStoredLists();
 		segmentSettingsByPost = hydrated.segmentSettingsByPost;
 		mediaSettingsByAccount = hydrated.mediaSettingsByAccount;
 	}
@@ -3051,7 +3071,36 @@
 		return name.charAt(0).toLocaleUpperCase() + name.slice(1);
 	}
 
-	function destinationFormatOptions(account: SocialAccount) {
+	/** Every file an account gets, over all parts of the post. */
+	function postFilesOf(account: SocialAccount): PostFile[] {
+		return posts
+			.flatMap((post) => filesForAccount(account, post))
+			.map(({ mediaId, upload, video }) =>
+				upload
+					? {
+							mimeType: video ? 'video/mp4' : upload.file.type,
+							durationMs: composerMedia.localVideos.get(upload.id)?.durationMs
+						}
+					: {
+							mimeType: composerMedia.mediaMimeTypes.get(mediaId) ?? '',
+							durationMs: composerMedia.mediaPreviewMetadata.get(mediaId)?.durationMs
+						}
+			);
+	}
+	// A chosen format goes along when files are added or taken away.
+	$effect(() => {
+		for (const account of selectedAccounts) {
+			const network = metaNetwork(getPlatformKey(account.platform));
+			const chosen = requestedOutputProfiles[account.id];
+			if (!network || !chosen || ai.aiAttachmentRequirements[account.id]) continue;
+			const kept = keptChoice(network, chosen, postFilesOf(account));
+			if (kept !== chosen) untrack(() => selectDestinationFormat(account, kept));
+		}
+	});
+
+	function destinationFormatOptions(account: SocialAccount): FormatChoice[] {
+		const network = metaNetwork(getPlatformKey(account.platform));
+		if (network) return metaFormatChoices(network, postFilesOf(account), capabilities);
 		const resolved = capabilityResolver.resolvedCapabilities[account.id];
 		const current = requestedOutputProfiles[account.id] || resolved?.output_profile || '';
 		const options = (resolved?.available_formats ?? []).map((format) => ({
@@ -3068,9 +3117,11 @@
 		return ['instagram', 'facebook', 'tiktok'].includes(getPlatformKey(account.platform));
 	}
 
+	/** Without a format the network's usual one for these files counts. */
 	function selectDestinationFormat(account: SocialAccount, outputProfile: string) {
-		requestedOutputProfiles = { ...requestedOutputProfiles, [account.id]: outputProfile };
-		formatLockedByAccount = { ...formatLockedByAccount, [account.id]: true };
+		const { [account.id]: _, ...others } = requestedOutputProfiles;
+		requestedOutputProfiles = outputProfile ? { ...others, [account.id]: outputProfile } : others;
+		formatLockedByAccount = { ...formatLockedByAccount, [account.id]: Boolean(outputProfile) };
 		validationIssues = [];
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();
@@ -4690,6 +4741,7 @@
 	}
 	/** How much of a network's text limit an account's longest part uses. */
 	function textUsage(account: SocialAccount): { count: number; limit: number } | undefined {
+		if (isTextlessStory(account)) return undefined;
 		const [limit] = uniquePlatformLimits([account], capabilityResolver.resolvedCapabilities);
 		if (!limit) return undefined;
 		const texts =
@@ -4707,10 +4759,24 @@
 	function formatLabel(account: SocialAccount): string {
 		if (misfits[account.id]) return '';
 		const options = destinationFormatOptions(account);
-		const current = formatValue(account);
+		const current = formatChoiceValue(account);
 		return options.length > 1
 			? (options.find((option) => option.value === current)?.label ?? '')
 			: '';
+	}
+	/** The choice that stands for the current format: Feed for a photo, a carousel or a text. */
+	function formatChoiceValue(account: SocialAccount): string {
+		const value = formatValue(account);
+		if (!value || !metaNetwork(getPlatformKey(account.platform))) return value;
+		const same = (option: FormatChoice) => metaKind(option.value) === metaKind(value);
+		return destinationFormatOptions(account).find(same)?.value ?? value;
+	}
+	/** A Story of Instagram or Facebook goes out without the post's text. */
+	function isTextlessStory(account: SocialAccount): boolean {
+		return (
+			metaNetwork(getPlatformKey(account.platform)) !== undefined &&
+			metaKind(formatValue(account)) === 'story'
+		);
 	}
 	function formatValue(account: SocialAccount): string {
 		return (
@@ -5330,13 +5396,16 @@
 	{/if}
 	{#if accountUsesManualFormat(account)}
 		<ChoiceBar
-			value={formatValue(account)}
+			value={formatChoiceValue(account)}
 			options={destinationFormatOptions(account)}
 			label={m.compose_format_for_account({ account: accountContextLabel(account) })}
 			disabled={isSubmitting}
 			onpick={(value) => selectDestinationFormat(account, value)}
 			testId="composer-format-choice"
 		/>
+	{/if}
+	{#if formatValue(account) === 'facebook.reel'}
+		<p class="text-xs text-muted-foreground">{m.postmovo_format_facebook_reel()}</p>
 	{/if}
 	<DestinationSettings
 		{account}
@@ -5396,20 +5465,22 @@
 			/>
 		{/if}
 	{/each}
-	<SwitchRow
-		label={m.postmovo_composer_own_text()}
-		icon="edit"
-		checked={nativeHasCustomText(account)}
-		disabled={isSubmitting}
-		onchange={(on) => setOwnText(account, on)}
-		testId="composer-own-text"
-	>
-		<Card.Root data-slot="content-box">
-			{#each joinedDescriptionKey(account) ? posts.slice(0, 1) : posts as post, i (post.key)}
-				{@render contentPart(post, i, account, 'text')}
-			{/each}
-		</Card.Root>
-	</SwitchRow>
+	{#if !isTextlessStory(account)}
+		<SwitchRow
+			label={m.postmovo_composer_own_text()}
+			icon="edit"
+			checked={nativeHasCustomText(account)}
+			disabled={isSubmitting}
+			onchange={(on) => setOwnText(account, on)}
+			testId="composer-own-text"
+		>
+			<Card.Root data-slot="content-box">
+				{#each joinedDescriptionKey(account) ? posts.slice(0, 1) : posts as post, i (post.key)}
+					{@render contentPart(post, i, account, 'text')}
+				{/each}
+			</Card.Root>
+		</SwitchRow>
+	{/if}
 	<SwitchRow
 		label={m.postmovo_composer_own_media()}
 		icon="image"

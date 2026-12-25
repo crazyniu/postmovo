@@ -562,13 +562,13 @@ func buildCatalog() []Capability {
 		defaultQueued(Capability{Provider: ProviderLinkedIn, Profile: models.ContentProfileShortVideo, Label: "LinkedIn video", TextLimit: 3000, Media: linkedinVideo, Settings: linkedinSettings()}),
 		defaultQueued(Capability{Provider: ProviderLinkedIn, Profile: models.ContentProfileLongVideo, Label: "LinkedIn video", TextLimit: 3000, Media: linkedinVideo, Settings: linkedinSettings()}),
 
-		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileShortText, Label: "Facebook Page post", TextLimit: 63206, Media: text, Settings: facebookSettings()}),
-		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileLinkShare, Label: "Facebook Page link", TextLimit: 63206, Media: text, Settings: facebookSettings()}),
-		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileImagePost, Label: "Facebook Page photo", TextLimit: 63206, Media: publicImage, RequiresPublicMedia: true, Settings: facebookSettings()}),
-		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileCarousel, Label: "Facebook multi-photo", TextLimit: 63206, Media: publicCarousel, RequiresPublicMedia: true, Settings: facebookSettings()}),
-		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileStory, Label: "Facebook Page Story", Media: facebookStory, RequiresPublicMedia: true, RequiresAppReview: true, Settings: facebookSettings()}),
-		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileShortVideo, Label: "Facebook Reel", TextLimit: 63206, Media: facebookReel, RequiresPublicMedia: true, Settings: facebookSettings()}),
-		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileLongVideo, Label: "Facebook video", TextLimit: 63206, Media: longVideo, RequiresPublicMedia: true, Settings: facebookSettings()}),
+		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileShortText, Label: "Facebook Page post", TextLimit: 63206, Media: text, Settings: facebookSettings(models.ContentProfileShortText)}),
+		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileLinkShare, Label: "Facebook Page link", TextLimit: 63206, Media: text, Settings: facebookSettings(models.ContentProfileLinkShare)}),
+		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileImagePost, Label: "Facebook Page photo", TextLimit: 63206, Media: publicImage, RequiresPublicMedia: true, Settings: facebookSettings(models.ContentProfileImagePost)}),
+		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileCarousel, Label: "Facebook multi-photo", TextLimit: 63206, Media: publicCarousel, RequiresPublicMedia: true, Settings: facebookSettings(models.ContentProfileCarousel)}),
+		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileStory, Label: "Facebook Page Story", Media: facebookStory, RequiresPublicMedia: true, RequiresAppReview: true, Settings: facebookSettings(models.ContentProfileStory)}),
+		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileShortVideo, Label: "Facebook Reel", TextLimit: 63206, Media: facebookReel, RequiresPublicMedia: true, Settings: facebookSettings(models.ContentProfileShortVideo)}),
+		defaultQueued(Capability{Provider: ProviderFacebook, Profile: models.ContentProfileLongVideo, Label: "Facebook video", TextLimit: 63206, Media: longVideo, RequiresPublicMedia: true, Settings: facebookSettings(models.ContentProfileLongVideo)}),
 
 		defaultQueued(Capability{Provider: ProviderInstagram, Profile: models.ContentProfileImagePost, Label: "Instagram feed", TextLimit: providerlimits.InstagramCaptionMaxCharacters, Media: publicImage, RequiresPublicMedia: true, Settings: instagramSettings(models.ContentProfileImagePost), Content: instagramAltTextConstraint()}),
 		defaultQueued(Capability{Provider: ProviderInstagram, Profile: models.ContentProfileCarousel, Label: "Instagram carousel", TextLimit: providerlimits.InstagramCaptionMaxCharacters, Media: instagramCarousel, RequiresPublicMedia: true, Settings: instagramSettings(models.ContentProfileCarousel), Content: instagramAltTextConstraint()}),
@@ -809,7 +809,7 @@ func settingGroup(key string) string {
 		"reply_settings", "reply_control", "reply_approvals", "visibility", "reshare_disabled", "first_comment":
 		return "conversation"
 	case "paid_partnership", "made_with_ai", "commercial_content", "brand_content_toggle", "brand_organic_toggle",
-		"is_aigc", "contains_synthetic_media", "self_declared_made_for_kids", "paid_placement":
+		"is_aigc", "is_ai_generated", "contains_synthetic_media", "self_declared_made_for_kids", "paid_placement":
 		return "disclosure"
 	case "thumbnail_media_id", "cover_media_id", "thumbnail_timestamp_ms", "cover_timestamp_ms",
 		"caption_media_id", "caption_language", "collaborators", "user_tags", "product_tags", "location_id":
@@ -2123,6 +2123,9 @@ func missingMediaMessage(capability Capability) string {
 }
 
 func mediaCountMessage(capability Capability, media []MediaItem) string {
+	if capability.Profile == models.ContentProfileStory && capability.Media.MaxCount == 1 {
+		return "A Story takes one picture or video. Remove the others, or choose Feed to post them together."
+	}
 	if capability.Media.MaxCount > 0 {
 		return fmt.Sprintf("Remove media until this destination has no more than %d item(s).", capability.Media.MaxCount)
 	}
@@ -2585,11 +2588,12 @@ func legacySettingSupported(provider, profile, key string) bool {
 		return key == "quote_tweet_id"
 	case ProviderFacebook:
 		// Saved by earlier versions; Facebook's Reels API has no such field.
-		return key == "share_to_feed"
+		return key == "share_to_feed" || profile == models.ContentProfileStory && slices.Contains([]string{"first_comment", "video_title", "video_description"}, key)
 	case ProviderBluesky:
 		return key == "quote_uri" || key == "quote_cid" || key == "mention_dids"
 	case ProviderInstagram:
-		return providerlimits.InstagramOmitsCollaborators(profile) && key == "collaborators"
+		return providerlimits.InstagramOmitsCollaborators(profile) && key == "collaborators" ||
+			providerlimits.StoryOmitsFirstComment(provider, profile) && key == "first_comment"
 	case ProviderTikTok:
 		return tiktokLegacySettingSupported(key)
 	default:
@@ -3155,15 +3159,28 @@ func linkedinSettings() []SettingDefinition {
 	}
 }
 
-func facebookSettings() []SettingDefinition {
-	return []SettingDefinition{
+func facebookSettings(profile string) []SettingDefinition {
+	settings := []SettingDefinition{
 		{Key: "url", Label: "URL", Type: "url"},
 		{Key: "text_format_preset_id", Label: "Text background", Type: "select", Control: "remote_picker", OptionsSource: "facebook_text_presets", MediaShapes: []string{MediaShapeText}, UnavailableReason: "The connected Page has not returned text background presets."},
-		{Key: "video_title", Label: "Video title", Type: "text", MediaShapes: []string{MediaShapeVideo}},
-		{Key: "video_description", Label: "Video description", Type: "textarea", MediaShapes: []string{MediaShapeVideo}},
-		{Key: "thumbnail_media_id", Label: "Thumbnail", Type: "media", Control: "media_picker", MediaShapes: []string{MediaShapeVideo}, UnavailableReason: "Facebook does not accept a thumbnail URL for this video publishing flow."},
-		{Key: "first_comment", Label: "First comment", Type: "textarea", Control: "follow_up", Scope: SettingScopeSegment},
 	}
+	// A Story goes out as the bare video.
+	if profile != models.ContentProfileStory {
+		settings = append(settings,
+			SettingDefinition{Key: "video_title", Label: "Video title", Type: "text", MediaShapes: []string{MediaShapeVideo}},
+			SettingDefinition{Key: "video_description", Label: "Video description", Type: "textarea", MediaShapes: []string{MediaShapeVideo}},
+			SettingDefinition{Key: "thumbnail_media_id", Label: "Thumbnail", Type: "media", Control: "media_picker", MediaShapes: []string{MediaShapeVideo}, UnavailableReason: "Facebook does not accept a thumbnail URL for this video publishing flow."},
+		)
+	}
+	return withFirstComment(settings, ProviderFacebook, profile)
+}
+
+// withFirstComment offers the follow-up comment where the format has comments.
+func withFirstComment(settings []SettingDefinition, provider, profile string) []SettingDefinition {
+	if providerlimits.StoryOmitsFirstComment(provider, profile) {
+		return settings
+	}
+	return append(settings, SettingDefinition{Key: "first_comment", Label: "First comment", Type: "textarea", Control: "follow_up", Scope: SettingScopeSegment})
 }
 
 func instagramSettings(profile string) []SettingDefinition {
@@ -3179,14 +3196,14 @@ func instagramSettings(profile string) []SettingDefinition {
 	}
 	settings = append(settings,
 		SettingDefinition{Key: "location_id", Label: "Location", Type: "select", Control: "remote_picker", OptionsSource: "instagram_locations"},
-		SettingDefinition{Key: "user_tags", Label: "Tag people", Type: "json", Control: "media_tags", Scope: SettingScopeMediaItem, MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage}, Constraints: SettingConstraint{MaxItems: 20}},
+		SettingDefinition{Key: "user_tags", Label: "Tag people", Type: "json", Control: "media_tags", Scope: SettingScopeMediaItem, MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage, MediaShapeVideo, MediaShapeMixedMedia}, Constraints: SettingConstraint{MaxItems: providerlimits.InstagramMaxUserTags}},
 		SettingDefinition{Key: "product_tags", Label: "Tag products", Type: "json", Control: "media_tags", Scope: SettingScopeMediaItem, MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage}, Constraints: SettingConstraint{MaxItems: 5}, Capability: "product_tags", UnavailableReason: "Product tags require an eligible Instagram Shopping account."},
 		SettingDefinition{Key: "cover_media_id", Label: "Cover image", Type: "media", Control: "media_picker", Intents: []string{IntentShortVideo}},
 		SettingDefinition{Key: "thumbnail_timestamp_ms", Label: "Cover frame", Type: "number", Control: "cover_frame", Intents: []string{IntentShortVideo}},
 		SettingDefinition{Key: "share_to_feed", Label: "Share Reel to feed", Type: "boolean", Default: true, Intents: []string{IntentShortVideo}},
-		SettingDefinition{Key: "first_comment", Label: "First comment", Type: "textarea", Control: "follow_up", Scope: SettingScopeSegment},
+		SettingDefinition{Key: "is_ai_generated", Label: "AI-generated content", Type: "boolean"},
 	)
-	return settings
+	return withFirstComment(settings, ProviderInstagram, profile)
 }
 
 func threadsSettings() []SettingDefinition {

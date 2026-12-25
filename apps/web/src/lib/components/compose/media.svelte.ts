@@ -154,6 +154,45 @@ export class ComposerMedia {
 		this.fitDerived.delete(this.fitDerivedKey(accountId, postKey));
 	};
 
+	private followPost = (accountId: string, postKey: string, fitted: string[], source: string[]) => {
+		this.fitDerived.set(this.fitDerivedKey(accountId, postKey), {
+			fitted: [...fitted],
+			source: [...source]
+		});
+	};
+
+	/**
+	 * What an account says about the post's files, such as the people in them, is
+	 * stored with its own list of files. The list keeps following the post.
+	 */
+	carryFileSettings = (accountId: string, index: number) => {
+		const post = this.host.posts[index];
+		if (!post) return;
+		const own = this.host.getVariantMediaIds(accountId, post.key);
+		const follows = !own || this.isFitDerived(accountId, post.key);
+		const ids = own ?? post.mediaIds;
+		this.setVariantMediaIds(accountId, index, [...ids]);
+		if (follows) this.followPost(accountId, post.key, ids, post.mediaIds);
+	};
+
+	/** A stored list with the same files as the post follows it again. */
+	followStoredLists = () => {
+		for (const [accountId, record] of this.host.variants) {
+			for (const post of this.host.posts) {
+				const variant = record[post.key];
+				if (variant?.mediaInherited === false && arraysEqual(variant.mediaIds, post.mediaIds))
+					this.followPost(accountId, post.key, variant.mediaIds, post.mediaIds);
+			}
+		}
+	};
+
+	private saysMoreThanAltText = (accountId: string, mediaIds: readonly string[]): boolean =>
+		mediaIds.some((id) =>
+			Object.entries(this.host.mediaSettingsByAccount[id]?.[accountId] ?? {}).some(
+				([key, value]) => key !== 'alt_text' && Boolean(value)
+			)
+		);
+
 	/** Hands fitted media back to All once the user edited it or All's media moved on. */
 	releaseStaleFits = () => {
 		for (const [key, entry] of [...this.fitDerived]) {
@@ -167,13 +206,15 @@ export class ComposerMedia {
 			this.fitDerived.delete(key);
 			const record = this.host.variants.get(accountId);
 			if (!record?.[postKey]) continue;
+			const carries = this.saysMoreThanAltText(accountId, post.mediaIds);
+			if (carries) this.followPost(accountId, postKey, post.mediaIds, post.mediaIds);
 			const next = new SvelteMap(this.host.variants);
 			next.set(accountId, {
 				...record,
 				[postKey]: {
 					...record[postKey],
 					mediaIds: [...post.mediaIds],
-					mediaInherited: true
+					mediaInherited: !carries
 				}
 			});
 			this.host.variants = next;
