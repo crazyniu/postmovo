@@ -79,8 +79,11 @@
 		if (!workspace || claiming) return;
 		claiming = true;
 		failure = '';
+		const sends = planDialog.waiting;
 		try {
 			await claimTrial(workspace.id);
+			// What waited for a plan goes out now, and the page behind says so.
+			if (sends) planDialog.open = false;
 		} catch (cause) {
 			failure = toUserMessage(cause, m.postmovo_plan_trial_failed());
 		} finally {
