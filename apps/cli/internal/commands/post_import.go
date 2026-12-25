@@ -39,6 +39,7 @@ type importRow struct {
 	PostID      string     `json:"post_id,omitempty"`
 	Error       string     `json:"error,omitempty"`
 	key         string
+	known       map[string]bool
 }
 
 func (row *importRow) when() string {
@@ -207,10 +208,19 @@ func planImport(cmd *cobra.Command, client *api.Client, workspaceID, timezone st
 			return nil, err
 		}
 	}
+	var ids []string
+	for _, record := range records {
+		ids = append(ids, mediaIDCandidates(resolveMediaInputs(splitCell(record["media"]), nil))...)
+	}
+	existingMedia, err := client.FindMediaIDs(cmd.Context(), workspaceID, ids)
+	if err != nil {
+		return nil, err
+	}
 	seen := map[string]int{}
 	rows := make([]*importRow, len(records))
 	for i, record := range records {
 		row := &importRow{Row: i + 2, Text: record["text"], Title: record["title"], Media: splitCell(record["media"]), AltText: splitAltTextCell(record["alt_text"]), Status: "ready"}
+		row.known = existingMedia
 		if err := row.resolve(cmd, client, workspaceID, timezone, record, accounts, tags); err != nil {
 			row.Status, row.Error = "problem", err.Error()
 		}
@@ -243,10 +253,14 @@ func (row *importRow) resolve(cmd *cobra.Command, client *api.Client, workspaceI
 		}
 		row.TagIDs = append(row.TagIDs, tag.ID)
 	}
-	for _, media := range row.Media {
-		if input := resolveMediaInputs([]string{media}, nil); (len(input) != 1 || !input[0].localFile) && strings.ContainsAny(media, `/\.`) {
-			return fmt.Errorf("file %s not found", media)
+	for _, input := range resolveMediaInputs(row.Media, row.AltText) {
+		if input.localFile || row.known[input.value] {
+			continue
 		}
+		if strings.ContainsAny(input.value, `/\.`) {
+			return fmt.Errorf("file %s not found", input.value)
+		}
+		return fmt.Errorf("media %q is not an existing file or known media id", input.value)
 	}
 	schedule := record["schedule"]
 	switch {
@@ -266,7 +280,7 @@ func (row *importRow) resolve(cmd *cobra.Command, client *api.Client, workspaceI
 }
 
 func importPost(cmd *cobra.Command, client *api.Client, workspaceID string, row *importRow) error {
-	mediaIDs, err := resolveMedia(cmd, client, workspaceID, row.Media, row.AltText)
+	mediaIDs, err := resolveKnownMedia(cmd, client, workspaceID, resolveMediaInputs(row.Media, row.AltText), row.known)
 	if err != nil {
 		return err
 	}

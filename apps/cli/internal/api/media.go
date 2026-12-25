@@ -106,6 +106,34 @@ func (c *Client) ListMedia(ctx context.Context, workspaceID string, limit int, f
 	return out.Media, nil
 }
 
+// FindMediaIDs says which of the IDs the media library holds, however old the
+// files are. It stops at the page with the last one. Files in the trash do not
+// count: a post that took one would silently bring it back.
+func (c *Client) FindMediaIDs(ctx context.Context, workspaceID string, ids []string) (map[string]bool, error) {
+	const pageSize = 200
+	pending := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		pending[id] = true
+	}
+	found := make(map[string]bool, len(pending))
+	for offset := 0; len(pending) > 0; offset += pageSize {
+		page, err := c.ListMedia(ctx, workspaceID, pageSize, url.Values{"offset": {strconv.Itoa(offset)}})
+		if err != nil {
+			return nil, err
+		}
+		for _, item := range page {
+			if pending[item.ID] {
+				found[item.ID] = true
+				delete(pending, item.ID)
+			}
+		}
+		if len(page) < pageSize {
+			break
+		}
+	}
+	return found, nil
+}
+
 // UploadMedia uploads a local file through a streaming media upload session.
 func (c *Client) UploadMedia(ctx context.Context, workspaceID, filePath, altText string) (*Media, error) {
 	f, err := os.Open(filePath)
