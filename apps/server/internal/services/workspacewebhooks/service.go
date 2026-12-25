@@ -232,36 +232,49 @@ type Update struct {
 
 // Update changes an endpoint. Turning it back on clears its failure streak.
 func (s *Service) Update(ctx context.Context, workspaceID, id string, change Update) (models.WorkspaceWebhook, error) {
-	webhook, err := s.Get(ctx, workspaceID, id)
+	var webhook models.WorkspaceWebhook
+	if change.URL != nil {
+		// Asks the name servers, so before the endpoint is locked.
+		address, err := s.checkURL(ctx, *change.URL)
+		if err != nil {
+			return webhook, err
+		}
+		change.URL = &address
+	}
+	err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		err := tx.NewSelect().Model(&webhook).Where("id = ? AND workspace_id = ?", id, workspaceID).For("UPDATE").Scan(ctx)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if err := s.apply(&webhook, change); err != nil {
+			return err
+		}
+		_, err = tx.NewUpdate().Model(&webhook).Column("name", "url", "headers_encrypted", "event_types", "enabled", "consecutive_failures").WherePK().Exec(ctx)
+		return err
+	})
+	return webhook, err
+}
+
+// apply makes a change whose URL is already checked.
+func (s *Service) apply(webhook *models.WorkspaceWebhook, change Update) error {
+	err := s.applyHeaders(webhook, change)
 	if err != nil {
-		return webhook, err
+		return err
 	}
 	if change.Name != nil {
 		if webhook.Name, err = checkName(*change.Name); err != nil {
-			return webhook, err
-		}
-	}
-	if change.Headers != nil {
-		present, err := s.headers(webhook)
-		if err != nil {
-			return webhook, err
-		}
-		headers, err := checkHeaders(change.Headers, present)
-		if err != nil {
-			return webhook, err
-		}
-		if webhook.HeadersEncrypted, err = s.sealHeaders(headers); err != nil {
-			return webhook, err
+			return err
 		}
 	}
 	if change.URL != nil {
-		if webhook.URL, err = s.checkURL(ctx, *change.URL); err != nil {
-			return webhook, err
-		}
+		webhook.URL = *change.URL
 	}
 	if change.Events != nil {
 		if webhook.EventTypes, err = checkEvents(change.Events); err != nil {
-			return webhook, err
+			return err
 		}
 	}
 	if change.Enabled != nil {
@@ -270,8 +283,7 @@ func (s *Service) Update(ctx context.Context, workspaceID, id string, change Upd
 		}
 		webhook.Enabled = *change.Enabled
 	}
-	_, err = s.db.NewUpdate().Model(&webhook).Column("name", "url", "headers_encrypted", "event_types", "enabled", "consecutive_failures").WherePK().Exec(ctx)
-	return webhook, err
+	return nil
 }
 
 // RenewSecret gives an endpoint another signing secret, shown only now. What is

@@ -99,7 +99,7 @@
 
 {#snippet picture()}<IconTile icon="key" />{/snippet}
 
-<Drawer.Root bind:open>
+<Drawer.Root bind:open {busy}>
 	<Drawer.Content data-testid="api-key-drawer">
 		{#if created}
 			<Drawer.Header
@@ -172,7 +172,7 @@
 					{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 				</Drawer.Body>
 				<Drawer.Footer>
-					<Button type="button" variant="outline" onclick={() => (open = false)}
+					<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
 					<Button type="submit" disabled={busy} data-testid="api-key-create"

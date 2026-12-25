@@ -229,6 +229,7 @@
 	"PostMovo sets the header %s itself": "$1 헤더는 PostMovo가 직접 설정합니다.",
 	"the header %s is there twice": "$1 헤더가 중복되었습니다.",
 	"enter a value for the header %s": "$1 헤더의 값을 입력하세요.",
+	"enter the header values again for the new URL": "새 URL에 사용할 헤더 값을 다시 입력하세요.",
 	"the value of the header %s cannot be sent": "$1 헤더의 값은 전송할 수 없습니다.",
 	"turn the webhook on first": "먼저 엔드포인트의 일시 중지를 해제하세요.",
 	"this item cannot be deleted by the connected account": "연결된 계정으로는 이 항목을 삭제할 수 없습니다.",

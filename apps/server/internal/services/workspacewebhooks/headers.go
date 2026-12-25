@@ -21,10 +21,10 @@ const (
 
 // WebhookHeader is one header the workspace adds to an endpoint's requests, such as
 // the key its server asks for. Values are never shown again: a header without
-// one keeps the value it has.
+// one keeps the value it has, as long as the endpoint keeps its URL.
 type WebhookHeader struct {
 	Name  string  `json:"name" minLength:"1" maxLength:"100" doc:"Header name, such as Authorization"`
-	Value *string `json:"value,omitempty" maxLength:"2048" doc:"Leave it out to keep the present value"`
+	Value *string `json:"value,omitempty" maxLength:"2048" doc:"Leave it out to keep the present value; a new URL needs it again"`
 }
 
 const ownHeaderPrefix = "X-Postmovo-"
@@ -64,6 +64,33 @@ func checkHeaders(headers []WebhookHeader, present map[string]string) (map[strin
 		out[name] = value
 	}
 	return out, nil
+}
+
+// keepsValue reports whether a change of the headers relies on a stored value.
+func keepsValue(headers []WebhookHeader) bool {
+	return headers == nil || slices.ContainsFunc(headers, func(header WebhookHeader) bool { return header.Value == nil })
+}
+
+// applyHeaders changes the headers of an endpoint that still has its present URL:
+// a stored value goes only to the address it was entered for.
+func (s *Service) applyHeaders(webhook *models.WorkspaceWebhook, change Update) error {
+	moved := change.URL != nil && *change.URL != webhook.URL
+	if moved && len(webhook.HeadersEncrypted) > 0 && keepsValue(change.Headers) {
+		return fmt.Errorf("%w: enter the header values again for the new URL", ErrInvalid)
+	}
+	if change.Headers == nil {
+		return nil
+	}
+	present, err := s.headers(*webhook)
+	if err != nil {
+		return err
+	}
+	headers, err := checkHeaders(change.Headers, present)
+	if err != nil {
+		return err
+	}
+	webhook.HeadersEncrypted, err = s.sealHeaders(headers)
+	return err
 }
 
 func (s *Service) sealHeaders(headers map[string]string) ([]byte, error) {

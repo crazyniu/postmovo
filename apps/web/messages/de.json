@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "Das bisherige Geheimnis gilt sofort nicht mehr. Dein Server lehnt Anfragen ab, bis er sie mit dem neuen prüft.",
 	"postmovo_webhooks_headers": "Header",
 	"postmovo_webhooks_headers_hint": "Werden mit jeder Anfrage gesendet, zum Beispiel ein Schlüssel, den dein Server verlangt.",
+	"postmovo_webhooks_headers_again": "Gib die Header-Werte für diese Adresse noch einmal ein.",
 	"postmovo_webhooks_header_name": "Header-Name",
 	"postmovo_webhooks_header_value": "Header-Wert",
 	"postmovo_webhooks_header_kept": "Unverändert",

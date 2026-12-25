@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "El secreto actual deja de ser válido de inmediato. Tu servidor rechazará las solicitudes hasta que las compruebe con el nuevo.",
 	"postmovo_webhooks_headers": "Encabezados",
 	"postmovo_webhooks_headers_hint": "Se envían con cada solicitud, por ejemplo una clave que exija tu servidor.",
+	"postmovo_webhooks_headers_again": "Vuelve a introducir los valores de los encabezados para esta dirección.",
 	"postmovo_webhooks_header_name": "Nombre del encabezado",
 	"postmovo_webhooks_header_value": "Valor del encabezado",
 	"postmovo_webhooks_header_kept": "Sin cambios",

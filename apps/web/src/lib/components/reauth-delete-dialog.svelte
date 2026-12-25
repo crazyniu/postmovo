@@ -319,14 +319,8 @@
 	});
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content
-		aria-busy={loading || pending}
-		escapeKeydownBehavior={pending ? 'ignore' : 'close'}
-		interactOutsideBehavior={pending ? 'ignore' : 'close'}
-		showCloseButton={false}
-		class={contentClass}
-	>
+<Dialog.Root bind:open busy={pending}>
+	<Dialog.Content aria-busy={loading || pending} showCloseButton={false} class={contentClass}>
 		<Dialog.Header>
 			<Dialog.Title>{title}</Dialog.Title>
 			<Dialog.Description>{description}</Dialog.Description>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The headers an endpoint adds to its requests. A value is never shown again:
-	// one that is already there stays until another is typed.
+	// one that is already there stays until another is typed or the address changes.
 	import { Button } from '@openpost/ui/components/button';
 	import * as Field from '@openpost/ui/components/field';
 	import { Input } from '@openpost/ui/components/input';
@@ -8,7 +8,14 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { maxHeaders, type HeaderDraft } from './header-drafts.ts';
 
-	let { headers = $bindable() }: { headers: HeaderDraft[] } = $props();
+	let {
+		headers = $bindable(),
+		moved
+	}: {
+		headers: HeaderDraft[];
+		/** The endpoint gets another address. */
+		moved: boolean;
+	} = $props();
 </script>
 
 <Field.Set class="grid gap-2">
@@ -32,7 +39,7 @@
 				class="min-w-0 flex-1"
 				type="password"
 				aria-label={m.postmovo_webhooks_header_value()}
-				placeholder={header.kept
+				placeholder={header.kept && !moved
 					? m.postmovo_webhooks_header_kept()
 					: m.postmovo_webhooks_header_value()}
 				autocomplete="new-password"

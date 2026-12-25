@@ -2566,6 +2566,7 @@
 	"postmovo_webhooks_secret_new_body": "目前的金鑰會立即失效。在你的伺服器改用新金鑰驗證之前，請求會被拒絕。",
 	"postmovo_webhooks_headers": "標頭",
 	"postmovo_webhooks_headers_hint": "隨每個請求一起傳送，例如你的伺服器要求的金鑰。",
+	"postmovo_webhooks_headers_again": "位址變了，請重新輸入標頭的值。",
 	"postmovo_webhooks_header_name": "標頭名稱",
 	"postmovo_webhooks_header_value": "標頭的值",
 	"postmovo_webhooks_header_kept": "維持不變",

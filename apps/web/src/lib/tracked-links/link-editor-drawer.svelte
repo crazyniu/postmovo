@@ -221,11 +221,8 @@
 	}
 </script>
 
-<Drawer.Root bind:open>
-	<Drawer.Content
-		escapeKeydownBehavior={saving ? 'ignore' : 'close'}
-		interactOutsideBehavior={saving ? 'ignore' : 'close'}
-	>
+<Drawer.Root bind:open busy={saving}>
+	<Drawer.Content>
 		<Drawer.Header
 			title={link ? m.links_edit() : m.links_new()}
 			description={link ? shortLabel(link) : ''}

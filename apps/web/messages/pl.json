@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "Obecny sekret od razu przestaje działać. Twój serwer będzie odrzucać żądania, dopóki nie zacznie sprawdzać ich nowym.",
 	"postmovo_webhooks_headers": "Nagłówki",
 	"postmovo_webhooks_headers_hint": "Wysyłane z każdym żądaniem, na przykład klucz wymagany przez Twój serwer.",
+	"postmovo_webhooks_headers_again": "Wprowadź ponownie wartości nagłówków dla tego adresu.",
 	"postmovo_webhooks_header_name": "Nazwa nagłówka",
 	"postmovo_webhooks_header_value": "Wartość nagłówka",
 	"postmovo_webhooks_header_kept": "Bez zmian",

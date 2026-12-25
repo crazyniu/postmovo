@@ -229,6 +229,7 @@
 	"PostMovo sets the header %s itself": "请求头 $1 由 PostMovo 自行设置。",
 	"the header %s is there twice": "请求头 $1 重复了。",
 	"enter a value for the header %s": "请输入请求头 $1 的值。",
+	"enter the header values again for the new URL": "URL 已更改，请重新输入请求头的值。",
 	"the value of the header %s cannot be sent": "请求头 $1 的值无法发送。",
 	"turn the webhook on first": "请先恢复此端点。",
 	"this item cannot be deleted by the connected account": "该渠道不能删除这条评论。",

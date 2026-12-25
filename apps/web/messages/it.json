@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "Il segreto attuale smette subito di valere. Il tuo server rifiuterà le richieste finché non le verificherà con quello nuovo.",
 	"postmovo_webhooks_headers": "Header",
 	"postmovo_webhooks_headers_hint": "Inviati con ogni richiesta, ad esempio una chiave richiesta dal tuo server.",
+	"postmovo_webhooks_headers_again": "Inserisci di nuovo i valori degli header per questo indirizzo.",
 	"postmovo_webhooks_header_name": "Nome dell’header",
 	"postmovo_webhooks_header_value": "Valore dell’header",
 	"postmovo_webhooks_header_kept": "Invariato",

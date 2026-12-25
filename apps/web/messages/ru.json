@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "Текущий секрет сразу перестанет действовать. Ваш сервер будет отклонять запросы, пока не начнёт проверять их с помощью нового.",
 	"postmovo_webhooks_headers": "Заголовки",
 	"postmovo_webhooks_headers_hint": "Отправляются с каждым запросом, например ключ, который требует ваш сервер.",
+	"postmovo_webhooks_headers_again": "Введите значения заголовков для этого адреса заново.",
 	"postmovo_webhooks_header_name": "Имя заголовка",
 	"postmovo_webhooks_header_value": "Значение заголовка",
 	"postmovo_webhooks_header_kept": "Без изменений",

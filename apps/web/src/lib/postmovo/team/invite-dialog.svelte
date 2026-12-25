@@ -69,7 +69,7 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
+<Dialog.Root bind:open {busy}>
 	<Dialog.Content class="sm:max-w-md" data-testid="team-invite">
 		<Dialog.Header>
 			<Dialog.Title>
@@ -123,7 +123,7 @@
 				</FormField>
 				{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 				<Dialog.Footer>
-					<Button type="button" variant="outline" onclick={() => (open = false)}
+					<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
 					<Button type="submit" disabled={busy || !email.trim()}>

@@ -1,9 +1,10 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { Toaster } from '@openpost/ui/components/sonner';
 import { client } from '#lib/api/client.ts';
-import { accepted, clearPage, renderPage } from '../kit/page.test-support.ts';
+import WebhooksRoute from '../../../routes/webhooks/+page.svelte';
+import { accepted, clearPage, renderPage, serve } from '../kit/page.test-support.ts';
 import WebhooksPage from './webhooks-page.svelte';
 import '../../../routes/layout.css';
 
@@ -62,6 +63,28 @@ it('keeps the signing secret on screen until the drawer is closed', async () => 
 	});
 });
 
+it('shows a new secret only in the window that asked for it', async () => {
+	let answer: (made: ReturnType<typeof accepted>) => void = () => {};
+	vi.spyOn(client, 'POST').mockReturnValue(new Promise((resolve) => (answer = resolve)));
+	const empty = { '/webhooks': { webhooks: [], events } };
+	renderPage(WebhooksRoute, empty);
+	await page.getByTestId('webhooks-add').click();
+	const drawer = page.getByRole('dialog');
+	await drawer.getByRole('textbox', { name: 'Endpoint URL' }).fill('https://new.example.com/hook');
+	await drawer.getByRole('button', { name: 'Add endpoint' }).click();
+	await expect.element(drawer.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+	await drawer.getByRole('button', { name: 'Close' }).click();
+	await userEvent.keyboard('{Escape}');
+	await expect.element(drawer).toHaveAttribute('data-state', 'open');
+
+	serve(empty, { id: 'workspace-2' });
+	await expect.element(drawer).not.toBeInTheDocument();
+	await page.getByTestId('webhooks-add').click();
+	answer(accepted({ ...webhook('new'), secret: 'whsec_first' }));
+	await expect.element(drawer.getByRole('textbox', { name: 'Endpoint URL' })).toHaveValue('');
+	await expect.element(page.getByText('whsec_first')).not.toBeInTheDocument();
+});
+
 const menuOf = async (name: RegExp, action: string) => {
 	await page.getByRole('row', { name }).getByRole('button', { name: 'More actions' }).click();
 	await page.getByRole('menuitem', { name: action }).click();
@@ -88,10 +111,7 @@ it('replaces the signing secret only after a yes, and shows the new one', async 
 	renderPage(WebhooksPage, { '/webhooks': { webhooks: [webhook('one')], events } });
 	await menuOf(/one\.example\.com/, 'New signing secret');
 	expect(renew).not.toHaveBeenCalled();
-	await page
-		.getByRole('alertdialog')
-		.getByRole('button', { name: 'New signing secret' })
-		.click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'New signing secret' }).click();
 	await expect.element(page.getByTestId('webhook-secret-value')).toHaveTextContent('whsec_second');
 	expect(renew.mock.calls[0]?.[0]).toBe('/webhooks/{id}/secret');
 });
@@ -108,5 +128,26 @@ it('keeps a header it cannot show when something else is changed', async () => {
 	await expect.poll(() => change.mock.calls.length).toBe(1);
 	expect(change.mock.calls[0]?.[1]).toMatchObject({
 		body: { name: 'Shop', headers: [{ name: 'Authorization' }] }
+	});
+});
+
+it('asks for the header values again when the address changes', async () => {
+	const change = vi.spyOn(client, 'PATCH').mockResolvedValue(accepted(webhook('one')));
+	renderPage(WebhooksPage, {
+		'/webhooks': { webhooks: [webhook('one', { header_names: ['Authorization'] })], events }
+	});
+	await page.getByRole('button', { name: 'https://one.example.com/hook' }).click();
+	const drawer = page.getByRole('dialog');
+	await drawer.getByRole('textbox', { name: 'Endpoint URL' }).fill('https://two.example.com/hook');
+	await expect.element(drawer.getByText(/header values again/)).toBeVisible();
+	await expect.element(drawer.getByRole('button', { name: 'Save' })).toBeDisabled();
+	await drawer.getByLabelText('Header value').fill('Bearer second');
+	await drawer.getByRole('button', { name: 'Save' }).click();
+	await expect.poll(() => change.mock.calls.length).toBe(1);
+	expect(change.mock.calls[0]?.[1]).toMatchObject({
+		body: {
+			url: 'https://two.example.com/hook',
+			headers: [{ name: 'Authorization', value: 'Bearer second' }]
+		}
 	});
 });

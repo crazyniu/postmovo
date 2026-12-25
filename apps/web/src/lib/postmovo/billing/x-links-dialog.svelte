@@ -48,11 +48,9 @@
 	</Dialog.Footer>
 {/snippet}
 
-<Dialog.Root bind:open={planDialog.open}>
+<Dialog.Root bind:open={planDialog.open} busy={paying}>
 	<Dialog.Content
 		aria-busy={paying}
-		escapeKeydownBehavior={paying ? 'ignore' : 'close'}
-		interactOutsideBehavior={paying ? 'ignore' : 'close'}
 		showCloseButton={false}
 		class="text-sm sm:max-w-md"
 		data-testid="x-links-dialog"

@@ -22,11 +22,9 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
+<Dialog.Root bind:open busy={paying}>
 	<Dialog.Content
 		aria-busy={paying}
-		escapeKeydownBehavior={paying ? 'ignore' : 'close'}
-		interactOutsideBehavior={paying ? 'ignore' : 'close'}
 		showCloseButton={false}
 		class="text-sm sm:max-w-md"
 		data-testid="start-plan-dialog"

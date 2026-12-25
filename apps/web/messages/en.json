@@ -2566,6 +2566,7 @@
 	"postmovo_webhooks_secret_new_body": "The present secret stops at once. Requests are refused until your server checks them with the new one.",
 	"postmovo_webhooks_headers": "Headers",
 	"postmovo_webhooks_headers_hint": "Sent with every request, such as a key your server asks for.",
+	"postmovo_webhooks_headers_again": "Enter the header values again for this address.",
 	"postmovo_webhooks_header_name": "Header name",
 	"postmovo_webhooks_header_value": "Header value",
 	"postmovo_webhooks_header_kept": "Unchanged",

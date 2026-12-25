@@ -70,7 +70,7 @@
 	}
 </script>
 
-<Drawer.Root bind:open>
+<Drawer.Root bind:open {busy}>
 	<Drawer.Content data-testid="group-drawer">
 		<Drawer.Header
 			title={group ? m.postmovo_groups_edit() : m.postmovo_ideas_new_group()}
@@ -105,7 +105,7 @@
 				{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			</Drawer.Body>
 			<Drawer.Footer>
-				<Button type="button" variant="outline" onclick={() => (open = false)}
+				<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" disabled={busy || !name.trim() || !chosen.length}

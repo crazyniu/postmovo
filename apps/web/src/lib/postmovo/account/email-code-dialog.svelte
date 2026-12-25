@@ -108,7 +108,7 @@
 		});
 </script>
 
-<Dialog.Root bind:open>
+<Dialog.Root bind:open {busy}>
 	<Dialog.Content class="sm:max-w-md" data-testid="email-code">
 		<Dialog.Header>
 			<Dialog.Title>{m.settings_confirm_email_change()}</Dialog.Title>

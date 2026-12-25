@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "現在のシークレットはすぐに無効になります。サーバーが新しいシークレットで確認するようになるまで、リクエストは拒否されます。",
 	"postmovo_webhooks_headers": "ヘッダー",
 	"postmovo_webhooks_headers_hint": "すべてのリクエストと一緒に送信します。サーバーが求めるキーなどに使えます。",
+	"postmovo_webhooks_headers_again": "このアドレス用に、ヘッダーの値をもう一度入力してください。",
 	"postmovo_webhooks_header_name": "ヘッダー名",
 	"postmovo_webhooks_header_value": "ヘッダーの値",
 	"postmovo_webhooks_header_kept": "変更なし",

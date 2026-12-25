@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "현재 시크릿은 즉시 무효화됩니다. 서버가 새 시크릿으로 확인하기 전까지 요청이 거부됩니다.",
 	"postmovo_webhooks_headers": "헤더",
 	"postmovo_webhooks_headers_hint": "서버가 요구하는 키처럼 모든 요청에 함께 보냅니다.",
+	"postmovo_webhooks_headers_again": "이 주소에 사용할 헤더 값을 다시 입력하세요.",
 	"postmovo_webhooks_header_name": "헤더 이름",
 	"postmovo_webhooks_header_value": "헤더 값",
 	"postmovo_webhooks_header_kept": "변경 없음",

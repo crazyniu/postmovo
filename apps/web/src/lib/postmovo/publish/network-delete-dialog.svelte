@@ -91,11 +91,9 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
+<Dialog.Root bind:open busy={pending}>
 	<Dialog.Content
 		aria-busy={pending}
-		escapeKeydownBehavior={pending ? 'ignore' : 'close'}
-		interactOutsideBehavior={pending ? 'ignore' : 'close'}
 		showCloseButton={false}
 		class="sm:max-w-md"
 		data-testid="network-delete-dialog"

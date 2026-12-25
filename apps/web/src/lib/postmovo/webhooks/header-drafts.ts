@@ -14,8 +14,9 @@ export interface HeaderDraft {
 export const headerDrafts = (names: readonly string[] | null | undefined): HeaderDraft[] =>
 	(names ?? []).map((name) => ({ name, value: '', kept: true }));
 
-export const headersComplete = (drafts: readonly HeaderDraft[]): boolean =>
-	drafts.every(({ name, value, kept }) => name.trim() && (value.trim() || kept));
+/** `moved`: the endpoint gets another address, which no kept value goes to. */
+export const headersComplete = (drafts: readonly HeaderDraft[], moved = false): boolean =>
+	drafts.every(({ name, value, kept }) => name.trim() && (value.trim() || (kept && !moved)));
 
 /** What the server is told: a header without a value keeps its own. */
 export const headersToSend = (drafts: readonly HeaderDraft[]): WebhookHeader[] =>

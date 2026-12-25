@@ -229,6 +229,7 @@
 	"PostMovo sets the header %s itself": "PostMovo définit lui-même l’en-tête $1.",
 	"the header %s is there twice": "L’en-tête $1 figure deux fois.",
 	"enter a value for the header %s": "Saisissez une valeur pour l’en-tête $1.",
+	"enter the header values again for the new URL": "Saisissez à nouveau les valeurs des en-têtes pour la nouvelle URL.",
 	"the value of the header %s cannot be sent": "La valeur de l’en-tête $1 ne peut pas être envoyée.",
 	"turn the webhook on first": "Reprenez d’abord le point de terminaison.",
 	"this item cannot be deleted by the connected account": "Le compte connecté ne peut pas supprimer cet élément.",

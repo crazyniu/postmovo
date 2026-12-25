@@ -181,7 +181,7 @@ func (h *WebhooksHandler) RegisterRoutes(api huma.API) {
 	huma.Register(api, op("create-webhook", http.MethodPost, "/webhooks", "Add a webhook",
 		"Adds an https endpoint that receives signed events. The signing secret is returned only in this response. Each request carries X-PostMovo-Signature: v1= followed by the hex HMAC-SHA256 of timestamp + \".\" + body, keyed with the secret, with the timestamp in X-PostMovo-Timestamp.", 400, 409), h.create)
 	huma.Register(api, op("update-webhook", http.MethodPatch, "/webhooks/{id}", "Change a webhook",
-		"Changes an endpoint's name, URL, events, headers, or whether it is on. Turning it back on clears its failure count.", 400, 404), h.update)
+		"Changes an endpoint's name, URL, events, headers, or whether it is on. Turning it back on clears its failure count. Another URL needs the header values again, or an empty list of headers.", 400, 404), h.update)
 	huma.Register(api, op("renew-webhook-secret", http.MethodPost, "/webhooks/{id}/secret", "Make a new signing secret",
 		"Gives an endpoint another signing secret and returns it only in this response. The old one stops at once: every later request, a retry included, is signed with the new one.", 404), h.renewSecret)
 	huma.Register(api, op("delete-webhook", http.MethodDelete, "/webhooks/{id}", "Delete a webhook",

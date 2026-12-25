@@ -2275,6 +2275,7 @@
 	"postmovo_webhooks_secret_new_body": "当前密钥会立即失效。在你的服务器改用新密钥校验之前，请求会被拒绝。",
 	"postmovo_webhooks_headers": "请求头",
 	"postmovo_webhooks_headers_hint": "随每个请求一起发送，例如你的服务器要求的密钥。",
+	"postmovo_webhooks_headers_again": "地址变了，请重新输入请求头的值。",
 	"postmovo_webhooks_header_name": "请求头名称",
 	"postmovo_webhooks_header_value": "请求头的值",
 	"postmovo_webhooks_header_kept": "保持不变",
