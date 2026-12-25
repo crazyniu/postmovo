@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/openpost/backend/internal/textutil"
 )
@@ -21,6 +22,15 @@ type WhopAdapter struct {
 
 // whopAPIVersion pins the dated version these requests were written for.
 const whopAPIVersion = "2026-12-19"
+
+// A picture was ready about a second after its upload (2026-12-25).
+const (
+	whopFileChecks = 60
+	whopFileWait   = 500 * time.Millisecond
+)
+
+// whopAltText keeps a description inside the brackets of a Markdown picture.
+var whopAltText = strings.NewReplacer("\\", "\\\\", "[", "\\[", "]", "\\]", "\r", "", "\n", " ")
 
 const whopRejected = "Whop refused this API key. It needs the permissions company:basic:read, forum:read and forum:post:create."
 
@@ -119,14 +129,12 @@ func (w *WhopAdapter) forums(ctx context.Context, key, accountID string) ([]Dest
 	return forums, nil
 }
 
-// UploadMedia creates a file and sends its bytes to the address Whop returns.
+// UploadMedia stores the picture as a public file and returns its address.
+// Whop answers "Attachments are not supported for Account API keys", so a
+// picture reaches a forum post through the text.
 func (w *WhopAdapter) UploadMedia(ctx context.Context, key, _ string, mimeType string, reader io.Reader) (string, error) {
-	var file struct {
-		ID            string            `json:"id"`
-		UploadURL     string            `json:"upload_url"`
-		UploadHeaders map[string]string `json:"upload_headers"`
-	}
-	payload := map[string]string{"filename": "postmovo" + wordpressExtension(mimeType)}
+	var file whopFile
+	payload := map[string]string{"filename": "postmovo" + wordpressExtension(mimeType), "visibility": "public"}
 	if err := w.call(ctx, key, http.MethodPost, "/files", payload, &file); err != nil {
 		return "", fmt.Errorf("whop media upload: %w", err)
 	}
@@ -144,7 +152,56 @@ func (w *WhopAdapter) UploadMedia(ctx context.Context, key, _ string, mimeType s
 	if _, err := DoRequestNoRedirect(ctx, http.MethodPut, file.UploadURL, strings.NewReader(string(data)), headers); err != nil {
 		return "", fmt.Errorf("whop media upload: %w", err)
 	}
-	return file.ID, nil
+	return w.fileAddress(ctx, key, file.ID)
+}
+
+type whopFile struct {
+	ID            string            `json:"id"`
+	URL           string            `json:"url"`
+	UploadStatus  string            `json:"upload_status"`
+	UploadURL     string            `json:"upload_url"`
+	UploadHeaders map[string]string `json:"upload_headers"`
+}
+
+// fileAddress waits until Whop has taken the file in; only then it has an address.
+func (w *WhopAdapter) fileAddress(ctx context.Context, key, id string) (string, error) {
+	for range whopFileChecks {
+		var file whopFile
+		if err := w.call(ctx, key, http.MethodGet, "/files/"+url.PathEscape(id), nil, &file); err != nil {
+			return "", fmt.Errorf("whop media status: %w", err)
+		}
+		switch {
+		case file.UploadStatus == "failed":
+			return "", errors.New("whop could not process this picture")
+		case file.UploadStatus == "ready" && IsSafeContentURL(file.URL):
+			return file.URL, nil
+		}
+		timer := time.NewTimer(whopFileWait)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return "", fmt.Errorf("whop media status: %w", ctx.Err())
+		case <-timer.C:
+		}
+	}
+	return "", errors.New("whop is still processing this picture")
+}
+
+// whopContent is the post's text with its pictures below. Whop shows no
+// picture whose address stands in angle brackets.
+func whopContent(req *PublishRequest) (string, error) {
+	content := keepLineBreaks(strings.TrimSpace(req.Content))
+	for index, address := range req.PlatformMediaIDs {
+		if !IsSafeContentURL(address) {
+			return "", errors.New("whop has no address for this picture; add it again")
+		}
+		alt := ""
+		if index < len(req.MediaAltTexts) {
+			alt = whopAltText.Replace(strings.TrimSpace(req.MediaAltTexts[index]))
+		}
+		content = strings.TrimSpace(content + "\n\n![" + alt + "](" + address + ")")
+	}
+	return content, nil
 }
 
 func (w *WhopAdapter) Publish(ctx context.Context, key, _ string, req *PublishRequest) (PublishResult, error) {
@@ -152,16 +209,13 @@ func (w *WhopAdapter) Publish(ctx context.Context, key, _ string, req *PublishRe
 	if forum == "" {
 		return PublishResult{}, errors.New("choose the Whop forum for this post")
 	}
-	post := map[string]any{"experience_id": forum, "content": keepLineBreaks(req.Content)}
+	content, err := whopContent(req)
+	if err != nil {
+		return PublishResult{}, err
+	}
+	post := map[string]any{"experience_id": forum, "content": content}
 	if title := optionalTitle(req); title != "" {
 		post["title"] = title
-	}
-	if len(req.PlatformMediaIDs) > 0 {
-		files := make([]map[string]string, 0, len(req.PlatformMediaIDs))
-		for _, id := range req.PlatformMediaIDs {
-			files = append(files, map[string]string{"id": id})
-		}
-		post["attachments"] = files
 	}
 	if settingBoolDefault(req.Settings, "pinned", false) {
 		post["pinned"] = true
