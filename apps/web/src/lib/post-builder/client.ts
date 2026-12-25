@@ -18,19 +18,6 @@ export interface PublicationBuildDirection {
 	media_preference?: string;
 }
 
-export interface PublicationBuildAngle {
-	id: string;
-	label: string;
-	hook: string;
-	thesis: string;
-	approach: string;
-	objective: string;
-	desired_reaction: string;
-	evidence: string;
-	media: PublicationBuildMediaPlan;
-	build_direction: PublicationBuildDirection;
-}
-
 export interface PublicationOpportunity {
 	id: string;
 	title: string;
@@ -304,23 +291,6 @@ export async function discoverPublicationOpportunities(
 	return { opportunities: run.result?.opportunities ?? [] };
 }
 
-export async function planPublicationAngles(
-	input: PublicationBuildRequest,
-	signal?: AbortSignal
-): Promise<{ angles: PublicationBuildAngle[] }> {
-	const run = await awaitPlanningRun<{ angles?: PublicationBuildAngle[] }>(
-		'/publication-builds/angles',
-		input,
-		(id, transportSignal) =>
-			client.GET('/publication-builds/angles/{id}', {
-				params: { path: { id } },
-				signal: transportSignal
-			}),
-		signal
-	);
-	return { angles: run.angles ?? [] };
-}
-
 /** Matches the Publication Builder poll interval. */
 export const PLANNING_RUN_POLL_MS = 1200;
 
@@ -336,7 +306,7 @@ interface PlanningRun {
  */
 async function awaitPlanningRun<T>(
 	path: string,
-	input: PublicationBuildRequest | PublicationDiscoveryRequest,
+	input: PublicationDiscoveryRequest,
 	read: (
 		id: string,
 		signal: AbortSignal
@@ -373,7 +343,7 @@ async function awaitPlanningRun<T>(
 					response.status
 				);
 			}
-			// SAFETY: Both planning run reads return the state fields of PlanningRun plus T.
+			// SAFETY: The read returns the state fields of PlanningRun plus T.
 			run = data as PlanningRun & T;
 		}
 	} catch (cause) {
