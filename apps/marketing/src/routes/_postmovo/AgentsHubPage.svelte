@@ -62,7 +62,7 @@
 		{
 			name: 'REST API and SDK',
 			best: 'Bots and your own apps',
-			auth: 'API key, read-only or read and change',
+			auth: 'API key, read only or read and write',
 			href: docsLinks.api,
 			link: 'API docs'
 		},
@@ -116,7 +116,7 @@
 		},
 		{
 			title: 'Find your channels',
-			text: 'The agent lists your workspaces and connected accounts before it writes anything.',
+			text: 'The agent lists your workspaces and channels before it writes anything.',
 			lines: ['$ postmovo workspace list --json', '$ postmovo account list --json']
 		},
 		{

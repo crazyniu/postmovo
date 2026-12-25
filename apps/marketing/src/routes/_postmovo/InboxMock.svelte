@@ -19,7 +19,7 @@
 </script>
 
 <div class="pm-inbox pm-window" aria-hidden="true" use:play>
-	<div class="pm-inbox-head"><b>Inbox</b><span><i>3 to answer</i><i>2 to answer</i></span></div>
+	<div class="pm-inbox-head"><b>Inbox</b><span><i>3 unanswered</i><i>2 unanswered</i></span></div>
 	{#each comments as comment, index (comment.name)}
 		<div class="pm-inbox-row" data-active={index === 0 ? '' : undefined} style:--i={index}>
 			<span class="pm-inbox-av"
@@ -35,14 +35,14 @@
 				<b>{comment.name}</b>
 				<p>{comment.text}</p>
 			</div>
-			{#if index === 0}<em><Check />Replied</em>{/if}
+			{#if index === 0}<em><Check />You replied</em>{/if}
 		</div>
 	{/each}
 	<div class="pm-inbox-reply">
 		<span
 			><span class="pm-inbox-typed"
 				>It's linked in the description, Leo! Thanks for watching 🙌</span
-			><i>Write a reply</i></span
+			><i>Write a reply…</i></span
 		><em>Reply</em>
 	</div>
 </div>

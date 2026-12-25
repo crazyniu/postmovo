@@ -17,7 +17,7 @@
 | ------- | ------------------------------------------------ |
 | 0–8     | Too many tabs, then the mark                     |
 | 8–14    | One post, a version for every network            |
-| 14–20   | All 28 networks, by kind                         |
+| 14–20   | All 27 networks, by kind                         |
 | 20–26.5 | The calendar                                     |
 | 26.5–34 | AI plans the videos                              |
 | 34–42   | AI answers the comments and hides the spam       |
@@ -49,4 +49,4 @@ A copy of this folder runs without the repository when `assets/marketing/postmov
 
 ## What it may say
 
-Only what the product does. Numbers are sample data and say so. On YouTube a person approves every video a program plans, as the home page and the privacy policy promise: the assistant's answer and the phone scene show it, keep that. The film names all 28 networks, the phone app and self-hosting (owner, 2026-12-24). It names no price. Change `texts.js` when the number of networks or assistants or the trial changes.
+Only what the product does. Numbers are sample data and say so. On YouTube a person approves every video a program plans, as the home page and the privacy policy promise: the assistant's answer and the phone scene show it, keep that. The film names all 27 networks, the phone app and self-hosting (owner, 2026-12-24). It names no price. Change `texts.js` when the number of networks or assistants or the trial changes.
