@@ -317,6 +317,54 @@ func (s *Service) Resend(ctx context.Context, workspaceID, deliveryID string) (m
 	return delivery, err
 }
 
+// TestEvent is the event type of a test message. Endpoints can't subscribe to it.
+const TestEvent = "webhook.test"
+
+// Test sends one test message now and returns its delivery with the answer. It
+// is not repeated, and does not change whether the endpoint counts as failing.
+func (s *Service) Test(ctx context.Context, workspaceID, id string) (models.WorkspaceWebhookDelivery, error) {
+	var delivery models.WorkspaceWebhookDelivery
+	webhook, err := s.Get(ctx, workspaceID, id)
+	if err != nil {
+		return delivery, err
+	}
+	if !webhook.Enabled {
+		return delivery, fmt.Errorf("%w: turn the webhook on first", ErrInvalid)
+	}
+	secret, err := s.encryptor.Decrypt(webhook.SecretEncrypted)
+	if err != nil {
+		return delivery, err
+	}
+	now, eventID := s.now(), "webhook-test:"+uuid.NewString()
+	payload, err := json.Marshal(map[string]any{
+		"id": eventID, "type": TestEvent, "created_at": now.Format(time.RFC3339Nano),
+		"workspace_id": workspaceID, "data": map[string]any{"webhook_id": webhook.ID},
+	})
+	if err != nil {
+		return delivery, err
+	}
+	delivery = models.WorkspaceWebhookDelivery{
+		ID: uuid.NewString(), WebhookID: webhook.ID, EventID: eventID, EventType: TestEvent,
+		PayloadJSON: string(payload), Status: StatusPending, SendingUntil: now.Add(sendingLease), CreatedAt: now, UpdatedAt: now,
+	}
+	if _, err := s.db.NewInsert().Model(&delivery).Exec(ctx); err != nil {
+		return delivery, err
+	}
+	status, sendErr := s.send(ctx, webhook.URL, secret, delivery)
+	delivery.Status, delivery.ResponseStatus, delivery.AttemptCount = StatusDelivered, status, 1
+	delivery.UpdatedAt, delivery.SendingUntil = s.now(), time.Time{}
+	if sendErr != nil {
+		delivery.Status, delivery.LastError = StatusFailed, sendErr.Error()
+	} else {
+		delivery.DeliveredAt = delivery.UpdatedAt
+	}
+	// The endpoint has the message, so its result is kept even when the caller left.
+	_, err = s.db.NewUpdate().Model(&delivery).
+		Column("status", "response_status", "attempt_count", "updated_at", "sending_until", "last_error", "delivered_at").
+		WherePK().Exec(context.WithoutCancel(ctx))
+	return delivery, err
+}
+
 type jobPayload struct {
 	DeliveryID string `json:"delivery_id"`
 }

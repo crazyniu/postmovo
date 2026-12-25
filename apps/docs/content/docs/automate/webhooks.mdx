@@ -26,8 +26,8 @@ A webhook tells your server about an event when it happens, so you do not poll t
     The secret starts with `whsec_` and is shown once. Store it where your server can read it.
   </Step>
   <Step title="Check a delivery.">
-    Schedule a post, then open the endpoint's **Recent deliveries**. Each row shows the event, the
-    response status and a way to send it again.
+    [Send a test event](#send-a-test-event) or schedule a post, then open the endpoint's **Recent
+    deliveries**. Each row shows the event, the response status and a way to send it again.
   </Step>
 </Steps>
 
@@ -163,6 +163,20 @@ Reject a request whose signature does not match or whose timestamp is older than
 - Any other answer, or no answer, counts as a failure. PostMovo tries a delivery up to 8 times, waiting longer each time.
 - A retry carries the same `X-PostMovo-Delivery`. Store that ID and skip one you already handled.
 - Events can arrive out of order. Read the post from the API when the order matters.
+
+## Send a test event
+
+`POST /webhooks/{id}/test` sends one signed `webhook.test` event at once and returns your server's answer in `status`, `response_status` and `last_error`:
+
+```sh
+curl https://api.postmovo.com/v1/webhooks/$WEBHOOK_ID/test \
+  -X POST \
+  -H "Authorization: Bearer $POSTMOVO_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"workspace_id": "ws_..."}'
+```
+
+`postmovo webhook test <webhook-id>` does the same from a terminal. A test is not repeated and does not make an endpoint count as failing. Every endpoint can receive it, so let your server ignore event names it does not know.
 
 ## When an endpoint keeps failing
 

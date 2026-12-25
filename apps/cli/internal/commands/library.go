@@ -422,14 +422,15 @@ func newIdeaListCmd() *cobra.Command {
 					return err
 				}
 			}
-			query := url.Values{"workspace_id": {workspaceID}, "limit": {strconv.Itoa(limit)}, "offset": {strconv.Itoa(offset)}}
+			ctx, size := listPages(cmd, limit)
+			query := url.Values{"workspace_id": {workspaceID}, "limit": {strconv.Itoa(size)}, "offset": {strconv.Itoa(offset)}}
 			if search != "" {
 				query.Set("search", search)
 			}
 			_, page, err := api.Call[struct {
 				Items []map[string]any `json:"items"`
 				Total int              `json:"total"`
-			}](cmd.Context(), client, http.MethodGet, "/scratchpad", query, nil)
+			}](ctx, client, http.MethodGet, "/scratchpad", query, nil)
 			if err != nil {
 				return err
 			}
@@ -462,9 +463,10 @@ func newIdeaListCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&search, "search", "", "match the text")
-	cmd.Flags().StringVar(&column, "column", "", "only this column of the page read, by name or ID; Unassigned for none")
+	cmd.Flags().StringVar(&column, "column", "", "only this column of the ideas read, by name or ID; Unassigned for none")
 	cmd.Flags().IntVar(&limit, "limit", 50, "page size, from 1 to 200")
 	cmd.Flags().IntVar(&offset, "offset", 0, "ideas to skip")
+	addAllPagesFlag(cmd)
 	return cmd
 }
 

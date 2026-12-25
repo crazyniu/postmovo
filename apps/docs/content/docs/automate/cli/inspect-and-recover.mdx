@@ -25,6 +25,14 @@ To find a post, filter the list by its words, network or dates:
 postmovo post list --search launch --platform youtube --from 2026-12-01 --before 2027-01-01
 ```
 
+To stop until the post is out, wait for it:
+
+```sh
+postmovo post wait <post-id> --timeout 15m
+```
+
+It shows the result of every channel and fails when one of them failed. A channel that waits for your approval, or that you post to yourself, does not hold it up.
+
 `scheduled`, `publishing` and a queued job are not final results. Check the variant for every channel. A failed one includes the network's error.
 
 ## Retry one channel
@@ -82,7 +90,7 @@ postmovo inbox act ITEM_ID --action reply --message "Thanks for asking." --opera
 postmovo inbox state ITEM_ID --archived
 ```
 
-Replace `ITEM_ID` with an ID from `inbox list`. Pass `--cursor` with the previous response's `next_cursor` to continue a list. Read and archive states are shared by the whole workspace.
+Replace `ITEM_ID` with an ID from `inbox list`. Pass `--cursor` with the previous response's `next_cursor` to continue a list, or `--all` to read every page. Read and archive states are shared by the whole workspace.
 
 <Callout type="warning" title="Reuse the operation ID only for the same reply">
   If a reply is interrupted, send the same `--operation-id` with the same text. A new ID can post

@@ -4456,6 +4456,38 @@
 				"required": ["workspace_id"],
 				"type": "object"
 			},
+			"CreatePublishingOptionInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/CreatePublishingOptionInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"context": {
+						"description": "The board a new section belongs to",
+						"type": "string"
+					},
+					"description": {
+						"description": "Only for a board",
+						"maxLength": 500,
+						"type": "string"
+					},
+					"name": {
+						"maxLength": 180,
+						"minLength": 1,
+						"type": "string"
+					},
+					"secret": {
+						"description": "Only for a board: show it to nobody else",
+						"type": "boolean"
+					}
+				},
+				"required": ["name"],
+				"type": "object"
+			},
 			"CreateSavedViewInputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -5099,6 +5131,13 @@
 			"DestinationOption": {
 				"additionalProperties": false,
 				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/DestinationOption.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
 					"label": {
 						"type": "string"
 					},
@@ -16478,6 +16517,24 @@
 				},
 				"type": "object"
 			},
+			"TestWebhookInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/TestWebhookInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"workspace_id": {
+						"minLength": 1,
+						"type": "string"
+					}
+				},
+				"required": ["workspace_id"],
+				"type": "object"
+			},
 			"TextCardPreviewImage": {
 				"additionalProperties": false,
 				"properties": {
@@ -20462,6 +20519,116 @@
 					"idempotency": "none",
 					"retry": "transient"
 				}
+			},
+			"post": {
+				"description": "Adds a Pinterest board, or a section of one, to the connected account at once, and returns the value to put in a post's settings. Read the collection again before you repeat a request that got no answer.",
+				"operationId": "create-account-publishing-option",
+				"parameters": [
+					{
+						"description": "Connected social account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected social account ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Collection to add to: pinterest_boards or pinterest_sections",
+						"in": "path",
+						"name": "source",
+						"required": true,
+						"schema": {
+							"description": "Collection to add to: pinterest_boards or pinterest_sections",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreatePublishingOptionInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DestinationOption"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "Create a board or section on the network",
+				"tags": ["Accounts"]
 			}
 		},
 		"/accounts/{account_id}/refresh-metadata": {
@@ -42354,6 +42521,96 @@
 					}
 				},
 				"summary": "Change a webhook",
+				"tags": ["Webhooks"]
+			}
+		},
+		"/webhooks/{id}/test": {
+			"post": {
+				"description": "Sends one signed webhook.test event to the endpoint now and returns its delivery with the endpoint's answer. A test is not repeated and does not count as a failure of the endpoint.",
+				"operationId": "test-webhook",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TestWebhookInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/WebhookDelivery"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Send a test event",
 				"tags": ["Webhooks"]
 			}
 		},

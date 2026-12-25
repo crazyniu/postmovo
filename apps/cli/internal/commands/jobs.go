@@ -32,7 +32,9 @@ func newJobsListCmd() *cobra.Command {
 					return err
 				}
 			}
-			jobs, err := client.ListJobs(cmd.Context(), input)
+			ctx, limit := listPages(cmd, input.Limit)
+			input.Limit = limit
+			jobs, err := client.ListJobs(ctx, input)
 			if err != nil {
 				return err
 			}
@@ -44,5 +46,6 @@ func newJobsListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&input.Status, "status", "", "filter by status: pending, failed, completed")
 	cmd.Flags().IntVar(&input.Limit, "limit", 0, "maximum number of jobs to return")
 	cmd.Flags().IntVar(&input.Offset, "offset", 0, "number of jobs to skip")
+	addAllPagesFlag(cmd)
 	return cmd
 }

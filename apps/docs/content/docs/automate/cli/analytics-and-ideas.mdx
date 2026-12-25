@@ -87,10 +87,11 @@ postmovo feed items
 ```sh
 postmovo webhook list
 postmovo webhook create https://example.com/hooks --events post.published,post.failed
+postmovo webhook test <webhook-id>
 postmovo webhook deliveries
 ```
 
-`webhook list` also prints the events you can choose. The signing secret appears once, when you create the webhook. See [webhooks](/automate/webhooks) for the format and the signature.
+`webhook list` also prints the events you can choose. The signing secret appears once, when you create the webhook. `webhook test` sends a signed test event at once and shows what your server answered. See [webhooks](/automate/webhooks) for the format and the signature.
 
 ## Check your limits
 

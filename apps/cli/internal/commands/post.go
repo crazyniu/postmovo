@@ -176,7 +176,9 @@ func newPostListCmd() *cobra.Command {
 			if input.CalendarBefore, err = listMoment("before", before, settings.Timezone); err != nil {
 				return err
 			}
-			publications, err := client.ListPublications(cmd.Context(), input)
+			ctx, limit := listPages(cmd, input.Limit)
+			input.Limit = limit
+			publications, err := client.ListPublications(ctx, input)
 			if err != nil {
 				return err
 			}
@@ -199,6 +201,7 @@ func newPostListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&before, "before", "", "only posts dated before this day or time")
 	cmd.Flags().IntVar(&input.Limit, "limit", 0, "maximum number of posts to return")
 	cmd.Flags().IntVar(&input.Offset, "offset", 0, "number of posts to skip")
+	addAllPagesFlag(cmd)
 	return cmd
 }
 

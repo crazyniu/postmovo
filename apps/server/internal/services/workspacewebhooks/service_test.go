@@ -410,3 +410,48 @@ func TestAMessageIsFreeAgainWhenItsAttemptNeverEnded(t *testing.T) {
 	require.NoError(t, service.HandleJob(t.Context(), payload))
 	require.Len(t, *got, 1)
 }
+
+func TestATestEventIsSentAtOnceAndLeavesTheEndpointsStateAlone(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	for _, answer := range []struct {
+		code   int
+		status string
+	}{{http.StatusNoContent, StatusDelivered}, {http.StatusTeapot, StatusFailed}} {
+		service, db, server, got := newTestService(t, answer.code)
+		webhook, secret, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+		require.NoError(t, err)
+		_, err = db.NewUpdate().Model(&webhook).Set("consecutive_failures = ?", FailingAfter-1).WherePK().Exec(ctx)
+		require.NoError(t, err)
+
+		delivery, err := service.Test(ctx, "ws-1", webhook.ID)
+		require.NoError(t, err)
+		require.Equal(t, answer.status, delivery.Status)
+		require.Equal(t, answer.code, delivery.ResponseStatus)
+		require.Len(t, *got, 1)
+		sent := (*got)[0]
+		require.Equal(t, TestEvent, sent.event)
+		require.Equal(t, "v1="+externalwebhooks.Signature(secret, sent.timestamp, sent.body), sent.signature)
+		require.Contains(t, sent.body, `"type":"webhook.test"`)
+
+		stored, err := service.Deliveries(ctx, "ws-1", webhook.ID, 10)
+		require.NoError(t, err)
+		require.Len(t, stored, 1)
+		require.Equal(t, answer.status, stored[0].Status)
+		require.Equal(t, 1, stored[0].AttemptCount)
+		require.True(t, stored[0].SendingUntil.IsZero(), "a resend may follow at once")
+		require.Empty(t, runJobs(t, db, service), "a test is not repeated")
+		webhook, err = service.Get(ctx, "ws-1", webhook.ID)
+		require.NoError(t, err)
+		require.Equal(t, FailingAfter-1, webhook.ConsecutiveFailures)
+
+		_, err = service.Test(ctx, "ws-2", webhook.ID)
+		require.ErrorIs(t, err, ErrNotFound)
+		off := false
+		_, err = service.Update(ctx, "ws-1", webhook.ID, Update{Enabled: &off})
+		require.NoError(t, err)
+		_, err = service.Test(ctx, "ws-1", webhook.ID)
+		require.ErrorIs(t, err, ErrInvalid)
+		require.Len(t, *got, 1)
+	}
+}

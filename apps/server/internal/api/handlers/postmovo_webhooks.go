@@ -147,6 +147,13 @@ type ResendWebhookDeliveryInput struct {
 	}
 }
 
+type TestWebhookInput struct {
+	ID   string `path:"id"`
+	Body struct {
+		WorkspaceID string `json:"workspace_id" minLength:"1"`
+	}
+}
+
 type WebhookDeliveryOutput struct {
 	Body WebhookDelivery
 }
@@ -169,6 +176,8 @@ func (h *WebhooksHandler) RegisterRoutes(api huma.API) {
 		"Lists recent deliveries, newest first.", 400), h.deliveries)
 	huma.Register(api, op("resend-webhook-delivery", http.MethodPost, "/webhooks/deliveries/{id}/resend", "Resend a delivery",
 		"Sends a delivery again.", 404), h.resend)
+	huma.Register(api, op("test-webhook", http.MethodPost, "/webhooks/{id}/test", "Send a test event",
+		"Sends one signed webhook.test event to the endpoint now and returns its delivery with the endpoint's answer. A test is not repeated and does not count as a failure of the endpoint.", 400, 404), h.test)
 }
 
 // Editors and admins manage webhooks; viewers and approvers don't see them.
@@ -263,6 +272,17 @@ func (h *WebhooksHandler) resend(ctx context.Context, input *ResendWebhookDelive
 		return nil, err
 	}
 	delivery, err := h.webhooks.Resend(ctx, input.Body.WorkspaceID, input.ID)
+	if err != nil {
+		return nil, webhookError(err)
+	}
+	return &WebhookDeliveryOutput{Body: deliveryResponse(delivery)}, nil
+}
+
+func (h *WebhooksHandler) test(ctx context.Context, input *TestWebhookInput) (*WebhookDeliveryOutput, error) {
+	if err := h.authorize(ctx, input.Body.WorkspaceID); err != nil {
+		return nil, err
+	}
+	delivery, err := h.webhooks.Test(ctx, input.Body.WorkspaceID, input.ID)
 	if err != nil {
 		return nil, webhookError(err)
 	}

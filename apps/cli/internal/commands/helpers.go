@@ -78,6 +78,30 @@ func emptyDash(s string) string {
 	return s
 }
 
+const allPagesFlag = "all"
+
+// addAllPagesFlag lets a list command read every page at once.
+func addAllPagesFlag(cmd *cobra.Command) {
+	cmd.Flags().Bool(allPagesFlag, false, "read every page, not only one")
+	for _, name := range []string{"cursor", "offset"} {
+		if cmd.Flags().Lookup(name) != nil {
+			cmd.MarkFlagsMutuallyExclusive(allPagesFlag, name)
+		}
+	}
+}
+
+// listPages returns the context for the command's list and its page size. With
+// --all the pages are large, so a long list takes few requests.
+func listPages(cmd *cobra.Command, limit int) (context.Context, int) {
+	if all, _ := cmd.Flags().GetBool(allPagesFlag); !all {
+		return cmd.Context(), limit
+	}
+	if !cmd.Flags().Changed("limit") {
+		limit = 100
+	}
+	return api.WithAllPages(cmd.Context()), limit
+}
+
 func authenticatedRuntime(cmd *cobra.Command) (*config.Runtime, *api.Client, error) {
 	cfg, err := runtimeFrom(cmd)
 	if err != nil {

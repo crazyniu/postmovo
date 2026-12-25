@@ -20,7 +20,7 @@ Lists return one page at a time. Most follow one of three styles. Keep the other
 
 ## Cursor in the body
 
-`GET /engagement` returns `next_cursor` and `total` beside `items`. `GET /analytics` returns `publication_next_cursor` for its posts. Send the value as `cursor` until it is empty.
+`GET /engagement` returns `next_cursor` and `total` beside `items`. `GET /analytics` returns `publication_next_cursor` for its posts. `GET /publication-reviews` returns `next_cursor` too, with 100 items a page. Send the value as `cursor` until it is empty.
 
 ## Offset
 
@@ -38,5 +38,7 @@ Lists return one page at a time. Most follow one of three styles. Keep the other
 | `GET /engagement`               | —       | 100     |
 | `GET /analytics` posts          | —       | 100     |
 | `GET /webhooks/{id}/deliveries` | 20      | 100     |
+
+`postmovo` commands follow the pages for you with [`--all`](/automate/cli/scripts-and-ci#read-a-whole-list).
 
 Every page counts as one request against your [rate limit](/automate/rate-limits). Ask for the largest page you need and filter on the server instead of reading everything.

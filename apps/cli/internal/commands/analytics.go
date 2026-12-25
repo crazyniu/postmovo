@@ -134,11 +134,12 @@ func newAnalyticsOverviewCmd() *cobra.Command {
 				return err
 			}
 			query.Set("sort", sort)
-			query.Set("limit", strconv.Itoa(limit))
+			ctx, size := listPages(cmd, limit)
+			query.Set("limit", strconv.Itoa(size))
 			if cursor != "" {
 				query.Set("cursor", cursor)
 			}
-			raw, report, err := api.Call[analyticsOverview](cmd.Context(), client, http.MethodGet, "/analytics", query, nil)
+			raw, report, err := api.Call[analyticsOverview](ctx, client, http.MethodGet, "/analytics", query, nil)
 			if err != nil {
 				return err
 			}
@@ -179,6 +180,7 @@ func newAnalyticsOverviewCmd() *cobra.Command {
 	cmd.Flags().StringVar(&sort, "sort", "engagement", "order of the posts: engagement, views, visibility, newest, likes, comments or engagement_rate")
 	cmd.Flags().IntVar(&limit, "limit", 10, "posts to list, from 1 to 100")
 	cmd.Flags().StringVar(&cursor, "cursor", "", "continue a list with the previous publication_next_cursor")
+	addAllPagesFlag(cmd)
 	return cmd
 }
 

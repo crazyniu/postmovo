@@ -54,6 +54,7 @@ func newApprovalListCmd() *cobra.Command {
 				}
 				raw, reviews = answer, *list
 			} else {
+				ctx, _ := listPages(cmd, 0)
 				query := url.Values{"workspace_id": {workspaceID}}
 				if cursor != "" {
 					query.Set("cursor", cursor)
@@ -62,7 +63,7 @@ func newApprovalListCmd() *cobra.Command {
 					Items      []approval `json:"items"`
 					HasMore    bool       `json:"has_more"`
 					NextCursor string     `json:"next_cursor"`
-				}](cmd.Context(), client, http.MethodGet, "/publication-reviews", query, nil)
+				}](ctx, client, http.MethodGet, "/publication-reviews", query, nil)
 				if err != nil {
 					return err
 				}
@@ -86,7 +87,9 @@ func newApprovalListCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&postID, "post", "", "show every request of this post with its decision")
 	cmd.Flags().StringVar(&cursor, "cursor", "", "next_cursor from the previous inbox page")
+	addAllPagesFlag(cmd)
 	cmd.MarkFlagsMutuallyExclusive("post", "cursor")
+	cmd.MarkFlagsMutuallyExclusive("post", allPagesFlag)
 	return cmd
 }
 

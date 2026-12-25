@@ -34,6 +34,9 @@ var (
 	PublishingOptions = reads("publishing-options", func(ctx context.Context, network platform.PublishingOptionsProvider, channel Channel, input platform.PublishingOptionsInput) (platform.PublishingOptionsPage, error) {
 		return network.SearchPublishingOptions(ctx, channel.AccessToken, input)
 	})
+	CreatePublishingOption = writes("publishing-option-create", func(ctx context.Context, network platform.PublishingOptionCreator, channel Channel, input platform.NewPublishingOption) (platform.DestinationOption, error) {
+		return network.CreatePublishingOption(ctx, channel.AccessToken, input)
+	})
 	Capabilities = reads("capabilities", func(ctx context.Context, network platform.AccountCapabilityProvider, channel Channel, input platform.AccountCapabilityInput) (platform.AccountCapabilityResult, error) {
 		input.WorkspaceID = channel.WorkspaceID
 		return network.ResolveAccountPublishingCapabilities(ctx, channel.AccessToken, input)

@@ -29,6 +29,7 @@ Every command accepts these flags. Values you leave out come from the active pro
 | ----------------------------------------------- | ---------------------------------------------------------------- |
 | [`postmovo account`](#postmovo-account)         | Manage connected social accounts                                 |
 | [`postmovo analytics`](#postmovo-analytics)     | Read post and channel numbers, and export them                   |
+| [`postmovo api`](#postmovo-api)                 | Send any request to the PostMovo API                             |
 | [`postmovo approval`](#postmovo-approval)       | Ask for a post's approval and read the answer                    |
 | [`postmovo auth`](#postmovo-auth)               | Sign in, sign out and manage API keys                            |
 | [`postmovo completion`](#postmovo-completion)   | Generate shell completion script                                 |
@@ -84,6 +85,27 @@ Check whether a connect link was used.
 postmovo account connection <connect-link-id>
 ```
 
+### postmovo account create-option
+
+Create a Pinterest board or a section of one.
+
+Create a Pinterest board, or a section of one, on the network at once. The source is pinterest_boards or pinterest_sections. The answer has the value for a post's settings. Delete it on Pinterest; PostMovo can't.
+
+```sh
+postmovo account create-option <account> <source> <name> [flags]
+```
+
+```sh
+postmovo account create-option my-pinterest pinterest_boards "Winter recipes"
+postmovo account create-option my-pinterest pinterest_sections Soups --board 549755885175
+```
+
+| Flag                     | Description                           |
+| ------------------------ | ------------------------------------- |
+| `--board <string>`       | ID of the board a section belongs to. |
+| `--description <string>` | Text about a board.                   |
+| `--secret`               | Make a board only its owner can see.  |
+
 ### postmovo account disconnect
 
 Disconnect a social account.
@@ -136,6 +158,7 @@ postmovo account options my-pinterest pinterest_boards --search recipes
 
 | Flag                  | Default | Description                                                               |
 | --------------------- | ------- | ------------------------------------------------------------------------- |
+| `--all`               |         | Read every page, not only one.                                            |
 | `--context <string>`  |         | Value of the setting this one depends on, such as the board of a section. |
 | `--cursor <string>`   |         | Continue after the previous page.                                         |
 | `--language <string>` |         | Language of the labels; en when omitted.                                  |
@@ -218,6 +241,7 @@ postmovo analytics overview [flags]
 | Flag                  | Default      | Description                                                                                    |
 | --------------------- | ------------ | ---------------------------------------------------------------------------------------------- |
 | `--accounts <string>` |              | Comma-separated account selectors; all accounts when omitted.                                  |
+| `--all`               |              | Read every page, not only one.                                                                 |
 | `--cursor <string>`   |              | Continue a list with the previous publication_next_cursor.                                     |
 | `--days <int>`        | `30`         | Period in days: 7, 30, 90, 365, or 0 for all time.                                             |
 | `--from <string>`     |              | First day as YYYY-MM-DD, together with --to; replaces --days.                                  |
@@ -259,6 +283,43 @@ postmovo analytics replies [flags]
 | `--from <string>`     |         | First day as YYYY-MM-DD, together with --to; replaces --days. |
 | `--to <string>`       |         | Last day as YYYY-MM-DD.                                       |
 
+## postmovo api
+
+Send any request to the PostMovo API.
+
+Send any request to the PostMovo API and print the answer. Use it for what has no command of its own. `postmovo api list` finds the paths. \{workspace_id\} in the path, a query or the body becomes your workspace's ID.
+
+```sh
+postmovo api <method> <path> [flags]
+```
+
+```sh
+postmovo api GET /publications -q workspace_id={workspace_id} --all
+postmovo api PATCH /webhooks/wh_1 --body '{"workspace_id":"{workspace_id}","enabled":false}'
+postmovo api POST /tags --body @tag.json
+```
+
+| Flag                         | Description                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------- |
+| `--all`                      | Read every page, not only one.                                                    |
+| `--body <string>`            | JSON to send, @file to read it from a file, or - for stdin.                       |
+| `--idempotency-key <string>` | Name of this request, so a repeat does not write twice where the API supports it. |
+| `-q, --query <stringArray>`  | Query parameter as name=value; repeat for more.                                   |
+
+### postmovo api list
+
+Find API requests by words of their path or summary.
+
+Find API requests by words of their path or summary. Every word must match. The full description is in the API reference and in /openapi.json on the server.
+
+```sh
+postmovo api list [words...]
+```
+
+```sh
+postmovo api list webhook
+```
+
 ## postmovo approval
 
 Ask for a post's approval and read the answer.
@@ -275,6 +336,7 @@ postmovo approval list [flags]
 
 | Flag                | Description                                        |
 | ------------------- | -------------------------------------------------- |
+| `--all`             | Read every page, not only one.                     |
 | `--cursor <string>` | Next_cursor from the previous inbox page.          |
 | `--post <string>`   | Show every request of this post with its decision. |
 
@@ -444,9 +506,10 @@ List the newest articles of one feed or of all.
 postmovo feed items [feed-id] [flags]
 ```
 
-| Flag             | Default | Description       |
-| ---------------- | ------- | ----------------- |
-| `--offset <int>` | `0`     | Articles to skip. |
+| Flag             | Default | Description                    |
+| ---------------- | ------- | ------------------------------ |
+| `--all`          |         | Read every page, not only one. |
+| `--offset <int>` | `0`     | Articles to skip.              |
 
 ### postmovo feed list
 
@@ -539,12 +602,13 @@ List ideas with their column.
 postmovo idea list [flags]
 ```
 
-| Flag                | Default | Description                                                            |
-| ------------------- | ------- | ---------------------------------------------------------------------- |
-| `--column <string>` |         | Only this column of the page read, by name or ID; Unassigned for none. |
-| `--limit <int>`     | `50`    | Page size, from 1 to 200.                                              |
-| `--offset <int>`    | `0`     | Ideas to skip.                                                         |
-| `--search <string>` |         | Match the text.                                                        |
+| Flag                | Default | Description                                                             |
+| ------------------- | ------- | ----------------------------------------------------------------------- |
+| `--all`             |         | Read every page, not only one.                                          |
+| `--column <string>` |         | Only this column of the ideas read, by name or ID; Unassigned for none. |
+| `--limit <int>`     | `50`    | Page size, from 1 to 200.                                               |
+| `--offset <int>`    | `0`     | Ideas to skip.                                                          |
+| `--search <string>` |         | Match the text.                                                         |
 
 ### postmovo idea move
 
@@ -619,6 +683,7 @@ postmovo inbox list [flags]
 | Flag                    | Default | Description                                                     |
 | ----------------------- | ------- | --------------------------------------------------------------- |
 | `--account-id <string>` |         | Connected account ID.                                           |
+| `--all`                 |         | Read every page, not only one.                                  |
 | `--archived`            |         | Read archived items instead of active items.                    |
 | `--cursor <string>`     |         | Next_cursor from the previous response.                         |
 | `--kind <string>`       |         | Comment, mention or review; omit for all.                       |
@@ -736,6 +801,7 @@ postmovo jobs list [flags]
 
 | Flag                | Default | Description                                   |
 | ------------------- | ------- | --------------------------------------------- |
+| `--all`             |         | Read every page, not only one.                |
 | `--limit <int>`     | `0`     | Maximum number of jobs to return.             |
 | `--offset <int>`    | `0`     | Number of jobs to skip.                       |
 | `--status <string>` |         | Filter by status: pending, failed, completed. |
@@ -818,6 +884,7 @@ postmovo link list [flags]
 
 | Flag                | Default | Description                                           |
 | ------------------- | ------- | ----------------------------------------------------- |
+| `--all`             |         | Read every page, not only one.                        |
 | `--limit <int>`     | `50`    | Page size, from 1 to 200.                             |
 | `--offset <int>`    | `0`     | Links to skip.                                        |
 | `--search <string>` |         | Match title, campaign, tag, destination or short URL. |
@@ -895,6 +962,7 @@ postmovo media list [flags]
 
 | Flag                | Default | Description                              |
 | ------------------- | ------- | ---------------------------------------- |
+| `--all`             |         | Read every page, not only one.           |
 | `--limit <int>`     | `0`     | Maximum number of media items to return. |
 | `--search <string>` |         | Match the file name, alt text or tag.    |
 | `--trash`           |         | Show the trash, see `media restore`.     |
@@ -1100,6 +1168,7 @@ postmovo post list [flags]
 
 | Flag                         | Default | Description                                                        |
 | ---------------------------- | ------- | ------------------------------------------------------------------ |
+| `--all`                      |         | Read every page, not only one.                                     |
 | `--before <string>`          |         | Only posts dated before this day or time.                          |
 | `--content-profile <string>` |         | Filter by content profile.                                         |
 | `--from <string>`            |         | Only posts dated from this day or time on (YYYY-MM-DD or RFC 3339) |
@@ -1247,6 +1316,24 @@ View a post.
 ```sh
 postmovo post view <post-id>
 ```
+
+### postmovo post wait
+
+Wait until a post is out on every channel.
+
+Wait until every channel of a post has published it or failed, then show the result. The command fails when a channel failed, when the post is not scheduled or when the time is up. A channel that waits for your approval, or that you post to yourself, does not hold it up.
+
+```sh
+postmovo post wait <post-id> [flags]
+```
+
+```sh
+postmovo post publish-now pub_1 && postmovo post wait pub_1
+```
+
+| Flag                   | Default | Description                              |
+| ---------------------- | ------- | ---------------------------------------- |
+| `--timeout <duration>` | `10m0s` | Longest time to wait, such as 90s or 1h. |
 
 ## postmovo provider
 
@@ -1706,6 +1793,14 @@ Send an event again.
 
 ```sh
 postmovo webhook resend <delivery-id>
+```
+
+### postmovo webhook test
+
+Send a signed test event now and show what your server answered.
+
+```sh
+postmovo webhook test <webhook-id>
 ```
 
 ### postmovo webhook update

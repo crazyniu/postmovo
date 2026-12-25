@@ -71,6 +71,7 @@ func newInboxListCmd() *cobra.Command {
 	cmd.Flags().Bool("unread", false, "only unread items")
 	cmd.Flags().Int("limit", 50, "page size, from 1 to 100")
 	cmd.Flags().String("cursor", "", "next_cursor from the previous response")
+	addAllPagesFlag(cmd)
 	cmd.RunE = runInboxRequest(func(cmd *cobra.Command, client *api.Client, workspace string) (json.RawMessage, error) {
 		filters, err := inboxFilters(cmd, workspace)
 		if err != nil {
@@ -84,13 +85,14 @@ func newInboxListCmd() *cobra.Command {
 		for key, value := range filters {
 			query.Set(key, fmt.Sprint(value))
 		}
-		query.Set("limit", strconv.Itoa(limit))
+		ctx, size := listPages(cmd, limit)
+		query.Set("limit", strconv.Itoa(size))
 		cursor, _ := cmd.Flags().GetString("cursor")
 		query.Set("cursor", cursor)
 		unread, _ := cmd.Flags().GetBool("unread")
 		query.Set("unread_only", strconv.FormatBool(unread))
 		var result json.RawMessage
-		err = client.GetJSON(cmd.Context(), "/api/v1/engagement?"+query.Encode(), &result)
+		err = client.GetJSON(ctx, "/api/v1/engagement?"+query.Encode(), &result)
 		return result, err
 	})
 	return cmd

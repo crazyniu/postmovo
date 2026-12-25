@@ -118,6 +118,28 @@ generate-release-copy | \
 
 `--yes` skips confirmation prompts, so use it only in a command you have reviewed. With `--json`, a delete needs `--yes`. `post delete-variant` and `post delete-comment` need `--confirm`.
 
+## Read a whole list
+
+List commands return one page. Add `--all` to read every page into one answer:
+
+```sh
+postmovo --json post list --status published --all
+```
+
+`--all` works with `post`, `jobs`, `media`, `inbox`, `idea`, `link` and `approval list`, `feed items`, `account options` and `analytics overview`. Each page counts as one request.
+
+## Send any API request
+
+`postmovo api` reaches what has no command of its own, with the key and workspace you already use. Find a request, then send it:
+
+```sh
+postmovo api list webhook
+postmovo api GET /publications -q workspace_id={workspace_id} --all
+postmovo api PATCH /webhooks/wh_... --body '{"workspace_id": "{workspace_id}", "enabled": false}'
+```
+
+`{workspace_id}` becomes the ID of your workspace. `--body` takes JSON, `@file` or `-` for standard input. `DELETE` asks first, or needs `--yes`. The [API reference](/api-reference) describes every request.
+
 ## Review and revoke keys
 
 `postmovo auth token create "Nightly report" --scope api:read` makes a key for this workspace and prints it once. `postmovo auth token list` shows each key's access level, last use and expiration. Revoke one with `postmovo auth token revoke <id>`, or under **Settings → API** in the app.
