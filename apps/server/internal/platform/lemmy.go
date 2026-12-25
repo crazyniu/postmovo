@@ -370,6 +370,9 @@ type lemmyComment struct {
 type lemmyCommentView struct {
 	Comment lemmyComment `json:"comment"`
 	Creator lemmyPerson  `json:"creator"`
+	Counts  struct {
+		Upvotes *int64 `json:"upvotes"`
+	} `json:"counts"`
 	// MyVote is the connected account's own vote: 1, -1, or absent.
 	MyVote *int64 `json:"my_vote"`
 }
@@ -424,7 +427,7 @@ func (l *LemmyAdapter) ListComments(ctx context.Context, accessToken, accountID,
 			CanReply:  true,
 			CanDelete: strings.TrimSpace(accountID) == strconv.FormatInt(view.Creator.ID, 10),
 			CanLike:   !liked, CanUnlike: liked,
-			Liked: liked, LikeStateKnown: true,
+			Liked: liked, LikeStateKnown: true, LikeCount: view.Counts.Upvotes,
 		})
 	}
 	return comments, nil

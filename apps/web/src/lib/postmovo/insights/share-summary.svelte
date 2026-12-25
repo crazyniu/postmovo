@@ -7,7 +7,9 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { isAbortError, toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { renderShareCard } from './share-card.ts';
+	import CheckMenu from '../kit/check-menu.svelte';
+	import Segmented from '../segmented.svelte';
+	import { renderShareCard, type ShareFormat } from './share-card.ts';
 	import type { TextCardImage } from '#lib/text-cards.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { openComposerWith } from '../templates/open-composer.ts';
@@ -26,7 +28,18 @@
 		canEdit: boolean;
 	} = $props();
 
-	const text = $derived(shareSummaryText(heading, lines));
+	const known = $derived(lines.filter((line) => line.value !== ''));
+	let format = $state<ShareFormat>('square');
+	let chosen = $state.raw<string[]>([]);
+	const shown = $derived(
+		chosen.length ? known.filter((line) => chosen.includes(line.label)) : known
+	);
+	const text = $derived(shareSummaryText(heading, shown));
+	const formats = [
+		{ value: 'square', label: m.media_square() },
+		{ value: 'portrait', label: m.common_portrait() },
+		{ value: 'story', label: m.postmovo_format_story() }
+	] as const;
 	let open = $state(false);
 	let image = $state.raw<TextCardImage | null>(null);
 	let error = $state('');
@@ -40,7 +53,7 @@
 		image = null;
 		error = '';
 		try {
-			const rendered = await renderShareCard(accountId, text, current.signal);
+			const rendered = await renderShareCard(accountId, text, format, current.signal);
 			if (!current.signal.aborted) image = rendered;
 		} catch (cause) {
 			if (!isAbortError(cause))
@@ -89,6 +102,28 @@
 		>
 			<h3 class="font-semibold">{m.postmovo_insights_share()}</h3>
 			<p class="text-sm text-muted-foreground">{m.postmovo_insights_share_hint()}</p>
+			<div class="mt-3 flex flex-wrap items-center gap-2">
+				<Segmented
+					label={m.video_editor_format()}
+					options={formats}
+					value={format}
+					onchange={(next) => {
+						format = next;
+						void render();
+					}}
+				/>
+				<CheckMenu
+					label={m.postmovo_insights_share_numbers()}
+					all={m.postmovo_insights_share_all_numbers()}
+					options={known.map(({ label }) => ({ value: label, label }))}
+					{chosen}
+					onchange={(next) => {
+						chosen = next;
+						void render();
+					}}
+					testId="insights-share-numbers"
+				/>
+			</div>
 			<div
 				class="mt-3 grid aspect-square place-items-center overflow-hidden rounded-md border bg-muted"
 			>

@@ -126,7 +126,7 @@ func purgeYouTubeComments(ctx context.Context, db bun.IDB, cutoff time.Time, wor
 		Set("native_remote_id = ''").
 		Set("parent_remote_id = ''").Set("conversation_remote_id = ''").Set("remote_created_at = NULL").
 		Set("author_remote_id = ''").Set("author_name = ''").Set("author_handle = ''").Set("author_avatar_url = ''").
-		Set("body = ''").Set("attachments_json = '[]'").Set("subject_json = '{}'").
+		Set("body = ''").Set("like_count = NULL").Set("attachments_json = '[]'").Set("subject_json = '{}'").
 		Set("can_reply = ?", false).Set("can_hide = ?", false).Set("can_delete = ?", false).
 		Set("can_like = ?", false).Set("can_unlike = ?", false).
 		Set("last_seen_at = ?", cutoff)

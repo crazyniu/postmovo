@@ -693,6 +693,7 @@ type mastodonStatus struct {
 	CreatedAt   string `json:"created_at"`
 	EditedAt    string `json:"edited_at"`
 	Favourited  bool   `json:"favourited"`
+	Favourites  *int64 `json:"favourites_count"`
 	Account     struct {
 		ID          string `json:"id"`
 		Acct        string `json:"acct"`
@@ -733,6 +734,6 @@ func mastodonStatusComment(status mastodonStatus, accountID string) Comment {
 		Text: mastodonPlainText(status.Content), CreatedAt: status.CreatedAt, UpdatedAt: status.EditedAt,
 		Attachments: attachments, IsOurs: status.Account.ID == accountID, CanReply: true,
 		CanDelete: status.Account.ID == accountID, CanLike: !status.Favourited,
-		CanUnlike: status.Favourited, Liked: status.Favourited, LikeStateKnown: true,
+		CanUnlike: status.Favourited, Liked: status.Favourited, LikeStateKnown: true, LikeCount: status.Favourites,
 	}
 }

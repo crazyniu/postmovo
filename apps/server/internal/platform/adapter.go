@@ -524,7 +524,11 @@ type Comment struct {
 	CanLike         bool                `json:"can_like"`
 	CanUnlike       bool                `json:"can_unlike"`
 	Liked           bool                `json:"liked"`
+	LikeCount       *int64              `json:"like_count,omitempty"`
 	LikeStateKnown  bool                `json:"-"`
+	// HiddenUnknown is set where the network does not say whether a comment is
+	// hidden, so what was done here stays.
+	HiddenUnknown bool `json:"-"`
 }
 
 type CommentAdapter interface {

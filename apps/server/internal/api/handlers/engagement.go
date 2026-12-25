@@ -29,7 +29,10 @@ type ListEngagementInput struct {
 	WorkspaceID   string `query:"workspace_id" required:"true"`
 	Platform      string `query:"platform"`
 	AccountID     string `query:"account_id"`
+	AccountIDs    string `query:"account_ids" maxLength:"8000" doc:"Comma-separated channels; items of any of them"`
 	PublicationID string `query:"publication_id"`
+	IncludeOwn    bool   `query:"include_own" doc:"Also list what this workspace wrote under its posts (is_ours)"`
+	Order         string `query:"order" enum:"newest,oldest" default:"newest"`
 	Search        string `query:"search" maxLength:"200" doc:"Match comment, mention or review text and author name or handle, ignoring case"`
 	UnreadOnly    bool   `query:"unread_only"`
 	AnsweredOnly  bool   `query:"answered_only" doc:"Only items someone answered or marked answered"`
@@ -65,7 +68,7 @@ type EngagementActionInput struct {
 	ItemID string `path:"item_id"`
 	Body   struct {
 		WorkspaceID       string `json:"workspace_id" required:"true"`
-		Action            string `json:"action" enum:"reply,delete_reply,hide,delete,like,unlike" required:"true"`
+		Action            string `json:"action" enum:"reply,comment,delete_reply,hide,unhide,delete,like,unlike" required:"true" doc:"comment writes a new comment on the post this item belongs to; unhide shows a hidden comment again"`
 		Message           string `json:"message,omitempty"`
 		ClientOperationID string `json:"client_operation_id,omitempty" maxLength:"128"`
 	}
@@ -180,7 +183,8 @@ func (h *EngagementHandler) listEngagement(ctx context.Context, input *ListEngag
 		return nil, huma.Error400BadRequest("invalid engagement cursor")
 	}
 	page, err := h.engagement.ListEngagement(ctx, engagementActor(ctx), engagement.Query{
-		WorkspaceID: input.WorkspaceID, Platform: input.Platform, AccountID: input.AccountID,
+		WorkspaceID: input.WorkspaceID, Platform: input.Platform, AccountID: input.AccountID, AccountIDs: strings.FieldsFunc(input.AccountIDs, func(separator rune) bool { return separator == ',' }),
+		IncludeOwn: input.IncludeOwn, OldestFirst: input.Order == "oldest",
 		PublicationID: input.PublicationID, Kind: input.Kind, Search: input.Search, UnreadOnly: input.UnreadOnly, AnsweredOnly: input.AnsweredOnly,
 		FollowUpOnly: input.FollowUpOnly, Archived: input.Archived, Limit: input.Limit, Offset: input.Offset, Cursor: cursor,
 	})

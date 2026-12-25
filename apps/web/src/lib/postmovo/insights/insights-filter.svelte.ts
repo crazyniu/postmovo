@@ -3,8 +3,7 @@
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import type { SocialAccount } from '#lib/api/client.ts';
-import { getPlatformKey } from '#lib/utils.ts';
-import { groupAccountIds, type ChannelGroup } from '../channel-groups/groups.ts';
+import { chosenAccounts, type ChannelGroup } from '../channel-groups/groups.ts';
 import { rangeFilters, rangeFromURL, type RangeSelection } from './insights.ts';
 
 interface Context {
@@ -12,9 +11,6 @@ interface Context {
 	groups: readonly ChannelGroup[];
 	timeZone: string;
 }
-
-/** Stands for "no account": the choices together leave none. */
-const none = 'none';
 
 export function createInsightsFilter(context: () => Context) {
 	const listed = (name: string) =>
@@ -37,21 +33,9 @@ export function createInsightsFilter(context: () => Context) {
 	const tags = $derived(listed('tags'));
 
 	/** The accounts all choices leave; empty means every one. */
-	const accountIds = $derived.by((): string[] => {
-		if (!platforms.length && !groups.length) return accounts;
-		const inGroups = new Set(
-			context()
-				.groups.filter((group) => groups.includes(group.id))
-				.flatMap(groupAccountIds)
-		);
-		const kept = context().accounts.filter(
-			(account) =>
-				(!platforms.length || platforms.includes(getPlatformKey(account.platform))) &&
-				(!groups.length || inGroups.has(account.id)) &&
-				(!accounts.length || accounts.includes(account.id))
-		);
-		return kept.length ? kept.map((account) => account.id) : [none];
-	});
+	const accountIds = $derived(
+		chosenAccounts(context().accounts, context().groups, { platforms, groups, accounts })
+	);
 
 	return {
 		get selection() {
