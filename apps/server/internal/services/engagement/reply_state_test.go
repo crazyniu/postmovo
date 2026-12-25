@@ -2,6 +2,7 @@ package engagement
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"testing"
 	"time"
@@ -59,7 +60,9 @@ func TestReplyThatCannotBeSentWaitsForAnAnswerAgain(t *testing.T) {
 	var report models.UserNotification
 	require.NoError(t, s.db.NewSelect().Model(&report).
 		Where("user_id = 'u' AND type = ?", notifications.TypeReplyFailed).Limit(1).Scan(t.Context()))
-	require.Contains(t, report.PayloadJSON, `"publication_id":"p"`, "the report opens the comment's post")
+	var facts map[string]any
+	require.NoError(t, json.Unmarshal([]byte(report.PayloadJSON), &facts))
+	require.Equal(t, "p", facts["publication_id"], "the report opens the comment's post")
 
 	s.tokenSource = moderationTokens{}
 	require.NoError(t, runReply(t, s, "Thanks again", "third"))

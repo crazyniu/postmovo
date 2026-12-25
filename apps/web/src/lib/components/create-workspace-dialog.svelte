@@ -10,6 +10,7 @@
 	import { client } from '#lib/api/client.ts';
 	import { browserTimezone } from '#lib/browser-timezone.ts';
 	import type { components } from '#lib/api/types.js';
+	import { planDialog } from '#lib/postmovo/billing/plan-dialog-state.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { get } from 'svelte/store';
@@ -71,10 +72,16 @@
 			const organizationID = workspaceCtx.currentWorkspace?.organization_id?.trim() ?? '';
 			const body: components['schemas']['CreateWorkspaceInputBody'] = { name };
 			if (organizationID) body.organization_id = organizationID;
-			const { data, error: responseError } = await client.POST('/workspaces', {
+			const {
+				data,
+				error: responseError,
+				response
+			} = await client.POST('/workspaces', {
 				body
 			});
 			if (responseError || !data?.id) {
+				// The plan's limit is said here; the plans that go past it open above.
+				if (response.status === 402 && isCurrentRequest()) planDialog.show();
 				throw apiProblem({ error: responseError });
 			}
 			if (!isSameActor()) return;
