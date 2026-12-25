@@ -78,7 +78,14 @@ const home: typeof en = {
 		chatPrompt: '把这周的三条 Shorts 排到 YouTube、TikTok 和 Instagram，每天一条，下午 6 点发布。',
 		chatReply:
 			'搞定。我找到了你的三个视频，为每个平台各写了一段文案，并排在周一、周三和周五下午 6:00 发布。YouTube 的请在 PostMovo 里批准一下。',
-		chatDone: '已在 PostMovo 中排期'
+		chatDone: '已在 PostMovo 中排期',
+		chatApp: {
+			using: '正在使用 PostMovo',
+			newChat: '新聊天',
+			search: '搜索聊天',
+			library: '库',
+			ask: '有问题，尽管问'
+		}
 	},
 	youtube: {
 		title: '每个 YouTube 视频和每条回复都由你批准',

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { marketingRouteManifest } from '@openpost/social-images';
 import { postmovoTextWidth } from '@openpost/social-images/postmovo-site';
 import { GET } from '../../sitemap.xml/+server';
-import { channelList, features, indexablePaths, publicPaths } from '../site';
+import { agents, channelList, features, indexablePaths, publicPaths } from '../site';
 import { structuredDataForPage } from '../structured-data';
 import { alternatesFor, pageHead, pageMeta } from './head';
 import { loadMessages } from './load';
@@ -18,6 +18,7 @@ import {
 import enChannels from './messages/en/channels';
 import enFeatures from './messages/en/features';
 import en from './messages/en/index';
+import enMcp from './messages/en/mcp';
 
 // Messages are text, lists of text and named groups of them.
 type Texts = string | readonly Texts[] | { readonly [key: string]: Texts };
@@ -35,6 +36,8 @@ const featureTexts = import.meta.glob<{ default: Texts }>('./messages/*/features
 const channelTexts = import.meta.glob<{ default: Texts }>('./messages/*/channels.ts', {
 	eager: true
 });
+
+const mcpTexts = import.meta.glob<{ default: Texts }>('./messages/*/mcp.ts', { eager: true });
 
 const entry = (path: string) => {
 	const found = marketingRouteManifest.find((route) => route.path === path);
@@ -216,6 +219,7 @@ describe('sitemap', () => {
 			'https://postmovo.com/zh-cn/pricing',
 			'https://postmovo.com/channels/youtube',
 			'https://postmovo.com/fr/channels',
+			'https://postmovo.com/zh-tw/mcp',
 			'https://postmovo.com/ko/features/insights'
 		]) {
 			expect(block(loc), loc).toBeDefined();
@@ -248,7 +252,7 @@ describe('translations', () => {
 	};
 
 	test('messages are plain data, never code: they survive being written as JSON', () => {
-		for (const texts of [en, enFeatures, enChannels]) {
+		for (const texts of [en, enFeatures, enChannels, enMcp]) {
 			expect(JSON.parse(JSON.stringify(texts))).toEqual(texts);
 		}
 	});
@@ -263,17 +267,27 @@ describe('translations', () => {
 		}
 	});
 
-	// A language without these files would show its feature and channel pages in English.
-	test('every language has the feature and channel pages, with the keys of English', () => {
+	// A language without these files would show those pages in English.
+	test('every language has the feature, channel and MCP pages, with the keys of English', () => {
 		const codes = Object.keys(languages).map((file) => file.split('/')[2]);
 		for (const [files, english] of [
 			[featureTexts, enFeatures],
-			[channelTexts, enChannels]
+			[channelTexts, enChannels],
+			[mcpTexts, enMcp]
 		] as const) {
 			expect(Object.keys(files).map((file) => file.split('/')[2])).toEqual(codes);
 			for (const [file, module] of Object.entries(files)) {
 				expect(placeholderTree(module.default), file).toEqual(placeholderTree(english));
 			}
+		}
+	});
+
+	test("the MCP page's English client texts are the catalogue's", () => {
+		expect(enMcp.clients.surfaces).toEqual(
+			Object.fromEntries(agents.map((agent) => [agent.slug, agent.surface]))
+		);
+		for (const [slug, tagline] of Object.entries(enMcp.connect.taglines)) {
+			expect(agents.find((agent) => agent.slug === slug)?.tagline).toBe(tagline);
 		}
 	});
 

@@ -1,31 +1,35 @@
 <script lang="ts">
 	import ChannelTile from './ChannelTile.svelte';
+	import { fill, localize } from './i18n';
+	import type { McpMessages } from './i18n/messages/en/mcp';
 	import { reveal } from './motion';
 	import { channelList, channelName, docsLinks, openChannels } from './site';
 
 	// Every network a customer can connect, as a grid of links to its channel page.
+	let { texts }: { texts: McpMessages['platforms'] } = $props();
 </script>
 
 <ul class="pm-plist" use:reveal>
 	{#each channelList as channel (channel.slug)}
 		<li>
-			<a href="/channels/{channel.slug}">
+			<a href={localize(`/channels/${channel.slug}`)}>
 				<ChannelTile platform={channel.slug} size={26} />
 				<span>{channelName(channel)}</span>
 				{#if channel.live}<i class="pm-plist-live" aria-hidden="true"></i><span class="sr-only"
-						>(available now)</span
+						>{texts.availableNow}</span
 					>{/if}
 			</a>
 		</li>
 	{/each}
 </ul>
 <p class="pm-plist-note" use:reveal={{ delay: 100 }}>
-	<i class="pm-plist-live" aria-hidden="true"></i>{openChannels.length} of them are open today; the others
-	open as each network approves our app.
+	<i class="pm-plist-live" aria-hidden="true"></i>{fill(texts.open, {
+		live: openChannels.length
+	})}
 </p>
 <p class="pm-plist-note" use:reveal={{ delay: 160 }}>
-	On YouTube, every video and every reply to a comment waits until you approve it in PostMovo.
-	<a href={docsLinks.youtube}>How approval works</a>
+	{texts.youtube}
+	<a href={docsLinks.youtube}>{texts.approval}</a>
 </p>
 
 <style>

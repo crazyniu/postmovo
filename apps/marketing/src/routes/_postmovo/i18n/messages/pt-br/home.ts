@@ -79,7 +79,14 @@ const home: typeof en = {
 			'Agende os três Shorts desta semana no YouTube, no TikTok e no Instagram, um por dia, às 18h.',
 		chatReply:
 			'Pronto. Encontrei seus três vídeos, escrevi uma legenda para cada rede e coloquei tudo na fila para segunda, quarta e sexta, às 18h. Só falta você aprovar os do YouTube no PostMovo.',
-		chatDone: 'Agendado no PostMovo'
+		chatDone: 'Agendado no PostMovo',
+		chatApp: {
+			using: 'Usando o PostMovo',
+			newChat: 'Novo chat',
+			search: 'Buscar chats',
+			library: 'Biblioteca',
+			ask: 'Pergunte alguma coisa'
+		}
 	},
 	youtube: {
 		title: 'Você aprova cada vídeo e cada resposta no YouTube',

@@ -79,7 +79,14 @@ const home: typeof en = {
 			'Plane die drei Shorts dieser Woche für YouTube, TikTok und Instagram, eins pro Tag um 18 Uhr.',
 		chatReply:
 			'Erledigt. Ich habe deine drei Videos gefunden, für jedes Netzwerk eine Caption geschrieben und sie für Mo, Mi und Fr um 18:00 Uhr eingeplant. Gib die für YouTube bitte noch in PostMovo frei.',
-		chatDone: 'In PostMovo geplant'
+		chatDone: 'In PostMovo geplant',
+		chatApp: {
+			using: 'Nutzt PostMovo',
+			newChat: 'Neuer Chat',
+			search: 'Chats suchen',
+			library: 'Bibliothek',
+			ask: 'Frag irgendetwas'
+		}
 	},
 	youtube: {
 		title: 'Du gibst jeden YouTube-Upload und jede Antwort frei',

@@ -48,6 +48,12 @@ const pages: typeof en = {
 		description:
 			'帖子写一次，按平台调整内容，一次定时发布到 YouTube、TikTok、Bluesky、Mastodon、Discord、Telegram 等社交平台。'
 	},
+	// The page about the MCP server.
+	mcp: {
+		title: '面向 AI 智能体的社交媒体 MCP 服务器 - PostMovo',
+		description:
+			'通过 PostMovo 的 MCP 服务器，Claude、ChatGPT、Cursor、Codex 和任何 MCP 客户端都能排期和发布帖子。粘贴一个网址并登录即可，不用 API 密钥。'
+	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} 排期工具：{formats}定时发布 - PostMovo',

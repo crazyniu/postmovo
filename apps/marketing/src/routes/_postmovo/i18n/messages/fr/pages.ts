@@ -45,6 +45,12 @@ const pages: typeof en = {
 		description:
 			'Rédigez une publication, adaptez-la à chaque réseau et programmez-la partout d’un coup : YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram, etc.'
 	},
+	// The page about the MCP server.
+	mcp: {
+		title: 'Serveur MCP réseaux sociaux pour agents IA - PostMovo',
+		description:
+			'Avec le serveur MCP de PostMovo, Claude, ChatGPT, Cursor, Codex et tout client MCP programment et publient. Collez une URL, connectez-vous : aucune clé API.'
+	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Programmer sur {name} : {formats} - PostMovo',

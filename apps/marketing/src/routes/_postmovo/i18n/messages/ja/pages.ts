@@ -46,6 +46,12 @@ const pages: typeof en = {
 		description:
 			'投稿は一度書くだけ。SNSごとに調整して、YouTube、TikTok、Bluesky、Mastodon、Discord、Telegramなどへまとめて予約投稿できます。'
 	},
+	// The page about the MCP server.
+	mcp: {
+		title: 'AIエージェント向けSNS用MCPサーバー - PostMovo',
+		description:
+			'PostMovoのMCPサーバーなら、Claude、ChatGPT、Cursor、Codexなどから予約投稿と公開ができます。URLを貼ってログインするだけ。APIキーは不要です。'
+	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name}予約投稿ツール：{formats} - PostMovo',

@@ -1,14 +1,19 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
+	import { fill } from './i18n';
+	import type { McpMessages } from './i18n/messages/en/mcp';
 
 	let {
 		label,
 		code,
+		texts,
 		wrap = false
 	}: {
 		label: string;
 		code: string;
+		/** The words on the copy button. */
+		texts: McpMessages['copy'];
 		/** Plain words that wrap, not lines of code. */
 		wrap?: boolean;
 	} = $props();
@@ -32,10 +37,12 @@
 		<button
 			type="button"
 			onclick={copy}
-			aria-label="Copy {label}"
+			aria-label={fill(texts.aria, { label })}
 			data-copied={copied ? '' : undefined}
 		>
-			{#if copied}<Check aria-hidden="true" />Copied{:else}<Copy aria-hidden="true" />Copy{/if}
+			{#if copied}<Check aria-hidden="true" />{texts.copied}{:else}<Copy
+					aria-hidden="true"
+				/>{texts.copy}{/if}
 		</button>
 	</div>
 	<!-- Long lines scroll sideways, so the keyboard has to reach the box. -->
