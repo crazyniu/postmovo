@@ -1,28 +1,24 @@
 <script lang="ts">
-	// The first steps: hand PostMovo to an AI agent and ask it for something.
+	// The first steps: hand PostMovo to an AI agent, or write a post by hand.
+	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { ui } from '#lib/stores/ui.svelte.ts';
 	import SetupPrompt from '../assistants/setup-prompt.svelte';
-	import CopyLine from '../kit/copy-line.svelte';
 	import PlatformTile from '../platform-tile.svelte';
 	import HomeCard from './home-card.svelte';
 	import Step from './step.svelte';
 
 	let {
 		connected,
-		canEdit
+		canPost
 	}: {
 		/** How many assistants are signed in to this account. */
 		connected: number;
-		canEdit: boolean;
+		/** May write posts, and there is a channel for them. */
+		canPost: boolean;
 	} = $props();
-
-	const wishes = $derived([
-		m.postmovo_integrations_prompt_week(),
-		...(canEdit ? [m.postmovo_integrations_prompt_write()] : []),
-		m.postmovo_integrations_prompt_failed()
-	]);
 
 	const terminal = ['> Set up PostMovo for me', '✓ Signed in', '✓ Ready to post'];
 	const request =
@@ -32,6 +28,10 @@
 		{ platform: 'tiktok', at: '12:30' },
 		{ platform: 'pinterest', at: '18:00' }
 	];
+
+	function startPost(event: MouseEvent) {
+		if (!ui.startNewPost()) event.preventDefault();
+	}
 </script>
 
 {#snippet picture()}
@@ -78,10 +78,20 @@
 >
 	<ol>
 		<Step number={1} title={m.postmovo_home_paste_title()}><SetupPrompt /></Step>
-		<Step number={2} title={m.postmovo_home_try_title()}>
-			{#each wishes as wish (wish)}
-				<CopyLine value={wish} label={m.postmovo_home_try_title()} />
-			{/each}
-		</Step>
+		{#if canPost}
+			<Step number={2} title={m.postmovo_home_write_title()}>
+				<div class="flex flex-wrap gap-2">
+					<Button
+						variant="outline"
+						href={resolveAppPath('/')}
+						onclick={startPost}
+						data-testid="home-new-post">{m.common_new_post()}</Button
+					>
+					<Button variant="outline" href={resolveAppPath('/create/templates')}
+						>{m.common_templates()}</Button
+					>
+				</div>
+			</Step>
+		{/if}
 	</ol>
 </HomeCard>
