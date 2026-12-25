@@ -215,12 +215,12 @@
 		</p>
 		<ol>
 			<li>
-				To disconnect a social account, open <a href="https://app.postmovo.com/accounts">Accounts</a
-				>
-				and choose <strong>Remove connection</strong>. If several destinations share a grant, choose
-				<strong>Remove saved authorization</strong>
-				to remove its saved credentials. To revoke access at the social network, also remove the app in
-				that network's settings. For Facebook-linked accounts, check
+				To disconnect a social account, open
+				<a href="https://app.postmovo.com/connections">Connections</a>, choose
+				<strong>Disconnect</strong> in the channel's menu and confirm. PostMovo then removes its
+				saved sign-in. If several channels share one sign-in, it is removed with the last of them.
+				To revoke access at the social network, also remove the app in that network's settings. For
+				Facebook-linked accounts, check
 				<a href="https://www.facebook.com/settings?tab=business_tools"
 					>Facebook Business Integrations</a
 				>.
