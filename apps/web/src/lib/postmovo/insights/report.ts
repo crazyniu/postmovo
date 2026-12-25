@@ -31,7 +31,7 @@ export function headlines(summary: Overview['summary']): ReportKpi[] {
 		{ label: m.common_reach(), value: measured(summary.reach) },
 		{
 			label: m.analytics_engagement_rate(),
-			value: rateText(engagementRate(summary.rated_engagement, summary.visibility))
+			value: rateText(engagementRate(summary.rated_engagement, summary.rated_visibility))
 		}
 	];
 	// Numbers only some networks report join when one did.
@@ -132,7 +132,7 @@ export function reportContent({
 					row.followers === undefined ? '–' : compact(row.followers),
 					measured(row.engagement) || '–',
 					measured(row.visibility) || '–',
-					rateText(engagementRate(row.rated_engagement, row.visibility)) || '–'
+					rateText(engagementRate(row.rated_engagement, row.rated_visibility)) || '–'
 				]
 			}))
 		}

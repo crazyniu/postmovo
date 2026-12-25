@@ -165,7 +165,7 @@ func mcpAnalyticsFromOverview(overview analyticsservice.Overview) mcpAnalyticsRe
 	}
 	for _, channel := range overview.Performance {
 		report.Channels = append(report.Channels, mcpAnalyticsChannel{
-			MCPAnalyticsNumbers: mcpNumbers(channel.Published, channel.Visibility, channel.Engagement, channel.RatedEngagement),
+			MCPAnalyticsNumbers: mcpNumbers(channel.Published, channel.Visibility, channel.Engagement, channel.RatedEngagement, channel.RatedVisibility),
 			AccountID:           channel.AccountID, Platform: channel.Platform, Username: channel.Username,
 			Followers: channel.Followers, FollowerChange: channel.FollowerDelta,
 			Status: channel.Status, Error: errorsByAccount[channel.AccountID],
@@ -215,13 +215,13 @@ func mcpBestHours(hours []analyticsservice.PostHour) []mcpAnalyticsHour {
 }
 
 func mcpAnalyticsSummary(summary analyticsservice.Summary) MCPAnalyticsNumbers {
-	return mcpNumbers(summary.Published, summary.Visibility, summary.Engagement, summary.RatedEngagement)
+	return mcpNumbers(summary.Published, summary.Visibility, summary.Engagement, summary.RatedEngagement, summary.RatedVisibility)
 }
 
-func mcpNumbers(published int, views, engagement, rated analyticsservice.MetricSummary) MCPAnalyticsNumbers {
+func mcpNumbers(published int, views, engagement, rated, seen analyticsservice.MetricSummary) MCPAnalyticsNumbers {
 	numbers := MCPAnalyticsNumbers{Published: published, Views: mcpMeasured(views), Engagement: mcpMeasured(engagement)}
-	if rated.Measured > 0 && views.Value > 0 {
-		rate := 100 * float64(rated.Value) / float64(views.Value)
+	if rated.Measured > 0 && seen.Value > 0 {
+		rate := 100 * float64(rated.Value) / float64(seen.Value)
 		numbers.EngagementRate = &rate
 	}
 	return numbers

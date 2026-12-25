@@ -961,7 +961,11 @@
 					},
 					"rated_engagement": {
 						"$ref": "#/components/schemas/MetricSummary",
-						"description": "Engagement of the posts that also report visibility; divide it by visibility for the engagement rate"
+						"description": "Engagement of the posts that also report visibility; divide it by rated_visibility for the engagement rate"
+					},
+					"rated_visibility": {
+						"$ref": "#/components/schemas/MetricSummary",
+						"description": "Visibility of the posts that also report engagement"
 					},
 					"status": {
 						"type": "string"
@@ -982,6 +986,7 @@
 					"visibility",
 					"engagement",
 					"rated_engagement",
+					"rated_visibility",
 					"status"
 				],
 				"type": "object"
@@ -10225,6 +10230,9 @@
 					"rated_engagement": {
 						"$ref": "#/components/schemas/MetricSummary"
 					},
+					"rated_visibility": {
+						"$ref": "#/components/schemas/MetricSummary"
+					},
 					"visibility": {
 						"$ref": "#/components/schemas/MetricSummary"
 					}
@@ -10236,6 +10244,7 @@
 					"metrics",
 					"engagement",
 					"rated_engagement",
+					"rated_visibility",
 					"visibility"
 				],
 				"type": "object"
@@ -10263,6 +10272,9 @@
 					"rated_engagement": {
 						"$ref": "#/components/schemas/MetricSummary"
 					},
+					"rated_visibility": {
+						"$ref": "#/components/schemas/MetricSummary"
+					},
 					"visibility": {
 						"$ref": "#/components/schemas/MetricSummary"
 					}
@@ -10273,6 +10285,7 @@
 					"metrics",
 					"engagement",
 					"rated_engagement",
+					"rated_visibility",
 					"visibility"
 				],
 				"type": "object"
@@ -10303,6 +10316,9 @@
 					"rated_engagement": {
 						"$ref": "#/components/schemas/MetricSummary"
 					},
+					"rated_visibility": {
+						"$ref": "#/components/schemas/MetricSummary"
+					},
 					"visibility": {
 						"$ref": "#/components/schemas/MetricSummary"
 					},
@@ -10321,6 +10337,7 @@
 					"metrics",
 					"engagement",
 					"rated_engagement",
+					"rated_visibility",
 					"visibility"
 				],
 				"type": "object"
@@ -16273,7 +16290,11 @@
 					},
 					"rated_engagement": {
 						"$ref": "#/components/schemas/MetricSummary",
-						"description": "Engagement of the posts that also report visibility; divide it by visibility for the engagement rate"
+						"description": "Engagement of the posts that also report visibility; divide it by rated_visibility for the engagement rate"
+					},
+					"rated_visibility": {
+						"$ref": "#/components/schemas/MetricSummary",
+						"description": "Visibility of the posts that also report engagement"
 					},
 					"reach": {
 						"$ref": "#/components/schemas/MetricSummary"
@@ -16298,6 +16319,7 @@
 					"follower_scope",
 					"engagement",
 					"rated_engagement",
+					"rated_visibility",
 					"views",
 					"impressions",
 					"reach",

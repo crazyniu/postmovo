@@ -88,7 +88,7 @@
 	const best = $derived((overview?.highlights ?? []).find((post) => post.engagement > 0));
 	const stats = $derived.by((): Stat[] => {
 		if (!summary) return [];
-		const rate = engagementRate(summary.rated_engagement, summary.visibility);
+		const rate = engagementRate(summary.rated_engagement, summary.rated_visibility);
 		const before = previous?.summary;
 		const { followers } = summary;
 		// Where no network reports reach, how often posts were shown stands in for it.
@@ -101,7 +101,7 @@
 				value: rateText(rate),
 				change: moved(
 					rate,
-					before && engagementRate(before.rated_engagement, before.visibility),
+					before && engagementRate(before.rated_engagement, before.rated_visibility),
 					rateText
 				)
 			},
