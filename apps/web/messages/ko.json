@@ -2437,7 +2437,6 @@
 	"postmovo_connect_returning": "{site}(으)로 돌아가는 중…",
 	"postmovo_connect_return_now": "지금 돌아가기",
 	"postmovo_connect_expired_title": "이 링크는 만료되었습니다",
-	"postmovo_connect_expired": "연결 링크는 한 번만 사용할 수 있으며 30분 동안 유효합니다. {site}(으)로 돌아가 다시 시작하세요.",
 	"postmovo_connect_back": "{site}(으)로 돌아가기",
 	"postmovo_connect_invalid_title": "이 링크는 유효하지 않습니다",
 	"postmovo_connect_invalid": "링크 전체를 복사했는지 확인하거나 새 링크를 요청하세요.",

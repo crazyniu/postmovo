@@ -3,7 +3,7 @@ import { page as app } from '$app/state';
 import { QueryClientProvider } from '@tanstack/svelte-query';
 import { afterEach, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { m } from '#lib/paraglide/messages.js';
 import { client, type SocialAccount, type Workspace } from '#lib/api/client.ts';
 import { queryClient } from '#lib/query/client.ts';
@@ -86,6 +86,7 @@ function renderPage(
 		['/accounts', list],
 		['/accounts/providers', [provider('instagram'), provider('bluesky')]],
 		['/social-sets', []],
+		['/connect-links', { items: [], platforms: ['youtube'] }],
 		['/posting-schedules/channel-queue-counts', { items: queued }],
 		[
 			'/capabilities',
@@ -214,4 +215,31 @@ it('lists the networks to connect below the channels until a filter narrows them
 	await expect.element(bluesky).not.toHaveTextContent('connected');
 	address().search = '?status=paused';
 	await expect.element(bluesky).not.toBeInTheDocument();
+});
+
+it('offers a reconnect link where the network can sign in from one', async () => {
+	const copied = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+	const create = vi.spyOn(client, 'POST').mockResolvedValue({
+		data: { url: 'https://app.example/connect/new' },
+		response: new Response()
+	});
+	renderPage([
+		{ platform: 'youtube', needs_reconnect: true },
+		{ platform: 'bluesky', needs_reconnect: true },
+		{ platform: 'youtube' }
+	]);
+	const more = page.getByRole('button', { name: 'More actions' });
+	const item = page.getByRole('menuitem', { name: 'Copy reconnect link' });
+	for (const row of [1, 2]) {
+		await more.nth(row).click();
+		await expect.element(page.getByRole('menuitem', { name: 'Disconnect' })).toBeVisible();
+		await expect.element(item).not.toBeInTheDocument();
+		await userEvent.keyboard('{Escape}');
+	}
+	await more.first().click();
+	await item.click();
+	await expect.poll(() => copied.mock.calls).toEqual([['https://app.example/connect/new']]);
+	expect(create).toHaveBeenCalledExactlyOnceWith('/connect-links', {
+		body: { workspace_id: 'workspace-connections', platforms: ['youtube'], expires_in_days: 7 }
+	});
 });

@@ -5,11 +5,11 @@
 import type { ObjectMenuEntry } from '#lib/components/object-menu-entries.svelte';
 import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
-import { apiProblem, toUserMessage } from '#lib/errors.ts';
+import { apiProblem, toUserMessage, UserFacingError } from '#lib/errors.ts';
 import { getPlatformName } from '#lib/utils.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { serverWords } from '../server-words.ts';
-import type { Rendition } from './queue.ts';
+import type { Publication, Rendition } from './queue.ts';
 
 type NetworkDeletion = NonNullable<Rendition['network_deletion']>;
 type ErrorModel = components['schemas']['ErrorModel'];
@@ -89,6 +89,59 @@ export function withNetworkDeleteEntry(
 	const at = entries.findIndex((item) => item.id === 'delete');
 	if (at < 0) return [...entries, { kind: 'separator', id: 'before-network-delete' }, entry];
 	return [...entries.slice(0, at), entry, ...entries.slice(at)];
+}
+
+type Held = { renditions?: readonly SentRendition[] | null };
+type SentRendition = Pick<Rendition, 'platform' | 'status' | 'network_deletion'>;
+const heldBy = <R extends SentRendition>(post: { renditions?: readonly R[] | null }): R[] =>
+	(post.renditions ?? []).filter(
+		(rendition) => rendition.status === 'published' && !offNetwork(rendition)
+	);
+
+/** The networks posts are still on: those that can delete them, and those that cannot. */
+export function networksWithPosts(posts: readonly Held[]) {
+	const names = (supported: boolean) => [
+		...new Set(
+			posts
+				.flatMap(heldBy)
+				.filter((rendition) => (rendition.network_deletion?.supported === true) === supported)
+				.map((rendition) => getPlatformName(rendition.platform))
+		)
+	];
+	return { deleting: names(true), keeping: names(false) };
+}
+
+/**
+ * Deletes a post from every network it is on. Where one still has it afterwards
+ * this fails with each network's reason, so the post is not lost sight of here.
+ */
+export async function deleteFromEveryNetwork(
+	post: Pick<Publication, 'id' | 'workspace_id' | 'renditions'>,
+	accountName: (rendition: Rendition) => string,
+	remove: (target: DeletionTarget) => Promise<NetworkDeletionOutcome> = deleteFromNetwork
+): Promise<void> {
+	const refusals = await Promise.all(
+		heldBy(post).map(async (rendition) => {
+			const network = getPlatformName(rendition.platform);
+			const deletion = rendition.network_deletion;
+			if (!deletion?.supported)
+				return (
+					serverWords(deletion?.unsupported_reason ?? '') ||
+					m.postmovo_delete_from_network_unsupported({ network })
+				);
+			const outcome = await remove({
+				workspaceId: post.workspace_id,
+				publicationId: post.id,
+				accountId: rendition.social_account_id
+			});
+			if (outcome.kind === 'deleted') return '';
+			return outcome.kind === 'failed'
+				? `${network}: ${outcome.message}`
+				: m.postmovo_delete_from_network_reconnect({ network, account: accountName(rendition) });
+		})
+	);
+	const reasons = refusals.filter(Boolean);
+	if (reasons.length) throw new UserFacingError([...new Set(reasons)].join(' '));
 }
 
 export type NetworkDeletionOutcome =

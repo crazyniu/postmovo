@@ -1745,11 +1745,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List connect links
+         * @description The workspace's newest links with their state, and the networks a new link can offer.
+         */
+        get: operations["list-connect-links"];
         put?: never;
         /**
          * Create a connect link
-         * @description Creates a page where your end user connects a social account to this workspace without a PostMovo login. The link works for 30 minutes and connects one account (or several pages from one sign-in). Send the end user to url; they come back to return_url.
+         * @description Creates a page where your end user connects a social account to this workspace without a PostMovo login. The link works once, for 30 minutes unless expires_in_days says longer, and connects one account (or several pages from one sign-in). Send the end user to url; they come back to return_url.
          */
         post: operations["create-connect-link"];
         delete?: never;
@@ -1772,7 +1776,11 @@ export interface paths {
         get: operations["get-connect-link"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Revoke a connect link
+         * @description Ends a link that has not been used. It then reads as expired. Accounts connected through a used link are disconnected on their own.
+         */
+        delete: operations["revoke-connect-link"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6746,15 +6754,28 @@ export interface components {
             platform?: string;
             /** @description Networks the end user can choose from */
             platforms: string[] | null;
+            /** @description Empty when the link has no site to go back to */
             return_url: string;
             /**
              * @description failed means the last attempt failed; the end user can try again until the link expires
              * @enum {string}
              */
             status: "open" | "selecting" | "connected" | "failed" | "expired";
-            /** @description The page to send the end user to; returned only when the link is created */
+            /** @description The page to send the end user to; returned when the link is created, and in the list while it still works */
             url?: string;
             workspace_id: string;
+        };
+        ConnectLinksOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ConnectLinksOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description The newest 50 links */
+            items: components["schemas"]["ConnectLink"][] | null;
+            /** @description Networks a new link can offer now */
+            platforms: string[] | null;
         };
         ContentConstraint: {
             alt_text: components["schemas"]["TextConstraint"];
@@ -6920,10 +6941,15 @@ export interface components {
              * @example https://example.com/api/v1/schemas/CreateConnectLinkInputBody.json
              */
             readonly $schema?: string;
+            /**
+             * Format: int64
+             * @description How long the link works; omit for 30 minutes
+             */
+            expires_in_days?: number;
             /** @description Limit the networks offered; omit to offer every network available */
             platforms?: string[] | null;
-            /** @description Where the end user goes when they finish or cancel: an https URL (http only on a private network). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids. */
-            return_url: string;
+            /** @description Where the end user goes when they finish or cancel: an https URL (http only on a private network). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids. Without it the page ends by saying that it can be closed. */
+            return_url?: string;
             workspace_id: string;
         };
         CreateExternalWebhookInputBody: {
@@ -20400,6 +20426,56 @@ export interface operations {
             };
         };
     };
+    "list-connect-links": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectLinksOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "create-connect-link": {
         parameters: {
             query?: never;
@@ -20494,6 +20570,74 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "revoke-connect-link": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

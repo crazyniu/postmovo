@@ -2437,7 +2437,6 @@
 	"postmovo_connect_returning": "Возвращаем вас на {site}…",
 	"postmovo_connect_return_now": "Вернуться сейчас",
 	"postmovo_connect_expired_title": "Срок действия ссылки истёк",
-	"postmovo_connect_expired": "Ссылку для подключения можно использовать один раз в течение 30 минут. Вернитесь на {site} и начните заново.",
 	"postmovo_connect_back": "Вернуться на {site}",
 	"postmovo_connect_invalid_title": "Недействительная ссылка",
 	"postmovo_connect_invalid": "Проверьте, что скопировали ссылку целиком, или запросите новую.",

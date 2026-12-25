@@ -1,11 +1,11 @@
 /** How many posts of a selection are deleted at the same time. */
 const atOnce = 4;
 
-/** Deletes each post. One that is refused stops none of the others: it comes back with the reason. */
+/** Deletes each post. One that is refused stops none of the others: it comes back, and why. */
 export async function deleteEach<Post>(
 	posts: readonly Post[],
 	remove: (post: Post) => Promise<void>
-): Promise<{ kept: Post[]; cause?: unknown }> {
+): Promise<{ kept: Post[]; causes: unknown[] }> {
 	const waiting = [...posts];
 	const refused = new Map<Post, unknown>();
 	const work = async () => {
@@ -19,5 +19,5 @@ export async function deleteEach<Post>(
 	};
 	await Promise.all(Array.from({ length: atOnce }, work));
 	const kept = posts.filter((post) => refused.has(post));
-	return { kept, cause: kept.length ? refused.get(kept[0]!) : undefined };
+	return { kept, causes: kept.map((post) => refused.get(post)) };
 }

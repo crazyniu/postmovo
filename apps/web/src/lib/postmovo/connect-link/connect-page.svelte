@@ -34,12 +34,14 @@
 
 	const platforms = $derived(data?.platforms ?? []);
 	const host = $derived(data?.return_host ?? '');
+	/** Who asks for the channel: the site that sent the link, else the workspace. */
+	const asker = $derived(host || (data?.workspace_name ?? ''));
 
 	async function load() {
 		try {
 			data = await loadConnectPage(token);
 			loadFailure = '';
-			if (data.status === 'connected') {
+			if (data.status === 'connected' && data.return_url) {
 				clearTimeout(returnTimer);
 				returnTimer = setTimeout(goBack, returnDelay);
 			}
@@ -79,7 +81,8 @@
 		actionFailure = '';
 		try {
 			data = await chooseAccounts(token, chosen);
-			if (data.status === 'connected') returnTimer = setTimeout(goBack, returnDelay);
+			if (data.status === 'connected' && data.return_url)
+				returnTimer = setTimeout(goBack, returnDelay);
 		} catch {
 			actionFailure = m.postmovo_connect_start_failed();
 		} finally {
@@ -121,18 +124,20 @@
 		if (loadFailure || !data) return undefined;
 		switch (data.status) {
 			case 'expired':
-				return m.postmovo_connect_expired({ site: host });
+				return m.postmovo_connect_expired_ask({ name: asker });
 			case 'connected':
-				return m.postmovo_connect_returning({ site: host });
+				return host
+					? m.postmovo_connect_returning({ site: host })
+					: m.postmovo_connect_close_page();
 			case 'selecting':
 				if (data.platform === 'slack') return m.postmovo_slack_channel_selection();
 				return m.postmovo_connect_choose({ network: getPlatformName(data.platform ?? '') });
 		}
 		if (!platforms.length) return m.postmovo_connect_none();
 		if (platforms.length === 1) {
-			return m.postmovo_connect_one({ site: host, network: getPlatformName(platforms[0]) });
+			return m.postmovo_connect_one({ site: asker, network: getPlatformName(platforms[0]) });
 		}
-		return m.postmovo_connect_intro({ site: host });
+		return m.postmovo_connect_intro({ site: asker });
 	});
 </script>
 
@@ -162,11 +167,15 @@
 		{#if loadFailure === 'error'}
 			<Button class="min-h-11 w-full" onclick={load}>{m.common_retry()}</Button>
 		{:else if data?.status === 'expired'}
-			<Button class="min-h-11 w-full" onclick={goBack}
-				>{m.postmovo_connect_back({ site: host })}</Button
-			>
+			{#if host}
+				<Button class="min-h-11 w-full" onclick={goBack}
+					>{m.postmovo_connect_back({ site: host })}</Button
+				>
+			{/if}
 		{:else if data?.status === 'connected'}
-			<Button class="min-h-11 w-full" onclick={goBack}>{m.postmovo_connect_return_now()}</Button>
+			{#if host}
+				<Button class="min-h-11 w-full" onclick={goBack}>{m.postmovo_connect_return_now()}</Button>
+			{/if}
 		{:else if data?.status === 'selecting'}
 			<ul class="max-h-96 divide-y overflow-y-auto rounded-xl border">
 				{#each data.options ?? [] as option (option.id)}
@@ -229,9 +238,11 @@
 					{/each}
 				</ul>
 			{/if}
-			<Button variant="ghost" class="min-h-11 w-full" onclick={goBack}
-				>{m.postmovo_connect_cancel({ site: host })}</Button
-			>
+			{#if host}
+				<Button variant="ghost" class="min-h-11 w-full" onclick={goBack}
+					>{m.postmovo_connect_cancel({ site: host })}</Button
+				>
+			{/if}
 		{/if}
 		{#if data || loadFailure}
 			<p class="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">

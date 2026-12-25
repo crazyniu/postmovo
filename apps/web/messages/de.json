@@ -2437,7 +2437,6 @@
 	"postmovo_connect_returning": "Du wirst zurück zu {site} geleitet…",
 	"postmovo_connect_return_now": "Jetzt zurückkehren",
 	"postmovo_connect_expired_title": "Dieser Link ist abgelaufen",
-	"postmovo_connect_expired": "Verbindungslinks funktionieren einmalig und 30 Minuten lang. Geh zurück zu {site} und starte erneut.",
 	"postmovo_connect_back": "Zurück zu {site}",
 	"postmovo_connect_invalid_title": "Dieser Link ist ungültig",
 	"postmovo_connect_invalid": "Prüfe, ob du den vollständigen Link kopiert hast, oder fordere einen neuen an.",

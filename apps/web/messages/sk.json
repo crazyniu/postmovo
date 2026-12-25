@@ -2437,7 +2437,6 @@
 	"postmovo_connect_returning": "Vraciame vás na {site}…",
 	"postmovo_connect_return_now": "Vrátiť sa teraz",
 	"postmovo_connect_expired_title": "Platnosť tohto odkazu vypršala",
-	"postmovo_connect_expired": "Odkazy na pripojenie fungujú iba raz a 30 minút. Vráťte sa na {site} a začnite znova.",
 	"postmovo_connect_back": "Späť na {site}",
 	"postmovo_connect_invalid_title": "Tento odkaz nie je platný",
 	"postmovo_connect_invalid": "Skontrolujte, či ste skopírovali celý odkaz, alebo požiadajte o nový.",

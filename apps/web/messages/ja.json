@@ -2437,7 +2437,6 @@
 	"postmovo_connect_returning": "{site}に戻っています…",
 	"postmovo_connect_return_now": "今すぐ戻る",
 	"postmovo_connect_expired_title": "このリンクは期限切れです",
-	"postmovo_connect_expired": "接続リンクは1回のみ、30分間有効です。{site}に戻って、もう一度始めてください。",
 	"postmovo_connect_back": "{site}に戻る",
 	"postmovo_connect_invalid_title": "このリンクは無効です",
 	"postmovo_connect_invalid": "リンク全体をコピーしたか確認するか、新しいリンクを依頼してください。",

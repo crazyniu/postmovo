@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { Spinner } from '@openpost/ui/components/spinner';
 	import * as AlertDialog from '@openpost/ui/components/alert-dialog';
@@ -15,6 +16,8 @@
 		description: string;
 		confirmLabel?: string;
 		cancelLabel?: string;
+		/** A choice to make before confirming. */
+		children?: Snippet;
 		onConfirm: () => DestructiveActionOutcome | Promise<DestructiveActionOutcome>;
 	}
 
@@ -24,6 +27,7 @@
 		description,
 		confirmLabel = m.common_delete(),
 		cancelLabel = m.common_cancel(),
+		children,
 		onConfirm
 	}: Props = $props();
 
@@ -60,6 +64,7 @@
 			<AlertDialog.Title>{title}</AlertDialog.Title>
 			<AlertDialog.Description>{description}</AlertDialog.Description>
 		</AlertDialog.Header>
+		{@render children?.()}
 		{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel disabled={pending}>{cancelLabel}</AlertDialog.Cancel>
