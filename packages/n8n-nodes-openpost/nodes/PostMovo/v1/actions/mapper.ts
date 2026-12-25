@@ -141,6 +141,11 @@ export function resultTotal(body: unknown, totalPath = "total"): number | undefi
   return Number.isFinite(total) && total >= 0 ? total : undefined;
 }
 
+/** How safe a second try of an action is. Checking a post is a POST that changes nothing. */
+export function retrySafety(mapper: GeneratedMapper): string {
+  return mapper.effect === "query" ? "natural" : mapper.idempotency;
+}
+
 export function shouldRetryPostMovo(input: {
   method: string;
   statusCode?: number;

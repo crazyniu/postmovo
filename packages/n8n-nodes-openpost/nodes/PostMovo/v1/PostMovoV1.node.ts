@@ -16,6 +16,7 @@ import {
   nextCursorFromHeaders,
   normalizeNodeValue,
   resultTotal,
+  retrySafety,
 } from "./actions/mapper";
 import { toPostMovoNodeError } from "./errors";
 import { uploadBinaryMedia } from "./media/uploadBinary";
@@ -121,7 +122,7 @@ export class PostMovoV1 implements INodeType {
             },
           });
           const response = await postMovoApiRequest(this, request.options, {
-            idempotency: mapper.idempotency,
+            idempotency: retrySafety(mapper),
           });
           const results = extractResult(response.body, mapper.result);
           for (const result of results) {

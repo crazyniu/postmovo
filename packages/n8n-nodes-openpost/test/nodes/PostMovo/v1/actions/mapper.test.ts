@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   buildPostMovoRequest,
   findRequestMapper,
+  retrySafety,
   shouldRetryPostMovo,
 } from "../../../../../nodes/PostMovo/v1/actions/mapper";
 
@@ -72,6 +73,12 @@ describe("PostMovo request mapper", () => {
     expect(shouldRetryPostMovo({ method: "GET", idempotency: "none" })).toBe(true);
     expect(shouldRetryPostMovo({ method: "POST", idempotency: "required" })).toBe(true);
     expect(shouldRetryPostMovo({ method: "POST", idempotency: "natural" })).toBe(true);
+  });
+
+  test("lets a check of a post run again and a change without a key not", () => {
+    expect(retrySafety(findRequestMapper("post", "validate"))).toBe("natural");
+    expect(retrySafety(findRequestMapper("post", "create"))).toBe("required");
+    expect(retrySafety(findRequestMapper("trackedLink", "update"))).toBe("none");
   });
 
   test("retries naturally idempotent completion requests only for transient failures", () => {
