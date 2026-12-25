@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"time"
@@ -25,13 +26,30 @@ func newPostWaitCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			deadline := time.Now().Add(timeout)
+			waitCtx, cancel := context.WithTimeout(cmd.Context(), timeout)
+			defer cancel()
+			lastStatus := ""
+			timedOut := func() error {
+				if err := cmd.Context().Err(); err != nil {
+					return err
+				}
+				if lastStatus != "" {
+					return fmt.Errorf("post %s is still %s after %s", args[0], lastStatus, timeout)
+				}
+				return fmt.Errorf("post %s did not finish after %s", args[0], timeout)
+			}
 			for {
-				post, err := client.GetPublication(cmd.Context(), args[0])
+				post, err := client.GetPublication(waitCtx, args[0])
+				// The deadline also bounds each HTTP read. A response that
+				// arrives after it cannot turn a timed-out wait into success.
+				if waitCtx.Err() != nil {
+					return timedOut()
+				}
 				if err != nil && !api.Interrupted(err) {
 					return err
 				}
 				if err == nil {
+					lastStatus = post.Status
 					if post.Status == "draft" || post.Status == "ready" {
 						return fmt.Errorf("post %s is a draft: schedule or publish it first", args[0])
 					}
@@ -42,15 +60,9 @@ func newPostWaitCmd() *cobra.Command {
 						return failedChannels(post)
 					}
 				}
-				if time.Now().Add(postPollInterval).After(deadline) {
-					if err != nil {
-						return err
-					}
-					return fmt.Errorf("post %s is still %s after %s", args[0], post.Status, timeout)
-				}
 				select {
-				case <-cmd.Context().Done():
-					return cmd.Context().Err()
+				case <-waitCtx.Done():
+					return timedOut()
 				case <-time.After(postPollInterval):
 				}
 			}
