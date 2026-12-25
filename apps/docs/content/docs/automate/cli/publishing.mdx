@@ -69,6 +69,16 @@ postmovo post queue <post-id>
 
 Each channel gives the post its next free time. `postmovo schedule list` shows the weekly times.
 
+A channel uses the workspace's times until it has its own. The first own time replaces them for that channel.
+
+```sh
+postmovo schedule create --account discord --day 1 --hour 9 --minute 30
+postmovo schedule list --account discord
+postmovo schedule goal discord --per-week 5
+```
+
+`--day` counts from 0, which is Sunday. `schedule goal` without `--per-week` shows the goals and the posts of the last seven days.
+
 ## Import posts from a CSV file
 
 Write one post per line. Only `text` or `media` is needed.
@@ -128,7 +138,35 @@ postmovo post create \
 
 `--privacy` is `private`, `unlisted` or `public`. Use `--content-profile short_video` for a Short. Once you schedule or publish the video, it waits until you [approve it in PostMovo](/automate/data-model#youtube-needs-your-approval).
 
-Before you use a new format, run `postmovo provider readiness --json`. Run `postmovo provider capabilities --provider youtube --json` to see the formats and settings a network accepts.
+Before you use a new format, run `postmovo provider readiness --json`.
+
+## Choose a playlist, category or board
+
+Each network has its own settings. See what one channel accepts, then look up the values only the network knows:
+
+```sh
+postmovo account settings youtube --format youtube.video
+postmovo account options youtube youtube_playlists --search launch
+```
+
+`settings` lists every key, whether it is required and its allowed values. Where **VALUES** names a source, `options` finds the value. Put the value, not the label, into the variant's `settings`:
+
+```json
+[
+  {
+    "social_account_id": "<account-id>",
+    "output_profile": "youtube.video",
+    "title": "Import walkthrough",
+    "settings": { "category_id": "28", "playlist_id": "<playlist-id>" }
+  }
+]
+```
+
+```sh
+postmovo post variants <post-id> --file ./variants.json
+```
+
+The file replaces every variant of the post, so list all its channels.
 
 ## Manage the media library
 
@@ -138,7 +176,7 @@ postmovo media list
 postmovo media usage
 ```
 
-`media update` changes alt text, `media prepare-image` makes a copy fitted to one channel, and `media delete` removes a file no post uses. See the [reference](/automate/cli/reference#postmovo-media).
+`media update` changes alt text, `media prepare-image` makes a copy fitted to one channel, and `media delete` moves a file no post uses to the trash. `media list --trash` shows the trash and `media restore` takes a file out of it. See the [reference](/automate/cli/reference#postmovo-media).
 
 ## Publish, cancel or change a post
 
@@ -149,6 +187,21 @@ postmovo post update <post-id> --content "Corrected text."
 ```
 
 `publish-now` publishes at once. `cancel` stops a scheduled post before it goes out. `update` changes a draft or a scheduled post.
+
+To move the post on some channels only, name them. The others keep their time:
+
+```sh
+postmovo post reschedule <post-id> discord --at "2026-12-29T09:00:00+01:00"
+```
+
+## Ask for approval
+
+```sh
+postmovo approval request <post-id> --reviewer <email> --note "Ready for Monday?"
+postmovo approval list --post <post-id>
+```
+
+The reviewer is a member of the workspace and decides in PostMovo. Give the draft its time first: an approved post is scheduled then, or in the next free queue time. See [approvals](/guides/approvals).
 
 <details>
 <summary>Threads and mentions</summary>

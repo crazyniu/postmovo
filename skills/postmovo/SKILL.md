@@ -54,6 +54,16 @@ postmovo post retry <post-id> <account-id> --json
 
 If a create fails with `retryable: true`, repeat the same command with the `request_id` from the error. A new ID could write a second post.
 
+A network's own settings, such as a playlist or a board, go into the variant's `settings`. Read the keys first and look values up; never guess one:
+
+```sh
+postmovo account settings youtube --format youtube.video --json
+postmovo account options youtube youtube_playlists --search launch --json
+postmovo post variants <post-id> --file variants.json --json   # replaces every variant
+```
+
+To move a post on one channel only, use `postmovo post reschedule <post-id> <account> --at <time>`. To ask a member for approval, use `postmovo approval request <post-id> --reviewer <email>`; only a person approves.
+
 For many posts, write a CSV with the columns `text,title,accounts,schedule,media,alt_text,tags`, run `postmovo post import posts.csv --dry-run --json`, show the plan, and import with `--yes` after the user agrees.
 
 ### Ideas, tags and templates
@@ -79,4 +89,4 @@ Run `postmovo <command> --help` when unsure of a flag. Every command: https://po
 
 ## With MCP
 
-The same work has a tool: `list_accounts`, `create_connect_link`, `create_post`, `schedule_post`, `list_tags`, `list_post_templates`, `get_idea_board`, `list_scratchpad`, `get_analytics`. Use `search_docs` for anything about PostMovo you are not sure of.
+The same work has a tool: `list_accounts`, `create_connect_link`, `get_channel_settings`, `list_channel_options`, `create_post`, `schedule_post`, `reschedule_variants`, `request_approval`, `list_posting_times`, `list_tags`, `list_post_templates`, `get_idea_board`, `list_scratchpad`, `get_analytics`. Use `search_docs` for anything about PostMovo you are not sure of.
