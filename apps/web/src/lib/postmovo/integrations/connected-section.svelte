@@ -23,7 +23,6 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { integrationTokens } from '../api/api.ts';
 	import AgentMark from '../home/agent-mark.svelte';
-	import { chatAgents } from '../home/guide.ts';
 	import SettingRow from '../kit/setting-row.svelte';
 	import SettingSection from '../kit/setting-section.svelte';
 	import { canWrite } from './connections.ts';
@@ -52,8 +51,8 @@
 				: m.postmovo_integrations_access_read()
 		});
 	}
-	const markOf = (name: string) =>
-		chatAgents.find((agent) => name.toLowerCase().startsWith(agent.name.toLowerCase()))?.id;
+	const marks = ['claude', 'chatgpt', 'grok', 'perplexity', 'cursor', 'openclaw'];
+	const markOf = (name: string) => marks.find((mark) => name.toLowerCase().startsWith(mark));
 	const workspaceName = (id: string) =>
 		workspaceCtx.workspaces.find((workspace) => workspace.id === id)?.name ?? id;
 

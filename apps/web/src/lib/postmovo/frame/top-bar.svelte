@@ -1,6 +1,6 @@
 <script lang="ts">
 	// PostMovo fork: the bar over every page from tablet width up: the sidebar's
-	// switch, where you are, the search box, and Feedback, Docs and Support.
+	// switch, where you are, the search box, and MCP, Docs and Support.
 	import { BookOpen, MessageCircle, PanelLeft, Search } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { Badge } from '@openpost/ui/components/badge';
@@ -14,7 +14,7 @@
 	import { formatShortcut } from '#lib/shortcuts.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { DOCS_URL, SUPPORT_URL } from '../support.ts';
-	import FeedbackButton from './feedback-button.svelte';
+	import McpButton from './mcp-button.svelte';
 	import { frameSection, frameTitle } from './navigation.ts';
 	import { pageTitle } from './page-title.svelte.ts';
 
@@ -69,7 +69,7 @@
 				<Kbd>{formatShortcut('mod+k')}</Kbd>
 			</Button>
 		{/if}
-		<FeedbackButton />
+		<McpButton />
 		<Button variant="outline" href={DOCS_URL} target="_blank" rel="noopener">
 			<BookOpen aria-hidden="true" />{m.postmovo_nav_docs()}
 		</Button>

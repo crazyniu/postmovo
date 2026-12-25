@@ -11,10 +11,9 @@
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import { aiConnections } from '../integrations/connections.ts';
 	import ScoreRow from '../scorecard/score-row.svelte';
-	import { createMcpAddress } from '../service-addresses.svelte.ts';
-	import AssistantsCard from './assistants-card.svelte';
 	import ChannelsCard from './channels-card.svelte';
 	import StartCard from './start-card.svelte';
+	import WriteCard from './write-card.svelte';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 
 	followLinkWorkspace();
@@ -28,7 +27,6 @@
 	const standing = createChannelStanding(() => workspaceId);
 	const tokensQuery = createQuery(() => apiTokensQueryOptions(developerQueryAPI));
 	const connected = $derived(aiConnections(tokensQuery.data ?? []).length);
-	const address = createMcpAddress();
 
 	const plan = createPlanStanding(() => workspaceId);
 	// A channel the plan locks sends nothing, so it needs no goal.
@@ -50,9 +48,9 @@
 					none={standing.none}
 					canConnect={Boolean(workspace?.can_connect)}
 				/>
-				<AssistantsCard server={address.current} {connected} />
+				{#if canEdit && standing.some}<WriteCard />{/if}
 			</div>
-			<StartCard server={address.current} canPost={canEdit && standing.some} {canEdit} />
+			<StartCard {connected} {canEdit} />
 		</div>
 		{#if standing.some}<ScoreRow goalChannelId={goalChannel?.id} />{/if}
 	</div>

@@ -7,7 +7,6 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import ListSearch from '#lib/components/list-search.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import ApiButton from '../api/api-button.svelte';
 	import CheckMenu from '../kit/check-menu.svelte';
 	import FilterMenu from '../kit/filter-menu.svelte';
 	import type { FilterGroup, PickOption } from '../kit/options.ts';
@@ -197,7 +196,6 @@
 			optionTestid="media-look"
 		/>
 	{/if}
-	<ApiButton page="media" />
 	{#if canUpload && !first}
 		<Button onclick={onupload} data-testid="media-add">
 			<ThemeIcon role="add" class="size-4" />{m.media_picker_add_media()}

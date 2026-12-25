@@ -11,6 +11,7 @@
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import AgentIcon from './AgentIcon.svelte';
 	import ChannelOrbit from './ChannelOrbit.svelte';
+	import CodeBlock from './CodeBlock.svelte';
 	import CtaBand from './CtaBand.svelte';
 	import Faq, { type FaqItem } from './Faq.svelte';
 	import HeroStage from './HeroStage.svelte';
@@ -18,7 +19,15 @@
 	import TerminalMock from './TerminalMock.svelte';
 	import { reveal } from './motion';
 	import { pricingLine } from './pricing';
-	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, mcpUrl, signupUrl } from './site';
+	import {
+		agentDocsUrl,
+		agents,
+		channelList,
+		docsLinks,
+		docsUrl,
+		setupPrompt,
+		signupUrl
+	} from './site';
 
 	const makers = [
 		{ name: 'OpenAI', slugs: ['chatgpt', 'codex'] },
@@ -168,7 +177,7 @@
 		label="PostMovo for AI agents"
 		title="AI Agent Social Media Posting"
 		bullets={[
-			`${agents.length} agents with step-by-step guides`,
+			'One prompt sets it up in any MCP client',
 			'MCP server, CLI and API for any other agent',
 			`Draft, schedule and publish to ${channelList.length} networks`
 		]}
@@ -190,13 +199,57 @@
 		{/snippet}
 	</HeroStage>
 
+	<section class="pm-sec" aria-labelledby="pm-hub-connect">
+		<div class="pm-wrap">
+			<div class="pm-sec-head" use:reveal>
+				<h2 id="pm-hub-connect">How do I connect any AI agent to PostMovo?</h2>
+				<p>Give your agent this prompt. It is the same for every agent.</p>
+			</div>
+			<div class="pm-hub-prompt" use:reveal>
+				<CodeBlock label="Setup prompt" code={setupPrompt} wrap />
+			</div>
+			<ol class="pm-grid3 pm-stepcards">
+				<li class="pm-box" use:reveal>
+					<span class="pm-num">1</span>
+					<h3>Paste the prompt</h3>
+					<p>
+						Your agent adds the PostMovo MCP server. If it cannot change its own settings, it shows
+						you where to click.
+					</p>
+					<TerminalMock lines={['$ Set up the PostMovo MCP server…', '✓ Added postmovo']} />
+				</li>
+				<li class="pm-box" use:reveal={{ delay: 90 }}>
+					<span class="pm-num">2</span>
+					<h3>Sign in and allow access</h3>
+					<p>Your agent opens a PostMovo sign-in. Pick the workspace and choose Allow access.</p>
+					<TerminalMock
+						lines={['> Opening PostMovo sign-in in your browser…', '✓ Connected to PostMovo']}
+					/>
+				</li>
+				<li class="pm-box" use:reveal={{ delay: 180 }}>
+					<span class="pm-num">3</span>
+					<h3>Ask it to post</h3>
+					<p>
+						Start with “list my channels”, then ask for drafts and review them on your calendar.
+					</p>
+					<TerminalMock
+						lines={[
+							'$ "Schedule a launch post to X and LinkedIn for 9am tomorrow."',
+							'> Scheduled 2 posts for tomorrow at 9:00 AM.'
+						]}
+					/>
+				</li>
+			</ol>
+		</div>
+	</section>
+
 	<section class="pm-sec" aria-labelledby="pm-hub-agents">
 		<div class="pm-wrap">
 			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-agents">Which AI agents can post to social media with PostMovo?</h2>
 				<p>
-					Each agent has its own guide with the exact setup. Pick yours, or use the MCP server or
-					CLI with any other agent.
+					The same prompt works in every agent that supports MCP. Each agent also has its own guide,
+					if you want to see every step.
 				</p>
 			</div>
 			<!-- A wide table scrolls sideways, so the keyboard has to reach the box. -->
@@ -261,48 +314,6 @@
 					</tbody>
 				</table>
 			</div>
-		</div>
-	</section>
-
-	<section class="pm-sec" aria-labelledby="pm-hub-connect">
-		<div class="pm-wrap">
-			<div class="pm-sec-head" use:reveal>
-				<h2 id="pm-hub-connect">How do I connect any AI agent to PostMovo?</h2>
-				<p>Three steps, the same for every agent. Most take a few minutes.</p>
-			</div>
-			<ol class="pm-grid3 pm-stepcards">
-				<li class="pm-box" use:reveal>
-					<span class="pm-num">1</span>
-					<h3>Add the PostMovo MCP server</h3>
-					<p>
-						Paste the link into your agent as a remote MCP server. In Claude Code it is one command.
-					</p>
-					<TerminalMock
-						lines={[`$ claude mcp add --transport http --scope user postmovo ${mcpUrl}`]}
-					/>
-				</li>
-				<li class="pm-box" use:reveal={{ delay: 90 }}>
-					<span class="pm-num">2</span>
-					<h3>Sign in and allow access</h3>
-					<p>Your agent opens a PostMovo sign-in. Pick the workspace and choose Allow access.</p>
-					<TerminalMock
-						lines={['> Opening PostMovo sign-in in your browser…', '✓ Connected to PostMovo']}
-					/>
-				</li>
-				<li class="pm-box" use:reveal={{ delay: 180 }}>
-					<span class="pm-num">3</span>
-					<h3>Ask it to post</h3>
-					<p>
-						Start with “list my channels”, then ask for drafts and review them on your calendar.
-					</p>
-					<TerminalMock
-						lines={[
-							'$ "Schedule a launch post to X and LinkedIn for 9am tomorrow."',
-							'> Scheduled 2 posts for tomorrow at 9:00 AM.'
-						]}
-					/>
-				</li>
-			</ol>
 		</div>
 	</section>
 
@@ -448,6 +459,11 @@
 </div>
 
 <style>
+	.pm-hub-prompt {
+		max-width: 860px;
+		margin: 0 auto 28px;
+	}
+
 	.pm-sec {
 		padding: 56px 0;
 	}

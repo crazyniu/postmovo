@@ -2,7 +2,16 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
 
-	let { label, code }: { label: string; code: string } = $props();
+	let {
+		label,
+		code,
+		wrap = false
+	}: {
+		label: string;
+		code: string;
+		/** Plain words that wrap, not lines of code. */
+		wrap?: boolean;
+	} = $props();
 	let copied = $state(false);
 
 	async function copy() {
@@ -31,7 +40,7 @@
 	</div>
 	<!-- Long lines scroll sideways, so the keyboard has to reach the box. -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<pre tabindex="0"><code>{code}</code></pre>
+	<pre tabindex="0" data-wrap={wrap ? '' : undefined}><code>{code}</code></pre>
 </div>
 
 <style>
@@ -115,5 +124,9 @@
 			monospace;
 		color: #dddddd;
 		white-space: pre;
+	}
+	pre[data-wrap] {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 </style>

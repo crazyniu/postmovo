@@ -29,7 +29,6 @@
 	import { showToast } from '#lib/toast.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import ApiButton from '../api/api-button.svelte';
 	import { channelGroupsQueryOptions } from '../channel-groups/api.ts';
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
@@ -452,7 +451,6 @@
 					{layoutKey}
 					calendar={!confined}
 				/>
-				<ApiButton page="posts" />
 				{#if canEdit}
 					<Button onclick={newPost} data-testid="posts-new">
 						<ThemeIcon role="add" class="size-4" />{m.common_create_post()}

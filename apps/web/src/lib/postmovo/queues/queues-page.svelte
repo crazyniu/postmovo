@@ -17,7 +17,6 @@
 	import { queryAPI } from '#lib/query/api.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
-	import ApiButton from '../api/api-button.svelte';
 	import { channelGroupsQueryOptions } from '../channel-groups/api.ts';
 	import { groupAccountIds } from '../channel-groups/groups.ts';
 	import FirstChannel from '../channels/first-channel.svelte';
@@ -220,7 +219,6 @@
 					onpick={(value) => (standing = value)}
 					testId="queues-status"
 				/>
-				<ApiButton page="queues" />
 			</Toolbar.Root>
 			<DataTable
 				label={m.postmovo_queues()}

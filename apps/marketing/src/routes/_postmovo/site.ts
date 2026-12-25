@@ -4,6 +4,7 @@ import {
 	postmovoAgents,
 	postmovoChannels,
 	postmovoFeatures,
+	postmovoMcpUrl,
 	postmovoNews,
 	postmovoPosts,
 	postmovoTopics,
@@ -21,6 +22,8 @@ export const signupUrl = `${appUrl}/register`;
 export const contactEmail = 'contact@postmovo.com';
 export const securityEmail = 'security@postmovo.com';
 export { postmovoMcpUrl as mcpUrl } from '@openpost/social-images/postmovo-site';
+/** What people paste into any agent to connect it; the app copies the same words in 16 languages. */
+export const setupPrompt = `Set up the PostMovo MCP server in this app. Name: postmovo. Address: ${postmovoMcpUrl} (Streamable HTTP, OAuth sign-in). Add it the way this app does it, keep my other settings and update an entry that already exists. Then guide me through the sign-in in the browser, check the connection and list the tools. Tell me if I have to restart. If you cannot change the settings yourself, show me where to click. Guides: https://postmovo.com/agents.md`;
 
 // The current developer documentation. It keeps its own look until it is restyled.
 export const docsUrl = 'https://postmovo.com/docs';
