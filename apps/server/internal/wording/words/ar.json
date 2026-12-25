@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "عرض الفيديو",
   "postmovo_notice_webhook_body": "تعذّر على PostMovo تسليم الأحداث إلى {host} عدة مرات متتالية. تحقّق من نقطة النهاية، ثم أعد إرسال عمليات التسليم الفاشلة.",
   "postmovo_notice_webhook_open": "فتح Webhooks",
+  "postmovo_notice_webhook_paused": "توقف Webhook مؤقتًا",
+  "postmovo_notice_webhook_paused_body": "لم يقبل {host} أي حدث طوال يوم، لذا توقف PostMovo عن الإرسال إليه. أصلحه ثم شغّله مجددًا.",
   "postmovo_notification_at_risk_body": "أعد ربط القناة قبل موعد نشرها المجدول التالي.",
   "postmovo_notification_at_risk_on": "أعد ربط {channel} قبل موعد نشرها المجدول التالي.",
   "postmovo_notification_at_risk_title": "المنشور المجدول معرّض للفشل",

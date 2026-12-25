@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "Video ansehen",
   "postmovo_notice_webhook_body": "PostMovo konnte Ereignisse mehrmals hintereinander nicht an {host} zustellen. Prüfe den Endpunkt und sende die fehlgeschlagenen Zustellungen dann erneut.",
   "postmovo_notice_webhook_open": "Webhooks öffnen",
+  "postmovo_notice_webhook_paused": "Webhook pausiert",
+  "postmovo_notice_webhook_paused_body": "{host} hat einen Tag lang kein Ereignis angenommen. PostMovo sendet deshalb nichts mehr dorthin. Behebe das Problem und schalte den Webhook dann wieder ein.",
   "postmovo_notification_at_risk_body": "Verbinde den Kanal vor dem nächsten geplanten Beitrag neu.",
   "postmovo_notification_at_risk_on": "Verbinde {channel} vor dem nächsten geplanten Beitrag neu.",
   "postmovo_notification_at_risk_title": "Geplanter Beitrag gefährdet",

@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "Zobacz wideo",
   "postmovo_notice_webhook_body": "PostMovo kilka razy z rzędu nie dostarczyło zdarzeń do {host}. Sprawdź endpoint, a potem wyślij ponownie nieudane dostawy.",
   "postmovo_notice_webhook_open": "Otwórz webhooki",
+  "postmovo_notice_webhook_paused": "Webhook wstrzymany",
+  "postmovo_notice_webhook_paused_body": "{host} przez cały dzień nie przyjął żadnego zdarzenia, więc PostMovo przestał je tam wysyłać. Usuń problem, a potem włącz webhook ponownie.",
   "postmovo_notification_at_risk_body": "Połącz kanał ponownie przed jego następnym zaplanowanym postem.",
   "postmovo_notification_at_risk_on": "Połącz {channel} ponownie przed jego następnym zaplanowanym postem.",
   "postmovo_notification_at_risk_title": "Zaplanowany post może się nie opublikować",

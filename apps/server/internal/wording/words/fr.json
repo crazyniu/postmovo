@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "Voir la vidéo",
   "postmovo_notice_webhook_body": "PostMovo n’a pas pu livrer d’événements à {host} plusieurs fois de suite. Vérifiez le point de terminaison, puis renvoyez les livraisons échouées.",
   "postmovo_notice_webhook_open": "Ouvrir les webhooks",
+  "postmovo_notice_webhook_paused": "Webhook en pause",
+  "postmovo_notice_webhook_paused_body": "{host} n’a accepté aucun événement pendant un jour. PostMovo a donc cessé les envois. Réparez-le, puis réactivez-le.",
   "postmovo_notification_at_risk_body": "Reconnectez le canal avant son prochain post programmé.",
   "postmovo_notification_at_risk_on": "Reconnectez {channel} avant son prochain post programmé.",
   "postmovo_notification_at_risk_title": "Le post programmé risque d’échouer",

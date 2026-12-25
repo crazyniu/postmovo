@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "Videoya bak",
   "postmovo_notice_webhook_body": "PostMovo, {host} adresine olayları art arda birkaç kez teslim edemedi. Uç noktayı kontrol et, sonra başarısız teslimatları yeniden gönder.",
   "postmovo_notice_webhook_open": "Webhook’ları aç",
+  "postmovo_notice_webhook_paused": "Webhook duraklatıldı",
+  "postmovo_notice_webhook_paused_body": "{host} bir gün boyunca hiçbir etkinliği kabul etmedi, bu yüzden PostMovo göndermeyi durdurdu. Sorunu gider, sonra webhook’u yeniden aç.",
   "postmovo_notification_at_risk_body": "Bir sonraki zamanlanmış gönderisinden önce kanalı yeniden bağla.",
   "postmovo_notification_at_risk_on": "Bir sonraki zamanlanmış gönderisinden önce {channel} kanalını yeniden bağla.",
   "postmovo_notification_at_risk_title": "Zamanlanmış gönderi risk altında",
