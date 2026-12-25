@@ -172,6 +172,15 @@ func (h *PlansHandler) previewXLinks(ctx context.Context, input *WorkspacePlanIn
 	return planCost(ctx, cost, err)
 }
 
+func (h *PlansHandler) checkoutXLinks(ctx context.Context, input *WorkspacePlanInput) (*PlanCheckoutOutput, error) {
+	organizationID, err := h.billingOrganization(ctx, input.ID)
+	if err != nil {
+		return nil, err
+	}
+	checkout, err := h.billing.CheckoutXLinks(ctx, organizationID)
+	return h.openCheckout(ctx, organizationID, checkout, err)
+}
+
 func (h *PlansHandler) buyXLinks(ctx context.Context, input *WorkspacePlanInput) (*PlanOutput, error) {
 	organizationID, err := h.billingOrganization(ctx, input.ID)
 	if err != nil {

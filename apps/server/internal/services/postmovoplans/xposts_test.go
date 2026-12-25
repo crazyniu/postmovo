@@ -124,12 +124,17 @@ func TestPostsWithALinkComeOutOfPacks(t *testing.T) {
 	require.Zero(t, posts.Used, "the trial's own posts stay")
 	refusedOnX(t, test.onX("shop", link, "third"), missing, true)
 
-	// A plan of a phone store has no card to charge. One that support gave has
-	// no bill at all.
+	// Who has a plan of a phone store can buy a pack on the web. A trial without
+	// a card can't, and a plan that support gave has no bill at all.
 	test.organization("phone", testNow)
 	require.NoError(t, test.plans.ApplySubscription(t.Context(), "phone", Subscription{Store: StoreAppStore, ID: "store", Status: "active", UpdatedAt: testNow, RenewsAt: testNow.AddDate(0, 1, 0)}, Team, "monthly"))
+	refusedOnX(t, test.onX("phone", link, "phone"), missing, true)
+	test.organization("trial", testNow)
+	test.insert(&models.OrganizationPlan{
+		OrganizationID: "trial", Plan: string(Free), TrialStartedAt: testNow, TrialEndsAt: testNow.AddDate(0, 0, TrialDays), UpdatedAt: testNow,
+	})
 	takeOut := "X charges extra for posts with a link, and this one has https://example.com. Take the link out to post it."
-	refusedOnX(t, test.onX("phone", link, "phone"), takeOut, false)
+	refusedOnX(t, test.onX("trial", link, "trial"), takeOut, false)
 	test.organization("ours", testNow)
 	_, err := test.plans.SetPlan(t.Context(), "ours", Agency, 0, "monthly")
 	require.NoError(t, err)
@@ -140,12 +145,13 @@ func TestPostsWithALinkComeOutOfPacks(t *testing.T) {
 	writing := func(organization string) error {
 		return test.plans.CheckXLink(t.Context(), "ws-"+organization, link)
 	}
-	refusedOnX(t, writing("phone"), takeOut, false)
+	refusedOnX(t, writing("trial"), takeOut, false)
 	require.NoError(t, writing("shop"))
-	require.NoError(t, writing("ours"))
-	_, err = test.plans.AddXLinks(t.Context(), "phone", "txn_2", 1)
-	require.NoError(t, err)
 	require.NoError(t, writing("phone"))
+	require.NoError(t, writing("ours"))
+	_, err = test.plans.AddXLinks(t.Context(), "trial", "txn_2", 1)
+	require.NoError(t, err)
+	require.NoError(t, writing("trial"))
 }
 
 func TestAPostXDidNotTakeIsGivenBack(t *testing.T) {

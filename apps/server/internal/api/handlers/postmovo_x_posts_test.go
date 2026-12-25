@@ -36,10 +36,12 @@ func TestAPostWaitsUntilXHasRoomForIt(t *testing.T) {
 // Publish is pressed for every network.
 func TestALinkForXIsRefusedWhileWriting(t *testing.T) {
 	t.Parallel()
-	_, plans := newPostWherePlansAreSold(t)
-	require.NoError(t, plans.ApplySubscription(t.Context(), "organization-1", postmovoplans.Subscription{
-		Store: postmovoplans.StoreAppStore, ID: "store", Status: "active", UpdatedAt: time.Now(), RenewsAt: time.Now().AddDate(0, 1, 0),
-	}, postmovoplans.Essentials, "monthly"))
+	test, plans := newPostWherePlansAreSold(t)
+	_, err := test.srv.db.NewInsert().Model(&models.OrganizationPlan{
+		OrganizationID: "organization-1", Plan: string(postmovoplans.Free),
+		TrialStartedAt: time.Now(), TrialEndsAt: time.Now().AddDate(0, 0, 14), UpdatedAt: time.Now(),
+	}).Exec(t.Context())
+	require.NoError(t, err)
 	handler := &CapabilityResolverHandler{entitlement: plans}
 	write := func(network, text string) capabilities.ResolvedCapability {
 		resolved := capabilities.ResolvedCapability{Compatible: true}

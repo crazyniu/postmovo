@@ -77,11 +77,10 @@ type xWindow struct {
 // an administrator gave, which nobody pays for, they count like the others.
 func (s Standing) packsForLinks() bool { return s.TrialActive || s.Subscription.Live() }
 
-// BuysXLinks reports whether a pack can be charged to the plan's subscription.
-// The phone stores sell none.
-func (s Standing) BuysXLinks() bool {
-	return s.Subscription.Live() && !s.Subscription.SoldByPhoneStore()
-}
+// BuysXLinks reports whether the organization can buy a pack: with the card of
+// its subscription, or in a payment of its own when a phone store collects for
+// the plan. The stores themselves sell none.
+func (s Standing) BuysXLinks() bool { return s.Subscription.Live() }
 
 func (s Standing) xWindow(at time.Time) xWindow {
 	if s.TrialActive && at.Before(s.TrialEndsAt) {

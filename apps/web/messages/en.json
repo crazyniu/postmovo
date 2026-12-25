@@ -3299,6 +3299,8 @@
 	"postmovo_x_links_body": "X charges us more for posts with a link. A pack adds {count} of them, and they don’t expire.",
 	"postmovo_x_links_pack": "{count} posts with a link",
 	"postmovo_x_links_once": "Paid once, tax included, with your plan’s payment method.",
+	"postmovo_x_links_once_here": "Paid once, tax included.",
+	"postmovo_x_links_confirming": "Your payment went through. The posts are being added now.",
 	"postmovo_pay_amount": "Pay {amount}",
 	"postmovo_x_links_waiting": "Your post is ready and goes out once they are added.",
 	"postmovo_x_links_admin": "Ask a workspace admin to add them.",

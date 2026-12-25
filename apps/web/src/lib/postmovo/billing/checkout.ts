@@ -105,6 +105,31 @@ export async function buyXLinks(workspaceId: string): Promise<boolean> {
 	return xLinksLeft(workspaceId) > before;
 }
 
+/** Prepares the payment of a pack for a plan bought in the phone app, which has no card here. */
+export async function startXLinksCheckout(workspaceId: string) {
+	return answer(
+		await client.POST('/workspaces/{id}/plan/x-links/checkout', inWorkspace(workspaceId))
+	);
+}
+
+/** Asks whether that payment went through; true once the posts are there. */
+export async function confirmXLinksCheckout(
+	workspaceId: string,
+	transactionId: string,
+	before: number
+): Promise<boolean> {
+	storePlan(
+		workspaceId,
+		answer(
+			await client.POST('/workspaces/{id}/plan/checkout/confirm', {
+				...inWorkspace(workspaceId),
+				body: { transaction_id: transactionId }
+			})
+		)
+	);
+	return xLinksLeft(workspaceId) > before;
+}
+
 /** What ending the free trial now costs, tax included. */
 export function startCostQueryOptions(workspaceId: string) {
 	return {

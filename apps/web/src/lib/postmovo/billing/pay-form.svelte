@@ -6,12 +6,12 @@
 	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Dialog from '@openpost/ui/components/dialog';
-	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { errorStatus, toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { moneyFromSmallestUnit } from './billing.ts';
 	import type { PlanCost } from './checkout.ts';
+	import CostLine from './cost-line.svelte';
 
 	interface Props {
 		/** What is paid for. */
@@ -63,17 +63,7 @@
 	}
 </script>
 
-<div class="grid gap-1 rounded-2xl border p-4">
-	<div class="flex items-baseline justify-between gap-4">
-		<span class="font-medium">{item}</span>
-		{#if amount}
-			<span class="text-2xl font-bold tabular-nums" data-testid="{testId}-cost">{amount}</span>
-		{:else if !failure}
-			<Skeleton class="h-8 w-20" />
-		{/if}
-	</div>
-	<p class="text-muted-foreground">{note}</p>
-</div>
+<CostLine {item} {note} {amount} loading={!failure} {testId} />
 {#if failure}
 	<InlineNotice tone="error" message={failure}>
 		{#snippet actions()}

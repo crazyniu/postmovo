@@ -231,18 +231,24 @@ func (s *Service) StartCheckout(ctx context.Context, organizationID string, orde
 	if err != nil {
 		return Checkout{}, err
 	}
+	transactionID, err := s.newTransaction(ctx, organizationID, price)
+	return Checkout{TransactionID: transactionID, Trial: trial}, err
+}
+
+// newTransaction prepares a payment for the browser to open.
+func (s *Service) newTransaction(ctx context.Context, organizationID, price string) (id string, err error) {
 	transaction, err := s.paddle.CreateTransaction(ctx, &paddle.CreateTransactionRequest{
 		Items:      []paddle.CreateTransactionItems{*paddle.NewCreateTransactionItemsTransactionItemFromCatalog(&paddle.TransactionItemFromCatalog{PriceID: price, Quantity: 1})},
 		CustomData: paddle.CustomData{organizationField: organizationID},
 	})
 	if err != nil {
-		return Checkout{}, paddleError("creating Paddle transaction", err)
+		return "", paddleError("creating Paddle transaction", err)
 	}
-	return Checkout{TransactionID: transaction.ID, Trial: trial}, nil
+	return transaction.ID, nil
 }
 
-// ConfirmCheckout reads the paid transaction from Paddle, so the plan starts
-// without waiting for the webhook. A payment still in progress changes nothing.
+// ConfirmCheckout reads the paid transaction from Paddle, so the plan starts, or
+// the pack of X posts with a link is there, without waiting for the webhook. A payment still in progress changes nothing.
 func (s *Service) ConfirmCheckout(ctx context.Context, organizationID, transactionID string) error {
 	transaction, err := s.transaction(ctx, transactionID)
 	if err != nil {
@@ -252,7 +258,7 @@ func (s *Service) ConfirmCheckout(ctx context.Context, organizationID, transacti
 		return refuse(http.StatusNotFound, "This payment belongs to another organization.")
 	}
 	if transaction.SubscriptionID == nil || *transaction.SubscriptionID == "" {
-		return nil
+		return s.addXLinks(ctx, organizationID, transaction)
 	}
 	return s.Sync(ctx, *transaction.SubscriptionID)
 }
@@ -354,15 +360,22 @@ func (s *Service) changeable(ctx context.Context, organizationID string, order O
 // further charge.
 func (s *Service) chargeable(ctx context.Context, organizationID string) (postmovoplans.Standing, error) {
 	standing, err := s.live(ctx, organizationID)
-	switch {
-	case err != nil:
+	if err != nil {
 		return postmovoplans.Standing{}, err
-	case standing.Subscription.PastDue():
-		return postmovoplans.Standing{}, refuse(http.StatusConflict, "The last payment failed. Update your payment method first.")
-	case !standing.Subscription.EndsAt.IsZero():
-		return postmovoplans.Standing{}, refuse(http.StatusConflict, "Your subscription is set to end. Keep it first, then change it.")
 	}
-	return standing, nil
+	return standing, inGoodOrder(standing.Subscription)
+}
+
+// inGoodOrder refuses to sell anything more on a subscription that is not paid
+// or about to end.
+func inGoodOrder(subscription postmovoplans.Subscription) error {
+	switch {
+	case subscription.PastDue():
+		return refuse(http.StatusConflict, "The last payment failed. Update your payment method first.")
+	case !subscription.EndsAt.IsZero():
+		return refuse(http.StatusConflict, "Your subscription is set to end. Keep it first, then change it.")
+	}
+	return nil
 }
 
 func (s *Service) live(ctx context.Context, organizationID string) (postmovoplans.Standing, error) {
