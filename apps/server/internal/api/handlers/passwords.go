@@ -186,9 +186,11 @@ func (h *AuthHandler) RequestPasswordReset(api huma.API) {
 			return nil, huma.Error503ServiceUnavailable("password reset is not configured for this instance")
 		}
 		email := strings.TrimSpace(strings.ToLower(input.Body.Email))
-		if !h.allowAuthAttempt(clientIP(ctx), "password-reset:ip", 10, time.Hour) ||
-			!h.allowAuthAttempt(email, "password-reset:email", 3, time.Hour) {
-			return nil, huma.Error429TooManyRequests("too many password reset requests")
+		if err := h.limitAttempt(clientIP(ctx), "password-reset:ip", 10, time.Hour, "password reset"); err != nil {
+			return nil, err
+		}
+		if err := h.limitAttempt(email, "password-reset:email", 3, time.Hour, "password reset"); err != nil {
+			return nil, err
 		}
 
 		out := &MessageOutput{}
@@ -261,8 +263,8 @@ func (h *AuthHandler) ResetPassword(api huma.API) {
 		Middlewares: huma.Middlewares{middleware.RequestMetadataMiddleware()},
 		Errors:      []int{400, 429},
 	}, func(ctx context.Context, input *ResetPasswordInput) (*ResetPasswordOutput, error) {
-		if !h.allowAuthAttempt(clientIP(ctx), "password-reset-confirm:ip", 10, time.Hour) {
-			return nil, huma.Error429TooManyRequests("too many password reset attempts")
+		if err := h.limitAttempt(clientIP(ctx), "password-reset-confirm:ip", 10, time.Hour, "password reset"); err != nil {
+			return nil, err
 		}
 		if err := auth.ValidateNewPassword(input.Body.NewPassword); err != nil {
 			return nil, huma.Error400BadRequest(err.Error())
@@ -358,8 +360,8 @@ func (h *AuthHandler) ChangePassword(api huma.API) {
 		Errors:      []int{400, 401, 429},
 	}, func(ctx context.Context, input *ChangePasswordInput) (*ChangePasswordOutput, error) {
 		userID := middleware.GetUserID(ctx)
-		if !h.allowAuthAttempt(userID, "password-change:user", 5, time.Hour) {
-			return nil, huma.Error429TooManyRequests("too many password change attempts")
+		if err := h.limitAttempt(userID, "password-change:user", 5, time.Hour, "password change"); err != nil {
+			return nil, err
 		}
 		if err := auth.ValidateNewPassword(input.Body.NewPassword); err != nil {
 			return nil, huma.Error400BadRequest(err.Error())

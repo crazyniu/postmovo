@@ -463,12 +463,12 @@ func (h *AuthHandler) validateRegistrationRequest(ctx context.Context, input *Re
 	if h.accountPolicy.Required && !acceptedLegal {
 		return false, huma.Error400BadRequest("accept the Terms of Service and Privacy Policy to continue")
 	}
-	if !h.allowAuthAttempt(clientIP(ctx), "register:ip", 10, time.Hour) {
-		return false, authRateLimited("account creation", time.Hour)
+	if err := h.limitAttempt(clientIP(ctx), "register:ip", 10, time.Hour, "account creation"); err != nil {
+		return false, err
 	}
 	normalizedEmail := strings.TrimSpace(strings.ToLower(input.Body.Email))
-	if !h.allowAuthAttempt(normalizedEmail, "register:email", 5, time.Hour) {
-		return false, authRateLimited("account creation", time.Hour)
+	if err := h.limitAttempt(normalizedEmail, "register:email", 5, time.Hour, "account creation"); err != nil {
+		return false, err
 	}
 	return acceptedLegal, nil
 }
@@ -590,11 +590,11 @@ func (h *AuthHandler) Login(api huma.API) {
 		Errors:      []int{401, 429},
 	}, func(ctx context.Context, input *LoginInput) (*AuthOutput, error) {
 		normalizedEmail := strings.TrimSpace(strings.ToLower(input.Body.Email))
-		if !h.allowAuthAttempt(clientIP(ctx), "login:ip", 20, 15*time.Minute) {
-			return nil, authRateLimited("sign-in", 15*time.Minute)
+		if err := h.limitAttempt(clientIP(ctx), "login:ip", 20, 15*time.Minute, "sign-in"); err != nil {
+			return nil, err
 		}
-		if !h.allowAuthAttempt(normalizedEmail, "login:email", 10, 15*time.Minute) {
-			return nil, authRateLimited("sign-in", 15*time.Minute)
+		if err := h.limitAttempt(normalizedEmail, "login:email", 10, 15*time.Minute, "sign-in"); err != nil {
+			return nil, err
 		}
 
 		user := new(models.User)
@@ -686,11 +686,8 @@ func (h *AuthHandler) VerifyTOTPLogin(api huma.API) {
 		if err != nil {
 			return nil, huma.Error401Unauthorized("This sign-in step expired. Sign in again.")
 		}
-		if !h.allowAuthAttempt(clientIP(ctx), "mfa:ip", 20, 15*time.Minute) {
-			return nil, authRateLimited("verification", 15*time.Minute)
-		}
-		if !h.allowAuthAttempt(challenge.UserID, "mfa:user", 10, 15*time.Minute) {
-			return nil, authRateLimited("verification", 15*time.Minute)
+		if err := h.limitVerification(ctx, challenge.UserID); err != nil {
+			return nil, err
 		}
 
 		user, err := h.getUserByID(ctx, challenge.UserID)
@@ -733,11 +730,8 @@ func (h *AuthHandler) VerifyRecoveryCodeLogin(api huma.API) {
 		if err != nil {
 			return nil, huma.Error401Unauthorized("This sign-in step expired. Sign in again.")
 		}
-		if !h.allowAuthAttempt(clientIP(ctx), "mfa:ip", 20, 15*time.Minute) {
-			return nil, authRateLimited("verification", 15*time.Minute)
-		}
-		if !h.allowAuthAttempt(challenge.UserID, "mfa:user", 10, 15*time.Minute) {
-			return nil, authRateLimited("verification", 15*time.Minute)
+		if err := h.limitVerification(ctx, challenge.UserID); err != nil {
+			return nil, err
 		}
 
 		var challengePayload loginChallengePayload
@@ -789,11 +783,35 @@ func authRateLimited(action string, window time.Duration) error {
 	)
 }
 
-func (h *AuthHandler) allowAuthAttempt(identifier, prefix string, limit int, window time.Duration) bool {
-	if h == nil || h.limiter == nil || identifier == "" {
-		return true
+// refusedByLimit answers an attempt the limiter did not let through. A counter
+// that could not be asked is no reached limit: the person can try again at once.
+func refusedByLimit(err, limited error) error {
+	if errors.Is(err, ratelimit.ErrUnavailable) {
+		return huma.ErrorWithHeaders(
+			huma.Error503ServiceUnavailable("PostMovo is busy. Try again in a moment."),
+			http.Header{"Retry-After": []string{"5"}},
+		)
 	}
-	return h.limiter.Allow(prefix+":"+identifier, limit, window)
+	return limited
+}
+
+// limitAttempt counts one attempt and returns the refusal when it may not go on.
+func (h *AuthHandler) limitAttempt(identifier, prefix string, limit int, window time.Duration, action string) error {
+	if h == nil || h.limiter == nil || identifier == "" {
+		return nil
+	}
+	if err := h.limiter.Check(prefix+":"+identifier, limit, window); err != nil {
+		return refusedByLimit(err, authRateLimited(action, window))
+	}
+	return nil
+}
+
+// limitVerification counts one try of a second sign-in step.
+func (h *AuthHandler) limitVerification(ctx context.Context, userID string) error {
+	if err := h.limitAttempt(clientIP(ctx), "mfa:ip", 20, 15*time.Minute, "verification"); err != nil {
+		return err
+	}
+	return h.limitAttempt(userID, "mfa:user", 10, 15*time.Minute, "verification")
 }
 
 func clientIP(ctx context.Context) string {
@@ -818,8 +836,8 @@ func (h *AuthHandler) BeginPasskeyLogin(api huma.API) {
 			return nil, huma.Error401Unauthorized("This sign-in step expired. Sign in again.")
 		}
 
-		if !h.allowAuthAttempt(clientIP(ctx), "mfa:ip", 20, 15*time.Minute) || !h.allowAuthAttempt(challenge.UserID, "mfa:user", 10, 15*time.Minute) {
-			return nil, authRateLimited("verification", 15*time.Minute)
+		if err := h.limitVerification(ctx, challenge.UserID); err != nil {
+			return nil, err
 		}
 
 		user, err := h.getUserByID(ctx, challenge.UserID)
@@ -885,8 +903,8 @@ func (h *AuthHandler) FinishPasskeyLogin(api huma.API) {
 			return nil, huma.Error401Unauthorized("This passkey request expired. Try again.")
 		}
 
-		if !h.allowAuthAttempt(clientIP(ctx), "mfa:ip", 20, 15*time.Minute) || !h.allowAuthAttempt(challenge.UserID, "mfa:user", 10, 15*time.Minute) {
-			return nil, authRateLimited("verification", 15*time.Minute)
+		if err := h.limitVerification(ctx, challenge.UserID); err != nil {
+			return nil, err
 		}
 
 		user, err := h.getUserByID(ctx, challenge.UserID)
@@ -2172,9 +2190,10 @@ func (h *AuthHandler) authorizeSensitiveAction(
 	currentPassword,
 	grant string,
 ) error {
-	if strings.TrimSpace(grant) == "" && currentPassword != "" &&
-		!h.allowAuthAttempt(user.ID, "reauth:user", 20, 15*time.Minute) {
-		return authRateLimited("confirmation", 15*time.Minute)
+	if strings.TrimSpace(grant) == "" && currentPassword != "" {
+		if err := h.limitAttempt(user.ID, "reauth:user", 20, 15*time.Minute, "confirmation"); err != nil {
+			return err
+		}
 	}
 	if h.identity != nil && strings.TrimSpace(grant) != "" {
 		if err := h.identity.ConsumeReauthGrant(
