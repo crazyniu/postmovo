@@ -3,7 +3,7 @@
 	import { play } from './motion';
 
 	// The Ideas board with sample ideas. `before` is a column's count until the `moved` card,
-	// which the sample drags over from Ideas, lands in In progress.
+	// which the sample drags over from To Do, lands in In Progress.
 	// While the card around the sample is pointed at (`use:demo`), the `next` idea follows it, and
 	// `after` is the count from then on.
 	interface Column {
@@ -14,7 +14,7 @@
 	}
 	const columns: Column[] = [
 		{
-			name: 'Ideas',
+			name: 'To Do',
 			before: 3,
 			after: 1,
 			cards: [
@@ -23,13 +23,13 @@
 			]
 		},
 		{
-			name: 'In progress',
+			name: 'In Progress',
 			before: 0,
 			after: 2,
 			cards: [{ text: 'Sunrise hike vlog', tag: 'Short', image: 1, moved: true }]
 		},
 		{
-			name: 'Ready',
+			name: 'Done',
 			cards: [
 				{ text: 'Latte art in 30 seconds', tag: 'Reel', image: 0 },
 				{ text: 'Desk tour 2027', tag: 'Video' }
@@ -192,8 +192,8 @@
 	.pm-ideas:global([data-armed]) .pm-ideas-col > b i {
 		display: block;
 	}
-	/* Plays once on screen: cards rise column by column, then one idea is picked up over Ideas,
-	   carried into In progress and dropped, and both counts change as it lands. */
+	/* Plays once on screen: cards rise column by column, then one idea is picked up over To Do,
+	   carried into In Progress and dropped, and both counts change as it lands. */
 	.pm-ideas:global([data-armed]:not([data-seen])) .pm-ideas-card {
 		opacity: 0;
 	}
