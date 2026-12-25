@@ -2,7 +2,8 @@ name: Deploy site
 
 # Builds the public site (marketing and docs) and deploys it to Cloudflare Pages.
 # A pull request that touches the site or this workflow builds and tests it only.
-# CI calls this after it passes on the trunk; a manual run on the trunk deploys too.
+# CI calls this on the trunk beside its tests: the site is built meanwhile and goes out only after
+# `CI result` has passed. A manual run on the trunk deploys too.
 # Twice a day it looks for articles whose publishing day has come and deploys only when there is one;
 # the second time catches a run that GitHub left out
 # (docs/development/postmovo-articles.md).
@@ -29,6 +30,7 @@ on:
       - .github/workflows/deploy-site.yml
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -90,6 +92,11 @@ jobs:
         env:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
         run: bun run test -- e2e
+      - name: Wait until the checks have passed
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/wait-for-ci-result.sh
       - name: Remember the live sitemaps
         if: github.event_name != 'pull_request'
         continue-on-error: true

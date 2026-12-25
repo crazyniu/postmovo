@@ -3,7 +3,8 @@ name: Deploy app
 # Builds the PostMovo server image and deploys it to Cloudflare Containers.
 # A pull request that touches the deployment or how the web app is bundled builds the image and
 # opens the app in a browser only.
-# CI calls this after it passes on the trunk; a manual run on the trunk deploys too.
+# CI calls this on the trunk beside its tests: the image is built meanwhile, and nothing is uploaded
+# or changed before `CI result` has passed. A manual run on the trunk deploys too.
 on:
   workflow_call:
     secrets:
@@ -24,6 +25,7 @@ on:
       - tests/image/**
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -105,6 +107,11 @@ jobs:
           bun install --frozen-lockfile --ignore-scripts
           bun test
           bunx esbuild worker.js --bundle --format=esm --external:cloudflare:workers --outfile=/dev/null
+      - name: Wait until the checks have passed
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/wait-for-ci-result.sh
       - name: Upload the image
         if: github.event_name != 'pull_request'
         working-directory: deploy/cloudflare/app

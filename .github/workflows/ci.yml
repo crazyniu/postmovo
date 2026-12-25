@@ -11,8 +11,9 @@ name: CI
 # Changes that touch only Markdown or docs/ skip the backend and web
 # jobs, and `CI result` still passes. The phone app has its own job.
 #
-# On the trunk, a passing run then deploys what changed since the live versions:
-# the app (deploy-app.yml) and the public site (deploy-site.yml).
+# On the trunk, the run also deploys what changed since the live versions: the app
+# (deploy-app.yml) and the public site (deploy-site.yml). Both build beside the tests
+# and wait for `CI result` before they touch anything live.
 
 on:
   pull_request:
@@ -128,23 +129,34 @@ jobs:
           go-cache-save: ${{ github.event_name == 'push' && 'true' || 'false' }}
           install: "false"
           media: "true"
-      - if: matrix.shard == '1/2'
-        id: golangci
+      - env:
+          OPENPOST_GO_TEST_SHARD: ${{ matrix.shard }}
+        run: bun run test -- backend
+
+  backend-lint:
+    name: Backend lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          go: "true"
+          install: "false"
+      - id: golangci
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         continue-on-error: true
         with:
           version: v2.15.0
           install-only: true
       # GitHub release downloads fail intermittently; the module proxy does not.
-      - if: matrix.shard == '1/2' && steps.golangci.outcome == 'failure'
+      - if: steps.golangci.outcome == 'failure'
         run: |
           go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-      - if: matrix.shard == '1/2'
-        run: bun run lint -- backend && bun run lint -- cli
-      - env:
-          OPENPOST_GO_TEST_SHARD: ${{ matrix.shard }}
-        run: bun run test -- backend
+      - run: bun run lint -- backend && bun run lint -- cli
 
   web:
     name: Web
@@ -244,8 +256,18 @@ jobs:
       - name: Script tests
         if: success() || failure()
         run: bun test ./scripts ./tests/build/generate-agent-surfaces.test.mjs
+
+  tools:
+    name: Command-line tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          go: "true"
+          node: "true"
       - name: Command-line tool
-        if: success() || failure()
         run: |
           (cd apps/cli && go test -count=1 ./...)
           bun run check -- npm-packages
@@ -256,7 +278,7 @@ jobs:
   result:
     name: CI result
     if: always()
-    needs: [changes, backend, web, components, mobile, repository]
+    needs: [changes, backend, backend-lint, web, components, mobile, repository, tools]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -272,8 +294,11 @@ jobs:
 
   deploy-app:
     name: Deploy app
-    if: ${{ !cancelled() && needs.result.result == 'success' && needs.changes.outputs.app == 'true' }}
-    needs: [changes, result]
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/deploy-app.yml
     secrets:
       CLOUDFLARE_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
@@ -281,8 +306,11 @@ jobs:
 
   deploy-site:
     name: Deploy site
-    if: ${{ !cancelled() && needs.result.result == 'success' && needs.changes.outputs.site == 'true' }}
-    needs: [changes, result]
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/deploy-site.yml
     secrets:
       CLOUDFLARE_PAGES_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
