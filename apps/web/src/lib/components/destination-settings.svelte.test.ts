@@ -738,7 +738,10 @@ describe('PostMovo settings of single networks', () => {
 		if (state.saved === 'UPLOAD') await expect.element(inbox).toBeChecked();
 		else await expect.element(inbox).not.toBeChecked();
 		expect(onChange).not.toHaveBeenCalled();
-		if (!state.next) return expect.element(inbox).toBeDisabled();
+		if (!state.next) {
+			await expect.element(inbox).toBeDisabled();
+			return;
+		}
 		await inbox.click();
 		expect(onChange).toHaveBeenCalledExactlyOnceWith('content_posting_method', state.next);
 	});
