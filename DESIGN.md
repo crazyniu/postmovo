@@ -32,7 +32,7 @@ What the framework has, comes from the framework (`packages/ui/src/lib/component
 - **Forms**: `Field` with the shared inputs, never native ones.
 - **Charts**: `AreaChart`, `BarChart` and `DotChart` from `@openpost/ui/components/charts`.
 - **Menus**: leading icons for all items or none. An object's "…" and right-click open the same list. One single action is a button, not a menu.
-- **Tooltips** are rare: for a cut-off name, an avatar without a name, a full date, or why a control is disabled. Never on common icons or on anything with a visible label. Use `Tip`, not `title`.
+- **Tooltips** are rare: for a cut-off name, an avatar without a name, a full date, or why a control is disabled. Never on common icons or on anything with a visible label. A plain `title` is enough: `TitleTips` in the root layout shows every title as the shared tooltip. Use `Tip` for a name with a hint or a shortcut.
 - **Networks**: `platform-tile.svelte` and `network-mark.svelte` draw the marks. Do not alter official logos.
 
 ## Words

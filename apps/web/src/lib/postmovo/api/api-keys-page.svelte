@@ -113,6 +113,7 @@
 
 <PageContainer
 	title={m.postmovo_apps_api()}
+	count={tokensQuery.data && keys.length}
 	themeIconRole="key"
 	loading={tokensQuery.isPending}
 	loadingLayout="list"

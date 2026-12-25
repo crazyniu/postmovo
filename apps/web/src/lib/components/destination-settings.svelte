@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	// What a network offers for a post on one account: its own fields, with the
 	// values already chosen, in place under the account.
 	import type { SocialAccount } from '#lib/api/client.ts';
@@ -778,10 +779,10 @@
 								hasVisibleValue(setting, scopedValues))
 					)}
 					{#if applicableSettings.length > 0}
-						<fieldset class="space-y-3 rounded-md border p-3">
-							<legend class="max-w-full truncate px-1 text-xs font-semibold text-foreground">
+						<Field.Set class="gap-3 rounded-md border p-3">
+							<Field.Legend variant="label" class="max-w-full truncate px-1">
 								{mediaIndex + 1}. {item.label}
-							</legend>
+							</Field.Legend>
 							<div class="grid gap-3 sm:grid-cols-2">
 								{#each applicableSettings as setting (setting.key)}
 									{@const remoteOptions = dynamicOptions(setting)}
@@ -930,7 +931,7 @@
 									</div>
 								{/each}
 							</div>
-						</fieldset>
+						</Field.Set>
 					{/if}
 				{/each}
 			</div>

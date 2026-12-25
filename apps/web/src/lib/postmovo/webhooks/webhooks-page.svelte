@@ -139,6 +139,7 @@
 {#if allowed}
 	<PageContainer
 		title={m.postmovo_settings_webhooks()}
+		count={query.data && webhooks.length}
 		themeIconRole="swap"
 		loading={query.isPending}
 		loadingLayout="list"

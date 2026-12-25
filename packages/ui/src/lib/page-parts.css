@@ -1194,9 +1194,22 @@
     height: 3rem;
     border-bottom: 1px solid var(--border);
   }
-  [data-slot="activity-bar"] {
+  [data-slot="activity-step"] {
     display: flex;
     flex: 1 1 0%;
+    align-items: end;
+    min-width: 0;
+    height: 100%;
+  }
+  button[data-slot="activity-step"]:is(:hover, :focus-visible) {
+    background: var(--muted);
+  }
+  button[data-slot="activity-step"]:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+  [data-slot="activity-bar"] {
+    display: flex;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
     overflow: hidden;

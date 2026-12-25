@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { goto } from '$app/navigation';
 	import { Spinner } from '@openpost/ui/components/spinner';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -400,14 +401,14 @@
 
 {#snippet appTiles()}
 	<div class="mb-5 flex items-center justify-center gap-3.5" aria-hidden="true">
-		<span
-			class={cn(
-				'flex size-14 items-center justify-center rounded-2xl text-2xl font-bold uppercase',
-				waiting
-					? 'animate-pulse bg-muted motion-reduce:animate-none'
-					: 'bg-foreground text-background'
-			)}>{waiting ? '' : clientLabel.slice(0, 1)}</span
-		>
+		{#if waiting}
+			<Skeleton class="size-14 rounded-2xl" />
+		{:else}
+			<span
+				class="flex size-14 items-center justify-center rounded-2xl bg-foreground text-2xl font-bold text-background uppercase"
+				>{clientLabel.slice(0, 1)}</span
+			>
+		{/if}
 		<span class="flex gap-1.5">
 			<i class="size-1.5 rounded-full bg-border"></i>
 			<i class="size-1.5 rounded-full bg-border"></i>

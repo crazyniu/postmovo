@@ -3,6 +3,7 @@
 	// switch, where you are, the search box, and Feedback, Docs and Support.
 	import { BookOpen, MessageCircle, PanelLeft, Search } from '@lucide/svelte';
 	import { page } from '$app/state';
+	import { Badge } from '@openpost/ui/components/badge';
 	import * as Breadcrumb from '@openpost/ui/components/breadcrumb';
 	import { Button } from '@openpost/ui/components/button';
 	import { Kbd } from '@openpost/ui/components/kbd';
@@ -48,6 +49,9 @@
 			{/if}
 			<Breadcrumb.Item class="min-w-0">
 				<Breadcrumb.Page class="truncate">{title}</Breadcrumb.Page>
+				{#if pageTitle.count !== undefined}
+					<Badge variant="secondary" data-testid="top-bar-count">{pageTitle.count}</Badge>
+				{/if}
 			</Breadcrumb.Item>
 		</Breadcrumb.List>
 	</Breadcrumb.Root>

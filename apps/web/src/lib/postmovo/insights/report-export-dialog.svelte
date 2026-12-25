@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	// PostMovo fork: Insights › Export › Report (PDF). The report follows the
 	// view on screen; the cover logo stays on this device for the workspace.
 	import { untrack } from 'svelte';
@@ -183,8 +184,8 @@
 					{/if}
 				</div>
 			</div>
-			<fieldset class="grid gap-1">
-				<legend class="mb-1.5 text-sm font-medium">{m.postmovo_report_include()}</legend>
+			<Field.Set class="grid gap-1">
+				<Field.Legend variant="label">{m.postmovo_report_include()}</Field.Legend>
 				{#each sectionOptions as option (option.id)}
 					<label class="flex items-center gap-2.5 py-1 text-sm">
 						<Checkbox
@@ -194,7 +195,7 @@
 						{option.label}
 					</label>
 				{/each}
-			</fieldset>
+			</Field.Set>
 			{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			<Dialog.Footer class="gap-2">
 				<Button type="button" variant="outline" onclick={() => (open = false)}

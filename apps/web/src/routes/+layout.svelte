@@ -603,6 +603,7 @@
 <QueryClientProvider client={queryClient}>
 	<!-- One provider groups tooltip delays app-wide: after one opens, neighbours open at once. -->
 	<Tooltip.Provider>
+		<Tooltip.TitleTips />
 		<NavigationProgress />
 		<!-- PostMovo fork: keep customers out of hidden areas. -->
 		{#if !isPreviewRoute}

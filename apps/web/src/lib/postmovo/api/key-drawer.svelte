@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	// Makes an API key and shows it once: only now does the server give it out.
 	import { untrack } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
@@ -116,8 +117,8 @@
 							autocomplete="off"
 						/>
 					</div>
-					<fieldset class="grid gap-1.5">
-						<legend class="mb-1.5 font-medium">{m.postmovo_api_permission()}</legend>
+					<Field.Set class="grid gap-1.5">
+						<Field.Legend variant="label">{m.postmovo_api_permission()}</Field.Legend>
 						<RadioGroup.Root
 							value={scope}
 							onValueChange={(next) => (scope = next)}
@@ -134,7 +135,7 @@
 								</label>
 							{/each}
 						</RadioGroup.Root>
-					</fieldset>
+					</Field.Set>
 					<div data-slot="choice-list">
 						<label data-slot="choice">
 							<span class="min-w-0 flex-1">{m.postmovo_api_all_workspaces()}</span>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: the composer's emoji picker. Search, recently used,
 	// categories and skin tone; picking keeps it open so several can go in.
+	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { Button } from '@openpost/ui/components/button';
 	import { Smile } from '@lucide/svelte';
 	import { Input } from '@openpost/ui/components/input';
@@ -249,7 +250,7 @@
 			{:else if !groups.length}
 				<div class="grid grid-cols-9 gap-0.5" aria-hidden="true">
 					{#each Array.from({ length: 54 }, (_, index) => index) as index (index)}
-						<span class="size-9 animate-pulse rounded-md bg-muted/60"></span>
+						<Skeleton class="size-9" />
 					{/each}
 				</div>
 			{:else if searching}

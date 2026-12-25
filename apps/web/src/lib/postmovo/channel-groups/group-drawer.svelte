@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	// Makes a channel group or changes one: its name and the accounts in it.
 	import { untrack } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
@@ -87,8 +88,8 @@
 						required
 					/>
 				</div>
-				<fieldset class="grid gap-1.5">
-					<legend class="mb-1.5 font-medium">{m.postmovo_sidebar_channels()}</legend>
+				<Field.Set class="grid gap-1.5">
+					<Field.Legend variant="label">{m.postmovo_sidebar_channels()}</Field.Legend>
 					<div data-slot="choice-list">
 						{#each accounts as account (account.id)}
 							<label data-slot="choice">
@@ -100,7 +101,7 @@
 							</label>
 						{/each}
 					</div>
-				</fieldset>
+				</Field.Set>
 				{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			</Drawer.Body>
 			<Drawer.Footer>

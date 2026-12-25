@@ -71,3 +71,27 @@ it('shows people without edit rights the calls only', async () => {
 		'/webhooks/deliveries'
 	);
 });
+
+it('opens one step of the period and closes it again', async () => {
+	renderPage(LogsPage, answers);
+	await page.getByRole('group', { name: '3 events, 1 error' }).getByRole('button').click();
+	await expect.element(page.getByTestId('logs-zoom')).toBeVisible();
+	await expect
+		.poll(() => page.getByRole('group').getByRole('button').elements().length)
+		.toBeGreaterThan(1);
+	await page.getByTestId('logs-zoom').getByRole('button', { name: 'Clear' }).click();
+	await expect.element(page.getByTestId('logs-zoom')).not.toBeInTheDocument();
+	expect(page.getByRole('group').getByRole('button').elements()).toHaveLength(1);
+});
+
+it('asks again by itself while it is live', async () => {
+	renderPage(LogsPage, answers);
+	const live = page.getByRole('button', { name: 'Live' });
+	await expect.element(live).toHaveAttribute('aria-pressed', 'false');
+	const asked = () =>
+		vi.mocked(client.GET).mock.calls.filter((call) => String(call[0]) === '/mcp/activity').length;
+	const before = asked();
+	await live.click();
+	await expect.element(live).toHaveAttribute('aria-pressed', 'true');
+	await expect.poll(asked, { timeout: 8000 }).toBeGreaterThan(before);
+});

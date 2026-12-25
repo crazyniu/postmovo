@@ -55,8 +55,17 @@
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
 	const webhookWorkspaceId = $derived(canEdit ? workspaceId : '');
 	const webhooks = createQuery(() => webhooksQueryOptions(webhookWorkspaceId));
-	const deliveries = createQuery(() => webhookDeliveriesQueryOptions(webhookWorkspaceId, limit));
-	const calls = createQuery(() => mcpActivityQueryOptions(developerQueryAPI, limit));
+	/** Asks again by itself every few seconds while the page is in front. */
+	let live = $state(false);
+	const refetchInterval = $derived(live ? 5000 : false);
+	const deliveries = createQuery(() => ({
+		...webhookDeliveriesQueryOptions(webhookWorkspaceId, limit),
+		refetchInterval
+	}));
+	const calls = createQuery(() => ({
+		...mcpActivityQueryOptions(developerQueryAPI, limit),
+		refetchInterval
+	}));
 	const sent = $derived(webhookWorkspaceId ? (deliveries.data ?? []) : []);
 	const called = $derived(calls.data ?? []);
 
@@ -77,7 +86,9 @@
 	// The period ends when the answers came in, not at every redraw.
 	const now = $derived(Math.max(calls.dataUpdatedAt, deliveries.dataUpdatedAt) || Date.now());
 	const shown = $derived(filterLogs(entries, filter, now));
-	const bars = $derived(logBars(shown, filter.period, now));
+	const bars = $derived(logBars(shown, filter, now));
+	/** Below a minute a step has nothing left to look into. */
+	const zoomable = $derived(bars[0]!.to - bars[0]!.from > 60_000);
 	const errors = $derived(shown.filter((entry) => entry.tone === 'destructive').length);
 	const cutOff = $derived(
 		[sent, called].some((records) => logsCutOff(records, limit, periodStart(filter.period, now)))
@@ -269,15 +280,30 @@
 				label={m.postmovo_logs_period()}
 				value={filter.period}
 				options={periodOptions}
-				onpick={(value) => (filter.period = value)}
+				onpick={(value) => {
+					filter.period = value;
+					filter.zoom = undefined;
+				}}
 				testId="logs-period"
 			/>
 			<FilterMenu groups={filterGroups} testId="logs-filter" />
 			<ApiButton page="logs" />
 			<Button
+				variant={live ? 'default' : 'outline'}
+				aria-pressed={live}
+				onclick={() => (live = !live)}
+				data-testid="logs-live"
+			>
+				<span
+					class={['size-1.5 rounded-full bg-current', live && 'motion-safe:animate-pulse']}
+					aria-hidden="true"
+				></span>
+				{m.postmovo_logs_live()}
+			</Button>
+			<Button
 				variant="outline"
 				size="icon"
-				disabled={refreshing}
+				disabled={refreshing && !live}
 				aria-label={m.common_refresh()}
 				title={m.common_refresh()}
 				onclick={refresh}
@@ -298,6 +324,16 @@
 		</Toolbar.Root>
 		{#if entries.length > 0}
 			<div class="grid gap-2">
+				{#if filter.zoom}
+					<p class="flex items-center gap-2" data-testid="logs-zoom">
+						<span class="text-muted-foreground"
+							>{barFormat.formatRange(filter.zoom.from, filter.zoom.to)}</span
+						>
+						<Button variant="outline" size="sm" onclick={() => (filter.zoom = undefined)}>
+							<ThemeIcon role="close" class="size-3.5" />{m.compose_clear()}
+						</Button>
+					</p>
+				{/if}
 				<p class="flex gap-4" data-testid="logs-summary">
 					<span>{eventText(shown.length)}</span>
 					{#if errors}<span class="text-destructive">{errorText(errors)} ({share})</span>{/if}
@@ -306,6 +342,7 @@
 					{bars}
 					label={`${eventText(shown.length)}, ${errorText(errors)}`}
 					{barLabel}
+					onpick={zoomable ? ({ from, to }) => (filter.zoom = { from, to }) : undefined}
 				/>
 			</div>
 			<DataTable

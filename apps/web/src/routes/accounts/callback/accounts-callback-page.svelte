@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { goto } from '$app/navigation';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
@@ -246,8 +247,10 @@
 				</label>
 			{/snippet}
 
-			<fieldset class="space-y-3" disabled={submitting}>
-				<legend class="sr-only">{m.accounts_callback_available({ platform: platformName })}</legend>
+			<Field.Set class="gap-3" disabled={submitting}>
+				<Field.Legend variant="label" class="sr-only"
+					>{m.accounts_callback_available({ platform: platformName })}</Field.Legend
+				>
 				{#if allowsMultiple}
 					{#if options.length > searchableFrom}
 						<Input
@@ -274,7 +277,7 @@
 						{/each}
 					</RadioGroup.Root>
 				{/if}
-			</fieldset>
+			</Field.Set>
 
 			{#if error}
 				<InlineNotice tone="error" message={error} />

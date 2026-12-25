@@ -5,17 +5,23 @@
 class PageTitle {
 	// Not state: a page that goes clears its title in a teardown, and state read
 	// there is what it was before the page that comes had said its own.
-	#titles: { owner: symbol; title: string }[] = [];
+	#titles: { owner: symbol; title: string; count?: number }[] = [];
 	#current = $state('');
+	#count = $state<number>();
 
 	get current(): string {
 		return this.#current;
 	}
 
-	set(owner: symbol, title: string) {
+	/** How many things the page lists, where the page says so. */
+	get count(): number | undefined {
+		return this.#count;
+	}
+
+	set(owner: symbol, title: string, count?: number) {
 		const known = this.#titles.find((entry) => entry.owner === owner);
-		if (known) known.title = title;
-		else this.#titles.push({ owner, title });
+		if (known) Object.assign(known, { title, count });
+		else this.#titles.push({ owner, title, count });
 		this.#show();
 	}
 
@@ -25,7 +31,9 @@ class PageTitle {
 	}
 
 	#show() {
-		this.#current = this.#titles.at(-1)?.title ?? '';
+		const shown = this.#titles.at(-1);
+		this.#current = shown?.title ?? '';
+		this.#count = shown?.count;
 	}
 }
 
