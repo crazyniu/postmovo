@@ -82,7 +82,6 @@
   "postmovo_notification_failed_body": "Bir veya daha fazla kanalda yayınlanamadı.",
   "postmovo_notification_failed_on": "{channels} kanalında yayınlanamadı.",
   "postmovo_notification_failed_title": "Gönderi ilgilenmeni bekliyor",
-  "postmovo_notification_mention_body": "Birisi hesabından bahsetti.",
   "postmovo_notification_mention_by": "{author}, {network} üzerinde senden bahsetti.",
   "postmovo_notification_mention_title": "Yeni bahsetme",
   "postmovo_notification_open_community": "Topluluğu aç",

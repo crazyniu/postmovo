@@ -82,7 +82,6 @@
   "postmovo_notification_failed_body": "Un ou plusieurs canaux n’ont pas pu le publier.",
   "postmovo_notification_failed_on": "Impossible de le publier sur {channels}.",
   "postmovo_notification_failed_title": "Le post nécessite votre attention",
-  "postmovo_notification_mention_body": "Quelqu’un a mentionné votre compte.",
   "postmovo_notification_mention_by": "{author} vous a mentionné sur {network}.",
   "postmovo_notification_mention_title": "Nouvelle mention",
   "postmovo_notification_open_community": "Ouvrir la Communauté",

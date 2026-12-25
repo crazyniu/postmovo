@@ -82,7 +82,6 @@
   "postmovo_notification_failed_body": "1つ以上のチャンネルで公開できませんでした。",
   "postmovo_notification_failed_on": "{channels}で公開できませんでした。",
   "postmovo_notification_failed_title": "投稿に対応が必要です",
-  "postmovo_notification_mention_body": "アカウントがメンションされました。",
   "postmovo_notification_mention_by": "{author}さんが{network}でメンションしました。",
   "postmovo_notification_mention_title": "新しいメンション",
   "postmovo_notification_open_community": "コミュニティを開く",
