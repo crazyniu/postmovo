@@ -2257,7 +2257,7 @@ export interface paths {
         put?: never;
         /**
          * Render an Analytics summary as an image
-         * @description Draws the summary text as a square JPEG with the channel's name and photo, for downloading or attaching to a new post. Nothing is saved.
+         * @description Draws the summary text as a JPEG with the channel's name and photo, for downloading or attaching to a new post. Nothing is saved.
          */
         post: operations["render-insights-share-card"];
         delete?: never;
@@ -7787,8 +7787,11 @@ export interface components {
              * @example https://example.com/api/v1/schemas/EngagementActionInputBody.json
              */
             readonly $schema?: string;
-            /** @enum {string} */
-            action: "reply" | "delete_reply" | "hide" | "delete" | "like" | "unlike";
+            /**
+             * @description comment writes a new comment on the post this item belongs to; unhide shows a hidden comment again
+             * @enum {string}
+             */
+            action: "reply" | "comment" | "delete_reply" | "hide" | "unhide" | "delete" | "like" | "unlike";
             client_operation_id?: string;
             message?: string;
             workspace_id: string;
@@ -7832,11 +7835,15 @@ export interface components {
             author_name: string;
             author_remote_id: string;
             body: string;
+            /** @description The action comment writes a new comment on this item's post */
+            can_comment_on_post?: boolean;
             can_delete: boolean;
             can_delete_reply?: boolean;
             can_hide: boolean;
             can_like: boolean;
             can_reply: boolean;
+            /** @description The comment is hidden and the network can show it again */
+            can_unhide?: boolean;
             can_unlike: boolean;
             conversation_remote_id: string;
             /** Format: date-time */
@@ -7853,6 +7860,11 @@ export interface components {
             kind?: string;
             /** Format: date-time */
             last_seen_at: string;
+            /**
+             * Format: int64
+             * @description Likes of this comment, where the network counts them
+             */
+            like_count?: number;
             liked: boolean;
             parent_remote_id: string;
             platform: string;
@@ -8436,8 +8448,12 @@ export interface components {
              * @example https://example.com/api/v1/schemas/InboxAnalytics.json
              */
             readonly $schema?: string;
+            /** @description Channels with comments, most comments first */
+            channels: components["schemas"]["InboxChannel"][] | null;
             /** @description Days with comments, oldest first */
             days: components["schemas"]["InboxDay"][] | null;
+            /** @description When in the week the comments came in; hours without any are left out */
+            hours: components["schemas"]["InboxHour"][] | null;
             /** @description Networks with comments, most comments first */
             platforms: components["schemas"]["InboxPlatform"][] | null;
             /** @description The same number of days before the range; absent for all time */
@@ -8448,6 +8464,29 @@ export interface components {
             range_start: string;
             response_times: components["schemas"]["InboxResponseTime"][] | null;
             total: components["schemas"]["InboxNumbers"];
+        };
+        InboxChannel: {
+            account_id: string;
+            /**
+             * Format: int64
+             * @description Of those, comments replied to or marked answered
+             */
+            answered: number;
+            /**
+             * Format: int64
+             * @description Median time to a reply; absent while nothing has one
+             */
+            median_response_minutes?: number;
+            /**
+             * Format: int64
+             * @description Comments other people left
+             */
+            received: number;
+            /**
+             * Format: int64
+             * @description Of those, comments with a reply
+             */
+            replied: number;
         };
         InboxDay: {
             /**
@@ -8472,6 +8511,20 @@ export interface components {
              * @description Of those, comments with a reply
              */
             replied: number;
+        };
+        InboxHour: {
+            /**
+             * Format: int64
+             * @description The hour the comments came in, in the Workspace timezone
+             */
+            hour: number;
+            /** Format: int64 */
+            received: number;
+            /**
+             * Format: int64
+             * @description 0 is Sunday
+             */
+            weekday: number;
         };
         InboxNumbers: {
             /**
@@ -8861,6 +8914,8 @@ export interface components {
              */
             readonly $schema?: string;
             account_id?: string;
+            /** @description Limit to these channels, as in list-engagement */
+            account_ids?: string[] | null;
             archived?: boolean;
             /** @description Limit to items flagged for follow-up, as in list-engagement */
             follow_up_only?: boolean;
@@ -9997,6 +10052,8 @@ export interface components {
             token?: string;
         };
         PostBreakdown: {
+            /** @description Channels with posts, most posts first */
+            channels: components["schemas"]["PostChannel"][] | null;
             days: components["schemas"]["PostDay"][] | null;
             formats: components["schemas"]["PostFormat"][] | null;
             hours: components["schemas"]["PostHour"][] | null;
@@ -10006,6 +10063,19 @@ export interface components {
              * @description How many posts Pace is measured on
              */
             pace_posts: number;
+        };
+        PostChannel: {
+            account_id: string;
+            engagement: components["schemas"]["MetricSummary"];
+            /** @description Totals of likes, comments, shares, saves, clicks, views, impressions and reach, for those the networks report */
+            metrics: {
+                [key: string]: components["schemas"]["MetricSummary"];
+            };
+            /** Format: int64 */
+            published: number;
+            rated_engagement: components["schemas"]["MetricSummary"];
+            rated_visibility: components["schemas"]["MetricSummary"];
+            visibility: components["schemas"]["MetricSummary"];
         };
         PostDay: {
             /** @description The day the posts went out, in the Workspace timezone */
@@ -12249,6 +12319,12 @@ export interface components {
              * @example https://example.com/api/v1/schemas/ShareCardInputBody.json
              */
             readonly $schema?: string;
+            /**
+             * @description 1080 pixels wide; 1080, 1350 or 1920 high
+             * @default portrait
+             * @enum {string}
+             */
+            format: "square" | "portrait" | "story";
             /** @description Channel whose name and photo appear on the image */
             social_account_id: string;
             /** @description Summary text */
@@ -16007,7 +16083,7 @@ export interface operations {
             query: {
                 /** @description Workspace ID */
                 workspace_id: string;
-                /** @description Reporting window: 7, 30, 90, 365 days, or 0 for all time. Custom dates override days. */
+                /** @description Reporting window: 7, 30, 90, 180, 365 days, or 0 for all time. Custom dates override days. */
                 days?: number;
                 /** @description Inclusive start date (YYYY-MM-DD) in the Workspace timezone, supplied together with to */
                 from?: string;
@@ -16084,7 +16160,7 @@ export interface operations {
             query: {
                 /** @description Workspace ID */
                 workspace_id: string;
-                /** @description Reporting window: 7, 30, 90, 365 days, or 0 for all time. Custom dates override days. */
+                /** @description Reporting window: 7, 30, 90, 180, 365 days, or 0 for all time. Custom dates override days. */
                 days?: number;
                 /** @description Inclusive start date (YYYY-MM-DD) in the Workspace timezone, supplied together with to */
                 from?: string;
@@ -20453,7 +20529,12 @@ export interface operations {
                 workspace_id: string;
                 platform?: string;
                 account_id?: string;
+                /** @description Comma-separated channels; items of any of them */
+                account_ids?: string;
                 publication_id?: string;
+                /** @description Also list what this workspace wrote under its posts (is_ours) */
+                include_own?: boolean;
+                order?: "newest" | "oldest";
                 /** @description Match comment, mention or review text and author name or handle, ignoring case */
                 search?: string;
                 unread_only?: boolean;
