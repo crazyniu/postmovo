@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DateField from '#lib/postmovo/kit/date-field.svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
@@ -89,12 +90,11 @@
 		<form class="grid gap-3" onsubmit={save}>
 			{#if draft}<p class="line-clamp-2 text-sm wrap-anywhere" dir="auto">{draft.title}</p>{/if}
 			<div class="grid grid-cols-2 gap-2">
-				<Input
-					type="date"
+				<DateField
 					min={today}
-					required
-					aria-label={m.workflows_date_only()}
+					ariaLabel={m.workflows_date_only()}
 					bind:value={date}
+					{timeZone}
 					disabled={busy}
 				/>
 				<Input

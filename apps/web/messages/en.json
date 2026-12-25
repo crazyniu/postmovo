@@ -1279,6 +1279,7 @@
 	"interaction_tag_armed": "Press Backspace again to remove {tag}",
 	"interaction_tag_removed": "Removed {tag}",
 	"common_this_field_is_required": "This field is required.",
+	"postmovo_field_url": "Enter a full web address that starts with https://",
 	"compose_remove_tag": "Remove {tag}",
 	"compose_loading_provider_options": "Loading options…",
 	"compose_no_provider_options": "No {setting} options are available for this channel.",

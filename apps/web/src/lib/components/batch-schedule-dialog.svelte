@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Label } from '@openpost/ui/components/label';
+	import DateField from '#lib/postmovo/kit/date-field.svelte';
 	import { apiProblem, toUserMessage } from '#lib/errors.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import { z } from 'zod';
@@ -21,6 +23,7 @@
 		workspaceScheduleFromISO,
 		workspaceScheduleToISO
 	} from './compose/schedule-timezone';
+	const uid = $props.id();
 	let {
 		publicationIds,
 		workspaceId,
@@ -250,22 +253,14 @@
 				>
 					<p class="text-sm text-muted-foreground">{workspaceCtx.settings.timezone || 'UTC'}</p>
 					<div class="grid grid-cols-2 gap-3">
-						<label class="grid min-w-0 gap-1 text-sm"
-							>{m.batch_start()}<Input
-								type="date"
-								bind:value={startDate}
-								required
-								disabled={busy}
-							/></label
-						><label class="grid min-w-0 gap-1 text-sm"
-							>{m.batch_end()}<Input
-								type="date"
-								bind:value={endDate}
-								min={startDate}
-								required
-								disabled={busy}
-							/></label
-						>
+						<div class="grid min-w-0 gap-1.5">
+							<Label for="{uid}-start">{m.batch_start()}</Label>
+							<DateField id="{uid}-start" bind:value={startDate} disabled={busy} />
+						</div>
+						<div class="grid min-w-0 gap-1.5">
+							<Label for="{uid}-end">{m.batch_end()}</Label>
+							<DateField id="{uid}-end" bind:value={endDate} min={startDate} disabled={busy} />
+						</div>
 					</div>
 					<label class="flex min-h-11 items-center gap-3 text-sm"
 						><Checkbox bind:checked={useSlots} disabled={busy} />{m.batch_use_slots()}</label
@@ -316,12 +311,13 @@
 									{formatDate(item.scheduled_at)}{item.preserved ? ` · ${m.batch_preserved()}` : ''}
 								</p>{/if}
 							{#if item.scheduled_at && !item.preserved && !item.error && !attempted}
-								<Input
-									type="datetime-local"
-									aria-label={`${m.batch_time()}: ${item.title || item.publication_id}`}
+								<DateField
+									withTime
+									ariaLabel={`${m.batch_time()}: ${item.title || item.publication_id}`}
 									value={localDateTime(item.scheduled_at)}
+									timeZone={timezone}
 									disabled={busy || excluded.includes(item.publication_id)}
-									onchange={(event) => changeDate(item, event.currentTarget.value)}
+									onchange={(value) => changeDate(item, value)}
 								/>
 							{/if}{#if item.error || outcome?.error}<InlineNotice
 									tone="error"

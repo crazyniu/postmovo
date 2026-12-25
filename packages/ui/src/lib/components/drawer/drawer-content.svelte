@@ -2,10 +2,12 @@
 	// PostMovo fork: the drawer a list opens beside itself, for details and forms.
 	import type { ComponentProps, Snippet } from 'svelte';
 	import SheetContent from '../sheet/sheet-content.svelte';
+	import { firstField, preserveOpeningFocus } from '../opening-focus.js';
 
 	let {
 		ref = $bindable(null),
 		size = 'default',
+		onOpenAutoFocus,
 		children,
 		...restProps
 	}: Omit<ComponentProps<typeof SheetContent>, 'side' | 'showCloseButton' | 'children'> & {
@@ -15,6 +17,14 @@
 	} = $props();
 </script>
 
-<SheetContent bind:ref side="right" showCloseButton={false} data-drawer={size} {...restProps}>
+<SheetContent
+	bind:ref
+	side="right"
+	showCloseButton={false}
+	data-drawer={size}
+	onOpenAutoFocus={(event) =>
+		preserveOpeningFocus(event, () => ref, onOpenAutoFocus, { trapFocus: true, pick: firstField })}
+	{...restProps}
+>
 	{@render children()}
 </SheetContent>

@@ -40,13 +40,13 @@
 	</InlineNotice>
 {:else if list.length === 0}
 	<p
-		class="border border-dashed p-6 text-center text-sm text-muted-foreground"
+		class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
 		data-testid="billing-invoices-empty"
 	>
 		{m.postmovo_billing_invoices_empty()}
 	</p>
 {:else}
-	<ul class="divide-y border bg-card" data-testid="billing-invoice-list">
+	<ul class="divide-y overflow-hidden rounded-xl border bg-card" data-testid="billing-invoice-list">
 		{#each list as invoice (invoice.id)}
 			<li class="flex items-center gap-3 px-3 py-2.5 text-sm">
 				<div class="min-w-0 flex-1">

@@ -277,7 +277,10 @@
 					{/snippet}
 				</InlineNotice>
 			{/if}
-			<div class="divide-y border bg-card" data-testid="billing-plan-card">
+			<div
+				class="divide-y overflow-hidden rounded-xl border bg-card"
+				data-testid="billing-plan-card"
+			>
 				<div class="flex items-center gap-4 p-3">
 					{@render mark(Layers)}
 					<div class="min-w-0 flex-1">
@@ -462,7 +465,7 @@
 				<h2 id="billing-email" class="font-medium">
 					{m.postmovo_billing_email_title()}
 				</h2>
-				<form class="border bg-card p-3" onsubmit={saveEmail}>
+				<form class="rounded-xl border bg-card p-3" onsubmit={saveEmail}>
 					<p class="text-sm text-muted-foreground">{m.postmovo_billing_email_body()}</p>
 					<Label class="sr-only" for="billing-email-input">{m.postmovo_billing_email_label()}</Label
 					>

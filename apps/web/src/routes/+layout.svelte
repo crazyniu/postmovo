@@ -11,6 +11,7 @@
 	import { captureTelemetryPageView, measuredAppRoute } from '@openpost/telemetry';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { page } from '$app/state';
+	import FieldHints from '#lib/components/field-hints.svelte';
 	import LanguageSwitcher from '#lib/components/language-switcher.svelte';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import AppLoading from '#lib/components/app-loading.svelte';
@@ -604,6 +605,7 @@
 	<!-- One provider groups tooltip delays app-wide: after one opens, neighbours open at once. -->
 	<Tooltip.Provider>
 		<Tooltip.TitleTips />
+		<FieldHints />
 		<NavigationProgress />
 		<!-- PostMovo fork: keep customers out of hidden areas. -->
 		{#if !isPreviewRoute}
@@ -666,7 +668,7 @@
 				{:else if !authState.isAuthenticated}
 					<!-- PostMovo: the sign-in pages are always dark, so their switcher is too. -->
 					<div
-						class="absolute end-4 top-4 z-20"
+						class="absolute end-4 top-4 z-20 text-foreground"
 						class:dark={postmovoAuthRoutes.includes(currentPath)}
 					>
 						<LanguageSwitcher />

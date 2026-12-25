@@ -61,7 +61,7 @@
 	from md up the shell keeps a fixed frame and the content scrolls inside it. -->
 <Sidebar.Provider
 	data-document-scroll
-	class="max-md:h-auto max-md:min-h-svh md:h-[calc(100svh-var(--frame-banner-height))] md:pt-[env(safe-area-inset-top)]"
+	class="max-md:h-auto md:h-[calc(100svh-var(--frame-banner-height))] md:min-h-0 md:pt-[env(safe-area-inset-top)]"
 	style="--sidebar-width-icon: 3.5rem; --frame-banner-height: {stripShown
 		? appStripHeight
 		: '0px'}; --mobile-bottom-nav-height: 3.5rem; --mobile-bottom-nav-clearance: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom));"

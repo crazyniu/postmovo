@@ -4,7 +4,15 @@ export function preserveOpeningFocus(
   event: Event,
   getContent: () => HTMLElement | null,
   onOpenAutoFocus?: (event: Event) => void,
-  { trapFocus = false }: { trapFocus?: boolean } = {},
+  {
+    trapFocus = false,
+    pick = (content) =>
+      tabbable(content, { includeContainer: false, getShadowRoot: true })[0] ?? content,
+  }: {
+    trapFocus?: boolean;
+    /** Which part of the opened layer takes the focus: its first control. */
+    pick?: (content: HTMLElement) => HTMLElement | SVGElement;
+  } = {},
 ) {
   onOpenAutoFocus?.(event);
   if (event.defaultPrevented) return;
@@ -23,7 +31,15 @@ export function preserveOpeningFocus(
     // The press that opens a layer focuses its own trigger last, which is no choice either.
     const opener = active?.getAttribute("aria-controls") === content.id;
     if (!trapFocus && !opener && active !== previousFocus) return;
-    const first = tabbable(content, { includeContainer: false, getShadowRoot: true })[0];
-    (first ?? content).focus();
+    pick(content).focus();
   });
+}
+
+/** A form starts in its first field; anything else that opens is read from its top. */
+export function firstField(content: HTMLElement): HTMLElement {
+  const body = content.querySelector<HTMLElement>('[data-slot="drawer-body"]') ?? content;
+  const first = tabbable(body, { includeContainer: false })[0];
+  return first instanceof HTMLInputElement || first instanceof HTMLTextAreaElement
+    ? first
+    : content;
 }

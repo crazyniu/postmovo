@@ -28,6 +28,7 @@
 	import AppToast from '#lib/components/app-toast.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
+	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
 	import { relativeClock } from '#lib/relative-clock.svelte.ts';
 	import * as Tabs from '@openpost/ui/components/tabs';
@@ -300,13 +301,10 @@
 					value={readFilter}
 					onValueChange={(next) => (readFilter = next as ReadFilter)}
 				>
-					<Tabs.List class="w-full" aria-label={m.notifications_filter_label()}>
+					<Tabs.List aria-label={m.notifications_filter_label()}>
 						<Tabs.Trigger value="unread">
 							{m.notifications_filter_unread()}
-							{#if inbox.unreadCount > 0}<span
-									class="ms-1.5 min-w-5 rounded-full bg-muted px-1.5 text-xs text-foreground tabular-nums"
-									>{inbox.unreadCount}</span
-								>{/if}
+							{#if inbox.unreadCount > 0}<Badge variant="secondary">{inbox.unreadCount}</Badge>{/if}
 						</Tabs.Trigger>
 						<Tabs.Trigger value="read">{m.notifications_filter_read()}</Tabs.Trigger>
 						<Tabs.Trigger value="all">{m.common_all()}</Tabs.Trigger>
@@ -341,7 +339,7 @@
 							>
 								{group.label}
 							</h2>
-							<div class="divide-y rounded-lg border bg-card">
+							<div class="divide-y overflow-hidden rounded-xl border bg-card">
 								{#each group.items as notification (notification.id)}
 									{@const typeIcon = notificationTopicIcon(notification.type)}
 									{@const tone = notificationTopicTone(notification.type)}

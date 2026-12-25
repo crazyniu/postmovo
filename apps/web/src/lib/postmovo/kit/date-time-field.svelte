@@ -1,6 +1,7 @@
 <script lang="ts">
-	// A day and a time on one button. The month and the year are menus, days
-	// that are over cannot be picked, and the time stands under the days.
+	// A day, or a day and a time, on one button. The month and the year are
+	// menus, and the time stands under the days. Days that are over cannot be
+	// picked unless `min` says otherwise.
 	import { type CalendarDate, today } from '@internationalized/date';
 	import { Button } from '@openpost/ui/components/button';
 	import { Calendar } from '@openpost/ui/components/calendar';
@@ -17,6 +18,13 @@
 		time,
 		timeZone,
 		weekStartsOn,
+		min,
+		max,
+		withTime = true,
+		clearable = false,
+		placeholder,
+		ariaLabel,
+		invalid = false,
 		disabled = false,
 		open = $bindable(false),
 		onchange
@@ -28,15 +36,27 @@
 		/** The zone that says which day it is. */
 		timeZone: string;
 		weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+		/** The first day that can be picked: today when left out, null for any. */
+		min?: CalendarDate | null;
+		max?: CalendarDate;
+		withTime?: boolean;
+		/** Offers to take the date away again. */
+		clearable?: boolean;
+		placeholder?: string;
+		/** The field's name where no label stands beside it; the date is added. */
+		ariaLabel?: string;
+		invalid?: boolean;
 		disabled?: boolean;
 		open?: boolean;
 		onchange: (date: CalendarDate | undefined, time: string | null) => void;
 	} = $props();
 
+	const uid = $props.id();
 	const firstDay = $derived(today(timeZone));
+	const earliest = $derived(min === null ? undefined : (min ?? firstDay));
 	const usualTime = '09:00';
 	const label = $derived.by(() => {
-		if (!date) return m.postmovo_when_pick_date();
+		if (!date) return placeholder ?? m.postmovo_when_pick_date();
 		const day = new Intl.DateTimeFormat(getLocaleTag(), {
 			weekday: 'short',
 			month: 'short',
@@ -44,7 +64,7 @@
 			year: date.year === firstDay.year ? undefined : 'numeric',
 			timeZone: 'UTC'
 		}).format(date.toDate('UTC'));
-		return time ? `${day}, ${formatWallClockTime(time)}` : day;
+		return withTime && time ? `${day}, ${formatWallClockTime(time)}` : day;
 	});
 
 	// A day picked first gets a time that is still ahead.
@@ -66,10 +86,15 @@
 				variant="outline"
 				class="w-full justify-start"
 				{disabled}
+				aria-label={ariaLabel ? `${ariaLabel}: ${label}` : undefined}
+				aria-describedby={ariaLabel || !date ? undefined : `${uid}-value`}
+				aria-invalid={invalid || undefined}
 				data-testid="date-time-field"
 			>
 				<ThemeIcon role="calendar" class="size-4" />
-				<span class={['min-w-0 flex-1 truncate text-start', !date && 'text-muted-foreground']}
+				<span
+					id="{uid}-value"
+					class={['min-w-0 flex-1 truncate text-start', !date && 'text-muted-foreground']}
 					>{label}</span
 				>
 				<ThemeIcon role="chevron-down" class="size-4" />
@@ -83,27 +108,45 @@
 			class="w-full [--cell-size:2.35rem]"
 			locale={getLocaleTag()}
 			{weekStartsOn}
-			minValue={firstDay}
+			minValue={earliest}
+			maxValue={max}
 			value={date}
 			placeholder={date ?? firstDay}
 			onValueChange={(next) => {
 				const day = next && 'calendar' in next ? firstDay.set(next) : undefined;
-				if (day) onchange(day, timeFor(day));
+				if (!day) return;
+				onchange(day, withTime ? timeFor(day) : null);
+				if (!withTime) open = false;
 			}}
 		/>
-		<div class="flex items-center gap-2 border-t p-2">
-			<label class="flex flex-1 items-center gap-2">
-				<span class="text-muted-foreground">{m.batch_time()}</span>
-				<Input
-					type="time"
-					class="flex-1"
-					value={time ?? ''}
-					oninput={(event) =>
-						onchange(date ?? firstDay, event.currentTarget.value || (date ? time : null))}
-					data-testid="date-time-field-time"
-				/>
-			</label>
-			<Button variant="outline" onclick={() => (open = false)}>{m.common_done()}</Button>
-		</div>
+		{#if withTime || (clearable && date)}
+			<div class="flex items-center gap-2 border-t p-2">
+				{#if withTime}
+					<label class="flex flex-1 items-center gap-2">
+						<span class="text-muted-foreground">{m.batch_time()}</span>
+						<Input
+							type="time"
+							class="flex-1"
+							value={time ?? ''}
+							oninput={(event) =>
+								onchange(date ?? firstDay, event.currentTarget.value || (date ? time : null))}
+							data-testid="date-time-field-time"
+						/>
+					</label>
+				{/if}
+				{#if clearable && date}
+					<Button
+						variant="ghost"
+						onclick={() => {
+							onchange(undefined, null);
+							open = false;
+						}}>{m.compose_clear()}</Button
+					>
+				{/if}
+				{#if withTime}
+					<Button variant="outline" onclick={() => (open = false)}>{m.common_done()}</Button>
+				{/if}
+			</div>
+		{/if}
 	</Popover.Content>
 </Popover.Root>
