@@ -161,7 +161,7 @@ export const desiredActions = [
       numberField(
         "expectedRevision",
         "Expected Revision",
-        "Revision loaded before updating.",
+        "Revision the change is based on. Leave 0 to use the latest.",
         undefined,
         { required: true },
       ),
@@ -182,7 +182,7 @@ export const desiredActions = [
       numberField(
         "expectedRevision",
         "Expected Revision",
-        "Revision loaded before replacing variants.",
+        "Revision the change is based on. Leave 0 to use the latest.",
         undefined,
         { required: true },
       ),
@@ -206,7 +206,7 @@ export const desiredActions = [
       numberField(
         "expectedRevision",
         "Expected Revision",
-        "Revision saved before scheduling.",
+        "Revision the change is based on. Leave 0 to use the latest.",
         undefined,
         { required: true },
       ),
@@ -219,7 +219,7 @@ export const desiredActions = [
       numberField(
         "expectedRevision",
         "Expected Revision",
-        "Revision saved before canceling.",
+        "Revision the change is based on. Leave 0 to use the latest.",
         undefined,
         { required: true },
       ),
@@ -232,7 +232,7 @@ export const desiredActions = [
       numberField(
         "expectedRevision",
         "Expected Revision",
-        "Revision saved before publishing.",
+        "Revision the change is based on. Leave 0 to use the latest.",
         undefined,
         { required: true },
       ),
@@ -968,6 +968,18 @@ function normalizeDescription(value) {
 }
 
 function nodeActionDescription(action) {
+  const special = {
+    "account.getDestinationOptions": "Get the destination options of an account",
+    "account.getProviderReadiness": "Get the provider readiness of an account",
+    "account.lookupMentions": "Look up mentions for an account",
+    "media.uploadBinary": "Upload a media file",
+    "post.getEvents": "Get the events of a post",
+    "post.publishNow": "Publish a post now",
+    "post.retryFailedVariants": "Retry the failed variants of a post",
+    "post.setVariants": "Set the variants of a post",
+    "postingSchedule.getNextAvailableSlot": "Get the next available slot",
+  }[`${action.resource}.${action.operation}`];
+  if (special) return special;
   const resource = (resourceLabels[action.resource] ?? action.resource).toLowerCase();
   if (action.operation === "getMany") {
     return action.resource === "media" ? "Get many media items" : `Get many ${resource}s`;
@@ -975,7 +987,7 @@ function nodeActionDescription(action) {
   if (action.operation === "getQrCode") return `Get a QR code for a ${resource}`;
   if (action.operation === "getReport") return `Get a ${resource} report`;
   if (action.operation === "get") return `Get a ${resource}`;
-  return `${action.operationLabel.charAt(0)}${action.operationLabel.slice(1).toLowerCase()} ${resource}`;
+  return `${action.operationLabel.charAt(0)}${action.operationLabel.slice(1).toLowerCase()} a ${resource}`;
 }
 
 function inferLocation(apiName) {

@@ -29,10 +29,11 @@ Creating a post does not schedule or publish it. Each step below is one node.
     route the item to a person.
   </Step>
   <Step title="Schedule or publish.">
-    Add **Post → Schedule** or **Post → Publish Now**, and pass the revision from the latest Create,
-    Update or Set Variants result. Schedule uses the saved `scheduled_at`: set it in **Post →
-    Create** or **Post → Update** with the date picker, which means the time zone of the workflow,
-    or as a time with an offset, such as `2026-12-28T14:00:00+01:00`.
+    Add **Post → Schedule** or **Post → Publish Now**. Pass the revision from the latest Create,
+    Update or Set Variants result to stop when someone changed the post since, or leave 0 to take
+    the post as it is now. Schedule uses the saved `scheduled_at`: set it in **Post → Create** or
+    **Post → Update** with the date picker, which means the time zone of the workflow, or as a time
+    with an offset, such as `2026-12-28T14:00:00+01:00`.
   </Step>
   <Step title="Check the result.">
     When the action returns a job ID, use **Job → Get** until the job finishes. Then use **Post →

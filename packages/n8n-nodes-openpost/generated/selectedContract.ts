@@ -1397,7 +1397,7 @@ export const selectedContract = {
         {
           apiName: "expected_revision",
           body: true,
-          description: "Revision loaded before updating",
+          description: "Revision the change is based on. Leave 0 to use the latest.",
           displayName: "Expected Revision",
           location: "body",
           name: "expectedRevision",
@@ -1537,7 +1537,7 @@ export const selectedContract = {
         {
           apiName: "expected_revision",
           body: true,
-          description: "Revision loaded before replacing variants",
+          description: "Revision the change is based on. Leave 0 to use the latest.",
           displayName: "Expected Revision",
           location: "body",
           name: "expectedRevision",
@@ -1718,7 +1718,7 @@ export const selectedContract = {
         {
           apiName: "expected_revision",
           body: true,
-          description: "Revision saved before scheduling",
+          description: "Revision the change is based on. Leave 0 to use the latest.",
           displayName: "Expected Revision",
           location: "body",
           name: "expectedRevision",
@@ -1811,7 +1811,7 @@ export const selectedContract = {
         {
           apiName: "expected_revision",
           body: true,
-          description: "Revision saved before canceling",
+          description: "Revision the change is based on. Leave 0 to use the latest.",
           displayName: "Expected Revision",
           location: "body",
           name: "expectedRevision",
@@ -1904,7 +1904,7 @@ export const selectedContract = {
         {
           apiName: "expected_revision",
           body: true,
-          description: "Revision saved before publishing",
+          description: "Revision the change is based on. Leave 0 to use the latest.",
           displayName: "Expected Revision",
           location: "body",
           name: "expectedRevision",
@@ -2923,7 +2923,7 @@ export const selectedContract = {
       synthetic: false,
     },
   ],
-  checksum: "71e4f789d1ef4bc1ae2f4bfb6c33c2aa83914f9e7403aef07795b8da5af66526",
+  checksum: "ea718e2b7b1d3031012afea2c53408a3645e97bbe447c34bb936e767d096ae08",
   findings: [
     {
       code: "selector-metadata-missing",
