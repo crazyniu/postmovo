@@ -3,10 +3,11 @@ package handlers
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/openpost/backend/internal/models"
-	"github.com/stretchr/testify/require"
 	"net/http"
 	"testing"
+
+	"github.com/openpost/backend/internal/models"
+	"github.com/stretchr/testify/require"
 )
 
 func TestAssignedReviewInboxExposesLaterPage(t *testing.T) {
