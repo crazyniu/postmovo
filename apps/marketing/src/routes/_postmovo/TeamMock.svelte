@@ -1,31 +1,32 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
-	import { avatars } from './art';
+	import { avatars, media } from './art';
 	import { play } from './motion';
 
-	// Team members and their roles, with sample people.
+	// The members with their roles, and a post of one of them that waits for its approval. Sample
+	// people.
 	const people = [
-		{ name: 'Maya Ortiz', handle: 'maya@studio.co', role: 'Owner', avatar: 0 },
-		{ name: 'Arjun Rao', handle: 'arjun@studio.co', role: 'Admin', avatar: 5 },
-		{ name: 'Ellen Hart', handle: 'ellen@studio.co', role: 'Editor', avatar: 2, active: true },
-		{ name: 'Mina Cho', handle: 'mina@studio.co', role: 'Needs approval', avatar: 4 }
+		{ name: 'Maya Ortiz', address: 'maya@studio.co', role: 'Admin', avatar: 0 },
+		{ name: 'Arjun Rao', address: 'arjun@studio.co', role: 'Approver', avatar: 5 },
+		{ name: 'Ellen Hart', address: 'ellen@studio.co', role: 'Editor', avatar: 2, active: true }
 	];
 </script>
 
 <div class="pm-team pm-window" aria-hidden="true" use:play>
-	<div class="pm-team-head"><b>Team</b><span>+ Invite</span></div>
+	<div class="pm-team-head"><b>Members</b><span>Invite team member</span></div>
 	<div class="pm-team-list">
 		{#each people as person, index (person.name)}
 			<div class="pm-team-row" data-active={person.active ? '' : undefined} style:--i={index}>
 				<img src={avatars[person.avatar]} alt="" width="34" height="34" loading="lazy" />
-				<div><b>{person.name}</b><span>{person.handle}</span></div>
-				{#if person.role === 'Needs approval'}
-					<em data-role="wait"><i>{person.role}</i><i><Check />Approved</i></em>
-				{:else}
-					<em data-role={person.role.toLowerCase()}>{person.role}</em>
-				{/if}
+				<div><b>{person.name}</b><span>{person.address}</span></div>
+				<em data-role={person.role.toLowerCase()}>{person.role}</em>
 			</div>
 		{/each}
+		<div class="pm-team-row" data-post style:--i={people.length}>
+			<img src={media[1]} alt="" width="34" height="34" loading="lazy" />
+			<div><b>Sunrise hike vlog</b><span>Ellen Hart</span></div>
+			<em data-role="wait"><i>Awaiting approval</i><i><Check />Approved</i></em>
+		</div>
 	</div>
 </div>
 
@@ -63,8 +64,8 @@
 		padding: 8px 10px;
 		transition: translate 0.8s var(--pm-ease);
 	}
-	/* The card around the sample is pointed at (`use:demo`): the list scrolls to the member whose
-	   post waits (`--pm-team-scroll`, set where the sample is cut off) and the post is approved. */
+	/* The card around the sample is pointed at (`use:demo`): the list scrolls to the post that
+	   waits (`--pm-team-scroll`, set where the sample is cut off) and it is approved. */
 	:global([data-on]) .pm-team-row {
 		translate: 0 var(--pm-team-scroll, 0);
 	}
@@ -123,6 +124,9 @@
 		border-radius: 50%;
 		object-fit: cover;
 	}
+	.pm-team-row[data-post] img {
+		border-radius: 8px;
+	}
 	.pm-team-row div {
 		display: grid;
 		flex: 1;
@@ -159,7 +163,8 @@
 		color: #3b0f8f;
 	}
 	/* Plays once on screen: rows rise in, the chosen member's row lifts and its role chip pops as
-	   if the role was just set, then "+ Invite" pulses. `translate` leaves the row's scale alone. */
+	   if the role was just set, then the invite button pulses. `translate` leaves the row's scale
+	   alone. */
 	.pm-team:global([data-armed]:not([data-seen])) .pm-team-row {
 		opacity: 0;
 	}

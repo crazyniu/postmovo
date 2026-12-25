@@ -1,29 +1,36 @@
 <script lang="ts">
+	import BadgeCheck from '@lucide/svelte/icons/badge-check';
+	import ChartColumn from '@lucide/svelte/icons/chart-column';
+	import House from '@lucide/svelte/icons/house';
+	import Image from '@lucide/svelte/icons/image';
+	import Inbox from '@lucide/svelte/icons/inbox';
+	import Lightbulb from '@lucide/svelte/icons/lightbulb';
+	import Link from '@lucide/svelte/icons/link';
 	import Pointer from '@lucide/svelte/icons/mouse-pointer-2';
 	import Plus from '@lucide/svelte/icons/plus';
+	import SquarePen from '@lucide/svelte/icons/square-pen';
+	import Unplug from '@lucide/svelte/icons/unplug';
 	import ChannelTile from './ChannelTile.svelte';
 	import { avatars, media } from './art';
 	import { play } from './motion';
 
-	// The calendar with sample channels and posts. Drawn in HTML, not a screenshot.
+	// The calendar with sample posts beside the app's own sidebar. Drawn in HTML, not a screenshot.
+	// `focus` is the network the page is about: most of the posts go there.
 	let { focus }: { focus?: string } = $props();
 
-	const days = ['Mon 14', 'Tue 15', 'Wed 16', 'Thu 17', 'Fri 18'];
-	const channelsDefault = [
-		{ platform: 'youtube', name: 'Maya Studio', avatar: 0 },
-		{ platform: 'tiktok', name: 'maya.makes', avatar: 0 },
-		{ platform: 'instagram', name: 'mayamakes', avatar: 0 },
-		{ platform: 'linkedin', name: 'Arjun Rao', avatar: 5 },
-		{ platform: 'facebook', name: 'Corner Café', avatar: 2 }
+	const pages = [
+		{ name: 'Home', icon: House },
+		{ name: 'Connections', icon: Unplug },
+		{ name: 'Posts', icon: SquarePen, open: true },
+		{ name: 'Analytics', icon: ChartColumn },
+		{ name: 'Inbox', icon: Inbox },
+		{ name: 'Create', icon: Lightbulb },
+		{ name: 'Approvals', icon: BadgeCheck },
+		{ name: 'Links', icon: Link },
+		{ name: 'Media library', icon: Image }
 	];
-	const channels = $derived(
-		focus
-			? [
-					{ platform: focus, name: 'Your page', avatar: 4 },
-					...channelsDefault.filter((channel) => channel.platform !== focus).slice(0, 4)
-				]
-			: channelsDefault
-	);
+
+	const days = ['Mon 14', 'Tue 15', 'Wed 16', 'Thu 17', 'Fri 18'];
 	const events = $derived([
 		{ day: 0, row: 0, time: '9:00', platform: focus ?? 'youtube', image: 2, tone: '#612bd3' },
 		{ day: 1, row: 1, time: '11:30', platform: 'tiktok', image: 3, tone: '#8b5cf6' },
@@ -47,24 +54,17 @@
 
 <div class="pm-cal pm-window" aria-hidden="true" use:play>
 	<aside>
-		<b>Channels</b>
-		<span class="pm-cal-new"><Plus />New post</span>
-		{#each channels as channel, index (channel.platform + channel.name)}
-			<span class="pm-cal-ch" style:--i={index}>
-				<span class="pm-cal-av"
-					><img
-						src={avatars[channel.avatar]}
-						alt=""
-						width="26"
-						height="26"
-						loading="lazy"
-					/><ChannelTile platform={channel.platform} size={13} /></span
-				>{channel.name}
+		<b><img src="/assets/brand/logo-dark.svg" alt="" width="20" height="20" />PostMovo</b>
+		{#each pages as page, index (page.name)}
+			<span class="pm-cal-page" data-open={page.open ? '' : undefined} style:--i={index}>
+				<page.icon />{page.name}
 			</span>
 		{/each}
 	</aside>
 	<div class="pm-cal-main">
-		<div class="pm-cal-head"><b>December 14 – 18</b><span>Week</span></div>
+		<div class="pm-cal-head">
+			<b>December 14 – 18</b><span>Week</span><em class="pm-cal-new"><Plus />Create post</em>
+		</div>
 		<div class="pm-cal-grid">
 			{#each days as day (day)}<div class="pm-cal-day">{day}</div>{/each}
 			{#each days as day, dayIndex (day)}
@@ -105,59 +105,62 @@
 <style>
 	.pm-cal {
 		display: grid;
-		grid-template-columns: 180px 1fr;
+		grid-template-columns: 158px 1fr;
 		text-align: start;
 		background: #111111;
 	}
 	aside {
 		display: grid;
 		align-content: start;
-		gap: 10px;
-		padding: 16px 12px;
+		gap: 2px;
+		padding: 14px 10px;
 		border-inline-end: 1px solid rgb(255 255 255 / 0.07);
 		background: #0c0c0c;
+	}
+	aside b {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		padding: 0 8px 10px;
+		font-size: 13px;
 	}
 	.pm-cal-new {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		justify-content: center;
+		gap: 5px;
 		background: var(--pm-brand);
 		color: #fff;
 		border-radius: 999px;
-		padding: 7px;
+		padding: 5px 11px 5px 8px;
+		font-style: normal;
 		font-weight: 650;
-		font-size: 12px;
-		margin-bottom: 4px;
+		font-size: 11.5px;
+		white-space: nowrap;
 	}
 	.pm-cal-new :global(svg) {
-		width: 14px;
-		height: 14px;
+		width: 13px;
+		height: 13px;
 	}
-	.pm-cal-ch {
+	.pm-cal-page {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		color: #d4d4d4;
+		gap: 9px;
+		border-radius: 7px;
+		padding: 6px 8px;
+		color: #b4b4b4;
 		font-size: 12px;
+		line-height: 1.35;
 		white-space: nowrap;
 		overflow: hidden;
 	}
-	.pm-cal-av {
-		position: relative;
+	.pm-cal-page :global(svg) {
 		flex: none;
+		width: 15px;
+		height: 15px;
 	}
-	.pm-cal-av img {
-		width: 26px;
-		height: 26px;
-		border-radius: 50%;
-		object-fit: cover;
-		display: block;
-	}
-	.pm-cal-av :global(.pm-tile) {
-		position: absolute;
-		inset-inline-end: -4px;
-		bottom: -3px;
+	.pm-cal-page[data-open] {
+		background: rgb(255 255 255 / 0.08);
+		color: #fff;
 	}
 	.pm-cal-main {
 		padding: 14px;
@@ -165,9 +168,13 @@
 	}
 	.pm-cal-head {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
+		gap: 8px;
 		margin-bottom: 12px;
+	}
+	.pm-cal-head b {
+		flex: 1;
+		min-width: 0;
 	}
 	.pm-cal-head span {
 		font-size: 11.5px;
@@ -222,14 +229,14 @@
 		top: 4px;
 		inset-inline-end: 4px;
 	}
-	/* Plays once on screen: channels fade in, posts pop into their slots one after another, the
-	   16:45 post is dragged down from the slot above, then "New post" pulses. */
-	.pm-cal:global([data-armed]:not([data-seen])) .pm-cal-ch,
+	/* Plays once on screen: the pages fade in, posts pop into their slots one after another, the
+	   16:45 post is dragged down from the slot above, then "Create post" pulses. */
+	.pm-cal:global([data-armed]:not([data-seen])) .pm-cal-page,
 	.pm-cal:global([data-armed]:not([data-seen])) .pm-cal-ev {
 		opacity: 0;
 	}
-	.pm-cal:global([data-seen]) .pm-cal-ch {
-		animation: pm-fade 0.5s var(--pm-ease) calc(var(--i) * 70ms) both;
+	.pm-cal:global([data-seen]) .pm-cal-page {
+		animation: pm-fade 0.5s var(--pm-ease) calc(var(--i) * 45ms) both;
 	}
 	.pm-cal:global([data-seen]) .pm-cal-ev {
 		animation: pm-pop 0.5s var(--pm-spring) calc(var(--i) * 90ms + 150ms) both;
