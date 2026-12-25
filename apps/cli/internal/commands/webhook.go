@@ -83,7 +83,7 @@ func newWebhookCreateCmd() *cobra.Command {
 			return printerFrom(cfg).Resultf(raw, "Created webhook %s.\nSigning secret, shown only now: %s", hook.ID, hook.Secret)
 		},
 	}
-	cmd.Flags().StringSliceVar(&events, "events", nil, "comma-separated events from `webhook list`")
+	cmd.Flags().StringSliceVar(&events, "events", nil, "comma-separated events from 'webhook list'")
 	_ = cmd.MarkFlagRequired("events")
 	return cmd
 }

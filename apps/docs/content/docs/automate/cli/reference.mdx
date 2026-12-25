@@ -310,7 +310,7 @@ postmovo api POST /tags --body @tag.json
 
 Find API requests by words of their path or summary.
 
-Find API requests by words of their path or summary. Every word must match. The full description is in the API reference and in /openapi.json on the server.
+Find API requests by words of their path or summary. Every word must match; --json also names the query parameters. The full description is in the API reference and in /openapi.json on the server.
 
 ```sh
 postmovo api list [words...]
@@ -965,7 +965,7 @@ postmovo media list [flags]
 | `--all`             |         | Read every page, not only one.           |
 | `--limit <int>`     | `0`     | Maximum number of media items to return. |
 | `--search <string>` |         | Match the file name, alt text or tag.    |
-| `--trash`           |         | Show the trash, see `media restore`.     |
+| `--trash`           |         | Show the trash, see 'media restore'.     |
 | `--unused`          |         | Only media no post uses.                 |
 
 ### postmovo media prepare-image
@@ -1754,9 +1754,9 @@ Create a webhook and show its signing secret once.
 postmovo webhook create <url> [flags]
 ```
 
-| Flag                      | Description                                 |
-| ------------------------- | ------------------------------------------- |
-| `--events <webhook list>` | Comma-separated events from `webhook list`. |
+| Flag                 | Description                                 |
+| -------------------- | ------------------------------------------- |
+| `--events <strings>` | Comma-separated events from 'webhook list'. |
 
 ### postmovo webhook delete
 

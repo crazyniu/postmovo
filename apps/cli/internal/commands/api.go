@@ -169,7 +169,7 @@ type apiOperation struct {
 func newAPIListCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "list [words...]", Short: "Find API requests by words of their path or summary",
-		Long:    "Find API requests by words of their path or summary. Every word must match. The full description is in the API reference and in /openapi.json on the server.",
+		Long:    "Find API requests by words of their path or summary. Every word must match; --json also names the query parameters. The full description is in the API reference and in /openapi.json on the server.",
 		Example: "postmovo api list webhook",
 		RunE: func(cmd *cobra.Command, words []string) error {
 			cfg, client, err := authenticatedRuntime(cmd)
