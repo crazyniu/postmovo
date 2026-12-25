@@ -9,6 +9,11 @@ podman_bin=${PODMAN_BIN:-podman}
 media_snapshot=${OPENPOST_MEDIA_SNAPSHOT:-}
 evidence_path=${OPENPOST_RESTORE_EVIDENCE:-}
 
+if [[ -n "$evidence_path" ]] && ! command -v jq >/dev/null; then
+	echo "jq is required to write restore evidence as JSON" >&2
+	exit 1
+fi
+
 if [[ ! -f "$backup_path" ]]; then
 	echo "Backup does not exist: $backup_path" >&2
 	exit 1
@@ -104,11 +109,12 @@ echo "media_files=$media_file_count"
 
 if [[ -n "$evidence_path" ]]; then
 	mkdir -p -m 0750 "$(dirname "$evidence_path")"
+	backup_json=$(jq -n --arg backup "$backup_name" '$backup')
 	{
 		printf '{\n'
 		printf '  "status": "passed",\n'
 		printf '  "checked_at": "%s",\n' "$checked_at"
-		printf '  "backup": "%s",\n' "$backup_name"
+		printf '  "backup": %s,\n' "$backup_json"
 		printf '  "backup_bytes": %s,\n' "$backup_size"
 		printf '  "public_tables": %s,\n' "$table_count"
 		printf '  "users": %s,\n' "$user_count"

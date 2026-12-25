@@ -95,3 +95,13 @@ test("cleans up a failed restore without writing successful evidence", async () 
   expect(await Bun.file(f.evidence).exists()).toBe(false);
   expect(await Bun.file(path.join(f.directory, "restored.sql")).exists()).toBe(false);
 });
+
+test("restore evidence stays valid JSON for a backup name with quotes and backslashes", async () => {
+  const f = await fixture();
+  const name = 'backup "daily" \\ archive.sql.gz';
+  const backup = path.join(f.directory, name);
+  await writeFile(backup, gzipSync("CREATE TABLE users (id text PRIMARY KEY);\n"));
+  const result = f.run({ OPENPOST_RESTORE_BACKUP: backup });
+  expect(result.status).toBe(0);
+  expect(JSON.parse(await readFile(f.evidence, "utf8")).backup).toBe(name);
+});
