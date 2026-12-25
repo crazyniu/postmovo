@@ -30,14 +30,29 @@ func (m *MastodonAdapter) PinPublishedPost(ctx context.Context, accessToken stri
 	if strings.TrimSpace(post.ExternalID) == "" {
 		return errors.New("mastodon pin: invalid post ID")
 	}
+	address := m.compat.instanceURL + "/api/v1/statuses/" + url.PathEscape(post.ExternalID)
 	action := "/unpin"
 	if pinned {
 		action = "/pin"
 	}
-	_, err := DoRequest(ctx, http.MethodPost, m.compat.instanceURL+"/api/v1/statuses/"+url.PathEscape(post.ExternalID)+action, nil, bearerHeaders(accessToken))
+	_, err := DoRequest(ctx, http.MethodPost, address+action, nil, bearerHeaders(accessToken))
+	var answer *HTTPError
+	if pinned && errors.As(err, &answer) && answer.StatusCode == http.StatusUnprocessableEntity && mastodonPostPinned(ctx, accessToken, address) {
+		return nil
+	}
 	err = refusedWhen(err, "Reconnect this Mastodon channel to allow PostMovo to pin posts.", notAllowed...)
 	err = refusedWhen(err, "Mastodon pins only a few of your own posts. Unpin another one first.", http.StatusUnprocessableEntity)
 	return refusedWhen(err, pinnedPostGone, http.StatusNotFound)
+}
+
+// mastodonPostPinned reads whether a post is pinned already. Mastodon refuses a
+// second pin of the same post like one pin too many.
+func mastodonPostPinned(ctx context.Context, accessToken, address string) bool {
+	body, err := DoRequest(ctx, http.MethodGet, address, nil, bearerHeaders(accessToken))
+	var post struct {
+		Pinned bool `json:"pinned"`
+	}
+	return err == nil && json.Unmarshal(body, &post) == nil && post.Pinned
 }
 
 // PinPublishedPost puts a post at the top of the front page of the blog.
@@ -45,7 +60,17 @@ func (w *WordPressAdapter) PinPublishedPost(ctx context.Context, token string, p
 	if strings.TrimSpace(post.ExternalID) == "" {
 		return errors.New("wordpress pin: invalid post ID")
 	}
-	err := w.call(ctx, token, http.MethodPost, "/posts/"+url.PathEscape(post.ExternalID), map[string]bool{"sticky": pinned}, nil)
+	path := "/posts/" + url.PathEscape(post.ExternalID)
+	if pinned {
+		// A post in the trash of the site takes a pin, but nobody sees it.
+		var present struct {
+			Status string `json:"status"`
+		}
+		if err := w.call(ctx, token, http.MethodGet, path+"?_fields=status", nil, &present); err == nil && present.Status == "trash" {
+			return &RefusedError{Message: pinnedPostGone}
+		}
+	}
+	err := w.call(ctx, token, http.MethodPost, path, map[string]bool{"sticky": pinned}, nil)
 	err = refusedWhen(err, "This WordPress user may not pin posts. Connect an editor or administrator.", notAllowed...)
 	return refusedWhen(err, pinnedPostGone, http.StatusNotFound, http.StatusGone)
 }
