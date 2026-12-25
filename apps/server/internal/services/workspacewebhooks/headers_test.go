@@ -13,12 +13,20 @@ import (
 
 func header(name, value string) WebhookHeader { return WebhookHeader{Name: name, Value: &value} }
 
+// headerTestService is a service whose test brings its own server.
+func headerTestService(t *testing.T) *Service {
+	t.Helper()
+	service, db, _, _ := newTestService(t, http.StatusNoContent)
+	require.NotNil(t, db)
+	return service
+}
+
 func TestEndpointHeadersGoWithEveryRequestAndStayHidden(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	service, _, _, _ := newTestService(t, http.StatusNoContent)
+	service := headerTestService(t)
 	var got http.Header
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { got = r.Header }))
+	server := httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { got = r.Header }))
 	defer server.Close()
 	service.httpClient = server.Client()
 
@@ -76,9 +84,9 @@ func TestEndpointHeadersPostMovoRefuses(t *testing.T) {
 func TestRedirectToAnotherHostLeavesTheHeadersBehind(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	service, _, _, _ := newTestService(t, http.StatusNoContent)
+	service := headerTestService(t)
 	var got http.Header
-	other := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { got = r.Header }))
+	other := httptest.NewTLSServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { got = r.Header }))
 	defer other.Close()
 	first := httptest.NewTLSServer(http.RedirectHandler(other.URL, http.StatusTemporaryRedirect))
 	defer first.Close()

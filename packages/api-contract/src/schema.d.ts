@@ -4430,9 +4430,29 @@ export interface paths {
         head?: never;
         /**
          * Change a webhook
-         * @description Changes an endpoint's URL, events, or whether it is on. Turning it back on clears its failure count.
+         * @description Changes an endpoint's name, URL, events, headers, or whether it is on. Turning it back on clears its failure count.
          */
         patch: operations["update-webhook"];
+        trace?: never;
+    };
+    "/webhooks/{id}/secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a new signing secret
+         * @description Gives an endpoint another signing secret and returns it only in this response. The old one stops at once: every later request, a retry included, is signed with the new one.
+         */
+        post: operations["renew-webhook-secret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/webhooks/{id}/test": {
@@ -7265,6 +7285,10 @@ export interface components {
             readonly $schema?: string;
             /** @description Event types to send */
             events: string[] | null;
+            /** @description Headers to add to every request, such as a key your server asks for */
+            headers?: components["schemas"]["WebhookHeader"][] | null;
+            /** @description What to call it */
+            name?: string;
             /** @description A public https URL */
             url: string;
             workspace_id: string;
@@ -7327,9 +7351,13 @@ export interface components {
             events: string[] | null;
             /** @description Recent deliveries keep failing */
             failing: boolean;
+            /** @description The headers added to every request. Their values are not returned */
+            header_names: string[] | null;
             id: string;
             /** Format: date-time */
             last_delivery_at?: string;
+            /** @description What the workspace calls it; empty when it has no name */
+            name: string;
             /** @description Signing secret; returned only now */
             secret: string;
             url: string;
@@ -12592,15 +12620,6 @@ export interface components {
             /** @description Google Analytics measurement ID. Absent when nothing is measured */
             google_analytics_id?: string;
         };
-        TestWebhookInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/TestWebhookInputBody.json
-             */
-            readonly $schema?: string;
-            workspace_id: string;
-        };
         TextCardPreviewImage: {
             /**
              * Format: uri
@@ -12974,6 +12993,9 @@ export interface components {
             readonly $schema?: string;
             enabled?: boolean;
             events?: string[] | null;
+            /** @description Replaces all of them; an empty list takes them away */
+            headers?: components["schemas"]["WebhookHeader"][] | null;
+            name?: string;
             url?: string;
             workspace_id: string;
         };
@@ -13247,10 +13269,23 @@ export interface components {
             events: string[] | null;
             /** @description Recent deliveries keep failing */
             failing: boolean;
+            /** @description The headers added to every request. Their values are not returned */
+            header_names: string[] | null;
             id: string;
             /** Format: date-time */
             last_delivery_at?: string;
+            /** @description What the workspace calls it; empty when it has no name */
+            name: string;
             url: string;
+            workspace_id: string;
+        };
+        WebhookActionInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/WebhookActionInputBody.json
+             */
+            readonly $schema?: string;
             workspace_id: string;
         };
         WebhookDeliveriesOutputBody: {
@@ -13287,6 +13322,12 @@ export interface components {
             /** @enum {string} */
             status: "pending" | "delivered" | "failed" | "cancelled";
             webhook_id: string;
+        };
+        WebhookHeader: {
+            /** @description Header name, such as Authorization */
+            name: string;
+            /** @description Leave it out to keep the present value */
+            value?: string;
         };
         WebhookListOutputBody: {
             /**
@@ -32028,6 +32069,68 @@ export interface operations {
             };
         };
     };
+    "renew-webhook-secret": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookActionInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedWebhookOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "test-webhook": {
         parameters: {
             query?: never;
@@ -32039,7 +32142,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TestWebhookInputBody"];
+                "application/json": components["schemas"]["WebhookActionInputBody"];
             };
         };
         responses: {
