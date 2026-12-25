@@ -94,6 +94,31 @@ func TestAnAnswerIsListedUnderItsPostAndCanBeDeleted(t *testing.T) {
 	require.False(t, openPost(t, s)[1].DeletedAt.IsZero())
 }
 
+func TestAnAnswerListedBeforeItsCommentStillAnswersIt(t *testing.T) {
+	t.Parallel()
+	now := time.Now().UTC().Truncate(time.Second)
+	answer := platform.Comment{ID: "answer", ParentID: "question", Text: "At ten", IsOurs: true, CreatedAt: now.Add(-time.Minute).Format(time.RFC3339)}
+	question := platform.Comment{ID: "question", Text: "When?", AuthorID: "someone", CreatedAt: now.Add(-time.Hour).Format(time.RFC3339)}
+	for name, collections := range map[string][][]platform.Comment{
+		"in one collection":  {{answer, question}},
+		"in two collections": {{answer}, {question}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			s := admissionTestService(t)
+			account := models.SocialAccount{ID: "a", WorkspaceID: "w", Platform: "x", AccountID: "remote"}
+			for _, comments := range collections {
+				require.NoError(t, s.persistEngagementComments(t.Context(), models.Rendition{ID: "r"}, account, models.Publication{ID: "p"}, comments, now))
+			}
+			var stored models.EngagementItem
+			require.NoError(t, s.db.NewSelect().Model(&stored).Where("remote_id = 'question'").Scan(t.Context()))
+			require.Equal(t, "At ten", stored.ReplyBody)
+			require.WithinDuration(t, now.Add(-time.Minute), stored.RepliedAt, 0)
+			require.False(t, stored.ReadAt.IsZero())
+		})
+	}
+}
+
 func TestANewCommentGoesOnThePostItself(t *testing.T) {
 	t.Parallel()
 	s, provider, act := commentActions(t)
