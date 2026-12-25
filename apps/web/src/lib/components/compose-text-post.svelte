@@ -1324,7 +1324,9 @@
 			selectedDate,
 			selectedTime,
 			scheduleTimezoneLabel,
-			lastSavedScheduleAt
+			lastSavedScheduleAt,
+			Date.now(),
+			effectiveRandomDelayMinutes
 		);
 	}
 
@@ -4566,7 +4568,16 @@
 	function chooseOwnTime(accountId: string, date: CalendarDate | undefined, time: string | null) {
 		const { [accountId]: before, ...others } = scheduleOverridesByAccount;
 		const instant =
-			date && time ? workspaceScheduleToISO(date, time, scheduleTimezoneLabel, before) : undefined;
+			date && time
+				? workspaceScheduleToISO(
+						date,
+						time,
+						scheduleTimezoneLabel,
+						before,
+						Date.now(),
+						effectiveRandomDelayMinutes
+					)
+				: undefined;
 		scheduleInputError = date && !instant ? m.compose_invalid_timezone_time() : '';
 		if (scheduleInputError) return;
 		scheduleOverridesByAccount = instant ? { ...others, [accountId]: instant } : others;

@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "Nie zaktualizowano komentarza",
   "postmovo_notification_comment_delete_failed_body": "Sieć nie usunęła tego komentarza. Spróbuj ponownie w skrzynce odbiorczej.",
   "postmovo_notification_comment_delete_failed_title": "Nie usunięto komentarza",
+  "postmovo_notification_comment_send_failed_body": "Nie udało się wysłać komentarza. Spróbuj ponownie w skrzynce odbiorczej.",
+  "postmovo_notification_comment_send_failed_title": "Nie wysłano komentarza",
   "postmovo_notification_comment_title": "Nowy komentarz",
   "postmovo_notification_failed_body": "Nie udało się opublikować posta na co najmniej jednym kanale.",
   "postmovo_notification_failed_on": "Nie udało się opublikować posta na: {channels}.",

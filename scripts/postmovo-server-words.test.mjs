@@ -39,6 +39,20 @@ describe("the server's sentences", () => {
     expect([...sentences].filter((sentence) => !onTheServer(sentence))).toEqual([]);
   });
 
+  // The app words a notice by its title, or the invitation by its type. Others stay English.
+  it("that title a notice are known to the app", () => {
+    const outcomes = readFileSync(join(server, "services/notifications/outcomes.go"), "utf8");
+    const app = readFileSync(
+      join(root, "apps/web/src/lib/postmovo/notifications/localize.ts"),
+      "utf8",
+    );
+    const titles = [...outcomes.matchAll(/input\.Title\b[^=\n]*= "([^"]+)"/g)].map(
+      ([, title]) => title,
+    );
+    expect(titles.length).toBeGreaterThan(8);
+    expect(titles.filter((title) => !app.includes(`'${title}'`))).toEqual(["Workspace invitation"]);
+  });
+
   // A new sentence gets its Chinese words at once. The other languages show it in
   // English until the texts are final and are translated together.
   it.each(languages)("%s knows its sentences and uses only their values", (file, words) => {

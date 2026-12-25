@@ -177,6 +177,15 @@ const rewrites = new Map<string, Rewrite>([
 		}
 	],
 	[
+		'Comment not sent',
+		{
+			title: m.postmovo_notification_comment_send_failed_title,
+			body: m.postmovo_notification_comment_send_failed_body,
+			action: m.postmovo_notification_open_community,
+			href: communityHref
+		}
+	],
+	[
 		'Comment not deleted',
 		{
 			title: m.postmovo_notification_comment_delete_failed_title,

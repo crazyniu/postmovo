@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "Commento non aggiornato",
   "postmovo_notification_comment_delete_failed_body": "Il network non ha eliminato questo commento. Riprova in Posta in arrivo.",
   "postmovo_notification_comment_delete_failed_title": "Commento non eliminato",
+  "postmovo_notification_comment_send_failed_body": "Non è stato possibile inviare il tuo commento. Riprova in Posta in arrivo.",
+  "postmovo_notification_comment_send_failed_title": "Commento non inviato",
   "postmovo_notification_comment_title": "Nuovo commento",
   "postmovo_notification_failed_body": "Non è stato possibile pubblicarlo su uno o più canali.",
   "postmovo_notification_failed_on": "Non è stato possibile pubblicarlo su {channels}.",
