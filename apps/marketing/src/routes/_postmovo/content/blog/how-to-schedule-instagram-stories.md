@@ -35,13 +35,13 @@ With Meta One Advanced, Expert or Max, [Instagram itself schedules Stories](http
 
 A Story rarely stands alone. It announces a Reel, reminds people of an offer or shows the shop on a day without a post. In PostMovo you see both on one calendar and plan them together.
 
-1. Choose **+** beside **Channels** and connect [Instagram](/channels/instagram) with a Business or Creator account.
-2. Choose **New** and add one photo or video in 9:16. In the Instagram tab, choose **Instagram Story** as the format.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [Instagram](/channels/instagram), with a Business or Creator account.
+2. Choose **Create post** and add one photo or video in 9:16. In the Instagram row, choose **Instagram Story** as the format.
 3. Put text, prices and arrows into the picture itself before you upload it. A Story sent by a tool arrives as a finished picture, without stickers to tap.
-4. Open the menu beside **Add to Queue**, choose **Custom time** and enter the hour. A Story lives for 24 hours, so the exact time matters more than for a post.
+4. Under **When to post**, choose **Schedule** and set the hour. A Story lives for 24 hours, so the exact time matters more than for a post.
 5. Plan the rest of the week the same way. Each Story is its own entry, and you can drag it to another day.
 
-A clip does not have to vanish after a day. Add [YouTube](/channels/youtube) or [TikTok](/channels/tiktok) to the same draft, and the video stays there as a Short or a TikTok. Turn off **Shared content** on the YouTube tab and write a title that still makes sense next month: "How we fold 200 croissants" works better than "Good morning".
+A clip does not have to vanish after a day. Add [YouTube](/channels/youtube) or [TikTok](/channels/tiktok) to the same draft, and the video stays there as a Short or a TikTok. Open the YouTube row and write a title that still makes sense next month: "How we fold 200 croissants" works better than "Good morning".
 
 {{status:instagram,tiktok}}
 

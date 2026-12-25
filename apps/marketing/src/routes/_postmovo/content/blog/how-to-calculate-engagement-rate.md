@@ -37,9 +37,9 @@ Whichever you choose, write it down and keep it. A change of formula looks like 
 
 ## Get the rate for every post without a spreadsheet
 
-1. In PostMovo, choose **+** beside **Channels** and connect your networks, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [Facebook](/channels/facebook).
+1. In PostMovo, choose **New connection** on the **Connections** page and connect your networks, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [Facebook](/channels/facebook).
 2. Publish as usual, now through PostMovo. After a month there is enough to compare.
-3. Open [Insights](/features/insights), choose one channel and 30 days, and sort the posts by engagement rate. It is engagement divided by views, for each post.
+3. Open [Analytics](/features/insights), choose one channel and 30 days, and sort the posts by engagement rate. It is engagement divided by views, for each post.
 4. Find the post in the middle of the list. Its rate is your benchmark, and every post above it did well.
 5. Look at the top five. If they share a subject or a format, write down three more ideas of that kind while you are there.
 

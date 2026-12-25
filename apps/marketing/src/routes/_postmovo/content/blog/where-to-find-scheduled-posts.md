@@ -14,7 +14,7 @@ Scheduled posts never stand on your profile, because nobody may see them yet. On
 | YouTube                   | YouTube Studio, **Content**                                  | Everything but the video file    |
 | Pinterest                 | Your own profile, visible only to you                        | All but the picture or video     |
 | Telegram                  | The small calendar icon in the message field of the channel  | Text and time                    |
-| Anything sent by PostMovo | **Publish**, under **Queue** or **Calendar**                 | Everything, until it goes out    |
+| Anything sent by PostMovo | **Posts → All posts**, as a list or a **Calendar**           | Everything, until it goes out    |
 
 If your post is not in the place from the table, it was probably planned somewhere else. That is the most common reason, and the [section on missing posts](#a-scheduled-post-has-disappeared) sorts out the rest.
 
@@ -60,19 +60,19 @@ For a company page, begin in the page's admin view. Your own scheduled posts and
 
 Seven networks mean seven places to look, and none of them knows about the others. So nobody notices that Thursday has four posts and Friday none. PostMovo keeps the plan for all of them in one place.
 
-1. Choose **+** beside **Channels** and connect the accounts you post to.
-2. Open the gear beside each name and set its posting times once.
-3. Choose **New**, write the post and choose **Add to Queue**, or **Custom time** for a fixed date.
-4. Open **Publish**. **Queue** lists what waits, in order. **Calendar** shows the same posts by day.
+1. Choose **New connection** on the **Connections** page and connect the accounts you post to.
+2. Open **Posts → Queues**, choose **Configure** in each row and set its posting times once.
+3. Choose **Create post**, write it and choose **Queue** under **When to post**, or **Schedule** for a fixed date.
+4. Open **Posts → All posts**. The status **Scheduled** in **Filters** lists what waits. **Calendar** shows posts by day.
 5. Drag a post to another day, or open it to change the text, the picture or the time. That works until the minute it goes out.
 
-| You want to know             | In PostMovo                                                          |
-| ---------------------------- | -------------------------------------------------------------------- |
-| What goes out this week      | **Publish › Calendar**                                               |
-| What waits for one account   | Choose the channel in the sidebar. The number beside it is its queue |
-| What is not finished         | **Publish › Drafts**                                                 |
-| What went out, with a link   | **Publish › Sent**                                                   |
-| What did not go out, and why | At the top of **Sent**, with the network's reason and **Retry**      |
+| You want to know             | In PostMovo                                                |
+| ---------------------------- | ---------------------------------------------------------- |
+| What goes out this week      | **Posts → All posts**, view **Calendar**                   |
+| What waits for one account   | **Posts → Queues**, the number under **Queued**            |
+| What is not finished         | **Posts → All posts**, status **Draft**                    |
+| What went out, with a link   | **Posts → All posts**, status **Published**                |
+| What did not go out, and why | Status **Failed**, with the network's reason and **Retry** |
 
 {{status:instagram,facebook,linkedin,x,threads,pinterest,tiktok}}
 

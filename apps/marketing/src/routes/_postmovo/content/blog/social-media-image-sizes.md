@@ -38,12 +38,12 @@ Make the tall version first, 1080 × 1350, and keep the important part inside th
 
 Then post it everywhere at once:
 
-1. In PostMovo, connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram), [Facebook](/channels/facebook) and [Pinterest](/channels/pinterest).
-2. Choose **New**, tick them, write the text and attach the 4:5 picture.
-3. Where a network wants another shape, open its tab, turn off **Shared content** and [attach a different picture](/features/publish), such as the 2:3 version for Pinterest.
+1. In PostMovo, connect your networks with **New connection** on the **Connections** page, for example [Instagram](/channels/instagram), [Facebook](/channels/facebook) and [Pinterest](/channels/pinterest).
+2. Choose **Create post**, choose them, write the text and attach the 4:5 picture.
+3. Where a network wants another shape, open its row, turn on **Use other photos or videos** and [attach a different picture](/features/publish), such as the 2:3 version for Pinterest.
 4. Look for a notice. If a file does not fit a network, PostMovo says so before you schedule. If it is only too large, a smaller copy is made for that account and your original stays as it is.
 5. Add an alt text. It helps people who use a screen reader, and on Bluesky and Mastodon many readers expect one.
-6. Choose **Add to Queue**.
+6. Choose **Queue** under **When to post**.
 
 {{status:instagram,facebook,pinterest}}
 

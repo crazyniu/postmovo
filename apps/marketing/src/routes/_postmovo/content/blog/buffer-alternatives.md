@@ -32,8 +32,8 @@ That matters on the day your audience is somewhere else than in the big feeds. A
 
 Four more things people move for:
 
-- **One text, many versions.** Every channel has its own tab. Change the words for one network and leave the rest alone.
-- **Comments in one place.** [Community](/features/community) collects them with saved replies, on every plan.
+- **One text, many versions.** Every channel has its own row. Turn on **Write a different text** for one network and leave the rest alone.
+- **Comments in one place.** The [Inbox](/features/community) collects them with saved replies, on every plan.
 - **Your own AI assistant.** Claude, ChatGPT and others [connect on every plan](/mcp). They read your ideas, write drafts and fill the queue, and you approve.
 - **Room to automate.** An API key, an [n8n node](/blog/automate-social-media-with-n8n) and a command line come with every plan.
 
@@ -42,13 +42,13 @@ Four more things people move for:
 Buffer keeps running while you try it, because an account can be connected to both.
 
 1. Sign up. Your workspace is ready at once; check its **Timezone** under **Settings → Preferences**.
-2. Choose **+** beside **Channels**, pick the network and sign in there.
-3. Open the gear beside the channel's name. Under **Posting times**, enter the times you use in Buffer.
-4. Choose **New**, paste the first post of next week and choose **Add to Queue**. It takes the channel's next free time. Tick **Create another** and go on with the next post.
+2. Open **Connections**, choose **New connection**, then **Connect** beside the network and sign in there.
+3. Open **Posts → Queues** and choose **Configure** in the channel's row. Under **Posting times**, enter the times you use in Buffer.
+4. Choose **Create post**, paste the first post of next week and choose **Queue** under **When to post**. It takes the channel's next free time. Go on with the next post.
 5. Delete each moved post in Buffer, or it goes out twice.
-6. Open **Publish**, then **Calendar**, and look at your week.
+6. Open **Posts → All posts**, view **Calendar**, and look at your week.
 
-After seven days, **Sent** lists every post with a link to the live version, and [Insights](/features/insights) shows the numbers.
+After seven days, filter **Posts** by the status **Published** for every post and its link to the live version. [Analytics](/features/insights) shows the numbers.
 
 {{status:instagram,facebook,threads,linkedin,x,pinterest,googlebusiness,tiktok}}
 

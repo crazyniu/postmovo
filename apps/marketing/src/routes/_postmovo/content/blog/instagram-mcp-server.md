@@ -13,7 +13,7 @@ The last row deserves a warning. If a server asks for your Instagram **password*
 
 ## Connect Claude to Instagram
 
-1. Sign up for PostMovo, choose **+** beside **Channels** and connect [Instagram](/channels/instagram). It has to be a Business or Creator account, which is a free switch in the app.
+1. Sign up for PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [Instagram](/channels/instagram). It has to be a Business or Creator account, which is a free switch in the app.
 2. In Claude, open **Customize › Connectors** and choose **Add custom connector**.
 3. Paste the address below, and leave the client ID and the secret empty.
 4. Choose **Connect**, sign in to PostMovo, read what Claude will be able to do and choose **Allow access**.
@@ -95,8 +95,8 @@ Every tool that publishes through Meta has the same daily limit. [Meta's page](h
 - **Ask for drafts.** Creating a post in PostMovo never publishes it. The word "schedule" is a different request.
 - **Publishing at once needs a second yes.** The assistant has to confirm it before anything goes out.
 - **Check facts, prices and names.** A smooth sentence can still be wrong.
-- **See what it did.** Its posts carry the assistant's name in **Publish**.
-- **End it with one button.** **Settings › Integrations › Disconnect** takes the access away. Your posts stay.
+- **See what it did.** **Post details** names the assistant that made a post.
+- **End it with one button.** **Disconnect** under **Settings → Integrations** takes the access away. Your posts stay.
 - **Never let it read and act at once.** Comments are written by strangers and can contain orders meant for your assistant. Use one chat to read them and another one to post.
 
 If several people work on the account, the Team plan can [ask for approval](/features/collaborate) before every post, whoever wrote it.

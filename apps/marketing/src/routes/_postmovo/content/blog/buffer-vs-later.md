@@ -53,7 +53,7 @@ Later's price for one brand comes with Later's limits: 30 posts per profile a mo
 - **One price for five channels.** A second Instagram account or a new network changes nothing on the bill, and there is no limit on scheduled posts.
 - **Instagram with everything around the post.** Collab posts with up to three partners, first comments, tagged people, a cover for the Reel and Stories, all [scheduled in advance](/blog/how-to-schedule-instagram-posts-and-reels).
 - **One draft, a version for each network.** The Reel gets its caption, the Short its title and the Telegram channel its two sentences.
-- **Comments and numbers on every plan.** [Community](/features/community) keeps saved replies, and [Insights](/features/insights) shows which posts worked.
+- **Comments and numbers on every plan.** The [Inbox](/features/community) keeps saved replies, and [Analytics](/features/insights) shows which posts worked.
 - **Your own AI assistant.** [Claude and ChatGPT connect](/mcp) and leave drafts in your calendar.
 
 PostMovo shows your plan as a calendar and not as an Instagram grid, and it has no link in bio page.
@@ -63,10 +63,10 @@ PostMovo shows your plan as a calendar and not as an Instagram grid, and it has 
 Signing up, connecting and writing is free and needs no card, so a test costs you ten minutes.
 
 1. Sign up, name the workspace and set its **Timezone**.
-2. Choose **+** beside **Channels** and connect two or three accounts.
-3. Open the gear beside each channel's name and set its **Posting times**.
-4. Choose **New**, add the picture or video and the text, and choose **Add to Queue**. Do the same with the rest of next week's posts.
-5. Open **Publish → Calendar**. Drag a post to another day if two similar ones stand side by side.
+2. Choose **New connection** on the **Connections** page and connect two or three accounts.
+3. Open **Posts → Queues**, choose **Configure** in each channel's row and set its **Posting times**.
+4. Choose **Create post**, add the picture or video and the text, and choose **Queue** under **When to post**. Do the same with the rest of next week's posts.
+5. Open **Posts → All posts**, view **Calendar**. Drag a post to another day if two similar ones stand side by side.
 
 {{status:instagram,facebook,threads,linkedin,pinterest,x,googlebusiness,tiktok}}
 

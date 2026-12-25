@@ -1,79 +1,84 @@
 ---
 title: Find drafts, queued and sent posts
-description: Find any post in PostMovo's Publish page with the Queue, Drafts and Sent tabs, filters and search, then retry a failed channel or delete a post.
+description: Find any draft, scheduled or sent post in PostMovo with filters and search, read its result on each channel, retry a failed channel or delete a post.
 icon: Rows3
 ---
 
-**Publish** lists every post in the workspace. Use it to check what is waiting, finish a draft, see how a sent post did, and fix one that failed.
-
-## The four tabs
-
-| Tab           | What it holds                                                                                        |
-| ------------- | ---------------------------------------------------------------------------------------------------- |
-| **Queue**     | Posts with a time, soonest first, and the next free posting times at the top.                        |
-| **Drafts**    | Posts without a time. The composer saves a draft as you type.                                        |
-| **Approvals** | Drafts sent to an approver that are not approved yet. See [Review and approvals](/guides/approvals). |
-| **Sent**      | Published posts, newest first, with failed posts at the top.                                         |
-
-Each tab shows its count. Select a channel in the sidebar to see the same tabs for that channel only.
-
-## Change the view
-
-The view switch offers three layouts:
-
-- **Grid** shows each post as a card with its channels, time, state and tags.
-- **Table** shows one row per post. Sent posts list their numbers from Insights, and the tick boxes select several posts to delete at once.
-- **Calendar** shows posts by day, week or month. See [Plan a content calendar](/guides/calendar).
+**Posts → All posts** lists every post in the workspace: drafts, planned posts, sent ones and failed ones. Use it to check what is waiting, finish a draft, see how a post did, and fix one that failed.
 
 ## Filter, sort and search
 
-- **Filters** narrows the list by **Channels**, **Tags**, **Source** (for example the web app or an AI assistant) and **Date**: today, this week or this month.
-- The network menu shows one network's posts when you have channels on several.
-- **Sort** switches between **Newest first** and **Oldest first**.
-- **Search posts** finds posts by their text.
-- **Clear filters** resets everything.
+- **Post or ID** is the search box. It finds a post by its text or its ID.
+- **Filters** narrows the list by **Status**, **Groups**, **Channels**, **Tags**, **Date** and **Source**, which says where a post was created. **Clear filters** at the end of the menu resets them.
+- **Platforms** shows one network's posts when you have channels on several.
+- **Sort by** orders the list by the planned time or by the day a post was created.
 
-To keep a set of filters, choose the bookmark beside the page title. The view appears under **Views** in your sidebar.
+To keep a set of filters, choose **Save view**. The button appears beside the filters while one is on. Your view is then listed under **Views** in the sidebar, and only you see it.
+
+## Read the status
+
+| Status                | What it means                                                                |
+| --------------------- | ---------------------------------------------------------------------------- |
+| **Draft**             | It does not go out by itself, even if it has a date on the calendar.         |
+| **Awaiting approval** | Somebody has to [approve it](/guides/approvals) first.                       |
+| **Scheduled**         | It goes out at the time shown, whether you picked the time or the queue did. |
+| **Published**         | It is out on every channel.                                                  |
+| **Partly published**  | It is out on some channels and failed on others.                             |
+| **Failed**            | No channel could publish it. Open it to read why.                            |
+
+## Change the view
+
+- **Grid** shows each post as a card with its cover, channels, time and status.
+- **Table** shows one row per post, with likes, comments, views and other numbers of published posts. A dash means the network reported no number.
+- **Calendar** shows the posts by week or month. See [Plan a content calendar](/guides/calendar).
+
+In **Grid** and **Table**, tick several posts to delete them at once.
 
 ## Open a post
 
-Select a post to open **Post details**. It shows the text and media, each channel's time and state, the settings used, and a **View on** link to the live post once it is out. Select the video to play it. A sent post also shows [its numbers](/guides/analytics#see-the-numbers-of-one-post). Posts created through an AI assistant say **Created with** and the assistant's name.
+Select a post to open **Post details** beside the list. It shows the text and media, then one row per channel under **Platforms**. Open a row to read the text, format and settings that channel got. Once the post is out, the row links to it on the network, and [its numbers](/guides/analytics#see-the-numbers-of-one-post) follow below. A post from an AI assistant names it, such as **Created with Claude**.
 
-What you can do depends on the post's state:
+The buttons depend on the status:
 
-| State  | Actions                                                          |
-| ------ | ---------------------------------------------------------------- |
-| Queued | **Edit**, or **Share now** to publish it right away              |
-| Draft  | **Edit**, **Schedule** to pick a time, or **Add to Queue**       |
-| Sent   | **Duplicate** to start a new draft from it                       |
-| Failed | **Retry** for each failed channel, **Duplicate**, or **Dismiss** |
+| Status    | Buttons                                                                            |
+| --------- | ---------------------------------------------------------------------------------- |
+| Draft     | **Plan on calendar**, **Add to Queue**, **Edit**                                   |
+| Scheduled | **Share now** to publish it right away, **Edit**                                   |
+| Published | **Duplicate** to start a new draft from it                                         |
+| Failed    | **Retry** or **Edit and retry** on each failed channel, **Duplicate**, **Dismiss** |
 
-The **⋯** menu adds **Tags**, **Copy link**, **Activity** (the post's history) and **Delete**.
+The **⋯** menu adds **Tags**, **Copy link** and the ways to delete the post. For a sent post, **Activity** opens its history.
 
 ## Retry a failed channel
 
-A post can publish on some channels and fail on others. Failed posts sit at the top of **Sent**, and each failed channel shows the network's reason.
+A post can go out on some channels and fail on others.
 
 <Steps>
-  <Step title="Open the post.">Read the reason under the failed channel.</Step>
+  <Step title="Open the post.">
+    Choose **Failed** under **Filters → Status** to find it. In **Post details**, the failed channel
+    shows the network's reason.
+  </Step>
   <Step title="Fix the cause.">
     If PostMovo lost access, choose **Reconnect channel**. If the post itself is the problem, such
-    as a file the network rejects, choose **Edit and retry**.
+    as a file the network rejects, choose **Edit and retry**. It opens a copy for the channels that
+    did not get the post.
   </Step>
   <Step title="Choose Retry.">
-    Only that channel is sent again. Channels that already published are not posted twice.
+    Only that channel is sent again. Channels that already published are not posted to twice.
   </Step>
 </Steps>
 
-If a channel says **Checking with** the network's name, the network did not confirm whether the post went out. PostMovo checks first, so the post is not published twice. **Dismiss** removes a failure you do not want to retry from the top of the list.
+If a channel says **Checking with TikTok**, or another network's name, that network did not confirm whether the post went out. PostMovo checks first, so the post is not published twice.
+
+**Dismiss** hides a failure you do not want to retry. **Undo** in the message brings it back.
 
 ## Delete a post
 
-Open the **⋯** menu on a post and choose **Delete**.
+Open the **⋯** menu of the post.
 
-- A queued post or a draft is deleted, and it will not go out.
-- For a sent post, **Remove from PostMovo** deletes PostMovo's record and history. The post stays on the social network.
-- To take a sent post off the network too, choose **Delete from** and the network's name. PostMovo can do this on Facebook, Instagram, YouTube, Bluesky, Mastodon, Pixelfed, Tumblr, Twitch, Kick, Dribbble, WordPress, Nostr, Slack and Telegram (for 48 hours after the post went out). The post disappears for everyone, with its likes and comments, and stays in **Sent** marked as deleted. On other networks, delete it in the network's own app.
+- **Delete** removes a draft or a planned post. It will not go out.
+- **Remove from PostMovo** takes the place of **Delete** once a post is out. It deletes PostMovo's record and history, and the post stays on the social network.
+- **Delete from YouTube**, or another network's name, takes a sent post off that network for everyone, with its likes and comments. PostMovo can do this on Facebook, Instagram, YouTube, Bluesky, Mastodon, Pixelfed, Tumblr, Twitch, Kick, Dribbble, WordPress, Nostr, Slack and Telegram (for 48 hours after the post went out). The post stays in your list, marked as deleted. On other networks, delete it in the network's own app.
 
 <Callout type="warning">Deleting a post from its network cannot be undone.</Callout>
 
@@ -81,11 +86,11 @@ Open the **⋯** menu on a post and choose **Delete**.
   <Card
     href="/guides/calendar"
     title="Plan in the calendar"
-    description="The same posts by day, week or month."
+    description="The same posts by week or month."
   />
   <Card
     href="/guides/analytics"
-    title="Read Insights"
+    title="Read your analytics"
     description="Compare posts and channels over time."
   />
   <Card

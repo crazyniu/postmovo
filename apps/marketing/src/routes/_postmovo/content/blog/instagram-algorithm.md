@@ -64,12 +64,12 @@ In 2026 Mosseri published a series of posts about ranking. Buffer collected them
 
 Two or three posts a week give you about ten posts a month to compare. Set it up once:
 
-1. In PostMovo, choose **+** beside **Channels** and connect [Instagram](/channels/instagram). It needs a Business or Creator account, which is free to switch to.
-2. Open the gear beside its name, then **Posting times**, and choose hours when your followers are awake.
-3. Choose **New** and write the post for one person who would send it to a friend. Put the words people search for into the caption.
-4. For a Reel, choose a **Cover image** in PostMovo's Instagram tab. If your account has trial reels, turn on **Trial Reel** to show a new idea to strangers first.
-5. Choose **Add to Queue**. With six posts ahead, a busy week leaves no gap.
-6. At the end of the month, open [Insights](/features/insights), choose Instagram and sort by engagement rate. Plan two more of the kind at the top, and drop one kind that never works.
+1. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [Instagram](/channels/instagram). It needs a Business or Creator account, which is free to switch to.
+2. Open **Posts → Queues**, choose **Configure** in its row and, under **Posting times**, choose hours when your followers are awake.
+3. Choose **Create post** and write the post for one person who would send it to a friend. Put the words people search for into the caption.
+4. For a Reel, choose a **Cover image** in PostMovo's Instagram row. If your account has trial reels, turn on **Trial Reel** to show a new idea to strangers first.
+5. Choose **Queue** under **When to post**. With six posts ahead, a busy week leaves no gap.
+6. At the end of the month, open [Analytics](/features/insights), choose Instagram and sort by engagement rate. Plan two more of the kind at the top, and drop one kind that never works.
 
 {{status:instagram}}
 

@@ -1,4 +1,4 @@
-To cross-post without sounding like a robot, keep the idea the same and change four things for each network: the first line, the length, the format and what you ask for at the end. That goes quickly when all versions stand side by side. In PostMovo they do: you write the post once, and each network has its own tab where you change only that version.
+To cross-post without sounding like a robot, keep the idea the same and change four things for each network: the first line, the length, the format and what you ask for at the end. That goes quickly when all versions stand side by side. In PostMovo they do: you write the post once, and each channel has its own row where you change only that version.
 
 ## One idea in seven versions
 
@@ -20,12 +20,11 @@ The claim is the same in all seven. Nobody who follows you in two places feels t
 
 This is how the versions come out of [one post in PostMovo](/features/publish):
 
-1. Choose **New**. Your channels are ticked at the top; take out those where the idea does not fit.
-2. Under **All**, write the version for the network where the idea fits best, and make it good.
-3. Open the next channel's tab and turn off **Shared content**. Rewrite the first line, then the length and the ending. The tab now says **custom**, and later changes under **All** leave it alone.
-4. If two networks are close, open **⋯** and choose **Copy variant to…** instead of writing a third text.
-5. Watch the number on each tab. It shows what that network still needs, such as a text that is too long or a missing video title.
-6. Choose **Add to Queue**. Each channel takes its own next posting time, so the versions do not all appear in the same minute.
+1. Choose **Create post** and choose the channels at the top. Leave out those where the idea does not fit.
+2. Under **Content**, write the version for the network where the idea fits best, and make it good.
+3. Open the next channel's row and turn on **Write a different text**. Rewrite the first line, then the length and the ending. Later changes under **Content** leave it alone.
+4. Watch the rows. Each says what its network still needs, such as a shorter text or a video title.
+5. Choose **Queue** under **When to post**. Each channel takes its own next posting time, so the versions do not all appear in the same minute.
 
 {{status:instagram,linkedin,x}}
 
@@ -87,7 +86,7 @@ Read every version before you queue it. If a sentence could stand under anybody'
 2. Choose two or three networks. Posting everywhere is not the goal.
 3. Write the strongest version, then adapt it.
 4. Queue all of them, and open the calendar to see that they are spread out.
-5. After a month, open [Insights](/features/insights) and look at **Performance by channel**. Where your versions do badly every time, change the format before you blame the ideas.
+5. After a month, open [Analytics](/features/insights) and look at **Performance by channel**. Where your versions do badly every time, change the format before you blame the ideas.
 
 With many accounts, [this setup](/blog/manage-multiple-social-media-accounts) keeps them apart. For ideas in several steps, [schedule a thread](/blog/how-to-schedule-a-thread-on-x-threads-and-bluesky).
 

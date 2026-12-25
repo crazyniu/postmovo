@@ -17,7 +17,7 @@ A webhook tells your server about an event when it happens, so you do not poll t
 
 <Steps>
   <Step title="Open the Webhooks page.">
-    In PostMovo, open **Settings → Webhooks** and choose **Add endpoint**.
+    In PostMovo, choose **Webhooks** in the sidebar, then **Add endpoint**.
   </Step>
   <Step title="Enter the address and choose events.">
     Enter your **Endpoint URL**. Choose the events to receive, or **All events**.
@@ -26,8 +26,9 @@ A webhook tells your server about an event when it happens, so you do not poll t
     The secret starts with `whsec_` and is shown once. Store it where your server can read it.
   </Step>
   <Step title="Check a delivery.">
-    [Send a test event](#send-a-test-event) or schedule a post, then open the endpoint's **Recent
-    deliveries**. Each row shows the event, the response status and a way to send it again.
+    [Send a test event](#send-a-test-event) or schedule a post, then choose **View logs** in the
+    endpoint's menu. Each row shows the event and what your server answered. Select a row to see the
+    request, or to send it again.
   </Step>
 </Steps>
 
@@ -180,7 +181,7 @@ curl https://api.postmovo.com/v1/webhooks/$WEBHOOK_ID/test \
 
 ## When an endpoint keeps failing
 
-After 5 failed deliveries in a row the endpoint shows **Failing**. The person who added it and the workspace admins get a notification. Fix your server, then open **Recent deliveries** and send the missed events again.
+After 5 failed deliveries in a row the endpoint shows **Failing**. The person who added it and the workspace admins get a notification. Fix your server, then open **Logs** and choose **Resend** on each failed delivery.
 
 The endpoint's menu pauses it, changes its address or events, or deletes it. A paused endpoint receives nothing.
 

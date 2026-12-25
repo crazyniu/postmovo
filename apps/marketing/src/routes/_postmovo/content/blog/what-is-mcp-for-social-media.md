@@ -36,8 +36,8 @@ Then it answers in a sentence, for example: Tuesday at 9:00 on Bluesky, 17:00 on
 
 ## Try it with your own calendar
 
-1. Sign up for PostMovo and connect one channel with **+** beside **Channels**. Instagram, LinkedIn, YouTube, TikTok, Bluesky and [22 more networks](/channels) are on the list.
-2. Copy the address below. It is also under **Settings › Integrations**, with a copy button.
+1. Sign up for PostMovo and connect one channel with **New connection** on the **Connections** page. Instagram, LinkedIn, YouTube, TikTok, Bluesky and [22 more networks](/channels) are on the list.
+2. Copy the address below. It is also under **Settings → Integrations**, with a copy button.
 3. Add it to your assistant as a custom connector or MCP server.
 4. Sign in to PostMovo. The page lists what the assistant will and will not be able to do. Pick the workspace and choose **Allow access**.
 5. Ask for something that changes nothing: "Show me everything scheduled this week."
@@ -62,7 +62,7 @@ Here are my notes from this week: [paste]. Create one draft with a
 version for each connected channel. Stop after creating the draft.
 ```
 
-You find it in **Publish › Drafts**. It does nothing until you or a later request schedules it. A video for YouTube also waits until you approve it in PostMovo.
+You find it under **Posts → All posts**, status **Draft**. It does nothing until you or a later request schedules it. A video for YouTube also waits until you approve it in PostMovo.
 
 {{status:instagram,linkedin}}
 
@@ -97,7 +97,7 @@ They can share one account. A workflow may create the drafts, and an assistant m
 4. **Ask for drafts** until you trust the results, and check every price, date and name.
 5. **Be careful with text written by strangers.** A comment can contain a sentence meant for your assistant. Let it sort comments and suggest replies, and send them yourself.
 
-To end the connection in PostMovo, open **Settings › Integrations** and choose **Disconnect**. The posts it created stay.
+To end the connection in PostMovo, open **Settings → Integrations** and choose **Disconnect**. The posts it created stay.
 
 ## Do you need it?
 

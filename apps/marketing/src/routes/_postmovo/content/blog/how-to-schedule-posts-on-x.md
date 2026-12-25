@@ -39,14 +39,14 @@ The last row surprises many subscribers. X Premium lets you write far more than 
 
 X's calendar icon is made for one post at a time. In PostMovo you set your hours once, and every new post takes the next free one.
 
-1. Choose **+** beside **Channels** and connect [X](/channels/x). X is in every plan with a number of posts a month, for the reason explained below.
-2. Open the gear beside its name and set the posting times, for example weekdays at 9:00 and 5 PM.
-3. Choose **New** and write the post. Add up to four pictures or one video. The counter treats every link as 23 characters, as X does.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [X](/channels/x). X is in every plan with a number of posts a month, for the reason explained below.
+2. Open **Posts → Queues**, choose **Configure** in its row and set the posting times, for example weekdays at 9:00 and 5 PM.
+3. Choose **Create post** and write the post. Add up to four pictures or one video. The counter treats every link as 23 characters, as X does.
 4. For a thread, choose **Add post** under the text and write the next part. All parts go out together, in order.
-5. In the X tab you can add a **Poll**, choose **Who can reply**, tag people in a picture, or mark a **Paid partnership**.
-6. Choose **Add to Queue**, or **Custom time** in the menu beside it for a launch.
+5. **Add poll** under the text adds a poll. In the X row you can choose **Who can reply**, tag people in a picture, or mark a **Paid partnership**.
+6. Under **When to post**, choose **Queue**, or **Schedule** for a launch.
 
-Text written for X fits the other short networks almost unchanged. Add [Bluesky](/channels/bluesky), [Threads](/channels/threads) or [Mastodon](/channels/mastodon) to the same draft: 280 characters are fewer than Bluesky's 300 and the 500 of the other two. Replies from all four arrive in [Community](/features/community).
+Text written for X fits the other short networks almost unchanged. Add [Bluesky](/channels/bluesky), [Threads](/channels/threads) or [Mastodon](/channels/mastodon) to the same draft: 280 characters are fewer than Bluesky's 300 and the 500 of the other two. Replies from all four arrive in the [Inbox](/features/community).
 
 {{status:x,threads}}
 

@@ -21,30 +21,30 @@ Prices are for monthly billing. PostMovo's Essentials holds five channels and Te
 
 ## What you get in PostMovo
 
-- **Numbers that tell you what to post next.** [Insights](/features/insights) lists every post with views, engagement and comments. Sort it, look at the top three, and make more of that kind.
-- **Comments without opening six apps.** [Community](/features/community) collects them, with saved replies for the questions you hear every week.
+- **Numbers that tell you what to post next.** [Analytics](/features/insights) lists every post with views, engagement and comments. Sort it, look at the top three, and make more of that kind.
+- **Comments without opening six apps.** The [Inbox](/features/community) collects them, with saved replies for the questions you hear every week.
 - **27 networks.** Instagram, Facebook, LinkedIn, TikTok, Threads, Pinterest and Google Business next to [Discord](/channels/discord), Tumblr, Twitch, Nostr, DEV, PeerTube and Lemmy.
 - **One draft, a version for each network,** checked against the limits before it is queued.
-- **A batch without a spreadsheet.** Tick **Create another** and paste post after post, or give Claude the list and let it [fill the queue](/blog/schedule-social-media-posts-with-claude). Ask for drafts first and queue them when you have read them.
+- **A batch without a spreadsheet.** Paste post after post into the queue, or give Claude the list and let it [fill the queue](/blog/schedule-social-media-posts-with-claude). Ask for drafts first and queue them when you have read them.
 
-Two things you may know from Publer are not there: upload of a CSV file and automatic repeats of old posts. For a good old post, open it under **Sent**, choose **Duplicate**, change the first line and queue it again. That also avoids the block [X puts on repeated posts](/blog/how-to-schedule-posts-on-x).
+Two things you may know from Publer are not there: upload of a CSV file and automatic repeats of old posts. For a good old post, open it under **Posts**, choose **Duplicate**, change the first line and queue it again. That also avoids the block [X puts on repeated posts](/blog/how-to-schedule-posts-on-x).
 
 ## Rebuild one week from your Publer calendar
 
 Connecting and setting the times takes about ten minutes.
 
 1. Sign up, name the workspace and set its **Timezone**.
-2. Choose **+** beside **Channels** and connect the account you post to most. It can stay in Publer meanwhile.
-3. Open the gear beside its name and enter your usual **Posting times**, for **Every day**, **Weekdays** or one day.
-4. Choose **New**, tick **Create another**, and paste the week's posts one after the other with **Add to Queue**. Each takes the next free time, so there is no date column to fill in.
+2. Choose **New connection** on the **Connections** page and connect the account you post to most. It can stay in Publer meanwhile.
+3. Open **Posts → Queues**, choose **Configure** in its row and enter your usual **Posting times**, for **Every day**, **Weekdays** or one day.
+4. Choose **Create post**, paste a post and choose **Queue** under **When to post**. Do the same with the rest of the week. Each takes the next free time, so there is no date column to fill in.
 5. If a feed fills your Publer queue, add it under **Create → Feeds**. New stories arrive about every hour, and you turn the ones you like into posts.
-6. Check the week in **Publish → Calendar**, then delete those posts in Publer.
+6. Check the week under **Posts → All posts**, view **Calendar**, then delete those posts in Publer.
 
 {{status:instagram,facebook,threads,linkedin,pinterest,googlebusiness,tiktok}}
 
 [Rebuild one week in a free queue](https://app.postmovo.com/register)
 
-After a week, open **Insights** and look at the numbers Publer's Professional plan does not show you.
+After a week, open **Analytics** and look at the numbers Publer's Professional plan does not show you.
 
 ## The other six, in facts
 
@@ -82,7 +82,7 @@ Buffer's free plan has the same number of accounts and waiting posts, and statis
 
 ### Can I schedule many posts at once without a CSV file?
 
-Yes. In PostMovo you tick **Create another** and add one post after the other to the queue. With an assistant such as Claude or ChatGPT you hand over a written list, and it creates the posts for you to check.
+Yes. In PostMovo you add one post after the other to the queue. With an assistant such as Claude or ChatGPT you hand over a written list, and it creates the posts for you to check.
 
 ### How much does Publer cost with statistics?
 

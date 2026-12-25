@@ -99,11 +99,11 @@ For the florist it could read: "Everyone shows finished bouquets. Nobody says ho
 
 Most competitor analyses end as a file. Yours can end as a plan, in 15 minutes:
 
-1. In PostMovo, open [Create](/features/create) and make a card for every unanswered question you found. Write it in the customer's words.
-2. Under **Create**, then **Feeds**, follow the blogs and YouTube channels of the accounts you picked. New posts arrive next to your ideas, so you never have to visit them.
-3. Connect your main network with **+** beside **Channels**, for example [Instagram](/channels/instagram), and set one posting time a week for your test.
-4. Open four of the cards, choose **Create post**, give each the tag `test`, and choose **Add to Queue**.
-5. After four weeks, open [Insights](/features/insights), filter by the tag and compare the four with your usual posts. That comparison is worth more than any number of a competitor.
+1. In PostMovo, open [**Create → Ideas**](/features/create) and make a card for every unanswered question you found. Write it in the customer's words.
+2. Under **Create → Feeds**, follow the blogs and YouTube channels of the accounts you picked. New posts arrive next to your ideas, so you never have to visit them.
+3. Connect your main network with **New connection** on the **Connections** page, for example [Instagram](/channels/instagram), and set one posting time a week for your test.
+4. Open four of the cards, choose **Create post**, give each the tag `test`, and choose **Queue** under **When to post**.
+5. After four weeks, open [Analytics](/features/insights), filter by the tag and compare the four with your usual posts. That comparison is worth more than any number of a competitor.
 
 {{status:instagram}}
 

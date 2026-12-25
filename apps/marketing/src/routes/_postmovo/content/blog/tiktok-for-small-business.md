@@ -71,13 +71,13 @@ The aim of the first month is not sales. It is to learn which topic and which fo
 
 Three videos in one session take less time than three single starts. Then the queue does the week:
 
-1. In PostMovo, open **Create** and make a card for each of the 12 questions.
-2. Choose **+** beside **Channels** and connect [TikTok](/channels/tiktok). With the gear beside its name, set three posting times, for example Tuesday, Thursday and Saturday at 6 PM.
+1. In PostMovo, open **Create → Ideas** and make a card for each of the 12 questions.
+2. Choose **New connection** on the **Connections** page to connect [TikTok](/channels/tiktok). In **Posts → Queues**, set three posting times, for example Tuesday, Thursday and Saturday at 6 PM.
 3. After filming, open a card, choose **Create post**, attach the video and write the caption.
-4. In the TikTok tab, choose who can view the video and switch on the disclosure when it promotes your business.
-5. Choose **Add to Queue**. Three videos, three days, and nothing to remember on Thursday.
+4. In the TikTok row, choose who can view the video and switch on the disclosure when it promotes your business.
+5. Choose **Queue** under **When to post**. Three videos, three days, and nothing to remember on Thursday.
 
-The same clip works as a Reel and as a YouTube Short. Tick [Instagram](/channels/instagram) and [YouTube](/channels/youtube) on the same post, and give the Short a title.
+The same clip works as a Reel and as a YouTube Short. Choose [Instagram](/channels/instagram) and [YouTube](/channels/youtube) on the same post, and give the Short a title.
 
 {{status:tiktok,instagram}}
 

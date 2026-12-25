@@ -27,11 +27,11 @@ Over a year, the difference in this example is $10,374. That is a photographer, 
 | Writing       | One draft, a version for each network, checked against its limits                                                        |
 | Approving     | [A request to the approver](/features/collaborate), a preview for each channel, feedback, and a history of every version |
 | Publishing    | A queue with fixed times for each channel. X, LinkedIn, Instagram and TikTok next to Discord, Telegram and WordPress     |
-| Answering     | [Community](/features/community) with public comments and saved replies                                                  |
-| Reporting     | [Insights](/features/insights), exported as a PDF with your logo or a spreadsheet                                        |
+| Answering     | [Inbox](/features/community) with public comments and saved replies                                                      |
+| Reporting     | [Analytics](/features/insights), exported as a PDF with your logo or a spreadsheet                                       |
 | AI            | Your own Claude or ChatGPT, [connected to the calendar](/mcp)                                                            |
 
-Four access levels keep it safe: admin, editor, approver and viewer. A list shows who was invited, changed or removed, and when.
+Four access levels keep it safe: admin, editor, approver and viewer.
 
 PostMovo stops where customer service begins. Private messages, reviews and listening are not part of it. Those stay in the networks' own apps, or in the help desk you already pay for.
 
@@ -40,11 +40,11 @@ PostMovo stops where customer service begins. Private messages, reviews and list
 Team is free for the first {{trial}} days. The setup takes about ten minutes, and Sprout keeps running.
 
 1. Sign up, name the workspace, then open **Settings → Plans and billing** and start the free trial of Team.
-2. Choose **+** beside **Channels** and connect two or three accounts. Open the gear beside each name and set its **Posting times**.
-3. Open **Settings → Team**, choose **Invite team member** and give the person who signs posts off the **Approver** role. PostMovo shows the invitation link once. Send it to them yourself.
-4. Choose **New** and copy in a post planned for next week. Open the menu beside the main button, select **Custom time**, pick the time and choose **Request approval**.
+2. Choose **New connection** on the **Connections** page and connect two or three accounts. Open **Posts → Queues**, choose **Configure** in each row and set its **Posting times**.
+3. Open **Members**, choose **Invite team member** and give the person who signs posts off the **Approver** role. PostMovo emails them the invitation.
+4. Choose **Create post** and copy in a post planned for next week. Under **When to post**, choose **Schedule**, pick the time and choose **Request approval**.
 5. The approver opens **Approvals**, sees a preview for every channel and chooses **Approve and schedule**, or writes what to change.
-6. Check the week in **Publish → Calendar**, and move the rest of next week's posts the same way.
+6. Check the week under **Posts → All posts**, view **Calendar**, and move the rest of next week's posts the same way.
 
 Delete each moved post in Sprout, so that it does not go out twice.
 

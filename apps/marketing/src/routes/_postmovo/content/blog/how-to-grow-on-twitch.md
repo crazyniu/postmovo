@@ -61,10 +61,10 @@ Long recordings hold more than two clips. [One long video, many short ones](/blo
 
 Two clips a week on four networks are eight uploads. Do them in one sitting:
 
-1. In PostMovo, choose **+** beside **Channels** and connect [TikTok](/channels/tiktok), [YouTube](/channels/youtube) and [Instagram](/channels/instagram).
-2. Choose **New**, tick all three and attach the first clip once.
+1. In PostMovo, choose **New connection** on the **Connections** page and connect [TikTok](/channels/tiktok), [YouTube](/channels/youtube) and [Instagram](/channels/instagram).
+2. Choose **Create post**, choose all three and attach the first clip once.
 3. Give the Short a title that people search for, such as the game and the moment. Write a caption for the other two, with your stream days in it.
-4. Choose **Custom time** and set Wednesday. Set the second clip for Friday.
+4. Under **When to post**, choose **Schedule** and set Wednesday. Set the second clip for Friday.
 5. Write the announcement for the next stream as a post for [Discord](/channels/discord) and [Bluesky](/channels/bluesky), at noon on the day.
 6. PostMovo can also send a planned message into [your own Twitch chat](/channels/twitch), such as the date of the next stream.
 

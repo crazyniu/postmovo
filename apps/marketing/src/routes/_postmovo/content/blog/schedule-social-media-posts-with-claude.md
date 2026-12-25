@@ -14,7 +14,7 @@ Claude has no access of its own to your channels, and it does nothing once a cha
 
 You need a Claude account that allows custom connectors. In a company account, an owner may have to allow the connector first.
 
-1. Sign up for PostMovo and connect one channel: choose **+** beside **Channels**, pick the network and sign in there. Instagram, LinkedIn, YouTube, TikTok, Bluesky and [22 more networks](/channels) are on the list. Claude cannot do this step for you.
+1. Sign up for PostMovo and connect one channel: choose **New connection** on the **Connections** page, pick the network and sign in there. Instagram, LinkedIn, YouTube, TikTok, Bluesky and [22 more networks](/channels) are on the list. Claude cannot do this step for you.
 2. In Claude, open **Customize › Connectors**, or **Settings › Connectors** in versions that use that name. Choose **Add custom connector**.
 3. Name it PostMovo and paste the address below. Leave the client ID and the secret empty.
 4. Choose **Connect** and sign in to PostMovo. Read what Claude will be able to do, pick the workspace if you have several, and choose **Allow access**.
@@ -43,7 +43,7 @@ and one for my Telegram channel. Plain tone, no hashtags.
 Create it in PostMovo as a draft. Stop after creating the draft.
 ```
 
-1. In PostMovo, open **Publish › Drafts** and select the post. Each channel has its own version.
+1. In PostMovo, open **Posts → All posts**, filter by the status **Draft** and select the post. Each channel has its own row.
 2. Fix what you want there, or tell Claude what to change.
 3. Send the second request:
 
@@ -52,7 +52,7 @@ Validate that draft. If it passes, schedule it for Friday at 9:00
 in my workspace time zone and tell me the exact time you saved.
 ```
 
-"Validate" is worth the extra word. PostMovo then checks the text and the media against the limits of each network, and Claude tells you what does not fit before anything is scheduled. The post now stands on the calendar with Claude's name on it, and it goes out on Friday whether Claude is open or not.
+"Validate" is worth the extra word. PostMovo then checks the text and the media against the limits of each network, and Claude tells you what does not fit before anything is scheduled. The post now stands on the calendar, marked **Created with Claude** in its details, and it goes out on Friday whether Claude is open or not.
 
 {{status:instagram,linkedin}}
 
@@ -85,7 +85,7 @@ Validate the drafts I approved: 1 and 3. Add them to the queue and
 tell me when each channel will publish them.
 ```
 
-The queue gives each post the next free posting time of its channel, so you never have to name an hour. You set those times once, behind the gear beside a channel's name.
+The queue gives each post the next free posting time of its channel, so you never have to name an hour. You set those times once, under **Posts → Queues**.
 
 ### Thursday: comments
 
@@ -128,8 +128,8 @@ Two of your own posts in the same project teach more than any list of adjectives
 - **Publishing at once needs a second confirmation** from the assistant. Scheduling does not, so say "draft" whenever you mean draft.
 - **YouTube waits for your click.** A video or a reply to a comment goes out there only after you have approved it in PostMovo.
 - **Claude can ask you before it uses a tool.** Leave that on for everything that writes.
-- **You see what it did.** Its posts carry its name in **Publish**, and **Settings › API** lists recent activity.
-- **One button ends it.** **Settings › Integrations › Disconnect** takes the access away at once. The posts stay.
+- **You see what it did.** **Post details** names the assistant, and **Logs** lists every call it made.
+- **One button ends it.** **Disconnect** under **Settings → Integrations** takes the access away at once. The posts stay.
 
 If several people work on your channels, the Team plan has a stricter lock: with **Require approval for every post** nothing goes out before an approver has read it, whoever wrote it.
 

@@ -64,11 +64,11 @@ How to write one, plan it for a fixed time and show the hour in each reader's ti
 
 A server goes quiet when the owner has a busy week. Three things can be prepared a month ahead: the announcement, the event reminder and the weekly question.
 
-1. In PostMovo, choose **+** beside **Channels** and connect [your Discord channel](/channels/discord), for example #general for the weekly question. Connect #announcements as a second one.
-2. Open the gear beside #general, then **Posting times**, and set one time a week, for example Monday at 6 PM.
-3. Choose **New**, write the four questions for the month and choose **Add to Queue** for each.
-4. Write event reminders with a **Custom time**, one the day before and one an hour before.
-5. When the news is for everybody, tick your other networks on the same post and give each its own text. New people arrive from there.
+1. In PostMovo, choose **New connection** on the **Connections** page to connect [your Discord channel](/channels/discord), for example #general for the weekly question. Connect #announcements as a second one.
+2. Open **Posts → Queues**, choose **Configure** in #general's row and, under **Posting times**, set one time a week, for example Monday at 6 PM.
+3. Choose **Create post** for each of the month's four questions and pick **Queue** under **When to post**.
+4. Give event reminders their own time under **Schedule**, one the day before and one an hour before.
+5. When the news is for everybody, choose your other networks on the same post and give each its own text. New people arrive from there.
 
 [Queue a month of Discord posts for free](https://app.postmovo.com/register)
 

@@ -27,11 +27,11 @@ Many accounts can also schedule on the phone, on the posting screen. If you do n
 
 In PostMovo, [TikTok](/channels/tiktok) has its own queue and posting times, on [every plan](/pricing). You set the hours once and only add videos.
 
-1. Choose **+** beside **Channels**, pick TikTok and approve the access on TikTok's own page. Business and personal accounts both connect.
-2. Open the gear beside the channel's name and set the posting times, for example every day at 18:00 in your viewers' time zone.
-3. Choose **New**, attach the video and write the caption as the text of the post. The composer checks length, shape and file type against TikTok's limits.
-4. In the TikTok tab, choose who can view the video and whether comments, duets and stitches are allowed.
-5. Choose **Add to Queue**. The video takes the next free posting time. Repeat with the next clip.
+1. Open **Connections**, choose **New connection**, then **Connect** beside TikTok, and approve the access on TikTok's own page. Business and personal accounts both connect.
+2. Open **Posts → Queues**, choose **Configure** in the channel's row and set the posting times, for example every day at 18:00 in your viewers' time zone.
+3. Choose **Create post**, attach the video and write the caption as the text of the post. The composer checks length, shape and file type against TikTok's limits.
+4. In the TikTok row, choose who can view the video and whether comments, duets and stitches are allowed.
+5. Choose **Queue** under **When to post**. The video takes the next free posting time. Repeat with the next clip.
 
 {{status:tiktok,instagram}}
 
@@ -41,17 +41,17 @@ In PostMovo, [TikTok](/channels/tiktok) has its own queue and posting times, on 
 
 A video can also go to your TikTok inbox as a draft instead of straight to your profile. This suits clips that live from a sound in TikTok's library, an effect or a sticker, because those exist only in the app. At the planned time, open the notification, add the sound and tap **Post**. Two things to know about drafts:
 
-- **TikTok does not take the caption of a video along.** Copy it from the post in PostMovo, which opens in your phone's browser. Photo posts keep their title and text.
+- **TikTok does not take the caption of a video along.** Copy it from the post in PostMovo. Photo posts keep their title and text.
 - **TikTok holds five drafts at a time.** Post them as they come. If five are waiting, the sixth has no place.
 
 ## Send the same clip to Reels and YouTube Shorts
 
 Making the clip is the work. Sending it to a second network costs a title.
 
-1. In the same post, choose **+** at the top and tick your Instagram and YouTube channels.
-2. Open the YouTube tab, turn off **Shared content**, and write a title that says what the viewer gets.
-3. On the Instagram tab, choose a cover that fits your grid.
-4. Choose **Add to Queue**. Each channel takes its own next posting time.
+1. In the same post, choose your Instagram and YouTube channels at the top too.
+2. Open the YouTube row and write a title that says what the viewer gets.
+3. In the Instagram row, choose a cover that fits your grid.
+4. Choose **Queue** under **When to post**. Each channel takes its own next posting time.
 
 [Bluesky](/channels/bluesky), Threads and Tumblr play the video in the feed as well. The limits are in [how to schedule YouTube Shorts](/blog/how-to-schedule-youtube-videos-and-shorts) and [Instagram Reels](/blog/how-to-schedule-instagram-posts-and-reels).
 
@@ -105,4 +105,4 @@ A scheduled video is published like any other. What changes results is the video
 
 ### Can I schedule one video for TikTok, Reels and YouTube Shorts?
 
-Yes. In PostMovo you tick the three channels on one post, give the Short its title and choose **Add to Queue**. Use a clean file without another app's watermark.
+Yes. In PostMovo you choose the three channels on one post, give the Short its title and choose **Queue**. Use a clean file without another app's watermark.

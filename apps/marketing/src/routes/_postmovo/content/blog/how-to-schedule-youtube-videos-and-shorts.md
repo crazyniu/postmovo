@@ -29,11 +29,11 @@ To change the plan later, open the video in your Content list, select its visibi
 
 Studio asks for every step again with every Short. With a queue you set the posting times once and only add videos. This is how it works in PostMovo, on [every plan](/pricing):
 
-1. Choose **+** beside **Channels**, pick [YouTube](/channels/youtube) and sign in with the Google account that manages the channel.
-2. Open the gear beside the channel's name and set its posting times, for example weekdays at 17:00 in your viewers' time zone.
-3. Choose **New**, attach the first video, and write the title and the description under the text. Privacy, category, playlist, tags and the thumbnail are in the same place.
-4. Choose **Add to Queue**. The Short takes the channel's next free posting time. Repeat with the next one.
-5. Open the calendar and look at the week. Drag a Short to another day if two similar ones stand side by side.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [YouTube](/channels/youtube), and sign in with the Google account that manages the channel.
+2. Open **Posts → Queues**, choose **Configure** in the channel's row and set its posting times, for example weekdays at 17:00 in your viewers' time zone.
+3. Choose **Create post**, attach the first video and write the description. The title, privacy, category, playlist, tags and thumbnail are in the YouTube row.
+4. Choose **Queue** under **When to post**. The Short takes the channel's next free posting time. Repeat with the next one.
+5. Open **Posts → All posts**, view **Calendar**, and look at the week. Drag a Short to another day if two similar ones stand side by side.
 
 Five Shorts take five uploads and five titles, and no dates to pick.
 
@@ -43,9 +43,9 @@ One difference from Studio matters for launches. PostMovo starts the upload at t
 
 ## Send the same clip to other networks
 
-Add the other channels to the same post before you queue it. Each channel has its own tab, where you turn off **Shared content** and change the text for that network alone.
+Add the other channels to the same post before you queue it. Each channel has its own row, where you turn on **Write a different text** and change the text for that network alone.
 
-- **TikTok and Instagram Reels** take the same vertical file. On a Reel, choose the cover in the Instagram tab, because it is what people see on your profile grid.
+- **TikTok and Instagram Reels** take the same vertical file. On a Reel, choose the cover in the Instagram row, because it is what people see on your profile grid.
 - **Discord and Telegram** reach the people who already follow you. Write one line about why this clip is worth their time. Discord takes video files of up to 10 MB, so a link is often the better choice there.
 - **Bluesky and Mastodon** play the video in the feed, so it does not need a link to YouTube.
 
@@ -65,7 +65,7 @@ YouTube decides from the file itself: a vertical or square video of up to three 
 
 ## Pick a time you can keep
 
-No posting time works for every channel. Schedule a little before your viewers' usual watching time, keep the same days each week, and leave the times alone for a month. Then compare: [Insights](/features/insights) lists every video with its views and engagement rate, and you can sort by either. Move the time or change the topic, but not both at once, or you learn nothing about either.
+No posting time works for every channel. Schedule a little before your viewers' usual watching time, keep the same days each week, and leave the times alone for a month. Then compare: [Analytics](/features/insights) lists every video with its views and engagement rate, and you can sort by either. Move the time or change the topic, but not both at once, or you learn nothing about either.
 
 If the titles are what keeps you up on Sunday night, let an assistant write them. [Claude can title, describe and schedule a week of Shorts](/blog/schedule-youtube-shorts-with-claude) as drafts, and you approve them.
 

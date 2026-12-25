@@ -15,14 +15,14 @@ On X and Threads there is a workaround without any tool. Schedule the first part
 
 A thread is one post with several parts. This is how to queue one for [X](/channels/x), [Threads](/channels/threads), [Bluesky](/channels/bluesky) and [Mastodon](/channels/mastodon):
 
-1. Choose **+** beside **Channels** and connect your accounts. Bluesky asks for your handle and an app password, the others open their own sign-in page.
-2. Choose **New**, and check at the top that the right channels are ticked.
+1. Choose **New connection** on the **Connections** page and connect your accounts. Bluesky asks for your handle and an app password, the others open their own sign-in page.
+2. Choose **Create post**, and check at the top that the right channels are chosen.
 3. Write the first part. Choose **Add post** under the text for the second one, and repeat. Each part has its own text and its own pictures.
 4. Drag the handle beside a part to change the order.
-5. Open each channel's tab. The number on it shows what that network still needs, such as a part that is too long. Turn off **Shared content** to write that channel's version.
-6. Choose **Add to Queue** for each channel's next free posting time, or open the menu beside it and choose **Custom time**.
+5. Open each channel's row. It says what that network still needs, such as a shorter part. Turn on **Write a different text** to write that channel's version.
+6. Under **When to post**, choose **Queue** for each channel's next free posting time, or **Schedule** for a date and time.
 
-On the calendar the whole thread is one entry, and you drag it to move it. After it went out, replies from all four networks arrive in [Community](/features/community).
+On the calendar the whole thread is one entry, and you drag it to move it. After it went out, replies from all four networks arrive in the [Inbox](/features/community).
 
 {{status:threads,x}}
 

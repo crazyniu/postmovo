@@ -32,7 +32,7 @@ console.log(done.status); // published
 npm install @postmovo/sdk
 ```
 
-Create an API key in PostMovo under **Settings → API** and pass it as `token`, or set `POSTMOVO_TOKEN`. Override the instance with `baseUrl` or `POSTMOVO_URL`. The default workspace comes from `workspaceId`, `POSTMOVO_WORKSPACE_ID`, or `POSTMOVO_WORKSPACE` (shared with the PostMovo CLI).
+Create an API key in PostMovo under **API keys** and pass it as `token`, or set `POSTMOVO_TOKEN`. Override the instance with `baseUrl` or `POSTMOVO_URL`. The default workspace comes from `workspaceId`, `POSTMOVO_WORKSPACE_ID`, or `POSTMOVO_WORKSPACE` (shared with the PostMovo CLI).
 
 ## Posts
 

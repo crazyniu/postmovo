@@ -54,12 +54,12 @@ So a post that people read to the end has an advantage. LinkedIn has never publi
 
 Averages from millions of posts say little about 800 followers. Try this for eight weeks.
 
-1. In PostMovo, choose **+** beside **Channels** and connect [your LinkedIn profile or page](/channels/linkedin). With the gear beside its name, set two posting times a week.
-2. Choose **New** and write two posts a week, one with a lesson and one with an opinion or a story. Tag them `lesson` and `opinion`, and choose **Add to Queue**.
+1. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [LinkedIn](/channels/linkedin), for your profile or page. In **Posts → Queues**, set two posting times a week.
+2. Choose **Create post** and write two posts a week, one with a lesson and one with an opinion or a story. Tag them `lesson` and `opinion`, and choose **Queue** under **When to post**.
 3. In weeks three and four, attach a PDF to one of the posts and give it a title. LinkedIn shows it as [a document post](/blog/linkedin-carousel-posts).
 4. In weeks five and six, put the link in the text once, and once into the **First comment** field of the post.
-5. Answer good comments on the same day, in [Community](/features/community).
-6. In week eight, open [Insights](/features/insights) and compare the tags. Keep what brought the right people, not what brought the most.
+5. Answer good comments on the same day, in the [Inbox](/features/community).
+6. In week eight, open [Analytics](/features/insights) and compare the tags. Keep what brought the right people, not what brought the most.
 
 {{status:linkedin}}
 

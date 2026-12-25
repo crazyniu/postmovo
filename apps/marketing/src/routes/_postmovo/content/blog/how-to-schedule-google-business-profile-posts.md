@@ -28,18 +28,18 @@ Google archives posts [after six months](https://support.google.com/business/ans
 
 Google's scheduler is enough if Google is the only place you post. Most local businesses write the same news again for Instagram and Facebook, and that is the part to save.
 
-1. Choose **+** beside **Channels** and connect [Google Business Profile](/channels/googlebusiness), then your [Instagram](/channels/instagram) and [Facebook](/channels/facebook) accounts.
-2. Open the gear beside each name and set the posting times, for example Tuesday at 10 AM for Google.
-3. Choose **New**, write the news once and add a photo.
-4. Open the Google tab. Choose the **Post type**, and the **Location** if you have more than one, then a **Button** with its **Button link**. For an offer, fill in the dates and a **Coupon code** or a **Redemption link**. For an event, the name and the dates.
-5. Turn off **Shared content** there if the Google version needs other words, for example the address and no hashtags.
-6. Choose **Add to Queue**, or **Custom time** for a fixed day.
+1. On the **Connections** page, use **New connection** to connect [Google Business Profile](/channels/googlebusiness), then your [Instagram](/channels/instagram) and [Facebook](/channels/facebook) accounts.
+2. Open **Posts → Queues**, choose **Configure** in each row and set the posting times, for example Tuesday at 10 AM for Google.
+3. Choose **Create post**, write the news once and add a photo.
+4. Open the Google row. Choose the **Post type**, and the **Location** if you have more than one, then a **Button** with its **Button link**. For an offer, fill in the dates and a **Coupon code** or a **Redemption link**. For an event, the name and the dates.
+5. Turn on **Write a different text** there if the Google version needs other words, for example the address and no hashtags.
+6. Under **When to post**, choose **Queue**, or **Schedule** for a fixed day.
 
 {{status:googlebusiness,instagram,facebook}}
 
 [Plan your Google and Instagram posts for free](https://app.postmovo.com/register)
 
-PostMovo checks the post first: up to 1,500 characters, one JPEG or PNG picture, an event name of up to 58 characters, and an end date that is not before the start. Google then reviews every post. PostMovo lists it under **Sent** only when Google has put it live, and shows it as failed if Google refuses it.
+PostMovo checks the post first: up to 1,500 characters, one JPEG or PNG picture, an event name of up to 58 characters, and an end date that is not before the start. Google then reviews every post. PostMovo marks it **Published** only when Google has put it live, and **Failed** if Google refuses it.
 
 What stays on Google: posts with a video, posts that repeat by themselves, and answers to reviews. [Plans](/pricing) start at {{essentials}} a month for five channels.
 
@@ -91,7 +91,7 @@ Yes. Google's own scheduler is free, with repeats. PostMovo is free for the firs
 
 ### Can I schedule a post for several locations at once?
 
-On Google, yes: it asks after **Post** which profiles should get it. In PostMovo, each location is connected as its own channel, and you tick all of them for one post.
+On Google, yes: it asks after **Post** which profiles should get it. In PostMovo, each location is connected as its own channel, and you choose all of them for one post.
 
 ### How long do Google Business posts stay visible?
 

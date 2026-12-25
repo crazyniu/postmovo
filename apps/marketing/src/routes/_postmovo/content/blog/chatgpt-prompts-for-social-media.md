@@ -86,7 +86,7 @@ I film with a phone, alone, in [place]. Nothing I cannot film there.
 
 Copying each answer into each network is the slow part. Connect ChatGPT to a scheduler once, and the same chat writes to your calendar. We make PostMovo, and this is how it works there, on every plan:
 
-1. Sign up and connect a channel with **+** beside **Channels**. Instagram, LinkedIn, TikTok, YouTube, Bluesky and [22 more networks](/channels) are on the list.
+1. Sign up and connect a channel with **New connection** on the **Connections** page. Instagram, LinkedIn, TikTok, YouTube, Bluesky and [22 more networks](/channels) are on the list.
 2. In ChatGPT, turn on **Developer mode** under **Settings › Security and login**, if your account offers it. Open ChatGPT Plugins, select the plus button and paste `https://mcp.postmovo.com`.
 3. Sign in to PostMovo and choose **Allow access**. [Every click, and what to do if it fails](/blog/schedule-social-media-posts-with-chatgpt).
 4. Add one line to the end of any prompt on this page:
@@ -102,7 +102,7 @@ For the idea prompts, use this line instead: "Save each one as an idea in PostMo
 
 [Save your next ChatGPT posts as drafts for free](https://app.postmovo.com/register)
 
-No Developer mode in your account? Copy the text into the PostMovo composer by hand. One post there covers all your channels, with a tab for each.
+No Developer mode in your account? Copy the text into the PostMovo composer by hand. One post there covers all your channels, with a row for each.
 
 ## Prompts for adapting one text
 
@@ -201,7 +201,7 @@ Which one would you send to a friend? Suggest one replacement.
 
 ## Prompts for analysis
 
-In PostMovo, **Insights › Export** gives you the period as a spreadsheet or as Markdown. Paste that, and ChatGPT has real numbers to work with.
+In PostMovo, **Export** in [Analytics](/features/insights) gives you the period as a spreadsheet or as Markdown. Paste that, and ChatGPT has real numbers to work with.
 
 ### 18. What worked, from a table
 

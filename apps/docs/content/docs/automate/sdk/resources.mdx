@@ -124,7 +124,7 @@ A `Job` has `status` of `pending`, `processing`, `completed`, or `failed`, plus 
 | `markRead(filters)`        | Mark every matching unread item read across all pages      | `{ updated_count }`        |
 | `act(itemId, input)`       | Reply to a comment, or hide or delete it                   | `{ job_id }`               |
 
-`list` filters by `kind` (`comment`, `mention`, or `review`), `platform`, `account_id`, `publication_id`, `archived`, and `unread_only`. `act` needs a `client_operation_id`. Reuse it only to retry the same action. These are the items on the **Community** page of the app.
+`list` filters by `kind` (`comment`, `mention`, or `review`), `platform`, `account_id`, `publication_id`, `archived`, and `unread_only`. `act` needs a `client_operation_id`. Reuse it only to retry the same action. These are the items under **Inbox** in the app.
 
 ## links
 

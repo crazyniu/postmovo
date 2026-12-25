@@ -41,13 +41,13 @@ Pinterest can also [read Pins from a CSV file](https://help.pinterest.com/en/bus
 
 Pinterest rewards a steady rhythm, and its scheduler asks for a date for every Pin. A queue suits this better: you set two or three times a week once, and every new Pin takes the next one.
 
-1. Choose **+** beside **Channels** and connect [Pinterest](/channels/pinterest) with your business account.
-2. Open the gear beside its name and set the posting times, for example Tuesday, Thursday and Saturday at 8 PM.
-3. Choose **New** and attach the picture, 2 to 5 pictures for a carousel, or a video of up to 15 minutes with a cover.
-4. In the Pinterest tab, choose the **Board** and its section, then fill in **Pin title**, **Destination link** and **Alt text**. The text of the post becomes the description.
-5. Choose **Add to Queue**, or **Custom time** for a seasonal Pin that has to wait until August.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [Pinterest](/channels/pinterest), and sign in with your business account.
+2. Open **Posts → Queues**, choose **Configure** in its row and set the posting times, for example Tuesday, Thursday and Saturday at 8 PM.
+3. Choose **Create post** and attach the picture, 2 to 5 pictures for a carousel, or a video of up to 15 minutes with a cover.
+4. In the Pinterest row, choose the **Board** and its section, then fill in **Pin title**, **Destination link** and **Alt text**. The text of the post becomes the description.
+5. Under **When to post**, choose **Queue**, or **Schedule** for a seasonal Pin that has to wait until August.
 
-A good Pin picture takes time to make, so let it work twice. Add [Instagram](/channels/instagram) or [Tumblr](/channels/tumblr) to the same draft, turn off **Shared content** on that tab and change the text. A link can be tapped on Tumblr and not in an Instagram caption.
+A good Pin picture takes time to make, so let it work twice. Add [Instagram](/channels/instagram) or [Tumblr](/channels/tumblr) to the same draft, turn on **Write a different text** in that row and change the text. A link can be tapped on Tumblr and not in an Instagram caption.
 
 {{status:pinterest,instagram}}
 
@@ -57,7 +57,7 @@ In PostMovo as many Pins as you like can wait, on [every plan](/pricing). The ot
 
 ### Keep the next Pins ready
 
-Pins for the season after next need a home until their month comes. Open **Create**, choose **New idea**, and save the picture with its title, description and link. A group for each month keeps them in order. When the month comes, open the idea on the [Ideas board](/features/create) and choose **Create post**.
+Pins for the season after next need a home until their month comes. Open **Create → Ideas**, choose **New idea**, and save the picture with its title, description and link. A group for each month keeps them in order. When the month comes, open the idea on the [Ideas board](/features/create) and choose **Create post**.
 
 ## Plan for search, not for the moment
 

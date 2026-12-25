@@ -4,10 +4,10 @@ Here are 50 social media content ideas in eight groups, each with one line that 
 
 Skim the list below once, then do this. It takes about 20 minutes.
 
-1. In PostMovo, open **Create** and choose **New idea** for each line that made you think of something real. Write what happened, not the category: "Brakes: third customer this week" is a post, "something about brakes" is not.
-2. Connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram), [Facebook](/channels/facebook) or [YouTube](/channels/youtube).
+1. In PostMovo, open **Create → Ideas** and choose **New idea** for each line that made you think of something real. Write what happened, not the category: "Brakes: third customer this week" is a post, "something about brakes" is not.
+2. Connect your networks with **New connection** on the **Connections** page, for example [Instagram](/channels/instagram), [Facebook](/channels/facebook) or [YouTube](/channels/youtube).
 3. Open the first card, choose **Create post**, write three sentences and attach the photo.
-4. Choose **Add to Queue**. The post takes the next free posting time.
+4. Choose **Queue** under **When to post**. The post takes the next free posting time.
 5. Do the same with the other four, and leave the rest of the cards on the board for the week after.
 
 {{status:instagram,facebook}}
@@ -131,7 +131,7 @@ Ideas come from having a place to put them and a fixed moment to look at it.
 
 ### 1. Keep one list, in one place
 
-In PostMovo this is [the Ideas board](/features/create). You can add to it from your phone's browser while you stand in the workshop. Write one line per idea, plus the reason it occurred to you, and give it a tag for its theme.
+In PostMovo this is [the Ideas board](/features/create). Add to it the moment something comes up. Write one line per idea, plus the reason it occurred to you, and give it a tag for its theme.
 
 ### 2. Fill it from four sources
 
@@ -149,7 +149,7 @@ For the last row, four tools cost nothing:
 - The [Trends tab in YouTube Studio](https://support.google.com/youtube/answer/11962757) shows searches and videos related to what your audience watches. YouTube is changing the design of this page, so it may look different for you.
 - [Creator Search Insights](https://newsroom.tiktok.com/creator-search-insights) in TikTok shows topics people search for there. TikTok offers it in select regions.
 
-If you follow industry blogs, their RSS feeds can land next to your ideas. Under Create › Feeds you follow a feed and save a story as an idea.
+If you follow industry blogs, their RSS feeds can land next to your ideas. Under **Create → Feeds** you follow a feed and save a story as an idea.
 
 ### 3. Turn one idea into four
 

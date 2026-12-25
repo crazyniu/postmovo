@@ -10,7 +10,7 @@ This authorization is separate from provider OAuth. An external application can 
 
 ## Register an application
 
-A workspace administrator creates an application under **Settings → API** and enters:
+A workspace administrator creates an application on the **API keys** page, under **App clients**, and enters:
 
 - a display name;
 - a public or confidential client type;
@@ -65,7 +65,7 @@ Each request includes:
 
 Compute the HMAC over `<timestamp>.<raw request body>` with the signing secret, compare it in constant time, and reject stale timestamps before processing the event. Return any `2xx` status only after the event has been accepted durably.
 
-Users can disconnect the whole application or remove one workspace in **Settings → API**. Applications with `events:subscribe` can list subscriptions and recent delivery attempts through the typed API.
+Users can disconnect the whole application or remove one workspace in **Settings → Integrations**. Applications with `events:subscribe` can list subscriptions and recent delivery attempts through the typed API.
 
 ## Existing clients
 

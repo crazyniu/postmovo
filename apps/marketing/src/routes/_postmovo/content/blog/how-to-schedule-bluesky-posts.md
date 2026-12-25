@@ -14,20 +14,20 @@ Third-party tools can do it. Bluesky is built on an open protocol, so a tool nee
 
 1. In Bluesky, open **Settings**, then **Privacy and security**, then **App passwords**. Create one and name it "PostMovo".
 2. Copy the password. Bluesky shows it once.
-3. In PostMovo, choose **+** beside **Channels** and pick Bluesky.
-4. Enter your handle and the app password. The channel appears in the sidebar.
+3. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside Bluesky.
+4. Enter your handle and the app password. The channel appears under **Connections**.
 
 An app password lets a tool post for you. It cannot delete your account or change your main password, and you can revoke it in the same place at any time. Never give a tool your main password.
 
 ### Queue the post
 
-1. Open the gear beside the channel's name and set its posting times, for example weekdays at 9:00 and 18:00 in your readers' time zone.
-2. Choose **New** and write the post. The counter follows Bluesky's own way of counting.
+1. Open **Posts → Queues**, choose **Configure** in the channel's row and set its posting times, for example weekdays at 9:00 and 18:00 in your readers' time zone.
+2. Choose **Create post** and write the post. The counter follows Bluesky's own way of counting.
 3. Add pictures or a video. Select **ALT** on a picture to describe it.
-4. Choose **Add to Queue**. The post takes the channel's next free posting time. For an exact minute, open the menu beside the button and choose **Custom time**.
+4. Under **When to post**, choose **Queue**. The post takes the channel's next free posting time. For an exact minute, choose **Schedule**.
 5. For a thread, choose **Add post** under the text and write the next part. All parts go out together, in order.
 
-After its time, the post moves from **Queue** to **Sent**, with a link to the live post. Replies arrive in [Community](/features/community), where you can answer them.
+After its time, the post reads **Published** and links to the live post. Replies arrive in the [Inbox](/features/community), where you can answer them.
 
 [Connect your Bluesky account for free](https://app.postmovo.com/register)
 
@@ -78,15 +78,15 @@ The three networks look alike, and the limits differ.
 | Tags                | 1 to 3         | 2 to 5              | 1 topic         |
 | Finding new readers | Feeds, reposts | Tags, boosts        | Recommendations |
 
-In PostMovo you add [Mastodon](/channels/mastodon) and [Threads](/channels/threads) to the same post. Write the Bluesky version first, since it is the shortest. Then open the tab of the other channel, turn off **Shared content** and add the sentence that did not fit. [Mastodon scheduling](/blog/how-to-schedule-mastodon-posts) has its own rules, and its servers can hold a post for you.
+In PostMovo you add [Mastodon](/channels/mastodon) and [Threads](/channels/threads) to the same post. Write the Bluesky version first, since it is the shortest. Then open the other channel's row, turn on **Write a different text** and add the sentence that did not fit. [Mastodon scheduling](/blog/how-to-schedule-mastodon-posts) has its own rules, and its servers can hold a post for you.
 
 {{status:threads}}
 
 ## If a scheduled post did not go out
 
-Failed posts are at the top of **Sent**, each with the network's reason and a **Retry** button.
+Find them under **Posts → All posts**, status **Failed**. Each shows the network's reason and a **Retry** button.
 
-- **The app password was revoked,** or you changed your handle. Choose **Refresh connection** for the channel and sign in again.
+- **The app password was revoked,** or you changed your handle. Open **Connections**, choose **Refresh connection** in the channel's **⋯** menu and sign in again.
 - **The text is over 300 characters** after a link was added.
 - **The video is not an MP4,** or it is longer than 10 minutes.
 - **The post waits, but nothing happens.** Check that the channel does not say **Queue paused**.

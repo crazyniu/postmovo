@@ -38,18 +38,18 @@ Every blog has its own queue, so check that the right one is selected.
 
 If Tumblr is your only network, its own scheduler is all you need. A separate tool pays off when one drawing goes to three places, or when somebody checks posts before they go out. We make PostMovo, and [Tumblr](/channels/tumblr) is open on every plan.
 
-1. Choose **+** beside **Channels**, pick Tumblr and sign in on Tumblr's own page. Connect your other networks the same way.
-2. Open the gear beside the channel's name and set its posting times. Each network gets its own.
-3. Choose **New**. Your channels stand at the top. Write the post under **All** and add the picture.
-4. Open the Tumblr tab and turn off **Shared content**. Write the long caption there that Tumblr readers like, and leave the short one for the others.
-5. On the same tab, open **⋯** and choose **Platform settings**. Pick the blog and add a title, the tags and, if you like, a source link.
-6. Choose **Add to Queue**, or open the menu beside it for **Custom time**.
+1. Open **Connections**, choose **New connection**, then **Connect** beside Tumblr, and sign in on Tumblr's own page. Connect your other networks the same way.
+2. Open **Posts → Queues**, choose **Configure** in the channel's row and set its posting times. Each network gets its own.
+3. Choose **Create post** and choose your channels at the top. Write the post under **Content** and add the picture.
+4. Open the Tumblr row and turn on **Write a different text**. Write the long caption there that Tumblr readers like, and leave the short one for the others.
+5. In the same row, pick the blog and add a title, the tags and, if you like, a source link.
+6. Under **When to post**, choose **Queue**, or **Schedule** for a date and time.
 
 Each channel then posts at its own time. The calendar shows the week for all of them, and you drag a post to move it.
 
 [Connect your Tumblr blog for free](https://app.postmovo.com/register)
 
-A Tumblr post holds up to 30 photos or one MP4 video. In **Platform settings**, **Publish as** can also send the post to Tumblr's own queue or save it as a draft there.
+A Tumblr post holds up to 30 photos or one MP4 video. In the Tumblr row, **Publish as** can also send the post to Tumblr's own queue or save it as a draft there.
 
 The weak point: PostMovo does not read Tumblr. Notes, replies and reblogs stay in the Tumblr app, and queued reblogs are a job for Tumblr's own queue.
 

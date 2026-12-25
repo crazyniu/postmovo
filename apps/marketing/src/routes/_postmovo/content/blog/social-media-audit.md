@@ -59,9 +59,9 @@ The rows above are made up to show the layout. Use the median, the middle value,
 
 The first time, copy them from each network's own analytics. It is the slowest part of the audit, so do it only once:
 
-1. In PostMovo, choose **+** beside **Channels** and connect the accounts you keep, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
+1. In PostMovo, choose **New connection** on the **Connections** page and connect the accounts you keep, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
 2. Publish through PostMovo from now on. Every post keeps its date, its tags and its numbers.
-3. At the next audit, open [Insights](/features/insights), choose a **Custom range** of 90 days and go through the channels. Sort the posts by views. The one in the middle is your median.
+3. At the next audit, open [Analytics](/features/insights), set the dates to **Last 90 days** and go through the channels. Sort the posts by views. The one in the middle is your median.
 4. Choose **Export** and take the spreadsheet. It has every post with its numbers, which you need again in step 5.
 
 {{status:instagram,linkedin}}

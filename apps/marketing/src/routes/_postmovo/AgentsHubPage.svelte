@@ -146,7 +146,7 @@
 		{
 			question: 'Do I need an API key?',
 			answer: [
-				'Not for MCP or the CLI: you sign in and approve access in the browser. Bots, scripts and the API use a key you create under Settings, API. You choose what it may do, which workspace it reaches and when it expires.'
+				'Not for MCP or the CLI: you sign in and approve access in the browser. Bots, scripts and the API use a key you create under API keys. You choose what it may do, which workspace it reaches and when it expires.'
 			]
 		},
 		{

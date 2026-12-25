@@ -49,11 +49,11 @@ Wait at least a week before you compare a Short, because numbers take time to se
 
 A test fails most often because week three is busy. So film two weeks at once and let a queue keep the days:
 
-1. In PostMovo, choose **+** beside **Channels** and connect [YouTube](/channels/youtube). With the gear beside its name, set three posting times, for example Monday, Wednesday and Friday at 5 PM.
-2. Open **Create** and make a card for each of the twelve Shorts. Write the first second on it: what people see and read.
+1. In PostMovo, choose **New connection** on the **Connections** page and connect [YouTube](/channels/youtube). In **Posts → Queues**, choose **Configure** in its row and set three posting times, for example Monday, Wednesday and Friday at 5 PM.
+2. Open **Create → Ideas** and make a card for each of the twelve Shorts. Write the first second on it: what people see and read.
 3. When a clip is cut, open its card, choose **Create post**, attach it and write the title.
-4. Give the post a tag for its week, such as `test-opening`, and choose **Add to Queue**.
-5. After four weeks, open [Insights](/features/insights), filter by a tag and select **Views** to sort. Take "Stayed to watch" from YouTube Studio, and write both next to the first second.
+4. Give the post a tag for its week, such as `test-opening`, and choose **Queue** under **When to post**.
+5. After four weeks, open [Analytics](/features/insights), filter by a tag and select **Views** to sort. Take "Stayed to watch" from YouTube Studio, and write both next to the first second.
 
 [Queue your first six test Shorts for free](https://app.postmovo.com/register)
 

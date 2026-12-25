@@ -40,7 +40,7 @@ Make a small table with one row per post:
 - the format, such as short video, long video, picture or text
 - your chosen number at your chosen age
 
-Once a channel is connected to PostMovo, the **Sent** tab on the Publish page shows when each post went out, and Insights lists each post with its views and engagement. For older posts, take the numbers from the network's own analytics.
+Once a channel is connected to PostMovo, **Posts → All posts** with the status **Published** shows when each post went out, and [Analytics](/features/insights) lists each post with its views and engagement. For older posts, take the numbers from the network's own analytics.
 
 Now group the rows. Three-hour blocks work better than single hours, because you will not have enough posts per hour to say anything. For each block, write down how many posts it has and the median of your number. Use the median, the middle value, and not the average. One post that took off would otherwise make its whole block look brilliant.
 
@@ -66,11 +66,11 @@ The whole point of the test is to change the time and nothing else.
 
 By hand, this test fails in week two, because somebody posts at 10:40 instead of 8:00. A queue keeps the times exactly:
 
-1. In PostMovo, choose **+** beside **Channels** and connect the network you want to test. Any of [the 27 networks](/channels) works.
-2. Open the gear beside its name. Set the time zone of your audience, then enter your three slots under **Posting times**.
-3. Write twelve posts of the same format, three a week for four weeks. Choose **Add to Queue** for each. Every post takes the next open slot, so the rotation happens by itself.
+1. In PostMovo, choose **New connection** on the **Connections** page for the network you want to test. Any of [the 27 networks](/channels) works.
+2. Open **Posts → Queues** and choose **Configure** in its row. Set the time zone of your audience, then enter your three slots under **Posting times**.
+3. Write twelve posts of the same format, three a week for four weeks. Choose **Queue** under **When to post** for each. Every post takes the next open slot, so the rotation happens by itself.
 4. Give each post a tag for its slot, such as `morning`, `evening` or `weekend`.
-5. After four weeks, open [Insights](/features/insights), filter by one tag after the other and compare the views.
+5. After four weeks, open [Analytics](/features/insights), filter by one tag after the other and compare the views.
 
 [Start your four-week test for free](https://app.postmovo.com/register)
 
@@ -103,7 +103,7 @@ Many "bad times" are good times in the wrong time zone. Check three things.
 
 ## Let an assistant do the counting
 
-If you use an AI assistant, [connect it to PostMovo over MCP](/mcp) and ask it to build the table. The assistant reads the same numbers you see in Insights.
+If you use an AI assistant, [connect it to PostMovo over MCP](/mcp) and ask it to build the table. The assistant reads the same numbers you see in Analytics.
 
 ```text
 List my posts from the last 60 days on my YouTube channel with the

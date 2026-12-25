@@ -33,9 +33,9 @@ N8N_UNVERIFIED_PACKAGES_ENABLED=true
 
   </Step>
   <Step title="Create an API key in PostMovo.">
-    Open **Settings → API** and choose **New key**. Choose **REST API read and change** and **This
-    workspace only**. Name the key after the workflow so you can revoke it later. See [API
-    keys](/automate/authentication#create-an-api-key).
+    Open **API keys** and choose **Create key**. Keep the permission **Read and write**, and leave
+    **Access to all workspaces** off. Name the key after the workflow so you can revoke it later.
+    See [API keys](/automate/authentication#create-an-api-key).
   </Step>
   <Step title="Add a PostMovo API credential in n8n.">
     Set **Base URL** to `https://api.postmovo.com`, without a path. Paste the key into **API
@@ -93,7 +93,7 @@ n8n Cloud installs only reviewed nodes. There, and anywhere you cannot change th
 
 ## Start a workflow from a PostMovo event
 
-The node has no trigger. Start a workflow with n8n's Schedule Trigger or another trigger node. To react when a post publishes or fails, add n8n's Webhook node and register its production address in PostMovo under **Settings → Webhooks**. See [webhooks](/automate/webhooks).
+The node has no trigger. Start a workflow with n8n's Schedule Trigger or another trigger node. To react when a post publishes or fails, add n8n's Webhook node and register its production address in PostMovo under **Webhooks**. See [webhooks](/automate/webhooks).
 
 <WhatsNext>
   <Card

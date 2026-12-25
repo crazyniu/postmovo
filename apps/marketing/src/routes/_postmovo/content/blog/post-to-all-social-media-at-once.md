@@ -1,4 +1,4 @@
-To post to all social media at once, connect your accounts to one scheduler, write the post a single time, tick the networks and send it. PostMovo does this for 27 networks, from Instagram, Facebook, LinkedIn, TikTok and YouTube to Bluesky, Discord and Telegram, and the first {{trial}} days are free. The networks differ in length and format, so change the two or three versions that need it before you press the button.
+To post to all social media at once, connect your accounts to one scheduler, write the post a single time, choose the networks and send it. PostMovo does this for 27 networks, from Instagram, Facebook, LinkedIn, TikTok and YouTube to Bluesky, Discord and Telegram, and the first {{trial}} days are free. The networks differ in length and format, so change the two or three versions that need it before you press the button.
 
 ## Your options, from free to complete
 
@@ -13,17 +13,17 @@ The two Meta ways are fine as long as you stay inside Meta. Once LinkedIn, TikTo
 
 ## Post everywhere in five steps
 
-1. Sign up, then choose **+** beside **Channels** and connect your accounts. You sign in on each network's own page.
-2. Choose **New**. All connected channels are ticked at the top. Select a picture to leave one out.
-3. Write the post under **All** and add the photo or the video.
-4. Look at the tabs. A number on a tab says what that network still needs, for example a shorter text or a title for YouTube. Open the tab, turn off **Shared content** and change that version alone.
-5. Open the menu beside **Add to Queue** and choose **Share now** to send it to every network, or **Custom time** for one moment later. **Add to Queue** gives each channel its own next posting time.
+1. Sign up, then choose **New connection** on the **Connections** page and connect your accounts. You sign in on each network's own page.
+2. Choose **Create post** and choose your channels at the top.
+3. Write the post under **Content** and add the photo or the video.
+4. Look at the rows below. Each says what its network still needs, for example a shorter text or a title for YouTube. Open the row and, for other words, turn on **Write a different text**.
+5. Under **When to post**, choose **Now** to send it to every network, or **Schedule** for one moment later. **Queue** gives each channel its own next posting time.
 
 {{status:instagram,facebook,linkedin,threads,x,tiktok,pinterest,googlebusiness}}
 
 [Send your next post to three networks for free](https://app.postmovo.com/register)
 
-If one network refuses the post, the others still go out. The failed one stands at the top of **Sent** with the reason and a **Retry** button, so you never have to send everything again.
+If one network refuses the post, the others still go out. The failed one shows the reason and a **Retry** button, so you never have to send everything again.
 
 ## What fits everywhere, and what does not
 
@@ -71,8 +71,8 @@ That took one text and two short edits. For ideas where the voice has to change 
 
 "At once" saves your time. It does not have to mean the same minute.
 
-- **The same minute** is right for news with a clock: a stream that starts, a sale that opens, a closed shop. Use **Share now** or **Custom time**.
-- **The same day at different hours** is better for everything else. LinkedIn is read at work, TikTok in the evening, and someone who follows you twice does not see the same picture twice in a row. **Add to Queue** does this by itself, because every channel has its own posting times.
+- **The same minute** is right for news with a clock: a stream that starts, a sale that opens, a closed shop. Use **Now** or **Schedule**.
+- **The same day at different hours** is better for everything else. LinkedIn is read at work, TikTok in the evening, and someone who follows you twice does not see the same picture twice in a row. **Queue** does this by itself, because every channel has its own posting times.
 
 [Your own numbers](/blog/find-your-best-time-to-post) show which hours to enter.
 
@@ -83,7 +83,7 @@ That took one text and two short edits. For ideas where the voice has to change 
 - **A poll** exists only on some networks. Elsewhere, ask the question in words.
 - **Networks you never open.** People answer there too. Three networks with replies do more than nine without.
 
-To answer in one place as well, use [Community](/features/community): it collects comments from the networks that share them, on every plan.
+To answer in one place as well, use the [Inbox](/features/community): it collects comments from the networks that share them, on every plan.
 
 ## Let an assistant prepare the versions
 
@@ -105,7 +105,7 @@ Meta Business Suite is free for Facebook and Instagram. For more networks, PostM
 
 ### What app posts to all social media at once?
 
-A scheduler. PostMovo publishes to 27 networks from one draft, in the browser on your computer or your phone.
+A scheduler. PostMovo publishes to 27 networks from one draft, in the browser on your computer.
 
 ### Is it bad to post the same thing on every network?
 
@@ -117,7 +117,7 @@ Yes. One vertical video of up to three minutes fits all three. YouTube needs a t
 
 ### Can I post to several accounts on the same network?
 
-Yes. In PostMovo, two Instagram accounts are two channels, and you tick one or both.
+Yes. In PostMovo, two Instagram accounts are two channels, and you choose one or both.
 
 ### Can I delete the post everywhere at once?
 

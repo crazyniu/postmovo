@@ -17,7 +17,7 @@ Use an API key when the code works with your own workspaces. Use OAuth when othe
 
 <Steps>
   <Step title="Open App clients.">
-    In PostMovo, open **Settings → API** and choose the **App clients** tab, then **New client**.
+    In PostMovo, choose **API keys** in the sidebar. Under **App clients**, choose **New client**.
   </Step>
   <Step title="Describe the app.">
     Enter a name. Choose **Confidential** for an app with a server that keeps a secret, or
@@ -133,7 +133,7 @@ An app with `events:subscribe` creates its own subscriptions with `POST /v1/exte
 
 ## When a person disconnects
 
-A person removes your app under **Settings → API → Active integrations**. Your tokens then answer `401`. Deleting your app client disconnects everyone who connected through it.
+A person removes your app in **Settings → Integrations** with **Disconnect**. Your tokens then answer `401`. Deleting your app client disconnects everyone who connected through it.
 
 <WhatsNext>
   <Card

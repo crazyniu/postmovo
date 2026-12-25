@@ -84,11 +84,11 @@ Read them again and notice what is missing. No "passionate about", no "your one-
 
 People who read your bio look at the first rows of the grid next. If the bio says "New batch every Friday" and the last post is from August, the bio loses.
 
-1. In PostMovo, choose **+** beside **Channels** and connect [Instagram](/channels/instagram). It needs a Business or Creator account, which is free.
+1. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [Instagram](/channels/instagram). It needs a Business or Creator account, which is free.
 2. Write down three things a new visitor should see: the product, proof that it is good, and the next step.
-3. Choose **New** and make three posts for each: nine in all. Write the first line for someone who has never heard of you.
+3. Choose **Create post** and make three posts for each: nine in all. Write the first line for someone who has never heard of you.
 4. For Reels, choose a **Cover image** that is readable as a small picture in the grid.
-5. Set two or three posting times a week with the gear beside the channel's name, and choose **Add to Queue** for each post.
+5. In **Posts → Queues**, choose **Configure** in the channel's row and set two or three posting times a week. Then choose **Queue** under **When to post** for each post.
 6. When all nine are out, pin the best three in the Instagram app.
 
 {{status:instagram}}

@@ -8,7 +8,7 @@ icon: grok
 
 - A PostMovo account with access to the workspace you want to use
 - The Grok Bot app and an [eligible account](https://docs.x.ai/grok-bot/get-started)
-- A PostMovo API key with the **REST API read-only** access level. See [Create an API key](/automate/authentication#create-an-api-key).
+- A PostMovo API key with the permission **Read only**. See [Create an API key](/automate/authentication#create-an-api-key).
 
 </BeforeYouStart>
 
@@ -24,7 +24,7 @@ A Grok Bot calls the PostMovo API with a key. It does not use MCP, so it is sepa
     Paste the skill from the prompt kit into the Bot conversation and ask the Bot to save it as a skill. Keep your key out of the conversation, the skill and the routine.
   </Step>
   <Step title="Add your key.">
-    In PostMovo, open **Settings → API** and create a key for **This workspace only** with an expiration. Start with **REST API read-only**. Choose **REST API read and change** only when the Bot should save drafts. Enter the key through a secure secret request or a credential field. If neither is available, stop and do not paste it into chat.
+    In PostMovo, open **API keys** and create a key with an expiration. Leave **Access to all workspaces** off. Start with the permission **Read only**. Choose **Read and write** only when the Bot should save drafts. Enter the key through a secure secret request or a credential field. If neither is available, stop and do not paste it into chat.
   </Step>
   <Step title="Check the connection.">
 
@@ -53,7 +53,7 @@ Choose a workspace from the list and ask the Bot to review its queue without cha
 
 ## If it does not work
 
-**The Bot gets 401 or 403.** Stop and repair the key. Check its access level, workspace and expiration under **Settings → API**. Do not widen access to make an error go away.
+**The Bot gets 401 or 403.** Stop and repair the key. Check its permission, workspace and expiration under **API keys**. Do not widen access to make an error go away.
 
 **The Bot gets 429.** Your plan's request limit is reached. See [rate limits](/automate/rate-limits).
 
@@ -92,7 +92,7 @@ Prepare and review social posts in PostMovo. Start with a read-only review; crea
 Authentication
 API base: https://api.postmovo.com/v1
 Live contract: https://api.postmovo.com/v1/openapi.json
-The owner creates an API key in Settings → API at https://app.postmovo.com/settings?tab=developer. Keys use the op_cli_ prefix. Use the "REST API read-only" access level for inspection; use "REST API read and change" only for requested changes. Limit the key to one workspace and set an expiration.
+The owner creates an API key at https://app.postmovo.com/api-keys. Keys use the op_cli_ prefix. Use the "Read only" permission for inspection; use "Read and write" only for requested changes. Limit the key to one workspace and set an expiration.
 Send Authorization: Bearer <the installer's key> over HTTPS. Store it in the connector credential field, never in the conversation. If no secure secret field is available, pause and ask the owner to configure a secret through a supported secure request. Never paste a key into chat, saved skills, routines, URLs, command arguments, logs or this template. Do not make a request until secure credential handling is available. Never forward credentials after a redirect or to another host.
 
 Workflow

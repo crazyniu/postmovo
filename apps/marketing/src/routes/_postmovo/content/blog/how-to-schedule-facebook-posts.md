@@ -47,13 +47,13 @@ Outside tools can no longer post to groups for you, since Meta closed that inter
 
 Business Suite asks for a date and an hour for every post, and it stays inside Meta's networks. PostMovo works the other way round: you set the hours of your Page once and only add posts.
 
-1. Choose **+** beside **Channels** and connect your Page under [Facebook](/channels/facebook).
-2. Open the gear beside its name and set the posting times, for example Tuesday and Friday at 5 PM.
-3. Choose **New** and write the post. Add a picture, 2 to 10 photos, a Reel or a longer video.
-4. In the Facebook tab, add a **First comment** if the link should stand there, a title for a video, or a colored **Text background** for a short sentence.
-5. Choose **Add to Queue**. The post takes the next free posting time.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [Facebook](/channels/facebook), and connect your Page.
+2. Open **Posts → Queues**, choose **Configure** in its row and set the posting times, for example Tuesday and Friday at 5 PM.
+3. Choose **Create post** and write the post. Add a picture, 2 to 10 photos, a Reel or a longer video.
+4. In the Facebook row, add a **First comment** if the link should stand there, a title for a video, or a colored **Text background** for a short sentence.
+5. Choose **Queue** under **When to post**. The post takes the next free posting time.
 
-Customers who left Facebook need the opening hours too. Add [Instagram](/channels/instagram), [Telegram](/channels/telegram) or [Google Business](/channels/googlebusiness) to the same post. If one of them needs other words, open its tab and turn off **Shared content**.
+Customers who left Facebook need the opening hours too. Add [Instagram](/channels/instagram), [Telegram](/channels/telegram) or [Google Business](/channels/googlebusiness) to the same post. If one of them needs other words, open its row and turn on **Write a different text**.
 
 {{status:facebook,instagram,googlebusiness}}
 
@@ -63,13 +63,13 @@ After the first {{trial}} days, which are free, [plans](/pricing) start at {{ess
 
 ### Plan further ahead than 29 days
 
-Business Suite refuses a date after 29 days. In PostMovo you choose **Custom time** and any day you like, so the Christmas post can wait since October. If the text is not final, save it as a draft and give it a day with **Plan on calendar**. It shows on the calendar and is never sent until you queue it.
+Business Suite refuses a date after 29 days. In PostMovo you choose **Schedule** and any day you like, so the Christmas post can wait since October. If the text is not final, choose **Draft** under **When to post** and give it a date. It shows on the calendar and is never sent until you schedule or queue it.
 
 ## Find, change or delete scheduled posts
 
 Open the **Planner** in Meta Business Suite. It shows a calendar with everything that waits on Facebook and Instagram. Click a post and open the options to edit, duplicate, reschedule, move it to drafts or delete it.
 
-[Other networks keep scheduled posts elsewhere](/blog/where-to-find-scheduled-posts). Posts you queued in PostMovo wait there, under **Publish**, and not in the Planner. Pick one of the two for your Page, so that nobody plans the same offer twice.
+[Other networks keep scheduled posts elsewhere](/blog/where-to-find-scheduled-posts). Posts you queued in PostMovo wait there, under **Posts**, and not in the Planner. Pick one of the two for your Page, so that nobody plans the same offer twice.
 
 Look at the plan once a week. Posts scheduled a month ago tend to be forgotten, together with the offer they mention.
 
@@ -117,4 +117,4 @@ For a Page, in the Planner in Meta Business Suite. For a group, under Admin tool
 
 ### Can I schedule one post for Facebook and other networks?
 
-Yes. Business Suite sends a post to Facebook and Instagram together. In PostMovo you tick your Page and any other channels, such as Google Business, LinkedIn or Telegram, and change the text where it needs it.
+Yes. Business Suite sends a post to Facebook and Instagram together. In PostMovo you choose your Page and any other channels, such as Google Business, LinkedIn or Telegram, and change the text where it needs it.

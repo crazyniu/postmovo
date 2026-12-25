@@ -33,11 +33,11 @@ Websites can join as well. With the free [ActivityPub plugin](https://wordpress.
 You do not need a second routine for the fediverse. Send it a version of what you already write:
 
 1. Open an account on a Mastodon server. [The steps are below](#how-to-start-on-the-fediverse).
-2. In PostMovo, choose **+** beside **Channels**, pick [Mastodon](/channels/mastodon) and enter the address of your server. [Pixelfed](/channels/pixelfed), [PeerTube](/channels/peertube), [Lemmy](/channels/lemmy) and [PieFed](/channels/piefed) connect the same way.
-3. Choose **New**, tick Mastodon next to your usual channels and write the post.
-4. Open the Mastodon tab and turn off **Shared content**. Shorten the text to 500 characters, add two to five hashtags and describe the picture.
-5. Choose **Add to Queue**. Three posts a week are enough.
-6. Answer the replies in [Community](/features/community), and compare the month in [Insights](/features/insights).
+2. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [Mastodon](/channels/mastodon), and enter the address of your server. [Pixelfed](/channels/pixelfed), [PeerTube](/channels/peertube), [Lemmy](/channels/lemmy) and [PieFed](/channels/piefed) connect the same way.
+3. Choose **Create post**, choose Mastodon next to your usual channels and write the post.
+4. Open the Mastodon row and turn on **Write a different text**. Shorten the text to 500 characters, add two to five hashtags and describe the picture.
+5. Choose **Queue** under **When to post**. Three posts a week are enough.
+6. Answer the replies in the [Inbox](/features/community), and compare the month in [Analytics](/features/insights).
 
 [Add Mastodon to your calendar for free](https://app.postmovo.com/register)
 

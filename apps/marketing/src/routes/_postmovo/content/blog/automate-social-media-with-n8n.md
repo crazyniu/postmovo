@@ -10,15 +10,15 @@ To automate social media with n8n, start a workflow with a trigger such as an RS
 | Fixed day, such as a community call | A reminder                                            | No                                      |
 | Comment, complaint, outage          | Nothing                                               | [Always](/blog/social-media-automation) |
 
-If you only want to turn articles from a feed into posts now and then, you do not need n8n: **Create › Feeds** in PostMovo shows new stories within about an hour, and **Create post** opens the composer.
+If you only want to turn articles from a feed into posts now and then, you do not need n8n: **Create → Feeds** in PostMovo shows new stories within about an hour, and **Create post** opens the composer.
 
 ## Install the node and add a key
 
 You need your own n8n server where you may install community nodes. On n8n Cloud, use n8n's HTTP Request node [as in the docs](https://postmovo.com/docs/automate/n8n#without-the-node): Cloud installs only nodes that n8n has reviewed, and the review of ours is not done yet.
 
-1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Discord, Telegram, Bluesky, Mastodon, YouTube and [others](/channels) are open.
+1. Sign up for PostMovo and connect a channel with **New connection** on the **Connections** page. Discord, Telegram, Bluesky, Mastodon, YouTube and [others](/channels) are open.
 2. Start n8n 3.0 or later with `N8N_UNVERIFIED_PACKAGES_ENABLED=true`, or it refuses the package. Then open **Settings › Community nodes**, select **Install** and enter the package name below.
-3. In PostMovo, open **Settings › API** and choose **New key**. Take **REST API read and change** and **This workspace only**, and name the key after the workflow.
+3. In PostMovo, open **API keys** and choose **Create key**. Name it after the workflow, take **Read and write**, leave **Access to all workspaces** off and choose **Create key**.
 4. In n8n, add a **PostMovo API** credential. The **Base URL** is `https://api.postmovo.com`. Paste the key into **API Token**.
 5. Add the node, choose **Workspace › Get Many** and run it. The output lists the workspace, and nothing has changed.
 
@@ -60,7 +60,7 @@ Put this into the node's **Idempotency Key** field. It stops the same article fr
 rss-{{ $json.guid || $json.link }}
 ```
 
-Run it once, then open **Publish › Drafts** in PostMovo. Change the wording for a channel on its own tab and choose **Add to Queue**.
+Run it once, then open **Posts → All posts** in PostMovo and filter by the status **Draft**. To change the wording for one channel, choose **Edit** and turn on **Write a different text** in its row. **Add to Queue** puts the draft in the queue.
 
 [Send your first draft from n8n for free](https://app.postmovo.com/register)
 
@@ -72,7 +72,7 @@ After a few weeks of drafts that needed no edits, add three more nodes.
 2. **Post › Schedule**, with the revision from the latest result. It uses the `scheduled_at` you set in Create or Update, a time with an offset such as `2027-01-12T09:00:00+01:00`.
 3. **Post › Get** after that time, to read the result for each channel.
 
-The node schedules for an exact time. To use the channel's next free posting time instead, call the queue request from n8n's HTTP Request node. The request needs a key with the level **CLI and automation**:
+The node schedules for an exact time. To use the channel's next free posting time instead, call the queue request from n8n's HTTP Request node. The request needs a key with the permission **CLI and automation**:
 
 ```text
 POST https://api.postmovo.com/v1/publications/{id}/queue
@@ -110,7 +110,7 @@ One channel can fail while the others publish. Look in this order:
 2. **Post › Get Events** shows the network's own message and the attempts.
 3. Fix the cause and run **Post › Retry Failed Variants**. It repeats only what failed.
 
-To hear about it without looking, add n8n's Webhook node and register its production address in PostMovo under **Settings › Webhooks** with the event `post.failed`.
+To hear about it without looking, add n8n's Webhook node and register its production address in PostMovo on the **Webhooks** page with the event `post.failed`.
 
 A `402` is no error in your workflow. It is about your plan: none has been chosen yet, or one of its limits is reached, and the message says which. Requests are limited as well ([the numbers](https://postmovo.com/docs/automate/rate-limits)), so put a Wait node into a loop over many items.
 
@@ -130,7 +130,7 @@ n8n itself can run on your own server at no charge. PostMovo is free for the fir
 
 ### Can a person approve posts from a workflow?
 
-Yes. End the workflow with Create, and each post waits in Drafts. On the Team plan, [approvals](/features/collaborate) add an approver who has to say yes first.
+Yes. End the workflow with Create, and each post waits as a draft. On the Team plan, [approvals](/features/collaborate) add an approver who has to say yes first.
 
 ### Do I need n8n to automate PostMovo?
 

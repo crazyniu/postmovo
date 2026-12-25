@@ -49,10 +49,10 @@ TikTok recommends regular posting and prefers recent videos, but gives no requir
 Three a week works when they do not depend on your mood on Tuesday:
 
 1. Film three videos in one session, each with its topic in the first two seconds.
-2. In PostMovo, choose **+** beside **Channels** and connect [TikTok](/channels/tiktok). With the gear beside its name, set three posting times a week.
-3. Choose **New**, attach a video and write a caption with the words people would search for.
-4. Choose **Add to Queue**, and do the same with the other two. They go out on their days.
-5. After two weeks, open [Insights](/features/insights) and compare the six videos. Make the next three on the topic that did best.
+2. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [TikTok](/channels/tiktok). In **Posts → Queues**, set three posting times a week.
+3. Choose **Create post**, attach a video and write a caption with the words people would search for.
+4. Choose **Queue** under **When to post**, and do the same with the other two. They go out on their days.
+5. After two weeks, open [Analytics](/features/insights) and compare the six videos. Make the next three on the topic that did best.
 
 {{status:tiktok}}
 

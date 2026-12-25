@@ -28,13 +28,13 @@ That makes 16 posts. If time is short, keep one per week before the launch and d
 
 Write and schedule everything up to launch day at least one week ahead. In PostMovo the series sits on one calendar:
 
-1. Connect your main network and the places where you already have people with **+** beside **Channels**, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [Discord](/channels/discord).
-2. Choose **New** for each row of the timeline, tick the channels, and write the post. Every channel gets its own text in its own tab.
+1. Connect your main network and the places where you already have people with **New connection** on the **Connections** page, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [Discord](/channels/discord).
+2. Choose **Create post** for each row of the timeline, choose the channels and write the post. Every channel can get its own text in its row.
 3. Give every post the same tag, such as `lamp-launch`.
-4. Choose **Custom time** and set the day and hour. Leave the posts for the two weeks after as drafts, because they depend on what happens.
+4. Under **When to post**, choose **Schedule** and set the day and hour. Leave the posts for the two weeks after as drafts, because they depend on what happens.
 5. Open [the calendar](/features/publish) in month view and check that no week is empty.
 6. If the date slips, drag the posts to their new days.
-7. During the launch, answer comments from one page in [Community](/features/community). Afterwards, filter [Insights](/features/insights) by the tag and see which post did the work.
+7. During the launch, answer comments from one page in the [Inbox](/features/community). Afterwards, filter [Analytics](/features/insights) by the tag and see which post did the work.
 
 {{status:instagram,linkedin}}
 

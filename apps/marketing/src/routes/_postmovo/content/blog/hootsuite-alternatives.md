@@ -22,8 +22,8 @@ Open Hootsuite and note what you used last month. Most small teams find a short 
 | --------------------- | --------------------------------------------------------------------------------------------------- |
 | Planner               | A queue with fixed times for each channel and [a calendar](/features/publish) you can drag posts on |
 | Composer              | One draft with a version for each network, checked against its limits                               |
-| Comments              | [Community](/features/community), with saved replies, on every plan                                 |
-| Reports               | [Insights](/features/insights), exported as a PDF with your logo or a spreadsheet, on every plan    |
+| Comments              | [Inbox](/features/community), with saved replies, on every plan                                     |
+| Reports               | [Analytics](/features/insights), exported as a PDF with your logo or a spreadsheet, on every plan   |
 | Approvals             | [An approval step](/features/collaborate) with feedback and history, on Team                        |
 | AI writing            | Your own Claude or ChatGPT, [connected to your calendar](/mcp)                                      |
 
@@ -36,12 +36,12 @@ Listening, ad management and private messages are not part of PostMovo. If nobod
 You need ten minutes, and nothing changes in Hootsuite.
 
 1. Sign up, name the workspace and choose its **Timezone**.
-2. Choose **+** beside **Channels** and connect the one account you post to most. For a page or a server, the person who connects it needs the rights to post there.
-3. Open the gear beside the channel's name and set its **Posting times**. If you never had fixed times, **Suggest times** fills in two a day.
-4. Choose **New**, copy in next week's first post from Hootsuite and choose **Add to Queue**. For a post with a fixed hour, open the menu beside the button and choose **Custom time**.
-5. Open **Publish**, then **Calendar**, and move the rest of the week over. Drag a post to change its time.
+2. Choose **New connection** on the **Connections** page and connect the one account you post to most. For a page or a server, the person who connects it needs the rights to post there.
+3. Open **Posts → Queues**, choose **Configure** in the channel's row and set its **Posting times**. If you never had fixed times, **Suggest times** fills in two a day.
+4. Choose **Create post**, copy in next week's first post from Hootsuite and choose **Queue** under **When to post**. For a post with a fixed hour, choose **Schedule** and set **Date and time**.
+5. Open **Posts → All posts**, view **Calendar**, and move the rest of the week over. Drag a post to change its time.
 
-Delete each moved post in Hootsuite so that it does not go out twice. After a full week, look at **Sent**: every post is there with its result and a link to the live version.
+Delete each moved post in Hootsuite so that it does not go out twice. After a full week, filter **Posts** by the status **Published**: every post is there with its result and a link to the live version.
 
 {{status:instagram,facebook,threads,linkedin,x,pinterest,googlebusiness,tiktok}}
 

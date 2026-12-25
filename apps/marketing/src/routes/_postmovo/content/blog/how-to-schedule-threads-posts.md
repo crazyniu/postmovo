@@ -35,13 +35,13 @@ There is one trap. Threads keeps [drafts only where you saved them](https://help
 
 ## Queue a week of Threads posts with PostMovo
 
-Threads keeps scheduled posts in a drafts folder, separate for each device, and asks for a date and time for every one. In PostMovo they stand on one calendar that looks the same on your phone and your computer.
+Threads keeps scheduled posts in a drafts folder, separate for each device, and asks for a date and time for every one. In PostMovo they stand on one calendar, whichever computer you use.
 
-1. Choose **+** beside **Channels** and connect [Threads](/channels/threads).
-2. Open the gear beside its name and set the posting times, for example weekdays at 8:30 and 6 PM.
-3. Choose **New** and write the post. Add up to 20 pictures or videos if it needs them.
-4. In the Threads tab, set the **Topic**, choose **Who can reply**, or add a **Poll** or a **Text attachment** of up to 10,000 characters.
-5. Choose **Add to Queue**. The post takes the next free posting time.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [Threads](/channels/threads).
+2. Open **Posts → Queues**, choose **Configure** in its row and set the posting times, for example weekdays at 8:30 and 6 PM.
+3. Choose **Create post** and write the post. Add up to 20 pictures or videos if it needs them.
+4. In the Threads row, set the **Topic**, choose **Who can reply** or add a **Text attachment** of up to 10,000 characters. **Add poll** under the text adds a poll.
+5. Choose **Queue** under **When to post**. The post takes the next free posting time.
 
 Threads, Bluesky and Mastodon are read in the same way: short text, answers underneath, a picture now and then. A post written for one needs little work for the others.
 
@@ -51,9 +51,9 @@ Threads, Bluesky and Mastodon are read in the same way: short text, answers unde
 | Tags                           | 1 topic | 2 to 5              | 1 to 3  |
 | Schedule button in its own app | Yes     | No                  | No      |
 
-Add [Bluesky](/channels/bluesky) and [Mastodon](/channels/mastodon) to the same post, open the Bluesky tab, turn off **Shared content** and cut the text to 300 characters. Mastodon takes it as it is.
+Add [Bluesky](/channels/bluesky) and [Mastodon](/channels/mastodon) to the same post, open the Bluesky row, turn on **Write a different text** and cut the text to 300 characters. Mastodon takes it as it is.
 
-Answers from all three networks arrive in [Community](/features/community), so the time you save goes into replies.
+Answers from all three networks arrive in the [Inbox](/features/community), so the time you save goes into replies.
 
 {{status:threads}}
 
@@ -127,4 +127,4 @@ No, not with the built-in scheduler. Replies have to be written live.
 
 ### Can I schedule the same post for Threads, Bluesky and Mastodon?
 
-Yes. In PostMovo you tick all three channels, shorten the Bluesky version to 300 characters and queue them together. [Essentials](/pricing) has room for these three and two more.
+Yes. In PostMovo you choose all three channels, shorten the Bluesky version to 300 characters and queue them together. [Essentials](/pricing) has room for these three and two more.

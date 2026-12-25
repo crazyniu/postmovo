@@ -54,13 +54,13 @@ Instagram's help says that [collaborative posts cannot be scheduled](https://hel
 
 In PostMovo the invite is part of the scheduled post:
 
-1. Choose **+** beside **Channels** and connect [Instagram](/channels/instagram) with a Business or Creator account.
-2. Choose **New**, add the picture, carousel or Reel and write the caption.
-3. Open the Instagram tab and enter the accounts under **Collaborators**. Three is the limit for tools that publish through Meta's interface. For four or five partners, use the app.
-4. Open the menu beside **Add to Queue**, choose **Custom time** and enter the hour you agreed on.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [Instagram](/channels/instagram), with a Business or Creator account.
+2. Choose **Create post**, add the picture, carousel or Reel and write the caption.
+3. Open the Instagram row and enter the accounts under **Collaborators**. Three is the limit for tools that publish through Meta's interface. For four or five partners, use the app.
+4. Under **When to post**, choose **Schedule** and set the hour you agreed on.
 5. Send your partner that hour. The post goes live on your profile, the invites go out with it, and the other name appears as soon as it is accepted.
 
-Plan the posts around it in the same sitting: a teaser two days before, and a thank-you with one result the week after. If your partner agrees that the clip may go elsewhere, add [TikTok](/channels/tiktok) and [YouTube](/channels/youtube) to the same draft, turn off **Shared content** on the YouTube tab, and name the partner in the title of the Short.
+Plan the posts around it in the same sitting: a teaser two days before, and a thank-you with one result the week after. If your partner agrees that the clip may go elsewhere, add [TikTok](/channels/tiktok) and [YouTube](/channels/youtube) to the same draft, open the YouTube row and name the partner in the title of the Short.
 
 {{status:instagram,tiktok}}
 
@@ -133,7 +133,7 @@ Yes. Open the published post, choose Edit, tap Tag people and invite the account
 
 ### Can you schedule an Instagram collab post?
 
-Not in the Instagram app. PostMovo schedules it with up to three collaborators: enter them in the Instagram tab, and the invites go out with the post. Without a tool, schedule the post alone and add the collaborator when it is live.
+Not in the Instagram app. PostMovo schedules it with up to three collaborators: enter them in the Instagram row, and the invites go out with the post. Without a tool, schedule the post alone and add the collaborator when it is live.
 
 ### Why does my collab not show on the other profile?
 

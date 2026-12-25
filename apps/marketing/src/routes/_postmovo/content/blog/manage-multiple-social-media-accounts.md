@@ -14,18 +14,18 @@ The three cases need different setups, and different plans.
 
 You do steps 1 to 3 once. Steps 4 to 6 are every post after that.
 
-1. Choose **+** beside **Channels** and pick the first network. Most open their own sign-in page; Bluesky and WordPress ask for a password you create for PostMovo.
-2. Repeat for the other accounts. They stand under each other in the sidebar, each with the number of posts waiting in its queue. A 0 means that account is about to go quiet.
-3. Open the gear beside each channel's name and set its posting times and time zone. Give two networks different hours, so that people who follow you in both do not see the same thing in the same minute.
-4. Choose **New**. All your channels are ticked at the top. Select a picture to leave a channel out.
-5. Write the post under **All**. Open the tab of a network that needs other words, turn off **Shared content** and change that version alone.
-6. Choose **Add to Queue**. Every channel takes its own next posting time.
+1. Open **Connections**, choose **New connection**, then **Connect** beside the first network. Most open their own sign-in page; Bluesky and WordPress ask for a password you create for PostMovo.
+2. Repeat for the other accounts. **Posts → Queues** shows how many posts wait in each queue. A 0 means that account is about to go quiet.
+3. There, choose **Configure** in each channel's row and set its posting times and time zone. Give two networks different hours, so that people who follow you in both do not see the same thing in the same minute.
+4. Choose **Create post** and choose the channels at the top.
+5. Write the post under **Content**. For a network that needs other words, open its row and turn on **Write a different text**.
+6. Choose **Queue** under **When to post**. Every channel takes its own next posting time.
 
 {{status:facebook,instagram,linkedin}}
 
 [Connect your first three accounts for free](https://app.postmovo.com/register)
 
-If one channel fails, the others still go out. The failed one stands at the top of **Sent** with the network's reason and a **Retry** button.
+If one channel fails, the others still go out. Find the post under **Posts**, status **Failed**, with the network's reason and a **Retry** button.
 
 Check the list of networks before you move everything. PostMovo connects [27 of them](/channels), from Instagram, Facebook, LinkedIn, TikTok and YouTube to Google Business, Pinterest, Bluesky, Discord and Telegram.
 
@@ -51,7 +51,7 @@ The scheduling itself is in [how to schedule YouTube videos and Shorts](/blog/ho
 Here the danger is a post on the wrong account. It happens to careful people, usually on a phone, usually in the evening. It cannot happen when the other brand's accounts are not on the screen.
 
 1. **One workspace per brand.** Open the menu at the bottom of the sidebar and choose **Create workspace**. Channels, posts, files, tags and time zone are separate. If you cannot see another brand's channels, you cannot post to them.
-2. **One role per person.** In **Settings**, then **Team**, invite the client as **Approver**. They read and approve posts of their own workspace and see nothing of the others.
+2. **One role per person.** Open **Members**, choose **Invite team member** and pick the **Approver** role for the client. They read and approve posts of their own workspace and see nothing of the others.
 3. **One approval step** for brands where a mistake is expensive. [A light version](/blog/social-media-approval-workflow-for-small-teams) is enough for most.
 4. **One brand sheet:** tone, words to avoid, who approves, who to call when something goes wrong.
 
@@ -61,14 +61,14 @@ Block your time by brand, too. Two hours for one client, then two for the next, 
 
 ## A weekly routine for five or six accounts
 
-| When      | What                                             | Where in PostMovo         | Time   |
-| --------- | ------------------------------------------------ | ------------------------- | ------ |
-| Monday    | Choose ideas, write the week, fill the queues    | Create, then the calendar | 90 min |
-| Every day | Answer comments in one sitting                   | Community                 | 15 min |
-| Wednesday | Check the rest of the week, move or remove posts | Calendar                  | 10 min |
-| Friday    | Read the numbers, note one thing to change       | Insights                  | 15 min |
+| When      | What                                             | Where in PostMovo    | Time   |
+| --------- | ------------------------------------------------ | -------------------- | ------ |
+| Monday    | Choose ideas, write the week, fill the queues    | Create, then Posts   | 90 min |
+| Every day | Answer comments in one sitting                   | Inbox                | 15 min |
+| Wednesday | Check the rest of the week, move or remove posts | Posts, Calendar view | 10 min |
+| Friday    | Read the numbers, note one thing to change       | Analytics            | 15 min |
 
-It comes to a little over three hours. Answering in one place saves the most, because it removes the logging in. [Community](/features/community) collects comments from the networks that share them, such as YouTube, Bluesky and Mastodon. [Saved replies](/blog/reply-to-comments-faster-with-saved-replies) cover the ten questions everyone asks.
+It comes to a little over three hours. Answering in one place saves the most, because it removes the logging in. The [Inbox](/features/community) collects comments from the networks that share them, such as YouTube, Bluesky and Mastodon. [Saved replies](/blog/reply-to-comments-faster-with-saved-replies) cover the ten questions everyone asks.
 
 With several accounts, one goes quiet without anybody noticing. An assistant that is [connected to your schedule](/mcp) finds it, and read-only access is enough:
 

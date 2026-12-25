@@ -1,4 +1,4 @@
-You can turn new RSS items into social media posts in four ways: a plugin on your own site, a service such as IFTTT or Zapier, a scheduler that reads feeds, or a workflow in n8n. PostMovo is the way to go if you want each post to sound like you: it shows new feed items as drafts, and with n8n the same drafts fill themselves, without posting anything twice.
+You can turn new RSS items into social media posts in four ways: a plugin on your own site, a service such as IFTTT or Zapier, a scheduler that reads feeds, or a workflow in n8n. PostMovo is the way to go if you want each post to sound like you: it shows new feed items ready to turn into posts, and with n8n drafts fill themselves, without posting anything twice.
 
 ## Which way fits you
 
@@ -11,16 +11,16 @@ You can turn new RSS items into social media posts in four ways: a plugin on you
 | PostMovo, which we make                                               | {{trial}} days free, then from {{essentials}} a month | Choosing items and writing a text for each network                                              | One click per item; fully automatic only through n8n or the API          |
 | [n8n](https://n8n.io/pricing/)                                        | Free on your own server                               | Filters, own texts, approval                                                                    | You build and look after it                                              |
 
-In PostMovo, feeds are part of every plan, also the free one. If your blog runs on WordPress, [the WordPress ways in detail](/blog/wordpress-auto-post-to-social-media) has the plugins as well.
+In PostMovo, feeds are part of every plan. If your blog runs on WordPress, [the WordPress ways in detail](/blog/wordpress-auto-post-to-social-media) has the plugins as well.
 
 ## Turn feed items into posts in PostMovo
 
 This is the right way for most feeds, because three good links a week beat thirty automatic ones.
 
-1. Open **Create**, then **Feeds**, and choose **Add feed**. Paste the feed's address. For most blogs it is the site's address with `/feed`, `/rss` or `/rss.xml` at the end. YouTube channels have one too.
+1. Open **Create → Feeds** and choose **Add feed**. Paste the feed's address. For most blogs it is the site's address with `/feed`, `/rss` or `/rss.xml` at the end. YouTube channels have one too.
 2. New items arrive about every hour. Choose **Save as idea** for one you want to use later, or **Create post** to open it in the composer.
-3. Write one sentence of your own about it. On a channel's tab, turn off **Shared content** if that network needs another text.
-4. Choose **Add to Queue**. The post takes the channel's next free posting time, so four items from one morning go out at four different times.
+3. Write one sentence of your own about it. If a network needs another text, turn on **Write a different text** in its row.
+4. Choose **Queue** under **When to post**. The post takes the channel's next free posting time, so four items from one morning go out at four different times.
 
 [Turn your feed into posts for free](https://app.postmovo.com/register)
 
@@ -82,13 +82,13 @@ rss-{{ $json.guid || $json.link }}
 
 This is the second lock. If you leave the field empty, the node builds a key from the run of the workflow, and a new run can create the post again. With your own key, the same article always means the same request. Keys can have up to 200 characters, so shorten very long links.
 
-Create never publishes. The article is now a draft under **Publish**, then **Drafts**.
+Create never publishes. The article is now a draft under **Posts → All posts**, status **Draft**.
 
 ### 6. Check, then send
 
 Add Post, then Validate. If it reports a problem, send yourself a message and stop there. For the first two weeks, end the workflow here and queue the drafts by hand. After that you have two ways:
 
-- **The channel's next free time:** call the [queue request](https://postmovo.com/docs/automate/n8n/build-a-workflow) from an HTTP Request node. The key needs the access level "CLI and automation" for this. For feeds this is the better choice, because items never go out all at once.
+- **The channel's next free time:** call the [queue request](https://postmovo.com/docs/automate/n8n/build-a-workflow) from an HTTP Request node. The key needs the permission **CLI and automation** for this. For feeds this is the better choice, because items never go out all at once.
 - **A fixed time:** set the time in the Create step and add Post, then Schedule.
 
 > **Tip:** Test with a copy of the workflow that ends after step 4 and prints the text. Look at ten real items. You will find empty descriptions, HTML leftovers and long titles before your readers do.
@@ -112,7 +112,7 @@ n8n's own trigger shows the first case well. Its [source code](https://github.co
 "New blog post:" and a title is the weakest form there is.
 
 1. **Write the social text in your blog.** Many systems let you fill in the excerpt by hand. One sentence there that makes a person curious travels everywhere with the feed.
-2. **Change it per channel.** In the composer that is a tab, in PostMovo's n8n node it is Set Variants. [What to change for each network](/blog/cross-post-without-sounding-like-a-robot).
+2. **Change it per channel.** In the composer that is the channel's row, in PostMovo's n8n node it is Set Variants. [What to change for each network](/blog/cross-post-without-sounding-like-a-robot).
 3. **Leave space.** Two hours or more between posts on one channel. Set the posting times once and the queue keeps the distance.
 4. **Name the source.** If the feed is not yours, add a sentence of your own, and do not copy the full text or the picture. Both belong to someone else.
 

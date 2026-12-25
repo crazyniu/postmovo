@@ -15,11 +15,11 @@ Prices are from December 2026.
 
 A plugin fires once, with one text. A good article has material for several posts over a month: the main point, a mistake to avoid, a number, a question. In PostMovo that takes about ten minutes per article:
 
-1. Open **Create**, then **Feeds**, and choose **Add feed**. Paste your blog's feed, `yoursite.com/feed/`. New articles appear there within about an hour.
+1. Open **Create → Feeds** and choose **Add feed**. Paste your blog's feed, `yoursite.com/feed/`. New articles appear there within about an hour.
 2. On the new article, choose **Create post**. The composer opens with its title and link.
-3. Tick the channels at the top. Open each tab, turn off **Shared content**, and write one sentence for that network.
-4. Choose **Add to Queue**. Each channel takes its own next posting time.
-5. When the first post is out, open it under **Sent** and choose **Duplicate**. Change the text to the next idea from the article, and set a **Custom time** two weeks later.
+3. Choose the channels at the top. Open each row, turn on **Write a different text** and write one sentence for that network.
+4. Choose **Queue** under **When to post**. Each channel takes its own next posting time.
+5. When the first post is out, open it under **Posts** and choose **Duplicate**. Change the text to the next idea from the article, and under **Schedule** set a date two weeks later.
 
 This works for [Facebook](/channels/facebook), [LinkedIn](/channels/linkedin), [Threads](/channels/threads), [Pinterest](/channels/pinterest), Bluesky, Telegram, [Tumblr](/blog/how-to-schedule-tumblr-posts) and [the other networks](/channels).
 
@@ -87,9 +87,9 @@ Three more details decide whether people click:
 If you plan the whole week in one calendar, the blog can be in it too. WordPress allows this without a plugin, through application passwords. Such a password lets one tool publish for you, [cannot be used to sign in to your dashboard](https://developer.wordpress.org/advanced-administration/security/application-passwords/), and can be removed at any time.
 
 1. In WordPress, go to Users › Profile and find Application Passwords. Type a name such as "PostMovo", create the password and copy it. WordPress shows it once.
-2. In PostMovo, choose **+** beside **Channels**, pick [WordPress](/channels/wordpress) and enter your site address, your user name and this password.
-3. Choose **New** and write the post. Set the title, category, tags and excerpt, and choose whether the first picture becomes the featured image.
-4. Under **Publish as**, choose published, draft, pending review or private. Then pick the day.
+2. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [WordPress](/channels/wordpress), and enter your site address, your user name and this password.
+3. Choose **Create post** and write the post. Set the title, category, tags and excerpt, and choose whether the first picture becomes the featured image.
+4. Under **Publish as**, choose published, draft, pending review or private. Then choose **Schedule** and pick the day.
 
 Draft is the careful choice: the text lands in WordPress, and you check the layout before it goes live. For long articles with many blocks, the WordPress editor is still the better place to write. For short news it saves a trip.
 
@@ -103,7 +103,7 @@ Draft is the careful choice: the text lands in WordPress, and you check the layo
 
 ### How do I automatically post from WordPress to Facebook?
 
-Connect your Facebook Page to PostMovo, add your blog's feed under **Create → Feeds**, and choose **Create post** on each new article. It takes the next free posting time. A plugin such as Jetpack Social shares the title and link at the moment you publish.
+Connect your Facebook Page to PostMovo, add your blog's feed under **Create → Feeds**, and choose **Create post** on each new article, then **Queue**. It takes the next free posting time. A plugin such as Jetpack Social shares the title and link at the moment you publish.
 
 ### Is there a free plugin to auto-post WordPress to social media?
 

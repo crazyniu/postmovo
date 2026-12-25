@@ -75,11 +75,11 @@ Take a break, or sleep on it. Then read everything once as a stranger would.
 
 Now the posts go onto the calendar.
 
-1. In PostMovo, connect your networks with **+** beside **Channels**. [All 27](/channels) work the same way.
-2. Open the gear beside each channel and set its **Posting times**. Three times a week for four weeks is a month.
-3. Attach the picture or clip to each post and choose **Add to Queue**, in the order of your outline. Every post takes that channel's next open time, so you do not pick a time for each one.
+1. In PostMovo, connect your networks with **New connection** on the **Connections** page. [All 27](/channels) work the same way.
+2. Open **Posts → Queues**, choose **Configure** in each channel's row and set its **Posting times**. Three times a week for four weeks is a month.
+3. Attach the picture or clip to each post and choose **Queue** under **When to post**, in the order of your outline. Every post takes that channel's next open time, so you do not pick a time for each one.
 4. Open [the calendar](/features/publish) in month view and look at the spread. If two similar posts sit too close together, switch to the week view and drag one to another time.
-5. Posts that depend on a date, such as an event reminder, get a **Custom time** instead of a place in the queue.
+5. Posts that depend on a date, such as an event reminder, get their own date and time under **Schedule** instead of a place in the queue.
 
 [Queue your next two weeks for free](https://app.postmovo.com/register)
 
@@ -106,7 +106,7 @@ A scheduled month is a plan. It still needs a person watching it.
 
 - Look at the calendar once a week. Ten minutes is enough to catch a post that no longer fits.
 - Use the open posting times for things that just happened. A month with nothing timely in it reads as automated.
-- Answer comments every day. The [Community inbox](/features/community) collects them in one place, with saved replies for the questions that repeat.
+- Answer comments every day. The [Inbox](/features/community) collects them in one place, with saved replies for the questions that repeat.
 - Know where the pause is. If something serious happens in the world or in your company, pause the channel's queue. Scheduled posts wait until you resume.
 - At the end of the month, check which posts did well and start the next board with what you learned.
 

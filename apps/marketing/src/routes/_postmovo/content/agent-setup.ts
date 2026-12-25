@@ -586,7 +586,7 @@ url = "${mcpUrl}"`
 			},
 			{
 				title: 'Add your key',
-				text: 'In PostMovo, open Settings › API and create a read-only key for this workspace with an expiration. Enter it in a secure credential field, never in the chat.'
+				text: 'In PostMovo, open API keys and create a read-only key for this workspace with an expiration. Enter it in a secure credential field, never in the chat.'
 			},
 			{
 				title: 'Check the connection',
@@ -622,7 +622,7 @@ url = "${mcpUrl}"`
 		fixes: [
 			{
 				problem: 'The Bot gets 401 or 403',
-				fix: 'Check the key’s access level, workspace and expiration under Settings › API. Do not widen its access to get rid of the error.'
+				fix: 'Check the key’s access level, workspace and expiration under API keys. Do not widen its access to get rid of the error.'
 			},
 			{
 				problem: 'The Bot asks you to paste the key',

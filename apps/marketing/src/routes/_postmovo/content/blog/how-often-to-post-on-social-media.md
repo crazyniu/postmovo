@@ -22,12 +22,12 @@ Read it as one or two rows, not all of them. Nobody with a business to run fills
 
 ## Set your number once and let the queue keep it
 
-1. In PostMovo, choose **+** beside **Channels** and connect your main network and one more, for example [Instagram](/channels/instagram) and [LinkedIn](/channels/linkedin).
-2. Open the gear beside each name, then **Posting times**. Enter as many times as the "Start with" column says, three for Instagram and two for LinkedIn.
-3. Set a weekly posting goal for each channel. PostMovo shows how far along you are.
-4. Once a week, write the posts in one sitting and choose **Add to Queue** for each. They fill the times in order.
+1. In PostMovo, choose **New connection** on the **Connections** page and connect your main network and one more, for example [Instagram](/channels/instagram) and [LinkedIn](/channels/linkedin).
+2. Open **Posts → Queues** and choose **Configure** in each channel's row. Under **Posting times**, enter as many times as the "Start with" column says, three for Instagram and two for LinkedIn.
+3. In the same panel, choose **Set a posting goal** for each channel. PostMovo shows how far along you are.
+4. Once a week, write the posts in one sitting and choose **Queue** under **When to post** for each. They fill the times in order.
 5. Watch the queue. When two weeks are full without effort, add a posting time. When it runs dry every Thursday, remove one.
-6. After six weeks, compare the views per post in [Insights](/features/insights).
+6. After six weeks, compare the views per post in [Analytics](/features/insights).
 
 {{status:instagram,linkedin}}
 

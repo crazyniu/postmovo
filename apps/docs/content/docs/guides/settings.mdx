@@ -1,71 +1,72 @@
 ---
 title: Find a setting
-description: Where each PostMovo setting lives, from your profile, language and security to the workspace time zone, channels, team, tags and billing.
+description: Where each PostMovo setting lives, from your profile, language and security to the workspace time zone, team, tags, billing, API keys and logs.
 icon: Settings
 ---
 
-Open the menu at the bottom of the sidebar and choose **Settings**. The rail on the left has four groups. This page says what is in each, so you can go straight to the right one.
+Choose **Settings** at the bottom of the sidebar. Its menu has two groups, **Account** and **Workspace**. This page says what is in each, so you can go straight to the right one. The arrow at the top of the menu leads back to the app.
 
-Settings under **Account** are yours alone. The rest belong to the workspace you are in, and most of them can only be changed by a workspace admin.
+Settings under **Account** are yours alone. Those under **Workspace** belong to the workspace you are in, and you see only the ones your role may change. Changes save by themselves.
 
 ## Account
 
-| Page              | What you set there                                                                                    |
-| ----------------- | ----------------------------------------------------------------------------------------------------- |
-| **Profile**       | Your name and picture                                                                                 |
-| **Preferences**   | **Appearance** (light, dark or system), **Language**, time format, **Landing page**, interface sounds |
-| **Notifications** | What reaches you in the app and by email. See [Choose your notifications](/guides/notifications).     |
-| **Security**      | Your sign-in email, two-step sign-in and the devices that are signed in                               |
+| Page               | What you set there                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Profile**        | Your picture, name and username                                                                                                       |
+| **Security**       | How you sign in, two-step sign-in, passkeys and the devices that are signed in. **Your data** downloads or deletes your account       |
+| **Notifications**  | What reaches you in the app and by email. See [Choose your notifications](/guides/notifications)                                      |
+| **Integrations**   | Connect an AI assistant, and disconnect ones you no longer use. See [Connect an AI assistant](/guides/ai-assistant)                   |
+| **Preferences**    | **Appearance** (light, dark or system), **Language**, **Time format**, **Landing page**, **Interface sounds**, **Usage data sharing** |
+| **Refer a Friend** | Your referral link, and how many friends joined through it                                                                            |
 
 Two preferences are worth knowing:
 
-- **Landing page** decides where PostMovo opens: **Home**, **Publish** or **New post**. Pick **New post** if you mostly come to write.
+- **Landing page** decides where PostMovo opens: **Home**, **Posts** or **New post**. Pick **New post** if you mostly come to write.
 - **Timezone** and **Start of week** also appear here, but they belong to the workspace. Only a workspace admin can change them, and the change applies to everyone.
 
 ### Turn on two-step sign-in
 
-Under **Security**, add an authenticator app or a passkey. PostMovo then gives you recovery codes. Keep them somewhere safe: they are the way back in if you lose your phone.
+Under **Security**, choose **Set up** beside **Authenticator app** and scan the code with the app on your phone. PostMovo then gives you recovery codes. Keep them somewhere safe: they are the way back in if you lose your phone.
+
+**Add passkey** lets you sign in with your fingerprint, your face or a security key.
 
 **Active sessions** lists every device signed in to your account. Sign out any you do not recognize.
 
-## Organization
+## Workspace
 
-| Page                  | What you set there                                                                                          |
-| --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **General**           | **Workspace name** and **Sidebar image**, the **Approval** rules, **Delete workspace**                      |
-| **Channels**          | Connect, refresh, pause and disconnect channels. See [Connect and manage channels](/guides/accounts).       |
-| **Team**              | Invite people and set roles. See [Invite team members](/guides/team).                                       |
-| **Plans and billing** | Your plan, the trial, billing email and invoices. See [Plans, the free trial and billing](/guides/billing). |
+| Page                  | What you set there                                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **General**           | The **Image** and **Name** of the workspace, the **Approval** rules, **Delete workspace**                             |
+| **Plans and billing** | Your plan, the trial, billing email and invoices. See [Plans, the free trial and billing](/guides/billing)            |
+| **Channel groups**    | Sets of channels you pick with one click in the composer. Paid plans                                                  |
+| **Tags**              | The tags for posts and ideas: name, color, delete. See [tags](/guides/ideas#label-posts-and-ideas-with-tags)          |
+| **Saved replies**     | Answers you reuse in the inbox. See [Reply to comments](/guides/inbox#save-replies-you-write-often)                   |
+| **Snippets**          | Text you add to posts often, such as hashtags or a sign-off. One snippet can be added to every new post automatically |
 
-Posting times are not in Settings. They belong to each channel: open the channel's **Publish** page and select the gear beside its name. See [Set a posting schedule per channel](/guides/scheduling).
+Everyone who writes in the workspace uses the same tags, saved replies and snippets.
 
-## Features
+## Settings with a page of their own
 
-| Page               | What you set there                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| **Tags**           | The tags for posts and ideas: name, color, delete. See [tags](/guides/ideas#label-posts-and-ideas-with-tags).          |
-| **Channel groups** | Sets of channels you pick with one click in the composer. Paid plans.                                                  |
-| **Saved replies**  | Answers you reuse in Community. See [Reply to comments](/guides/inbox#save-replies-you-write-often).                   |
-| **Snippets**       | Text you add to posts often, such as hashtags or a sign-off. One snippet can be added to every new post automatically. |
+These are in the sidebar, not under **Settings**.
 
-Everyone in the workspace sees and uses the same tags, saved replies and snippets.
+| Page               | What you do there                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| **Connections**    | Connect, refresh, pause and disconnect channels. See [Connect and manage channels](/guides/accounts) |
+| **Posts → Queues** | Posting times and time zone of each channel. See [Set a posting schedule](/guides/scheduling)        |
+| **Members**        | Invite people and set roles. See [Invite team members](/guides/team)                                 |
+| **API keys**       | Create keys for your own code. See the [developer docs](/automate)                                   |
+| **Webhooks**       | Endpoints that PostMovo calls when a post is scheduled, publishes or fails                           |
+| **Logs**           | What webhooks and AI assistants did, and what failed                                                 |
 
-## Other
+### Check the logs
 
-| Page               | What you set there                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| **API**            | API keys for your own code. See the [developer docs](/automate).                                                     |
-| **Webhooks**       | Endpoints that PostMovo calls when a post is scheduled, publishes or fails                                           |
-| **Refer a Friend** | Your referral link, and how many friends joined through it                                                           |
-| **Integrations**   | Connect an AI assistant, and disconnect ones you no longer use. See [Connect an AI assistant](/guides/ai-assistant). |
-| **Apps & Extras**  | Shortcuts to the assistants, API keys, webhooks, command line, SDK and n8n                                           |
+**Logs** lists every webhook delivery and every call from an AI assistant. Choose a **Period**, or use **Filters** to see only the **Failed** ones. Select a row to read what was sent and what came back. **Resend** sends a failed webhook delivery again, and **Export CSV** downloads the list.
 
 ## If something goes wrong
 
-- **A setting is greyed out.** You are not an admin of this workspace. Ask an admin to change it.
-- **Times look an hour off.** Check the workspace **Timezone** under **Preferences**, then the channel's own time zone in its posting schedule.
+- **A page or a setting is missing, or you cannot change it.** Your role in this workspace does not allow it. Ask an admin.
+- **Times look an hour off.** Check the workspace **Timezone** under **Preferences**, then the channel's own time zone under **Posts → Queues**.
 - **You lost your authenticator.** Sign in with a recovery code, then set up a new authenticator under **Security**.
-- **You cannot find a page named here.** Some pages show only to admins, and **Team** needs the Team or Agency plan to invite people.
 
 <WhatsNext>
   <Card

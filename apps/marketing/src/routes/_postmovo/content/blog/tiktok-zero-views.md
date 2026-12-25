@@ -23,10 +23,10 @@ If none of these fits and the video has some views, for example 40 or 200, nothi
 
 A review can take hours, and refreshing the app does not make it faster. Use the time for the videos after this one:
 
-1. In PostMovo, choose **+** beside **Channels** and connect [TikTok](/channels/tiktok).
-2. With the gear beside its name, set three posting times a week.
-3. Choose **New**, attach a video, write the caption, and set in the TikTok tab who can view it. PostMovo checks length, shape and file type before the video is queued.
-4. Choose **Add to Queue**, and do the same with two more.
+1. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [TikTok](/channels/tiktok).
+2. In **Posts → Queues**, set three posting times a week.
+3. Choose **Create post**, attach a video, write the caption and set who can view it in the TikTok row. PostMovo checks length, shape and file type before the video is queued.
+4. Choose **Queue** under **When to post**, and do the same with two more.
 
 One weak or late video then matters little, because the next one is two days away.
 
@@ -51,7 +51,7 @@ This cause is harmless and easy to miss. TikTok may set new posts to [Only you b
 
 If you only see **Followers**, **Friends** and **Only you**, the whole account is private. To change that, open **Profile**, the menu **☰**, **Settings and privacy**, **Privacy**, and turn off [**Private account**](https://www.tiktok.com/support/faq_detail?id=7543538137926998533).
 
-Videos sent from a scheduling tool can arrive as drafts, so nobody has published them yet. Look in your TikTok inbox first. In PostMovo you choose who can view the video in the TikTok tab, before it goes out.
+Videos sent from a scheduling tool can arrive as drafts, so nobody has published them yet. Look in your TikTok inbox first. In PostMovo you choose who can view the video in the TikTok row, before it goes out.
 
 ## Check 3: is the video allowed in the For You feed?
 
@@ -95,7 +95,7 @@ TikTok says analytics can take [one to two days to update](https://www.tiktok.co
 
 ## How to avoid zero views next time
 
-1. **Look at the privacy setting before every post.** In PostMovo it is in the TikTok tab of the composer, next to the switches for comments, duets and stitches.
+1. **Look at the privacy setting before every post.** In PostMovo it is in the TikTok row of the composer, next to the switches for comments, duets and stitches.
 2. **Use your own footage and export it clean.** If you use one clip on several networks, export from your editor, not from another app. See [one long video, many short ones](/blog/one-long-video-many-short-ones).
 3. **Check a doubtful video first.** TikTok Studio on the web has [a pre-check](https://newsroom.tiktok.com/en-us/new-tools-for-creators) that says if a video may be kept out of the feed. It was introduced step by step, so you may not see it.
 4. **Label ads and AI scenes.**

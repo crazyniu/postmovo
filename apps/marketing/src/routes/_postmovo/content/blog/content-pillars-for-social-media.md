@@ -91,11 +91,11 @@ Do it again with a different format and you have twenty. A mistake can be a shor
 
 A pillar on paper is forgotten by March. As a tag, it is on every idea and every post:
 
-1. Choose **New idea** in [Create](/features/create) and write down the twenty posts for your first pillar. Give each card the pillar's tag, for example `how-its-made`.
+1. Choose **New idea** in [**Create → Ideas**](/features/create) and write down the twenty posts for your first pillar. Give each card the pillar's tag, for example `how-its-made`.
 2. Do the same for the other pillars. Now you can filter the board by theme.
-3. Connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram) and [LinkedIn](/channels/linkedin), and set their posting times with the gear beside each name.
-4. When you plan the week, take one card from each pillar, choose **Create post**, and add it to the queue. The tag goes with it.
-5. Once a quarter, open [Insights](/features/insights) and filter by one tag after the other. You see which pillar brings views and which one only takes time.
+3. Connect your networks with **New connection** on the **Connections** page, for example [Instagram](/channels/instagram) and [LinkedIn](/channels/linkedin), and set their posting times in **Posts → Queues**.
+4. When you plan the week, take one card from each pillar, choose **Create post**, and pick **Queue** under **When to post**. The tag goes with it.
+5. Once a quarter, open [Analytics](/features/insights) and filter by one tag after the other. You see which pillar brings views and which one only takes time.
 
 {{status:instagram,linkedin}}
 

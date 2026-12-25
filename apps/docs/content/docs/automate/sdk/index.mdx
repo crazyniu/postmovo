@@ -45,7 +45,7 @@ bun add @postmovo/sdk
   </Step>
   <Step title="Create an API key.">
 
-In PostMovo, open **Settings → API** and choose **New key**. Choose **REST API read and change**, one workspace and an expiration. See [API keys](/automate/authentication#create-an-api-key).
+In PostMovo, open **API keys** and choose **Create key**. Keep the permission **Read and write**, leave **Access to all workspaces** off and pick an expiration. See [API keys](/automate/authentication#create-an-api-key).
 
   </Step>
   <Step title="Create the client.">
@@ -106,7 +106,7 @@ Then:
 2. Create one client that reads POSTMOVO_TOKEN and POSTMOVO_WORKSPACE_ID from the environment. Never put the key in source code, and never print its value in commands, logs or your replies. Add both names to the example env file if the project has one.
 3. Add a function that creates a draft for the account IDs it is given, validates it, and schedules it for a given time.
 4. Store the post ID and job ID, and handle retries as the reliability page describes, so a rerun never posts twice.
-5. Tell me which API key to create under Settings > API, and how to list my account IDs.
+5. Tell me which API key to create under API keys in PostMovo, and how to list my channel IDs.
 
 Stop there. Do not publish or schedule a real post with my key until I ask.
 ```
@@ -115,7 +115,7 @@ Stop there. Do not publish or schedule a real post with my key until I ask.
 
 ## Read Inbox activity
 
-`postmovo.inbox` reads the comments you see on the **Community** page of the app.
+`postmovo.inbox` reads the comments you see under **Inbox** in the app.
 
 ```ts
 const workspaceId = postmovo.workspaceId();

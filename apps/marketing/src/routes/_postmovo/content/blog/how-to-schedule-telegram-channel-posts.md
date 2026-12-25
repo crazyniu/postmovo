@@ -25,20 +25,20 @@ To change a post, open that list and select the message. You can edit the text, 
 
 Telegram asks for a date with every single post. With a queue you set the posting times once and only write. [Telegram](/channels/telegram) is open on every PostMovo plan.
 
-1. Choose **+** beside **Channels** and pick Telegram. The dialog shows the PostMovo bot and a connection command.
+1. Open **Connections**, choose **New connection**, then **Connect** beside Telegram. The panel shows the PostMovo bot and a connection command.
 2. In Telegram, add the bot to your channel as an administrator that may post messages.
-3. Post the command in that channel, not in a private chat with the bot. The dialog closes by itself, and the channel appears in the sidebar. You can then delete the command.
-4. Open the gear beside the channel's name. Set the posting times, for example every day at 8:00, and your subscribers' time zone.
-5. Choose **New** and write the post. Add up to 10 photos and videos, or a PDF.
-6. Choose **Add to Queue**. The post takes the next free time. Repeat until the week is full.
+3. Post the command in that channel, not in a private chat with the bot. The panel closes by itself, and the channel appears under **Connections**. You can then delete the command.
+4. Open **Posts → Queues** and choose **Configure** in the channel's row. Set the posting times, for example every day at 8:00, and your subscribers' time zone.
+5. Choose **Create post** and write the post. Add up to 10 photos and videos, or a PDF.
+6. Choose **Queue** under **When to post**. The post takes the next free time. Repeat until the week is full.
 
-At the planned time the post appears in your channel. PostMovo moves it to **Sent**, and for 48 hours you can still delete it from Telegram there.
+At the planned time the post appears in your channel. PostMovo marks it **Published**, and for 48 hours you can still delete it from Telegram there.
 
 [Connect your Telegram channel for free](https://app.postmovo.com/register)
 
 A group works the same way: add the bot to the group and post the command there. Each channel or group counts as one of the five channels in [Essentials](/pricing).
 
-Two settings are worth knowing. Open **⋯** on the Telegram tab, then **Platform settings**. **Send silently** delivers the post without a notification sound, and **Protect forwarding** stops people from forwarding or saving it.
+Two settings are worth knowing. Both are in the Telegram row of the composer. **Send silently** delivers the post without a notification sound, and **Protect forwarding** stops people from forwarding or saving it.
 
 What PostMovo does not do: it does not read the channel. Reactions, comments and view counts stay in the Telegram app.
 
@@ -80,7 +80,7 @@ If the blank page is the problem, [connect Claude, ChatGPT or another assistant]
 
 ## Send the same news to other networks
 
-Add the other channels to the same post. Each has its own tab, where you turn off **Shared content** and change the text for that network alone. A Telegram post reads like a message from a person, so rewrite at least the first line. [Discord](/blog/how-to-schedule-discord-announcements) takes half the characters, and [Bluesky](/blog/how-to-schedule-bluesky-posts) takes 300.
+Add the other channels to the same post. Each has its own row, where you turn on **Write a different text** and change the text for that network alone. A Telegram post reads like a message from a person, so rewrite at least the first line. [Discord](/blog/how-to-schedule-discord-announcements) takes half the characters, and [Bluesky](/blog/how-to-schedule-bluesky-posts) takes 300.
 
 ## Mistakes that cost subscribers
 
@@ -108,7 +108,7 @@ Yes. Telegram's scheduler accepts the same attachments as a normal message. In P
 
 ### Can I edit a Telegram post after it is scheduled?
 
-Yes. In Telegram, open the scheduled list from the calendar icon and select the message. In PostMovo, open the post from the queue or the calendar, choose **Edit** and change the text or the time.
+Yes. In Telegram, open the scheduled list from the calendar icon and select the message. In PostMovo, open the post under **Posts** or on the calendar, choose **Edit** and change the text or the time.
 
 ### Is there a free tool to schedule Telegram posts?
 

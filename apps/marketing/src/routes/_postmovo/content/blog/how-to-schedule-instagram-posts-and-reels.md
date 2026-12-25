@@ -40,15 +40,15 @@ Its planner shows everything that waits for Instagram and Facebook on one calend
 
 Both free ways ask for a date and an hour for every single post. In PostMovo you set your posting times once and only fill them.
 
-1. Choose **+** beside **Channels** and connect [Instagram](/channels/instagram). It has to be a Business or Creator account.
-2. Open the gear beside the channel's name and set its posting times, for example Tuesday, Thursday and Saturday at 6 PM.
-3. Choose **New** and add a picture, a carousel of 2 to 20 pictures and videos, or a Reel of up to 15 minutes. Write the caption.
-4. Open the Instagram tab for its own settings: location, tagged people, up to three **Collaborators**, the **Cover image** of a Reel and a **First comment**.
-5. Choose **Add to Queue**. The post takes the next free posting time, and the one after it takes the next.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [Instagram](/channels/instagram). It has to be a Business or Creator account.
+2. Open **Posts → Queues**, choose **Configure** in the channel's row and set its posting times, for example Tuesday, Thursday and Saturday at 6 PM.
+3. Choose **Create post** and add a picture, a carousel of 2 to 20 pictures and videos, or a Reel of up to 15 minutes. Write the caption.
+4. Open the Instagram row for its own settings: location, tagged people, up to three **Collaborators**, the **Cover image** of a Reel and a **First comment**.
+5. Choose **Queue** under **When to post**. The post takes the next free posting time, and the one after it takes the next.
 
-The first comment is the place for hashtags or a longer note, because it is written together with the post and goes out right after it. If you share a product, eligible shop accounts can tag it in the same tab.
+The first comment is the place for hashtags or a longer note, because it is written together with the post and goes out right after it. If you share a product, eligible shop accounts can tag it in the same row.
 
-Do you also post the clip on [TikTok](/channels/tiktok) or [YouTube](/channels/youtube)? Add those channels to the same post. Turn off **Shared content** on the YouTube tab and give it a title. The Reel keeps its caption, and all three go out from one draft.
+Do you also post the clip on [TikTok](/channels/tiktok) or [YouTube](/channels/youtube)? Add those channels to the same post. Open the YouTube row and give it a title. The Reel keeps its caption, and all three go out from one draft.
 
 {{status:instagram,tiktok}}
 
@@ -82,10 +82,10 @@ A new visitor looks at your profile for a few seconds and decides. When you sche
 
 Captions written on the day, one at a time, tend to sound the same. Collect the raw material during the week and write them together.
 
-1. In PostMovo, open **Create** and choose **New idea** whenever something is worth a post. One line and a photo are enough. The [Ideas board](/features/create) keeps them in groups.
+1. In PostMovo, open **Create → Ideas** and choose **New idea** whenever something is worth a post. One line and a photo are enough. The [Ideas board](/features/create) keeps them in groups.
 2. Once a week, pick five. Start each caption with the line that would make you stop scrolling.
 3. Say one thing in each caption, and end with one action: save this, answer a question, tap the link in the bio.
-4. Choose **Create post** on each idea, add the picture or clip, and send it to the queue. Five captions fill five posting times.
+4. Choose **Create post** on each idea, add the picture or clip, and choose **Queue** under **When to post**. Five captions fill five posting times.
 
 An AI assistant can write the first version. [Connect Claude or ChatGPT to PostMovo](/agents), give it three captions you like, and ask for drafts that you then edit.
 
@@ -119,7 +119,7 @@ Yes, the same vertical file works on all three. In PostMovo you add the three ch
 
 ### Can I schedule an Instagram collab post?
 
-Not in the Instagram app. In PostMovo you enter the account under **Collaborators** in the Instagram tab, and the invite goes out with the post at its planned time.
+Not in the Instagram app. In PostMovo you enter the account under **Collaborators** in the Instagram row, and the invite goes out with the post at its planned time.
 
 ### Does scheduling hurt reach on Instagram?
 

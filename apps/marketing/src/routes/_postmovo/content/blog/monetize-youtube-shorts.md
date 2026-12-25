@@ -25,10 +25,10 @@ Do the math before you choose a path. 10 million views in 90 days is about 111,0
 4,000 hours is 240,000 minutes. With an average of four minutes per view, that is 60,000 views of long videos in a year, and twice that for channels that apply after January. That is still a lot, but it is a goal you can plan for. So for many people the best use of Shorts is to bring viewers to long videos.
 
 1. Film one long video every one or two weeks, and [cut two or three Shorts a week from it](/blog/one-long-video-many-short-ones).
-2. In PostMovo, choose **+** beside **Channels** and connect [YouTube](/channels/youtube). With the gear beside its name, set three posting times a week.
-3. Choose **New**, attach a Short, write its title and choose **Add to Queue**. Do the same for the other Shorts, and give the long video a **Custom time**.
+2. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [YouTube](/channels/youtube). In **Posts → Queues**, set three posting times a week.
+3. Choose **Create post**, attach a Short, write its title and choose **Queue** under **When to post**. Do the same for the other Shorts, and give the long video its own time under **Schedule**.
 4. In YouTube Studio, add the long video as the related video of each Short.
-5. Every four weeks, open [Insights](/features/insights) and sort by views. Make more of the topic at the top.
+5. Every four weeks, open [Analytics](/features/insights) and sort by views. Make more of the topic at the top.
 6. At 500 subscribers, apply for the smaller tier, and turn on Super Thanks and memberships.
 7. Keep every video clean: own footage, safe music, no copies. Apply for the full program when the watch hours are there.
 

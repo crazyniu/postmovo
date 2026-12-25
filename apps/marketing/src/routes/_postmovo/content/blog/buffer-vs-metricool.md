@@ -40,9 +40,9 @@ This is the difference people notice in the second week.
 
 - **The queue you know from Buffer, on more than twice as many networks.** Set the times once per channel, and every new post takes the next one.
 - **LinkedIn and X on every plan,** with no extra line for each X account on the bill. Posts with a link on X cost extra, because X charges more for them.
-- **One draft, a version for each network.** Change the words on the LinkedIn tab, and Instagram keeps its own.
-- **Numbers and a report on every plan.** [Insights](/features/insights) shows views, engagement and followers and exports a PDF with your logo. In Metricool, reports as a file begin with Starter.
-- **Comments with saved replies** in [Community](/features/community), on every plan.
+- **One draft, a version for each network.** Change the words in the LinkedIn channel's row, and Instagram keeps its own.
+- **Numbers and a report on every plan.** [Analytics](/features/insights) shows views, engagement and followers and exports a PDF with your logo. In Metricool, reports as a file begin with Starter.
+- **Comments with saved replies** in the [Inbox](/features/community), on every plan.
 - **Your own assistant.** [Claude and ChatGPT connect](/mcp) on every plan. They read the calendar and leave drafts.
 - **An API key on every plan,** with an [n8n node](/blog/automate-social-media-with-n8n) and a command line. In Metricool the API is part of Advanced.
 
@@ -51,10 +51,10 @@ PostMovo reports on your own accounts. It does not track competitors, ads or has
 ## Try it with your own channels
 
 1. Sign up, name the workspace and set its **Timezone**.
-2. Choose **+** beside **Channels** and connect your accounts. They can stay connected to Buffer or Metricool.
-3. Open the gear beside each name and enter the **Posting times** you use now.
-4. Choose **New**, paste a post for next week and choose **Add to Queue**. Tick **Create another** and go on.
-5. Open **Publish › Calendar** and look at the week.
+2. Choose **New connection** on the **Connections** page and connect your accounts. They can stay connected to Buffer or Metricool.
+3. Open **Posts → Queues**, choose **Configure** in each channel's row and enter the **Posting times** you use now.
+4. Choose **Create post**, paste a post for next week and choose **Queue** under **When to post**. Do the same with the others.
+5. Open **Posts → All posts**, view **Calendar**, and look at the week.
 
 {{status:instagram,facebook,linkedin,threads,pinterest,x,googlebusiness,tiktok}}
 

@@ -41,9 +41,9 @@ Export a single master: 1080 × 1920, MP4 with H.264 and AAC sound, 30 frames pe
 
 1. Keep text and faces out of the top 250 and the bottom 350 pixels, where the apps place names and buttons.
 2. Add captions, because many people watch without sound, and leave out the watermark of another app.
-3. In PostMovo, choose **New**, tick your channels and attach the file once. A channel that cannot take it says so and gives the reason, before anything is scheduled.
-4. Write [a separate text for each network](/blog/cross-post-without-sounding-like-a-robot) in its tab, and a title for [YouTube](/channels/youtube).
-5. Choose **Add to Queue** or a **Custom time**. The video goes out on each channel by itself.
+3. In PostMovo, choose **Create post**, choose your channels and attach the file once. A channel that cannot take it says so and gives the reason, before anything is scheduled.
+4. Write [a separate text for each network](/blog/cross-post-without-sounding-like-a-robot) in its row, and a title for [YouTube](/channels/youtube).
+5. Under **When to post**, choose **Queue** or **Schedule**. The video goes out on each channel by itself.
 
 [Check your next video on every channel for free](https://app.postmovo.com/register)
 

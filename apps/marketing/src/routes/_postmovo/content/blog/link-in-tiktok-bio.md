@@ -33,11 +33,11 @@ The link opens in the browser inside TikTok. For some addresses, TikTok shows a 
 
 Videos on one topic show TikTok who should see them. Three a week for three months are about 40 chances.
 
-1. In PostMovo, choose **+** beside **Channels** and connect [TikTok](/channels/tiktok).
-2. Open the gear beside its name, then **Posting times**, and set three times a week.
-3. Film three videos on one topic in one session. Choose **New** for each, attach it, write the caption and choose **Add to Queue**.
-4. Tick [YouTube](/channels/youtube) and [Instagram](/channels/instagram) on the same post. Instagram allows links in the profile without a follower minimum, so the same video can bring visitors today.
-5. When you have a link in your bio, make it a [tracked short link](https://postmovo.com/docs/guides/tracked-links) on your own domain. PostMovo counts the clicks per day, on every plan.
+1. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [TikTok](/channels/tiktok).
+2. Open **Posts → Queues**, choose **Configure** in its row and, under **Posting times**, set three times a week.
+3. Film three videos on one topic in one session. Choose **Create post** for each, attach it, write the caption and choose **Queue** under **When to post**.
+4. Choose [YouTube](/channels/youtube) and [Instagram](/channels/instagram) on the same post. Instagram allows links in the profile without a follower minimum, so the same video can bring visitors today.
+5. When you have a link in your bio, make it a [tracked short link](https://postmovo.com/docs/guides/tracked-links). PostMovo counts the clicks per day, on every plan.
 
 {{status:tiktok,instagram}}
 

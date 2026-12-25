@@ -44,11 +44,11 @@ The second row is the honest part. If you find only half as many subscribers on 
 
 A 95 percent share of nothing is nothing. Neither site brings strangers to a small channel by itself, so the work outside the stream decides more than the platform. Prepare it once a week:
 
-1. In PostMovo, choose **+** beside **Channels** and connect the networks where strangers can find you: [TikTok](/channels/tiktok), [YouTube](/channels/youtube) or [Instagram](/channels/instagram).
-2. Choose **New**, attach your best clip of the week, tick them all and give each its own caption. [Cutting one long video into short ones](/blog/one-long-video-many-short-ones) shows how to find clips.
-3. Plan the announcement for your next streams on [Discord](/channels/discord) and Bluesky with a **Custom time**.
+1. In PostMovo, choose **New connection** on the **Connections** page and connect the networks where strangers can find you: [TikTok](/channels/tiktok), [YouTube](/channels/youtube) or [Instagram](/channels/instagram).
+2. Choose **Create post**, attach your best clip of the week, choose them all and give each its own caption. [Cutting one long video into short ones](/blog/one-long-video-many-short-ones) shows how to find clips.
+3. Plan the announcement for your next streams on [Discord](/channels/discord) and Bluesky under **Schedule**.
 4. Connect [Twitch](/channels/twitch) and [Kick](/channels/kick) as well. PostMovo can send a planned message into your own chat on both, such as the date of the next stream.
-5. Open the calendar and check that something goes out on every day you do not stream.
+5. Open **Posts → All posts**, view **Calendar**, and check that something goes out on every day you do not stream.
 
 {{status:tiktok,instagram}}
 

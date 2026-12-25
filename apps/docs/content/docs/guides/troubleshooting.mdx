@@ -9,53 +9,55 @@ Start with the message PostMovo shows on the post, the channel or the file. It u
 ## A channel will not connect
 
 1. Sign in to the network itself and check you can reach the page, profile or channel you want to post to.
-2. In PostMovo, connect again and approve every permission the network asks for. Use the account that manages that page or channel.
-3. If the network is not in the list, it is not open yet. Choose **Request a channel** to tell us you want it.
+2. In PostMovo, open **Connections**, choose **New connection** and connect again. Use the account that manages that page or channel, and approve every permission the network asks for.
+3. If the network reads **Coming soon** or is missing, it is not open yet. Choose **Request a channel** at the end of the panel to tell us you want it.
 
-If the list says your plan's channels are all in use, disconnect one or choose a larger plan. See [Plans, the free trial and billing](/guides/billing).
+If the panel says that all channels of your plan are in use, disconnect one or choose a larger plan. See [Plans, the free trial and billing](/guides/billing).
 
 More detail is in [Connect and manage channels](/guides/accounts).
 
-## A channel reads "Requires refreshing"
+## A channel reads "Needs reconnection"
 
 PostMovo lost access to the channel, often because the network's sign-in expired or the password changed. Posts for that channel cannot go out until you fix it.
 
-Open **Settings → Channels**, open the channel's **⋯** menu and choose **Refresh connection**. Sign in to the network again and approve the permissions. Posts that failed meanwhile can be retried.
+Open **Connections** and choose **Reconnect** beside the channel. Sign in to the network again with the same account and approve the permissions. The channel keeps its queue. Posts that failed meanwhile can be retried.
 
 ## A post did not publish
 
-Open **Publish → Sent**. Failed posts are at the top, each with the network's reason.
+Open **Posts → All posts** and choose **Failed** under **Filters → Status**. Posts that went out on some channels only are in this list too. Select the post: each failed channel shows the network's reason.
 
 - **Retry** sends the post again to the channel that failed. Channels that already published are not posted to twice.
-- **Edit and retry** opens the post so you can change the text or media first.
+- **Edit and retry** opens a copy for the channels that did not get the post, so you can change the text or media first.
 - **Reconnect channel** appears when the channel lost access.
 
-A post that reads **Checking with** a network is not lost. The network did not confirm the result, and PostMovo checks before it retries, so the post is not published twice.
+A channel that reads **Checking with** a network is not lost. The network did not confirm the result, and PostMovo checks before it retries, so the post is not published twice.
 
-If the post is still in **Queue**, it has not failed. Check its time, and whether the channel shows **Queue paused**. See [Pause a queue](/guides/scheduling#pause-a-queue).
+If the post still reads **Scheduled**, it has not failed. Check its time, and whether its channel shows **Queue paused** under **Posts → Queues**. See [Pause a queue](/guides/scheduling#pause-a-queue).
 
 ## The composer will not let me schedule
 
-Point at the greyed-out button: it says what is missing. The usual reasons:
+The button at the bottom names the step that is missing and takes you there. If it is grey, the reason stands in red, above the button or under the time you picked. The usual ones:
 
-- A channel tab shows issues. Open the tab and fix what it lists, such as text that is too long or a missing video title.
-- A limit of your plan is reached, such as its number of channels. The message names the limit. See [Plans, the free trial and billing](/guides/billing).
-- The workspace requires approval and the post is not approved yet. See [approvals](/guides/approvals).
+- A channel's row shows red words, such as text that is too long or a missing video title. Open the row and fix it, or choose **Leave out** to post without that channel.
+- The time has passed or is too close. Pick a later one.
+- A limit of your plan is reached. The message names the limit. See [Plans, the free trial and billing](/guides/billing).
+
+If the button reads **Request approval**, the workspace wants every post approved first. See [approvals](/guides/approvals#require-approval-for-every-post).
 
 ## A post went out at the wrong time
 
 Two time zones matter:
 
-- The workspace's, in **Settings → Preferences → Timezone**. The calendar and custom times use it.
-- The channel's, in its posting schedule. Its queue times use it. See [Choose the time zone](/guides/scheduling#choose-the-time-zone).
+- The workspace's, under **Timezone** in **Settings → Preferences**. The times you pick yourself use it, unless you choose another **Timezone** in the composer.
+- The channel's, under **Posts → Queues**. Its posting times use it. See [Choose the time zone](/guides/scheduling#choose-the-time-zone).
 
-The time-zone menu on **Publish** only changes how times are shown on your device. It does not move any post.
+The time zone menu on the calendar only changes how times are shown on your device. It does not move any post.
 
 ## A network rejects my media
 
-Check the file type, size, length and number of attachments against what the network accepts. The composer names the problem on that channel's tab. See [Media limits](/guides/media-limits).
+Check the file type, size, length and number of attachments against what the network accepts. The composer names the problem in that channel's row. See [Media limits](/guides/media-limits).
 
-Then change the media on that channel only, with [a version for that channel](/guides/publishing#customize-one-channel), and retry.
+Then change the media on that channel only, with [a version for that channel](/guides/publishing#customize-one-channel). If the post has already failed, open it and choose **Edit and retry**.
 
 ## A channel is locked
 
@@ -69,7 +71,7 @@ Either an admin removed you, or its plan now covers fewer people. In the second 
 
 ## Comments or numbers are missing
 
-A newly connected channel needs a while to collect its first comments and results. If Community or Insights asks you to reconnect a channel, do it: the channel lost access. See [Reply to comments](/guides/inbox#if-comments-are-missing).
+A newly connected channel needs a while to collect its first comments and results. If **Inbox** or **Analytics** asks you to reconnect a channel, do it: the channel lost access. See [Reply to comments](/guides/inbox#if-comments-are-missing).
 
 ## I was asked to sign in again
 
@@ -83,8 +85,10 @@ Sessions end after a while. PostMovo then shows **Sign in to keep working** on t
 
 ## I cannot change a setting
 
-A greyed-out setting means you are not an admin of this workspace. Ask an admin. See [Find a setting](/guides/settings).
+A setting you cannot change, or a page you do not see, belongs to another role in this workspace. Ask an admin. See [Find a setting](/guides/settings).
 
 ## Get help
 
-Still stuck? Open the menu at the bottom of the sidebar and choose **Help and support → Contact support**, or email [support@postmovo.com](mailto:support@postmovo.com). Tell us the network, what you did and the exact message. Leave passwords and private links out of screenshots.
+Still stuck? Choose **Support** at the top right of any page. It opens an email to [support@postmovo.com](mailto:support@postmovo.com). Tell us the network, what you did and the exact message. Leave passwords and private links out of screenshots.
+
+To suggest an improvement, choose **Feedback** at the top of the page and write it in the box.

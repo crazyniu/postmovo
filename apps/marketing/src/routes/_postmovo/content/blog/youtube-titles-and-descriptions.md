@@ -60,12 +60,12 @@ YouTube can run [an A/B test](https://support.google.com/youtube/answer/16391400
 
 Titles get better when you write several side by side, and nobody writes well at midnight before an upload. This takes about an hour for four videos:
 
-1. In PostMovo, open **Create**, then **Templates**, and save the description template from the next section. It is ready for every video from then on.
-2. Connect [YouTube](/channels/youtube) with **+** beside **Channels**.
-3. Choose **New**, attach the first video and use the template. Fill in the title, the description, tags, **Playlist** and thumbnail.
+1. In PostMovo, open **Create → Templates**, and save the description template from the next section. It is ready for every video from then on.
+2. Connect [YouTube](/channels/youtube) with **New connection** on the **Connections** page.
+3. Choose the template and **Use template**, then attach the first video. Fill in the description, and in the YouTube row the title, tags, **Playlist** and thumbnail.
 4. Write ten titles before you keep one. If you like to draft with AI, connect an assistant such as [Claude](/agents/claude), give it the transcript, ask for ten titles and let it save the best as a draft. Check that it promises only what the video shows.
-5. Choose **Custom time** or **Add to Queue**, and go on with the next video.
-6. In PostMovo a video can go out with its announcement: tick your other channels on the same post when a video is worth announcing there, and give each its own text.
+5. Under **When to post**, choose **Schedule** or **Queue**, and go on with the next video.
+6. In PostMovo a video can go out with its announcement: choose your other channels on the same post when a video is worth announcing there, and give each its own text.
 
 [Prepare your next four YouTube videos for free](https://app.postmovo.com/register)
 

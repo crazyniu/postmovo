@@ -56,11 +56,11 @@ The simplest method is to write for the tightest limit and add from there.
 
 In PostMovo you do this in one window:
 
-1. Choose **+** beside **Channels** and connect your networks, for example [X](/channels/x), [Bluesky](/channels/bluesky), [Threads](/channels/threads) and [LinkedIn](/channels/linkedin).
-2. Choose **New**, tick them and write the short version.
-3. Open the LinkedIn tab, turn off **Shared content** and add the background there. [Each channel keeps its own text](/features/publish) and its own counter.
-4. If a counter turns red, shorten that one version. The others stay as they are.
-5. Choose **Add to Queue**. Everything that is scheduled fits.
+1. Choose **New connection** on the **Connections** page and connect your networks, for example [X](/channels/x), [Bluesky](/channels/bluesky), [Threads](/channels/threads) and [LinkedIn](/channels/linkedin).
+2. Choose **Create post**, choose them and write the short version.
+3. Open the LinkedIn row, turn on **Write a different text** and add the background there. [Each channel keeps its own text](/features/publish) and its own counter.
+4. If a channel is over its limit, shorten that one version. The others stay as they are.
+5. Choose **Queue** under **When to post**. Everything that is scheduled fits.
 
 {{status:x,threads,linkedin}}
 
