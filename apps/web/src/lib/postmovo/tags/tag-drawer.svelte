@@ -63,7 +63,7 @@
 	}
 </script>
 
-<Drawer.Root bind:open>
+<Drawer.Root bind:open {busy}>
 	<Drawer.Content data-testid="tag-drawer">
 		<Drawer.Header title={tag ? m.postmovo_tags_edit() : m.media_new_tag()} />
 		<form class="contents" novalidate onsubmit={save}>
@@ -93,7 +93,7 @@
 				{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			</Drawer.Body>
 			<Drawer.Footer>
-				<Button type="button" variant="outline" onclick={() => (open = false)}
+				<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" disabled={busy || !name.trim()}

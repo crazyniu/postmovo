@@ -34,7 +34,7 @@
 	}
 </script>
 
-<AlertDialog.Root bind:open>
+<AlertDialog.Root bind:open {busy}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title
@@ -48,7 +48,7 @@
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
-			<AlertDialog.Cancel>{m.common_cancel()}</AlertDialog.Cancel>
+			<AlertDialog.Cancel disabled={busy}>{m.common_cancel()}</AlertDialog.Cancel>
 			<AlertDialog.Action
 				disabled={busy}
 				data-testid="channel-queue-pause-confirm"

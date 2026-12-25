@@ -54,8 +54,8 @@
 	}
 </script>
 
-<AlertDialog.Root bind:open>
-	<AlertDialog.Content aria-busy={pending} escapeKeydownBehavior={pending ? 'ignore' : 'close'}>
+<AlertDialog.Root bind:open busy={pending}>
+	<AlertDialog.Content aria-busy={pending}>
 		<AlertDialog.Header>
 			<AlertDialog.Title>{title}</AlertDialog.Title>
 			<AlertDialog.Description>{description}</AlertDialog.Description>

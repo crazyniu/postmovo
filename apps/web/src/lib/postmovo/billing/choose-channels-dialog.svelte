@@ -65,7 +65,7 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
+<Dialog.Root bind:open busy={saving}>
 	<Dialog.Content
 		aria-busy={saving}
 		showCloseButton={false}

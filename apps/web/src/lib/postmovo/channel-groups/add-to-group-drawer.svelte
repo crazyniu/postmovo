@@ -71,7 +71,7 @@
 	}
 </script>
 
-<Drawer.Root bind:open>
+<Drawer.Root bind:open {busy}>
 	<Drawer.Content data-testid="add-to-group-drawer">
 		<Drawer.Header title={m.postmovo_connections_add_to_group()} description={names} />
 		<form class="contents" onsubmit={save}>
@@ -104,7 +104,7 @@
 				{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 			</Drawer.Body>
 			<Drawer.Footer>
-				<Button type="button" variant="outline" onclick={() => (open = false)}
+				<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}
 					>{m.common_cancel()}</Button
 				>
 				<Button type="submit" disabled={busy || !chosen.length}>{m.common_save()}</Button>
