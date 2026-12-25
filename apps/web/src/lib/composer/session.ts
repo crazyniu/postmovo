@@ -190,6 +190,9 @@ export class ComposerSession {
 	readonly #client: ComposerPublicationClient;
 	#draft: PublicationDraft | null = null;
 	#draftVersion = 0;
+	// What the last update stored. Sending a post right after it saved itself
+	// goes ahead without storing the same draft again.
+	#stored: { draft: string; publication: ComposerPublication } | null = null;
 	#saveTail: Promise<void> = Promise.resolve();
 	#pendingSaves = 0;
 	#active = true;
@@ -236,6 +239,7 @@ export class ComposerSession {
 		}
 		this.#draft = structuredClone(loaded.draft);
 		this.#draftVersion += 1;
+		this.#stored = null;
 		this.#patch({
 			publicationId: loaded.publication.id,
 			revision: loaded.publication.revision,
@@ -283,6 +287,10 @@ export class ComposerSession {
 				this.#snapshot.error || 'revision_conflict_unresolved',
 				this.#snapshot.conflict.currentRevision
 			);
+		}
+		if (this.#pendingSaves === 0 && this.#stored?.draft === JSON.stringify(this.#draft)) {
+			this.#patch({ dirty: false, error: null });
+			return this.#stored.publication;
 		}
 		const draft = structuredClone(this.#draft);
 		const draftVersion = this.#draftVersion;
@@ -490,6 +498,7 @@ export class ComposerSession {
 			await this.#client.delete(publication.id, this.#requiredRevision());
 			if (generation !== this.#generation) return;
 			this.#draft = null;
+			this.#stored = null;
 			this.#draftVersion += 1;
 			this.#patch({
 				publicationId: null,
@@ -514,6 +523,7 @@ export class ComposerSession {
 			throw new ComposerSessionError('session_reset_pending_save');
 		}
 		this.#draft = null;
+		this.#stored = null;
 		this.#draftVersion += 1;
 		this.#snapshot = {
 			workspaceId: this.workspaceId,
@@ -541,10 +551,14 @@ export class ComposerSession {
 			const revision = this.#snapshot.revision;
 			const creating = !publicationID || revision === null;
 			let publication: ComposerPublication;
+			this.#stored = null;
 			if (creating) {
 				publication = await this.#client.create(this.workspaceId, draft);
 			} else {
 				publication = await this.#client.update(publicationID, revision, draft);
+				if (generation === this.#generation) {
+					this.#stored = { draft: JSON.stringify(draft), publication };
+				}
 			}
 			if (creating && publication.draft && generation === this.#generation) {
 				this.#draft =
@@ -617,6 +631,7 @@ export class ComposerSession {
 
 	#applyAction(action: PublicationAction, status: string, generation = this.#generation): void {
 		if (generation !== this.#generation) return;
+		this.#stored = null;
 		this.#patch({
 			status,
 			revision: action.revision ?? this.#snapshot.revision,
@@ -627,6 +642,8 @@ export class ComposerSession {
 	}
 
 	#captureClientError(cause: unknown, extra: Partial<ComposerSessionSnapshot> = {}): void {
+		// Another session may have changed the post, so the next save sends it whole.
+		this.#stored = null;
 		const patch: Partial<ComposerSessionSnapshot> = {
 			...extra,
 			error: errorMessage(cause)

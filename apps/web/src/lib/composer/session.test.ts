@@ -415,6 +415,81 @@ describe('ComposerSession', () => {
 		});
 	});
 
+	it('sends a post that already saved itself without storing it again', async () => {
+		const calls: string[] = [];
+		const session = sessionWith({
+			create: async (workspaceId) => publication(1, workspaceId),
+			async update(_id, revision, input) {
+				calls.push(`update:${revision}:${input.source_text}`);
+				return publication(revision + 1);
+			},
+			async schedule(id, revision) {
+				calls.push(`schedule:${revision}`);
+				return { message: 'Scheduled', publication_id: id, revision, renditions: [] };
+			}
+		});
+		session.edit(draft('First'));
+		await session.save();
+		session.edit(draft('Second'));
+		await session.save();
+
+		session.edit(draft('Second'));
+		await expect(session.save()).resolves.toMatchObject({ id: 'publication-1', revision: 2 });
+		expect(session.snapshot.dirty).toBe(false);
+		await session.schedule();
+		expect(calls).toEqual(['update:1:Second', 'schedule:2']);
+
+		// Once it is planned, the next save goes to the server again.
+		session.edit(draft('Second'));
+		await session.save();
+		expect(calls).toEqual(['update:1:Second', 'schedule:2', 'update:2:Second']);
+	});
+
+	it('stores the draft whole after another session changed the post', async () => {
+		const server = { revision: 1 };
+		const updates: number[] = [];
+		const client = revisionedClient(server);
+		const session = sessionWith({
+			...client,
+			async update(id, revision, input) {
+				updates.push(revision);
+				return client.update!(id, revision, input);
+			},
+			async schedule(_id, revision) {
+				throw new ComposerClientError('conflict', `Revision ${revision} is old`, server.revision);
+			}
+		});
+		await session.load('publication-1');
+		session.edit(draft('Mine'));
+		await session.save();
+		server.revision = 7;
+
+		await expect(session.schedule()).rejects.toThrow('Revision 2 is old');
+		await session.overwriteConflict();
+		expect(updates).toEqual([1, 7]);
+		expect(session.snapshot).toMatchObject({ revision: 8, conflict: null });
+	});
+
+	it('makes a copy of a stored draft a post of its own', async () => {
+		const created: string[] = [];
+		const session = sessionWith({
+			async create(workspaceId, input) {
+				created.push(input.source_text);
+				return { ...publication(1, workspaceId), id: `publication-${created.length}` };
+			},
+			update: async (_id, revision) => publication(revision + 1)
+		});
+		session.edit(draft('First'));
+		await session.save();
+		session.edit(draft('Same'));
+		await session.save();
+
+		session.reset();
+		session.edit(draft('Same'));
+		await expect(session.save()).resolves.toMatchObject({ id: 'publication-2' });
+		expect(created).toEqual(['First', 'Same']);
+	});
+
 	it('keeps a failed save dirty and retries it from the last accepted revision', async () => {
 		let attempts = 0;
 		const session = sessionWith({
