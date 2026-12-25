@@ -1,6 +1,5 @@
 import { Container, getContainer } from "@cloudflare/containers";
 
-const HEALTH_URL = "http://container/api/v1/health";
 const STARTED_WITH = "started-with-settings";
 
 /** Runs the PostMovo server (web and worker in one process) all the time. */
@@ -114,9 +113,17 @@ export async function askServer(request, send, { wait = RESTART_WAIT, pause = 10
   const again = await repeatable(request);
   const until = Date.now() + wait;
   for (;;) {
-    const response = await send(again ? again() : request);
-    const answer = await restartingAnswer(response);
-    if (!answer) return response;
+    let answer;
+    try {
+      const response = await send(again ? again() : request);
+      answer = await restartingAnswer(response);
+      if (!answer) return response;
+    } catch (error) {
+      // The connection to the server can break without an answer. Nobody knows what it still did.
+      if (request.signal.aborted) throw error;
+      console.warn("PostMovo lost the connection to its server", error);
+      answer = "lost";
+    }
     const harmless = read || NEVER_SENT.test(answer);
     if (!again || !harmless || Date.now() + pause > until) return restartingResponse(request);
     await new Promise((resolve) => setTimeout(resolve, pause));
@@ -140,7 +147,9 @@ export default {
     } catch (error) {
       console.warn("PostMovo is taking over newer settings", error);
     }
-    const response = await getContainer(env.APP).fetch(new Request(HEALTH_URL));
+    // The server takes every other host for one of the short links, so the check needs the app's own.
+    const health = new Request(new URL("/api/v1/health", env.OPENPOST_APP_URL));
+    const response = await getContainer(env.APP).fetch(health);
     await response.body?.cancel();
     if (!response.ok) throw new Error(`PostMovo health check returned ${response.status}`);
   },
