@@ -127,6 +127,7 @@ type mcpAccount struct {
 	AccountUsername string `json:"account_username,omitempty"`
 	DisplayName     string `json:"display_name,omitempty"`
 	InstanceURL     string `json:"instance_url,omitempty"`
+	NeedsReconnect  bool   `json:"needs_reconnect"`
 }
 
 func (h *MCPHandler) listAccounts(ctx context.Context, userID string, args map[string]any) (any, *mcpError) {
@@ -163,8 +164,13 @@ func (h *MCPHandler) listAccounts(ctx context.Context, userID string, args map[s
 			AccountUsername: row.AccountUsername,
 			DisplayName:     row.DisplayName,
 			InstanceURL:     row.InstanceURL,
+			NeedsReconnect:  needsReconnect(row),
 		})
-		labels = append(labels, row.Platform+":"+row.Slug)
+		label := row.Platform + ":" + row.Slug
+		if needsReconnect(row) {
+			label += " (needs reconnecting)"
+		}
+		labels = append(labels, label)
 	}
 
 	text := "No active social accounts connected."
@@ -359,8 +365,8 @@ type mcpDocEntry struct {
 }
 
 // mcpDocRegistry is a curated offline index over the public docs. It stays
-// static so search_docs never touches the network; paths resolve under /docs
-// on the app origin. TestMCPDocRegistryPathsExist keeps every path on a
+// static so search_docs answers when the docs cannot be read; paths resolve
+// under /docs on the docs origin. TestMCPDocRegistryPathsExist keeps every path on a
 // published page, so update an entry whenever its page moves.
 var mcpDocRegistry = []mcpDocEntry{
 	{Title: "AI assistants", Path: "/docs/mcp", Snippet: "Pick a chat or coding assistant and connect it to PostMovo over MCP.", Keywords: "mcp setup connect assistant install agent choose compare devin antigravity opencode openclaw hermes cline kilo zed junie jetbrains kiro warp amp droid factory goose qwen mistral vibe manus raycast lm studio"},
@@ -409,7 +415,7 @@ type mcpDocHit struct {
 	score int
 }
 
-func (h *MCPHandler) searchDocs(args map[string]any) (any, *mcpError) {
+func (h *MCPHandler) searchDocs(ctx context.Context, args map[string]any) (any, *mcpError) {
 	var input struct {
 		Query string `json:"query"`
 		Limit int    `json:"limit"`
@@ -429,6 +435,14 @@ func (h *MCPHandler) searchDocs(args map[string]any) (any, *mcpError) {
 		return nil, &mcpError{Code: -32602, Message: "limit must be between 1 and 10"}
 	}
 	terms := mcpSearchTerms(strings.ToLower(input.Query))
+	if h.docs != nil {
+		if results := h.docs.search(ctx, terms, limit); len(results) > 0 {
+			return map[string]any{
+				"content":           []mcpContent{{Type: "text", Text: fmt.Sprintf("Found %d section(s) for %q.", len(results), input.Query)}},
+				"structuredContent": map[string]any{"results": results},
+			}, nil
+		}
+	}
 	hits := make([]mcpDocHit, 0, limit)
 	for index, entry := range mcpDocRegistry {
 		if !postmovoDocPublished(entry.Path) {

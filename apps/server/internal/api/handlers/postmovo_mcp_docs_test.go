@@ -37,7 +37,7 @@ func TestMCPSearchDocsLeavesOutUnpublishedPages(t *testing.T) {
 		"back up and upgrade my instance",
 	}
 	for _, query := range queries {
-		result, mcpErr := handler.searchDocs(map[string]any{"query": query, "limit": 10})
+		result, mcpErr := handler.searchDocs(t.Context(), map[string]any{"query": query, "limit": 10})
 		require.Nil(t, mcpErr, query)
 		results := result.(map[string]any)["structuredContent"].(map[string]any)["results"].([]map[string]any)
 		for _, hit := range results {

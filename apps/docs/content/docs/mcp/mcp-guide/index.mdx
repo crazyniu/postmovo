@@ -50,6 +50,16 @@ A read-only connection never receives `execute_operation`, and its search result
   </Tab>
 </Tabs>
 
+### List only the tools you use
+
+To keep an assistant's context small, name the tools it should see, separated by commas:
+
+```text
+https://mcp.postmovo.com?tools=list_accounts,create_post,schedule_post,get_analytics
+```
+
+It then lists those and no others, up to 50. On the compact endpoint they are listed beside the three routing tools. This does not limit access: choose a [scope](#choose-a-scope) for that. The names are in the [tool reference](/mcp/mcp-guide/tool-reference).
+
 After you change the endpoint, refresh the server in your client or start a new session. Some clients cache tool definitions.
 
 ## Sign in
@@ -171,7 +181,7 @@ List my PostMovo workspaces.
 
 Then name one workspace and ask for this week's scheduled posts without changes. A correct answer confirms the account, the workspace and read access.
 
-The [tool reference](/mcp/mcp-guide/tool-reference) lists every tool the server defines. It also describes tools for editing video and image projects, which PostMovo does not offer; your client will not list them.
+The [tool reference](/mcp/mcp-guide/tool-reference) lists every tool the server defines.
 
 <WhatsNext>
   <Card
