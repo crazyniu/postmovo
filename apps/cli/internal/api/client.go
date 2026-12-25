@@ -71,6 +71,8 @@ type Error struct {
 	Detail     string       `json:"detail"`
 	Message    string       `json:"message"`
 	Issues     []ErrorIssue `json:"errors"`
+	// RetryAfter is how long the server asks to wait.
+	RetryAfter time.Duration `json:"-"`
 }
 
 // ErrorIssue names one part of the request the server refused.
@@ -101,6 +103,9 @@ type responseMeta struct {
 }
 
 func (c *Client) send(ctx context.Context, method, path string, body any, out any) (*responseMeta, error) {
+	if method == http.MethodGet && allPages(ctx) {
+		return c.getAllPages(ctx, path, out)
+	}
 	for attempt := 1; ; attempt++ {
 		meta, err := c.sendOnce(ctx, method, path, body, out)
 		if err == nil || attempt == keyedAttempts || requestKey(ctx) == "" || !Interrupted(err) {
@@ -175,6 +180,9 @@ func (c *Client) sendOnce(ctx context.Context, method, path string, body any, ou
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		apiErr := &Error{StatusCode: resp.StatusCode}
 		_ = json.Unmarshal(respBody, apiErr)
+		if seconds, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil {
+			apiErr.RetryAfter = time.Duration(seconds) * time.Second
+		}
 		if apiErr.Message == "" && apiErr.Detail == "" {
 			apiErr.Message = strings.TrimSpace(string(respBody))
 		}
@@ -222,6 +230,23 @@ type fileBody []byte
 func (c *Client) Download(ctx context.Context, path string) ([]byte, error) {
 	var file fileBody
 	err := c.do(ctx, http.MethodGet, path, nil, &file)
+	return file, err
+}
+
+// Raw sends one request below /api/v1 and returns the answer as it came. An
+// answer may be a file, such as an export.
+func (c *Client) Raw(ctx context.Context, method, path string, body []byte) ([]byte, error) {
+	var payload any
+	if body != nil {
+		payload = string(body)
+	}
+	if allPages(ctx) {
+		var list json.RawMessage
+		err := c.do(ctx, method, "/api/v1"+path, payload, &list)
+		return list, err
+	}
+	var file fileBody
+	err := c.do(ctx, method, "/api/v1"+path, payload, &file)
 	return file, err
 }
 

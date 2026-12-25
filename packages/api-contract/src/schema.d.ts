@@ -378,7 +378,11 @@ export interface paths {
         /** Search one account-specific publishing option collection */
         get: operations["search-account-publishing-options"];
         put?: never;
-        post?: never;
+        /**
+         * Create a board or section on the network
+         * @description Adds a Pinterest board, or a section of one, to the connected account at once, and returns the value to put in a post's settings. Read the collection again before you repeat a request that got no answer.
+         */
+        post: operations["create-account-publishing-option"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4411,6 +4415,26 @@ export interface paths {
         patch: operations["update-webhook"];
         trace?: never;
     };
+    "/webhooks/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a test event
+         * @description Sends one signed webhook.test event to the endpoint now and returns its delivery with the endpoint's answer. A test is not repeated and does not count as a failure of the endpoint.
+         */
+        post: operations["test-webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspace-invitations/accept": {
         parameters: {
             query?: never;
@@ -7167,6 +7191,21 @@ export interface components {
             /** @description Workspace that owns the source material and destinations */
             workspace_id: string;
         };
+        CreatePublishingOptionInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/CreatePublishingOptionInputBody.json
+             */
+            readonly $schema?: string;
+            /** @description The board a new section belongs to */
+            context?: string;
+            /** @description Only for a board */
+            description?: string;
+            name: string;
+            /** @description Only for a board: show it to nobody else */
+            secret?: boolean;
+        };
         CreateSavedViewInputBody: {
             /**
              * Format: uri
@@ -7446,6 +7485,12 @@ export interface components {
             profile: string;
         };
         DestinationOption: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/DestinationOption.json
+             */
+            readonly $schema?: string;
             label: string;
             value: string;
         };
@@ -12564,6 +12609,15 @@ export interface components {
             /** @description Google Analytics measurement ID. Absent when nothing is measured */
             google_analytics_id?: string;
         };
+        TestWebhookInputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/TestWebhookInputBody.json
+             */
+            readonly $schema?: string;
+            workspace_id: string;
+        };
         TextCardPreviewImage: {
             /**
              * Format: uri
@@ -14908,6 +14962,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublishingOptionsOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-account-publishing-option": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Connected social account ID */
+                account_id: string;
+                /** @description Collection to add to: pinterest_boards or pinterest_sections */
+                source: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePublishingOptionInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DestinationOption"];
                 };
             };
             /** @description Bad Request */
@@ -31519,6 +31656,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Webhook"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "test-webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestWebhookInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDelivery"];
                 };
             };
             /** @description Bad Request */

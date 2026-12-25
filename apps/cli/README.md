@@ -90,6 +90,15 @@ See what a network accepts, and look up its boards, playlists or channels:
 ```sh
 postmovo account settings x
 postmovo account options youtube youtube_playlists --search launch
+postmovo account create-option pinterest pinterest_boards "Winter recipes"
+```
+
+List commands return one page; `--all` reads every page. Send any other request
+of the API with `postmovo api`:
+
+```sh
+postmovo api list webhook
+postmovo api GET /publications -q workspace_id={workspace_id} --all
 ```
 
 Upload and list workspace media:

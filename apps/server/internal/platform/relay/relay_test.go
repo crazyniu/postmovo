@@ -120,6 +120,6 @@ func TestCallsPeopleCanSeeAreMarkedAsWrites(t *testing.T) {
 		}
 	}
 	require.ElementsMatch(t, []string{
-		"comment-delete", "comment-hide", "comment-reply", "post-delete", "review-reply", "review-reply-delete",
+		"comment-delete", "comment-hide", "comment-reply", "post-delete", "publishing-option-create", "review-reply", "review-reply-delete",
 	}, marked)
 }

@@ -211,6 +211,12 @@ func (s search) SearchPublishingOptions(ctx context.Context, token string, input
 	return through(ctx, s.cloud, token, relay.PublishingOptions, input)
 }
 
+type newChoice struct{ cloud *Cloud }
+
+func (n newChoice) CreatePublishingOption(ctx context.Context, token string, input platform.NewPublishingOption) (platform.DestinationOption, error) {
+	return through(ctx, n.cloud, token, relay.CreatePublishingOption, input)
+}
+
 type links struct{ cloud *Cloud }
 
 func (l links) ResolveContentURL(ctx context.Context, token, _, externalID string) (string, error) {
@@ -289,6 +295,7 @@ type pinterest struct {
 	measurements
 	choices
 	search
+	newChoice
 }
 
 type linkedIn struct {

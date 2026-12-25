@@ -32,7 +32,7 @@ func newWebhookCmd() *cobra.Command {
 	cmd := &cobra.Command{Use: "webhook", Short: "Send events to your own server"}
 	cmd.AddCommand(newWebhookListCmd(), newWebhookCreateCmd(), newWebhookUpdateCmd(),
 		newWorkspaceDeleteCmd("delete <webhook-id>", "Delete a webhook", "webhook", "webhooks", nil),
-		newWebhookDeliveriesCmd(), newWebhookResendCmd())
+		newWebhookDeliveriesCmd(), newWebhookResendCmd(), newWebhookTestCmd())
 	return cmd
 }
 
@@ -186,6 +186,26 @@ func newWebhookResendCmd() *cobra.Command {
 				return err
 			}
 			return printerFrom(cfg).Resultf(raw, "%s\t%s", delivery.ID, delivery.Status)
+		},
+	}
+}
+
+func newWebhookTestCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "test <webhook-id>", Short: "Send a signed test event now and show what your server answered", Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, client, workspaceID, err := workspaceRuntime(cmd)
+			if err != nil {
+				return err
+			}
+			raw, delivery, err := api.Call[webhookDelivery](cmd.Context(), client, http.MethodPost, workspaceItemPath("webhooks", args[0])+"/test", nil, map[string]string{"workspace_id": workspaceID})
+			if err != nil {
+				return err
+			}
+			if delivery.Status != "delivered" {
+				return fmt.Errorf("the test event did not arrive: %s", firstNonEmpty(delivery.LastError, delivery.Status))
+			}
+			return printerFrom(cfg).Resultf(raw, "Your server answered with status %d.", delivery.ResponseStatus)
 		},
 	}
 }

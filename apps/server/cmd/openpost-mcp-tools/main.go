@@ -20,7 +20,7 @@ type group struct {
 // exactly one group, so a new tool fails generation until it is placed.
 var groups = []group{
 	{"Workspaces and accounts", "Find the workspace and the connected accounts a post can target, read what each channel accepts, and check whether each network is ready.", []string{
-		"list_workspaces", "list_accounts", "create_connect_link", "get_connect_link", "get_channel_settings", "list_channel_options", "list_provider_catalog", "get_provider_readiness", "lookup_mentions", "get_usage",
+		"list_workspaces", "list_accounts", "create_connect_link", "get_connect_link", "get_channel_settings", "list_channel_options", "create_channel_option", "list_provider_catalog", "get_provider_readiness", "lookup_mentions", "get_usage",
 	}},
 	{"Scratchpad and writing", "Workspace editors and admins can save inspiration, write in the right voice and plan a week. A tentative date never schedules a post.", []string{
 		"get_content_week", "list_scratchpad", "get_scratchpad_item", "get_writing_context", "create_scratchpad_item", "update_scratchpad_item", "plan_scratchpad", "link_scratchpad_draft", "create_scratchpad_draft",

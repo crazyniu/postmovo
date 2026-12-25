@@ -199,6 +199,7 @@ func newFeedItemsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			ctx, _ := listPages(cmd, 0)
 			query := url.Values{"workspace_id": {workspaceID}, "offset": {strconv.Itoa(offset)}}
 			if len(args) == 1 {
 				query.Set("feed_id", args[0])
@@ -209,7 +210,7 @@ func newFeedItemsCmd() *cobra.Command {
 					URL         string `json:"url"`
 					PublishedAt string `json:"published_at"`
 				} `json:"items"`
-			}](cmd.Context(), client, http.MethodGet, "/feeds/items", query, nil)
+			}](ctx, client, http.MethodGet, "/feeds/items", query, nil)
 			if err != nil {
 				return err
 			}
@@ -221,6 +222,7 @@ func newFeedItemsCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVar(&offset, "offset", 0, "articles to skip")
+	addAllPagesFlag(cmd)
 	return cmd
 }
 

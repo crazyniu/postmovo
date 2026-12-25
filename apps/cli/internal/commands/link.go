@@ -34,7 +34,8 @@ func newLinkListCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		library, err := client.ListLinks(cmd.Context(), workspace, search, limit, offset)
+		ctx, size := listPages(cmd, limit)
+		library, err := client.ListLinks(ctx, workspace, search, size, offset)
 		if err != nil {
 			return err
 		}
@@ -43,6 +44,7 @@ func newLinkListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&search, "search", "", "match title, campaign, tag, destination or short URL")
 	cmd.Flags().IntVar(&limit, "limit", 50, "page size, from 1 to 200")
 	cmd.Flags().IntVar(&offset, "offset", 0, "links to skip")
+	addAllPagesFlag(cmd)
 	return cmd
 }
 

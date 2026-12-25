@@ -46,6 +46,7 @@ func addPostActionCommands(cmd *cobra.Command) {
 	cmd.AddCommand(newPostImportCmd())
 	cmd.AddCommand(newDirectPostActionCmd("cancel <post-id>", "Cancel a scheduled post", (*api.Client).CancelPublication, false))
 	cmd.AddCommand(newDirectPostActionCmd("publish-now <post-id>", "Queue a post for immediate publishing", (*api.Client).PublishPublicationNow, true))
+	cmd.AddCommand(newPostWaitCmd())
 	cmd.AddCommand(newPostRetryCmd())
 	cmd.AddCommand(newPostDeleteVariantCmd())
 	cmd.AddCommand(newPostEventsCmd())

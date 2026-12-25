@@ -147,9 +147,10 @@ Each network has its own settings. See what one channel accepts, then look up th
 ```sh
 postmovo account settings youtube --format youtube.video
 postmovo account options youtube youtube_playlists --search launch
+postmovo account create-option pinterest pinterest_boards "Winter recipes"
 ```
 
-`settings` lists every key, whether it is required and its allowed values. Where **VALUES** names a source, `options` finds the value. Put the value, not the label, into the variant's `settings`:
+`settings` lists every key, whether it is required and its allowed values. Where **VALUES** names a source, `options` finds the value. `create-option` makes a Pinterest board or a section of one, at once. Put the value, not the label, into the variant's `settings`:
 
 ```json
 [

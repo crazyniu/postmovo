@@ -70,6 +70,7 @@ func NewRoot(version string) *cobra.Command {
 	root.AddCommand(newLinkCmd())
 	root.AddCommand(newWebhookCmd())
 	root.AddCommand(newUsageCmd())
+	root.AddCommand(newAPICmd())
 	root.AddCommand(newCompletionCmd())
 	root.AddCommand(newDoctorCmd())
 	root.AddCommand(newVersionCmd(version))

@@ -12,7 +12,7 @@ Assistants discover the exact input schema from the server, so this page is for 
 
 | Group                                                              | Tools |
 | ------------------------------------------------------------------ | ----- |
-| [Workspaces and accounts](#workspaces-and-accounts)                | 10    |
+| [Workspaces and accounts](#workspaces-and-accounts)                | 11    |
 | [Scratchpad and writing](#scratchpad-and-writing)                  | 16    |
 | [Posts](#posts)                                                    | 12    |
 | [Queue and posting times](#queue-and-posting-times)                | 8     |
@@ -37,6 +37,7 @@ Find the workspace and the connected accounts a post can target, read what each 
 | [`get_connect_link`](#get_connect_link)             | Read                    | Check whether the person has finished connecting from a link made by create_connect_link.                                                                                                                                                              |
 | [`get_channel_settings`](#get_channel_settings)     | Read, reaches a network | Read what one channel accepts before writing a variant for it: its formats, text and media limits, and every settings key with its allowed values and the rules between settings, such as a Pinterest board, YouTube category or TikTok privacy level. |
 | [`list_channel_options`](#list_channel_options)     | Read, reaches a network | Find the values of a setting that only the network knows: Pinterest boards and sections, YouTube playlists and categories, Discord channels and roles, locations and others.                                                                           |
+| [`create_channel_option`](#create_channel_option)   | Full, reaches a network | Create a board on a Pinterest channel, or a section of a board.                                                                                                                                                                                        |
 | [`list_provider_catalog`](#list_provider_catalog)   | Read                    | Inspect the provider catalog before choosing a social platform.                                                                                                                                                                                        |
 | [`get_provider_readiness`](#get_provider_readiness) | Read                    | Check whether configured providers are ready before scheduling or publishing.                                                                                                                                                                          |
 | [`lookup_mentions`](#lookup_mentions)               | Read                    | Search people on Bluesky or Mastodon, look up an exact LinkedIn company page vanity name, or find mentions for a Discord bot.                                                                                                                          |
@@ -113,6 +114,22 @@ Access: Read, reaches a network.
 | `limit`                   | integer | Values to return. Defaults to 25.                                                          |
 | `region`                  | string  | Two-letter country code. Defaults to US.                                                   |
 | `search`                  | string  | Words the label contains. Location searches need it.                                       |
+
+### create_channel_option
+
+**Create channel option.** Create a board on a Pinterest channel, or a section of a board. It exists on Pinterest at once and PostMovo cannot delete it, so ask the person first. Returns the value to put in a variant's settings. Look with list_channel_options first; use it again before repeating a call that failed.
+
+Access: Full, reaches a network.
+
+| Argument                  | Type    | Description                                                          |
+| ------------------------- | ------- | -------------------------------------------------------------------- |
+| `account_id` (required)   | string  | Channel to read, by its ID from list_accounts.                       |
+| `name` (required)         | string  | Name people see: up to 50 characters for a board, 180 for a section. |
+| `source` (required)       | string  | What to create. One of `pinterest_boards`, `pinterest_sections`.     |
+| `workspace_id` (required) | string  | Workspace ID returned by list_workspaces.                            |
+| `context`                 | string  | Board ID a section belongs to.                                       |
+| `description`             | string  | Text about a board.                                                  |
+| `secret`                  | boolean | Make a board only its owner can see. Defaults to false.              |
 
 ### list_provider_catalog
 

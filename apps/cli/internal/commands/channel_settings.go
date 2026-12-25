@@ -140,7 +140,8 @@ func newAccountOptionsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			query := url.Values{"limit": {strconv.Itoa(limit)}}
+			ctx, size := listPages(cmd, limit)
+			query := url.Values{"limit": {strconv.Itoa(size)}}
 			for name, value := range map[string]string{"search": search, "context": parent, "region": region, "locale": language, "cursor": cursor} {
 				if value != "" {
 					query.Set(name, value)
@@ -149,7 +150,7 @@ func newAccountOptionsCmd() *cobra.Command {
 			raw, page, err := api.Call[struct {
 				Options    []channelOption `json:"options"`
 				NextCursor string          `json:"next_cursor"`
-			}](cmd.Context(), client, http.MethodGet, "/accounts/"+url.PathEscape(accountID)+"/publishing-options/"+url.PathEscape(args[1]), query, nil)
+			}](ctx, client, http.MethodGet, "/accounts/"+url.PathEscape(accountID)+"/publishing-options/"+url.PathEscape(args[1]), query, nil)
 			if err != nil {
 				return err
 			}
@@ -172,5 +173,44 @@ func newAccountOptionsCmd() *cobra.Command {
 	cmd.Flags().StringVar(&language, "language", "", "language of the labels; en when omitted")
 	cmd.Flags().IntVar(&limit, "limit", 25, "values to return, from 1 to 100")
 	cmd.Flags().StringVar(&cursor, "cursor", "", "continue after the previous page")
+	addAllPagesFlag(cmd)
+	return cmd
+}
+
+func newAccountCreateOptionCmd() *cobra.Command {
+	var board, description string
+	var secret bool
+	cmd := &cobra.Command{
+		Use: "create-option <account> <source> <name>", Short: "Create a Pinterest board or a section of one", Args: cobra.ExactArgs(3),
+		Long:    "Create a Pinterest board, or a section of one, on the network at once. The source is pinterest_boards or pinterest_sections. The answer has the value for a post's settings. Delete it on Pinterest; PostMovo can't.",
+		Example: "postmovo account create-option my-pinterest pinterest_boards \"Winter recipes\"\npostmovo account create-option my-pinterest pinterest_sections Soups --board 549755885175",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, client, workspaceID, err := workspaceRuntime(cmd)
+			if err != nil {
+				return err
+			}
+			accountID, err := resolveAccount(cmd, client, workspaceID, args[0])
+			if err != nil {
+				return err
+			}
+			body := map[string]any{"name": args[2]}
+			for name, value := range map[string]string{"context": board, "description": description} {
+				if value != "" {
+					body[name] = value
+				}
+			}
+			if secret {
+				body["secret"] = true
+			}
+			raw, option, err := api.Call[channelOption](cmd.Context(), client, http.MethodPost, "/accounts/"+url.PathEscape(accountID)+"/publishing-options/"+url.PathEscape(args[1]), nil, body)
+			if err != nil {
+				return err
+			}
+			return printerFrom(cfg).ResultTable(raw, []string{"VALUE", "LABEL"}, [][]string{{option.Value, option.Label}})
+		},
+	}
+	cmd.Flags().StringVar(&board, "board", "", "ID of the board a section belongs to")
+	cmd.Flags().StringVar(&description, "description", "", "text about a board")
+	cmd.Flags().BoolVar(&secret, "secret", false, "make a board only its owner can see")
 	return cmd
 }

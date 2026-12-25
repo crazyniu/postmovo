@@ -208,7 +208,8 @@ func newMediaListCmd() *cobra.Command {
 			if trash {
 				filters.Set("lifecycle", "trash")
 			}
-			media, err := client.ListMedia(cmd.Context(), workspaceID, limit, filters)
+			ctx, size := listPages(cmd, limit)
+			media, err := client.ListMedia(ctx, workspaceID, size, filters)
 			if err != nil {
 				return err
 			}
@@ -227,6 +228,7 @@ func newMediaListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&search, "search", "", "match the file name, alt text or tag")
 	cmd.Flags().BoolVar(&unused, "unused", false, "only media no post uses")
 	cmd.Flags().BoolVar(&trash, "trash", false, "show the trash, see `media restore`")
+	addAllPagesFlag(cmd)
 	return cmd
 }
 

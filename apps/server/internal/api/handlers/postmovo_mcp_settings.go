@@ -15,6 +15,7 @@ import (
 const (
 	mcpToolChannelSettings = "get_channel_settings"
 	mcpToolChannelOptions  = "list_channel_options"
+	mcpToolCreateOption    = "create_channel_option"
 	// mcpInlineOptions is how many choices of one setting come with the settings;
 	// list_channel_options pages through longer lists.
 	mcpInlineOptions = 50
@@ -102,6 +103,22 @@ func mcpChannelSettingsTools() []mcpPostMovoTool {
 			required: []string{"account_id", "source"},
 			output:   mcpAuthoringSchema[mcpChannelOptions],
 			run:      (*MCPHandler).listMCPChannelOptions,
+		},
+		{
+			name: mcpToolCreateOption, title: "Create channel option", mode: mcpOperationExecute, openWorld: true,
+			description: "Create a board on a Pinterest channel, or a section of a board. It exists on Pinterest at once and PostMovo cannot delete it, so ask the person first. Returns the value to put in a variant's settings. Look with list_channel_options first; use it again before repeating a call that failed.",
+			status:      mcpToolStatus{Invoking: "Creating on the network", Invoked: "Created on the network"},
+			properties: map[string]any{
+				"account_id":  account,
+				"source":      map[string]any{"type": "string", "enum": []string{"pinterest_boards", "pinterest_sections"}, "description": "What to create."},
+				"name":        map[string]any{"type": "string", "minLength": 1, "maxLength": 180, "description": "Name people see: up to 50 characters for a board, 180 for a section."},
+				"description": map[string]any{"type": "string", "maxLength": 500, "description": "Text about a board."},
+				"secret":      map[string]any{"type": "boolean", "description": "Make a board only its owner can see. Defaults to false."},
+				"context":     mcpTextProperty("Board ID a section belongs to."),
+			},
+			required: []string{"account_id", "source", "name"},
+			output:   mcpAuthoringSchema[platform.DestinationOption],
+			run:      (*MCPHandler).createMCPChannelOption,
 		},
 	}
 }
@@ -215,6 +232,35 @@ func (h *MCPHandler) listMCPChannelOptions(ctx context.Context, args map[string]
 		list.Options = []platform.DestinationOption{}
 	}
 	return list, fmt.Sprintf("%d option(s).", len(list.Options)), nil
+}
+
+func (h *MCPHandler) createMCPChannelOption(ctx context.Context, args map[string]any) (any, string, error) {
+	input, err := mcpToolInput[struct {
+		WorkspaceID string `json:"workspace_id"`
+		AccountID   string `json:"account_id"`
+		Source      string `json:"source"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		Secret      bool   `json:"secret"`
+		Context     string `json:"context"`
+	}](args)
+	if err != nil {
+		return nil, "", err
+	}
+	if h.channelOptions == nil {
+		return nil, "", errMCPChannelSettingsUnavailable()
+	}
+	if err := h.requireMCPChannel(ctx, input.WorkspaceID, input.AccountID); err != nil {
+		return nil, "", err
+	}
+	request := &CreatePublishingOptionInput{AccountID: input.AccountID, Source: input.Source}
+	request.Body.Name, request.Body.Description = input.Name, input.Description
+	request.Body.Secret, request.Body.Context = input.Secret, input.Context
+	out, err := h.channelOptions.createPublishingOption(ctx, request)
+	if err != nil {
+		return nil, "", err
+	}
+	return out.Body, fmt.Sprintf("Created %s.", out.Body.Label), nil
 }
 
 // requireMCPChannel keeps a call inside the workspace it names; the REST
