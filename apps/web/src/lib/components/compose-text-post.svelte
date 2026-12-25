@@ -3564,7 +3564,9 @@
 
 	/** Once there is a plan, what was refused goes out by itself. */
 	async function leaveFreePlan() {
-		if (await planDialog.ask('plans')) freePlanLimit?.again();
+		const session = captureQueryMutationSession();
+		if ((await planDialog.ask('plans')) && queryMutationSessionIsCurrent(session))
+			freePlanLimit?.again();
 	}
 
 	async function saveEditedPost(navigateOnSuccess = true): Promise<boolean> {
