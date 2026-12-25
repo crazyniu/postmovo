@@ -2,6 +2,7 @@ package notifications
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -43,6 +44,17 @@ func planMailJobID(key string) string {
 // PlanMailAsked reports whether the mail of the key is on its way or out.
 func (s *Service) PlanMailAsked(ctx context.Context, key string) (bool, error) {
 	return s.db.NewSelect().Model((*models.Job)(nil)).Where("id = ?", planMailJobID(key)).Exists(ctx)
+}
+
+// PlanMailState reports whether the mail of the key went out, and whether it still
+// may. Neither means that it failed for good or was never written.
+func (s *Service) PlanMailState(ctx context.Context, key string) (sent, waiting bool, err error) {
+	var status string
+	err = s.db.NewSelect().Model((*models.Job)(nil)).Column("status").Where("id = ?", planMailJobID(key)).Scan(ctx, &status)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, false, nil
+	}
+	return status == jobregistry.StatusCompleted, status == jobregistry.StatusPending || status == jobregistry.StatusProcessing, err
 }
 
 // SendPlanMail queues the mail. A server that sends no mail has nothing to do.

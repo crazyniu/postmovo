@@ -135,6 +135,18 @@ func (s *Service) Standing(ctx context.Context, organizationID string) (Standing
 	return s.standingWithDB(ctx, s.db, organizationID)
 }
 
+// HoldStanding returns the organization's plan and keeps everybody else from
+// changing it until the transaction ends. An organization that never had a plan
+// has nothing to hold and gets sql.ErrNoRows.
+func (s *Service) HoldStanding(ctx context.Context, tx bun.Tx, organizationID string) (Standing, error) {
+	var held string
+	if err := tx.NewSelect().Model((*models.OrganizationPlan)(nil)).Column("organization_id").
+		Where("organization_id = ?", organizationID).For("UPDATE").Scan(ctx, &held); err != nil {
+		return Standing{}, fmt.Errorf("locking organization plan: %w", err)
+	}
+	return s.standingWithDB(ctx, tx, organizationID)
+}
+
 func (s *Service) standingWithDB(ctx context.Context, db bun.IDB, organizationID string) (Standing, error) {
 	var row models.OrganizationPlan
 	err := db.NewSelect().Model(&row).Where("organization_id = ?", organizationID).Scan(ctx)
@@ -253,6 +265,11 @@ func (s *Service) SetPlan(ctx context.Context, organizationID string, plan Plan,
 		Set("plan = EXCLUDED.plan, channels = EXCLUDED.channels, billing_cycle = EXCLUDED.billing_cycle, updated_at = EXCLUDED.updated_at").
 		Exec(ctx); err != nil {
 		return Standing{}, fmt.Errorf("saving organization plan: %w", err)
+	}
+	if plan != Free {
+		if err := forgetEnd(ctx, s.db, organizationID); err != nil {
+			return Standing{}, err
+		}
 	}
 	if err := planChanged(ctx, s.db, organizationID); err != nil {
 		return Standing{}, err

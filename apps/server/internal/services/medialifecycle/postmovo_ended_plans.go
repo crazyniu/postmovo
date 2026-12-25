@@ -14,12 +14,16 @@ import (
 
 // DeleteFilesBefore deletes a batch of the files a workspace got before the given
 // time and reports whether there are more. Media that a draft, a planned post or a
-// design still uses keeps its row, which then says that the file is gone.
-func (s *Service) DeleteFilesBefore(ctx context.Context, workspaceID string, before time.Time) (more bool, err error) {
+// design still uses keeps its row, which then says that the file is gone. allowed
+// runs first in the transaction that deletes; its error stops the batch.
+func (s *Service) DeleteFilesBefore(ctx context.Context, workspaceID string, before time.Time, allowed func(context.Context, bun.Tx) error) (more bool, err error) {
 	if err := s.indexEditorRevisions(ctx, workspaceID); err != nil {
 		return false, err
 	}
 	err = s.runSerializable(ctx, func(ctx context.Context, tx bun.Tx) error {
+		if err := allowed(ctx, tx); err != nil {
+			return err
+		}
 		if err := requireEditorRevisionIndex(ctx, tx, workspaceID); err != nil {
 			return err
 		}

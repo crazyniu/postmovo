@@ -158,11 +158,25 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		if _, err := update.Exec(ctx); err != nil {
 			return fmt.Errorf("saving organization subscription: %w", err)
 		}
+		if subscription.Live() {
+			if err := forgetEnd(ctx, tx, organizationID); err != nil {
+				return err
+			}
+		}
 		if row.Plan == string(plan) && subscriptionOf(row).Live() == subscription.Live() {
 			return nil
 		}
 		return planChanged(ctx, tx, organizationID)
 	})
+}
+
+// forgetEnd drops the note that an earlier plan ended, and with it the day its
+// media would be deleted. The next end counts from its own day.
+func forgetEnd(ctx context.Context, db bun.IDB, organizationID string) error {
+	if _, err := db.NewDelete().Model((*models.EndedPlan)(nil)).Where("organization_id = ?", organizationID).Exec(ctx); err != nil {
+		return fmt.Errorf("forgetting the end of an earlier plan: %w", err)
+	}
+	return nil
 }
 
 // follows reports whether the subscription takes the place of the stored one,

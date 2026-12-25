@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/uptrace/bun"
+
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/notifications"
@@ -19,9 +21,15 @@ import (
 const (
 	// mediaKept is how long media stays after a plan ended. The terms say it.
 	mediaKept = 90 * 24 * time.Hour
-	// deletionNotice is how long before the deletion the mail goes out, at least.
+	// deletionNotice is how long before the deletion the mail is out, at least.
 	deletionNotice = 7 * 24 * time.Hour
+	// deletionLead is how long before the deletion the mail is written. The time
+	// more than the notice is for a delivery that needs another try.
+	deletionLead = deletionNotice + 24*time.Hour
 )
+
+// errPlanCameBack stops a deletion: the organization has a plan again.
+var errPlanCameBack = errors.New("the organization has a plan again")
 
 // followEndedPlans deletes the media of organizations that had a plan once their
 // time without one is over. One that fails holds up nobody else.
@@ -65,17 +73,52 @@ func (s *Service) followEndedPlan(ctx context.Context, organizationID string) er
 	case !ended.MediaDeletedAt.IsZero():
 		return nil
 	case ended.MediaDeleteAt.IsZero():
-		if now.Before(ended.EndedAt.Add(mediaKept - deletionNotice)) {
+		if now.Before(ended.EndedAt.Add(mediaKept - deletionLead)) {
 			return nil
 		}
 		return s.announceDeletion(ctx, standing, ended)
-	case now.Before(ended.MediaDeleteAt):
-		return nil
+	}
+	waiting, err := s.followNotice(ctx, &ended)
+	switch {
+	case err != nil || waiting || now.Before(ended.MediaDeleteAt):
+		return err
+	case ended.NoticeSentAt.IsZero() || ended.MediaDeleteAt.Sub(ended.NoticeSentAt) < deletionNotice:
+		// The mail failed or came too late for its day. Another one names a new day.
+		return s.announceDeletion(ctx, standing, ended)
 	}
 	return s.deleteMedia(ctx, ended)
 }
 
-// announceDeletion writes when the media goes. That day counts from the mail.
+// followNotice notes when the mail is out. The time is the one of this look, so
+// it may be later than the real one but never earlier.
+func (s *Service) followNotice(ctx context.Context, ended *models.EndedPlan) (waiting bool, err error) {
+	if !ended.NoticeSentAt.IsZero() {
+		return false, nil
+	}
+	sent, waiting, err := s.mails.PlanMailState(ctx, noticeKey(*ended))
+	if err != nil || !sent {
+		return waiting, err
+	}
+	ended.NoticeSentAt = s.now()
+	return false, s.update(ctx, *ended, "notice_sent_at = ?", ended.NoticeSentAt)
+}
+
+// noticeKey names the mail about one day of deletion after one end of a plan.
+func noticeKey(ended models.EndedPlan) string {
+	return strings.Join([]string{
+		"media-deletion", ended.OrganizationID, ended.EndedAt.UTC().Format(time.RFC3339), ended.MediaDeleteAt.UTC().Format(time.RFC3339),
+	}, ":")
+}
+
+// update changes the note of this end of a plan, not the one of a later end.
+func (s *Service) update(ctx context.Context, ended models.EndedPlan, set string, values ...any) error {
+	_, err := s.db.NewUpdate().Model((*models.EndedPlan)(nil)).Set(set, values...).
+		Where("organization_id = ? AND ended_at = ?", ended.OrganizationID, ended.EndedAt).Exec(ctx)
+	return err
+}
+
+// announceDeletion writes when the media goes. That day counts from the mail,
+// and followEndedPlan deletes nothing until it was out for a week.
 func (s *Service) announceDeletion(ctx context.Context, standing postmovoplans.Standing, ended models.EndedPlan) error {
 	var stored int64
 	if err := s.db.NewSelect().Model((*models.MediaAttachment)(nil)).ColumnExpr("COALESCE(SUM(size), 0)").
@@ -86,28 +129,22 @@ func (s *Service) announceDeletion(ctx context.Context, standing postmovoplans.S
 	if stored == 0 {
 		return s.mediaIsGone(ctx, ended)
 	}
-	deleteAt := ended.EndedAt.Add(mediaKept)
-	if soonest := s.now().Add(deletionNotice); deleteAt.Before(soonest) {
-		deleteAt = soonest
+	ended.MediaDeleteAt = ended.EndedAt.Add(mediaKept)
+	if soonest := s.now().Add(deletionLead); ended.MediaDeleteAt.Before(soonest) {
+		ended.MediaDeleteAt = soonest.Truncate(time.Second) // The key of the mail counts seconds.
 	}
-	key := "media-deletion:" + ended.OrganizationID + ":" + ended.EndedAt.UTC().Format(time.RFC3339)
-	if err := s.write(ctx, standing, key, func(words wording.Words, home homeWorkspace) notifications.PlanMail {
-		date := words.Date(deleteAt.In(home.zone))
+	if err := s.update(ctx, ended, "media_delete_at = ?, notice_sent_at = NULL", ended.MediaDeleteAt); err != nil {
+		return fmt.Errorf("noting when media is deleted: %w", err)
+	}
+	return s.write(ctx, standing, noticeKey(ended), func(words wording.Words, home homeWorkspace) notifications.PlanMail {
+		date := words.Date(ended.MediaDeleteAt.In(home.zone))
 		return notifications.PlanMail{
 			Title: words.Say("postmovo_mail_media_title", "date", date),
 			Body:  words.Say("postmovo_mail_media_body", "size", storedSize(stored), "date", date),
 			Label: words.Say("postmovo_plan_choose"), Href: home.plansHref(),
 			SecondLabel: words.Say("postmovo_mail_media_open"), SecondHref: "/media?workspace_id=" + url.QueryEscape(home.id),
 		}
-	}); err != nil {
-		return err
-	}
-	// Nothing is deleted that nobody was told about.
-	if told, err := s.mails.PlanMailAsked(ctx, key); err != nil || !told {
-		return err
-	}
-	_, err := s.db.NewUpdate().Model(&ended).Set("media_delete_at = ?", deleteAt).WherePK().Exec(ctx)
-	return err
+	})
 }
 
 // deleteMedia deletes what the organization stored until its plan ended. What
@@ -121,12 +158,14 @@ func (s *Service) deleteMedia(ctx context.Context, ended models.EndedPlan) error
 	media := medialifecycle.NewService(s.db, nil)
 	for _, workspaceID := range workspaces {
 		for more := true; more; {
-			// Somebody may choose a plan while this runs.
-			standing, err := s.plans.Standing(ctx, ended.OrganizationID)
-			if err != nil || standing.Plan != postmovoplans.None {
-				return err
+			var err error
+			more, err = media.DeleteFilesBefore(ctx, workspaceID, ended.EndedAt, func(ctx context.Context, tx bun.Tx) error {
+				return s.stillEnded(ctx, tx, ended)
+			})
+			if errors.Is(err, errPlanCameBack) {
+				return nil
 			}
-			if more, err = media.DeleteFilesBefore(ctx, workspaceID, ended.EndedAt); err != nil {
+			if err != nil {
 				return fmt.Errorf("deleting media of an ended plan: %w", err)
 			}
 		}
@@ -134,9 +173,27 @@ func (s *Service) deleteMedia(ctx context.Context, ended models.EndedPlan) error
 	return s.mediaIsGone(ctx, ended)
 }
 
+// stillEnded makes sure that this is still the end of the plan the mail was
+// about. Nobody can choose a plan until the transaction ends.
+func (s *Service) stillEnded(ctx context.Context, tx bun.Tx, ended models.EndedPlan) error {
+	standing, err := s.plans.HoldStanding(ctx, tx, ended.OrganizationID)
+	if err != nil {
+		return err
+	}
+	same, err := tx.NewSelect().Model((*models.EndedPlan)(nil)).
+		Where("organization_id = ? AND ended_at = ? AND media_delete_at = ? AND notice_sent_at = ?", ended.OrganizationID, ended.EndedAt, ended.MediaDeleteAt, ended.NoticeSentAt).
+		Exists(ctx)
+	if err != nil {
+		return fmt.Errorf("checking the end of a plan: %w", err)
+	}
+	if standing.Plan != postmovoplans.None || !same {
+		return errPlanCameBack
+	}
+	return nil
+}
+
 func (s *Service) mediaIsGone(ctx context.Context, ended models.EndedPlan) error {
-	_, err := s.db.NewUpdate().Model(&ended).Set("media_deleted_at = ?", s.now()).WherePK().Exec(ctx)
-	return err
+	return s.update(ctx, ended, "media_deleted_at = ?", s.now())
 }
 
 // storedSize writes an amount of storage as the plans count it.

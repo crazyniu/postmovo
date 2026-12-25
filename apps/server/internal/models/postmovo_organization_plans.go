@@ -43,7 +43,9 @@ type EndedPlan struct {
 	OrganizationID string    `bun:"organization_id,pk"`
 	EndedAt        time.Time `bun:"ended_at,notnull"`
 	// MediaDeleteAt is the day the mail about it names, zero before that mail.
-	MediaDeleteAt  time.Time `bun:"media_delete_at,nullzero"`
+	MediaDeleteAt time.Time `bun:"media_delete_at,nullzero"`
+	// NoticeSentAt is when that mail was seen to be out, zero until then.
+	NoticeSentAt   time.Time `bun:"notice_sent_at,nullzero"`
 	MediaDeletedAt time.Time `bun:"media_deleted_at,nullzero"`
 }
 
