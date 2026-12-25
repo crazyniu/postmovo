@@ -22,6 +22,8 @@ Name the workspace in every prompt, say whether the assistant may change anythin
 | [Add a post to the queue](#add-a-post-to-the-queue)       | Full            | `validate_post`, `add_post_to_queue`                |
 | [Schedule for an exact time](#schedule-for-an-exact-time) | Full            | `validate_post`, `update_post`, `schedule_post`     |
 | [Investigate a failed post](#investigate-a-failed-post)   | Read            | `list_posts`, `get_post`, `list_post_events`        |
+| [See what worked](#see-what-worked)                       | Read            | `get_analytics`, `get_post_metrics`                 |
+| [Connect a channel](#connect-a-channel)                   | Full            | `create_connect_link`, `get_connect_link`           |
 | [Work through comments](#work-through-comments)           | Read, then full | `list_inbox`, `get_inbox_item`, `act_on_inbox_item` |
 
 ## Review a queue
@@ -100,6 +102,22 @@ Inspect post post_123 and its events. Tell me which channels published and which
 ```
 
 `list_posts` summarizes failures per post. The assistant reads `get_post` for each channel's result and `list_post_events` for the history. Give full access only when you want a correction, or a retry with `retry_failed_variants` or `retry_variant`.
+
+## See what worked
+
+```text
+How did the Acme workspace do in the last 30 days compared with the 30 days before? Name the three best posts, the best hours to post, and any channel whose numbers are missing.
+```
+
+`get_analytics` returns totals, each channel, the top posts and the best hours. Views, likes and other numbers appear only where the network reports them; a missing number is not zero.
+
+## Connect a channel
+
+```text
+Check my channels in the Acme workspace. Give me a link for each one that needs reconnecting.
+```
+
+`create_connect_link` returns a page that works for 30 minutes. You open it and sign in to the network yourself; the assistant never sees your password. Networks that connect with a key or a bot, such as Discord or Telegram, are connected in PostMovo under **Channels**.
 
 ## Work through comments
 

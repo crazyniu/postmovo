@@ -20,24 +20,28 @@ type group struct {
 // exactly one group, so a new tool fails generation until it is placed.
 var groups = []group{
 	{"Workspaces and accounts", "Find the workspace and the connected accounts a post can target, and check whether each network is ready.", []string{
-		"list_workspaces", "list_accounts", "list_provider_catalog", "get_provider_readiness", "lookup_mentions", "get_usage",
+		"list_workspaces", "list_accounts", "create_connect_link", "get_connect_link", "list_provider_catalog", "get_provider_readiness", "lookup_mentions", "get_usage",
 	}},
 	{"Scratchpad and writing", "Workspace editors and admins can save inspiration, write in the right voice and plan a week. A tentative date never schedules a post.", []string{
 		"get_content_week", "list_scratchpad", "get_scratchpad_item", "get_writing_context", "create_scratchpad_item", "update_scratchpad_item", "plan_scratchpad", "link_scratchpad_draft", "create_scratchpad_draft",
+		"get_idea_board", "place_ideas", "save_idea_column", "delete_idea_column",
 	}},
 	{"Posts", "Create a post, adjust each network's variant, and schedule or publish it.", []string{
 		"create_post", "list_posts", "get_post", "update_post", "set_post_variants", "preview_text_card", "validate_post",
 		"suggest_next_slot", "add_post_to_queue", "pause_channel_queue", "resume_channel_queue", "schedule_post", "cancel_post", "publish_post_now", "delete_post",
 	}},
-	{"Delivery and results", "Follow what happened after publishing, retry what failed, and read metrics.", []string{
-		"list_post_events", "retry_failed_variants", "retry_variant", "reply_to_variant", "get_post_metrics",
+	{"Templates and tags", "Reuse post structures, and label posts and ideas.", []string{
+		"list_post_templates", "save_post_template", "delete_post_template", "list_tags", "save_tag", "set_tags", "delete_tag",
+	}},
+	{"Delivery and results", "Follow what happened after publishing, retry what failed, and read results.", []string{
+		"list_post_events", "retry_failed_variants", "retry_variant", "reply_to_variant", "get_analytics", "get_post_metrics", "delete_post_from_network",
 	}},
 	{"Comments and Inbox", "Read and answer comments, mentions and reviews.", []string{
 		"list_inbox", "get_inbox_item", "refresh_inbox", "set_inbox_state", "mark_inbox_read", "act_on_inbox_item",
 		"list_variant_comments", "reply_to_comment", "hide_comment", "delete_comment",
 	}},
 	{"Media", "Find, upload, fit and tidy workspace media.", []string{
-		"list_media", "get_media", "upload_media_from_url", "upload_media_base64", "prepare_media_image", "update_media", "delete_media",
+		"list_media", "get_media", "upload_media_from_url", "create_media_upload", "complete_media_upload", "upload_media_base64", "prepare_media_image", "update_media", "delete_media",
 	}},
 	{"Tracked links", "Create short links, connect a domain, download QR codes and read click reports for a workspace or post.", []string{
 		"list_tracked_links", "create_tracked_links", "update_tracked_link", "get_tracked_link_qr", "get_link_report", "manage_link_domain",

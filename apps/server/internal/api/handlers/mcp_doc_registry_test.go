@@ -58,7 +58,7 @@ func TestMCPSearchDocsCoversEditorsWorkflowsAndSelfHosting(t *testing.T) {
 		"mcp tool list and their arguments": "/docs/mcp/mcp-guide/tool-reference",
 	}
 	for query, want := range cases {
-		result, mcpErr := handler.searchDocs(map[string]any{"query": query, "limit": 3})
+		result, mcpErr := handler.searchDocs(t.Context(), map[string]any{"query": query, "limit": 3})
 		require.Nil(t, mcpErr, query)
 		results := result.(map[string]any)["structuredContent"].(map[string]any)["results"].([]map[string]any)
 		paths := make([]string, 0, len(results))

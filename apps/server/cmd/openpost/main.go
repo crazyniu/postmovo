@@ -847,6 +847,7 @@ func main() {
 		mcpHandler.SetPublicMediaVerifier(publicMediaVerifier)
 		mcpHandler.SetPublicURL(cfg.PublicURL)
 		mcpHandler.SetMCPURL(cfg.PostmovoMCPURL)
+		mcpHandler.SetDocsCorpus(handlers.PublishedDocsURL)
 		mcpHandler.SetUploadURL(cfg.UploadURL)
 		mcpHandler.SetAllowedOrigins(cfg.CORSOrigins)
 		mcpHandler.SetProviderCatalog(providers, mastodonAppService != nil)

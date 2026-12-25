@@ -12,12 +12,13 @@ Assistants discover the exact input schema from the server, so this page is for 
 
 | Group                                                         | Tools |
 | ------------------------------------------------------------- | ----- |
-| [Workspaces and accounts](#workspaces-and-accounts)           | 6     |
-| [Scratchpad and writing](#scratchpad-and-writing)             | 9     |
+| [Workspaces and accounts](#workspaces-and-accounts)           | 8     |
+| [Scratchpad and writing](#scratchpad-and-writing)             | 13    |
 | [Posts](#posts)                                               | 15    |
-| [Delivery and results](#delivery-and-results)                 | 5     |
+| [Templates and tags](#templates-and-tags)                     | 7     |
+| [Delivery and results](#delivery-and-results)                 | 7     |
 | [Comments and Inbox](#comments-and-inbox)                     | 10    |
-| [Media](#media)                                               | 7     |
+| [Media](#media)                                               | 9     |
 | [Tracked links](#tracked-links)                               | 6     |
 | [Help and links](#help-and-links)                             | 2     |
 | [Compact endpoint and widgets](#compact-endpoint-and-widgets) | 6     |
@@ -30,6 +31,8 @@ Find the workspace and the connected accounts a post can target, and check wheth
 | --------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | [`list_workspaces`](#list_workspaces)               | Read   | List workspaces before any workspace-scoped task when no workspace ID is known.                                               |
 | [`list_accounts`](#list_accounts)                   | Read   | List connected destinations before drafting or scheduling for a workspace.                                                    |
+| [`create_connect_link`](#create_connect_link)       | Full   | Create a page where a person connects a new channel, or reconnects one that list_accounts marks needs_reconnect.              |
+| [`get_connect_link`](#get_connect_link)             | Read   | Check whether the person has finished connecting from a link made by create_connect_link.                                     |
 | [`list_provider_catalog`](#list_provider_catalog)   | Read   | Inspect the provider catalog before choosing a social platform.                                                               |
 | [`get_provider_readiness`](#get_provider_readiness) | Read   | Check whether configured providers are ready before scheduling or publishing.                                                 |
 | [`lookup_mentions`](#lookup_mentions)               | Read   | Search people on Bluesky or Mastodon, look up an exact LinkedIn company page vanity name, or find mentions for a Discord bot. |
@@ -45,13 +48,36 @@ No arguments.
 
 ### list_accounts
 
-**List social accounts.** List connected destinations before drafting or scheduling for a workspace. Returns active social account IDs, platforms, slugs, usernames, and instance URLs. Pair with list_provider_catalog for platform availability and get_provider_readiness for account-scoped checks before scheduling.
+**List social accounts.** List connected destinations before drafting or scheduling for a workspace. Returns active social account IDs, platforms, slugs, usernames, and instance URLs, and needs_reconnect for a channel whose sign-in no longer works: posts to it fail until the person reconnects it with a link from create_connect_link. Pair with list_provider_catalog for platform availability and get_provider_readiness for account-scoped checks before scheduling.
 
 Access: Read.
 
 | Argument                  | Type   | Description                               |
 | ------------------------- | ------ | ----------------------------------------- |
 | `workspace_id` (required) | string | Workspace ID returned by list_workspaces. |
+
+### create_connect_link
+
+**Create connect link.** Create a page where a person connects a new channel, or reconnects one that list_accounts marks needs_reconnect. Returns the link's id and url once; give the url to the person and never open it yourself. It works for 30 minutes and covers the networks platforms accepts; every other network is connected in the app, at the link get_dashboard_link gives for kind account.
+
+Access: Full.
+
+| Argument                  | Type     | Description                                                                  |
+| ------------------------- | -------- | ---------------------------------------------------------------------------- |
+| `workspace_id` (required) | string   | Workspace ID returned by list_workspaces.                                    |
+| `platforms`               | string[] | Networks the page offers. Leave out to offer every network that is open.     |
+| `return_url`              | string   | https page the person returns to. Defaults to the channels page in PostMovo. |
+
+### get_connect_link
+
+**Get connect link.** Check whether the person has finished connecting from a link made by create_connect_link. Returns its status and, when connected, the new account_ids. Ask again only after the person says they are done.
+
+Access: Read.
+
+| Argument                     | Type   | Description                               |
+| ---------------------------- | ------ | ----------------------------------------- |
+| `connect_link_id` (required) | string | ID returned by create_connect_link.       |
+| `workspace_id` (required)    | string | Workspace ID returned by list_workspaces. |
 
 ### list_provider_catalog
 
@@ -108,6 +134,10 @@ Workspace editors and admins can save inspiration, write in the right voice and 
 | [`plan_scratchpad`](#plan_scratchpad)                 | Full   | Set tentative dates for selected items after approval.                                                                                                 |
 | [`link_scratchpad_draft`](#link_scratchpad_draft)     | Full   | Plan an existing post draft without changing it.                                                                                                       |
 | [`create_scratchpad_draft`](#create_scratchpad_draft) | Full   | On explicit request, create an unpublished post from draft_text only.                                                                                  |
+| [`get_idea_board`](#get_idea_board)                   | Read   | Read the columns of the ideas board and which ideas each holds, to see how far an idea is.                                                             |
+| [`place_ideas`](#place_ideas)                         | Full   | Move ideas to a column of the ideas board, in the order given.                                                                                         |
+| [`save_idea_column`](#save_idea_column)               | Full   | Add a column at the end of the ideas board, or rename one when column_id is given.                                                                     |
+| [`delete_idea_column`](#delete_idea_column)           | Full   | Delete a column of the ideas board.                                                                                                                    |
 
 ### get_content_week
 
@@ -236,6 +266,52 @@ Access: Full.
 | `expected_revision` (required) | integer |             |
 | `item_id` (required)           | string  |             |
 | `workspace_id` (required)      | string  |             |
+
+### get_idea_board
+
+**Get ideas board.** Read the columns of the ideas board and which ideas each holds, to see how far an idea is. Returns groups (the columns, in order) and placements; an idea without a placement is in Unassigned. The ideas themselves come from list_scratchpad. Needs edit access.
+
+Access: Read.
+
+| Argument                  | Type   | Description                               |
+| ------------------------- | ------ | ----------------------------------------- |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces. |
+
+### place_ideas
+
+**Move ideas.** Move ideas to a column of the ideas board, in the order given. Ideas the column already holds stay, after these. Returns the whole board.
+
+Access: Full.
+
+| Argument                  | Type     | Description                                                             |
+| ------------------------- | -------- | ----------------------------------------------------------------------- |
+| `column_id` (required)    | string   | Column ID (a group from get_idea_board). An empty string is Unassigned. |
+| `item_ids` (required)     | string[] | Idea IDs from list_scratchpad.                                          |
+| `workspace_id` (required) | string   | Workspace ID returned by list_workspaces.                               |
+
+### save_idea_column
+
+**Save ideas column.** Add a column at the end of the ideas board, or rename one when column_id is given. Returns the saved column.
+
+Access: Full.
+
+| Argument                  | Type   | Description                               |
+| ------------------------- | ------ | ----------------------------------------- |
+| `name` (required)         | string |                                           |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces. |
+| `column_id`               | string | Column to rename. Leave out to add one.   |
+
+### delete_idea_column
+
+**Delete ideas column.** Delete a column of the ideas board. Its ideas go to Unassigned. Returns the deleted ID. Needs confirm=true.
+
+Access: Full.
+
+| Argument                  | Type    | Description                               |
+| ------------------------- | ------- | ----------------------------------------- |
+| `column_id` (required)    | string  | Column ID from get_idea_board.            |
+| `workspace_id` (required) | string  | Workspace ID returned by list_workspaces. |
+| `confirm`                 | boolean | Must be true to delete the column.        |
 
 ## Posts
 
@@ -476,17 +552,118 @@ Access: Full.
 | `post_id` (required)           | string  | Post ID returned by create_post or list_posts.                                                                                                                          |
 | `idempotency_key`              | string  | Optional replay key scoped to the caller, workspace, and operation. Repeating a call with the same key returns the stored result instead of running the mutation again. |
 
+## Templates and tags
+
+Reuse post structures, and label posts and ideas.
+
+| Tool                                            | Access | What it does                                                                                          |
+| ----------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| [`list_post_templates`](#list_post_templates)   | Read   | Read the workspace's saved post templates before writing a post that should follow a fixed structure. |
+| [`save_post_template`](#save_post_template)     | Full   | Save a post structure to use again, or replace one when template_id is given.                         |
+| [`delete_post_template`](#delete_post_template) | Full   | Delete a saved post template.                                                                         |
+| [`list_tags`](#list_tags)                       | Read   | List the workspace's tags with how many posts and ideas carry each.                                   |
+| [`save_tag`](#save_tag)                         | Full   | Create a tag, or rename and recolour one when tag_id is given.                                        |
+| [`set_tags`](#set_tags)                         | Full   | Set every tag a post or an idea carries.                                                              |
+| [`delete_tag`](#delete_tag)                     | Full   | Delete a tag and take it off every post and idea.                                                     |
+
+### list_post_templates
+
+**List post templates.** Read the workspace's saved post templates before writing a post that should follow a fixed structure. Returns each template's title and body; fill the body in and pass it to create_post.
+
+Access: Read.
+
+| Argument                  | Type   | Description                               |
+| ------------------------- | ------ | ----------------------------------------- |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces. |
+
+### save_post_template
+
+**Save post template.** Save a post structure to use again, or replace one when template_id is given. Returns the saved template.
+
+Access: Full.
+
+| Argument                  | Type   | Description                                   |
+| ------------------------- | ------ | --------------------------------------------- |
+| `body` (required)         | string |                                               |
+| `title` (required)        | string |                                               |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces.     |
+| `template_id`             | string | Template to replace. Leave out to create one. |
+
+### delete_post_template
+
+**Delete post template.** Delete a saved post template. Posts made from it stay. Returns the deleted ID. Needs confirm=true.
+
+Access: Full.
+
+| Argument                  | Type    | Description                               |
+| ------------------------- | ------- | ----------------------------------------- |
+| `template_id` (required)  | string  | Template ID from list_post_templates.     |
+| `workspace_id` (required) | string  | Workspace ID returned by list_workspaces. |
+| `confirm`                 | boolean | Must be true to delete the template.      |
+
+### list_tags
+
+**List tags.** List the workspace's tags with how many posts and ideas carry each. Returns the tag IDs other tools take, and with post_id or item_id also which tags that post or idea carries.
+
+Access: Read.
+
+| Argument                  | Type   | Description                                                |
+| ------------------------- | ------ | ---------------------------------------------------------- |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces.                  |
+| `item_id`                 | string | Idea ID from list_scratchpad. Do not combine with post_id. |
+| `post_id`                 | string | Post ID from list_posts. Do not combine with item_id.      |
+
+### save_tag
+
+**Save tag.** Create a tag, or rename and recolour one when tag_id is given. Names are unique in a workspace. Returns the saved tag.
+
+Access: Full.
+
+| Argument                  | Type   | Description                                                               |
+| ------------------------- | ------ | ------------------------------------------------------------------------- |
+| `color` (required)        | string | One of `blue`, `green`, `pink`, `amber`, `violet`, `teal`, `red`, `gray`. |
+| `name` (required)         | string |                                                                           |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces.                                 |
+| `tag_id`                  | string | Tag to change. Leave out to create one.                                   |
+
+### set_tags
+
+**Set tags.** Set every tag a post or an idea carries. Tags left out come off, so read the present ones with list_tags first when adding one. Returns the tags it carries now.
+
+Access: Full.
+
+| Argument                  | Type     | Description                                                  |
+| ------------------------- | -------- | ------------------------------------------------------------ |
+| `tag_ids` (required)      | string[] | Every tag it should carry. An empty list takes all tags off. |
+| `workspace_id` (required) | string   | Workspace ID returned by list_workspaces.                    |
+| `item_id`                 | string   | Idea ID from list_scratchpad. Do not combine with post_id.   |
+| `post_id`                 | string   | Post ID from list_posts. Do not combine with item_id.        |
+
+### delete_tag
+
+**Delete tag.** Delete a tag and take it off every post and idea. The posts and ideas stay. Returns the deleted ID. Needs confirm=true.
+
+Access: Full.
+
+| Argument                  | Type    | Description                               |
+| ------------------------- | ------- | ----------------------------------------- |
+| `tag_id` (required)       | string  | Tag ID from list_tags.                    |
+| `workspace_id` (required) | string  | Workspace ID returned by list_workspaces. |
+| `confirm`                 | boolean | Must be true to delete the tag.           |
+
 ## Delivery and results
 
-Follow what happened after publishing, retry what failed, and read metrics.
+Follow what happened after publishing, retry what failed, and read results.
 
-| Tool                                              | Access                  | What it does                                                                                    |
-| ------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
-| [`list_post_events`](#list_post_events)           | Read                    | Inspect post history when diagnosing delivery, retry, or moderation state.                      |
-| [`retry_failed_variants`](#retry_failed_variants) | Full, reaches a network | Queue one retry batch for the remaining safely retryable failed destination variants.           |
-| [`retry_variant`](#retry_variant)                 | Full, reaches a network | Queue a retry for one failed destination variant, unless the network may already have the post. |
-| [`reply_to_variant`](#reply_to_variant)           | Full, reaches a network | Queue a reply to an already published provider variant, either now or at a future time.         |
-| [`get_post_metrics`](#get_post_metrics)           | Read                    | Read stored analytics for a post when performance per destination is needed.                    |
+| Tool                                                    | Access                  | What it does                                                                                                                         |
+| ------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [`list_post_events`](#list_post_events)                 | Read                    | Inspect post history when diagnosing delivery, retry, or moderation state.                                                           |
+| [`retry_failed_variants`](#retry_failed_variants)       | Full, reaches a network | Queue one retry batch for the remaining safely retryable failed destination variants.                                                |
+| [`retry_variant`](#retry_variant)                       | Full, reaches a network | Queue a retry for one failed destination variant, unless the network may already have the post.                                      |
+| [`reply_to_variant`](#reply_to_variant)                 | Full, reaches a network | Queue a reply to an already published provider variant, either now or at a future time.                                              |
+| [`get_analytics`](#get_analytics)                       | Read                    | Read how a workspace's posts did in a period: totals with the period before, each channel, the top posts and the best hours to post. |
+| [`get_post_metrics`](#get_post_metrics)                 | Read                    | Read stored analytics for a post when performance per destination is needed.                                                         |
+| [`delete_post_from_network`](#delete_post_from_network) | Full, reaches a network | Delete a published post from one network.                                                                                            |
 
 ### list_post_events
 
@@ -546,6 +723,24 @@ Access: Full, reaches a network.
 | `run_at`                | string   | Optional future RFC3339 execution time, such as 2026-08-01T09:30:00Z. Omit to queue immediately.                                                                        |
 | `settings`              | object   | Optional provider reply settings, e.g. \{"visibility":"public"\}.                                                                                                       |
 
+### get_analytics
+
+**Get analytics.** Read how a workspace's posts did in a period: totals with the period before, each channel, the top posts and the best hours to post. Returns only what the networks reported; a missing number was not reported and is not zero. Reads stored numbers and calls no network. Use get_post_metrics for one post and get_link_report for link clicks.
+
+Access: Read.
+
+| Argument                  | Type     | Description                                                                                                                      |
+| ------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `workspace_id` (required) | string   | Workspace ID returned by list_workspaces.                                                                                        |
+| `account_ids`             | string[] | Only these channels, by the IDs from list_accounts.                                                                              |
+| `cursor`                  | string   | next_cursor of the previous answer. Repeat the other arguments unchanged. best_times and previous come with the first page only. |
+| `days`                    | integer  | Period up to today; 0 is all time. Defaults to 30. Leave out when from and to are given.                                         |
+| `from`                    | string   | First day, YYYY-MM-DD in the workspace time zone. Needs to.                                                                      |
+| `limit`                   | integer  | Posts to return. Defaults to 10.                                                                                                 |
+| `sort`                    | string   | Order of posts. Defaults to engagement. One of `engagement`, `views`, `newest`, `likes`, `comments`, `engagement_rate`.          |
+| `tag_ids`                 | string[] | Only posts with any of these tags, by the IDs from list_tags.                                                                    |
+| `to`                      | string   | Last day, YYYY-MM-DD in the workspace time zone. Needs from.                                                                     |
+
 ### get_post_metrics
 
 **Get post metrics.** Read stored analytics for a post when performance per destination is needed. Returns normalized views, reactions, engagements, impressions, and reach per variant plus post totals, from the stored analytics snapshots. Read-only; triggers no provider calls.
@@ -555,6 +750,19 @@ Access: Read.
 | Argument             | Type   | Description                                    |
 | -------------------- | ------ | ---------------------------------------------- |
 | `post_id` (required) | string | Post ID returned by create_post or list_posts. |
+
+### delete_post_from_network
+
+**Delete post from network.** Delete a published post from one network. The post stays in PostMovo, marked deleted. Returns the deletion's state; read it later with get_post and detail full. Not every network allows it, the answer says so. A person deletes YouTube videos in PostMovo. Needs confirm=true. delete_post removes a post from PostMovo only.
+
+Access: Full, reaches a network.
+
+| Argument                  | Type    | Description                                                         |
+| ------------------------- | ------- | ------------------------------------------------------------------- |
+| `account_id` (required)   | string  | Channel the post was published to, by its ID from list_accounts.    |
+| `post_id` (required)      | string  | Post ID returned by list_posts.                                     |
+| `workspace_id` (required) | string  | Workspace ID returned by list_workspaces.                           |
+| `confirm`                 | boolean | Must be true: a deleted post cannot be brought back on the network. |
 
 ## Comments and Inbox
 
@@ -707,15 +915,17 @@ Access: Full, reaches a network.
 
 Find, upload, fit and tidy workspace media.
 
-| Tool                                              | Access                  | What it does                                                                                                      |
-| ------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [`list_media`](#list_media)                       | Read                    | Find existing workspace assets before uploading or attaching media.                                               |
-| [`get_media`](#get_media)                         | Read                    | Read one workspace media asset when its file details, processing state, usage, or deletion eligibility is needed. |
-| [`upload_media_from_url`](#upload_media_from_url) | Full, reaches a network | Import an externally hosted asset when it is not already in the workspace media library.                          |
-| [`upload_media_base64`](#upload_media_base64)     | Full                    | Upload a local file when the client cannot show a file picker and no public URL is available.                     |
-| [`prepare_media_image`](#prepare_media_image)     | Full                    | Create a separate ready image derivative fitted to a connected account and destination format.                    |
-| [`update_media`](#update_media)                   | Full                    | Update a workspace media asset's favorite flag or alt text.                                                       |
-| [`delete_media`](#delete_media)                   | Full                    | Move a workspace media asset to Trash when list_media reports can_delete.                                         |
+| Tool                                              | Access                  | What it does                                                                                                                  |
+| ------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [`list_media`](#list_media)                       | Read                    | Find existing workspace assets before uploading or attaching media.                                                           |
+| [`get_media`](#get_media)                         | Read                    | Read one workspace media asset when its file details, processing state, usage, or deletion eligibility is needed.             |
+| [`upload_media_from_url`](#upload_media_from_url) | Full, reaches a network | Import an externally hosted asset when it is not already in the workspace media library.                                      |
+| [`create_media_upload`](#create_media_upload)     | Full                    | Prepare the upload of a local file, up to 5 GB, for a client that can send HTTP requests itself, for example curl in a shell. |
+| [`complete_media_upload`](#complete_media_upload) | Full                    | Check and save a file sent with create_media_upload.                                                                          |
+| [`upload_media_base64`](#upload_media_base64)     | Full                    | Upload a local file when the client cannot show a file picker and no public URL is available.                                 |
+| [`prepare_media_image`](#prepare_media_image)     | Full                    | Create a separate ready image derivative fitted to a connected account and destination format.                                |
+| [`update_media`](#update_media)                   | Full                    | Update a workspace media asset's favorite flag or alt text.                                                                   |
+| [`delete_media`](#delete_media)                   | Full                    | Move a workspace media asset to Trash when list_media reports can_delete.                                                     |
 
 ### list_media
 
@@ -753,6 +963,31 @@ Access: Full, reaches a network.
 | `alt_text`                | string | Optional accessible alt text for the media.                                                                                                                             |
 | `filename`                | string | Optional filename to store for display and extension detection.                                                                                                         |
 | `idempotency_key`         | string | Optional replay key scoped to the caller, workspace, and operation. Repeating a call with the same key returns the stored result instead of running the mutation again. |
+
+### create_media_upload
+
+**Create media upload.** Prepare the upload of a local file, up to 5 GB, for a client that can send HTTP requests itself, for example curl in a shell. Returns one request: send the file's bytes with upload.method to upload.url with upload.headers (curl --upload-file), then call complete_media_upload. A client without a shell uses upload_media_from_url, or gives the person the media library from get_dashboard_link and finds the file with list_media afterwards.
+
+Access: Full.
+
+| Argument                  | Type    | Description                                                      |
+| ------------------------- | ------- | ---------------------------------------------------------------- |
+| `filename` (required)     | string  | File name with its extension, such as launch.mp4.                |
+| `mime_type` (required)    | string  | MIME type, such as video/mp4.                                    |
+| `size` (required)         | integer | Exact file size in bytes. The upload is refused when it differs. |
+| `workspace_id` (required) | string  | Workspace ID returned by list_workspaces.                        |
+| `alt_text`                | string  | Description of an image for people who cannot see it.            |
+
+### complete_media_upload
+
+**Complete media upload.** Check and save a file sent with create_media_upload. Returns the media; use its id in create_post once status is stored. A large file answers verifying first.
+
+Access: Full.
+
+| Argument                  | Type   | Description                               |
+| ------------------------- | ------ | ----------------------------------------- |
+| `media_id` (required)     | string | media_id returned by create_media_upload. |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces. |
 
 ### upload_media_base64
 
@@ -914,7 +1149,7 @@ Point the person at the right page in the app or the docs.
 | Tool                                        | Access | What it does                                                                                          |
 | ------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
 | [`get_dashboard_link`](#get_dashboard_link) | Read   | Build a dashboard URL to hand to the user when they should see a visualization themselves.            |
-| [`search_docs`](#search_docs)               | Read   | Search PostMovo documentation and assistant skills when setup, concept, or how-to guidance is needed. |
+| [`search_docs`](#search_docs)               | Read   | Search the full text of the PostMovo documentation when setup, concept, or how-to guidance is needed. |
 
 ### get_dashboard_link
 
@@ -930,7 +1165,7 @@ Access: Read.
 
 ### search_docs
 
-**Search docs.** Search PostMovo documentation and assistant skills when setup, concept, or how-to guidance is needed. Returns matching guide titles, /docs paths, and snippets; resolve paths against the app origin. Backed by a curated offline registry, so it never calls external services.
+**Search docs.** Search the full text of the PostMovo documentation when setup, concept, or how-to guidance is needed. Returns the best matching sections with their title, address and text.
 
 Access: Read.
 
