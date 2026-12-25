@@ -2997,8 +2997,6 @@
 	"postmovo_submit_choose_when": "اختيار وقت النشر",
 	"postmovo_submit_pick_time": "اختيار التاريخ والوقت",
 	"postmovo_submit_write": "أضف نصًا أو وسائط",
-	"postmovo_submit_schedule_one": "جدولة لقناة واحدة",
-	"postmovo_submit_schedule_many": "جدولة للقنوات: {count}",
 	"postmovo_submit_now_one": "نشر في قناة واحدة",
 	"postmovo_submit_now_many": "نشر في القنوات: {count}",
 	"postmovo_submit_queue_one": "إضافة لقائمة قناة واحدة",

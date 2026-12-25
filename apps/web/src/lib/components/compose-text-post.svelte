@@ -135,9 +135,17 @@
 	import { linksInPart, splitText } from '#lib/postmovo/composer/split-text.ts';
 	import { titleFromText, youtubeTitle } from '#lib/postmovo/composer/title-from-text.ts';
 	import SaveIndicator from './save-indicator.svelte';
+	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import AccountStrip from '#lib/postmovo/composer/account-strip.svelte';
 	import ComposerMenu from '#lib/postmovo/composer/composer-menu.svelte';
 	import DestinationRow from '#lib/postmovo/composer/destination-row.svelte';
+	import {
+		divideSettings,
+		joinRowIssues,
+		networkRows,
+		sharedValues,
+		type NetworkRow
+	} from '#lib/postmovo/composer/network-rows.ts';
 	import MediaBar from '#lib/postmovo/composer/media-bar.svelte';
 	import { mediaMisfit } from '#lib/postmovo/composer/media-fit.ts';
 	import {
@@ -217,6 +225,7 @@
 	} from './compose/destination-options';
 	import {
 		isSchedulableInstant,
+		justMissed,
 		workspaceClock,
 		workspaceDateKeyFromISO,
 		workspaceScheduleFromISO,
@@ -669,9 +678,11 @@
 	// A new account joins the draft's destinations; typing and selection stay as they were.
 	async function handleAccountsConnected(accountIDs: string[]) {
 		if (composerDestroyed || !selectedWorkspaceId) return;
-		const selection = [...new Set([...selectedAccountIds, ...accountIDs])];
+		const before = selectedAccountIds;
+		const selection = [...new Set([...before, ...accountIDs])];
 		await loadAccounts(selectedWorkspaceId, selection, true);
 		if (composerDestroyed) return;
+		joinRows(before);
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();
 		composerContentElement
@@ -1051,26 +1062,46 @@
 		});
 	}
 
-	// The accounts whose rows are open, and the one the preview shows.
+	// The accounts of one network share a row.
+	const rows = $derived(networkRows(selectedAccounts));
+	// The networks whose rows are open, and the account the preview shows.
 	const openRows = new SvelteSet<string>();
 	let previewAccountId = $state('');
 	const previewAccount = $derived(
 		selectedAccounts.find((account) => account.id === previewAccountId) ??
-			selectedAccounts[0] ??
+			rows[0]?.accounts[0] ??
 			null
 	);
 	function showRow(account: SocialAccount) {
-		openRows.add(account.id);
-		void capabilityResolver.loadSettings(account);
+		openRows.add(getPlatformKey(account.platform));
 	}
 	function openRow(account: SocialAccount) {
 		previewAccountId = account.id;
 		showRow(account);
 	}
-	function toggleRow(account: SocialAccount) {
-		if (openRows.has(account.id)) openRows.delete(account.id);
-		else openRow(account);
+	function toggleRow(row: NetworkRow) {
+		if (openRows.has(row.id)) openRows.delete(row.id);
+		else openRow(row.accounts.find(({ id }) => id === previewAccountId) ?? row.accounts[0]);
 	}
+	function enterRow({ accounts: [first, ...others] }: NetworkRow) {
+		if (![first, ...others].some(({ id }) => id === previewAccountId)) previewAccountId = first.id;
+	}
+	// An open row reads what its accounts offer once it is known, also for one that
+	// joins it later.
+	const read = new Set<string>();
+	$effect(() => {
+		const opened = rows
+			.filter(({ id }) => openRows.has(id))
+			.flatMap((row) => row.accounts)
+			.filter(({ id }) => capabilityResolver.resolvedCapabilities[id]);
+		const now = new Set(opened.map(({ id }) => id));
+		for (const id of read) if (!now.has(id)) read.delete(id);
+		for (const account of opened) {
+			if (read.has(account.id)) continue;
+			read.add(account.id);
+			untrack(() => capabilityResolver.loadSettings(account));
+		}
+	});
 	// What the networks said when they refused the post this draft is made from.
 	let refusals = $state.raw(untrack(() => refusalsOf(initialPublication?.id)));
 	// A row opens by itself once, when the network first asks for something or has
@@ -1425,8 +1456,10 @@
 		const mediaIDs = activePost
 			? (getVariantMediaIds(account.id, activePost.key) ?? activePost.mediaIds)
 			: [];
+		const own = ownFiles(account.id);
 		return mediaIDs.map((id, index) => ({
 			id,
+			source: own ? id : (activePost?.mediaIds[index] ?? id),
 			label: `${m.compose_uploaded_media()} ${index + 1}`,
 			mimeType: composerMedia.mediaMimeTypes.get(id) ?? 'application/octet-stream',
 			values: { ...(mediaSettingsByAccount[id]?.[account.id] ?? {}) }
@@ -1823,16 +1856,22 @@
 		capabilityResolver.scheduleCapabilityResolve();
 	}
 
-	async function uploadSettingFile(account: SocialAccount, setting: SettingDefinition, file: File) {
+	async function uploadSettingFile(
+		accounts: readonly SocialAccount[],
+		setting: SettingDefinition,
+		file: File
+	) {
 		if (!selectedWorkspaceId) {
 			throw new UserFacingError(m.compose_please_select_workspace());
 		}
 		const uploaded = await uploadMediaFile({ workspaceId: selectedWorkspaceId, file });
-		updateAccountSetting(account, setting.key, uploaded.id);
-		// A network only takes captions together with their language.
-		if (setting.key === 'caption_media_id' && !settingsByAccount[account.id]?.caption_language) {
-			const [own] = postLanguages(getPlatformKey(account.platform), getLocaleTag());
-			updateAccountSetting(account, 'caption_language', own?.value ?? '');
+		for (const account of accounts) {
+			updateAccountSetting(account, setting.key, uploaded.id);
+			// A network only takes captions together with their language.
+			if (setting.key === 'caption_media_id' && !settingsByAccount[account.id]?.caption_language) {
+				const [own] = postLanguages(getPlatformKey(account.platform), getLocaleTag());
+				updateAccountSetting(account, 'caption_language', own?.value ?? '');
+			}
 		}
 	}
 
@@ -2058,11 +2097,21 @@
 		await tick();
 		const row = account
 			? composerContentElement?.querySelector<HTMLElement>(
-					`[data-account-id="${CSS.escape(account.id)}"]`
+					`[data-network="${CSS.escape(account.platform)}"]`
 				)
 			: null;
-		const find = (selector: string, within = row) =>
-			within?.querySelector<HTMLElement>(selector) ?? null;
+		// What the account has for itself, before what it shares with the others of its row.
+		const own =
+			(account &&
+				row?.querySelectorAll<HTMLElement>(`[data-account-id="${CSS.escape(account.id)}"]`)) ||
+			[];
+		const find = (selector: string, within?: HTMLElement) => {
+			for (const place of within ? [within] : [...own, row]) {
+				const found = place?.querySelector<HTMLElement>(selector);
+				if (found) return found;
+			}
+			return null;
+		};
 		const file = issue.mediaId && `[data-composer-media-id="${CSS.escape(issue.mediaId)}"]`;
 		const text = ['body', 'description', 'source_text', 'text'].includes(issue.field ?? '');
 		focusIssueTarget(
@@ -2426,6 +2475,11 @@
 		const choseAccounts = !publication.renditions?.length && selectedAccountIds.length > 0;
 		lastSavedSnapshot = choseAccounts ? '' : getSaveSnapshot();
 		await restoreUnsavedDraft(publication.workspace_id, publication.id, publication.revision);
+		// A draft without a time stays one until its author says otherwise. One that a
+		// network refused or a client approved is there to go out.
+		const goesOut =
+			publication.review_state === 'approved' || Object.keys(refusals).length > 0 || selectedDate;
+		chosenTiming = publication.status === 'draft' && !goesOut ? 'draft' : '';
 	}
 
 	async function initializeComposer() {
@@ -2906,10 +2960,65 @@
 				activeVariantAccountId = null;
 			}
 		} else {
-			selectedAccountIds = [...selectedAccountIds, id];
+			const before = selectedAccountIds;
+			selectedAccountIds = [...before, id];
+			joinRows(before);
 		}
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();
+	}
+
+	/** An account that joins the row of its network starts with what was set there. */
+	function joinRows(before: readonly string[], keep: ReadonlySet<string> = new Set()) {
+		const joined = selectedAccounts.filter(({ id }) => !before.includes(id) && !keep.has(id));
+		for (const account of joined) {
+			const like = selectedAccounts.find(
+				(other) =>
+					before.includes(other.id) &&
+					getPlatformKey(other.platform) === getPlatformKey(account.platform)
+			);
+			if (like) followAccount(account, like);
+		}
+	}
+	function followAccount(account: SocialAccount, like: SocialAccount) {
+		const description = nativeDescriptionKey(like);
+		const settings = visibleSettings(like);
+		const taken = (values: ComposerSettings | undefined) => {
+			const { [description ?? '']: _, ...others } = sharedValues(settings, values);
+			return others;
+		};
+		settingsByAccount = {
+			...settingsByAccount,
+			[account.id]: { ...settingsByAccount[account.id], ...taken(settingsByAccount[like.id]) }
+		};
+		segmentSettingsByPost = Object.fromEntries(
+			Object.entries(segmentSettingsByPost).map(([key, values]) => [
+				key,
+				values[like.id] ? { ...values, [account.id]: taken(values[like.id]) } : values
+			])
+		);
+		mediaSettingsByAccount = Object.fromEntries(
+			Object.entries(mediaSettingsByAccount).map(([key, values]) => [
+				key,
+				values[like.id] ? { ...values, [account.id]: taken(values[like.id]) } : values
+			])
+		);
+		const { [account.id]: _, ...formats } = requestedOutputProfiles;
+		const format = requestedOutputProfiles[like.id];
+		requestedOutputProfiles = format ? { ...formats, [account.id]: format } : formats;
+		formatLockedByAccount = {
+			...formatLockedByAccount,
+			[account.id]: Boolean(formatLockedByAccount[like.id])
+		};
+		posts = posts.map((post) => {
+			const link = post.link?.destinations[like.id];
+			return post.link && link
+				? {
+						...post,
+						link: { ...post.link, destinations: { ...post.link.destinations, [account.id]: link } }
+					}
+				: post;
+		});
 	}
 
 	/** PostMovo fork: every account but those the plan locks. */
@@ -2919,7 +3028,9 @@
 	}
 
 	function selectAllAccounts() {
+		const before = selectedAccountIds;
 		selectedAccountIds = openAccountIds();
+		joinRows(before);
 		selectedSocialSetId = '';
 		scheduleAutoSave();
 		capabilityResolver.scheduleCapabilityResolve();
@@ -2984,6 +3095,7 @@
 				upload.target.variantAccountId !== null &&
 				!nextAccountIds.includes(upload.target.variantAccountId)
 		);
+		const before = selectedAccountIds;
 		selectedAccountIds = nextAccountIds;
 
 		requestedOutputProfiles = Object.fromEntries(
@@ -3020,6 +3132,20 @@
 					])
 				)
 			])
+		);
+		// What the group says about an account counts more than the row it joins.
+		joinRows(
+			before,
+			new Set(
+				(set.accounts ?? [])
+					.filter(
+						(membership) =>
+							membership.default_output_profile ||
+							Object.keys(membership.default_settings ?? {}).length > 0 ||
+							Object.keys(membership.default_segment_settings ?? {}).length > 0
+					)
+					.map((membership) => membership.social_account_id)
+			)
 		);
 		activeVariantAccountId = null;
 		pruneMediaOnlyDestinations();
@@ -3584,6 +3710,7 @@
 			workspaceSettingsError = error;
 			return false;
 		}
+		catchUp();
 		const scheduledAt = getScheduledAt();
 		if (selectedDate && selectedTime && !scheduledAt) {
 			error = m.compose_invalid_timezone_time();
@@ -3671,6 +3798,7 @@
 				workspaceSettingsError = error;
 				return;
 			}
+			catchUp();
 			scheduledAt = getScheduledAt();
 			if (!scheduledAt) {
 				error =
@@ -3955,20 +4083,23 @@
 			uploads: composerMedia.pasteMediaUploads.map(({ target }) => target.postKey)
 		});
 
-	function setThread(account: SocialAccount, on: boolean) {
-		if (!on) leaveThread(account);
-		else if (isThread) selectDestinationFormat(account, '');
-		else splitPost(account);
+	function setThread(accounts: readonly SocialAccount[], on: boolean) {
+		if (!on) leaveThread(accounts);
+		else if (isThread) for (const account of accounts) selectDestinationFormat(account, '');
+		else splitPost(accounts);
 	}
 
 	/** Cuts the post for every account it is too long for. Where it fits, it stays whole. */
-	function splitPost(account: SocialAccount) {
+	function splitPost(accounts: readonly SocialAccount[]) {
 		const [source] = posts;
 		const shares = (item: SocialAccount) => !nativeHasCustomText(item);
 		const long = selectedAccounts.filter(
 			(item) => takesThreads(item) && shares(item) && overLimit(item)
 		);
-		const cutFor = long.some(({ id }) => id === account.id) ? long : [account];
+		const asked = new Set(accounts.map(({ id }) => id));
+		const cutFor = long.some(({ id }) => asked.has(id))
+			? [...long, ...accounts.filter((item) => !long.includes(item))]
+			: accounts;
 		const limits = uniquePlatformLimits(cutFor, capabilityResolver.resolvedCapabilities);
 		const parts = splitText({ body: source.content, mentions: source.mentions?.spans }, 1, (text) =>
 			Math.max(...limits.map(({ key, limit }) => platformTextLength(key, text) / limit))
@@ -3980,12 +4111,16 @@
 				return format && !isThreadFormat(format) ? [[item.id, format]] : [];
 			})
 		);
-		const { [account.id]: _, ...others } = requestedOutputProfiles;
-		requestedOutputProfiles = { ...others, ...formats };
+		requestedOutputProfiles = {
+			...Object.fromEntries(
+				Object.entries(requestedOutputProfiles).filter(([id]) => !asked.has(id))
+			),
+			...formats
+		};
 		formatLockedByAccount = {
 			...formatLockedByAccount,
 			...Object.fromEntries(Object.keys(formats).map((id) => [id, true])),
-			[account.id]: false
+			...Object.fromEntries(accounts.map(({ id }) => [id, false]))
 		};
 		if (parts.length < 2) {
 			activePostIndex = 0;
@@ -4038,15 +4173,17 @@
 		capabilityResolver.scheduleCapabilityResolve();
 	}
 
-	function leaveThread(account: SocialAccount) {
+	function leaveThread(accounts: readonly SocialAccount[]) {
+		const leaving = accounts.map(({ id }) => id);
 		const others = selectedAccounts.some(
-			(item) => item.id !== account.id && takesThreads(item) && postsAsThread(item)
+			(item) => !leaving.includes(item.id) && takesThreads(item) && postsAsThread(item)
 		);
 		if (others || !beforeSplit || !saysTheSame(beforeSplit.made, writtenNow())) {
-			selectDestinationFormat(
-				account,
-				onePostFormat(account) ?? `${getPlatformKey(account.platform)}.post`
-			);
+			for (const account of accounts)
+				selectDestinationFormat(
+					account,
+					onePostFormat(account) ?? `${getPlatformKey(account.platform)}.post`
+				);
 			return;
 		}
 		const { source, oneCut } = beforeSplit;
@@ -4055,7 +4192,7 @@
 		variants = normalizeVariantsMap(variants, posts);
 		linkUrl = firstComposerURL(source.content);
 		activePostIndex = 0;
-		const back = new Set([account.id, ...oneCut]);
+		const back = new Set([...leaving, ...oneCut]);
 		requestedOutputProfiles = Object.fromEntries(
 			Object.entries(requestedOutputProfiles).filter(([id]) => !back.has(id))
 		);
@@ -4234,6 +4371,27 @@
 			accountTextChanged(post, posts.indexOf(post), value, account);
 		}
 	}
+	// Several accounts show their texts side by side; one follows the post until it is changed.
+	const openTexts = new SvelteSet<string>();
+	function rowHasOwnText({ id, accounts }: NetworkRow): boolean {
+		return (accounts.length > 1 && openTexts.has(id)) || accounts.some(nativeHasCustomText);
+	}
+	function setRowText({ id, accounts }: NetworkRow, on: boolean) {
+		const [only, ...others] = accounts;
+		if (!others.length) {
+			setOwnText(only, on);
+			return;
+		}
+		if (on) {
+			openTexts.add(id);
+			for (const account of accounts) if (setAside.has(account.id)) setOwnText(account, true);
+			return;
+		}
+		openTexts.delete(id);
+		for (const account of accounts)
+			if (nativeHasCustomText(account)) setOwnText(account, false);
+			else setAside.delete(account.id);
+	}
 	function resetOwnText(account: SocialAccount) {
 		const key = nativeDescriptionKey(account);
 		if (key && nativeHasCaptionOverride(account)) {
@@ -4355,10 +4513,20 @@
 		if (timing !== 'schedule' || !selectedDate || !selectedTime) return '';
 		const instant = getScheduledAt();
 		if (!instant) return m.compose_invalid_timezone_time();
-		return isSchedulableInstant(instant, effectiveRandomDelayMinutes)
+		return isSchedulableInstant(instant, effectiveRandomDelayMinutes) ||
+			justMissed(instant, effectiveRandomDelayMinutes)
 			? ''
 			: scheduleTooSoonMessage();
 	});
+	/** A time that passed while the post was being finished moves to the next possible one. */
+	function catchUp() {
+		const instant = getScheduledAt();
+		const next = instant && justMissed(instant, effectiveRandomDelayMinutes);
+		const moved = next && workspaceScheduleFromISO(next, scheduleTimezoneLabel);
+		if (!moved) return;
+		selectedDate = moved.date;
+		selectedTime = moved.time;
+	}
 
 	/** Chosen accounts whose own time is too soon. */
 	const ownTimeProblems = $derived.by(() => {
@@ -4521,10 +4689,9 @@
 			return { ...checks, label: m.common_save_changes(), run: () => void saveEditedPost() };
 		return {
 			...checks,
-			label:
-				count === 1
-					? m.postmovo_submit_schedule_one()
-					: m.postmovo_submit_schedule_many({ count: String(count) }),
+			label: Object.keys(ownTimesToSend()).length
+				? m.postmovo_submit_schedule_own()
+				: m.postmovo_submit_schedule_at({ time: formatScheduledDisplay() }),
 			run: () => publish(false)
 		};
 	});
@@ -4958,6 +5125,17 @@
 			capabilityResolver.resolvedCapabilities[account.id]?.output_profile ||
 			''
 		);
+	}
+	function rowFormat({ accounts }: NetworkRow): string {
+		const labels = new Set(accounts.map(formatLabel));
+		return labels.size === 1 ? [...labels].join() : '';
+	}
+	/** The account of a row with the least room left. */
+	function rowUsage({ accounts }: NetworkRow) {
+		return accounts
+			.flatMap((account) => textUsage(account) ?? [])
+			.toSorted((left, right) => right.count / right.limit - left.count / left.limit)
+			.at(0);
 	}
 	function rowIssues(account: SocialAccount): string[] {
 		// Files the network cannot take at all are the one thing to solve first.
@@ -5511,57 +5689,46 @@
 	{/if}
 {/snippet}
 
-<!-- What is set for one account alone. -->
-{#snippet accountForm(account: SocialAccount)}
+<!-- Fields of one account, or those that several accounts of a network share. -->
+{#snippet settingsOf(
+	accounts: readonly SocialAccount[],
+	fields: SettingDefinition[],
+	first?: readonly string[]
+)}
+	{@const account = accounts[0]}
 	{@const resolved = capabilityResolver.resolvedCapabilities[account.id]}
+	{@const keys = new Set(fields.map((field) => field.key))}
 	{@const preview = previewForAccount(account)}
-	{#if refusals[account.id]}
-		<InlineNotice
-			tone="warning"
-			size="compact"
-			message={refusals[account.id]}
-			onDismiss={() => (refusals = { ...refusals, [account.id]: '' })}
-		/>
-	{/if}
-	{#if resolved?.posting_as}
-		<p class="text-muted-foreground">{m.compose_posting_to({ name: resolved.posting_as })}</p>
-	{/if}
-	{#if accountUsesManualFormat(account)}
-		<ChoiceBar
-			value={formatChoiceValue(account)}
-			options={destinationFormatOptions(account)}
-			label={m.compose_format_for_account({ account: accountContextLabel(account) })}
-			disabled={isSubmitting}
-			onpick={(value) => selectDestinationFormat(account, value)}
-			testId="composer-format-choice"
-		/>
-	{/if}
-	{#if formatValue(account) === 'facebook.reel'}
-		<p class="text-xs text-muted-foreground">{m.postmovo_format_facebook_reel()}</p>
-	{:else if formatValue(account) === 'youtube.short'}
-		<p class="text-xs text-muted-foreground">{m.postmovo_format_youtube_short()}</p>
-	{/if}
+	{@const files = mediaForSettings(account)}
 	<DestinationSettings
 		{account}
-		settings={settingsFieldsFor(account)}
-		first={leadingSettings(getPlatformKey(account.platform))}
+		settings={fields}
+		{first}
 		values={dialogSettingsForAccount(account)}
-		mediaItems={mediaForSettings(account)}
-		mediaValues={Object.fromEntries(
-			mediaForSettings(account).map((item) => [item.id, item.values])
-		)}
-		notices={resolved?.notices ?? []}
+		mediaItems={files}
+		mediaValues={Object.fromEntries(files.map((item) => [item.id, item.values]))}
+		notices={(resolved?.notices ?? []).filter(({ after }) => !after || keys.has(after))}
 		optionGroups={capabilityResolver.destinationOptionsByAccount[account.id] ?? {}}
 		optionNextCursors={capabilityResolver.destinationOptionCursorsByAccount[account.id] ?? {}}
-		loading={!resolved && !capabilityResolver.capabilityResolveError}
+		loading={accounts.some(({ id }) => !capabilityResolver.resolvedCapabilities[id]) &&
+			!capabilityResolver.capabilityResolveError}
 		optionsLoading={capabilityResolver.destinationOptionsLoadingAccountIds.has(account.id)}
-		optionsError={capabilityResolver.destinationOptionsErrors[account.id] ?? ''}
+		optionsError={fields.some((field) => field.options_source)
+			? (capabilityResolver.destinationOptionsErrors[account.id] ?? '')
+			: ''}
 		formatValue={formatValue(account)}
 		textCardSavedPreview={savedCardPreviews[account.id]}
 		textCardText={preview.segments.map((segment) => segment.text).join('\n\n')}
 		textCardAttachmentCount={preview.media.length}
-		onChange={(key, value) => updateAccountSetting(account, key, value)}
-		onMediaChange={(mediaId, key, value) => updateMediaAccountSetting(account, mediaId, key, value)}
+		onChange={(key, value) => accounts.forEach((item) => updateAccountSetting(item, key, value))}
+		onMediaChange={(mediaId, key, value) => {
+			const place = files.findIndex((item) => item.id === mediaId);
+			// An account can hold a smaller copy of the same file.
+			for (const item of accounts) {
+				const file = mediaForSettings(item)[place];
+				if (file) updateMediaAccountSetting(item, file.id, key, value);
+			}
+		}}
 		onOptionSearch={(setting, search) => {
 			if (setting.options_source)
 				void capabilityResolver.loadDestinationOptions(
@@ -5582,66 +5749,184 @@
 				);
 		}}
 		onRetry={() => void capabilityResolver.loadDestinationOptions(account, true)}
-		onFileChange={(setting, file) => uploadSettingFile(account, setting, file)}
-		onEditCover={videoCover.takesCover(account.id) ? () => videoCover.edit(account.id) : undefined}
+		onFileChange={(setting, file) => uploadSettingFile(accounts, setting, file)}
+		onEditCover={videoCover.takesCover(account.id)
+			? () => videoCover.edit(accounts.map(({ id }) => id))
+			: undefined}
 		emptyTitle={titleWhenEmpty(account)}
 	/>
-	{#each posts as post, i (post.key)}
-		{#if post.poll}
-			<PreviewPollEditor
-				value={post.poll}
-				destination={pollDestinationFor(post, account)}
-				settings={pollProjection(post, account).settings}
-				disabled={isSubmitting}
-				onChange={(poll) => updateSharedPoll(post, poll)}
-				onLegacyChange={(changes) => updatePreviewSettings(account, i, changes)}
-				onCustomizeText={() => customizePollText(post, account)}
+{/snippet}
+
+<!-- Text or files of each account of a row, under its name where there are several. -->
+{#snippet ownParts(accounts: readonly SocialAccount[], part: 'text' | 'files')}
+	{#each accounts as account (account.id)}
+		{@const changed = part === 'text' && accounts.length > 1 && nativeHasCustomText(account)}
+		<div class="grid gap-1.5" data-account-id={account.id}>
+			{#if accounts.length > 1}
+				<span class="flex min-h-7 items-center gap-2">
+					{@render accountName(account)}
+					{#if changed}
+						<Button
+							variant="ghost"
+							size="sm"
+							class="ms-auto"
+							disabled={isSubmitting}
+							onclick={() => resetOwnText(account)}>{m.postmovo_composer_use_post_text()}</Button
+						>
+					{/if}
+				</span>
+			{/if}
+			<Card.Root data-slot="content-box">
+				{#each part === 'text' && joinedDescriptionKey(account) ? posts.slice(0, 1) : posts as post, i (post.key)}
+					{@render contentPart(post, i, account, part)}
+				{/each}
+			</Card.Root>
+		</div>
+	{/each}
+{/snippet}
+
+{#snippet accountName(account: SocialAccount)}
+	<SocialAccountAvatar
+		name={socialAccountName(account)}
+		platform={account.platform}
+		avatarUrl={account.account_avatar_url}
+		size="sm"
+	/>
+	<span class="min-w-0 truncate font-medium">{socialAccountName(account)}</span>
+{/snippet}
+
+{#snippet formatBar(accounts: readonly SocialAccount[])}
+	<ChoiceBar
+		value={formatChoiceValue(accounts[0])}
+		options={destinationFormatOptions(accounts[0])}
+		label={m.compose_format_for_account({
+			account:
+				accounts.length > 1
+					? destinationPlatformName(accounts[0])
+					: accountContextLabel(accounts[0])
+		})}
+		disabled={isSubmitting}
+		onpick={(value) => accounts.forEach((item) => selectDestinationFormat(item, value))}
+		testId="composer-format-choice"
+	/>
+{/snippet}
+
+<!-- What is set for the accounts of one network. -->
+{#snippet rowForm(row: NetworkRow)}
+	{@const { accounts } = row}
+	{@const several = accounts.length > 1}
+	{@const divided = divideSettings(
+		accounts.map((account) => ({
+			id: account.id,
+			settings: settingsFieldsFor(account),
+			values: dialogSettingsForAccount(account),
+			files: mediaForSettings(account)
+		}))
+	)}
+	{@const first = accounts[0]}
+	{@const oneFormat =
+		new Set(
+			accounts.map((account) =>
+				JSON.stringify([formatChoiceValue(account), destinationFormatOptions(account)])
+			)
+		).size === 1}
+	{@const threaded = accounts.filter(takesThreads)}
+	{#each accounts as account (account.id)}
+		{#if refusals[account.id]}
+			<InlineNotice
+				tone="warning"
+				size="compact"
+				label={several ? socialAccountName(account) : undefined}
+				message={refusals[account.id]}
+				onDismiss={() => (refusals = { ...refusals, [account.id]: '' })}
 			/>
 		{/if}
+		{@const postingAs = capabilityResolver.resolvedCapabilities[account.id]?.posting_as}
+		{#if postingAs}
+			<p class="text-muted-foreground">{m.compose_posting_to({ name: postingAs })}</p>
+		{/if}
 	{/each}
-	{#if takesThreads(account)}
-		{@const alone = !isThread && nativeHasCustomText(account)}
+	{#if accountUsesManualFormat(first) && oneFormat}{@render formatBar(accounts)}{/if}
+	{#if oneFormat && formatValue(first) === 'facebook.reel'}
+		<p class="text-xs text-muted-foreground">{m.postmovo_format_facebook_reel()}</p>
+	{:else if oneFormat && formatValue(first) === 'youtube.short'}
+		<p class="text-xs text-muted-foreground">{m.postmovo_format_youtube_short()}</p>
+	{/if}
+	{@render settingsOf(accounts, divided.shared, leadingSettings(row.id))}
+	{#each accounts as account, place (account.id)}
+		{@const own = divided.own[place]}
+		{#if several && (own.length || (accountUsesManualFormat(account) && !oneFormat))}
+			<section
+				class="grid gap-3 border-t pt-3"
+				aria-label={socialAccountName(account)}
+				data-account-id={account.id}
+				data-testid="composer-account-settings"
+			>
+				<span class="flex items-center gap-2">{@render accountName(account)}</span>
+				{#if accountUsesManualFormat(account) && !oneFormat}{@render formatBar([account])}{/if}
+				{@render settingsOf([account], own)}
+			</section>
+		{/if}
+		{#each posts as post, i (post.key)}
+			{#if post.poll}
+				<PreviewPollEditor
+					value={post.poll}
+					destination={pollDestinationFor(post, account)}
+					settings={pollProjection(post, account).settings}
+					disabled={isSubmitting}
+					onChange={(poll) => updateSharedPoll(post, poll)}
+					onLegacyChange={(changes) => updatePreviewSettings(account, i, changes)}
+					onCustomizeText={() => customizePollText(post, account)}
+				/>
+			{/if}
+		{/each}
+	{/each}
+	{#if threaded.length}
+		{@const alone = !isThread && threaded.every(nativeHasCustomText)}
 		<SwitchRow
-			label={!isThread && !alone && overLimit(account)
+			label={!isThread && !alone && threaded.some(overLimit)
 				? m.postmovo_thread_split()
 				: m.postmovo_thread_post()}
 			description={alone ? m.postmovo_thread_own_text() : ''}
 			icon="layout"
-			checked={postsAsThread(account)}
+			checked={threaded.some(postsAsThread)}
 			disabled={isSubmitting || alone}
-			onchange={(on) => setThread(account, on)}
+			onchange={(on) =>
+				setThread(
+					on && !isThread ? threaded.filter((account) => !nativeHasCustomText(account)) : threaded,
+					on
+				)}
 			testId="composer-thread-switch"
 		/>
 	{/if}
-	{#if !isTextlessStory(account)}
+	{#if !accounts.every(isTextlessStory)}
 		<SwitchRow
 			label={m.postmovo_composer_own_text()}
 			icon="edit"
-			checked={nativeHasCustomText(account)}
+			checked={rowHasOwnText(row)}
 			disabled={isSubmitting}
-			onchange={(on) => setOwnText(account, on)}
+			onchange={(on) => setRowText(row, on)}
 			testId="composer-own-text"
 		>
-			<Card.Root data-slot="content-box">
-				{#each joinedDescriptionKey(account) ? posts.slice(0, 1) : posts as post, i (post.key)}
-					{@render contentPart(post, i, account, 'text')}
-				{/each}
-			</Card.Root>
+			<div class="grid gap-3">
+				{@render ownParts(
+					accounts.filter((account) => !isTextlessStory(account)),
+					'text'
+				)}
+			</div>
 		</SwitchRow>
 	{/if}
 	<SwitchRow
 		label={m.postmovo_composer_own_media()}
 		icon="image"
-		checked={ownFiles(account.id)}
+		checked={accounts.some(({ id }) => ownFiles(id))}
 		disabled={isSubmitting}
-		onchange={(on) => setOwnFiles(account, on)}
+		onchange={(on) => accounts.forEach((account) => setOwnFiles(account, on))}
 		testId="composer-own-media"
 	>
-		<Card.Root data-slot="content-box">
-			{#each posts as post, i (post.key)}
-				{@render contentPart(post, i, account, 'files')}
-			{/each}
-		</Card.Root>
+		<div class="grid gap-3">
+			{@render ownParts(accounts, 'files')}
+		</div>
 	</SwitchRow>
 {/snippet}
 
@@ -5757,6 +6042,7 @@
 							{accounts}
 							{selectedAccountIds}
 							issues={accountIssues}
+							{refusals}
 							{misfits}
 							disabled={savingEdits || isSubmitting}
 							loading={accountControlLoading}
@@ -5910,18 +6196,18 @@
 
 				{#if selectedAccounts.length > 0}
 					<Card.Root data-slot="destination-list" data-testid="composer-destinations">
-						{#each selectedAccounts as account (account.id)}
+						{#each rows as row (row.id)}
 							<DestinationRow
-								{account}
-								format={formatLabel(account)}
-								usage={textUsage(account)}
-								issues={rowIssues(account)}
-								open={openRows.has(account.id)}
-								onToggle={() => toggleRow(account)}
-								onEnter={() => (previewAccountId = account.id)}
+								accounts={row.accounts}
+								format={rowFormat(row)}
+								usage={rowUsage(row)}
+								issues={joinRowIssues(row.accounts, rowIssues)}
+								open={openRows.has(row.id)}
+								onToggle={() => toggleRow(row)}
+								onEnter={() => enterRow(row)}
 							>
-								{#snippet solve()}
-									{#if accountNeedsReconnect(account)}
+								{#snippet solve(issue)}
+									{#each issue.accounts.filter(accountNeedsReconnect) as account (account.id)}
 										<Button
 											variant="outline"
 											size="sm"
@@ -5929,16 +6215,16 @@
 											data-testid="composer-account-recovery"
 											>{m.postmovo_publish_reconnect_channel()}</Button
 										>
-									{/if}
+									{/each}
 									<Button
 										variant="outline"
 										size="sm"
 										disabled={isSubmitting || savingEdits}
-										onclick={() => toggleAccount(account.id)}
+										onclick={() => issue.accounts.forEach(({ id }) => toggleAccount(id))}
 										data-testid="composer-leave-out">{m.postmovo_composer_leave_out()}</Button
 									>
 								{/snippet}
-								{@render accountForm(account)}
+								{@render rowForm(row)}
 							</DestinationRow>
 						{/each}
 					</Card.Root>
@@ -6005,7 +6291,7 @@
 			</SubmitBar>
 		</div>
 		<PreviewPane
-			accounts={selectedAccounts}
+			accounts={rows.flatMap((row) => row.accounts)}
 			shown={previewAccount}
 			model={previewAccount ? previewForAccount(previewAccount) : undefined}
 			editor={{ card: nativeLinkCard }}

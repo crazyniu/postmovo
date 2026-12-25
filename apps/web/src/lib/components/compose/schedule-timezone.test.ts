@@ -1,6 +1,8 @@
 import { CalendarDate } from '@internationalized/date';
 import { describe, expect, it } from 'vitest';
 import {
+	isSchedulableInstant,
+	justMissed,
 	workspaceScheduleDropToMinute,
 	workspaceScheduleFromISO,
 	workspaceScheduleMoveToDate,
@@ -86,5 +88,19 @@ describe('dropping a post onto a calendar week time', () => {
 		const date = new CalendarDate(2027, 3, 14);
 		expect(workspaceScheduleDropToMinute(date, 150, 'America/New_York')).toBeUndefined();
 		expect(workspaceScheduleDropToMinute(date, 1440, 'America/New_York')).toBeUndefined();
+	});
+});
+
+describe('a time that passed while the post was being finished', () => {
+	const now = Date.parse('2027-03-14T09:03:20.000Z');
+
+	it.each([0, 15])('moves to one the server takes, with a random delay of %i minutes', (delay) => {
+		const chosen = new Date(now + delay * 60_000 - 3 * 60_000).toISOString();
+		const next = justMissed(chosen, delay, now);
+		expect(next && isSchedulableInstant(next, delay, now)).toBe(true);
+	});
+	it('leaves a possible time alone, and never revives one long gone', () => {
+		expect(justMissed('2027-03-14T09:04:00.000Z', 0, now)).toBeUndefined();
+		expect(justMissed('2027-03-14T08:50:00.000Z', 0, now)).toBeUndefined();
 	});
 });

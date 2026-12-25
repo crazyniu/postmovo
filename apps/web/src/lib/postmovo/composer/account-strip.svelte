@@ -1,10 +1,11 @@
 <script lang="ts">
-	// Where a post goes: every account as its picture, bright when chosen. A
-	// search, a group and a network narrow the row. An account that cannot take
-	// the attached files is faded and says why.
+	// Where a post goes: every account as its picture, bright when chosen, the
+	// accounts of a network together. A search, a group and networks narrow the
+	// row. An account that cannot take the attached files is faded and says why.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
+	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { Input } from '@openpost/ui/components/input';
 	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import { Tip } from '@openpost/ui/components/tooltip';
@@ -25,6 +26,8 @@
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { channelGroupsQueryOptions, saveChannelGroup } from '../channel-groups/api.ts';
 	import { groupAccountIds, type ChannelGroup } from '../channel-groups/groups.ts';
+	import { networkPlace } from '../channel-networks.ts';
+	import CheckMenu from '../kit/check-menu.svelte';
 	import FormSection from '../kit/form-section.svelte';
 	import type { PickOption } from '../kit/options.ts';
 	import PickMenu from '../kit/pick-menu.svelte';
@@ -36,6 +39,8 @@
 		selectedAccountIds: readonly string[];
 		/** What stops a chosen account from publishing, by account. */
 		issues?: Readonly<Record<string, readonly string[]>>;
+		/** What a network said when it refused this post before, by account. */
+		refusals?: Readonly<Record<string, string>>;
 		/** Why an account cannot take the attached files, by account. */
 		misfits?: Readonly<Record<string, string>>;
 		disabled?: boolean;
@@ -53,6 +58,7 @@
 		accounts,
 		selectedAccountIds,
 		issues = {},
+		refusals = {},
 		misfits = {},
 		disabled = false,
 		loading = false,
@@ -69,7 +75,7 @@
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
 
 	let search = $state('');
-	let network = $state(everyone);
+	let networks = $state.raw<string[]>([]);
 	let groupId = $state(everyone);
 
 	const groupsQuery = createQuery(() => channelGroupsQueryOptions(workspaceId));
@@ -84,19 +90,28 @@
 			count: members?.length ?? 0
 		}))
 	]);
-	const networkOptions = $derived<PickOption[]>([
-		{ value: everyone, label: m.postmovo_posts_all_platforms() },
-		...[...new Set(accounts.map((account) => getPlatformKey(account.platform)))]
-			.map((platform) => ({ value: platform, label: getPlatformName(platform), platform }))
-			.sort((a, b) => a.label.localeCompare(b.label))
-	]);
+	const ordered = $derived(
+		[...accounts].sort(
+			(a, b) =>
+				networkPlace(getPlatformKey(a.platform)) - networkPlace(getPlatformKey(b.platform)) ||
+				socialAccountName(a).localeCompare(socialAccountName(b))
+		)
+	);
+	const networkOptions = $derived<PickOption[]>(
+		[...new Set(ordered.map((account) => getPlatformKey(account.platform)))].map((platform) => ({
+			value: platform,
+			label: getPlatformName(platform),
+			platform,
+			count: ordered.filter((account) => getPlatformKey(account.platform) === platform).length
+		}))
+	);
 	const shown = $derived.by(() => {
 		const members = group ? new Set(groupAccountIds(group)) : null;
 		return matchingChannels(
-			accounts.filter(
+			ordered.filter(
 				(account) =>
 					(!members || members.has(account.id)) &&
-					(network === everyone || getPlatformKey(account.platform) === network)
+					(!networks.length || networks.includes(getPlatformKey(account.platform)))
 			),
 			search,
 			(account) => [destinationAccountLabel(account), account.platform]
@@ -104,6 +119,11 @@
 	});
 	const unfit = $derived(
 		shown.filter((account) => misfits[account.id] && !selected.has(account.id))
+	);
+
+	/** Chosen accounts the filters leave out of sight. They still get the post. */
+	const outOfSight = $derived(
+		ordered.filter((account) => selected.has(account.id) && !shown.includes(account)).length
 	);
 
 	function pickGroup(id: string) {
@@ -117,7 +137,7 @@
 	}
 	function clear() {
 		search = '';
-		network = everyone;
+		networks = [];
 		groupId = everyone;
 		onClear();
 	}
@@ -142,11 +162,13 @@
 	}
 
 	const filtered = $derived(
-		Boolean(search.trim() || network !== everyone || groupId !== everyone || selected.size)
+		Boolean(search.trim() || networks.length || groupId !== everyone || selected.size)
 	);
 	function about(account: SocialAccount): string[] {
 		const locked = plan.locked.has(account.id) ? m.postmovo_plan_locked_channel() : '';
-		const problems = selected.has(account.id) ? (issues[account.id] ?? []) : [];
+		const problems = selected.has(account.id)
+			? [...(issues[account.id] ?? []), refusals[account.id] ?? '']
+			: [account.needs_reconnect ? m.postmovo_connections_needs_reconnect() : ''];
 		return [
 			destinationAccountLabel(account),
 			locked,
@@ -176,11 +198,12 @@
 			<DropdownMenu.Item onSelect={pickAll}>{m.common_select_all()}</DropdownMenu.Item>
 		{/snippet}
 	</PickMenu>
-	<PickMenu
+	<CheckMenu
 		label={m.calendar_platform_filter()}
-		value={network}
+		all={m.postmovo_posts_all_platforms()}
 		options={networkOptions}
-		onpick={(value) => (network = value)}
+		chosen={networks}
+		onchange={(chosen) => (networks = chosen)}
 		testId="composer-networks"
 	/>
 	<Tip label={m.postmovo_composer_accounts_clear()}>
@@ -256,20 +279,21 @@
 							avatarUrl={account.account_avatar_url}
 							size="lg"
 						/>
-						{#if on && (issues[account.id]?.length || misfits[account.id])}
+						{#if on ? issues[account.id]?.length || misfits[account.id] || refusals[account.id] : account.needs_reconnect}
 							<span data-slot="account-pick-mark" aria-hidden="true"></span>
 						{/if}
 					</button>
 				{/snippet}
 			</Tip>
 		{:else}
-			<p class="py-2.5 text-muted-foreground" role="status">
-				{loading
-					? m.common_loading()
-					: accounts.length
-						? m.account_picker_no_matches()
-						: m.postmovo_publish_no_channels()}
-			</p>
+			{#if loading}
+				<span class="sr-only" role="status">{m.common_loading()}</span>
+				{#each { length: 6 }, place (place)}<Skeleton class="size-10 rounded-full" />{/each}
+			{:else}
+				<p class="py-2.5 text-muted-foreground" role="status">
+					{accounts.length ? m.account_picker_no_matches() : m.postmovo_publish_no_channels()}
+				</p>
+			{/if}
 		{/each}
 		{#if onConnect}
 			<Tip label={m.postmovo_sidebar_connect_channel()}>
@@ -288,6 +312,13 @@
 			</Tip>
 		{/if}
 	</div>
+	{#if outOfSight}
+		<p class="text-muted-foreground" role="status" data-testid="composer-accounts-hidden">
+			{outOfSight === 1
+				? m.postmovo_composer_accounts_hidden_one()
+				: m.postmovo_composer_accounts_hidden_many({ count: String(outOfSight) })}
+		</p>
+	{/if}
 	{#if unfit.length}
 		<p class="text-muted-foreground" data-testid="composer-accounts-unfit">
 			{m.postmovo_composer_accounts_unfit({

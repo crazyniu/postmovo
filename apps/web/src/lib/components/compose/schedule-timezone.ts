@@ -103,6 +103,24 @@ export function isSchedulableInstant(
 	return isFutureSchedule(scheduledAt, now + Math.max(0, randomDelayMinutes) * 60_000);
 }
 
+const MISSED_MINUTES = 10;
+
+/**
+ * The next whole minute the server takes, for a time that was possible until a
+ * few minutes ago. Undefined for a time that still works or passed long ago.
+ */
+export function justMissed(
+	scheduledAt: string,
+	randomDelayMinutes: number,
+	now = Date.now()
+): string | undefined {
+	const earliest = now + Math.max(0, randomDelayMinutes) * 60_000;
+	const late = earliest - Date.parse(scheduledAt);
+	if (!(late >= 0 && late <= MISSED_MINUTES * 60_000)) return undefined;
+	// Two minutes on, so that saving the post does not use the time up again.
+	return new Date((Math.floor(earliest / 60_000) + 2) * 60_000).toISOString();
+}
+
 /** Moves an API instant to another workspace-local date while preserving its wall time. */
 export function workspaceScheduleMoveToDate(
 	value: string,

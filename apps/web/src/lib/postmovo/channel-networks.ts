@@ -57,6 +57,12 @@ const popularNetworks: readonly string[] = [
 	'twitch'
 ];
 
+/** Where a network stands among the offered ones; an unknown one comes last. */
+export function networkPlace(platform: string): number {
+	const index = networks.indexOf(platform);
+	return index < 0 ? networks.length : index;
+}
+
 /** The well-known networks lead; the rest keep their order. */
 export function popularFirst<P extends { platform: string }>(providers: readonly P[]): P[] {
 	const place = ({ platform }: P) => {
