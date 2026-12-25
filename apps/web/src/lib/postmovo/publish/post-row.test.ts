@@ -1,22 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { createPostDates } from './post-dates.ts';
 import { postRow } from './post-row.ts';
-import type { Publication } from './queue.ts';
+import type { Publication, Rendition } from './queue.ts';
 
 const context = { accountByID: new Map(), paused: new Set<string>() };
 
 function post(...statuses: string[]): Publication {
+	// SAFETY: the fixture sets every field the row reads; the others stay unset.
 	return {
 		id: 'post-1',
 		status: 'failed',
-		renditions: statuses.map((status, index) => ({
-			id: `rendition-${index}`,
-			social_account_id: `account-${index}`,
-			platform: 'mastodon',
-			status,
-			error_message: status === 'failed' ? 'The network said no.' : undefined
-		}))
-	} as unknown as Publication;
+		renditions: statuses.map(
+			(status, index) =>
+				({
+					id: `rendition-${index}`,
+					social_account_id: `account-${index}`,
+					platform: 'mastodon',
+					status,
+					error_message: status === 'failed' ? 'The network said no.' : undefined
+				}) as Rendition
+		)
+	} as Publication;
 }
 
 describe('the state of a post in the lists', () => {
