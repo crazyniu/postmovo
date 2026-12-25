@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "Le secret actuel cesse aussitôt d’être valable. Votre serveur refusera les requêtes tant qu’il ne les vérifiera pas avec le nouveau.",
 	"postmovo_webhooks_headers": "En-têtes",
 	"postmovo_webhooks_headers_hint": "Envoyés avec chaque requête, par exemple une clé que votre serveur demande.",
+	"postmovo_webhooks_headers_again": "Saisissez à nouveau les valeurs des en-têtes pour cette adresse.",
 	"postmovo_webhooks_header_name": "Nom de l’en-tête",
 	"postmovo_webhooks_header_value": "Valeur de l’en-tête",
 	"postmovo_webhooks_header_kept": "Inchangée",

@@ -229,6 +229,7 @@
 	"PostMovo sets the header %s itself": "$1 başlığını PostMovo kendisi ayarlar.",
 	"the header %s is there twice": "$1 başlığı iki kez eklenmiş.",
 	"enter a value for the header %s": "$1 başlığı için bir değer gir.",
+	"enter the header values again for the new URL": "Yeni URL için başlık değerlerini yeniden gir.",
 	"the value of the header %s cannot be sent": "$1 başlığının değeri gönderilemiyor.",
 	"turn the webhook on first": "Önce uç noktayı devam ettir.",
 	"this item cannot be deleted by the connected account": "Bağlı hesap bu öğeyi silemez.",

@@ -4430,7 +4430,7 @@ export interface paths {
         head?: never;
         /**
          * Change a webhook
-         * @description Changes an endpoint's name, URL, events, headers, or whether it is on. Turning it back on clears its failure count.
+         * @description Changes an endpoint's name, URL, events, headers, or whether it is on. Turning it back on clears its failure count. Another URL needs the header values again, or an empty list of headers.
          */
         patch: operations["update-webhook"];
         trace?: never;
@@ -13326,7 +13326,7 @@ export interface components {
         WebhookHeader: {
             /** @description Header name, such as Authorization */
             name: string;
-            /** @description Leave it out to keep the present value */
+            /** @description Leave it out to keep the present value; a new URL needs it again */
             value?: string;
         };
         WebhookListOutputBody: {

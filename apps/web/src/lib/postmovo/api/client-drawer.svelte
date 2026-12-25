@@ -105,7 +105,7 @@
 {#snippet picture()}<IconTile icon="plugin" />{/snippet}
 {#snippet buttons()}<ActionButtons {actions} />{/snippet}
 
-<Drawer.Root bind:open>
+<Drawer.Root bind:open {busy}>
 	<Drawer.Content data-testid="api-client-drawer">
 		{#if issued}
 			<Drawer.Header
@@ -218,7 +218,7 @@
 					{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 				</Drawer.Body>
 				<Drawer.Footer>
-					<Button type="button" variant="outline" onclick={() => (open = false)}
+					<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
 					<Button type="submit" disabled={busy || !ready} data-testid="api-client-create"

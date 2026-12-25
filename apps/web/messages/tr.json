@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "Mevcut gizli anahtar hemen geçersiz olur. Sunucun istekleri yenisiyle doğrulamaya başlayana kadar reddeder.",
 	"postmovo_webhooks_headers": "Başlıklar",
 	"postmovo_webhooks_headers_hint": "Her istekle birlikte gönderilir; örneğin sunucunun istediği bir anahtar.",
+	"postmovo_webhooks_headers_again": "Bu adres için başlık değerlerini yeniden gir.",
 	"postmovo_webhooks_header_name": "Başlık adı",
 	"postmovo_webhooks_header_value": "Başlık değeri",
 	"postmovo_webhooks_header_kept": "Değişmedi",

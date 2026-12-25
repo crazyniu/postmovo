@@ -97,11 +97,8 @@
 	}
 </script>
 
-<Drawer.Root bind:open>
-	<Drawer.Content
-		escapeKeydownBehavior={busy ? 'ignore' : 'close'}
-		interactOutsideBehavior={busy ? 'ignore' : 'close'}
-	>
+<Drawer.Root bind:open {busy}>
+	<Drawer.Content>
 		<Drawer.Header title={m.links_import()} description={m.links_import_columns()} />
 		<Drawer.Body>
 			<div class="flex min-w-0 items-center gap-3">

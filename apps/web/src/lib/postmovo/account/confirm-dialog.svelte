@@ -67,14 +67,8 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content
-		class="sm:max-w-md"
-		aria-busy={busy}
-		escapeKeydownBehavior={busy ? 'ignore' : 'close'}
-		interactOutsideBehavior={busy ? 'ignore' : 'close'}
-		data-testid={testId}
-	>
+<Dialog.Root bind:open {busy}>
+	<Dialog.Content class="sm:max-w-md" aria-busy={busy} data-testid={testId}>
 		<Dialog.Header>
 			<Dialog.Title>{title}</Dialog.Title>
 			{#if description}<Dialog.Description>{description}</Dialog.Description>{/if}

@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "O segredo atual deixa de ser válido de imediato. O teu servidor recusará os pedidos até os verificar com o novo.",
 	"postmovo_webhooks_headers": "Cabeçalhos",
 	"postmovo_webhooks_headers_hint": "Enviados com cada pedido, por exemplo uma chave que o teu servidor exija.",
+	"postmovo_webhooks_headers_again": "Introduz novamente os valores dos cabeçalhos para este endereço.",
 	"postmovo_webhooks_header_name": "Nome do cabeçalho",
 	"postmovo_webhooks_header_value": "Valor do cabeçalho",
 	"postmovo_webhooks_header_kept": "Sem alterações",

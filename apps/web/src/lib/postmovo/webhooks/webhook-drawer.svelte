@@ -70,7 +70,12 @@
 		});
 	});
 
-	const complete = $derived(Boolean(url.trim()) && chosen.length > 0 && headersComplete(headers));
+	// The server keeps a header's value for the address it was entered for.
+	const moved = $derived(Boolean(webhook) && url.trim() !== webhook?.url);
+	const unsaid = $derived(moved && headers.some(({ kept, value }) => kept && !value.trim()));
+	const complete = $derived(
+		Boolean(url.trim()) && chosen.length > 0 && headersComplete(headers, moved)
+	);
 	const isChosen = (event: string) => chosen.includes(event);
 	function choose(some: readonly string[], on: boolean) {
 		chosen = events.filter((event) => (some.includes(event) ? on : isChosen(event)));
@@ -102,7 +107,8 @@
 {#snippet buttons()}<ActionButtons {actions} />{/snippet}
 {#snippet badge()}{#if webhook}<WebhookStatus {webhook} />{/if}{/snippet}
 
-<Drawer.Root bind:open>
+<!-- A new endpoint's secret comes only with the answer, so the drawer waits for it. -->
+<Drawer.Root bind:open {busy}>
 	<Drawer.Content data-testid="webhook-drawer">
 		{#if issued}
 			{@const { webhook: made, secret } = issued}
@@ -151,7 +157,13 @@
 							bind:value={url}
 							maxlength={2048}
 							required
+							aria-describedby={unsaid ? `${uid}-url-hint` : undefined}
 						/>
+						{#if unsaid}
+							<p id={`${uid}-url-hint`} class="text-muted-foreground">
+								{m.postmovo_webhooks_headers_again()}
+							</p>
+						{/if}
 					</div>
 					<Field.Set class="grid gap-3">
 						<Field.Legend variant="label">{m.postmovo_webhooks_events()}</Field.Legend>
@@ -205,11 +217,11 @@
 							</div>
 						{/each}
 					</Field.Set>
-					<HeaderFields bind:headers />
+					<HeaderFields bind:headers {moved} />
 					{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 				</Drawer.Body>
 				<Drawer.Footer>
-					<Button type="button" variant="outline" onclick={() => (open = false)}
+					<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
 					<Button type="submit" disabled={busy || !complete}

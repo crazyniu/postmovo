@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "Súčasný kľúč okamžite prestane platiť. Váš server bude požiadavky odmietať, kým ich nezačne overovať novým.",
 	"postmovo_webhooks_headers": "Hlavičky",
 	"postmovo_webhooks_headers_hint": "Odosielajú sa s každou požiadavkou, napríklad kľúč, ktorý vyžaduje váš server.",
+	"postmovo_webhooks_headers_again": "Zadajte hodnoty hlavičiek pre túto adresu znova.",
 	"postmovo_webhooks_header_name": "Názov hlavičky",
 	"postmovo_webhooks_header_value": "Hodnota hlavičky",
 	"postmovo_webhooks_header_kept": "Bez zmeny",

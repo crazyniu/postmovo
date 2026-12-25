@@ -229,6 +229,7 @@
 	"PostMovo sets the header %s itself": "Nagłówek $1 ustawia PostMovo.",
 	"the header %s is there twice": "Nagłówek $1 występuje dwa razy.",
 	"enter a value for the header %s": "Wprowadź wartość nagłówka $1.",
+	"enter the header values again for the new URL": "Wprowadź ponownie wartości nagłówków dla nowego adresu URL.",
 	"the value of the header %s cannot be sent": "Nie można wysłać wartości nagłówka $1.",
 	"turn the webhook on first": "Najpierw wznów endpoint.",
 	"this item cannot be deleted by the connected account": "Połączone konto nie może usunąć tego elementu.",

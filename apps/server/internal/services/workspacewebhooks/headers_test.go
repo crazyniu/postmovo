@@ -1,8 +1,10 @@
 package workspacewebhooks
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -64,6 +66,61 @@ func TestEndpointHeadersGoWithEveryRequestAndStayHidden(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, names)
 	require.Equal(t, "Blog", webhook.Name)
+}
+
+func TestHeaderValuesStayWithTheURLTheyWereEnteredFor(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	service := headerTestService(t)
+	first, second := "https://one.example.test/hook", "https://two.example.test/hook"
+	webhook, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{
+		URL: first, Events: []string{"post.published"}, Headers: []WebhookHeader{header("X-Key", "one")},
+	})
+	require.NoError(t, err)
+	kept := []WebhookHeader{{Name: "X-Key"}}
+
+	for reason, change := range map[string]Update{
+		"no headers named":  {URL: &second},
+		"a value left out":  {URL: &second, Headers: kept},
+		"only some renewed": {URL: &second, Headers: append([]WebhookHeader{header("X-Team", "a")}, kept...)},
+	} {
+		_, err = service.Update(ctx, "ws-1", webhook.ID, change)
+		require.ErrorIs(t, err, ErrInvalid, reason)
+	}
+	webhook, err = service.Get(ctx, "ws-1", webhook.ID)
+	require.NoError(t, err)
+	require.Equal(t, first, webhook.URL)
+
+	_, err = service.Update(ctx, "ws-1", webhook.ID, Update{URL: &first, Headers: kept})
+	require.NoError(t, err)
+	webhook, err = service.Update(ctx, "ws-1", webhook.ID, Update{URL: &second, Headers: []WebhookHeader{header("X-Key", "two")}})
+	require.NoError(t, err)
+	headers, err := service.headers(webhook)
+	require.NoError(t, err)
+	require.Equal(t, map[string]string{"X-Key": "two"}, headers)
+	webhook, err = service.Update(ctx, "ws-1", webhook.ID, Update{URL: &first, Headers: []WebhookHeader{}})
+	require.NoError(t, err)
+	require.Equal(t, first, webhook.URL)
+	require.Empty(t, webhook.HeadersEncrypted)
+}
+
+func TestTwoChangesAtOnceAreBothKept(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	service := headerTestService(t)
+	webhook, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: "https://one.example.test/hook", Events: []string{"post.published"}})
+	require.NoError(t, err)
+
+	// While one change looks its URL up, somebody else gives the endpoint a name.
+	name, address := "Shop", "https://two.example.test/hook"
+	service.validateURL = func(ctx context.Context, _ *url.URL) error {
+		_, err := service.Update(ctx, "ws-1", webhook.ID, Update{Name: &name})
+		return err
+	}
+	webhook, err = service.Update(ctx, "ws-1", webhook.ID, Update{URL: &address})
+	require.NoError(t, err)
+	require.Equal(t, name, webhook.Name)
+	require.Equal(t, address, webhook.URL)
 }
 
 func TestEndpointHeadersPostMovoRefuses(t *testing.T) {

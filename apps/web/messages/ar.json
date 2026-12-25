@@ -2412,6 +2412,7 @@
 	"postmovo_webhooks_secret_new_body": "يتوقف السر الحالي عن العمل فورًا. سيرفض خادمك الطلبات حتى يتحقق منها بالسر الجديد.",
 	"postmovo_webhooks_headers": "رؤوس الطلبات",
 	"postmovo_webhooks_headers_hint": "تُرسل مع كل طلب، مثل مفتاح يطلبه خادمك.",
+	"postmovo_webhooks_headers_again": "أدخل قيم الرؤوس مرة أخرى لهذا العنوان.",
 	"postmovo_webhooks_header_name": "اسم الرأس",
 	"postmovo_webhooks_header_value": "قيمة الرأس",
 	"postmovo_webhooks_header_kept": "دون تغيير",

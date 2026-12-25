@@ -21,10 +21,10 @@ const (
 
 // WebhookHeader is one header the workspace adds to an endpoint's requests, such as
 // the key its server asks for. Values are never shown again: a header without
-// one keeps the value it has.
+// one keeps the value it has, as long as the endpoint keeps its URL.
 type WebhookHeader struct {
 	Name  string  `json:"name" minLength:"1" maxLength:"100" doc:"Header name, such as Authorization"`
-	Value *string `json:"value,omitempty" maxLength:"2048" doc:"Leave it out to keep the present value"`
+	Value *string `json:"value,omitempty" maxLength:"2048" doc:"Leave it out to keep the present value; a new URL needs it again"`
 }
 
 const ownHeaderPrefix = "X-Postmovo-"
@@ -64,6 +64,11 @@ func checkHeaders(headers []WebhookHeader, present map[string]string) (map[strin
 		out[name] = value
 	}
 	return out, nil
+}
+
+// keepsValue reports whether a change of the headers relies on a stored value.
+func keepsValue(headers []WebhookHeader) bool {
+	return headers == nil || slices.ContainsFunc(headers, func(header WebhookHeader) bool { return header.Value == nil })
 }
 
 func (s *Service) sealHeaders(headers map[string]string) ([]byte, error) {

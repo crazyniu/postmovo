@@ -229,6 +229,7 @@
 	"PostMovo sets the header %s itself": "Den Header $1 setzt PostMovo selbst.",
 	"the header %s is there twice": "Der Header $1 ist doppelt vorhanden.",
 	"enter a value for the header %s": "Gib einen Wert für den Header $1 ein.",
+	"enter the header values again for the new URL": "Gib die Header-Werte für die neue URL noch einmal ein.",
 	"the value of the header %s cannot be sent": "Der Wert des Headers $1 kann nicht gesendet werden.",
 	"turn the webhook on first": "Setze zuerst den Endpunkt fort.",
 	"this item cannot be deleted by the connected account": "Das verbundene Konto kann dieses Element nicht löschen.",

@@ -229,6 +229,7 @@
 	"PostMovo sets the header %s itself": "ヘッダー「$1」はPostMovoが自動で設定します。",
 	"the header %s is there twice": "ヘッダー「$1」が重複しています。",
 	"enter a value for the header %s": "ヘッダー「$1」の値を入力してください。",
+	"enter the header values again for the new URL": "新しいURL用に、ヘッダーの値をもう一度入力してください。",
 	"the value of the header %s cannot be sent": "ヘッダー「$1」の値は送信できません。",
 	"turn the webhook on first": "先にエンドポイントを再開してください。",
 	"this item cannot be deleted by the connected account": "接続中のアカウントでは、このアイテムを削除できません。",
