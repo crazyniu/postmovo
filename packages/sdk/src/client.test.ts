@@ -46,6 +46,26 @@ describe("HttpClient", () => {
     expect(fetch).toHaveBeenCalledOnce();
   });
 
+  it.each(["plan_required", "x_links_required"])(
+    "does not treat a blocked payment (%s) as a retryable network error",
+    async (code) => {
+      const fetch = vi.fn(async () => jsonResponse({ code, detail: "Choose a plan" }, 402));
+      const http = new HttpClient({ baseUrl: "https://example.test", token: "tok", fetch });
+      const error = await http
+        .post("/api/v1/publications/post-1/publish", {})
+        .catch((error: unknown) => error);
+      expect(error).toBeInstanceOf(PostMovoError);
+      expect(error).toMatchObject({
+        code: "payment_required",
+        status: 402,
+        disposition: "never",
+        retryable: false,
+        details: { code },
+      });
+      expect(fetch).toHaveBeenCalledOnce();
+    },
+  );
+
   it("retries once on a 500 and then returns the recovery", async () => {
     const fetch = vi
       .fn(async () => jsonResponse({ title: "boom" }, 500))

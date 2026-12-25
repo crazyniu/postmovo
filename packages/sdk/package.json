@@ -1,6 +1,6 @@
 {
   "name": "@postmovo/sdk",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Official TypeScript SDK for the PostMovo API. Create publications, manage renditions, upload media, and track publishing jobs.",
   "keywords": [
     "postmovo",

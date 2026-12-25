@@ -38,6 +38,8 @@ type WorkspaceWebhookDelivery struct {
 	ResponseStatus int       `bun:"response_status,notnull" json:"response_status"`
 	LastError      string    `bun:"last_error,notnull" json:"last_error,omitempty"`
 	DeliveredAt    time.Time `bun:"delivered_at,nullzero" json:"delivered_at,omitempty"`
-	CreatedAt      time.Time `bun:"created_at,notnull,default:current_timestamp" json:"created_at"`
-	UpdatedAt      time.Time `bun:"updated_at,notnull,default:current_timestamp" json:"updated_at"`
+	// SendingUntil is set while an attempt is on its way.
+	SendingUntil time.Time `bun:"sending_until,nullzero" json:"-"`
+	CreatedAt    time.Time `bun:"created_at,notnull,default:current_timestamp" json:"created_at"`
+	UpdatedAt    time.Time `bun:"updated_at,notnull,default:current_timestamp" json:"updated_at"`
 }

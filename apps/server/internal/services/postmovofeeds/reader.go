@@ -2,6 +2,8 @@ package postmovofeeds
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -21,6 +23,8 @@ const (
 	maxFeedBytes        = 2 * 1024 * 1024
 	maxFeedTitleBytes   = 20000
 	maxFeedExcerptBytes = 600
+	// maxFeedKeyBytes stays well below the 2,704 bytes PostgreSQL can index.
+	maxFeedKeyBytes = 1024
 	// maxFeedRedirects follows four redirects and refuses the fifth.
 	maxFeedRedirects = 4
 )
@@ -71,18 +75,11 @@ func (r *HTTPReader) ReadFeed(ctx context.Context, address string) (FeedDocument
 	}
 	document := FeedDocument{Title: feedTitle(feed.Title), SiteURL: site}
 	for _, item := range feed.Items {
-		key := item.GUID
-		if key == "" {
-			key = item.Link
-		}
-		if key == "" {
-			key = item.Title + "\n" + item.Published
-		}
 		body := item.Description
 		if body == "" {
 			body = item.Content
 		}
-		entry := FeedEntry{GUID: key, Title: feedTitle(item.Title), Excerpt: feedExcerpt(body), URL: webLink(base, item.Link)}
+		entry := FeedEntry{GUID: feedKey(item), Title: feedTitle(item.Title), Excerpt: feedExcerpt(body), URL: webLink(base, item.Link)}
 		if item.PublishedParsed != nil {
 			published := item.PublishedParsed.UTC()
 			entry.PublishedAt = &published
@@ -149,6 +146,23 @@ func webLink(base, link string) string {
 		return ""
 	}
 	return resolved.String()
+}
+
+// feedKey tells an item from the feed's others at the next read. A key too long
+// to index is known by its digest.
+func feedKey(item *gofeed.Item) string {
+	key := item.GUID
+	if key == "" {
+		key = item.Link
+	}
+	if key == "" {
+		key = item.Title + "\n" + item.Published
+	}
+	if len(key) <= maxFeedKeyBytes {
+		return key
+	}
+	digest := sha256.Sum256([]byte(key))
+	return "sha256:" + hex.EncodeToString(digest[:])
 }
 
 func feedTitle(title string) string {

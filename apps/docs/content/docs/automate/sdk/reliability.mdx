@@ -33,7 +33,7 @@ try {
 } catch (error) {
   if (!(error instanceof PostMovoError)) throw error;
 
-  if (error.status === 402) {
+  if (error.code === "payment_required") {
     // No plan has been chosen yet, or one of its limits is reached. Do not retry.
     console.log(error.message);
   } else if (error.code === "conflict") {
@@ -50,6 +50,7 @@ try {
 | ------------------------------ | ----------------------------------------------------------------- |
 | `missing_config`               | Set the key, the workspace or `baseUrl`                           |
 | `unauthorized`                 | Replace a wrong, expired or revoked key                           |
+| `payment_required`             | Choose or change the plan. The message says what is missing       |
 | `forbidden`                    | Check the key's access level and workspace                        |
 | `not_found`                    | Check the ID and the workspace                                    |
 | `conflict`                     | Read the post again and merge with its newest revision            |
@@ -60,10 +61,9 @@ try {
 
 Every error also carries a `disposition`: `never`, `after-delay`, `after-reconnect` or `reconcile-first`. `reconcile-first` means the request may have run, so read the saved post before you try again.
 
-<Callout type="note" title="Plan limits arrive as status 402">
-  The SDK has no code for `402`. It reports a missing plan or a plan limit with the code `network`
-  and `status` 402, so check `error.status` first, as in the example. Waiting does not help; the
-  message says what is missing.
+<Callout type="note" title="Before version 1.2.0">
+  Older versions report a missing plan or a plan limit with the code `network` and `status` 402.
+  Update the SDK, or check `error.status` first.
 </Callout>
 
 <Callout type="warning" title="Retries can post twice">

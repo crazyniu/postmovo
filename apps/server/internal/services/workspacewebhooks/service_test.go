@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -284,4 +285,85 @@ func TestResendKeepsOneWaitingJobAndLateAnswersKeepTheResult(t *testing.T) {
 	stored, err := service.Get(ctx, "ws-1", webhook.ID)
 	require.NoError(t, err)
 	require.Zero(t, stored.ConsecutiveFailures)
+}
+
+// queuedDelivery creates a webhook and one message waiting for it.
+func queuedDelivery(t *testing.T, service *Service, db *bun.DB, endpoint string) (deliveryID, payload string) {
+	t.Helper()
+	_, _, err := service.Create(t.Context(), "ws-1", "user-1", endpoint, []string{"post.published"})
+	require.NoError(t, err)
+	require.NoError(t, EnqueueEvent(t.Context(), db, models.PublicationLifecycleEvent{
+		ID: "event-1", WorkspaceID: "ws-1", Type: "published", CreatedAt: time.Now().UTC(),
+	}))
+	deliveries, err := service.Deliveries(t.Context(), "ws-1", "", 0)
+	require.NoError(t, err)
+	require.Len(t, deliveries, 1)
+	return deliveries[0].ID, `{"delivery_id":"` + deliveries[0].ID + `"}`
+}
+
+func TestResendDuringASlowRequestWaitsForItsAnswer(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		answer   int
+		requests int32
+	}{
+		"it arrives": {answer: http.StatusNoContent, requests: 1},
+		"it fails":   {answer: http.StatusBadGateway, requests: 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			ctx := t.Context()
+			service, db, _, _ := newTestService(t, http.StatusNoContent)
+			arrived, answer := make(chan struct{}), make(chan int)
+			var requests atomic.Int32
+			slow := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				if requests.Add(1) > 1 {
+					w.WriteHeader(http.StatusNoContent)
+					return
+				}
+				close(arrived)
+				w.WriteHeader(<-answer)
+			}))
+			t.Cleanup(slow.Close)
+			t.Cleanup(func() { close(answer) })
+			service.httpClient = slow.Client()
+			deliveryID, payload := queuedDelivery(t, service, db, slow.URL)
+
+			first := make(chan error, 1)
+			go func() { first <- service.HandleJob(ctx, payload) }()
+			<-arrived
+			_, err := db.NewUpdate().Model((*models.Job)(nil)).Set("status = 'processing'").Where("scope_id = ?", deliveryID).Exec(ctx)
+			require.NoError(t, err)
+			_, err = service.Resend(ctx, "ws-1", deliveryID)
+			require.NoError(t, err)
+			require.ErrorIs(t, service.HandleJob(ctx, payload), ErrSending)
+			require.EqualValues(t, 1, requests.Load(), "the message is on its way once")
+
+			answer <- test.answer
+			require.Equal(t, test.answer != http.StatusNoContent, <-first != nil)
+			require.NoError(t, service.HandleJob(ctx, payload))
+			require.Equal(t, test.requests, requests.Load())
+			deliveries, err := service.Deliveries(ctx, "ws-1", "", 0)
+			require.NoError(t, err)
+			require.Equal(t, StatusDelivered, deliveries[0].Status)
+			require.True(t, deliveries[0].SendingUntil.IsZero())
+		})
+	}
+}
+
+func TestAMessageIsFreeAgainWhenItsAttemptNeverEnded(t *testing.T) {
+	t.Parallel()
+	service, db, server, got := newTestService(t, http.StatusNoContent)
+	deliveryID, payload := queuedDelivery(t, service, db, server.URL)
+	holdUntil := func(at time.Time) {
+		_, err := db.NewUpdate().Model((*models.WorkspaceWebhookDelivery)(nil)).
+			Set("sending_until = ?", at).Where("id = ?", deliveryID).Exec(t.Context())
+		require.NoError(t, err)
+	}
+	holdUntil(time.Now().UTC().Add(time.Minute))
+	require.ErrorIs(t, service.HandleJob(t.Context(), payload), ErrSending)
+	require.Empty(t, *got)
+	holdUntil(time.Now().UTC().Add(-time.Second))
+	require.NoError(t, service.HandleJob(t.Context(), payload))
+	require.Len(t, *got, 1)
 }

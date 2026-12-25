@@ -17,6 +17,7 @@ import (
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	"github.com/openpost/backend/internal/services/publisher"
 	"github.com/openpost/backend/internal/services/tokenmanager"
+	"github.com/openpost/backend/internal/services/workspacewebhooks"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
@@ -427,4 +428,36 @@ func TestReviewReplyCrashRecoveryKeepsItsDurableIntent(t *testing.T) {
 	require.NoError(t, db.NewSelect().Model(&job).Where("id=?", id).Scan(t.Context()))
 	require.Equal(t, jobStatusPending, job.Status, "a review intent must resume through its write fence after a worker crash")
 	require.Contains(t, job.Payload, "Thanks")
+}
+
+func TestWebhookAttemptComesBackWhileAnotherIsOnItsWay(t *testing.T) {
+	t.Parallel()
+	db := createTestDB(t)
+	now := time.Now().UTC()
+	encryptor := crypto.NewTokenEncryptor("test-key")
+	secret, err := encryptor.Encrypt("whsec_test")
+	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&models.WorkspaceWebhook{
+		ID: "hook-1", WorkspaceID: "workspace-1", URL: "https://hooks.example.test/", SecretEncrypted: secret,
+		EventTypes: "post.published", Enabled: true, CreatedByID: "user-1", CreatedAt: now,
+	}).Exec(t.Context())
+	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&models.WorkspaceWebhookDelivery{
+		ID: "delivery-1", WebhookID: "hook-1", EventID: "event-1", EventType: "post.published", PayloadJSON: "{}",
+		Status: workspacewebhooks.StatusPending, SendingUntil: now.Add(time.Minute), CreatedAt: now, UpdatedAt: now,
+	}).Exec(t.Context())
+	require.NoError(t, err)
+	job := models.Job{
+		ID: "webhook-again", Type: jobregistry.TypePostmovoWebhookDelivery, ScopeID: "delivery-1", DedupeKey: "again",
+		Payload: `{"delivery_id":"delivery-1"}`, Status: jobStatusPending, RunAt: now.Add(-time.Minute), Attempts: 7, MaxAttempts: 8,
+	}
+	_, err = db.NewInsert().Model(&job).Exec(t.Context())
+	require.NoError(t, err)
+
+	worker := NewWorker(db, "webhooks", time.Hour, Services{WorkspaceWebhooks: workspacewebhooks.New(db, encryptor), Storage: stubStorage{}})
+	require.True(t, worker.processNextJobIfAvailable(t.Context()))
+	require.NoError(t, db.NewSelect().Model(&job).WherePK().Scan(t.Context()))
+	require.Equal(t, jobStatusPending, job.Status)
+	require.Equal(t, 7, job.Attempts, "waiting for another attempt is not a failed one")
+	require.True(t, job.RunAt.After(now))
 }

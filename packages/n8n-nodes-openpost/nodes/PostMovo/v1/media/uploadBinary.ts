@@ -112,7 +112,9 @@ export async function uploadBinaryMedia(
     json: false,
     sendCredentialsOnCrossOriginRedirect: false,
   };
-  if (uploadsToPostMovo) await postMovoApiRequest(context, uploadOptions);
+  // The same bytes sent again to the same session change nothing.
+  if (uploadsToPostMovo)
+    await postMovoApiRequest(context, uploadOptions, { idempotency: "natural" });
   else await context.helpers.httpRequest(uploadOptions);
 
   const complete = (await postMovoApiRequest(

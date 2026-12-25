@@ -141,16 +141,22 @@ export function resultTotal(body: unknown, totalPath = "total"): number | undefi
   return Number.isFinite(total) && total >= 0 ? total : undefined;
 }
 
+/** How safe a second try of an action is. Checking a post is a POST that changes nothing. */
+export function retrySafety(mapper: GeneratedMapper): string {
+  return mapper.effect === "query" ? "natural" : mapper.idempotency;
+}
+
 export function shouldRetryPostMovo(input: {
   method: string;
   statusCode?: number;
   error?: unknown;
   idempotency: string;
 }): boolean {
-  if (!input.statusCode) return true;
+  const read = ["GET", "HEAD"].includes(input.method);
+  const safeMutation = ["required", "optional", "natural"].includes(input.idempotency);
+  if (!input.statusCode) return read || safeMutation;
   if (![429, 502, 503, 504].includes(input.statusCode)) return false;
-  if (["GET", "HEAD"].includes(input.method)) return true;
-  return ["required", "optional", "natural"].includes(input.idempotency);
+  return read || safeMutation;
 }
 
 export function normalizeNodeValue(value: unknown): unknown {
