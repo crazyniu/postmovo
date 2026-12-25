@@ -8,7 +8,7 @@ export type NotificationEmailFrequency = 'off' | 'immediate' | 'daily';
 
 const notificationPresentation = {
 	post_review: {
-		label: m.notifications_event_post_review,
+		label: m.postmovo_publish_approvals,
 		icon: { kind: 'theme', role: 'feedback' }
 	},
 	post_published: {
