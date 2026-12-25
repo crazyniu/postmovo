@@ -13,7 +13,7 @@ async function clearAddress(link: string) {
 	if (clearing) return;
 	clearing = link;
 	// What a sign-in brought back is already out of the address bar, not of page.url.
-	const url = new URL(page.shallow?.url ?? page.url);
+	const url = new URL((page.shallow?.url ?? page.url).href);
 	url.searchParams.delete('workspace_id');
 	try {
 		await goto(url, { replace: true, reset: false });

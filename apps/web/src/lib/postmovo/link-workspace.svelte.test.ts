@@ -15,15 +15,15 @@ vi.mock('$app/state', async () => {
 vi.mock('$app/navigation', () => ({
 	goto: async (url: URL) => {
 		await Promise.resolve();
-		page.url.search = url.search;
+		address().search = url.search;
 	}
 }));
 
-function linkTo(id: string) {
+function address(): SvelteURL {
 	if (!(page.url instanceof SvelteURL)) throw new Error('Expected the reactive fixture URL');
-	const url: SvelteURL = page.url;
-	url.searchParams.set('workspace_id', id);
+	return page.url;
 }
+const linkTo = (id: string) => address().searchParams.set('workspace_id', id);
 
 // SAFETY: following a link reads the id alone.
 const workspace = (id: string) => ({ id }) as Workspace;
@@ -38,7 +38,7 @@ function buildPage() {
 }
 
 beforeEach(() => {
-	page.url.search = '?status=open&workspace_id=b';
+	address().search = '?status=open&workspace_id=b';
 });
 
 afterEach(() => {
