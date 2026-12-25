@@ -9,6 +9,8 @@
 	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
+	import EmptyState from '#lib/components/empty-state.svelte';
+	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { createRequestedChanges } from '../approvals/requested-changes.svelte.ts';
 	import { commentsHref } from '../community/comments-href.ts';
@@ -36,6 +38,8 @@
 		tags = [],
 		numbers,
 		canRefresh = false,
+		missing = '',
+		onretry,
 		previous,
 		next,
 		destination,
@@ -52,6 +56,9 @@
 		numbers?: ReadonlyMap<string, PostNumbers>;
 		/** Whether this person may ask the networks for newer numbers. */
 		canRefresh?: boolean;
+		/** Why there is no post to show: it is gone, or it could not be read. */
+		missing?: '' | 'gone' | 'failed';
+		onretry?: () => void;
 		/** Open the listed post before or after this one. */
 		previous?: () => void;
 		next?: () => void;
@@ -206,6 +213,18 @@
 					>{@render footer(publication)}</Drawer.Footer
 				>
 			{/if}
+		{:else if missing}
+			<Drawer.Body>
+				{#if missing === 'gone'}
+					<EmptyState variant="muted" themeIconRole="search" title={m.postmovo_post_gone()} />
+				{:else}
+					<InlineNotice tone="error" message={m.load_failed_publication()}>
+						{#snippet actions()}
+							<Button variant="outline" onclick={onretry}>{m.common_retry()}</Button>
+						{/snippet}
+					</InlineNotice>
+				{/if}
+			</Drawer.Body>
 		{:else}
 			<Drawer.Body role="status" aria-label={m.common_loading()}>
 				<Skeleton class="h-56" />

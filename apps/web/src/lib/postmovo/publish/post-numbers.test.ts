@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	cardNumbers,
 	contentNumbers,
 	detailKeys,
 	engagementRate,
@@ -30,6 +31,14 @@ describe('contentNumbers', () => {
 		const numbers = contentNumbers({ metrics: { views: 0, comments: 0 } });
 		expect(reportedKeys(numbers, numberKeys)).toEqual(['views', 'comments']);
 		expect(reportedKeys(contentNumbers({ metrics: null }), detailKeys)).toEqual([]);
+	});
+});
+
+describe('cardNumbers', () => {
+	it('leaves out zeros and stops at five', () => {
+		expect(cardNumbers({ seen: 0, likes: 2, comments: 0 })).toEqual(['likes']);
+		const all = { seen: 9, likes: 1, comments: 1, shares: 1, saves: 1, clicks: 1, reach: 1 };
+		expect(cardNumbers(all)).toHaveLength(5);
 	});
 });
 

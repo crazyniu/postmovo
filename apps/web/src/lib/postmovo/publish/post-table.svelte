@@ -3,6 +3,7 @@
 	// state and numbers. A number no network has reported shows as a dash.
 	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { Badge } from '@openpost/ui/components/badge';
+	import { Button } from '@openpost/ui/components/button';
 	import ObjectActionsMenu from '#lib/components/object-actions-menu.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import DataTable from '../kit/data-table.svelte';
@@ -85,7 +86,21 @@
 		>
 	{:else}–{/if}
 {/snippet}
-{#snippet status(row: Row)}<Badge variant={row.tone}>{row.status}</Badge>{/snippet}
+{#snippet status(row: Row)}
+	{@const step = commands.next(row.publication)}
+	<span class="flex items-center gap-1.5">
+		<Badge variant={row.tone}>{row.status}</Badge>
+		{#if step}
+			<Button
+				variant="outline"
+				size="xs"
+				disabled={commands.busy !== ''}
+				onclick={step.run}
+				data-testid="post-step">{step.label}</Button
+			>
+		{/if}
+	</span>
+{/snippet}
 {#snippet menu(row: Row)}
 	<ObjectActionsMenu
 		label={m.publication_menu_actions_for({ title: shortName(textOf(row)) })}

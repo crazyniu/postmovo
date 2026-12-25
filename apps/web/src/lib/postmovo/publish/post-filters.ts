@@ -52,11 +52,14 @@ export function postFilterGroups({
 		{ value: 'approval', label: m.review_pending() },
 		{ value: 'scheduled', label: m.activity_status_scheduled() },
 		{ value: 'published', label: m.activity_status_published() },
+		{ value: 'partly', label: m.postmovo_status_partly() },
 		{ value: 'failed', label: m.activity_status_failed() }
 	];
 	const ranges = [
 		{ value: 'today', label: m.common_today() },
+		{ value: 'tomorrow', label: m.common_tomorrow() },
 		{ value: 'week', label: m.postmovo_streak_current_week() },
+		{ value: 'next-week', label: m.calendar_next_week() },
 		{ value: 'month', label: m.postmovo_posts_this_month() }
 	];
 	return [
@@ -110,7 +113,7 @@ export function postFilterGroups({
 			id: 'date',
 			label: m.workflows_date_only(),
 			options: dated ? ranges : [],
-			chosen: filter.range ? [filter.range] : [],
+			chosen: ranges.some(({ value }) => value === filter.range) ? [filter.range] : [],
 			single: true,
 			onchange: ([range]) => filter.set({ when: range ?? '' })
 		}

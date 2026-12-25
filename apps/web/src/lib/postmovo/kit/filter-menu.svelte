@@ -8,7 +8,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import OptionMark from './option-mark.svelte';
-	import type { FilterGroup } from './options.ts';
+	import type { FilterGroup, PickOption } from './options.ts';
 
 	let {
 		groups,
@@ -38,6 +38,14 @@
 		if (more?.on) more.clear();
 	}
 </script>
+
+{#snippet name(option: PickOption)}
+	<OptionMark {option} />
+	<span class="min-w-0 flex-1 truncate">{option.label}</span>
+	{#if option.count !== undefined}
+		<span class="text-muted-foreground tabular-nums">{option.count}</span>
+	{/if}
+{/snippet}
 
 {#if shown.length}
 	<DropdownMenu.Root>
@@ -79,8 +87,7 @@
 									<DropdownMenu.RadioItem value="">{m.common_all()}</DropdownMenu.RadioItem>
 									{#each group.options as option (option.value)}
 										<DropdownMenu.RadioItem value={option.value}>
-											<OptionMark {option} />
-											<span class="min-w-0 flex-1 truncate">{option.label}</span>
+											{@render name(option)}
 										</DropdownMenu.RadioItem>
 									{/each}
 								</DropdownMenu.RadioGroup>
@@ -91,8 +98,7 @@
 										checked={group.chosen.includes(option.value)}
 										onCheckedChange={(on) => toggle(group, option.value, on)}
 									>
-										<OptionMark {option} />
-										<span class="min-w-0 flex-1 truncate">{option.label}</span>
+										{@render name(option)}
 									</DropdownMenu.CheckboxItem>
 								{/each}
 							{/if}

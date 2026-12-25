@@ -10,7 +10,16 @@ describe('postStates', () => {
 				status: 'failed',
 				renditions: [{ status: 'published' }, { status: 'failed' }, { status: 'scheduled' }]
 			})
-		).toEqual(['published', 'failed', 'scheduled']);
+		).toEqual(['partly', 'published', 'failed', 'scheduled']);
+	});
+	it('calls a post partly published only once a network has refused it', () => {
+		const partly = (failed: { status: string; error_retryable?: boolean }) =>
+			states({ status: 'failed', renditions: [{ status: 'published' }, failed] }).includes(
+				'partly'
+			);
+		expect(partly({ status: 'failed' })).toBe(true);
+		expect(partly({ status: 'failed', error_retryable: true })).toBe(false);
+		expect(partly({ status: 'scheduled' })).toBe(false);
 	});
 	it('counts a failure that goes out again as planned, and leaves a dismissed one out', () => {
 		expect(

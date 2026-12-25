@@ -8,6 +8,7 @@ import { getPlatformName } from '#lib/utils.ts';
 import { serverWords } from '../server-words.ts';
 import { channelNeedsReconnect } from '../shell.ts';
 import { renditionChannel } from './channel-name.ts';
+import { destinationProblem, destinationState, liveURL } from './destination-state.ts';
 import { offNetworkStatus } from './network-deletion.ts';
 import {
 	awaitsVideoApproval,
@@ -41,7 +42,10 @@ export function postRow(
 	const channels = [...accounts].map(([id, item]) => ({
 		id,
 		platform: item.platform,
-		...renditionChannel(item, accountByID.get(id))
+		...renditionChannel(item, accountByID.get(id)),
+		url: liveURL(item),
+		status: destinationState(item).label,
+		problem: destinationProblem(item)
 	}));
 	const failures = renditions.filter((item) => item.status === 'failed');
 	const failure = failures.find((item) => !triesAgain(item)) ?? failures[0];

@@ -11,18 +11,16 @@
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { triesAgain } from '#lib/delivery-outcome.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { publicationStatusLabel } from '#lib/publication-status.ts';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { settingLabel } from '#lib/setting-label.ts';
 	import { getPlatformName } from '#lib/utils.ts';
 	import { catalogWords, loadCatalogWords } from '../composer/catalog-words.svelte.ts';
 	import { choiceLabel, plainWords, settingText } from '../composer/option-labels.ts';
-	import { serverWords } from '../server-words.ts';
 	import { renditionChannel } from './channel-name.ts';
-	import { offNetwork } from './network-deletion.ts';
+	import { destinationProblem, destinationState, liveURL } from './destination-state.ts';
 	import { videoFormat } from './post-details.ts';
 	import { renditionTitle } from './post-title.ts';
-	import { awaitsVideoApproval, handedOver, postedByPerson, postTone } from './post-views.ts';
+	import { handedOver, postedByPerson } from './post-views.ts';
 	import {
 		postText,
 		postVideo,
@@ -54,11 +52,9 @@
 	const channel = $derived(renditionChannel(rendition, account));
 	const handed = $derived(handedOver(rendition));
 	const byPerson = $derived(postedByPerson(rendition));
-	const waits = $derived(awaitsVideoApproval(rendition));
 	const again = $derived(triesAgain(rendition));
-	const url = $derived(
-		offNetwork(rendition) ? '' : rendition.external_url || rendition.delivery?.external_url || ''
-	);
+	const url = $derived(liveURL(rendition));
+	const problem = $derived(destinationProblem(rendition));
 	const when = $derived(
 		formatDateTime(
 			rendition.status === 'published' || rendition.status === 'failed'
@@ -66,12 +62,7 @@
 				: renditionTime(publication, rendition)
 		)
 	);
-	const status = $derived.by(() => {
-		if (handed) return m.postmovo_publish_finish_in({ platform: network });
-		if (byPerson) return m.postmovo_publish_by_you();
-		if (waits) return m.review_pending();
-		return publicationStatusLabel(again ? 'retrying' : rendition.status);
-	});
+	const state = $derived(destinationState(rendition));
 	const help = $derived(
 		handed
 			? m.postmovo_publish_finish_help({ platform: network })
@@ -158,14 +149,11 @@
 				title={label}><ThemeIcon role="external-link" class="size-4" /></a
 			>
 		{/if}
-		<Badge
-			variant={handed || waits ? 'warning' : postTone(again ? 'retrying' : rendition.status)}
-			class="shrink-0">{status}</Badge
-		>
+		<Badge variant={state.tone} class="shrink-0">{state.label}</Badge>
 	</div>
 	<div class="grid gap-2 ps-19 pe-3 pb-3 not-has-[*]:hidden">
 		{#if help}<p class="text-muted-foreground">{help}</p>{/if}
-		{#if (rendition.status === 'failed' || rendition.status === 'published') && rendition.error_message}
+		{#if problem}
 			<!-- A published post can lack its cover, captions or playlist. -->
 			<p
 				class={again
@@ -174,7 +162,7 @@
 						? 'text-warning-foreground'
 						: 'text-destructive'}
 			>
-				{serverWords(rendition.error_message)}
+				{problem}
 			</p>
 		{/if}
 		{@render actions?.()}
