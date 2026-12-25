@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"runtime/debug"
 	"slices"
 	"strings"
 	"sync"
@@ -277,40 +276,11 @@ func (h *CapabilityResolverHandler) resolveAccountsParallel(
 	limit int,
 ) ([]ResolvedAccountCapability, error) {
 	entries := make([]ResolvedAccountCapability, len(accounts))
-	panics := make([]any, len(accounts))
-	slots := make(chan struct{}, limit)
-	var wg sync.WaitGroup
-	started := 0
-dispatch:
-	for index := range accounts {
-		select {
-		case slots <- struct{}{}:
-		case <-ctx.Done():
-			break dispatch
-		}
-		started++
-		wg.Add(1)
-		go func(index int) {
-			defer wg.Done()
-			defer func() { <-slots }()
-			defer func() {
-				if recovered := recover(); recovered != nil {
-					log.Printf("capability resolve panic account=%s: %v\n%s",
-						accounts[index].ID, recovered, debug.Stack())
-					panics[index] = recovered
-				}
-			}()
-			entries[index] = h.resolveAccountEntry(ctx, input, segmentsByAccount[accounts[index].ID], accounts[index], readiness)
-		}(index)
-	}
-	wg.Wait()
-	for _, recovered := range panics {
-		if recovered != nil {
-			panic(recovered)
-		}
-	}
-	if started < len(accounts) {
-		return nil, ctx.Err()
+	if err := askSideBySide(ctx, len(accounts), limit, func(index int) {
+		account := accounts[index]
+		entries[index] = h.resolveAccountEntry(ctx, input, segmentsByAccount[account.ID], account, readiness)
+	}); err != nil {
+		return nil, err
 	}
 	return entries, nil
 }
@@ -625,7 +595,7 @@ func (h *CapabilityResolverHandler) mergeAccountCapability(
 			h.addDynamicCapabilityFailure(resolved, settings, message)
 			return
 		}
-		result, err = provider.ResolveAccountPublishingCapabilities(ctx, accessToken, capabilityInput)
+		result, err = readLimits(ctx, provider, accessToken, capabilityInput)
 		if err != nil {
 			message, _ := limitsProblem(account.Platform, err)
 			h.addDynamicCapabilityFailure(resolved, settings, message)
