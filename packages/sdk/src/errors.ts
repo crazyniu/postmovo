@@ -4,6 +4,7 @@
 export type PostMovoErrorCode =
   | "missing_config"
   | "unauthorized"
+  | "payment_required"
   | "forbidden"
   | "not_found"
   | "conflict"
@@ -54,6 +55,7 @@ export function errorMessageFromBody(body: unknown, fallback: string): string {
  */
 export function inferCode(status: number | undefined, body: unknown): PostMovoErrorCode {
   if (status === 401) return "unauthorized";
+  if (status === 402) return "payment_required";
   if (status === 403) return "forbidden";
   if (status === 404) return "not_found";
   if (status === 409) return "conflict";
@@ -104,6 +106,7 @@ export function dispositionFor(code: PostMovoErrorCode): PostMovoRetryDispositio
     case "ambiguous":
       return "reconcile-first";
     case "missing_config":
+    case "payment_required":
     case "forbidden":
     case "not_found":
     case "conflict":
