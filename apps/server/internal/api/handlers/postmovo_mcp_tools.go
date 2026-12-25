@@ -32,6 +32,7 @@ func mcpPostMovoTools() []mcpPostMovoTool {
 	tools = append(tools, mcpIdeaBoardTools()...)
 	tools = append(tools, mcpUploadTools()...)
 	tools = append(tools, mcpChannelSettingsTools()...)
+	tools = append(tools, mcpNetworkActionTools()...)
 	tools = append(tools, mcpPostingTimeTools()...)
 	tools = append(tools, mcpApprovalTools()...)
 	tools = append(tools, mcpSavedTextTools()...)

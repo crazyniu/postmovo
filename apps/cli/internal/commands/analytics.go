@@ -22,7 +22,7 @@ func newAnalyticsCmd() *cobra.Command {
 		Short: "Read post and channel numbers, and export them",
 		Long:  "Read the numbers PostMovo has collected from each network. A number a network does not report stays empty; it never counts as zero.",
 	}
-	cmd.AddCommand(newAnalyticsOverviewCmd(), newAnalyticsPostCmd(), newAnalyticsRepliesCmd(), newAnalyticsExportCmd(), newAnalyticsRefreshCmd())
+	cmd.AddCommand(newAnalyticsOverviewCmd(), newAnalyticsPostCmd(), newAnalyticsRepliesCmd(), newAnalyticsAudienceCmd(), newAnalyticsExportCmd(), newAnalyticsRefreshCmd())
 	return cmd
 }
 
@@ -344,6 +344,46 @@ func newAnalyticsRefreshCmd() *cobra.Command {
 				return err
 			}
 			return printerFrom(cfg).Resultf(raw, "%s", result.Message)
+		},
+	}
+}
+
+func newAnalyticsAudienceCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "audience <account>", Short: "Show who follows an Instagram or Threads account", Args: cobra.ExactArgs(1),
+		Long: "Show the age, gender, country and city of the followers of an Instagram or Threads account. The network gives no numbers below 100 followers.",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, client, workspaceID, err := workspaceRuntime(cmd)
+			if err != nil {
+				return err
+			}
+			accountID, err := resolveAccount(cmd, client, workspaceID, args[0])
+			if err != nil {
+				return err
+			}
+			raw, audience, err := api.Call[struct {
+				Breakdowns []struct {
+					By     string `json:"by"`
+					Shares []struct {
+						Value     string  `json:"value"`
+						Followers int64   `json:"followers"`
+						Percent   float64 `json:"percent"`
+					} `json:"shares"`
+				} `json:"breakdowns"`
+			}](cmd.Context(), client, http.MethodGet, "/accounts/"+url.PathEscape(accountID)+"/audience", nil, nil)
+			if err != nil {
+				return err
+			}
+			if len(audience.Breakdowns) == 0 {
+				return printerFrom(cfg).Resultf(raw, "The network gives no audience numbers for %s. It needs at least 100 followers.", args[0])
+			}
+			rows := [][]string{}
+			for _, breakdown := range audience.Breakdowns {
+				for _, share := range breakdown.Shares {
+					rows = append(rows, []string{breakdown.By, share.Value, strconv.FormatInt(share.Followers, 10), strconv.FormatFloat(share.Percent, 'f', 1, 64) + "%"})
+				}
+			}
+			return printerFrom(cfg).ResultTable(raw, []string{"BY", "VALUE", "FOLLOWERS", "SHARE"}, rows)
 		},
 	}
 }

@@ -189,11 +189,31 @@ postmovo post update <post-id> --content "Corrected text."
 
 `publish-now` publishes at once. `cancel` stops a scheduled post before it goes out. `update` changes a draft or a scheduled post.
 
+To pin a published post on Mastodon, Bluesky, WordPress, Discord or Telegram, name the channel:
+
+```sh
+postmovo post pin <post-id> bluesky
+postmovo post unpin <post-id> bluesky
+```
+
+Bluesky keeps one pinned post, so a new pin replaces the old one.
+
 To move the post on some channels only, name them. The others keep their time:
 
 ```sh
 postmovo post reschedule <post-id> discord --at "2026-12-29T09:00:00+01:00"
 ```
+
+## Run Discord events and roles
+
+```sh
+postmovo discord events community
+postmovo discord event create community "Launch party" --start "2027-01-15T18:00:00+01:00" --end "2027-01-15T20:00:00+01:00" --location https://example.com/live
+postmovo discord roles community
+postmovo discord role add community <member-id> <role-id>
+```
+
+The channel must be connected with the PostMovo bot. The bot needs the Discord permission **Create Events** for events, **Pin Messages** for pins and **Manage Roles** for roles. A server connected earlier may lack them: give them to the bot in Discord. Only a workspace admin can give roles, and PostMovo never gives a role that can run the server. Find a member with `postmovo account options community discord_members --search <name>`.
 
 ## Ask for approval
 

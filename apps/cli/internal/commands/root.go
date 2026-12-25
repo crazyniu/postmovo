@@ -67,6 +67,7 @@ func NewRoot(version string) *cobra.Command {
 	root.AddCommand(newAnalyticsCmd())
 	root.AddCommand(newJobsCmd())
 	root.AddCommand(newInboxCmd())
+	root.AddCommand(newDiscordCmd())
 	root.AddCommand(newLinkCmd())
 	root.AddCommand(newWebhookCmd())
 	root.AddCommand(newUsageCmd())

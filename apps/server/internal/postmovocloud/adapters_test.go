@@ -33,6 +33,7 @@ func TestAdaptersCanDoWhatTheNetworksOwnCan(t *testing.T) {
 	apps := make([]platform.AppConfig, 0, len(adapters))
 	for network, adapter := range adapters {
 		require.Same(t, cloud, postmovocloud.Of(adapter), network)
+		requireEveryPartKnowsTheCloud(t, network, reflect.ValueOf(adapter))
 		apps = append(apps, platform.AppConfig{Provider: network, ClientID: "1.2", ClientSecret: "secret", RedirectURI: "https://app.example.com/callback"})
 	}
 	own, _, err := platform.BuildAdapterRegistry(apps, platform.RegistryOptions{EnableLinkedInOrganizations: true})
@@ -49,6 +50,20 @@ func TestAdaptersCanDoWhatTheNetworksOwnCan(t *testing.T) {
 			name := own.Method(i).Name
 			_, exists := here.MethodByName(name)
 			require.True(t, exists || slices.Contains(partsOfTheCloud, name), "%s: %s", network, name)
+		}
+	}
+}
+
+// A part left out of an adapter's literal still has its methods, and would
+// crash at the first call.
+func requireEveryPartKnowsTheCloud(t *testing.T, network string, part reflect.Value) {
+	t.Helper()
+	for i := range part.NumField() {
+		field, name := part.Field(i), part.Type().Field(i).Name
+		if name == "cloud" {
+			require.False(t, field.IsNil(), "%s: %s has no cloud", network, part.Type().Name())
+		} else if part.Type().Field(i).Anonymous && field.Kind() == reflect.Struct {
+			requireEveryPartKnowsTheCloud(t, network, field)
 		}
 	}
 }

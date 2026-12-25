@@ -65,6 +65,8 @@ postmovo post variants <post-id> --file variants.json --json   # replaces every 
 
 A new Pinterest board needs the user's yes: `postmovo account create-option <account> pinterest_boards "Name" --json`.
 
+Other work on a network, each with the user's yes: `postmovo post pin <post-id> <account>`, `postmovo discord event create <account> "Name" --start <time> --end <time> --location <link>`, `postmovo discord role add <account> <member-id> <role-id>`.
+
 Lists return one page; `--all` reads every page. For a request without a command, find it with `postmovo api list <words>` and send it with `postmovo api <method> <path>`. The rules above hold there too.
 
 To move a post on one channel only, use `postmovo post reschedule <post-id> <account> --at <time>`. To ask a member for approval, use `postmovo approval request <post-id> --reviewer <email>`; only a person approves.
@@ -86,6 +88,7 @@ postmovo template list --json
 ```sh
 postmovo analytics overview --days 30 --json
 postmovo analytics post <post-id> --json
+postmovo analytics audience <account> --json     # Instagram and Threads
 postmovo analytics export --format csv --group-by week --output report.csv --json
 postmovo inbox list --kind comment --unread --json
 ```
@@ -94,4 +97,4 @@ Run `postmovo <command> --help` when unsure of a flag. Every command: https://po
 
 ## With MCP
 
-The same work has a tool: `list_accounts`, `create_connect_link`, `get_channel_settings`, `list_channel_options`, `create_channel_option`, `create_post`, `schedule_post`, `reschedule_variants`, `request_approval`, `list_posting_times`, `list_tags`, `list_post_templates`, `get_idea_board`, `list_scratchpad`, `get_analytics`. Use `search_docs` for anything about PostMovo you are not sure of.
+The same work has a tool: `list_accounts`, `create_connect_link`, `get_channel_settings`, `list_channel_options`, `create_channel_option`, `create_post`, `schedule_post`, `reschedule_variants`, `request_approval`, `list_posting_times`, `list_tags`, `list_post_templates`, `get_idea_board`, `list_scratchpad`, `get_analytics`, `get_audience`, `pin_post`, `save_discord_event`. Use `search_docs` for anything about PostMovo you are not sure of.

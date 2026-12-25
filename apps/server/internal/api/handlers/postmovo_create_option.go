@@ -54,6 +54,9 @@ func (h *DestinationOptionsHandler) createPublishingOption(ctx context.Context, 
 	if err := requireWorkspaceLevel(ctx, h.db, account.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelEdit); err != nil {
 		return nil, err
 	}
+	if err := requireExternalAccountGrants(ctx, h.db, account.WorkspaceID, []string{account.ID}); err != nil {
+		return nil, err
+	}
 	creator, ok := h.adapterForDestinationAccount(account).(platform.PublishingOptionCreator)
 	if !ok {
 		return nil, huma.Error400BadRequest("PostMovo can create boards and sections on Pinterest only")

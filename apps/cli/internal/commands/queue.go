@@ -190,3 +190,32 @@ func newPostUnpublishCmd() *cobra.Command {
 		},
 	}
 }
+
+func newPostPinCmd(pinned bool) *cobra.Command {
+	cmd := &cobra.Command{
+		Use: "pin <post-id> <account>", Short: "Pin a published post on its network", Args: cobra.ExactArgs(2),
+		Long: "Pin a published post to the top of its profile, site or channel. Works on Mastodon, Bluesky, WordPress, Discord and Telegram. On Bluesky the new pin replaces the old one.",
+	}
+	done := "Pinned %s on %s."
+	if !pinned {
+		cmd.Use, cmd.Short, cmd.Long = "unpin <post-id> <account>", "Take the pin off a published post", "Take the pin off a published post. The post stays on the network."
+		done = "%s is no longer pinned on %s."
+	}
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		cfg, client, workspaceID, err := workspaceRuntime(cmd)
+		if err != nil {
+			return err
+		}
+		accountID, err := resolveAccount(cmd, client, workspaceID, args[1])
+		if err != nil {
+			return err
+		}
+		raw, _, err := api.Call[struct{}](cmd.Context(), client, http.MethodPut,
+			"/publications/"+url.PathEscape(args[0])+"/renditions/"+url.PathEscape(accountID)+"/pin", nil, map[string]bool{"pinned": pinned})
+		if err != nil {
+			return err
+		}
+		return printerFrom(cfg).Resultf(raw, done, args[0], args[1])
+	}
+	return cmd
+}

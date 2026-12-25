@@ -1899,6 +1899,65 @@
 				],
 				"type": "object"
 			},
+			"Audience": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/Audience.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"breakdowns": {
+						"description": "Empty while the network gives no numbers, which needs at least 100 followers",
+						"items": {
+							"$ref": "#/components/schemas/AudienceBreakdown"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["breakdowns"],
+				"type": "object"
+			},
+			"AudienceBreakdown": {
+				"additionalProperties": false,
+				"properties": {
+					"by": {
+						"enum": ["age", "gender", "country", "city"],
+						"type": "string"
+					},
+					"shares": {
+						"description": "The largest values; Meta names at most 45",
+						"items": {
+							"$ref": "#/components/schemas/AudienceShare"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["by", "shares"],
+				"type": "object"
+			},
+			"AudienceShare": {
+				"additionalProperties": false,
+				"properties": {
+					"followers": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"percent": {
+						"description": "Share of the followers counted in this breakdown",
+						"format": "double",
+						"type": "number"
+					},
+					"value": {
+						"description": "Age range, gender, two-letter country code or city",
+						"type": "string"
+					}
+				},
+				"required": ["value", "followers", "percent"],
+				"type": "object"
+			},
 			"AuthConfigurationOutputBody": {
 				"additionalProperties": false,
 				"properties": {
@@ -5413,6 +5472,157 @@
 					}
 				},
 				"required": ["current_password"],
+				"type": "object"
+			},
+			"DiscordEvent": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/DiscordEvent.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"channel_id": {
+						"description": "Voice or stage channel of an event inside Discord",
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"ends_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"id": {
+						"type": "string"
+					},
+					"interested": {
+						"description": "People who want to be reminded",
+						"format": "int64",
+						"type": "integer"
+					},
+					"location": {
+						"description": "Place or link of an event outside Discord",
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"starts_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"status": {
+						"enum": ["scheduled", "active", "completed", "canceled"],
+						"type": "string"
+					},
+					"url": {
+						"type": "string"
+					}
+				},
+				"required": ["id", "name", "starts_at", "status", "interested", "url"],
+				"type": "object"
+			},
+			"DiscordEventChange": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/DiscordEventChange.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"channel_id": {
+						"description": "Voice or stage channel to hold the event in, instead of a location",
+						"type": "string"
+					},
+					"description": {
+						"maxLength": 1000,
+						"type": "string"
+					},
+					"ends_at": {
+						"description": "Needed for an event with a location",
+						"format": "date-time",
+						"type": "string"
+					},
+					"location": {
+						"description": "Place or link of an event outside Discord",
+						"maxLength": 100,
+						"type": "string"
+					},
+					"name": {
+						"maxLength": 100,
+						"type": "string"
+					},
+					"starts_at": {
+						"format": "date-time",
+						"type": "string"
+					}
+				},
+				"type": "object"
+			},
+			"DiscordEventList": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/DiscordEventList.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"events": {
+						"items": {
+							"$ref": "#/components/schemas/DiscordEvent"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["events"],
+				"type": "object"
+			},
+			"DiscordRole": {
+				"additionalProperties": false,
+				"properties": {
+					"assignable": {
+						"description": "PostMovo can give this role to a member and take it away",
+						"type": "boolean"
+					},
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"unavailable": {
+						"description": "Why PostMovo can't give this role",
+						"type": "string"
+					}
+				},
+				"required": ["id", "name", "assignable"],
+				"type": "object"
+			},
+			"DiscordRoleList": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/DiscordRoleList.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"roles": {
+						"items": {
+							"$ref": "#/components/schemas/DiscordRole"
+						},
+						"type": ["array", "null"]
+					}
+				},
+				"required": ["roles"],
 				"type": "object"
 			},
 			"DiscordWebhookLoginInputBody": {
@@ -9543,6 +9753,47 @@
 					}
 				},
 				"required": ["id", "name", "avatar_url"],
+				"type": "object"
+			},
+			"PinPostInputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/PinPostInputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"pinned": {
+						"description": "true pins the post, false takes the pin away",
+						"type": "boolean"
+					}
+				},
+				"required": ["pinned"],
+				"type": "object"
+			},
+			"PinnedPost": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/PinnedPost.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"account_id": {
+						"type": "string"
+					},
+					"pinned": {
+						"type": "boolean"
+					},
+					"publication_id": {
+						"type": "string"
+					}
+				},
+				"required": ["publication_id", "account_id", "pinned"],
 				"type": "object"
 			},
 			"PlaceIdeasInputBody": {
@@ -19541,6 +19792,108 @@
 				"tags": ["Accounts"]
 			}
 		},
+		"/accounts/{account_id}/audience": {
+			"get": {
+				"description": "Reads the age, gender, country and city of the followers of an Instagram or Threads account from the network. The network gives no numbers below 100 followers.",
+				"operationId": "get-account-audience",
+				"parameters": [
+					{
+						"description": "Connected social account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected social account ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Audience"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "Get who follows an account",
+				"tags": ["Accounts"]
+			}
+		},
 		"/accounts/{account_id}/connection": {
 			"get": {
 				"operationId": "get-account-connection",
@@ -19742,6 +20095,773 @@
 						}
 					]
 				}
+			}
+		},
+		"/accounts/{account_id}/discord/events": {
+			"get": {
+				"description": "Lists the coming and running events of the server, first one first.",
+				"operationId": "list-discord-events",
+				"parameters": [
+					{
+						"description": "Connected Discord account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected Discord account ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DiscordEventList"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "List the events of a Discord server",
+				"tags": ["Accounts"]
+			},
+			"post": {
+				"description": "Members see the event at once. Give a location and an end, or a voice or stage channel. List the events before you repeat a request that got no answer.",
+				"operationId": "create-discord-event",
+				"parameters": [
+					{
+						"description": "Connected Discord account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected Discord account ID",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/DiscordEventChange"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DiscordEvent"
+								}
+							}
+						},
+						"description": "Created"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "Create an event in a Discord server",
+				"tags": ["Accounts"]
+			}
+		},
+		"/accounts/{account_id}/discord/events/{event_id}": {
+			"delete": {
+				"description": "Takes the event off the server for good. An event that is already gone counts as deleted.",
+				"operationId": "delete-discord-event",
+				"parameters": [
+					{
+						"description": "Connected Discord account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected Discord account ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "ID from the list of events",
+						"in": "path",
+						"name": "event_id",
+						"required": true,
+						"schema": {
+							"description": "ID from the list of events",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "Delete an event of a Discord server",
+				"tags": ["Accounts"]
+			},
+			"patch": {
+				"description": "Changes only the fields you send.",
+				"operationId": "update-discord-event",
+				"parameters": [
+					{
+						"description": "Connected Discord account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected Discord account ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "ID from the list of events",
+						"in": "path",
+						"name": "event_id",
+						"required": true,
+						"schema": {
+							"description": "ID from the list of events",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/DiscordEventChange"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DiscordEvent"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "Change an event of a Discord server",
+				"tags": ["Accounts"]
+			}
+		},
+		"/accounts/{account_id}/discord/members/{user_id}/roles/{role_id}": {
+			"delete": {
+				"description": "Needs a workspace admin.",
+				"operationId": "remove-discord-member-role",
+				"parameters": [
+					{
+						"description": "Connected Discord account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected Discord account ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Member, a value of the publishing option source discord_members",
+						"in": "path",
+						"name": "user_id",
+						"required": true,
+						"schema": {
+							"description": "Member, a value of the publishing option source discord_members",
+							"type": "string"
+						}
+					},
+					{
+						"description": "ID from the list of roles",
+						"in": "path",
+						"name": "role_id",
+						"required": true,
+						"schema": {
+							"description": "ID from the list of roles",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "Take a role from a Discord member",
+				"tags": ["Accounts"]
+			},
+			"put": {
+				"description": "Needs a workspace admin. PostMovo never gives a role that can run the server.",
+				"operationId": "add-discord-member-role",
+				"parameters": [
+					{
+						"description": "Connected Discord account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected Discord account ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Member, a value of the publishing option source discord_members",
+						"in": "path",
+						"name": "user_id",
+						"required": true,
+						"schema": {
+							"description": "Member, a value of the publishing option source discord_members",
+							"type": "string"
+						}
+					},
+					{
+						"description": "ID from the list of roles",
+						"in": "path",
+						"name": "role_id",
+						"required": true,
+						"schema": {
+							"description": "ID from the list of roles",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "Give a Discord member a role",
+				"tags": ["Accounts"]
+			}
+		},
+		"/accounts/{account_id}/discord/roles": {
+			"get": {
+				"description": "Lists the server's roles, highest first, and whether PostMovo can give each one.",
+				"operationId": "list-discord-roles",
+				"parameters": [
+					{
+						"description": "Connected Discord account ID",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected Discord account ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DiscordRoleList"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "List the roles of a Discord server",
+				"tags": ["Accounts"]
 			}
 		},
 		"/accounts/{account_id}/grant": {
@@ -36520,6 +37640,128 @@
 					}
 				},
 				"summary": "Delete a published post from its network",
+				"tags": ["Publications"]
+			}
+		},
+		"/publications/{id}/renditions/{account_id}/pin": {
+			"put": {
+				"description": "Pins a published post on Mastodon, Bluesky, WordPress, Discord or Telegram, or takes the pin away. Bluesky keeps one pinned post, so a new pin replaces the old one.",
+				"operationId": "pin-publication-rendition",
+				"parameters": [
+					{
+						"description": "Publication ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Publication ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Connected social account the post was published to",
+						"in": "path",
+						"name": "account_id",
+						"required": true,
+						"schema": {
+							"description": "Connected social account the post was published to",
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/PinPostInputBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PinnedPost"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					},
+					"502": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Gateway"
+					}
+				},
+				"summary": "Pin or unpin a published post",
 				"tags": ["Publications"]
 			}
 		},

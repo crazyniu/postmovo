@@ -120,7 +120,7 @@ func TestDiscordBotAuthURLUsesInstallAndGuildSelectionScopes(t *testing.T) {
 		t.Fatalf("unexpected OAuth query %v", query)
 	}
 	// Discord requires View Channel, Send Messages, Embed Links, Attach Files, and Read Message History.
-	if query.Get("permissions") != "117760" {
+	if query.Get("permissions") != "2269391999847424" {
 		t.Fatalf("unexpected bot permissions %q", query.Get("permissions"))
 	}
 }
