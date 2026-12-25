@@ -104,3 +104,31 @@ func TestEngagementRateCoversOnlyPostsThatReportVisibility(t *testing.T) {
 	orderContentOverviews(content, "engagement_rate")
 	require.Equal(t, []string{"viewed", "seen", "unseen"}, []string{content[0].PublicationID, content[1].PublicationID, content[2].PublicationID})
 }
+
+func TestPairedVisibilityExcludesPostsWithoutEngagement(t *testing.T) {
+	t.Parallel()
+	count := platform.AnalyticsMetricMetadata{Unit: platform.AnalyticsMetricUnitCount, Aggregation: platform.AnalyticsMetricAggregationLifetimeTotal}
+	post := func(id string, values platform.AnalyticsValues) ContentOverview {
+		metadata := map[string]platform.AnalyticsMetricMetadata{}
+		for metric := range values {
+			metadata[metric] = count
+		}
+		return ContentOverview{AccountID: "account", Platform: "x", PublicationID: id,
+			Reference: ContentReference{RenditionID: id}, Metrics: values, MetricMetadata: metadata}
+	}
+	content := []ContentOverview{
+		post("both", platform.AnalyticsValues{platform.MetricImpressions: 100, platform.MetricLikes: 10}),
+		post("visibility-only", platform.AnalyticsValues{platform.MetricImpressions: 900}),
+		post("zero engagement", platform.AnalyticsValues{platform.MetricImpressions: 50, platform.MetricLikes: 0}),
+		post("engagement-only", platform.AnalyticsValues{platform.MetricLikes: 200}),
+	}
+	projectContentVisibility(content)
+	summary := summarizeWholeAccountContent(content)
+	require.Equal(t, MetricSummary{Value: 1050, Measured: 3}, summary.Visibility)
+	require.Equal(t, MetricSummary{Value: 150, Measured: 2}, summary.RatedVisibility)
+	require.Equal(t, MetricSummary{Value: 10, Measured: 2}, summary.RatedEngagement)
+	rows := buildAccountPerformance(content, nil)
+	require.Len(t, rows, 1)
+	require.Equal(t, summary.RatedVisibility, rows[0].RatedVisibility)
+	require.Equal(t, summary.RatedEngagement, rows[0].RatedEngagement)
+}
