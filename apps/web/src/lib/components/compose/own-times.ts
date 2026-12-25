@@ -37,6 +37,16 @@ export function queueTimes(
 	};
 }
 
+/** Read the requested slots without applying a result after its submission intent was abandoned. */
+export async function readQueueTimes(
+	accountIds: readonly string[],
+	fetchSlots: () => Promise<readonly { social_account_id: string; at: string }[]>,
+	isCurrent: () => boolean
+): Promise<QueueTimes | undefined> {
+	const slots = await fetchSlots();
+	return isCurrent() ? queueTimes(slots, accountIds) : undefined;
+}
+
 /** The own times the server accepts: it refuses the whole save for one that is over. */
 export function ownTimesAhead(times: OwnTimes, now = Date.now()): OwnTimes {
 	return Object.fromEntries(

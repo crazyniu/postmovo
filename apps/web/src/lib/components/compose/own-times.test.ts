@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ownTimesAhead, ownTimesInZone, ownTimesTooSoon, queueTimes } from './own-times.ts';
+import {
+	ownTimesAhead,
+	ownTimesInZone,
+	ownTimesTooSoon,
+	queueTimes,
+	readQueueTimes
+} from './own-times.ts';
 
 const now = Date.parse('2027-01-10T12:00:00Z');
 const times = {
@@ -56,4 +62,40 @@ describe('own times of accounts', () => {
 		const skipped = { a: '2027-03-14T02:30:00.000Z' };
 		expect(ownTimesInZone(skipped, 'UTC', 'America/New_York')).toEqual(skipped);
 	});
+});
+
+describe('reading a queue for a submitted intent', () => {
+	const slots = [{ social_account_id: 'a', at: '2027-01-10T09:00:00Z' }];
+	function deferred() {
+		let resolve!: (value: typeof slots) => void;
+		const promise = new Promise<typeof slots>((done) => (resolve = done));
+		return { promise, resolve };
+	}
+
+	it('returns the prepared slots for an unchanged request', async () => {
+		const response = deferred();
+		const pending = readQueueTimes(
+			['a'],
+			() => response.promise,
+			() => true
+		);
+		response.resolve(slots);
+		expect(await pending).toEqual({ first: slots[0].at, own: {}, without: [] });
+	});
+
+	it.each(['channel', 'timing', 'workspace', 'delay', 'session'])(
+		'ignores a late response after a %s change',
+		async (change) => {
+			const response = deferred();
+			let current = 'original';
+			const pending = readQueueTimes(
+				['a'],
+				() => response.promise,
+				() => current === 'original'
+			);
+			current = change;
+			response.resolve(slots);
+			expect(await pending).toBeUndefined();
+		}
+	);
 });

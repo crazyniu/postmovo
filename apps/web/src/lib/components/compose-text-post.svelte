@@ -228,6 +228,7 @@
 		ownTimesInZone,
 		ownTimesTooSoon,
 		queueTimes,
+		readQueueTimes,
 		type OwnTimes
 	} from './compose/own-times';
 	import {
@@ -4311,11 +4312,25 @@
 		}
 		const requestSequence = ++nextSlotRequestSequence;
 		const accountIds = [...selectedAccountIds];
+		const request = queueSlots();
+		const requestKey = JSON.stringify(request.queryKey);
+		const timeZone = workspaceCtx.settings.timezone;
+		const session = captureQueryMutationSession();
+		const current = () =>
+			requestSequence === nextSlotRequestSequence &&
+			timing === 'queue' &&
+			selectedWorkspaceSettingsReady &&
+			workspaceCtx.settings.timezone === timeZone &&
+			queryMutationSessionIsCurrent(session) &&
+			JSON.stringify(queueSlots().queryKey) === requestKey;
 		suggestingSlot = true;
 		try {
-			const slots = await queryClient.fetchQuery({ ...queueSlots(), staleTime: 0 });
-			if (requestSequence !== nextSlotRequestSequence) return false;
-			const next = queueTimes(slots, accountIds);
+			const next = await readQueueTimes(
+				accountIds,
+				() => queryClient.fetchQuery({ ...request, staleTime: 0 }),
+				current
+			);
+			if (!next || !current()) return false;
 			const first = workspaceScheduleFromISO(next.first, workspaceCtx.settings.timezone);
 			if (!first || next.without.length) {
 				error = noFreeTime(next.without);
@@ -4329,8 +4344,7 @@
 			scheduleInputError = '';
 			return true;
 		} catch (cause) {
-			if (requestSequence === nextSlotRequestSequence)
-				error = toUserMessage(cause, m.compose_next_free_slot_failed());
+			if (current()) error = toUserMessage(cause, m.compose_next_free_slot_failed());
 			return false;
 		} finally {
 			if (requestSequence === nextSlotRequestSequence) suggestingSlot = false;
