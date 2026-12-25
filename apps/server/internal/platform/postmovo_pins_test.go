@@ -18,11 +18,11 @@ func requireRefused(t *testing.T, err error, reason string) {
 }
 
 func TestMastodonAndWordPressPinAPost(t *testing.T) {
-	status := http.StatusOK
+	status, present := http.StatusOK, `{}`
 	var sent []string
 	calls := stubDeleteTransport(t, func(req *http.Request) (int, string) {
-		if req.Method != http.MethodPost {
-			return http.StatusNotFound, `{}`
+		if req.Method == http.MethodGet {
+			return http.StatusOK, present
 		}
 		body := ""
 		if req.Body != nil {
@@ -37,12 +37,20 @@ func TestMastodonAndWordPressPinAPost(t *testing.T) {
 	require.NoError(t, mastodon.PinPublishedPost(t.Context(), "token", PublishedPost{ExternalID: "11"}, true))
 	require.NoError(t, mastodon.PinPublishedPost(t.Context(), "token", PublishedPost{ExternalID: "11"}, false))
 	require.Equal(t, "Bearer token", (*calls)[0].auth)
-	require.NoError(t, NewWordPressAdapter("https://blog.example").PinPublishedPost(t.Context(), "token", PublishedPost{ExternalID: "7"}, true))
+	wordpress := NewWordPressAdapter("https://blog.example")
+	require.NoError(t, wordpress.PinPublishedPost(t.Context(), "token", PublishedPost{ExternalID: "7"}, true))
 	require.Equal(t, []string{"/api/v1/statuses/11/pin ", "/api/v1/statuses/11/unpin "}, sent[:2])
 	require.Contains(t, sent[2], `/posts/7 {"sticky":true}`)
 
 	status = http.StatusUnprocessableEntity
 	requireRefused(t, mastodon.PinPublishedPost(t.Context(), "token", PublishedPost{ExternalID: "11"}, true), "Unpin another one")
+	present = `{"id":"11","pinned":true}`
+	require.NoError(t, mastodon.PinPublishedPost(t.Context(), "token", PublishedPost{ExternalID: "11"}, true), "Mastodon refuses to pin a pinned post")
+
+	status, present, sent = http.StatusOK, `{"status":"trash"}`, nil
+	requireRefused(t, wordpress.PinPublishedPost(t.Context(), "token", PublishedPost{ExternalID: "7"}, true), "no longer on the network")
+	require.Empty(t, sent, "a post in the trash gets no pin")
+	require.NoError(t, wordpress.PinPublishedPost(t.Context(), "token", PublishedPost{ExternalID: "7"}, false))
 }
 
 func TestDiscordPinsOnlyInTheServerOfTheChannel(t *testing.T) {
