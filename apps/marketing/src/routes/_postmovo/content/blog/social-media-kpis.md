@@ -38,8 +38,8 @@ Engagement rate has several versions, and they give different results for the sa
 
 These numbers sit in a different app for every network. PostMovo collects them:
 
-1. Choose **+** beside **Channels** and connect your networks, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
-2. Open [Insights](/features/insights) and choose a period. You see views, engagement, engagement rate and followers per channel, next to the period before.
+1. Choose **New connection** on the **Connections** page and connect your networks, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
+2. Open [Analytics](/features/insights) and choose a period. You see views, engagement, engagement rate and followers per channel, next to the period before.
 3. Choose one channel and sort its posts by the number behind your KPI. The post in the middle is your typical one.
 4. Tag the posts that belong to one goal, and filter by the tag.
 5. Choose **Export** and keep the spreadsheet. After twelve weeks of posts published with PostMovo, it has all you need for the targets below.

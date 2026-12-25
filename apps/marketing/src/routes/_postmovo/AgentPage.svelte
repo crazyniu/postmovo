@@ -439,7 +439,7 @@
 					<h3>How is access secured?</h3>
 					<p>
 						{usesApi
-							? 'The Bot uses an API key you create in PostMovo. You choose its workspace, its access and the day it expires, and you can revoke it at any time under Settings, API.'
+							? 'The Bot uses an API key you create in PostMovo. You choose its workspace, its access and the day it expires, and you can revoke it at any time under API keys.'
 							: `${agent.name} signs in to your PostMovo account in the browser and you allow one workspace or all of them. No API key or password is stored in the chat, and ${agent.name} only reaches the channels already connected in PostMovo. Revoke access at any time.`}
 					</p>
 				</div>

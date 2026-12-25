@@ -48,11 +48,11 @@ Ask for two versions with a different first line and take the better one. Asking
 
 Copying from a chat into several networks is where good drafts get lost. PostMovo, which we make, has no AI writer of its own. You bring Claude, ChatGPT or [another assistant](/agents), and it saves its drafts for you:
 
-1. Sign up and connect your channels with **+** beside **Channels**. LinkedIn, Instagram, Threads, YouTube, Bluesky and [22 more networks](/channels) are on the list.
+1. Sign up and connect your channels with **New connection** on the **Connections** page. LinkedIn, Instagram, Threads, YouTube, Bluesky and [22 more networks](/channels) are on the list.
 2. Add PostMovo to your assistant as a connector and sign in. [The steps for Claude](/blog/schedule-social-media-posts-with-claude), [the steps for ChatGPT](/blog/schedule-social-media-posts-with-chatgpt).
 3. End your prompt with: "Create it in PostMovo as a draft with a version for each connected channel. Do not schedule it."
-4. Open **Publish › Drafts**, select the post and choose **Edit**. Each channel has its own tab. Correct the text there.
-5. Choose **Add to Queue**. Each channel publishes at its next free posting time.
+4. Open **Posts → All posts**, filter by the status **Draft**, select the post and choose **Edit**. Each channel has its own row. Correct the text there.
+5. Choose **Queue** under **When to post**. Each channel publishes at its next free posting time.
 
 {{status:linkedin,instagram,threads}}
 

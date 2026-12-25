@@ -60,10 +60,10 @@ LinkedIn's own [advice for pages](https://business.linkedin.com/advertise/linked
 
 An idea is gone by Friday if nobody writes it down. In PostMovo, the [Ideas board](/features/create) keeps it and the queue publishes it:
 
-1. **During the week,** open **Create** and choose **New idea** whenever a customer asks something or you explain something twice. One line is enough. Add a tag such as "Lesson", "Decision" or "Page".
+1. **During the week,** open **Create → Ideas** and choose **New idea** whenever a customer asks something or you explain something twice. One line is enough. Add a tag such as "Lesson", "Decision" or "Page".
 2. **Monday, 40 minutes.** Filter by tag so that the week is mixed, pick three ideas and write the posts in the cards. Put the best sentence first.
-3. **Monday, 10 minutes.** Choose **Create post** on each card, tick your [LinkedIn](/channels/linkedin) profile or page, and choose **Add to Queue**. Each post takes the next of the posting times you set for that channel.
-4. **Every posting day, a few minutes.** Answer the comments with a full sentence. They arrive in [Community](/features/community), for the profile and the page together.
+3. **Monday, 10 minutes.** Choose **Create post** on each card, choose your [LinkedIn](/channels/linkedin) profile or page, and pick **Queue** under **When to post**. Each post takes the next of the posting times you set for that channel.
+4. **Every posting day, a few minutes.** Answer the comments with a full sentence. They arrive in the [Inbox](/features/community), for the profile and the page together.
 
 {{status:linkedin,threads}}
 
@@ -71,7 +71,7 @@ An idea is gone by Friday if nobody writes it down. In PostMovo, the [Ideas boar
 
 PostMovo keeps the ideas on one board and sends the posts at your times. If you use Claude or ChatGPT, [connect it](/agents) and say "save this as an idea" at the end of a chat. LinkedIn's own scheduler is free as well, one post at a time. [Both ways, step by step](/blog/how-to-schedule-linkedin-posts).
 
-A good LinkedIn post has a second life elsewhere. Tick [Threads](/channels/threads) or [Bluesky](/channels/bluesky) on the same draft, and shorten the text on that tab. How to change the tone in five minutes is in [cross-posting](/blog/cross-post-without-sounding-like-a-robot).
+A good LinkedIn post has a second life elsewhere. Choose [Threads](/channels/threads) or [Bluesky](/channels/bluesky) on the same draft, and shorten the text in that row with **Write a different text**. How to change the tone in five minutes is in [cross-posting](/blog/cross-post-without-sounding-like-a-robot).
 
 ## A week you can copy
 

@@ -30,15 +30,15 @@ If you are a company of one, start with the profile. Add the page when you have 
 
 LinkedIn's clock asks for a date and a time for every post, and your profile and your page have separate lists. PostMovo puts both on one calendar and fills fixed posting times for you.
 
-1. Choose **+** beside **Channels** and connect [LinkedIn](/channels/linkedin): your profile, your page, or both as two channels.
-2. Open the gear beside each name and set its posting times, for example Tuesday to Thursday at 8:30 for your profile and Wednesday at noon for the page.
-3. Choose **New** and write the post. Add an image, 2 to 20 images, a video, or a PDF with a **Document title**.
-4. In the LinkedIn tab, add a **First comment** for the link, a **Poll** with two to four answers, or limit the **Visibility** to your connections.
-5. Choose **Add to Queue**. The post takes the next free posting time of that channel.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [LinkedIn](/channels/linkedin), for your profile, your page, or both as two channels.
+2. Open **Posts → Queues**, choose **Configure** in each row and set its posting times, for example Tuesday to Thursday at 8:30 for your profile and Wednesday at noon for the page.
+3. Choose **Create post** and write the post. Add an image, 2 to 20 images, a video, or a PDF with a **Document title**.
+4. In the LinkedIn row, add a **First comment** for the link or limit the **Visibility** to your connections. **Add poll** under the text asks a question with two to four answers.
+5. Choose **Queue** under **When to post**. The post takes the next free posting time of that channel.
 
 If a colleague has to read the page post first, the Team plan has [approvals](/features/collaborate): the post waits until somebody approves it.
 
-A good LinkedIn post is often the best thing you wrote that week, and other networks can use it. Add [Threads](/channels/threads), [X](/channels/x) or [Bluesky](/channels/bluesky) to the same draft, open that tab, turn off **Shared content** and cut the text to its strongest sentence and one example.
+A good LinkedIn post is often the best thing you wrote that week, and other networks can use it. Add [Threads](/channels/threads), [X](/channels/x) or [Bluesky](/channels/bluesky) to the same draft, open that row, turn on **Write a different text** and cut the text to its strongest sentence and one example.
 
 {{status:linkedin,threads,x}}
 
@@ -46,14 +46,14 @@ A good LinkedIn post is often the best thing you wrote that week, and other netw
 
 [Plans](/pricing) start at {{essentials}} a month for five channels, for example your profile, your company page, X, Threads and Bluesky. There is no limit on scheduled posts.
 
-After a few weeks, [Insights](/features/insights) lists your posts with the numbers LinkedIn reports. Sort them by engagement and look at the first lines of the top three. That is your next subject. Comments from both the profile and the page arrive in [Community](/features/community), so nothing waits unseen on the page.
+After a few weeks, [Analytics](/features/insights) lists your posts with the numbers LinkedIn reports. Sort them by engagement and look at the first lines of the top three. That is your next subject. Comments from both the profile and the page arrive in the [Inbox](/features/community), so nothing waits unseen on the page.
 
 ## A weekly routine that takes half an hour
 
-1. **During the week, collect.** Open **Create** in PostMovo, choose **New idea** and note one line: a customer question, a decision, a lesson. The [Ideas board](/features/create) keeps them until the day you write.
+1. **During the week, collect.** Open **Create → Ideas** in PostMovo, choose **New idea** and note one line: a customer question, a decision, a lesson. The [Ideas board](/features/create) keeps them until the day you write.
 2. **On Friday, pick three.** Drag them to **In Progress**.
 3. **Write all three in one sitting.** Draft fast, then cut each one by a fifth.
-4. **Choose Create post and add them to the queue.** They take your next three posting times.
+4. **Choose Create post on each, then Queue.** They take your next three posting times.
 5. **Block ten minutes** after each one goes live to answer the first comments.
 
 An AI assistant can do the first pass of step three. [Connected to PostMovo](/agents), Claude or ChatGPT reads your ideas and turns them into drafts, and you rewrite them in your own voice.

@@ -1,4 +1,4 @@
-A good social media caption has four parts: a first line that makes the right person stop, one or two sentences that add what the picture cannot show, one thing to do next, and a few hashtags if the network uses them. Write the middle first and the first line last. Then give each network its own version, which in PostMovo is one tab per channel with its own character count.
+A good social media caption has four parts: a first line that makes the right person stop, one or two sentences that add what the picture cannot show, one thing to do next, and a few hashtags if the network uses them. Write the middle first and the first line last. Then give each network its own version, which in PostMovo is one row per channel, checked against that network's limit.
 
 ## The structure of a caption
 
@@ -44,12 +44,12 @@ So the first 100 characters do the work of a headline. Write them as if the rest
 
 A caption written for Instagram looks lost on LinkedIn. You do not need a new idea, only a new first line and another length. In PostMovo you write them side by side:
 
-1. Connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [Facebook](/channels/facebook).
-2. Choose **New**, tick the channels, attach the picture and write the caption that fits most of them.
-3. Open the tab of a channel that needs another text and turn off **Shared content**. Change the first line and the length there. The counter shows that network's own limit.
+1. Connect your networks with **New connection** on the **Connections** page, for example [Instagram](/channels/instagram), [LinkedIn](/channels/linkedin) and [Facebook](/channels/facebook).
+2. Choose **Create post**, choose the channels, attach the picture and write the caption that fits most of them.
+3. Open the row of a channel that needs another text and turn on **Write a different text**. Change the first line and the length there. The row says if it is too long for that network.
 4. Put hashtags where the network uses them, and leave them out where it does not.
 5. Save text you repeat, such as opening hours or your booking line, as a snippet.
-6. Choose **Add to Queue** or set a **Custom time**.
+6. Under **When to post**, choose **Queue** or **Schedule**.
 
 {{status:instagram,linkedin,facebook}}
 

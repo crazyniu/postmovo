@@ -12,16 +12,16 @@ For video, add watch time when you have it. A clip that many people watch to the
 
 Opening four apps and copying figures takes longer than reading them. Set this up once:
 
-1. In PostMovo, choose **+** beside **Channels** and connect your networks. Insights covers [Instagram](/channels/instagram), [Facebook](/channels/facebook), [LinkedIn](/channels/linkedin), [YouTube](/channels/youtube), TikTok, Threads, X, Pinterest, Bluesky, Mastodon and more.
+1. In PostMovo, choose **New connection** on the **Connections** page and connect your networks. Analytics covers [Instagram](/channels/instagram), [Facebook](/channels/facebook), [LinkedIn](/channels/linkedin), [YouTube](/channels/youtube), TikTok, Threads, X, Pinterest, Bluesky, Mastodon and more.
 2. Give your posts a tag for their subject when you write them. Later you can filter by it.
-3. Open [Insights](/features/insights) and choose the last 7 days. You see views, engagement and followers next to the week before. Choose a channel, and all its posts are in one table that you can sort.
+3. Open [Analytics](/features/insights) and set the dates to **Last 7 days**. You see views, engagement and followers next to the week before. Choose a channel, and all its posts are in one list that you can sort.
 4. Put ten minutes into your own calendar, for example Friday at 4 PM.
 
 {{status:instagram,facebook,linkedin}}
 
 [See all your numbers on one page, free](https://app.postmovo.com/register)
 
-Insights and its export are part of every plan.
+Analytics and its export are part of every plan.
 
 ## Compare posts fairly
 
@@ -34,16 +34,16 @@ Most bad conclusions come from comparing things that are not alike. A few rules 
 
 ## A ten-minute weekly routine
 
-Open Insights in PostMovo once a week, at the same time, and work through this list.
+Open Analytics in PostMovo once a week, at the same time, and work through this list.
 
 1. Two minutes: look at the totals for the last 7 days next to the week before. Are views, engagement and followers up, flat or down?
 2. Four minutes: choose your main channel and sort its posts by views, then by engagement. Write down the best post and the weakest post of the same format.
 3. Three minutes: ask why. Different topic, hook, length, posting time? Write one sentence about what you will try next week.
 4. One minute: check the Home scorecard. Did you hit your posting goal and keep your streak?
 
-If you want a record, export the week as a PDF or Markdown file and keep it in a folder. If you share progress with your audience, you can turn a summary into a post straight from Insights.
+If you want a record, export the week as a PDF or Markdown file and keep it in a folder. If you share progress with your audience, **Share** in Analytics turns the numbers into an image for a new post.
 
-> **Tip:** [An AI agent connected to PostMovo](/agents) can read your Insights for you. Ask it for "the best and worst post of the same format this week, and one thing they differ in". Treat the answer as a starting point and check it against the table.
+> **Tip:** [An AI agent connected to PostMovo](/agents) can read your analytics for you. Ask it for "the best and worst post of the same format this week, and one thing they differ in". Treat the answer as a starting point and check it against the table.
 
 ## When to change your schedule
 
@@ -69,7 +69,7 @@ Once a week for ten minutes, on the same day. Daily checks show noise, because a
 
 ### Can I see the numbers of all networks in one place?
 
-Yes. Insights in PostMovo shows views, engagement and followers for all connected channels, next to the period before. It is part of every plan.
+Yes. Analytics in PostMovo shows views, engagement and followers for all connected channels, next to the period before. It is part of every plan.
 
 ### Why do my numbers differ from the network's own app?
 

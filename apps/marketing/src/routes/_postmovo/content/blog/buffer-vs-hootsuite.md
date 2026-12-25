@@ -54,7 +54,7 @@ Five channels cost less, ten with approvals cost a third, and there are more pla
 ## Why PostMovo instead of Hootsuite
 
 - **One price for everybody.** A colleague, a client and a freelancer can work in the same plan. At Hootsuite each of them is a seat.
-- **Comments from day one.** Hootsuite's shared inbox begins with Standard at $99. [Community](/features/community) is part of every PostMovo plan.
+- **Comments from day one.** Hootsuite's shared inbox begins with Standard at $99. The [Inbox](/features/community) is part of every PostMovo plan.
 - **A report you can export.** In Hootsuite, exporting a report needs Professional at $199. PostMovo exports a PDF with your logo, or a spreadsheet, on every plan.
 - **Your own AI assistant.** [Claude and ChatGPT connect](/mcp) and prepare drafts in your calendar.
 
@@ -65,10 +65,10 @@ PostMovo is made for planning, publishing, answering comments and reading the nu
 A price table cannot tell you which tool you like working in. This test takes ten minutes.
 
 1. Sign up, name the workspace and set its **Timezone**.
-2. Choose **+** beside **Channels** and connect the account you post to most.
-3. Open the gear beside its name and set the **Posting times** for the week.
-4. Choose **New**, write one post, and open the tab of a second channel to give it other words: turn off **Shared content** there.
-5. Choose **Add to Queue**, then add the rest of next week's posts and look at them in **Publish → Calendar**.
+2. Choose **New connection** on the **Connections** page and connect the account you post to most.
+3. Open **Posts → Queues**, choose **Configure** in its row and set the **Posting times** for the week.
+4. Choose **Create post**, pick two channels and write one post. To give the second other words, open its row and turn on **Write a different text**.
+5. Choose **Queue** under **When to post**, then add the rest of next week's posts and look at them under **Posts → All posts**, view **Calendar**.
 
 {{status:instagram,facebook,threads,linkedin,x,pinterest,googlebusiness,tiktok}}
 
@@ -78,9 +78,9 @@ If you move from another tool, delete each post there once it is in the new queu
 
 ## The details: publishing, reports and inbox
 
-**Publishing.** PostMovo is built around fixed times per channel: you add a post, and it takes the next free one. For a launch you choose **Custom time** instead. The composer checks length, size and format for each network before anything is queued.
+**Publishing.** PostMovo is built around fixed times per channel: you add a post, and it takes the next free one. For a launch you choose **Schedule** instead. The composer checks length, size and format for each network before anything is queued.
 
-**Statistics.** Buffer Free shows the last 30 days. Hootsuite Essentials shows how each post did, without an export. PostMovo's [Insights](/features/insights) compares views, engagement and followers with the period before and sorts your posts by any of them.
+**Statistics.** Buffer Free shows the last 30 days. Hootsuite Essentials shows how each post did, without an export. PostMovo's [Analytics](/features/insights) compares views, engagement and followers with the period before and sorts your posts by any of them.
 
 **Trials.** Put the end date in your calendar. Hootsuite's trial limits you to 10 to 20 posts a day per organization and becomes a paid plan by itself. Buffer drops back to its free plan. PostMovo is free for {{trial}} days, and you can cancel under **Settings → Plans and billing** on any of them.
 

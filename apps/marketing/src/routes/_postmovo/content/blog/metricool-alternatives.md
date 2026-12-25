@@ -20,10 +20,10 @@ An example: one person with Instagram, LinkedIn and a Google Business Profile po
 ## What you get in PostMovo
 
 - **A queue for each channel.** Set the times once and add posts. They take the next free time, and you see everything on [a calendar](/features/publish).
-- **One draft, a version for each network.** Change the words on the LinkedIn tab and leave the others as they are.
-- **Numbers for each post.** [Insights](/features/insights) shows views, engagement and followers by channel, compared with the period before. Sort by any column to see which posts to repeat.
+- **One draft, a version for each network.** Change the words in the LinkedIn row and leave the others as they are.
+- **Numbers for each post.** [Analytics](/features/insights) shows views, engagement and followers by channel, compared with the period before. Sort by any column to see which posts to repeat.
 - **A report for your boss or client.** Export it as a PDF with your logo, as a spreadsheet, or as a Markdown file for your AI assistant.
-- **Comments with saved replies.** [Community](/features/community) shows what is still unanswered.
+- **Comments with saved replies.** The [Inbox](/features/community) shows what is still unanswered.
 - **AI that knows your calendar.** Claude, ChatGPT and others [read your numbers and prepare drafts](/mcp) on every plan.
 
 PostMovo reports on your own accounts. It does not track competitors or ads.
@@ -43,11 +43,11 @@ You count accounts and not brands: three Instagram accounts are three channels h
 Metricool keeps running while you test. The setup takes about ten minutes.
 
 1. Sign up, name the workspace after the brand and set its **Timezone**.
-2. Choose **+** beside **Channels** and connect the brand's accounts. They stay connected to Metricool as well.
-3. Open the gear beside each channel's name and enter its **Posting times**. If you know your good hours, copy them now. If not, **Suggest times** fills in two a day.
-4. Choose **New**, write or paste a post for next week and choose **Add to Queue**. Repeat until the week is full.
-5. Open **Publish**, then **Calendar**, and check the week. Delete the same posts in Metricool, or they go out twice.
-6. After seven days, open **Insights**, choose **7 days** and **Export**. That is your first report.
+2. Choose **New connection** on the **Connections** page and connect the brand's accounts. They stay connected to Metricool as well.
+3. Open **Posts → Queues**, choose **Configure** in each channel's row and enter its **Posting times**. If you know your good hours, copy them now. If not, **Suggest times** fills in two a day.
+4. Choose **Create post**, write or paste a post for next week and choose **Queue** under **When to post**. Repeat until the week is full.
+5. Open **Posts → All posts**, view **Calendar**, and check the week. Delete the same posts in Metricool, or they go out twice.
+6. After seven days, open **Analytics**, set the dates to **Last 7 days** and choose **Export**. That is your first report.
 
 {{status:linkedin,instagram,googlebusiness,x}}
 

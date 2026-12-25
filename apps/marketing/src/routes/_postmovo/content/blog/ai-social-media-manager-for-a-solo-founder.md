@@ -29,9 +29,9 @@ One question settles most other cases: if the assistant gets it wrong, who notic
 
 ## Hire it in half an hour
 
-1. Sign up for PostMovo and connect your channels with **+** beside **Channels**. Start with the two or three where your customers already are. LinkedIn, Instagram, X, YouTube, Bluesky and [22 more](/channels) are on the list.
-2. Set the posting times behind the gear beside each channel's name. Two or three a week are plenty for one person. The assistant then never has to choose an hour.
-3. Open **Create › Ideas** and write down ten things you know: a question a customer asked, a mistake, a number, something you shipped. Rough notes are fine.
+1. Sign up for PostMovo and connect your channels with **New connection** on the **Connections** page. Start with the two or three where your customers already are. LinkedIn, Instagram, X, YouTube, Bluesky and [22 more](/channels) are on the list.
+2. Open **Posts → Queues**, choose **Configure** in each channel's row and set its **Posting times**. Two or three a week are plenty for one person. The assistant then never has to choose an hour.
+3. Open **Create → Ideas** and write down ten things you know: a question a customer asked, a mistake, a number, something you shipped. Rough notes are fine.
 4. Add the address below to your assistant as a connector, sign in and choose **Allow access**. The clicks are in the guides for [Claude](/blog/schedule-social-media-posts-with-claude) and [ChatGPT](/blog/schedule-social-media-posts-with-chatgpt).
 5. Test it with "List my PostMovo workspaces and connected channels."
 
@@ -48,7 +48,7 @@ a version for every connected channel. Use only what the idea says.
 If a fact is missing, ask me. Stop after creating the drafts.
 ```
 
-The drafts are in **Publish › Drafts**. A draft does nothing until someone schedules it, so a bad one costs you a minute and nobody else sees it.
+The drafts are under **Posts → All posts**, status **Draft** in **Filters**. A draft does nothing until someone schedules it, so a bad one costs you a minute and nobody else sees it.
 
 {{status:linkedin,instagram,x}}
 
@@ -84,7 +84,7 @@ Pick a fixed time, for example Friday at four.
 4. **Ten minutes: read.** Open the drafts, fix them, delete the weak ones without regret.
 5. **Two minutes: queue.** Write "Validate drafts 1, 2 and 4 and queue them. Tell me when each goes out."
 
-Ten minutes of reading for three to five posts is the part you cannot skip. Comments come on top: open [Community](/features/community) once a day, where saved replies help with the questions that repeat.
+Ten minutes of reading for three to five posts is the part you cannot skip. Comments come on top: open the [Inbox](/features/community) once a day, where saved replies help with the questions that repeat.
 
 ## What it costs
 

@@ -50,11 +50,11 @@ Go through all pages in the preview before you publish. If letters look wrong, e
 
 A carousel takes hours to make and should not go out at eleven at night because that is when it was finished.
 
-1. Choose **+** beside **Channels** and connect [LinkedIn](/channels/linkedin), your profile, your page or both.
-2. Choose **New** and attach the PDF. Up to 100 MB works, as on LinkedIn itself.
-3. In the LinkedIn tab, fill in the **Document title**. It is required, because LinkedIn shows it with the document.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [LinkedIn](/channels/linkedin), for your profile, your page or both.
+2. Choose **Create post** and attach the PDF. Up to 100 MB works, as on LinkedIn itself.
+3. In the LinkedIn row, fill in the **Document title**. It is required, because LinkedIn shows it with the document.
 4. Write the text above it, and put the link into the **First comment** if you have one.
-5. Choose **Add to Queue**, or **Custom time** for a fixed hour.
+5. Under **When to post**, choose **Queue**, or **Schedule** for a fixed hour.
 
 Then use the same pages again. Export them as pictures next to the PDF, and make a second post for the networks that show pictures in a row:
 
@@ -67,7 +67,7 @@ Then use the same pages again. Export them as pictures next to the PDF, and make
 | [Bluesky](/channels/bluesky)              | 10                | 300 characters of text    |
 | [Telegram](/channels/telegram)            | 10                | Also takes the PDF itself |
 
-Keep the deck at ten pages or fewer, and one export serves every row. Tick the channels in PostMovo, write the text once, and shorten it on the tabs where the limit is lower.
+Keep the deck at ten pages or fewer, and one export serves every row. Choose the channels in PostMovo, write the text once, and use **Write a different text** where the limit is lower.
 
 {{status:linkedin,instagram,threads,facebook,tiktok}}
 
@@ -179,4 +179,4 @@ Yes, as a photo post. Save the pages as JPEG pictures and upload up to 35 of the
 
 ### Can I schedule a LinkedIn carousel?
 
-Yes. LinkedIn's clock icon schedules a document post for a profile or a page. PostMovo does the same with a queue: attach the PDF, enter the document title and choose **Add to Queue**.
+Yes. LinkedIn's clock icon schedules a document post for a profile or a page. PostMovo does the same with a queue: attach the PDF, enter the document title and choose **Queue**.

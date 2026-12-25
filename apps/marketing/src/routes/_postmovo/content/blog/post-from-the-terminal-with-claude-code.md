@@ -2,7 +2,7 @@ Claude Code can write and schedule your social media posts from the terminal: it
 
 ## Add PostMovo to Claude Code
 
-You need Claude Code, a PostMovo account and one connected channel. Channels are connected in the browser, with **+** beside **Channels**. For a developer product, [Discord](/channels/discord), [Bluesky](/channels/bluesky), Mastodon, Telegram and DEV are good first choices, and all are open.
+You need Claude Code, a PostMovo account and one connected channel. Channels are connected in the browser, with **New connection** on the **Connections** page. For a developer product, [Discord](/channels/discord), [Bluesky](/channels/bluesky), Mastodon, Telegram and DEV are good first choices, and all are open.
 
 1. Run the command below. `--scope user` makes the server available in all your projects.
 2. Start Claude Code, run `/mcp`, choose `postmovo` and approve the access in the browser. If you have several workspaces, pick the one for this product.
@@ -46,7 +46,7 @@ Now every row is checked before anything is saved, and you get
 the full list of what to fix.
 ```
 
-Open **Publish › Drafts** in PostMovo and read it there, or ask Claude Code to print the draft. When it is right:
+Open **Posts → All posts** in PostMovo, status **Draft**, and read it there, or ask Claude Code to print the draft. When it is right:
 
 ```text
 Validate that draft. If it passes, add it to the queue and tell me
@@ -117,7 +117,7 @@ jobs:
             --schedule draft
 ```
 
-The key comes from **Settings › API › New key**. Choose the access level **CLI and automation**, limit it to this workspace and give it an expiration date. [Every plan](/pricing) includes API keys. For your own program there is [the REST API](/blog/social-media-api-schedule-posts-with-one-request), and for a visual flow [the n8n node](/blog/automate-social-media-with-n8n).
+The key comes from **API keys → Create key**. Choose the permission **CLI and automation**, leave **Access to all workspaces** off and set an expiration date. [Every plan](/pricing) includes API keys. For your own program there is [the REST API](/blog/social-media-api-schedule-posts-with-one-request), and for a visual flow [the n8n node](/blog/automate-social-media-with-n8n).
 
 ## Frequently asked questions
 

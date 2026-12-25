@@ -40,12 +40,12 @@ Give each post one writer and one approver. A post with three approvers has none
 
 Approvals are part of the Team and Agency plans. Team costs {{team}} a month for 15 channels, however many people use it, so another approver adds nothing to the bill. See [pricing](/pricing) for all plans.
 
-1. Connect your accounts with **+** beside **Channels**. Roles and approvals work the same on [all 27 networks](/channels).
+1. Connect your accounts with **New connection** on the **Connections** page. Roles and approvals work the same on [all 27 networks](/channels).
 2. Invite your team and give each person a role. Admins manage the workspace, editors write and schedule, approvers review and approve, and viewers can look without changing anything.
-3. An editor writes a post, selects **Custom time** in the menu beside the main button, picks the time and chooses **Request approval**. The post waits, and everything that is waiting is listed under **Approvals** on the Publish page.
+3. An editor writes a post, chooses **Schedule** under **When to post**, picks the time and chooses **Request approval**. The post waits, and everything that is waiting is listed under **Approvals** in the sidebar.
 4. The approver gets a notification, opens the post, and approves it or requests changes with a note. The writer hears about it either way.
 5. An approved post goes out at its scheduled time. If the text changes after that, it needs a new approval.
-6. If nothing should ever go out unreviewed, an admin turns on **Require approval for every post** in the workspace settings.
+6. If nothing should ever go out unreviewed, an admin turns on **Require approval for every post** in **Settings → General**.
 
 [Try approvals with your team, free for {{trial}} days](https://app.postmovo.com/register)
 

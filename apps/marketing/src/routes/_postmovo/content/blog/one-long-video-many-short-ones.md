@@ -44,10 +44,10 @@ Connect the three channels first and give each its posting times. [The YouTube g
 
 1. Open **Media library** in PostMovo, choose **Add media** and drop all the clips on it. Give them one tag, such as the name of the long video.
 2. Open the first clip's menu and choose **Use in post**. The composer opens with the clip attached.
-3. Keep [YouTube](/channels/youtube), [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) at the top and remove the channels that should not get it.
-4. On the YouTube tab, write the title and a short description. On the other two tabs, turn off **Shared content** and write the caption. Choose a cover for the Reel.
+3. Choose [YouTube](/channels/youtube), [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) at the top, and leave out the rest.
+4. In the YouTube row, write the title. Under **Content**, write a short description, then turn on **Write a different text** in the other two rows and write each caption. Choose a cover for the Reel.
 5. Add a tag to the post in the title bar, again the name of the long video. You need it later to compare the clips.
-6. Choose **Add to Queue**, then do the same with the next clip.
+6. Choose **Queue** under **When to post**, then do the same with the next clip.
 
 {{status:tiktok,instagram}}
 
@@ -73,7 +73,7 @@ Leave a day between the last clip of one video and the first clip of the next. I
 
 ## See which moments people wanted
 
-Two weeks later, open [Insights](/features/insights), choose the YouTube channel and filter by the tag of the long video. **Performance per post** lists the clips with views, likes, comments and engagement rate. Select **Views** to sort them.
+Two weeks later, open [Analytics](/features/insights), choose the YouTube channel and filter by the tag of the long video. The list of posts shows the clips with views, likes, comments and engagement rate. Select **Views** to sort them.
 
 The clips share a speaker, a place and a subject, so the comparison is fair. Look for what the top two have in common: a story, a question, a number at the start. Write it down and listen for it in the next recording. How long people watched is in YouTube Studio, and [more views on Shorts](/blog/how-to-get-more-views-on-youtube-shorts) explains how to read it.
 

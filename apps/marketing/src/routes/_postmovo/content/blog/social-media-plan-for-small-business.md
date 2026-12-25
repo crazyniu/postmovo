@@ -76,12 +76,12 @@ Put these into the calendar like appointments with a customer.
 
 The hour only works with a scheduler, because otherwise you have to come back for each post. Set it up once:
 
-1. Choose **+** beside **Channels** and connect your main and your second network, for example [Instagram](/channels/instagram) and [Google Business Profile](/channels/googlebusiness).
-2. Open the gear beside each name, then **Posting times**, and enter the days from your page.
-3. Every Monday, choose **New**, tick both channels, attach a photo from last week and write the text. Shorten it in the second tab if needed.
-4. Choose **Add to Queue**, and repeat for the other posts of the week. They go out on their days.
-5. From Tuesday to Friday, answer comments in [Community](/features/community).
-6. On Friday, open [Insights](/features/insights) for the 13 minutes of numbers.
+1. Choose **New connection** on the **Connections** page and connect your main and your second network, for example [Instagram](/channels/instagram) and [Google Business Profile](/channels/googlebusiness).
+2. Open **Posts → Queues**, choose **Configure** in each row and, under **Posting times**, enter the days from your page.
+3. Every Monday, choose **Create post**, choose both channels, attach a photo from last week and write the text. If the second needs it shorter, turn on **Write a different text** in its row.
+4. Choose **Queue** under **When to post**, and repeat for the other posts of the week. They go out on their days.
+5. From Tuesday to Friday, answer comments in the [Inbox](/features/community).
+6. On Friday, open [Analytics](/features/insights) for the 13 minutes of numbers.
 
 {{status:instagram,googlebusiness}}
 

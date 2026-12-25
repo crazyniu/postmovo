@@ -64,13 +64,13 @@ Thank you, that made our day.
 
 ## Put all comments and replies in one place
 
-The fifteen minutes only work if you do not have to open five apps. [Community](/features/community) in PostMovo is one list for all of them:
+The fifteen minutes only work if you do not have to open five apps. The [Inbox](/features/community) in PostMovo is one list for all of them:
 
-1. Choose **+** beside **Channels** and connect your networks, for example [Instagram](/channels/instagram), [Facebook](/channels/facebook), [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
-2. Open **Community**. New comments from all of them arrive there, and you can group them by post.
-3. Save your replies from the list above, one by one, with a short name for each.
-4. Open a comment, insert the saved reply with a click, and write the first line yourself.
-5. Hide what is spam, and mark the rest as answered. When a post is done, one action marks all its comments.
+1. Choose **New connection** on the **Connections** page and connect your networks, for example [Instagram](/channels/instagram), [Facebook](/channels/facebook), [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
+2. Open **Inbox**. New comments from all of them arrive there, listed by post.
+3. Under **Settings → Saved replies**, save the replies from the list above, each with a short title.
+4. Choose **Reply** on a comment, select the saved reply below the box, write the first line yourself and choose **Send reply**.
+5. **Hide** what is spam, and use **Mark as answered** where no reply is needed.
 6. Look at the comment score on the Home page. It tells you whether you are keeping up.
 
 {{status:instagram,facebook,linkedin}}
@@ -156,4 +156,4 @@ Not fair criticism. Answer it once, calmly, and offer a private channel for the 
 
 ### Which networks does the PostMovo comment inbox cover?
 
-Instagram, Facebook, Threads, LinkedIn, X, YouTube, Bluesky, Mastodon and more. [The Community page](/features/community) lists them all. Private messages stay in each network's own app.
+Instagram, Facebook, Threads, LinkedIn, X, YouTube, Bluesky, Mastodon and more. [The Inbox page](/features/community) lists them all. Private messages stay in each network's own app.

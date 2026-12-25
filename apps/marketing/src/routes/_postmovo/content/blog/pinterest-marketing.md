@@ -57,12 +57,12 @@ All dates for the year are in our list of [social media holidays for 2027](/blog
 
 The idea for a Halloween Pin comes in October, when it is too late for this year. In PostMovo the Ideas board keeps it until July, and the queue publishes it in August:
 
-1. Open **Create** and choose **New group** for each season in the table, for example "Halloween, publish from August".
+1. Open **Create → Ideas** and choose **New group** for each season in the table, for example "Halloween, publish from August".
 2. Choose **New idea** whenever you see something: the search phrase as the title, then the Pin text, the link and a photo.
-3. Has your site a blog? Open **Create › Feeds**, choose **Add feed** and paste its RSS address. New articles arrive there, and **Save as idea** puts one on the board as material for a Pin.
+3. Has your site a blog? Open **Create → Feeds**, choose **Add feed** and paste its RSS address. New articles arrive there, and **Save as idea** puts one on the board as material for a Pin.
 4. When the month in the middle column comes, open that group and make the pictures.
-5. Connect [Pinterest](/channels/pinterest) with **+** beside **Channels** and set three posting times a week with the gear beside its name.
-6. Open an idea, choose **Create post**, pick the board, fill in the Pin title and the destination link, and choose **Add to Queue**. The next idea takes the next free time.
+5. Connect [Pinterest](/channels/pinterest) with **New connection** on the **Connections** page and set three posting times a week in **Posts → Queues**.
+6. Open an idea, choose **Create post**, pick the board, fill in the Pin title and the destination link, and choose **Queue** under **When to post**. The next idea takes the next free time.
 
 {{status:pinterest}}
 

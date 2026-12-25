@@ -63,12 +63,12 @@ You cannot change the competition or the season. You can work on these.
 
 YouTube rewards no upload rhythm, but a series only exists if the next video appears. This plan makes one video a week.
 
-1. Write down one viewer and eight questions they type into search. In PostMovo, open **Create** and make a card for each question, with the title you would search for yourself.
+1. Write down one viewer and eight questions they type into search. In PostMovo, open **Create → Ideas** and make a card for each question, with the title you would search for yourself.
 2. Make one video per question, in the same style, so they belong together. Film two at once.
-3. Connect [YouTube](/channels/youtube) with **+** beside **Channels**, and set one posting time a week with the gear beside its name.
+3. Connect [YouTube](/channels/youtube) with **New connection** on the **Connections** page, and set one posting time a week in **Posts → Queues**.
 4. Open a card, choose **Create post**, attach the video, and fill in title, description, **Playlist** and thumbnail. Choose the same playlist for all eight.
-5. Choose **Add to Queue**. With two videos ahead, a bad week does not break the series.
-6. After four weeks, open [Insights](/features/insights) and sort the videos by views. In YouTube Studio, find the one with the best watch time and the weakest click rate, and give it a new title or thumbnail.
+5. Choose **Queue** under **When to post**. With two videos ahead, a bad week does not break the series.
+6. After four weeks, open [Analytics](/features/insights) and sort the videos by views. In YouTube Studio, find the one with the best watch time and the weakest click rate, and give it a new title or thumbnail.
 7. After eight weeks, make three follow-ups to the video that people watched longest.
 
 [Queue your first YouTube series for free](https://app.postmovo.com/register)

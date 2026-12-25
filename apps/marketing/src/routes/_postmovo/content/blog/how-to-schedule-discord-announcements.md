@@ -20,12 +20,12 @@ A webhook is a private address that lets an outside tool post into one channel. 
 
 1. In Discord, open the channel you announce in. Choose **Edit Channel**, then **Integrations**, then **Webhooks**. You need the Manage Webhooks permission.
 2. Create a webhook, give it your project's name and picture, and copy its URL. Members see that name above every message.
-3. In PostMovo, choose **+** beside **Channels**, pick Discord and paste the URL. The channel appears in the sidebar.
-4. Choose **New** and write the announcement. Add images or a short clip with **Add media**.
-5. Open the menu beside **Add to Queue**, choose **Custom time** and type the time, for example "Friday at 5pm". Schedule the post.
-6. Open the calendar. The announcement stands on its day, and you can drag it when the release moves.
+3. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside Discord, and paste the URL. The channel appears under **Connections**.
+4. Choose **Create post** and write the announcement. Add images or a short clip with **Add photos** or **Add a video**.
+5. Under **When to post**, choose **Schedule**, set **Date and time**, for example Friday at 5 PM, and choose **Schedule for 1 channel**.
+6. Open **Posts → All posts**, view **Calendar**. The announcement stands on its day, and you can drag it when the release moves.
 
-Discord publishes the message under your webhook's name. In PostMovo it moves to **Sent**, with its result.
+Discord publishes the message under your webhook's name. In PostMovo it reads **Published**, with its result.
 
 [Connect your Discord channel for free](https://app.postmovo.com/register)
 
@@ -33,11 +33,11 @@ One webhook posts to one Discord channel, so #announcements and #releases count 
 
 > **Tip:** Treat a webhook URL like a password. Anyone who has it can post in that channel. If it leaks, delete the webhook in Discord, create a new one and connect it again.
 
-PostMovo publishes to Discord and does not read the channel. Replies and reactions stay in Discord, and the channel has no numbers in Insights.
+PostMovo publishes to Discord and does not read the channel. Replies and reactions stay in Discord, and the channel has no numbers in Analytics.
 
 ### News on a fixed rhythm
 
-For a digest every Friday, skip the custom time. Open the gear beside the channel's name, add the posting time once, for example Friday at 17:00, and choose **Add to Queue** for every digest. Four digests in the queue are four Fridays planned.
+For a digest every Friday, skip the fixed date. Open **Posts → Queues**, choose **Configure** in the channel's row, add the posting time once, for example Friday at 17:00, and choose **Queue** under **When to post** for every digest. Four digests in the queue are four Fridays planned.
 
 ## Limits of a Discord message
 
@@ -94,7 +94,7 @@ Update today, then tell us in #feedback what broke: https://example.com/changelo
 - A prompt every Monday, such as "What are you working on this week?"
 - Support hours on holidays, and maintenance windows.
 
-The same news often goes to [Telegram](/blog/how-to-schedule-telegram-channel-posts) or Bluesky. Add those channels to the post, turn off **Shared content** on the Discord tab, and write that version the way your members talk.
+The same news often goes to [Telegram](/blog/how-to-schedule-telegram-channel-posts) or Bluesky. Add those channels to the post, turn on **Write a different text** in the Discord row, and write that version the way your members talk.
 
 Look at the queue whenever plans change. A message about an event that was moved goes out all the same. How the server around the announcements is built is in [Discord marketing for small brands](/blog/discord-marketing).
 

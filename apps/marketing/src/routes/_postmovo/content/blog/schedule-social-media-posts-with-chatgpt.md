@@ -15,7 +15,7 @@ You still connect the channels and read the drafts. PostMovo has no AI writer of
 
 You need a ChatGPT account or workspace that allows Developer mode and custom connections. In a company workspace, an administrator may control both.
 
-1. Sign up for PostMovo and connect a channel with **+** beside **Channels**. Instagram, Facebook, LinkedIn, YouTube, TikTok and [22 more networks](/channels) are on the list.
+1. Sign up for PostMovo and connect a channel with **New connection** on the **Connections** page. Instagram, Facebook, LinkedIn, YouTube, TikTok and [22 more networks](/channels) are on the list.
 2. In ChatGPT, open **Settings › Security and login** and turn on **Developer mode**.
 3. Open [ChatGPT Plugins](https://chatgpt.com/plugins), select the plus button and name the connection PostMovo.
 4. Paste the address below, create the connection and look at the tools it finds.
@@ -61,7 +61,7 @@ winter sale starts on Monday. Plain tone, no hashtags.
 Create it in PostMovo as a draft. Stop after creating the draft.
 ```
 
-1. Open PostMovo, go to **Publish › Drafts** and read the post.
+1. In PostMovo, open **Posts → All posts**, filter by the status **Draft** and read the post.
 2. Change it there, or tell ChatGPT what to change.
 3. Ask for the time:
 
@@ -70,7 +70,7 @@ Validate that draft. If it passes, schedule it for Monday at 9:00
 in my workspace time zone. Tell me the exact time you saved.
 ```
 
-Now open the calendar in **Publish**. The post stands at its time, labelled as created with ChatGPT.
+Now open **Posts → All posts**, view **Calendar**. The post stands at its time, and **Post details** reads **Created with ChatGPT**.
 
 {{status:instagram,facebook,linkedin}}
 

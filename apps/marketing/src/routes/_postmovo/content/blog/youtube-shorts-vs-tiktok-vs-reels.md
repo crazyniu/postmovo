@@ -41,12 +41,12 @@ The YouTube title answers a search. The TikTok caption names a problem. The Inst
 
 ### Post it to all three from one place
 
-1. In PostMovo, choose **+** beside **Channels** and connect [YouTube](/channels/youtube), [TikTok](/channels/tiktok) and [Instagram](/channels/instagram).
-2. Choose **New**, tick the three and attach the clip once. The composer checks its length, shape and size for each network.
-3. In the YouTube tab, write the title. In the TikTok and Instagram tabs, turn off **Shared content** and write each caption.
+1. In PostMovo, choose **New connection** on the **Connections** page and connect [YouTube](/channels/youtube), [TikTok](/channels/tiktok) and [Instagram](/channels/instagram).
+2. Choose **Create post**, choose the three and attach the clip once. The composer checks its length, shape and size for each network.
+3. In the YouTube row, write the title. In the TikTok and Instagram rows, turn on **Write a different text** and write each caption.
 4. Choose a cover for the Reel and who can view the TikTok.
-5. Choose **Add to Queue**. Each channel posts at its own times.
-6. After a week, open [Insights](/features/insights) and compare the three. You learn which network deserves more of your time from your own numbers, not from a table.
+5. Choose **Queue** under **When to post**. Each channel posts at its own times.
+6. After a week, open [Analytics](/features/insights) and compare the three. You learn which network deserves more of your time from your own numbers, not from a table.
 
 {{status:tiktok,instagram}}
 

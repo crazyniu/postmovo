@@ -20,10 +20,10 @@ For anything not in the table, ask who finds out first if the software gets it w
 
 This is the biggest gain for the least work. Someone who posts five times a week to three networks logs in, uploads and picks a time fifteen times. With a queue you set the times once, and after that you only write.
 
-1. Sign up for PostMovo and connect your channels with **+** beside **Channels**. [27 networks](/channels) are on the list, from Instagram, Facebook, LinkedIn and TikTok to Telegram and Discord.
-2. Open the gear beside a channel's name and set its **Posting times**, for example **Weekdays** at 12:00. Each channel has its own times and time zone.
-3. Choose **New** and write the first post. All your channels are chosen. On a channel's tab, turn off **Shared content** to give it its own text.
-4. Choose **Add to Queue**. Each channel takes its next free time. Tick **Create another** and write the next one.
+1. Sign up for PostMovo and connect your channels with **New connection** on the **Connections** page. [27 networks](/channels) are on the list, from Instagram, Facebook, LinkedIn and TikTok to Telegram and Discord.
+2. Open **Posts → Queues**, choose **Configure** in a channel's row and set its **Posting times**, for example **Weekdays** at 12:00. Each channel has its own times and time zone.
+3. Choose **Create post**, choose your channels and write the first post. To give one channel its own text, open its row and turn on **Write a different text**.
+4. Choose **Queue** under **When to post**. Each channel takes its next free time. Write the next one the same way.
 5. Open the calendar and look at the week once. Drag what stands in the wrong place.
 
 {{status:instagram,facebook,linkedin}}
@@ -46,7 +46,7 @@ Use only facts from the notes. Stop after creating the draft.
 [paste your notes]
 ```
 
-A wrong draft costs a minute. A wrong post in public costs more. So read each one under **Publish › Drafts** before you queue it.
+A wrong draft costs a minute. A wrong post in public costs more. So read each one under **Posts → All posts**, status **Draft**, before you queue it.
 
 ## Level 3: a workflow that runs on its own
 
@@ -86,7 +86,7 @@ The networks have no problem with scheduling. They offer interfaces for it. What
 
 News breaks, a product fails, a joke from two weeks ago is suddenly not funny. Every automation needs a way to stop at once.
 
-In PostMovo, open the gear beside the channel and choose **Pause queue**. It tells you how many posts will stop. When you choose **Resume queue**, posts whose time has passed move to the next free times in their old order. Try it once on a quiet day, and agree who may press it on a Sunday.
+In PostMovo, open **Connections**, choose **⋯** beside the channel and **Pause queue**. It tells you how many posts will stop. When you choose **Resume queue**, posts whose time has passed move to the next free times in their old order. Try it once on a quiet day, and agree who may press it on a Sunday.
 
 ## Frequently asked questions
 

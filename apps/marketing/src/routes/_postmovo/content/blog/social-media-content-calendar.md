@@ -57,13 +57,13 @@ At the end of the month, look at what you published and how it did. Which theme 
 
 Steps three to seven have a fixed place in PostMovo, and the first setup takes about half an hour:
 
-1. Choose **+** beside **Channels** and connect the networks you decided on, for example [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
-2. Open the gear beside each channel, then **Posting times**, and enter your rhythm. You set it once.
-3. Open **Create** and put your ideas on [the board](/features/create), each with a tag for its theme. Save posts you repeat, such as a weekly update, under **Templates**.
-4. Open an idea, choose **Create post**, tick the channels, and give each its own text in its tab.
-5. Choose **Add to Queue** for normal posts, which take the channel's next free time. Choose **Custom time** for launches and events.
+1. Choose **New connection** on the **Connections** page and connect the networks you decided on, for example [LinkedIn](/channels/linkedin) and [YouTube](/channels/youtube).
+2. Open **Posts → Queues**, choose **Configure** in each channel's row and enter your rhythm under **Posting times**. You set it once.
+3. Open **Create → Ideas** and put your ideas on [the board](/features/create), each with a tag for its theme. Save posts you repeat, such as a weekly update, under **Templates**.
+4. Open an idea, choose **Create post**, choose the channels, and give each its own text in its row.
+5. Under **When to post**, choose **Queue** for normal posts, which take the channel's next free time, and **Schedule** for launches and events.
 6. Open [the calendar](/features/publish) by week or month and look for holes. Drag a post to another time, or drag a draft from the **No date** list onto an empty day.
-7. At the end of the month, open [Insights](/features/insights), filter by a theme's tag and see which one earned its place.
+7. At the end of the month, open [Analytics](/features/insights), filter by a theme's tag and see which one earned its place.
 
 {{status:linkedin}}
 

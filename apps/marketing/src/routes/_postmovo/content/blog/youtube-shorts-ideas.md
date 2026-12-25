@@ -68,15 +68,15 @@ How to choose the moments is in [one long video, many short ones](/blog/one-long
 
 A list in a browser tab films nothing. Move five ideas to a place where you see what is next. In PostMovo that is the [Ideas board](/features/create):
 
-1. Open **Create** and choose **New idea**. The title is your version of the idea: not "common mistake" but "Why paint runs on a door". Write the first line you will say as a note.
+1. Open **Create → Ideas** and choose **New idea**. The title is your version of the idea: not "common mistake" but "Why paint runs on a door". Write the first line you will say as a note.
 2. Add a tag for the place or the set-up, such as `workbench`, `screen` or `outside`. Do this for ten ideas.
 3. Filter the board by one tag. Those ideas need the same light and the same tripod, so film five of them in one hour.
-4. Drag a card to **In Progress** when it is filmed and cut. Then open it, choose **Create post**, attach the video, write the YouTube title and choose **Add to Queue**.
+4. Drag a card to **In Progress** when it is filmed and cut. Then open it, choose **Create post**, attach the video, write the YouTube title and choose **Queue** under **When to post**.
 5. Move the card to **Done**. The board now shows what is left for the next session.
 
 [Put your Shorts ideas on a board for free](https://app.postmovo.com/register)
 
-The queue sends each Short to [YouTube](/channels/youtube) at the channel's next posting time. Tick TikTok and Instagram as well, and the same file runs there with its own caption. Setting those times takes a minute, and [the scheduling guide](/blog/how-to-schedule-youtube-videos-and-shorts) shows where.
+The queue sends each Short to [YouTube](/channels/youtube) at the channel's next posting time. Choose TikTok and Instagram as well, and the same file runs there with its own caption. Setting those times takes a minute, and [the scheduling guide](/blog/how-to-schedule-youtube-videos-and-shorts) shows where.
 
 ## Turn one idea into a script
 
@@ -110,7 +110,7 @@ When you film, hold the phone upright: a Short is [square or vertical and up to 
 | Wednesday | Idea 1, hands at work               | Idea 1, another task         |
 | Friday    | Idea 13, the most common mistake    | Idea 13, another mistake     |
 
-Six Shorts in three formats, each format twice. After the second week, open Insights in PostMovo, choose your YouTube channel and sort by **Views**. Keep the two better formats, drop the third and take a new one from the board.
+Six Shorts in three formats, each format twice. After the second week, open Analytics in PostMovo, choose your YouTube channel and sort by **Views**. Keep the two better formats, drop the third and take a new one from the board.
 
 New ideas come from the same places every week: the questions in your messages, the suggestions YouTube search shows when you type your topic, and the comments under the Short that did best. Save each one as a card the moment you see it.
 

@@ -43,10 +43,10 @@ It is much easier with networks that need no review: **Bluesky, Mastodon, Discor
 It takes ten minutes to find out whether this is enough for you:
 
 1. Sign up, name the workspace and set its **Timezone**.
-2. Choose **+** beside **Channels** and pick a network. Bluesky asks for an app password, Mastodon opens your own server's sign-in page, and YouTube and TikTok open theirs. You register no developer app.
-3. Open the gear beside the channel's name and set its **Posting times**.
-4. Choose **New**, write a post and choose **Add to Queue**. Put in next week's posts.
-5. Open **Publish → Calendar** and look at the week.
+2. Choose **New connection** on the **Connections** page and pick a network. Bluesky asks for an app password, Mastodon opens your own server's sign-in page, and YouTube and TikTok open theirs. You register no developer app.
+3. Open **Posts → Queues**, choose **Configure** in the channel's row and set its **Posting times**.
+4. Choose **Create post**, write a post and choose **Queue** under **When to post**. Put in next week's posts.
+5. Open **Posts → All posts**, view **Calendar**, and look at the week.
 
 {{status:instagram,facebook,linkedin,x}}
 

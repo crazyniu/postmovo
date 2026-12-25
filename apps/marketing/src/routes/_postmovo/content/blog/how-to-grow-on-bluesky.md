@@ -16,13 +16,13 @@ The third one is the special part. For 2026 Bluesky planned to make feeds [more 
 
 Bluesky has no scheduler of its own. So most people post when they happen to be online, and then have no time left to answer. Turn that around:
 
-1. In PostMovo, choose **+** beside **Channels** and connect [Bluesky](/channels/bluesky).
-2. Open the gear beside its name, then **Posting times**, and set three or four times a week.
-3. Choose **New** and write the week's posts in one sitting. The counter shows the 300 characters. Longer ideas become a thread.
+1. In PostMovo, choose **New connection** on the **Connections** page and connect [Bluesky](/channels/bluesky).
+2. Open **Posts → Queues**, choose **Configure** in its row and, under **Posting times**, set three or four times a week.
+3. Choose **Create post** and write the week's posts in one sitting. The counter shows the 300 characters. Longer ideas become a thread.
 4. Add an alt text to every picture and one to three hashtags that your topic feeds pick up.
-5. Choose **Add to Queue** for each post.
-6. Spend your ten minutes a day on replies. The answers to your own posts are in [Community](/features/community).
-7. After four weeks, open [Insights](/features/insights) and repeat the topic that did best.
+5. Choose **Queue** under **When to post** for each post.
+6. Spend your ten minutes a day on replies. The answers to your own posts are in the [Inbox](/features/community).
+7. After four weeks, open [Analytics](/features/insights) and repeat the topic that did best.
 
 [Queue your first week on Bluesky for free](https://app.postmovo.com/register)
 

@@ -16,10 +16,10 @@ PostMovo publishes to [27 networks](/channels), from Instagram, LinkedIn, TikTok
 
 ## Get a key and send the first request
 
-1. Sign up for PostMovo and connect a channel with **+** beside **Channels**.
-2. Open **Settings › API** and choose **New key**. Name it after the program that will use it.
-3. Choose the access level **REST API read and change**, limit the key to **This workspace only** and pick an expiration.
-4. Copy the key. It is shown once. Put it into your secret store, never into the source code.
+1. Sign up for PostMovo and connect a channel with **New connection** on the **Connections** page.
+2. Open **API keys** and choose **Create key**. Name it after the program that will use it.
+3. Choose the permission **Read and write**, leave **Access to all workspaces** off and pick an expiration.
+4. Choose **Create key** and copy the key. It is shown once. Put it into your secret store, never into the source code.
 
 ```sh
 export POSTMOVO_TOKEN="op_cli_..."
@@ -108,7 +108,7 @@ curl "$POSTMOVO_BASE/publications/pub_..." \
 
 `renditions` has one entry per channel with its `status`, the `external_url` of the live post, or an `error_message`. One channel can fail while the others succeed, so check each. `POST /publications/{id}/retry-failed` repeats only the failed ones.
 
-To be told instead of asking, open **Settings › Webhooks**, choose **Add endpoint** and pick events such as `post.published` and `post.failed`. Each call is signed.
+To be told instead of asking, open **Webhooks**, choose **Add endpoint** and pick events such as `post.published` and `post.failed`. Each call is signed.
 
 ## Never post twice
 

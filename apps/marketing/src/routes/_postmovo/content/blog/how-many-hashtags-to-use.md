@@ -34,10 +34,10 @@ Checked in December 2026. The left column is the rule, the right one our advice.
 Keep the good ones in small groups by theme, not as one block for everything:
 
 1. In PostMovo, save each group as a snippet, for example `Bread, Instagram` with five tags and `Bread, Mastodon` with three.
-2. Connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram), [TikTok](/channels/tiktok) and [LinkedIn](/channels/linkedin).
-3. Choose **New**, tick them and write the text without tags.
-4. Open the Instagram tab, turn off **Shared content** and insert the Instagram snippet. Do the same for TikTok. LinkedIn stays without tags.
-5. Choose **Add to Queue**.
+2. Connect your networks with **New connection** on the **Connections** page, for example [Instagram](/channels/instagram), [TikTok](/channels/tiktok) and [LinkedIn](/channels/linkedin).
+3. Choose **Create post**, choose them and write the text without tags.
+4. Open the Instagram row, turn on **Write a different text** and insert the Instagram snippet. Do the same for TikTok. LinkedIn stays without tags.
+5. Choose **Queue** under **When to post**.
 
 {{status:instagram,tiktok,linkedin}}
 
@@ -98,7 +98,7 @@ On these networks many people find posts through tags, because there is less of 
 
 Less than they did for reach, and still well for order. The large networks work out what a post is about from the text, the picture and the sound. A tag confirms it. On Mastodon, Tumblr and in part on Bluesky, a tag is still the main way in.
 
-Test it instead of believing it. Post ten times with three exact tags and ten times without, on the same network, in the same format. Tag the two groups in PostMovo and compare them in [Insights](/features/insights). If there is no difference, enjoy the shorter captions.
+Test it instead of believing it. Post ten times with three exact tags and ten times without, on the same network, in the same format. Tag the two groups in PostMovo and compare them in [Analytics](/features/insights). If there is no difference, enjoy the shorter captions.
 
 ## Mistakes to avoid
 

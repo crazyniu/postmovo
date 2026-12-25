@@ -44,12 +44,12 @@ People post when it is easy, when the moment is right and when they think you wi
 
 Good pictures come in when you do not need them, and they are gone from your mind when you do. The Ideas board in PostMovo keeps them:
 
-1. Open [Create](/features/create), choose **New idea**, attach the photo and note who sent it. Add the tag `customer photo`, and a second tag `allowed` as soon as you have the permission.
-2. Look into [Community](/features/community) once a day. A comment such as "I use mine every day" is the right moment to ask for a photo.
-3. Connect [Instagram](/channels/instagram), [Facebook](/channels/facebook) or your other networks with **+** beside **Channels**.
+1. Open [**Create → Ideas**](/features/create), choose **New idea**, attach the photo and note who sent it. Add the tag `customer photo`, and a second tag `allowed` as soon as you have the permission.
+2. Look into the [Inbox](/features/community) once a day. A comment such as "I use mine every day" is the right moment to ask for a photo.
+3. Connect [Instagram](/channels/instagram), [Facebook](/channels/facebook) or your other networks with **New connection** on the **Connections** page.
 4. Once a month, filter the board by `allowed` and choose four pictures. Open each card, choose **Create post** and write one sentence about the person.
-5. In the Instagram tab, name them under **Tag people**.
-6. Choose **Custom time** and set the four Fridays. PostMovo posts them while you do something else.
+5. In the Instagram row, name them under **Tag people**.
+6. Under **When to post**, choose **Schedule** and give each post one of the next four Fridays. PostMovo posts them while you do something else.
 
 {{status:instagram,facebook}}
 

@@ -37,12 +37,12 @@ A florist could use two of the three: the channel for "Peonies arrive on Thursda
 
 A channel that is silent for three weeks loses its readers. Ten posts keep it alive for a month:
 
-1. In PostMovo, choose **+** beside **Channels** and connect [your Telegram channel](/channels/telegram).
-2. Open the gear beside its name, then **Posting times**, and set two or three times a week, for example Tuesday and Thursday at 5 PM.
-3. Choose **New** and write the first post. The counter knows Telegram's two limits, with and without a picture.
-4. Choose **Add to Queue**, and go on until ten posts are waiting. [What to post](#what-to-post) has the ideas.
-5. Tick [Instagram](/channels/instagram), [Facebook](/channels/facebook) or your other networks when the news is for them as well, and give each its own text.
-6. When something changes, such as your holiday hours, add a post with a **Custom time** between the others.
+1. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside Telegram, for [your Telegram channel](/channels/telegram).
+2. Open **Posts → Queues**, choose **Configure** in its row and, under **Posting times**, set two or three times a week, for example Tuesday and Thursday at 5 PM.
+3. Choose **Create post** and write the first post. The counter knows Telegram's two limits, with and without a picture.
+4. Choose **Queue** under **When to post**, and go on until ten posts are waiting. [What to post](#what-to-post) has the ideas.
+5. Choose [Instagram](/channels/instagram), [Facebook](/channels/facebook) or your other networks when the news is for them as well, and give each its own text.
+6. When something changes, such as your holiday hours, use **Schedule** to put a post between the others.
 
 {{status:instagram,facebook}}
 

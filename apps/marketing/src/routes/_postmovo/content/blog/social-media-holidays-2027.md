@@ -36,12 +36,12 @@ Diwali has two dates for a reason. India's [government list](https://www.staffne
 ## Put your year on the calendar in 20 minutes
 
 1. Go through the months below and write down every date that fits your customers. Then keep five to ten. [Three questions](#how-to-choose-five-to-ten) help you choose.
-2. In PostMovo, connect your networks with **+** beside **Channels**, for example [Instagram](/channels/instagram) and [Facebook](/channels/facebook).
-3. Choose **New** for each date, write one line about what you will show, and save it as a draft. Open it later and fill it in.
+2. In PostMovo, connect your networks with **New connection** on the **Connections** page, for example [Instagram](/channels/instagram) and [Facebook](/channels/facebook).
+3. Choose **Create post** for each date, write one line about what you will show, and save it as a draft. Open it later and fill it in.
 4. Drag the drafts from the **No date** list onto their days in [the calendar](/features/publish).
 5. Give each occasion a tag, such as `mothers-day`.
 6. Two weeks before a date, open the draft, attach the picture, write the text and schedule it.
-7. After the day, filter [Insights](/features/insights) by the tag. If nobody cared, replace that date next year.
+7. After the day, filter [Analytics](/features/insights) by the tag. If nobody cared, replace that date next year.
 
 {{status:instagram,facebook}}
 

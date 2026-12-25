@@ -53,14 +53,14 @@ If you want ideas for photos and text as well, we have a longer list of [social 
 
 Eight Reels a month is a realistic start for a small team. In PostMovo the ideas, the clips and the dates are in one place:
 
-1. Open **Create** and choose **New idea** for two ideas from each of four groups. Write the first line and the four shots on the card.
+1. Open **Create → Ideas** and choose **New idea** for two ideas from each of four groups. Write the first line and the four shots on the card.
 2. Add a tag for the place, such as `bench` or `window`. Filter by it, and film everything at the bench first, then everything at the window.
 3. Edit on another day, when your eyes are fresh.
-4. Connect [Instagram](/channels/instagram) with **+** beside **Channels** and set two posting times a week with the gear beside its name.
-5. Open each card, choose **Create post**, attach the clip, choose a **Cover image** in the Instagram tab and choose **Add to Queue**. Eight Reels fill four weeks.
-6. After those four weeks, open [Insights](/features/insights) and sort by views. Repeat the two best ideas with a new subject.
+4. Connect [Instagram](/channels/instagram) with **New connection** on the **Connections** page and set two posting times a week in **Posts → Queues**.
+5. Open each card, choose **Create post**, attach the clip, choose a **Cover image** in the Instagram row and choose **Queue** under **When to post**. Eight Reels fill four weeks.
+6. After those four weeks, open [Analytics](/features/insights) and sort by views. Repeat the two best ideas with a new subject.
 
-The same clip can go to TikTok and YouTube Shorts if you export it clean. Tick those channels on the same post and give the Short a title. [Shorts, TikTok or Reels](/blog/youtube-shorts-vs-tiktok-vs-reels) shows the differences.
+The same clip can go to TikTok and YouTube Shorts if you export it clean. Choose those channels on the same post and give the Short a title. [Shorts, TikTok or Reels](/blog/youtube-shorts-vs-tiktok-vs-reels) shows the differences.
 
 {{status:instagram,tiktok}}
 

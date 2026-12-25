@@ -11,7 +11,7 @@ Business Suite is free, and it is made for two networks.
 | LinkedIn, TikTok, YouTube, X, Google       | No                                                                                                                                                             | Yes, [27 networks](/channels)                          |
 | A post for a date two months ahead         | Page posts [up to 29 days ahead](https://www.facebook.com/help/389849807718635)                                                                                | Any date                                               |
 | A post for the next free slot              | A date and an hour for every post                                                                                                                              | A queue with your posting times                        |
-| A separate text for each network           | Facebook and Instagram                                                                                                                                         | Every network has its own tab                          |
+| A separate text for each network           | Facebook and Instagram                                                                                                                                         | Every network has its own row                          |
 | A client who approves posts                | Access to the Page in Meta's own roles                                                                                                                         | An **Approver** who sees only the workspace, Team plan |
 | Claude or ChatGPT that prepares posts      | Meta's server for assistants [covers ads](https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-overview) | [Yes, on every plan](/mcp)                             |
 | One login that does not depend on Facebook | A Facebook or Instagram login                                                                                                                                  | Your email or Google account                           |
@@ -23,10 +23,10 @@ The last point is felt on the day something goes wrong. If you cannot get into t
 Nothing has to be switched off first. A Page and an Instagram account can be connected to Business Suite and to PostMovo at the same time.
 
 1. Sign up, name the workspace and set its **Timezone**.
-2. Choose **+** beside **Channels** and connect your [Facebook](/channels/facebook) Page and your [Instagram](/channels/instagram) Business or Creator account. Add a third network, for example [LinkedIn](/channels/linkedin).
-3. Open the gear beside each name and set the posting times, for example Tuesday and Friday at 5 PM.
+2. On the **Connections** page, use **New connection** for your [Facebook](/channels/facebook) Page and your [Instagram](/channels/instagram) Business or Creator account. Add a third network, for example [LinkedIn](/channels/linkedin).
+3. Open **Posts → Queues**, choose **Configure** in each row and set the posting times, for example Tuesday and Friday at 5 PM.
 4. In Business Suite, open the **Planner**. Copy the first post that is still waiting.
-5. In PostMovo, choose **New**, paste the text, add the picture and choose **Add to Queue**, or **Custom time** if the date is fixed.
+5. In PostMovo, choose **Create post**, paste the text, add the picture and choose **Queue** under **When to post**, or **Schedule** if the date is fixed.
 6. Delete that post in the Planner, or it goes out twice. Go on with the next one.
 
 {{status:facebook,instagram,linkedin}}
@@ -37,13 +37,13 @@ After the first {{trial}} days, [Essentials](/pricing) costs {{essentials}} a mo
 
 ## What you gain in a normal week
 
-**Monday.** You write one piece of news. Facebook gets the link in the text, Instagram gets "link in bio" and hashtags, LinkedIn gets two more sentences of background. It is one draft with three tabs.
+**Monday.** You write one piece of news. Facebook gets the link in the text, Instagram gets "link in bio" and hashtags, LinkedIn gets two more sentences of background. It is one draft with a text for each.
 
-**Wednesday.** A slot is empty on the calendar. You open **Create**, choose an idea you saved last week and send it to the queue. No date to pick.
+**Wednesday.** A slot is empty on the calendar. You open **Create → Ideas**, choose an idea you saved last week and put it in the queue. No date to pick.
 
-**Friday.** [Insights](/features/insights) shows the results of the three networks in one table. Business Suite shows two of them, and LinkedIn is in another tab with other names for the same things.
+**Friday.** [Analytics](/features/insights) shows the results of the three networks in one table. Business Suite shows two of them, and LinkedIn is in another tab with other names for the same things.
 
-For comments, [Community](/features/community) collects those from Facebook, Instagram, LinkedIn, YouTube and others in one list, with saved replies.
+For comments, the [Inbox](/features/community) collects those from Facebook, Instagram, LinkedIn, YouTube and others in one list, with saved replies.
 
 ## What stays with Meta
 

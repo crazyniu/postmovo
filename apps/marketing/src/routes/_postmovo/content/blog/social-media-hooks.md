@@ -72,11 +72,11 @@ Use the words people type or say.
 
 You can learn what your readers respond to, but only if you change one thing at a time. This is a test of ten posts:
 
-1. In PostMovo, choose **+** beside **Channels** and connect one network, for example [LinkedIn](/channels/linkedin) or [Instagram](/channels/instagram).
-2. Pick two types from the list, for example the result and the question. Choose **New** and write five posts with each, in the same format.
+1. In PostMovo, choose **New connection** on the **Connections** page and connect one network, for example [LinkedIn](/channels/linkedin) or [Instagram](/channels/instagram).
+2. Pick two types from the list, for example the result and the question. Choose **Create post** and write five posts with each, in the same format.
 3. Give every post a tag with its type, such as `hook-result` or `hook-question`.
-4. Choose **Add to Queue**, one type after the other in turn. The queue publishes them at the same hours, so the time does not decide.
-5. When all ten are out, open [Insights](/features/insights) and filter by each tag. Compare the middle post of each five, not the best one.
+4. Choose **Queue** under **When to post**, one type after the other in turn. The queue publishes them at the same hours, so the time does not decide.
+5. When all ten are out, open [Analytics](/features/insights) and filter by each tag. Compare the middle post of each five, not the best one.
 6. Keep the winner as your default and test it against a third type.
 
 {{status:linkedin,instagram}}
@@ -85,7 +85,7 @@ You can learn what your readers respond to, but only if you change one thing at 
 
 After a few months, the tags show which hooks work for your account. That is worth more than any list on the internet, including this one.
 
-One idea also needs a different first line on each network. In PostMovo every channel [keeps its own version of the text](/features/publish), so you change the hook in one tab and leave the rest alone.
+One idea also needs a different first line on each network. In PostMovo every channel [keeps its own version of the text](/features/publish), so you change the hook in one channel's row and leave the rest alone.
 
 ## Hooks for video
 

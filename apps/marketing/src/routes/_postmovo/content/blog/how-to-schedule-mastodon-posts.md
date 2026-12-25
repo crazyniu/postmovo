@@ -38,14 +38,14 @@ Your waiting posts are on the Scheduled Posts page. You can move or delete them 
 
 [Mastodon](/channels/mastodon) is open on every plan, for an account on any server.
 
-1. Choose **+** beside **Channels**, pick Mastodon and enter your server. You sign in on your own server's page, so PostMovo never sees your password.
-2. Open the gear beside the channel's name. Set the posting times and the time zone your followers live in.
-3. Choose **New** and write the post. Add up to four pictures and select **ALT** on each to describe it.
-4. On the channel's tab, open **⋯** and choose **Platform settings**. There you set the visibility, the content warning, the language and a poll.
-5. Choose **Add to Queue**. The post takes the next free posting time. For an exact minute, open the menu beside the button and choose **Custom time**.
+1. Open **Connections**, choose **New connection**, then **Connect** beside Mastodon, and enter your server. You sign in on your own server's page, so PostMovo never sees your password.
+2. Open **Posts → Queues** and choose **Configure** in the channel's row. Set the posting times and the time zone your followers live in.
+3. Choose **Create post** and write the post. Add up to four pictures and select **ALT** on each to describe it.
+4. In the Mastodon row, set the visibility, the content warning and the language. **Add poll** under the text adds a poll.
+5. Choose **Queue** under **When to post**. The post takes the next free posting time. For an exact minute, choose **Schedule**.
 6. Repeat with the next post, then look at the week in the calendar and drag what stands in the wrong place.
 
-The post waits in PostMovo and not on your server, so you can still change its text, pictures and time. After it went out, it moves to **Sent** with a link to the live post, and replies arrive in [Community](/features/community).
+The post waits in PostMovo and not on your server, so you can still change its text, pictures and time. After it went out, it reads **Published** and links to the live post, and replies arrive in the [Inbox](/features/community).
 
 [Connect your Mastodon account for free](https://app.postmovo.com/register)
 
@@ -89,9 +89,9 @@ Say you run a small bookshop. The Scheduled column goes into the queue on Sunday
 
 Do not skip the Live column. Mastodon shows people the accounts they follow and the posts those accounts boost. An account that only sends gives nobody a reason to boost it.
 
-If the bookshop is on Bluesky as well, choose both channels in the same post. On the Bluesky tab, turn off **Shared content** and shorten the text to 300 characters. [Scheduling on Bluesky](/blog/how-to-schedule-bluesky-posts) covers the rest.
+If the bookshop is on Bluesky as well, choose both channels in the same post. In the Bluesky row, turn on **Write a different text** and shorten the text to 300 characters. [Scheduling on Bluesky](/blog/how-to-schedule-bluesky-posts) covers the rest.
 
-> **Tip:** When bad news breaks, open **Channel settings** and choose **Pause queue**. A cheerful scheduled post looks cold on the wrong day.
+> **Tip:** When bad news breaks, open **Connections**, choose **⋯** beside the channel and **Pause queue**. A cheerful scheduled post looks cold on the wrong day.
 
 ## Frequently asked questions
 
@@ -101,7 +101,7 @@ No. The official website and apps have no scheduling button, even in version 5.0
 
 ### Where can I see my scheduled Mastodon posts?
 
-In an app that can schedule, for example on the Scheduled Posts page in Phanpy. The posts are stored on your server, so another app with this function can show them too. Posts planned in PostMovo are listed in PostMovo, under **Queue** and in the calendar.
+In an app that can schedule, for example on the Scheduled Posts page in Phanpy. The posts are stored on your server, so another app with this function can show them too. Posts planned in PostMovo are listed under **Posts**, also in the **Calendar** view.
 
 ### How far ahead can I schedule a Mastodon post?
 

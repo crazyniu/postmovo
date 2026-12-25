@@ -16,8 +16,8 @@ Claude does not watch your clips. It works from the file name and from what you 
 
 ## Set it up once
 
-1. Sign up for PostMovo, choose **+** beside **Channels**, pick [YouTube](/channels/youtube) and sign in with the Google account that manages the channel.
-2. Open the gear beside the channel's name and set its posting times, for example weekdays at 17:00 in your viewers' time zone.
+1. Sign up for PostMovo, open **Connections**, choose **New connection**, then **Connect** beside [YouTube](/channels/youtube), and sign in with the Google account that manages the channel.
+2. Open **Posts → Queues**, choose **Configure** in the channel's row and set its posting times, for example weekdays at 17:00 in your viewers' time zone.
 3. In Claude, open **Customize › Connectors**, choose **Add custom connector**, name it PostMovo and paste the address below. Leave the client ID and the secret empty.
 4. Choose **Connect**, sign in, pick the workspace and choose **Allow access**. Then turn PostMovo on in the chat's connector controls.
 
@@ -70,12 +70,12 @@ YouTube allows 100 characters, but the Shorts feed shows far fewer. Under 60 is 
 
 ## Read the drafts, then fill the queue
 
-Open **Publish › Drafts** in PostMovo and look at each one. It takes a few minutes, and four things can be wrong:
+Open **Posts → All posts**, filter by the status **Draft** in PostMovo and look at each one. It takes a few minutes, and four things can be wrong:
 
 - **The clip.** Play it. Does it match the title?
 - **The promise.** Does the clip keep what the title says?
 - **Made-up facts.** A price, a number or a result you never mentioned.
-- **The settings under the text.** Privacy, playlist, and whether the video is made for kids.
+- **The settings in the YouTube row.** Privacy, playlist, and whether the video is made for kids.
 
 Correct a draft by hand or tell Claude what to change. Then hand over the rest:
 
@@ -87,7 +87,7 @@ time of each, and what is wrong with any that did not pass.
 
 Each Short takes the channel's next free posting time. With one time per weekday, five drafts fill Monday to Friday.
 
-One click per Short is left for you, because YouTube wants a person to approve every upload. PostMovo notifies you. Open **Publish › Approvals**, look at the video and choose **Approve video**. Claude cannot do this step for you. If it changes the video, the title or a setting later, PostMovo asks you again. A Short you add to the queue yourself is approved by that.
+One click per Short is left for you, because YouTube wants a person to approve every upload. PostMovo notifies you. Open the notification, look at the video and choose **Approve video**. Claude cannot do this step for you. If it changes the video, the title or a setting later, PostMovo asks you again. A Short you add to the queue yourself is approved by that.
 
 {{status:tiktok,instagram}}
 
@@ -97,7 +97,7 @@ Ten Shorts are two weeks of one every weekday. PostMovo starts the upload at the
 
 ## Send the same clip to TikTok and Instagram
 
-If you connect [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) as well, one more sentence in the prompt covers them: "Add my TikTok and Instagram channels to each draft, each with a caption of its own." The same file becomes a TikTok and a Reel. Look at the caption on each channel's tab before you approve the drafts, because YouTube needs a title and the other two a first line.
+If you connect [TikTok](/channels/tiktok) and [Instagram](/channels/instagram) as well, one more sentence in the prompt covers them: "Add my TikTok and Instagram channels to each draft, each with a caption of its own." The same file becomes a TikTok and a Reel. Look at the caption in each channel's row before you approve the drafts, because YouTube needs a title and the other two a first line.
 
 ## Let the numbers write the next batch
 

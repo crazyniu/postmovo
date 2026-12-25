@@ -42,10 +42,10 @@ Team costs {{team}} a month for 15 channels, with approvals and any number of pe
 In ten minutes you know whether a queue saves you the work of posting by hand.
 
 1. Sign up with Google or your email, name the workspace and choose its **Timezone**.
-2. Choose **+** beside **Channels** and connect your most active account. Add the others when the first one works.
-3. Open the gear beside the channel's name and set its **Posting times**, for example Monday, Wednesday and Friday at 9:00.
-4. Choose **New**, write a post and choose **Add to Queue**. It takes the next of those times. Three posts fill the week.
-5. Open **Publish**. Under **Queue** you see what waits, and the free times above it show what is still open.
+2. Choose **New connection** on the **Connections** page and connect your most active account. Add the others when the first one works.
+3. Open **Posts → Queues**, choose **Configure** in the channel's row and set its **Posting times**, for example Monday, Wednesday and Friday at 9:00.
+4. Choose **Create post**, write a post and choose **Queue** under **When to post**. It takes the next of those times. Three posts fill the week.
+5. Open **Posts → Queues**. It shows how many posts are waiting and the next free time.
 
 If you use another free tool now, schedule each post in only one of the two.
 

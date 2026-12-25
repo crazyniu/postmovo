@@ -2,12 +2,12 @@ If a scheduled Instagram post did not go out, the cause is usually one of five: 
 
 ## Find the message first
 
-| Where you planned it | Where a failed post shows up                                                            |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| Instagram app        | Profile, menu, **Scheduled content**. Also look in your drafts                          |
-| Meta Business Suite  | **Planner**, in the list or on the day itself                                           |
-| PostMovo             | At the top of **Sent**, with Instagram's reason. An email and a notification go out too |
-| Another tool         | In its list of failed posts                                                             |
+| Where you planned it | Where a failed post shows up                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| Instagram app        | Profile, menu, **Scheduled content**. Also look in your drafts                                   |
+| Meta Business Suite  | **Planner**, in the list or on the day itself                                                    |
+| PostMovo             | In **Posts**, status **Failed**, with Instagram's reason. An email and a notification go out too |
+| Another tool         | In its list of failed posts                                                                      |
 
 If the post is in none of them, it may be waiting in another list. The Instagram app does not show what was planned in Business Suite, and the other way round. [All the places to look](/blog/where-to-find-scheduled-posts).
 
@@ -27,11 +27,11 @@ If the post is in none of them, it may be waiting in another list. The Instagram
 
 Many of these errors are known before the planned hour. A scheduler can say so in time.
 
-1. Choose **+** beside **Channels** and connect [Instagram](/channels/instagram) with a Business or Creator account.
-2. Choose **New** and build the post. While you write, PostMovo checks the length, the number of files, their type and the settings. The number on the Instagram tab shows what is missing.
-3. Choose **Add to Queue**. If PostMovo loses access to the account, a notice in **Publish** asks you to refresh the connection, and posts that would fail carry a warning.
+1. Open **Connections**, choose **New connection**, then **Connect** beside [Instagram](/channels/instagram), with a Business or Creator account.
+2. Choose **Create post** and build it. While you write, PostMovo checks the length, the number of files, their type and the settings. The Instagram row says what is missing.
+3. Choose **Queue** under **When to post**. If PostMovo loses access to the account, a red line above every page says so. Choose **Reconnect** under **Connections**.
 4. If Instagram is only busy for a moment, PostMovo tries again by itself.
-5. If a post really fails, you get an email at once. The post is at the top of **Sent**. Correct it and choose **Retry**: only the failed channel is sent again, not the ones that worked.
+5. If a post really fails, you get an email at once. Find the post under **Posts** with the status **Failed**. Choose **Retry**, or **Edit and retry** to correct it: only the failed channel is sent again, not the ones that worked.
 
 {{status:instagram}}
 

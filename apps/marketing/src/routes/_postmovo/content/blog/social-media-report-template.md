@@ -61,8 +61,8 @@ The "Note" column is for things that explain a jump later: a sale, a holiday, tw
 
 ## Collect the numbers in 15 minutes
 
-1. **Connect your channels once.** In PostMovo, choose **+** beside **Channels** and add the networks in your report, for example [Facebook](/channels/facebook), [Instagram](/channels/instagram) and [LinkedIn](/channels/linkedin).
-2. **Open [Insights](/features/insights)** and choose the month and the channels. The change against the month before is next to each number.
+1. **Connect your channels once.** In PostMovo, choose **New connection** on the **Connections** page and add the networks in your report, for example [Facebook](/channels/facebook), [Instagram](/channels/instagram) and [LinkedIn](/channels/linkedin).
+2. **Open [Analytics](/features/insights)** and choose the month and the channels. The change against the month before is next to each number.
 3. **Choose one channel after the other** and sort its posts by views and by engagement rate. That gives you the best and the weakest post.
 4. **Choose Export.** You get a PDF with your logo, a spreadsheet with every post, or a Markdown file. The PDF can go out as an attachment to your page. The export covers the posts you published with PostMovo, so start at the beginning of a month.
 5. **Add visits and results** from your website statistics. This needs [tagged links](/blog/utm-links-for-social-media).
@@ -197,7 +197,7 @@ One page. Attach the full table for those who want it. If you need more pages, t
 
 ### How do I make a social media report for free?
 
-Copy the template above into a document. Take the numbers from each network's own statistics, or export them from Insights in PostMovo, which is free for the first {{trial}} days. Add the visits from Google Analytics, and send it as a PDF.
+Copy the template above into a document. Take the numbers from each network's own statistics, or export them from Analytics in PostMovo, which is free for the first {{trial}} days. Add the visits from Google Analytics, and send it as a PDF.
 
 ### What is a good summary for a social media report?
 

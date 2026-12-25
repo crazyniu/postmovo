@@ -17,7 +17,7 @@ Each server adds tools the assistant has to choose from, and each is one more ke
 
 | Tool                                         | Which plans                   | What it can do                                              |
 | -------------------------------------------- | ----------------------------- | ----------------------------------------------------------- |
-| [PostMovo](/mcp)                             | All, also Free                | Drafts, schedules, ideas, comments, numbers, on 27 networks |
+| [PostMovo](/mcp)                             | All                           | Drafts, schedules, ideas, comments, numbers, on 27 networks |
 | [Buffer](https://buffer.com/mcp)             | All                           | Drafts, schedules, ideas, performance, on 12 networks       |
 | [Metricool](https://metricool.com/pricing/)  | All                           | Numbers, scheduling. No LinkedIn or X on Free               |
 | [Postiz](https://postiz.com/mcp)             | Paid plans, from $29          | Scheduling                                                  |
@@ -30,11 +30,11 @@ We recommend PostMovo, our own, for two reasons. An assistant can only post wher
 
 A scheduler is a good first server: the result is a draft you can read, and nothing is public until you say so. With PostMovo it goes like this:
 
-1. Sign up and connect one channel with **+** beside **Channels**.
+1. Sign up and connect one channel with **New connection** on the **Connections** page.
 2. In Claude, open **Customize › Connectors**, choose **Add custom connector** and paste the address below. In ChatGPT the way leads through Developer mode and ChatGPT Plugins. [The setup for each assistant](/agents) has the clicks.
 3. Sign in, read what the assistant will be able to do, pick the workspace and choose **Allow access**.
 4. Ask: "Show me everything scheduled this week." That changes nothing.
-5. Then ask for a first draft and open it in **Publish › Drafts**.
+5. Then ask for a first draft and open it under **Posts → All posts**, status **Draft**.
 
 ```text
 https://mcp.postmovo.com

@@ -22,7 +22,7 @@ Its plans hold 5, 10, 30 and 100 channels for $29, $39, $49 and $99 a month. Pos
 
 - **A start without a server.** Connect a channel, set the times, write. Postiz on your own machine needs Docker with PostgreSQL, Redis and Temporal.
 - **No developer apps.** On your own server you register an app at Meta, TikTok, LinkedIn and Google and wait for their reviews. In PostMovo you sign in to the network and approve the access.
-- **Answers, not only posts.** [Community](/features/community) collects comments from your channels, with saved replies.
+- **Answers, not only posts.** The [Inbox](/features/community) collects comments from your channels, with saved replies.
 - **A second pair of eyes.** [Approvals](/features/collaborate) with a preview for each channel, feedback and a history of versions.
 - **27 networks,** from Instagram, LinkedIn, X and TikTok to Discord, Telegram, Mastodon, Nostr, WordPress and DEV. [The list](/channels).
 - **The same doors for developers.** An API key on every plan, an [n8n node](/blog/automate-social-media-with-n8n), a command line and [an MCP server](/mcp) for Claude, ChatGPT and others, with read-only access if you want.
@@ -34,11 +34,11 @@ The code is [on GitHub](https://github.com/crazyniu/postmovo), so you can read w
 Ten minutes are enough to see the difference between running a scheduler and using one.
 
 1. Sign up, name the workspace and set its **Timezone**.
-2. Choose **+** beside **Channels** and pick a network. Most open their own sign-in page. Bluesky asks for an app password, Mastodon for your server.
-3. Open the gear beside the channel's name and enter the **Posting times** you use in Postiz.
-4. Choose **New**, paste next week's first post and choose **Add to Queue**. Move the other posts of the week the same way, or let an assistant do it over MCP.
-5. If your posts come from a script, create a key under **Settings → API** and send one draft. [One request](/blog/social-media-api-schedule-posts-with-one-request) is enough.
-6. Look at the week in **Publish → Calendar**.
+2. Choose **New connection** on the **Connections** page and pick a network. Most open their own sign-in page. Bluesky asks for an app password, Mastodon for your server.
+3. Open **Posts → Queues**, choose **Configure** in the channel's row and enter the **Posting times** you use in Postiz.
+4. Choose **Create post**, paste next week's first post and choose **Queue** under **When to post**. Move the other posts of the week the same way, or let an assistant do it over MCP.
+5. If your posts come from a script, create a key on the **API keys** page and send one draft. [One request](/blog/social-media-api-schedule-posts-with-one-request) is enough.
+6. Look at the week under **Posts → All posts**, view **Calendar**.
 
 Both tools can be connected to the same accounts. Delete each moved post in Postiz.
 
