@@ -173,7 +173,7 @@ func TestMCPLibraryToolsSaveReadAndRespectAccess(t *testing.T) {
 
 	tag := ok("save_tag", map[string]any{"name": "Launch", "color": "blue"})
 	post := ok("create_post", map[string]any{"content_profile": "short_text", "source_text": "Hello", "social_account_ids": []any{"account-1"}})["post"].(map[string]any)
-	idea := ok("create_scratchpad_item", map[string]any{"title": "Idea", "body": "Tell the story"})
+	idea := ok("create_scratchpad_item", map[string]any{"text": "Idea", "draft_text": "Tell the story"})
 	ok("set_tags", map[string]any{"post_id": post["id"], "tag_ids": []any{tag["id"]}})
 	list := ok("list_tags", map[string]any{"post_id": post["id"]})
 	require.Equal(t, []any{tag["id"]}, list["assigned"])
