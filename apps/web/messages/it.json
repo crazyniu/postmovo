@@ -1749,7 +1749,6 @@
 	"settings_invite_email_required": "Inserisci un indirizzo email.",
 	"settings_invite_email_invalid": "Inserisci un indirizzo come nome@esempio.com.",
 	"settings_member_last_admin": "Un’area di lavoro deve avere almeno un amministratore attivo. Rendi amministratore qualcun altro prima di modificare o rimuovere l’ultimo.",
-	"settings_member_remove_self_body": "Perderai subito l’accesso a questa area di lavoro. Un amministratore potrà invitarti di nuovo in seguito.",
 	"settings_member_deactivate_self_body": "Non potrai accedere a questa area di lavoro finché un altro amministratore non ti riattiverà. Il tuo lavoro resterà disponibile.",
 	"accounts_field_required": "Compila questo campo per collegare.",
 	"sidebar_profile_settings": "Impostazioni del profilo",

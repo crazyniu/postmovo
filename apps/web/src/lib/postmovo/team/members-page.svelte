@@ -43,13 +43,14 @@
 	import PageNote from '../kit/page-note.svelte';
 	import PickMenu from '../kit/pick-menu.svelte';
 	import type { TableColumn } from '../kit/table.ts';
+	import { accessEventsKey } from './access-events.ts';
+	import { invited, invitePeople, type InviteResult } from './invitations.ts';
 	import InviteDialog from './invite-dialog.svelte';
 	import MemberLine from './member-line.svelte';
 	import { memberSecurityQueryOptions } from './member-security.ts';
 	import {
 		filterTeam,
 		invitationState,
-		inviteLinkNote,
 		isLastAdmin,
 		isTeamRole,
 		roleDescription,
@@ -60,6 +61,7 @@
 		type TeamRole,
 		type TeamRow
 	} from './members.ts';
+	import TeamActivity from './team-activity.svelte';
 	import TeamPlanNotice from './team-plan-notice.svelte';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 
@@ -113,8 +115,19 @@
 	async function reload(workspace: string) {
 		await Promise.all([
 			queryClient.invalidateQueries({ queryKey: developerQueryKeys.mcpActivityRoot() }),
-			queryClient.invalidateQueries({ queryKey: workspaceSettingsQueryKeys.team(workspace) })
+			queryClient.invalidateQueries({ queryKey: workspaceSettingsQueryKeys.team(workspace) }),
+			queryClient.invalidateQueries({ queryKey: accessEventsKey(workspace) })
 		]);
+	}
+	function leave(): Promise<DestructiveActionOutcome> {
+		return change(m.postmovo_team_leave_failed(), async (workspace) => {
+			throwIfProblem(
+				await client.POST('/workspaces/{id}/leave', { params: { path: { id: workspace } } }),
+				m.postmovo_team_leave_failed()
+			);
+			showToast(m.postmovo_team_left(), 'success');
+			await reloadOwnAccess(workspace, true);
+		});
 	}
 	/** The person changed themselves: their rights everywhere in the app follow. */
 	async function reloadOwnAccess(workspace: string, lost: boolean) {
@@ -159,8 +172,7 @@
 				m.settings_member_remove_failed()
 			);
 			showToast(m.settings_member_removed(), 'success');
-			if (member.user_id === userId) await reloadOwnAccess(workspace, true);
-			else await reload(workspace);
+			await reload(workspace);
 		});
 	}
 	function cancelInvitation(invitation: WorkspaceInvitation): Promise<DestructiveActionOutcome> {
@@ -181,33 +193,21 @@
 		if (!ok && message) showToast(message, 'error');
 	}
 
+	let activityOpen = $state(false);
 	let inviteOpen = $state(false);
-	let inviteLink = $state.raw<{ url: string; note: string }>();
+	let inviteResults = $state.raw<InviteResult[]>([]);
 	function invite() {
-		inviteLink = undefined;
+		inviteResults = [];
 		inviteOpen = true;
 	}
 	openNewFromAddress(() => canInvite, invite);
-	/** An invitation's link comes once: the dialog shows it, or closes without one. */
-	function showLink(invitation: Pick<WorkspaceInvitation, 'accept_url' | 'email_delivery_status'>) {
-		inviteLink = invitation.accept_url
-			? { url: invitation.accept_url, note: inviteLinkNote(invitation.email_delivery_status) }
-			: undefined;
-		inviteOpen = Boolean(inviteLink);
-	}
-	async function sendInvitation(email: string, role: TeamRole): Promise<string> {
-		const outcome = await change(m.settings_invite_failed(), async (workspace) => {
-			const result = await client.POST('/workspaces/{id}/invitations', {
-				params: { path: { id: workspace } },
-				body: { email, role }
-			});
-			throwIfProblem(result, m.settings_invite_failed());
-			if (!result.data) throw new Error(m.settings_invite_failed());
-			showToast(m.settings_invite_created(), 'success');
-			showLink(result.data);
+	async function sendInvitations(addresses: string[], role: TeamRole): Promise<InviteResult[]> {
+		let sent: InviteResult[] = [];
+		await change(m.settings_invite_failed(), async (workspace) => {
+			sent = await invitePeople(workspace, addresses, role);
 			await reload(workspace);
 		});
-		return outcome.message ?? '';
+		return sent;
 	}
 	function resendInvitation(invitation: WorkspaceInvitation) {
 		return change(m.settings_invite_failed(), async (workspace) => {
@@ -217,7 +217,9 @@
 			throwIfProblem(result, m.settings_invite_failed());
 			if (!result.data) throw new Error(m.settings_invite_failed());
 			showToast(m.settings_invitation_resent(), 'success');
-			showLink(result.data);
+			// The new link comes once: the dialog shows it.
+			inviteResults = [invited(invitation.email, result.data)];
+			inviteOpen = Boolean(result.data.accept_url);
 			await reload(workspace);
 		});
 	}
@@ -236,6 +238,29 @@
 		questionOpen = true;
 	}
 
+	/** Everyone may go, but the workspace keeps its owner and one admin. */
+	function leaveAction(member: TeamMember): MoreAction {
+		return {
+			id: 'leave',
+			label: m.postmovo_team_leave(),
+			icon: 'logout',
+			destructive: true,
+			reason: member.owner
+				? m.postmovo_team_leave_owner()
+				: isLastAdmin(members, member)
+					? m.settings_member_last_admin()
+					: undefined,
+			run: () =>
+				ask({
+					title: m.postmovo_team_leave_title({
+						workspace: workspaceCtx.currentWorkspace?.name ?? ''
+					}),
+					body: m.postmovo_team_leave_body(),
+					confirm: m.postmovo_team_leave(),
+					run: leave
+				})
+		};
+	}
 	function memberActions(member: TeamMember): MoreAction[] {
 		const self = member.user_id === userId;
 		const access: MoreAction =
@@ -263,32 +288,38 @@
 		return [
 			// Whom the plan paused comes back with a larger plan.
 			...(member.paused_by_plan ? [] : [access]),
-			{
-				id: 'remove',
-				label: m.common_remove(),
-				icon: 'delete',
-				destructive: true,
-				run: () =>
-					ask({
-						title: m.settings_member_remove_title(),
-						body: self
-							? m.settings_member_remove_self_body()
-							: m.settings_member_remove_body({ email: member.email }),
-						confirm: m.common_remove(),
-						run: () => removeMember(member)
-					})
-			}
+			self
+				? leaveAction(member)
+				: {
+						id: 'remove',
+						label: m.common_remove(),
+						icon: 'delete',
+						destructive: true,
+						run: () =>
+							ask({
+								title: m.settings_member_remove_title(),
+								body: m.settings_member_remove_body({ email: member.email }),
+								confirm: m.common_remove(),
+								run: () => removeMember(member)
+							})
+					}
 		];
 	}
 	function rowActions(row: TeamRow): MoreAction[] {
 		if (busy) return [];
-		if (row.kind === 'member')
-			return isLastAdmin(members, row.member) ? [] : memberActions(row.member);
+		if (row.kind === 'member') {
+			const { member } = row;
+			// People who don't manage the team can only take themselves out of it.
+			if (!canManage || isLastAdmin(members, member))
+				return member.user_id === userId ? [leaveAction(member)] : [];
+			return memberActions(member);
+		}
+		if (!canManage) return [];
 		const { invitation } = row;
 		return [
 			{
 				id: 'resend',
-				label: m.settings_invitation_resend(),
+				label: m.postmovo_team_invite_again(),
 				icon: 'send',
 				run: () => void applied(resendInvitation(invitation))
 			},
@@ -468,6 +499,15 @@
 						]}
 						testId="team-filter"
 					/>
+					{#if canManage}
+						<Button
+							variant="outline"
+							onclick={() => (activityOpen = true)}
+							data-testid="team-activity-open"
+						>
+							<ThemeIcon role="history" class="size-4" />{m.postmovo_post_record_activity()}
+						</Button>
+					{/if}
 					{#if canInvite}
 						<Button onclick={invite} data-testid="team-invite-open">
 							<ThemeIcon role="add" class="size-4" />{m.postmovo_team_invite()}
@@ -480,7 +520,7 @@
 					{columns}
 					rowId={(row) => row.id}
 					rowName={(row) => row.name}
-					actions={canManage ? rowActions : undefined}
+					actions={rowActions}
 					empty={m.stock_media_empty()}
 					testId="team-members"
 					rowTestId="team-row"
@@ -500,9 +540,10 @@
 	bind:open={inviteOpen}
 	workspaceName={workspaceCtx.currentWorkspace?.name ?? ''}
 	{reviewOnly}
-	link={inviteLink}
-	oninvite={sendInvitation}
+	bind:results={inviteResults}
+	oninvite={sendInvitations}
 />
+{#if canManage}<TeamActivity bind:open={activityOpen} {workspaceId} />{/if}
 <DestructiveConfirmDialog
 	bind:open={questionOpen}
 	title={question?.title ?? ''}

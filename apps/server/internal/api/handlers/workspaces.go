@@ -157,6 +157,7 @@ type WorkspaceMemberResponse struct {
 	UpdatedAt     string  `json:"updated_at" doc:"When access last changed"`
 	DeactivatedAt *string `json:"deactivated_at,omitempty" doc:"When access was temporarily deactivated"`
 	PausedByPlan  bool    `json:"paused_by_plan,omitempty" doc:"The plan has no seat for the person. Their access returns by itself with a larger one."`
+	Owner         bool    `json:"owner,omitempty" doc:"The workspace belongs to this person. They can't leave it."`
 }
 
 type WorkspaceInvitationResponse struct {
@@ -962,6 +963,7 @@ func workspaceMemberResponse(member workspaceteam.Member) WorkspaceMemberRespons
 		CreatedAt: formatRequiredTime(member.CreatedAt), UpdatedAt: formatRequiredTime(member.UpdatedAt, member.CreatedAt),
 		DeactivatedAt: optionalTime(member.DeactivatedAt),
 		PausedByPlan:  !member.PlanPausedAt.IsZero(),
+		Owner:         member.Owner,
 	}
 }
 

@@ -1749,7 +1749,6 @@
 	"settings_invite_email_required": "أدخل عنوان بريد إلكتروني.",
 	"settings_invite_email_invalid": "أدخل عنوان بريد مثل name@example.com.",
 	"settings_member_last_admin": "تحتاج مساحة العمل إلى مسؤول نشط واحد على الأقل. اجعل شخصًا آخر مسؤولًا قبل تغيير آخر مسؤول أو إزالته.",
-	"settings_member_remove_self_body": "ستفقد الوصول إلى مساحة العمل هذه فورًا. يمكن لمسؤول دعوتك مجددًا لاحقًا.",
 	"settings_member_deactivate_self_body": "ستفقد الوصول إلى مساحة العمل هذه حتى يعيد مسؤول آخر تفعيلك. يبقى عملك محفوظًا.",
 	"accounts_field_required": "املأ هذا الحقل للربط.",
 	"sidebar_profile_settings": "إعدادات الملف الشخصي",

@@ -198,6 +198,8 @@ export interface TeamMember {
 	status: 'active' | 'inactive';
 	/** The plan has no seat for the person: access returns with a larger one. */
 	paused_by_plan?: boolean;
+	/** Owns the workspace, so they cannot leave it. */
+	owner?: boolean;
 	created_at: string;
 	updated_at: string;
 	deactivated_at?: string;

@@ -1749,7 +1749,6 @@
 	"settings_invite_email_required": "Informe um endereço de e-mail.",
 	"settings_invite_email_invalid": "Informe um endereço como nome@exemplo.com.",
 	"settings_member_last_admin": "Um espaço de trabalho precisa de pelo menos um administrador ativo. Torne outra pessoa administradora antes de alterar ou remover a última.",
-	"settings_member_remove_self_body": "Você vai perder o acesso a este espaço de trabalho imediatamente. Um administrador pode convidar você de novo depois.",
 	"settings_member_deactivate_self_body": "Você vai perder o acesso a este espaço de trabalho até outro administrador reativar você. Seu trabalho é mantido.",
 	"accounts_field_required": "Preencha este campo para conectar.",
 	"sidebar_profile_settings": "Configurações do perfil",

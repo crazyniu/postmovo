@@ -1749,7 +1749,6 @@
 	"settings_invite_email_required": "Gib eine E-Mail-Adresse ein.",
 	"settings_invite_email_invalid": "Gib eine E-Mail-Adresse wie name@example.com ein.",
 	"settings_member_last_admin": "Ein Workspace braucht mindestens eine aktive Admin-Person. Ernenne zuerst jemand anderen zur Admin-Person, bevor du die letzte änderst oder entfernst.",
-	"settings_member_remove_self_body": "Du verlierst sofort den Zugriff auf diesen Workspace. Eine Admin-Person kann dich später erneut einladen.",
 	"settings_member_deactivate_self_body": "Du verlierst den Zugriff auf diesen Workspace, bis eine andere Admin-Person dich reaktiviert. Deine Arbeit bleibt erhalten.",
 	"accounts_field_required": "Fülle dieses Feld aus, um zu verbinden.",
 	"sidebar_profile_settings": "Profileinstellungen",

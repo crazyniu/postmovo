@@ -1749,7 +1749,6 @@
 	"settings_invite_email_required": "Introduz um endereço de email.",
 	"settings_invite_email_invalid": "Introduz um endereço como nome@exemplo.com.",
 	"settings_member_last_admin": "Um Workspace precisa de pelo menos um administrador ativo. Torna outra pessoa administradora antes de alterares ou removeres a última.",
-	"settings_member_remove_self_body": "Perderás imediatamente o acesso a este Workspace. Um administrador poderá voltar a convidar-te mais tarde.",
 	"settings_member_deactivate_self_body": "Perderás o acesso a este Workspace até outro administrador te reativar. O teu trabalho mantém-se.",
 	"accounts_field_required": "Preenche este campo para ligar.",
 	"sidebar_profile_settings": "Definições do perfil",

@@ -1749,7 +1749,6 @@
 	"settings_invite_email_required": "Zadajte e-mailovú adresu.",
 	"settings_invite_email_invalid": "Zadajte e-mailovú adresu vo formáte meno@example.com.",
 	"settings_member_last_admin": "Pracovný priestor potrebuje aspoň jedného aktívneho správcu. Pred zmenou roly alebo odstránením posledného správcu priraďte rolu správcu ďalšiemu členovi.",
-	"settings_member_remove_self_body": "Okamžite stratíte prístup k tomuto pracovnému priestoru. Správca vás môže neskôr znova pozvať.",
 	"settings_member_deactivate_self_body": "Prístup k tomuto pracovnému priestoru stratíte, kým vás iný správca znova neaktivuje. Vaša práca zostane uložená.",
 	"accounts_field_required": "Na pripojenie vyplňte toto pole.",
 	"sidebar_profile_settings": "Nastavenia profilu",
