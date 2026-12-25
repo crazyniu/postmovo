@@ -46,6 +46,12 @@ const pages: typeof en = {
 		description:
 			'Schreib einen Beitrag, passe ihn je Netzwerk an und plane ihn überall auf einmal: YouTube, TikTok, Bluesky, Mastodon, Discord, Telegram und mehr.'
 	},
+	// The page about the MCP server.
+	mcp: {
+		title: 'Social-Media-MCP-Server für KI-Agenten - PostMovo',
+		description:
+			'Über den MCP-Server von PostMovo planen und posten Claude, ChatGPT, Cursor, Codex und jeder MCP-Client. Eine URL einfügen, anmelden, kein API-Schlüssel nötig.'
+	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: 'Planer für {name}: {formats} - PostMovo',

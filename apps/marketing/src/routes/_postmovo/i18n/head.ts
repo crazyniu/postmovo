@@ -76,6 +76,7 @@ function metaTexts(path: string, texts: Messages) {
 	if (path === '/pricing') return { meta: texts.pricing.meta, values: {} };
 	if (path === '/features') return { meta: texts.pages.featuresIndex, values: {} };
 	if (path === '/channels') return { meta: texts.pages.channels, values: {} };
+	if (path === '/mcp') return { meta: texts.pages.mcp, values: {} };
 	const feature = features.find((candidate) => `/features/${candidate.slug}` === path);
 	const featureMeta = feature && named(texts.pages.features, feature.slug);
 	if (featureMeta) return { meta: featureMeta, values: {} };

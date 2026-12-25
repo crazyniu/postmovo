@@ -78,7 +78,14 @@ const home: typeof en = {
 		chatPrompt: '今週のShortsを3本、YouTube・TikTok・Instagramに予約して。1日1本、18時で。',
 		chatReply:
 			'完了しました。動画を3本見つけ、SNSごとにキャプションを書いて、月・水・金の18:00に予約しました。YouTubeの分は、PostMovoで承認をお願いします。',
-		chatDone: 'PostMovoで予約済み'
+		chatDone: 'PostMovoで予約済み',
+		chatApp: {
+			using: 'PostMovoを使用中',
+			newChat: '新しいチャット',
+			search: 'チャットを検索',
+			library: 'ライブラリ',
+			ask: '質問してみましょう'
+		}
 	},
 	youtube: {
 		title: 'YouTubeへの動画も返信も、毎回あなたが承認',

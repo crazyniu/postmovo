@@ -46,6 +46,12 @@ const pages: typeof en = {
 		description:
 			'貼文寫一次，依平台調整內容，一次排程到 YouTube、TikTok、Bluesky、Mastodon、Discord、Telegram 等社群平台。'
 	},
+	// The page about the MCP server.
+	mcp: {
+		title: '給 AI 代理的社群媒體 MCP 伺服器 - PostMovo',
+		description:
+			'透過 PostMovo 的 MCP 伺服器，Claude、ChatGPT、Cursor、Codex 和任何 MCP 用戶端都能排程和發佈貼文。貼上一個網址並登入即可，不用 API 金鑰。'
+	},
 	// One channel's page. A channel with Insights uses `descriptionWithInsights`.
 	channel: {
 		title: '{name} 排程工具：{formats} - PostMovo',

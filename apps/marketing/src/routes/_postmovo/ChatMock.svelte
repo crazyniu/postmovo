@@ -4,6 +4,7 @@
 	import AgentIcon from './AgentIcon.svelte';
 	import ChannelTile from './ChannelTile.svelte';
 	import { media } from './art';
+	import { messages } from './i18n';
 	import { play } from './motion';
 
 	interface Card {
@@ -35,6 +36,8 @@
 		// Type the request and let the answer arrive once the chat scrolls into view.
 		animate?: boolean;
 	} = $props();
+
+	const app = $derived(messages().home.assistant.chatApp);
 
 	// The request, letter by letter. `shown` is how many letters are typed; `step` is how far
 	// the answer has come: 0 typing, 1 tool call, 2 reply, 3 cards, 4 done. Without motion
@@ -85,7 +88,7 @@
 	{#if !compact}
 		<aside>
 			<div class="pm-chat-brand"><AgentIcon {icon} size={24} />{agent}</div>
-			<span>New chat</span><span>Search chats</span><span>Library</span>
+			<span>{app.newChat}</span><span>{app.search}</span><span>{app.library}</span>
 			<i></i><i></i><i></i>
 		</aside>
 	{/if}
@@ -102,7 +105,7 @@
 				class:pm-chat-off={step < 1}
 				data-busy={step === 1 ? '' : undefined}
 			>
-				Using PostMovo · schedule_post
+				{app.using} · schedule_post
 			</p>
 			<p class="pm-chat-step" class:pm-chat-off={step < 2}>{reply}</p>
 			{#if cards.length}
@@ -127,7 +130,7 @@
 				data-pop={animate ? '' : undefined}><Check />{done}</span
 			>
 		</div>
-		<div class="pm-chat-input">Ask anything<span><ArrowUp /></span></div>
+		<div class="pm-chat-input">{app.ask}<span><ArrowUp /></span></div>
 	</div>
 </div>
 
