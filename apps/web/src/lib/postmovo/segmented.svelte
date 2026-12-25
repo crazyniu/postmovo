@@ -74,7 +74,11 @@
 			{@const chosen = value === option.value}
 			<ToggleGroup.Item
 				value={String(option.value)}
-				class={fill ? 'max-sm:flex-1' : undefined}
+				class={[
+					fill && 'max-sm:flex-1',
+					named &&
+						'data-[state=on]:bg-foreground data-[state=on]:text-background data-[state=on]:hover:bg-foreground/90 data-[state=on]:hover:text-background'
+				]}
 				title={option.icon && optionLabels !== 'always' ? option.label : undefined}
 				data-value={option.value}
 				data-testid={optionTestid && `${optionTestid}-${option.value}`}

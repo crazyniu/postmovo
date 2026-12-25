@@ -174,6 +174,10 @@
 				{/snippet}
 			</InlineNotice>
 		{:else if !webhooks.length}
+			<Toolbar.Root>
+				<Toolbar.Fill />
+				<ApiButton page="webhooks" />
+			</Toolbar.Root>
 			<EmptyState
 				themeIconRole="swap"
 				title={m.postmovo_webhooks_empty_title()}

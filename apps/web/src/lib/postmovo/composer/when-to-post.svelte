@@ -51,6 +51,10 @@
 	const id = $props.id();
 	/** Brings what was just opened into view in the scrolling form. */
 	const reveal = (node: HTMLElement) => node.scrollIntoView({ block: 'nearest' });
+	/** The date picker was closed without a date. */
+	let passed = $state(false);
+	const missing = $derived(timing === 'schedule' && !date && passed && !pickerOpen);
+	const problem = $derived(error || (missing ? m.postmovo_submit_pick_time() : ''));
 	const ways = $derived([
 		{ value: 'schedule' as const, label: m.compose_schedule() },
 		{ value: 'now' as const, label: m.postmovo_when_now() },
@@ -66,7 +70,10 @@
 			options={ways}
 			label={m.postmovo_when_title()}
 			{disabled}
-			onpick={onTiming}
+			onpick={(next) => {
+				passed = false;
+				onTiming(next);
+			}}
 			testId="composer-when-choice"
 		/>
 		{#if timing === 'queue' && queueNote}
@@ -88,7 +95,14 @@
 					{timeZone}
 					{weekStartsOn}
 					{disabled}
-					bind:open={pickerOpen}
+					invalid={Boolean(problem)}
+					bind:open={
+						() => pickerOpen,
+						(open) => {
+							pickerOpen = open;
+							passed = !open;
+						}
+					}
 					onchange={onDate}
 				/>
 			</Field.Root>
@@ -97,7 +111,7 @@
 				<TimezoneSelect id="{id}-zone" value={timeZone} {disabled} onchange={onTimeZone} />
 			</Field.Root>
 		</div>
-		{#if error}<Field.Error>{error}</Field.Error>{/if}
+		{#if problem}<Field.Error>{problem}</Field.Error>{/if}
 		{@render children?.()}
 	{/if}
 </div>

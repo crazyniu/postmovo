@@ -3,7 +3,6 @@
 	// text's room is used, and what stands in the way. Open, it holds what is
 	// set for this account alone.
 	import type { Snippet } from 'svelte';
-	import * as Card from '@openpost/ui/components/card';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { destinationPlatformName } from '#lib/components/account-presentation.ts';
@@ -48,8 +47,7 @@
 	const number = $derived(new Intl.NumberFormat(getLocaleTag()));
 </script>
 
-<Card.Root
-	role="region"
+<section
 	data-slot="destination"
 	data-open={open || undefined}
 	aria-labelledby="{id}-name"
@@ -106,4 +104,4 @@
 	{#if open}
 		<div id="{id}-body" data-slot="destination-body" onfocusin={onEnter}>{@render children()}</div>
 	{/if}
-</Card.Root>
+</section>
