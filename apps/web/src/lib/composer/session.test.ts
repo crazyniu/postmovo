@@ -415,6 +415,46 @@ describe('ComposerSession', () => {
 		});
 	});
 
+	it('stores a draft that waited for the creation under the identities of the post', async () => {
+		const created = Promise.withResolvers<void>();
+		const updates: PublicationDraft[] = [];
+		const session = sessionWith({
+			async create(workspaceId) {
+				await created.promise;
+				return { ...publication(1, workspaceId), draft: draft('First') };
+			},
+			async update(_id, revision, input) {
+				updates.push(input);
+				return publication(revision + 1);
+			}
+		});
+		const typed = (text: string): PublicationDraft => ({
+			...draft(text),
+			segments: [{ id: 'new-segment', body: text, media: [] }],
+			renditions: [
+				{
+					social_account_id: 'account-1',
+					output_profile: 'bluesky.post',
+					segments: [{ publication_segment_id: 'new-segment', body: text, media: [] }]
+				}
+			]
+		});
+
+		session.edit(typed('First'));
+		const first = session.save();
+		session.edit(typed('Second'));
+		const second = session.save();
+		created.resolve();
+		await Promise.all([first, second]);
+		expect(updates[0].segments?.[0].id).toBe('segment-1');
+		expect(updates[0].renditions?.[0].segments?.[0].publication_segment_id).toBe('segment-1');
+
+		// Sending the same draft now has nothing left to store.
+		session.edit(typed('Second'));
+		await session.save();
+		expect(updates).toHaveLength(1);
+	});
+
 	it('sends a post that already saved itself without storing it again', async () => {
 		const calls: string[] = [];
 		const session = sessionWith({

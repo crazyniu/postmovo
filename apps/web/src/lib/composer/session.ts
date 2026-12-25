@@ -561,9 +561,14 @@ export class ComposerSession {
 			if (creating) {
 				publication = await this.#client.create(this.workspaceId, draft);
 			} else {
-				publication = await this.#client.update(publicationID, revision, draft);
+				// A draft that waited while the post was created takes over the identities the
+				// server gave its parts, as a draft edited afterwards does.
+				const identified = this.#draft
+					? mergeServerAssignedDraftIdentity(draft, this.#draft)
+					: draft;
+				publication = await this.#client.update(publicationID, revision, identified);
 				if (generation === this.#generation) {
-					this.#stored = { draft: JSON.stringify(draft), publication };
+					this.#stored = { draft: JSON.stringify(identified), publication };
 				}
 			}
 			if (creating && publication.draft && generation === this.#generation) {
