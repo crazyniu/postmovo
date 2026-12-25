@@ -57,16 +57,26 @@ jobs:
     needs: due
     if: ${{ !cancelled() && (github.event_name != 'schedule' || (needs.due.result == 'success' && needs.due.outputs.count != '0')) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - if: github.event_name != 'pull_request' && github.ref != 'refs/heads/dev/postmovo-brand'
         run: |
           echo "::error::Deploy only from dev/postmovo-brand."
           exit 1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Fetching the code once hung for 21 minutes while every later deployment waited behind it.
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
         with:
           persist-credentials: false
           # Page dates come from the Git history.
+          fetch-depth: 0
+      - if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 3
+        with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: ./.github/actions/setup
         with:

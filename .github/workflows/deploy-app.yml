@@ -36,7 +36,7 @@ jobs:
   app:
     name: App image
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 20
     env:
       IMAGE: postmovo-app:${{ github.sha }}
     steps:
@@ -44,7 +44,16 @@ jobs:
         run: |
           echo "::error::Deploy only from dev/postmovo-brand."
           exit 1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Fetching the code once hung for 21 minutes while every later deployment waited behind it.
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          persist-credentials: false
+      - if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 3
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
