@@ -287,7 +287,7 @@
 	import { ComposerMedia } from './compose/media.svelte';
 	import { ComposerEditorHandoff } from './compose/editor-handoff.svelte';
 	import { ComposerCapabilityResolver } from './compose/capability-resolver.svelte';
-	import ComposerAIWorkspace from './compose/composer-ai-workspace.svelte';
+	import AIRequirementReview from './compose/ai-requirement-review.svelte';
 	import PublicationReviewControl from './publication-review-control.svelte';
 	import ApprovalBanner from '#lib/postmovo/composer/approval-banner.svelte';
 	import { createApprovalAvailability } from '#lib/postmovo/composer/approval.svelte.ts';
@@ -490,7 +490,6 @@
 		saveMutationViewIsCurrent,
 		handleVariantChange,
 		setPostContent,
-		saveDraft,
 		scheduleAutoSave,
 		resolveCapabilities: () => capabilityResolver.resolveCapabilities(),
 		scheduleCapabilityResolve: () => capabilityResolver.scheduleCapabilityResolve(),
@@ -750,7 +749,7 @@
 	const hasContent = $derived(hasAnyContent(posts));
 	const hasPendingPasteMediaUploads = $derived(composerMedia.pasteMediaUploads.length > 0);
 	const canBuildPost = $derived(
-		!isThread && !isSubmitting && !isSaving && !ai.buildingPost && !hasPendingPasteMediaUploads
+		!isThread && !isSubmitting && !isSaving && !hasPendingPasteMediaUploads
 	);
 	const textComposerMode = $derived<ComposerModeKey>(isThread ? 'thread' : 'post');
 	const autoSavesDraft = $derived(!isEditMode || initialPublication?.status === 'draft');
@@ -2289,12 +2288,7 @@
 		composerMedia.pasteMediaUploadQueue.reset();
 		linkTracking.reset();
 		clearAutoSaveTimer();
-		ai.generationUndo = null;
-		ai.latestGenerationUndo = null;
-		ai.aiAppliedResult = null;
-		ai.aiAppliedStrategies = [];
-		ai.aiAttachmentRequirements = {};
-		ai.postBuilderError = '';
+		ai.reset();
 		publicationId = '';
 		selectedSocialSetId = '';
 		requestedOutputProfiles = {};
@@ -2342,10 +2336,7 @@
 		composerMedia.pasteMediaUploadQueue.reset();
 		linkTracking.reset();
 		clearAutoSaveTimer();
-		ai.generationUndo = null;
-		ai.latestGenerationUndo = null;
-		ai.aiAppliedResult = null;
-		ai.postBuilderError = '';
+		ai.forgetUndo();
 		publicationId = publication.id;
 		revision = publication.revision;
 		reviewState = publication.review_state ?? '';
@@ -2540,7 +2531,6 @@
 				const pending = ui.takePendingComposerWorkspaceNotice(selectedWorkspaceId);
 				if (pending) workspaceChangeNotice = pending;
 			}
-			await ai.restoreActivePublicationBuild();
 		})();
 		return () => {
 			document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -2844,7 +2834,7 @@
 		unsubscribeComposerSession = null;
 		composerSession = null;
 		clearAutoSaveTimer();
-		ai.resetForWorkspaceChange();
+		ai.reset();
 		saveGeneration += 1;
 		nextSlotRequestSequence += 1;
 		suggestingSlot = false;
@@ -5184,12 +5174,7 @@
 		mediaSettingsByAccount = {};
 		capabilityResolver.resolvedCapabilities = {};
 		validationIssues = [];
-		ai.generationUndo = null;
-		ai.latestGenerationUndo = null;
-		ai.aiAppliedResult = null;
-		ai.aiAppliedStrategies = [];
-		ai.aiAttachmentRequirements = {};
-		ai.postBuilderError = '';
+		ai.reset();
 		selectedDate = undefined;
 		selectedTime = null;
 		chosenTiming = '';
@@ -5220,7 +5205,7 @@
 		<TrackedLinksDialog
 			tracking={linkTracking}
 			accountLabel={accountContextLabel}
-			disabled={isSubmitting || ai.buildingPost}
+			disabled={isSubmitting}
 		/>
 	{/await}
 {/if}
@@ -5339,7 +5324,7 @@
 	{@const describes = account
 		? nativeDescriptionKey(account) === 'description'
 		: sharedTextIsYouTubeDescription}
-	{@const locked = isSubmitting || ai.buildingPost}
+	{@const locked = isSubmitting}
 	<PostEditor
 		bind:this={postEditors[key]}
 		id={account ? `post-textarea-${account.id}-${i}` : `post-textarea-${i}`}
@@ -5442,11 +5427,7 @@
 			onclick={() => linkTracking.open(post.key, linkScope(post, account))}
 		/>
 		{#if !account && i === 0 && !isThread}
-			<ComposerAIActionButton
-				building={ai.buildingPost}
-				disabled={!canBuildPost}
-				onclick={ai.buildPostWithAI}
-			/>
+			<ComposerAIActionButton disabled={!canBuildPost} onclick={ai.buildPostWithAI} />
 		{/if}
 		<span class="ms-auto">
 			<ComposerCharCounter
@@ -5511,7 +5492,7 @@
 	{#if post && previewAccount}
 		{@const account = previewAccount}
 		<PreviewLinkEditor
-			disabled={isSubmitting || ai.buildingPost}
+			disabled={isSubmitting}
 			{card}
 			{display}
 			provider={getPlatformKey(account.platform)}
@@ -5608,7 +5589,7 @@
 				value={post.poll}
 				destination={pollDestinationFor(post, account)}
 				settings={pollProjection(post, account).settings}
-				disabled={isSubmitting || ai.buildingPost}
+				disabled={isSubmitting}
 				onChange={(poll) => updateSharedPoll(post, poll)}
 				onLegacyChange={(changes) => updatePreviewSettings(account, i, changes)}
 				onCustomizeText={() => customizePollText(post, account)}
@@ -5624,7 +5605,7 @@
 			description={alone ? m.postmovo_thread_own_text() : ''}
 			icon="layout"
 			checked={postsAsThread(account)}
-			disabled={isSubmitting || ai.buildingPost || alone}
+			disabled={isSubmitting || alone}
 			onchange={(on) => setThread(account, on)}
 			testId="composer-thread-switch"
 		/>
@@ -6043,7 +6024,7 @@
 	/>
 {/if}
 
-<ComposerAIWorkspace {ai} accounts={selectedAccounts} />
+<AIRequirementReview {ai} />
 
 <PublicationReviewControl
 	trigger={false}

@@ -105,11 +105,6 @@ export interface ComposerHost {
 		mentions?: MentionMetadata
 	) => void;
 	readonly setPostContent: (index: number, value: string, mentions?: MentionMetadata) => void;
-	readonly saveDraft: (options?: {
-		saveAsCopy?: boolean;
-		scheduledAt?: string | null;
-		allowEmpty?: boolean;
-	}) => Promise<string | null>;
 	readonly scheduleAutoSave: () => void;
 	readonly resolveCapabilities: () => Promise<void>;
 	readonly scheduleCapabilityResolve: () => void;

@@ -3,7 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 type PlanningRunBody = {
 	id: string;
 	state: string;
-	angles?: Array<{ id: string }>;
+	result?: { opportunities: Array<{ id: string }> };
 	error_message?: string;
 };
 
@@ -37,10 +37,9 @@ function stubBrowserNetwork(): void {
 // test files share module instances, so load a fresh copy after the stub.
 stubBrowserNetwork();
 vi.resetModules();
-const { planPublicationAngles, discoverPublicationOpportunities, PLANNING_RUN_POLL_MS } =
-	await import('./client.ts');
+const { discoverPublicationOpportunities, PLANNING_RUN_POLL_MS } = await import('./client.ts');
 
-const buildRequest = { workspace_id: 'ws-1', idea: 'Launch', account_ids: ['account-1'] };
+const input = { workspace_id: 'ws-1', platforms: ['linkedin'], limit: 4 };
 
 describe('planning runs', () => {
 	beforeEach(() => {
@@ -54,25 +53,24 @@ describe('planning runs', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('starts the plan and polls until its directions are ready', async () => {
+	it('starts the search and polls until its ideas are ready', async () => {
 		replies.push(
 			{ id: 'run-1', state: 'queued' },
 			{ id: 'run-1', state: 'running' },
-			{ id: 'run-1', state: 'ready', angles: [{ id: 'recommended' }] }
+			{ id: 'run-1', state: 'ready', result: { opportunities: [{ id: 'idea-1' }] } }
 		);
-		const planned = planPublicationAngles(buildRequest);
+		const found = discoverPublicationOpportunities(input);
 		await vi.advanceTimersByTimeAsync(PLANNING_RUN_POLL_MS * 2);
-		await expect(planned).resolves.toEqual({ angles: [{ id: 'recommended' }] });
+		await expect(found).resolves.toEqual({ opportunities: [{ id: 'idea-1' }] });
 		expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
-			'POST /api/v1/publication-builds/angles',
-			'GET /api/v1/publication-builds/angles/run-1',
-			'GET /api/v1/publication-builds/angles/run-1'
+			'POST /api/v1/publication-opportunities/discover',
+			'GET /api/v1/publication-opportunities/discover/run-1',
+			'GET /api/v1/publication-opportunities/discover/run-1'
 		]);
 		expect(requests[0].idempotencyKey).toBeTruthy();
 	});
 
 	it('resumes Scratchpad after navigation without cancelling or starting another paid run', async () => {
-		const input = { workspace_id: 'ws-1', platforms: ['linkedin'], limit: 4 };
 		replies.push({ id: 'existing', state: 'running' }, { id: 'existing', state: 'ready' });
 		let id = '';
 		const controller = new AbortController();
@@ -103,8 +101,8 @@ describe('planning runs', () => {
 				error_message: 'One of the selected sources could not be read.'
 			}
 		);
-		const planned = planPublicationAngles(buildRequest);
-		const assertion = expect(planned).rejects.toThrow(
+		const found = discoverPublicationOpportunities(input);
+		const assertion = expect(found).rejects.toThrow(
 			'One of the selected sources could not be read.'
 		);
 		await vi.advanceTimersByTimeAsync(PLANNING_RUN_POLL_MS);
@@ -114,15 +112,15 @@ describe('planning runs', () => {
 	it('cancels the server run when the caller aborts', async () => {
 		replies.push({ id: 'run-1', state: 'queued' });
 		const controller = new AbortController();
-		const planned = planPublicationAngles(buildRequest, controller.signal);
-		const assertion = expect(planned).rejects.toMatchObject({ name: 'AbortError' });
+		const found = discoverPublicationOpportunities(input, controller.signal);
+		const assertion = expect(found).rejects.toMatchObject({ name: 'AbortError' });
 		await vi.advanceTimersByTimeAsync(10);
 		controller.abort();
 		await assertion;
 		await vi.advanceTimersByTimeAsync(0);
 		expect(requests.map((request) => `${request.method} ${request.url}`)).toEqual([
-			'POST /api/v1/publication-builds/angles',
-			'POST /api/v1/publication-builds/angles/run-1/cancel'
+			'POST /api/v1/publication-opportunities/discover',
+			'POST /api/v1/publication-opportunities/discover/run-1/cancel'
 		]);
 	});
 });
