@@ -35,6 +35,10 @@ The node exposes a curated automation surface generated from PostMovo's canonica
 
 Create, Schedule, and Publish Now are separate operations. Creating a post never publishes as a hidden side effect.
 
+## With an AI Agent
+
+Add the node to the **Tool** input of n8n's AI Agent. You choose the action and which fields the agent fills in; an agent with **Post: Create** can write drafts, but not publish them. Add the node once for each action the agent may take. **Media: Upload Binary** does not work there, because n8n hands files to nodes, not to tools.
+
 ## Triggers
 
 This release does not ship a PostMovo-specific trigger. Use n8n's Webhook or Schedule Trigger nodes where they fit.
