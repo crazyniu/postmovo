@@ -26,6 +26,13 @@ func requestKey(ctx context.Context) string {
 	return key
 }
 
+// interruptedResponse means that success headers arrived, but the response
+// was lost or could not be decoded. The write may already be committed.
+type interruptedResponse struct{ err error }
+
+func (e *interruptedResponse) Error() string { return e.err.Error() }
+func (e *interruptedResponse) Unwrap() error { return e.err }
+
 // Interrupted reports a failure that says nothing about whether the server
 // finished the request.
 func Interrupted(err error) bool {
@@ -41,6 +48,7 @@ func Interrupted(err error) bool {
 			return false
 		}
 	}
+	var responseErr *interruptedResponse
 	var transportErr *url.Error
-	return errors.As(err, &transportErr)
+	return errors.As(err, &responseErr) || errors.As(err, &transportErr)
 }

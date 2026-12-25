@@ -162,7 +162,12 @@ func (c *Client) sendOnce(ctx context.Context, method, path string, body any, ou
 
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("read response: %w", err)
+		// The server sent headers, so retain a known HTTP refusal rather
+		// than guessing that every unreadable response was a success.
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return nil, &Error{StatusCode: resp.StatusCode, Message: fmt.Sprintf("read response: %v", err)}
+		}
+		return nil, &interruptedResponse{fmt.Errorf("read response: %w", err)}
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
@@ -183,7 +188,7 @@ func (c *Client) sendOnce(ctx context.Context, method, path string, body any, ou
 		return meta, nil
 	}
 	if err := json.Unmarshal(respBody, out); err != nil {
-		return nil, fmt.Errorf("decode response: %w", err)
+		return nil, &interruptedResponse{fmt.Errorf("decode response: %w", err)}
 	}
 	return meta, nil
 }
