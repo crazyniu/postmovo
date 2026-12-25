@@ -4,10 +4,10 @@ import { page } from '$app/state';
 import { setAddress } from './address.ts';
 
 /** Call it while the page is set up. */
-export function createAddressSearch() {
-	const kept = $derived(page.url.searchParams.get('q') ?? '');
-	let words = $state(page.url.searchParams.get('q') ?? '');
-	let seen = page.url.searchParams.get('q') ?? '';
+export function createAddressSearch(parameter = 'q') {
+	const kept = $derived(page.url.searchParams.get(parameter) ?? '');
+	let words = $state(page.url.searchParams.get(parameter) ?? '');
+	let seen = page.url.searchParams.get(parameter) ?? '';
 	let sent: string | undefined;
 	$effect(() => {
 		if (kept !== seen) {
@@ -23,7 +23,7 @@ export function createAddressSearch() {
 		if (typed === kept) return;
 		const pause = setTimeout(() => {
 			sent = typed;
-			void setAddress({ q: typed });
+			void setAddress({ [parameter]: typed });
 		}, 400);
 		return () => clearTimeout(pause);
 	});

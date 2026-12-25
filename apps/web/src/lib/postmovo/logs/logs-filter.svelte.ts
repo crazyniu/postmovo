@@ -2,6 +2,7 @@
 // a webhook's "View logs" opens its deliveries.
 import { page } from '$app/state';
 import { addressList, setAddress } from '../kit/address.ts';
+import { createAddressSearch } from '../kit/address-search.svelte.ts';
 import type { LogFilter, LogKind, LogPeriod, LogState, LogWindow } from './logs.ts';
 
 const kinds: readonly LogKind[] = ['webhook', 'publishing', 'connection', 'tool'];
@@ -31,24 +32,17 @@ export function createLogsFilter() {
 		};
 	});
 
-	// The address follows once typing pauses.
-	let search = $state(page.url.searchParams.get('search') ?? '');
-	$effect(() => {
-		const typed = search.trim();
-		if (typed === (page.url.searchParams.get('search') ?? '')) return;
-		const pause = setTimeout(() => void setAddress({ search: typed }), 400);
-		return () => clearTimeout(pause);
-	});
+	const search = createAddressSearch('search');
 
 	return {
 		get value() {
 			return value;
 		},
 		get search() {
-			return search;
+			return search.words;
 		},
 		set search(typed: string) {
-			search = typed;
+			search.words = typed;
 		},
 		/** Whether anything but the period leaves entries out. */
 		get active() {
@@ -68,7 +62,7 @@ export function createLogsFilter() {
 		setWebhook: (id: string) => setAddress({ webhook: id }),
 		turn: () => setAddress({ order: value.oldest ? '' : 'oldest' }),
 		clear() {
-			search = '';
+			search.words = '';
 			void setAddress({ search: '', status: '', type: '', webhook: '', from: '', to: '' });
 		}
 	};
