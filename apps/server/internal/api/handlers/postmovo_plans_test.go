@@ -106,7 +106,7 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	require.Equal(t, "team", plan.Plan)
 	require.True(t, plan.Trial.Active)
 	require.False(t, plan.Trial.Available)
-	require.WithinDuration(t, start.AddDate(0, 0, 14), *plan.Trial.EndsAt, time.Minute)
+	require.WithinDuration(t, start.AddDate(0, 0, 30), *plan.Trial.EndsAt, time.Minute)
 	require.EqualValues(t, 15, *plan.Limits.Channels)
 	require.Nil(t, plan.Limits.Workspaces)
 	require.True(t, plan.Limits.X)
@@ -119,7 +119,7 @@ func TestPlansTrialLimitsAndLockedChannels(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, seats.Unlimited, "the trial is Team")
 
-	// After 14 days the organization is on Free again, and cannot claim twice.
+	// After 30 days the organization is on Free again, and cannot claim twice.
 	_, err = srv.db.NewUpdate().Model((*models.OrganizationPlan)(nil)).
 		Set("trial_ends_at = ?", time.Now().UTC().Add(-time.Second)).Where("organization_id = ?", "org-1").Exec(ctx)
 	require.NoError(t, err)

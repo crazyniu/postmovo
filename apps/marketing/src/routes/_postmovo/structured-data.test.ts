@@ -153,7 +153,7 @@ describe('prices', () => {
 		expect([planTotal('team', 'monthly'), planTotal('agency', 'monthly')]).toEqual([39, 99]);
 		expect(planTotal('essentials', 'yearly')).toBe(190);
 		expect(planMonthly('essentials', 'yearly')).toBe(16);
-		expect(pricingValues).toMatchObject({ trial: 14, months: 2, yearly: '$190' });
+		expect(pricingValues).toMatchObject({ trial: 30, months: 2, yearly: '$190' });
 	});
 
 	test('the pricing title names the same starting price as the page', () => {

@@ -96,9 +96,9 @@ func TestAFreeTrialHasItsOwnPostsOnX(t *testing.T) {
 	test.fillX("shop")
 	require.NoError(t, test.onX("shop", "", "tenth"))
 	// The trial runs into the next month and still has the same ten.
-	test.plans.now = func() time.Time { return testNow.AddDate(0, 0, 13) }
+	test.plans.now = func() time.Time { return testNow.AddDate(0, 0, TrialDays-1) }
 	refusedOnX(t, test.onX("shop", "", "eleventh"), "The free trial includes 10 X posts, and there is no room left for this one. More come once the plan is paid.", false)
-	later := []XPost{{At: testNow.AddDate(0, 0, 15)}}
+	later := []XPost{{At: testNow.AddDate(0, 0, TrialDays+1)}}
 	require.NoError(t, test.plans.CheckXPosts(t.Context(), test.db, "ws-shop", "", later), "the plan is paid by then")
 }
 
@@ -187,7 +187,7 @@ func TestPlannedPostsOnXHoldTheirPlace(t *testing.T) {
 	test.subscribe("shop", StatusTrialing, Essentials)
 	_, err := test.plans.AddXLinks(t.Context(), "shop", "txn_1", 2)
 	require.NoError(t, err)
-	soon, later := testNow.AddDate(0, 0, 3), testNow.AddDate(0, 0, 20)
+	soon, later := testNow.AddDate(0, 0, 3), testNow.AddDate(0, 0, TrialDays+6)
 
 	// Nine parts wait: four in one thread, the others alone. One more has a
 	// link, one is left to a person, one was sent, one comes after the trial.

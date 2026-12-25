@@ -4,7 +4,7 @@
 /** Channels of the Free plan, which accounts made before the plans went on sale keep. */
 export const FREE_CHANNEL_LIMIT = 3;
 export const YEARLY_MONTHS = 10;
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = 30;
 /** Posts on X during the free trial, and replies that are read there. */
 export const TRIAL_X_POSTS = 10;
 export const TRIAL_X_REPLIES = 50;

@@ -47,7 +47,7 @@ Approvals are part of the Team and Agency plans. Team costs {{team}} a month for
 5. An approved post goes out at its scheduled time. If the text changes after that, it needs a new approval.
 6. If nothing should ever go out unreviewed, an admin turns on **Require approval for every post** in the workspace settings.
 
-[Try approvals with your team, free for 14 days](https://app.postmovo.com/register)
+[Try approvals with your team, free for {{trial}} days](https://app.postmovo.com/register)
 
 [The collaboration page](/features/collaborate) has more on roles and reviews.
 
