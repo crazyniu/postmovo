@@ -97,6 +97,17 @@ func (s *AccountSaver) SetEntitlement(entitlement entitlements.Service) {
 	}
 }
 
+// SavedTogether runs in the transaction that saves accounts. When it fails,
+// none of them is saved.
+type SavedTogether func(ctx context.Context, tx bun.Tx, accounts []*models.SocialAccount) error
+
+type togetherKey struct{}
+
+// WithSavedTogether binds run to every save made under the returned context.
+func WithSavedTogether(ctx context.Context, run SavedTogether) context.Context {
+	return context.WithValue(ctx, togetherKey{}, run)
+}
+
 func (s *AccountSaver) SaveAccountFromInput(ctx context.Context, input SaveAccountInput) (*models.SocialAccount, error) {
 	accounts, err := s.SaveAccountsFromInputs(ctx, []SaveAccountInput{input})
 	if err != nil {
@@ -380,7 +391,13 @@ func persistSaveAccountRows(txCtx context.Context, tx bun.Tx, first SaveAccountI
 			return err
 		}
 	}
-	return claimFirstConnection(txCtx, tx, first, accounts[0], now)
+	if err := claimFirstConnection(txCtx, tx, first, accounts[0], now); err != nil {
+		return err
+	}
+	if together, ok := txCtx.Value(togetherKey{}).(SavedTogether); ok {
+		return together(txCtx, tx, accounts)
+	}
+	return nil
 }
 
 func claimFirstConnection(txCtx context.Context, tx bun.Tx, first SaveAccountInput, account *models.SocialAccount, now time.Time) error {

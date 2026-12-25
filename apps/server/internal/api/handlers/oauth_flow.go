@@ -616,7 +616,6 @@ func (h *OAuthHandler) saveAccountAndRedirect(
 	if err != nil {
 		return h.redirectWithOAuthFailure(platformName, "account_save_failed", err, workspaceID)
 	}
-	recordConnectedAccount(ctx, account.ID) // PostMovo: hosted connect links
 
 	log.Printf("[Callback] Account saved successfully: ID=%s", account.ID)
 	return redirectResponse(h.newChannelURL(workspaceID, account.ID, account.ClaimedFirst)), nil
@@ -669,7 +668,10 @@ func (h *OAuthHandler) normalizedAccountConnectionResponse(workspaceID string, a
 func accountConnectionError(err error) error {
 	msg := strings.TrimSpace(err.Error())
 	var limit account_saver.SocialAccountLimitError
+	var answer huma.StatusError
 	switch {
+	case errors.As(err, &answer):
+		return answer
 	case strings.EqualFold(msg, "active subscription required"):
 		return huma.Error403Forbidden("Active subscription required to connect social accounts. Choose a plan in Billing, then try connecting again.")
 	case strings.Contains(msg, "social_accounts limit exceeded"), strings.Contains(msg, "social account limit exceeded"):

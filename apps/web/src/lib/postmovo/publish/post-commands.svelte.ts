@@ -17,6 +17,10 @@ import {
 	duplicatePublicationAsDraft
 } from '#lib/publications/post-actions.ts';
 import { publicationDeleteKind, publicationMenuEntries } from '#lib/publications/post-menu.ts';
+import {
+	captureQueryMutationSession,
+	queryMutationSessionIsCurrent
+} from '#lib/query/authorization-boundary.ts';
 import { showToast } from '#lib/toast.ts';
 import { reconnectAction } from '../channels/reconnect.ts';
 import { openComposerDialog } from '../composer/composer-modal.ts';
@@ -299,12 +303,14 @@ export class PostCommands {
 		const [first] = posts;
 		if (!first) return { ok: false };
 		const everywhere = this.deleteScope === 'everywhere';
+		const session = captureQueryMutationSession();
 		const { accountName } = this.#context();
 		const { kept, causes } = await deleteEach(posts, async (post) => {
 			if (everywhere) await deleteFromEveryNetwork(post, accountName);
 			await createComposerPublicationClient(post.workspace_id).delete(post.id, post.revision);
 			await this.#context().close(post.id);
 		});
+		if (!queryMutationSessionIsCurrent(session)) return { ok: true };
 		refreshPublishViews(first.workspace_id);
 		if (kept.length) {
 			const reasons = causes.map((cause) => toUserMessage(cause, m.day_posts_delete_failed()));

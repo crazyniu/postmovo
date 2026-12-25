@@ -67,12 +67,14 @@
 			window.location.assign(await startConnecting(token, platform));
 		} catch (cause) {
 			busy = '';
-			if (cause instanceof ConnectPageError && cause.status === 409) {
-				await load();
-				return;
-			}
-			actionFailure = m.postmovo_connect_start_failed();
+			await failed(cause);
 		}
+	}
+
+	/** A link that ended in the meantime shows its end; anything else can be tried again. */
+	async function failed(cause: unknown) {
+		if (cause instanceof ConnectPageError && cause.status === 409) await load();
+		else actionFailure = m.postmovo_connect_start_failed();
 	}
 
 	async function submitChoice() {
@@ -83,8 +85,8 @@
 			data = await chooseAccounts(token, chosen);
 			if (data.status === 'connected' && data.return_url)
 				returnTimer = setTimeout(goBack, returnDelay);
-		} catch {
-			actionFailure = m.postmovo_connect_start_failed();
+		} catch (cause) {
+			await failed(cause);
 		} finally {
 			busy = '';
 		}

@@ -1,3 +1,5 @@
+import { whileSamePerson } from '#lib/query/authorization-boundary.ts';
+
 /** How many posts of a selection are deleted at the same time. */
 const atOnce = 4;
 
@@ -6,10 +8,10 @@ export async function deleteEach<Post>(
 	posts: readonly Post[],
 	remove: (post: Post) => Promise<void>
 ): Promise<{ kept: Post[]; causes: unknown[] }> {
-	const waiting = [...posts];
+	const waiting = whileSamePerson(posts);
 	const refused = new Map<Post, unknown>();
 	const work = async () => {
-		for (let post = waiting.shift(); post !== undefined; post = waiting.shift()) {
+		for (const post of waiting) {
 			try {
 				await remove(post);
 			} catch (cause) {
