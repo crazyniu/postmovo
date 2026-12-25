@@ -35,12 +35,12 @@ The announcements are the same work every week, so write them together on Sunday
 1. In Discord, open your announcement channel and choose **Edit Channel**, then **Integrations**, then **Webhooks**. Create a webhook and copy its URL.
 2. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside Discord, and paste the URL. Connect Bluesky or Mastodon the same way, if you are there.
 3. Choose **Create post** and write the message for the first stream day. Use one of the templates below.
-4. Under **When to post**, choose **Schedule**, set the morning of that day and choose **Schedule for 1 channel**. Repeat for the other days.
+4. Under **When to post**, choose **Schedule**, set the morning of that day and choose **Schedule** at the bottom. Repeat for the other days.
 5. Look at the week under **Posts → All posts**, view **Calendar**. When a stream moves, drag its message, or delete it.
 
 [Schedule your stream announcements for free](https://app.postmovo.com/register)
 
-[Every plan](/pricing) has room for Discord, Bluesky and your own [Twitch chat](/channels/twitch). In your chat, PostMovo can send a message at a set time, for example "Clip contest closes in ten minutes". In the channel's row, **Send as** turns it into a colored announcement.
+[Every plan](/pricing) has room for Discord, Bluesky and your own [Twitch chat](/channels/twitch). In your chat, PostMovo can send a message at a set time, for example "Clip contest closes in ten minutes". In the Twitch row, **Send as** turns it into a colored announcement.
 
 What it does not do: it does not notice when you go live, so it does not replace the bot. A scheduled message also goes out when your internet is down. And messages sent through a Discord webhook ping nobody, which is right for the morning and wrong for "live now".
 
