@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -117,11 +118,11 @@ func newPostReplyCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			cfg, client, workspaceID, settings, err := postRuntime(cmd)
+			cfg, client, _, settings, err := postRuntime(cmd)
 			if err != nil {
 				return err
 			}
-			runAt, _, err := parseScheduleFlag(cmd, client, workspaceID, schedule, settings.Timezone)
+			runAt, _, err := parseScheduleFlag(cmd, schedule, settings.Timezone)
 			if err != nil {
 				return err
 			}
@@ -180,23 +181,27 @@ func newPostScheduleCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			scheduledAt, label, err := parseScheduleFlag(cmd, client, workspaceID, at, settings.Timezone)
+			when, err := readPostTime(cmd, cfg, at, settings.Timezone)
 			if err != nil {
 				return err
 			}
-			if scheduledAt == nil {
+			if when.at == nil && !when.queue {
 				return fmt.Errorf("--at is required")
-			}
-			if err := confirmNaturalSchedule(cfg.Yes, scheduledAt, label); err != nil {
-				return err
 			}
 			current, err := client.GetPublication(cmd.Context(), args[0])
 			if err != nil {
 				return err
 			}
+			if when.queue {
+				raw, queued, err := giveQueueTimes(cmd, client, workspaceID, current)
+				if err != nil {
+					return err
+				}
+				return printQueueTimes(cfg, raw, queued)
+			}
 			updated, err := client.UpdatePublication(cmd.Context(), args[0], api.UpdatePublicationInput{
 				ExpectedRevision: current.Revision,
-				ScheduledAt:      scheduledAt,
+				ScheduledAt:      when.at,
 			})
 			if err != nil {
 				return err
@@ -229,44 +234,62 @@ func newPostRescheduleCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			scheduledAt, label, err := parseScheduleFlag(cmd, client, workspaceID, at, settings.Timezone)
+			when, err := readPostTime(cmd, cfg, at, settings.Timezone)
 			if err != nil {
 				return err
 			}
-			if scheduledAt == nil {
+			if when.at == nil && !when.queue {
 				return fmt.Errorf("--at is required")
-			}
-			if err := confirmNaturalSchedule(cfg.Yes, scheduledAt, label); err != nil {
-				return err
 			}
 			current, err := client.GetPublication(cmd.Context(), args[0])
 			if err != nil {
 				return err
 			}
-			variantIDs := []string{}
-			for _, accountID := range accountIDs {
-				found := false
-				for _, rendition := range current.Renditions {
-					if rendition.SocialAccountID == accountID {
-						variantIDs, found = append(variantIDs, rendition.ID), true
-					}
+			if when.queue {
+				moved, err := moveToQueueTimes(cmd, client, workspaceID, current, accountIDs)
+				if err != nil {
+					return err
 				}
-				if !found {
-					return fmt.Errorf("post %s has no variant for account %s", args[0], accountID)
-				}
+				return printQueueTimes(cfg, moved, moved)
 			}
-			raw, _, err := api.Call[struct{}](cmd.Context(), client, http.MethodPost,
-				"/publications/"+url.PathEscape(args[0])+"/variants/"+url.PathEscape(variantIDs[0])+"/reschedule", nil,
-				map[string]any{"expected_revision": current.Revision, "scheduled_at": scheduledAt, "other_variant_ids": variantIDs[1:]})
+			variantIDs, err := variantsOf(current, accountIDs)
 			if err != nil {
 				return err
 			}
-			return printerFrom(cfg).Resultf(raw, "Moved %d variant(s) of %s to %s.", len(variantIDs), args[0], scheduledAt.Format(time.RFC3339))
+			newTime := when.at.Format(time.RFC3339)
+			raw, _, err := reschedule(cmd, client, args[0], current.Revision, variantIDs, newTime)
+			if err != nil {
+				return err
+			}
+			return printerFrom(cfg).Resultf(raw, "Moved %d variant(s) of %s to %s.", len(variantIDs), args[0], newTime)
 		},
 	}
 	cmd.Flags().StringVar(&at, "at", "", "new time, natural language, or next-slot")
 	_ = cmd.MarkFlagRequired("at")
 	return cmd
+}
+
+// variantsOf names the variant each account has in a post, in the same order.
+func variantsOf(post *api.Publication, accountIDs []string) ([]string, error) {
+	variantIDs := make([]string, 0, len(accountIDs))
+	for _, accountID := range accountIDs {
+		i := slices.IndexFunc(post.Renditions, func(rendition api.Rendition) bool { return rendition.SocialAccountID == accountID })
+		if i < 0 {
+			return nil, fmt.Errorf("post %s has no variant for account %s", post.ID, accountID)
+		}
+		variantIDs = append(variantIDs, post.Renditions[i].ID)
+	}
+	return variantIDs, nil
+}
+
+type movedPost struct {
+	Revision int `json:"revision"`
+}
+
+func reschedule(cmd *cobra.Command, client *api.Client, postID string, revision int, variantIDs []string, at string) (any, *movedPost, error) {
+	return api.Call[movedPost](cmd.Context(), client, http.MethodPost,
+		"/publications/"+url.PathEscape(postID)+"/variants/"+url.PathEscape(variantIDs[0])+"/reschedule", nil,
+		map[string]any{"expected_revision": revision, "scheduled_at": at, "other_variant_ids": variantIDs[1:]})
 }
 
 func newDirectPostActionCmd(

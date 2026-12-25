@@ -143,7 +143,7 @@ postmovo post create --content "Launch note" --accounts x,linkedin --schedule "t
 postmovo post create --content "Launch note" --accounts x --schedule 2026-06-20T14:00:00Z
 ```
 
-Use the next available posting slot from the workspace schedule:
+Give the post the next free time in each account's own queue:
 
 ```sh
 postmovo post create --content "Launch note" --accounts x --schedule next-slot

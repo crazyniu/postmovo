@@ -221,7 +221,7 @@ func planImport(cmd *cobra.Command, client *api.Client, workspaceID, timezone st
 	for i, record := range records {
 		row := &importRow{Row: i + 2, Text: record["text"], Title: record["title"], Media: splitCell(record["media"]), AltText: splitAltTextCell(record["alt_text"]), Status: "ready"}
 		row.known = existingMedia
-		if err := row.resolve(cmd, client, workspaceID, timezone, record, accounts, tags); err != nil {
+		if err := row.resolve(cmd, workspaceID, timezone, record, accounts, tags); err != nil {
 			row.Status, row.Error = "problem", err.Error()
 		}
 		// The key follows the row's words, not its place, so rows can be added
@@ -238,7 +238,7 @@ func planImport(cmd *cobra.Command, client *api.Client, workspaceID, timezone st
 	return rows, nil
 }
 
-func (row *importRow) resolve(cmd *cobra.Command, client *api.Client, workspaceID, timezone string, record map[string]string, accounts []api.SocialAccount, tags []contentTag) error {
+func (row *importRow) resolve(cmd *cobra.Command, workspaceID, timezone string, record map[string]string, accounts []api.SocialAccount, tags []contentTag) error {
 	if row.Text == "" && len(row.Media) == 0 {
 		return fmt.Errorf("text or media is required")
 	}
@@ -264,12 +264,10 @@ func (row *importRow) resolve(cmd *cobra.Command, client *api.Client, workspaceI
 	}
 	schedule := record["schedule"]
 	switch {
-	case strings.EqualFold(schedule, importToQueue):
+	case isQueueSchedule(schedule):
 		row.Queue = true
-	case isNextSlotSchedule(schedule):
-		return fmt.Errorf("use queue instead of %s", schedule)
 	default:
-		if row.ScheduledAt, _, err = parseScheduleFlag(cmd, client, workspaceID, schedule, timezone); err != nil {
+		if row.ScheduledAt, _, err = parseScheduleFlag(cmd, schedule, timezone); err != nil {
 			return err
 		}
 	}
@@ -306,16 +304,8 @@ func importPost(cmd *cobra.Command, client *api.Client, workspaceID string, row 
 		}
 		row.Status = "scheduled"
 	case row.Queue:
-		// Adding to the queue takes no key: read the post, so a second run
-		// leaves one that already has its time alone.
-		current, err := client.GetPublication(cmd.Context(), post.ID)
-		if err != nil {
+		if err := queueNewPost(cmd, client, post.ID); err != nil {
 			return fmt.Errorf("draft saved, but not queued: %w", err)
-		}
-		if current.Status == "draft" {
-			if _, _, err := queuePost(cmd, client, current); err != nil {
-				return fmt.Errorf("draft saved, but not queued: %w", err)
-			}
 		}
 		row.Status = "queued"
 	}

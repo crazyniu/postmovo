@@ -65,9 +65,10 @@ To create and schedule in one command, add `--schedule` with a time to `post cre
 
 ```sh
 postmovo post queue <post-id>
+postmovo post create --content "Launch note" --accounts x,discord --schedule next-slot
 ```
 
-Each channel gives the post its next free time. `postmovo schedule list` shows the weekly times.
+Each channel gives the post its next free time. `postmovo schedule list` shows the weekly times. `next-slot` also works where a command takes `--at`, and moves a scheduled post.
 
 A channel uses the workspace's times until it has its own. The first own time replaces them for that channel.
 
