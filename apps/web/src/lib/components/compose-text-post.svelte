@@ -200,7 +200,7 @@
 		requiredFieldIsMissing
 	} from './compose/required-destination-fields';
 	import DestinationSettings from './destination-settings.svelte';
-	import { isActionableAccountIssue } from './compose/account-attention';
+	import { isActionableAccountIssue, withoutMissingChoices } from './compose/account-attention';
 	import { accountNeedsSegmentCopy } from './compose/segment-overrides';
 	import {
 		composerIssues,
@@ -1999,7 +1999,7 @@
 							)
 						);
 					});
-		return uniqueIssueMessages([
+		const messages = uniqueIssueMessages([
 			...accountBlockers(account, false),
 			...accountReadinessMessages(account),
 			...openIssues(account)
@@ -2015,6 +2015,9 @@
 				.map((issue) => issue.message),
 			...mediaWarnings
 		]);
+		return accountNeedsReconnect(account)
+			? withoutMissingChoices(messages, openIssues(account))
+			: messages;
 	}
 
 	function composerIssuePostIndex(issue: ComposerIssue): number {

@@ -240,6 +240,11 @@
     font-weight: 700;
   }
 
+  /* A long handle gives way, the time does not. */
+  .name-line span:last-child {
+    flex-shrink: 0;
+  }
+
   .name-line span,
   .mastodon-handle,
   .post-time {

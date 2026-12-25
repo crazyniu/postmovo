@@ -2117,7 +2117,7 @@
 	"postmovo_publish_all_channels": "すべてのチャンネル",
 	"postmovo_publish_no_channels": "チャンネルなし",
 	"postmovo_composer_channels_choose": "チャンネルを選択",
-	"postmovo_composer_channels_search": "チャンネルを検索",
+	"postmovo_composer_channels_search": "検索",
 	"postmovo_composer_channel_remove": "クリックして削除",
 	"postmovo_composer_tags_count": "{count}件のタグ",
 	"postmovo_tools_work_in": "{tool}でこの投稿を編集",
