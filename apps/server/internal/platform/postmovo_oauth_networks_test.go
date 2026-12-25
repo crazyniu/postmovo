@@ -324,6 +324,8 @@ func TestWhopConnectsAndPostsToAForum(t *testing.T) {
 	var post map[string]any
 	uploaded := ""
 	forumsAllowed := false
+	var file map[string]any
+	fileReads := 0
 	base := networkServer(t, map[string]http.HandlerFunc{
 		"GET /accounts/me": answer(`{"id":"biz_1","title":"Ana's shop","route":"ana","logo_url":"https://example.com/a.png"}`),
 		"GET /forums": func(w http.ResponseWriter, r *http.Request) {
@@ -333,8 +335,16 @@ func TestWhopConnectsAndPostsToAForum(t *testing.T) {
 			}
 			_, _ = w.Write([]byte(`{"data":[{"id":"feed_1","experience":{"id":"exp_1","name":"News"}}]}`))
 		},
-		"POST /files": func(w http.ResponseWriter, _ *http.Request) {
-			_, _ = w.Write([]byte(`{"id":"file_1","upload_url":"https://uploads.example/put","upload_headers":{"X-Upload":"1"}}`))
+		"POST /files": func(w http.ResponseWriter, r *http.Request) {
+			file = decodeJSONBody(t, r)
+			_, _ = w.Write([]byte(`{"id":"file_1","url":null,"upload_status":"pending","upload_url":"https://uploads.example/put","upload_headers":{"X-Upload":"1"}}`))
+		},
+		"GET /files/file_1": func(w http.ResponseWriter, _ *http.Request) {
+			if fileReads++; fileReads == 1 {
+				_, _ = w.Write([]byte(`{"id":"file_1","url":null,"upload_status":"processing"}`))
+				return
+			}
+			_, _ = w.Write([]byte(`{"id":"file_1","url":"https://assets.example/a.png","upload_status":"ready"}`))
 		},
 		"POST /forum_posts": func(w http.ResponseWriter, r *http.Request) {
 			post = decodeJSONBody(t, r)
@@ -362,15 +372,18 @@ func TestWhopConnectsAndPostsToAForum(t *testing.T) {
 		uploaded = r.Method + " " + r.Header.Get("X-Upload") + " " + r.Header.Get("Authorization") + string(data)
 		return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody, Header: http.Header{}, Request: r}, nil
 	})
-	file, err := whop.UploadMedia(t.Context(), "key", "", "image/png", strings.NewReader("pixels"))
+	picture, err := whop.UploadMedia(t.Context(), "key", "", "image/png", strings.NewReader("pixels"))
 	require.NoError(t, err)
 	require.Equal(t, "PUT 1 pixels", uploaded, "the API key stays with the API")
+	require.Equal(t, "public", file["visibility"], "readers of the forum load the picture")
 	result, err := whop.Publish(t.Context(), "key", "biz_1", &PublishRequest{
-		Content: "Hello", PlatformMediaIDs: []string{file}, Settings: map[string]any{"forum": "exp_1", "title": "News"},
+		Content: "Hello", PlatformMediaIDs: []string{picture}, MediaAltTexts: []string{"A [red] door"},
+		Settings: map[string]any{"forum": "exp_1", "title": "News"},
 	})
 	require.NoError(t, err)
 	require.Equal(t, "post_1", result.ExternalID)
-	require.Equal(t, map[string]any{"experience_id": "exp_1", "content": "Hello", "title": "News", "attachments": []any{map[string]any{"id": "file_1"}}}, post)
+	// Whop refuses attachments with an account's key, so the picture is in the text.
+	require.Equal(t, map[string]any{"experience_id": "exp_1", "content": "Hello\n\n![A \\[red\\] door](https://assets.example/a.png)", "title": "News"}, post)
 	_, err = whop.Publish(t.Context(), "key", "biz_1", &PublishRequest{Content: "Hello"})
 	require.ErrorContains(t, err, "choose the Whop forum")
 }
