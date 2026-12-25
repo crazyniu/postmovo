@@ -13754,6 +13754,65 @@ export interface components {
             events: components["schemas"]["WorkspaceAccessEvent"][] | null;
             has_more: boolean;
         };
+        WorkspaceAPIKey: {
+            /** @description Client the token was issued to; empty for a key the person created */
+            client_id?: string;
+            /** @description Creation time */
+            created_at: string;
+            /** @description Token expiry time. Omitted when the token never expires. */
+            expires_at?: string;
+            /** @description API token ID */
+            id: string;
+            /** @description Identity provider assurance bound to this token */
+            identity_provider_id?: string;
+            /** @description Last successful authentication time */
+            last_used_at?: string;
+            /** @description User-visible token name */
+            name: string;
+            /** @description Organization this token is bound to by SSO policy */
+            organization_id?: string;
+            owner_email: string;
+            /** @description The member's name, or their email address */
+            owner_name: string;
+            /** @description Revocation time */
+            revoked_at?: string;
+            /** @description Token scope */
+            scope: string;
+            /**
+             * @description Current token status
+             * @enum {string}
+             */
+            status: "active" | "expired" | "revoked";
+            /** @description First 8 hex characters of the token secret hash */
+            token_prefix: string;
+            /** @description The member the key belongs to */
+            user_id: string;
+            /** @description Optional workspace ID this token is limited to */
+            workspace_id?: string;
+        };
+        WorkspaceAccessEvent: {
+            /** @enum {string} */
+            action: "invitation.created" | "invitation.resent" | "invitation.revoked" | "invitation.accepted" | "member.role_changed" | "member.deactivated" | "member.reactivated" | "member.removed" | "member.left" | "api_key.revoked";
+            /** @description Who did it; empty when the plan did or the account is gone */
+            actor_name: string;
+            created_at: string;
+            id: string;
+            previous_role?: string;
+            role?: string;
+            /** @description The person it is about: their name, or the address the change was stored with */
+            subject_name: string;
+        };
+        WorkspaceAccessEventsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/WorkspaceAccessEventsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Newest first */
+            events: components["schemas"]["WorkspaceAccessEvent"][] | null;
+            has_more: boolean;
+        };
         WorkspaceDeletionBlocker: {
             code: string;
             message: string;

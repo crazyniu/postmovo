@@ -8,6 +8,7 @@ import (
 
 	"github.com/openpost/backend/internal/deliveryfailure"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/publishrecovery"
 )
 
 func breakAccountOne(t *testing.T, srv *publisherLifecycleTestServer) {
@@ -69,4 +70,51 @@ func TestAPostSharedNowDoesNotWaitForAReconnection(t *testing.T) {
 	require.NoError(t, srv.publishPublication(t))
 	require.Equal(t, 1, adapter.publishCalls)
 	require.True(t, srv.onlyRendition(t).ReconnectWaitAt.IsZero())
+}
+
+func waitedTooLong(t *testing.T, srv *publisherLifecycleTestServer) {
+	t.Helper()
+	breakAccountOne(t, srv)
+	long := time.Now().UTC().Add(-8 * 24 * time.Hour)
+	_, err := srv.db.NewUpdate().Model((*models.Publication)(nil)).
+		Set("status = ?, scheduled_at = ?", models.PublicationStatusScheduled, long).Where("id = 'publication-1'").Exec(t.Context())
+	require.NoError(t, err)
+	_, err = srv.db.NewUpdate().Model((*models.Rendition)(nil)).
+		Set("reconnect_wait_at = ?", long).Where("id = 'rendition-1'").Exec(t.Context())
+	require.NoError(t, err)
+}
+
+func TestAPostOfAReconnectedChannelStaysInItsPausedQueue(t *testing.T) {
+	t.Parallel()
+	srv := newPublisherLifecycleTestServer(t, &fakePublisherAdapter{})
+	waitedTooLong(t, srv)
+	pauseAccountOne(t, srv)
+	_, err := srv.db.NewUpdate().Model((*models.SocialAccount)(nil)).Set("preflight_failure = ''").Where("id = 'account-1'").Exec(t.Context())
+	require.NoError(t, err)
+	require.NoError(t, srv.service.FailNotReconnected(t.Context()))
+	require.Equal(t, models.RenditionStatusScheduled, srv.onlyRendition(t).Status)
+}
+
+func TestAPostMovedWhileItsWaitEndsStaysScheduled(t *testing.T) {
+	t.Parallel()
+	srv := newPublisherLifecycleTestServer(t, &fakePublisherAdapter{})
+	waitedTooLong(t, srv)
+	move, err := srv.db.BeginTx(t.Context(), nil)
+	require.NoError(t, err)
+	defer func() { _ = move.Rollback() }()
+	require.NoError(t, publishrecovery.LockPublicationRow(t.Context(), move, "publication-1"))
+
+	ended := make(chan error, 1)
+	go func() { ended <- srv.service.FailNotReconnected(t.Context()) }()
+	require.Eventually(t, func() bool {
+		var waiting int
+		err := srv.db.NewRaw("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%FOR NO KEY UPDATE%'").Scan(t.Context(), &waiting)
+		return err == nil && waiting > 0
+	}, 5*time.Second, 20*time.Millisecond, "it has found the late post and waits for it")
+
+	_, err = move.NewUpdate().Model((*models.Publication)(nil)).Set("scheduled_at = ?", time.Now().UTC().Add(24*time.Hour)).Where("id = 'publication-1'").Exec(t.Context())
+	require.NoError(t, err)
+	require.NoError(t, move.Commit())
+	require.NoError(t, <-ended)
+	require.Equal(t, models.RenditionStatusScheduled, srv.onlyRendition(t).Status)
 }

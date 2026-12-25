@@ -7,14 +7,22 @@ export interface InboxFilters {
   kind?: "comment" | "mention" | "review";
   platform?: string;
   account_id?: string;
+  /** Items of any of these channels. */
+  account_ids?: string[];
   publication_id?: string;
+  /** Matches the text and the author, ignoring case. */
+  search?: string;
   archived?: boolean;
   follow_up_only?: boolean;
 }
 
 /** Filters and paging for `inbox.list`. Follow `next_cursor` from the result via `cursor`. */
 export interface InboxListQuery extends InboxFilters {
+  /** Also what the workspace wrote itself (`is_ours`). */
+  include_own?: boolean;
+  order?: "newest" | "oldest";
   unread_only?: boolean;
+  answered_only?: boolean;
   limit?: number;
   cursor?: string;
 }
@@ -37,7 +45,9 @@ export class Inbox {
 
   /** Lists saved Inbox items. Reads saved state only; use `refresh` to collect new activity. */
   async list(query: InboxListQuery): Promise<EngagementPage> {
-    return (await this.http.get("/api/v1/engagement", { query: { ...query } })) as EngagementPage;
+    return (await this.http.get("/api/v1/engagement", {
+      query: { ...query, account_ids: query.account_ids?.join(",") },
+    })) as EngagementPage;
   }
 
   /** Returns one Inbox item with its detail. */
@@ -67,10 +77,13 @@ export class Inbox {
 
   /**
    * Marks all items matching the filters as read.
-   * @returns The number of items updated.
+   * @returns The items marked read and their number. Pass the IDs to `setState` to undo it.
    */
-  async markRead(filters: InboxFilters): Promise<{ updated_count: number }> {
-    return (await this.http.post("/api/v1/engagement/read", filters)) as { updated_count: number };
+  async markRead(filters: InboxFilters): Promise<{ ids: string[]; updated_count: number }> {
+    return (await this.http.post("/api/v1/engagement/read", filters)) as {
+      ids: string[];
+      updated_count: number;
+    };
   }
 
   /**
