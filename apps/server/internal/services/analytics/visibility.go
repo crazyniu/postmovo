@@ -22,6 +22,7 @@ type AccountPerformance struct {
 	Visibility       MetricSummary `json:"visibility"`
 	Engagement       MetricSummary `json:"engagement"`
 	RatedEngagement  MetricSummary `json:"rated_engagement" doc:"Engagement of the posts that also report visibility; divide it by visibility for the engagement rate"`
+	RatedVisibility  MetricSummary `json:"-"`
 	Followers        *int64        `json:"followers,omitempty"`
 	FollowerDelta    *int64        `json:"follower_delta,omitempty"`
 	Status           string        `json:"status"`
@@ -88,6 +89,7 @@ func buildAccountPerformance(content []ContentOverview, accounts []AccountOvervi
 			row.Engagement.Value += platform.EngagementTotal(values)
 			row.Engagement.Measured++
 			addRatedEngagement(&row.RatedEngagement, item.Visibility, values)
+			addVisibility(&row.RatedVisibility, item.Visibility)
 		}
 	}
 	ids := make([]string, 0, len(byID))
