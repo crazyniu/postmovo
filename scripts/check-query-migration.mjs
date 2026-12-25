@@ -39,12 +39,6 @@ const imperativeReadAllowlist = [
     reason: "draft-conflict reload consumed immediately by the editor session",
   },
   {
-    file: "apps/web/src/lib/components/compose-text-post.svelte",
-    endpoint: "/posting-schedules/next-slot",
-    count: 1,
-    reason: "user-triggered schedule-slot lookup consumed immediately by the composer",
-  },
-  {
     file: "apps/web/src/lib/media-upload-client.ts",
     endpoint: "/media/metadata",
     count: 1,

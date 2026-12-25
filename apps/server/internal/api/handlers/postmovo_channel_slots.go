@@ -109,7 +109,7 @@ func (h *PostingScheduleHandler) channelFreeSlots(ctx context.Context, workspace
 		Where("workspace_id = ?", workspaceID).
 		Where("is_active = ?", true)
 	if len(search.accountIDs) > 0 {
-		query = query.Where("id IN (?)", bun.In(search.accountIDs))
+		query = query.Where("id IN (?)", bun.List(search.accountIDs))
 	}
 	if err := query.Scan(ctx); err != nil {
 		return nil, err

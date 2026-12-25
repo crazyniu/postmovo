@@ -55,7 +55,7 @@ export function nextFreeSlotsQueryOptions(
 						signal: requestSignal
 					})
 			});
-			return data.items;
+			return data.items ?? [];
 		}
 	};
 }
