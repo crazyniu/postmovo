@@ -3,6 +3,8 @@ package handlers
 import (
 	"cmp"
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -49,6 +51,8 @@ type mcpApprovalList struct {
 	Approvals []mcpApproval `json:"approvals"`
 	Reviewers []mcpReviewer `json:"reviewers" doc:"Members request_approval can send a post to"`
 	HasMore   bool          `json:"has_more"`
+	// NextCursor is the last request returned; its row stays after a decision.
+	NextCursor string `json:"next_cursor,omitempty"`
 }
 
 func mcpApprovalTools() []mcpPostMovoTool {
@@ -57,9 +61,12 @@ func mcpApprovalTools() []mcpPostMovoTool {
 			name: mcpToolListApprovals, title: "List approvals", mode: mcpOperationQuery,
 			description: "Read which posts wait for approval, oldest first, and who can approve. With post_id, returns that post's requests with each decision and the changes asked for, newest first. A person decides in PostMovo; no tool approves a post.",
 			status:      mcpToolStatus{Invoking: "Loading approvals", Invoked: "Approvals loaded"},
-			properties:  map[string]any{"post_id": mcpTextProperty("Post ID from list_posts, to read one post's requests.")},
-			output:      mcpAuthoringSchema[mcpApprovalList],
-			run:         (*MCPHandler).listMCPApprovals,
+			properties: map[string]any{
+				"post_id": mcpTextProperty("Post ID from list_posts, to read one post's requests."),
+				"cursor":  mcpTextProperty("next_cursor of the previous answer, to read the next 50 waiting posts."),
+			},
+			output: mcpAuthoringSchema[mcpApprovalList],
+			run:    (*MCPHandler).listMCPApprovals,
 		},
 		{
 			name: mcpToolRequestApproval, title: "Request approval", mode: mcpOperationExecute,
@@ -82,6 +89,7 @@ func (h *MCPHandler) listMCPApprovals(ctx context.Context, args map[string]any) 
 	input, err := mcpToolInput[struct {
 		WorkspaceID string `json:"workspace_id"`
 		PostID      string `json:"post_id"`
+		Cursor      string `json:"cursor"`
 	}](args)
 	if err != nil {
 		return nil, "", err
@@ -105,7 +113,7 @@ func (h *MCPHandler) listMCPApprovals(ctx context.Context, args map[string]any) 
 			}
 			list.Approvals = append(list.Approvals, mcpApprovalFrom(review))
 		}
-	} else if err := h.loadMCPPendingApprovals(ctx, input.WorkspaceID, &list); err != nil {
+	} else if err := h.loadMCPPendingApprovals(ctx, input.WorkspaceID, input.Cursor, &list); err != nil {
 		return nil, "", err
 	}
 	if list.Reviewers, err = h.mcpReviewers(ctx, input.WorkspaceID, userID); err != nil {
@@ -114,13 +122,24 @@ func (h *MCPHandler) listMCPApprovals(ctx context.Context, args map[string]any) 
 	return list, fmt.Sprintf("%d approval request(s).", len(list.Approvals)), nil
 }
 
-func (h *MCPHandler) loadMCPPendingApprovals(ctx context.Context, workspaceID string, list *mcpApprovalList) error {
+func (h *MCPHandler) loadMCPPendingApprovals(ctx context.Context, workspaceID, cursor string, list *mcpApprovalList) error {
 	failed := huma.Error500InternalServerError("failed to load the approvals")
 	var reviews []models.PublicationReview
 	query := h.db.NewSelect().Model(&reviews).
 		Join("JOIN publications AS publication ON publication.review_id = publication_review.id AND publication.review_epoch = publication_review.epoch").
 		Where("publication_review.workspace_id = ? AND publication.workspace_id = ?", workspaceID, workspaceID).
 		Where("publication_review.decision = '' AND publication.review_state = 'pending'")
+	if cursor != "" {
+		last := new(models.PublicationReview)
+		err := h.db.NewSelect().Model(last).Column("id", "created_at").Where("id = ? AND workspace_id = ?", cursor, workspaceID).Scan(ctx)
+		if errors.Is(err, sql.ErrNoRows) {
+			return huma.Error400BadRequest("cursor is not a next_cursor of this list")
+		}
+		if err != nil {
+			return failed
+		}
+		query = query.Where("(publication_review.created_at, publication_review.id) > (?, ?)", last.CreatedAt, last.ID)
+	}
 	if err := query.Order("publication_review.created_at ASC", "publication_review.id ASC").Limit(mcpApprovalsPage + 1).Scan(ctx); err != nil {
 		return failed
 	}
@@ -135,6 +154,9 @@ func (h *MCPHandler) loadMCPPendingApprovals(ctx context.Context, workspaceID st
 	}
 	if err := nameReviewSenders(ctx, h.db, pointersTo(pending)...); err != nil {
 		return failed
+	}
+	if list.HasMore {
+		list.NextCursor = pending[len(pending)-1].ID
 	}
 	for _, review := range pending {
 		list.Approvals = append(list.Approvals, mcpApprovalFrom(review))

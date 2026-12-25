@@ -2,11 +2,14 @@ package handlers
 
 import (
 	"context"
+	"fmt"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
@@ -220,4 +223,94 @@ func TestMCPRefreshesNumbersAndReadsReplies(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, true, c.ok("restore_media", map[string]any{"media_id": "trashed"})["restored"])
 	c.failed("restore_media", map[string]any{"media_id": "missing"}, "no such media")
+}
+
+func TestMCPChannelSettingsPreservesConditionalRules(t *testing.T) {
+	t.Parallel()
+	capability, found := capabilities.Find(capabilities.ProviderTikTok, models.ContentProfileShortVideo)
+	require.True(t, found)
+	resolved := ResolvedAccountCapability{
+		AccountID: "account-tiktok",
+		ResolvedCapability: capabilities.ResolvedCapability{
+			Capability:    capability,
+			SettingGroups: []capabilities.ResolvedSettingGroup{{Key: "fixture", Settings: capability.Settings}},
+		},
+	}
+	out := mcpSettingsFromCapability(resolved)
+	expected := map[string]capabilities.SettingDefinition{}
+	for _, setting := range capability.Settings {
+		if !setting.Legacy {
+			expected[setting.Key] = setting
+		}
+	}
+	require.NotEmpty(t, out.Settings)
+	for _, setting := range out.Settings {
+		definition, exists := expected[setting.Key]
+		require.True(t, exists)
+		require.Equal(t, definition.RequiredPolicy, setting.RequiredPolicy)
+		require.Equal(t, definition.Conflicts, setting.Conflicts)
+		require.Equal(t, definition.DisabledWhen, setting.DisabledWhen)
+		require.Equal(t, definition.DisabledReason, setting.DisabledReason)
+		require.Equal(t, definition.OptionRules, setting.OptionRules)
+		require.Equal(t, definition.RequiresAnyOf, setting.RequiresAnyOf)
+		require.Equal(t, definition.RequiresAnyOfMessage, setting.RequiresAnyOfMessage)
+		require.Equal(t, definition.Parent, setting.Parent)
+	}
+	require.NotEmpty(t, out.Notices)
+	require.Equal(t, capability.Notices, out.Notices)
+	require.Nil(t, validateMCPToolOutput(mcpToolChannelSettings, map[string]any{"structuredContent": out}))
+}
+
+func TestMCPPostingTimesSavedAtOnceStaySingle(t *testing.T) {
+	t.Parallel()
+	c := newMCPToolCaller(t)
+	var calls sync.WaitGroup
+	for range 6 {
+		calls.Go(func() {
+			mcpCallOperation(t, c.srv, "full", "save_posting_times", "save_posting_times", map[string]any{"workspace_id": "ws-1", "days": []any{"monday", "friday"}, "time": "09:30"})
+		})
+	}
+	calls.Wait()
+	require.Len(t, c.ok("list_posting_times", map[string]any{})["times"], 2)
+}
+
+func TestMCPApprovalsReadPageByPage(t *testing.T) {
+	t.Setenv("OPENPOST_CLIENT_REVIEWS_ENABLED", "true")
+	c := newMCPToolCaller(t)
+	seedHandlerUsers(t, c.srv.db, "approver-1")
+	_, err := c.srv.db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "ws-1", UserID: "approver-1", Role: models.WorkspaceRoleApprover, Status: models.WorkspaceMemberStatusActive}).Exec(t.Context())
+	require.NoError(t, err)
+	post := c.post("Please check this", time.Time{})
+	asked := c.ok("request_approval", map[string]any{"post_id": post["id"], "expected_revision": post["revision"], "reviewer_id": "approver-1"})
+
+	// Copies of one real request, all sent at the same moment.
+	var publication models.Publication
+	var review models.PublicationReview
+	require.NoError(t, c.srv.db.NewSelect().Model(&publication).Where("id = ?", post["id"]).Scan(t.Context()))
+	require.NoError(t, c.srv.db.NewSelect().Model(&review).Where("id = ?", asked["review_id"]).Scan(t.Context()))
+	publications, reviews := make([]models.Publication, mcpApprovalsPage+5), make([]models.PublicationReview, mcpApprovalsPage+5)
+	for i := range publications {
+		publications[i], reviews[i] = publication, review
+		publications[i].ID, reviews[i].ID = fmt.Sprintf("copy-%02d", i), fmt.Sprintf("review-%02d", i)
+		publications[i].ReviewID, reviews[i].PublicationID = "", publications[i].ID
+	}
+	_, err = c.srv.db.NewInsert().Model(&publications).Exec(t.Context())
+	require.NoError(t, err)
+	_, err = c.srv.db.NewInsert().Model(&reviews).Exec(t.Context())
+	require.NoError(t, err)
+	_, err = c.srv.db.NewRaw("UPDATE publications SET review_id = replace(id, 'copy', 'review') WHERE id LIKE 'copy-%'").Exec(t.Context())
+	require.NoError(t, err)
+
+	first := c.ok("list_approvals", map[string]any{})
+	require.Len(t, first["approvals"], mcpApprovalsPage)
+	require.Equal(t, true, first["has_more"])
+	second := c.ok("list_approvals", map[string]any{"cursor": first["next_cursor"]})
+	require.Equal(t, false, second["has_more"])
+	require.Empty(t, second["next_cursor"])
+	seen := map[any]bool{}
+	for _, item := range append(first["approvals"].([]any), second["approvals"].([]any)...) {
+		seen[item.(map[string]any)["review_id"]] = true
+	}
+	require.Len(t, seen, len(reviews)+1, "every request once")
+	c.failed("list_approvals", map[string]any{"cursor": "missing"}, "next_cursor")
 }

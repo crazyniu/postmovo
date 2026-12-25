@@ -28,18 +28,26 @@ func (h *MCPHandler) SetChannelSettings(resolver *CapabilityResolverHandler, opt
 
 // mcpChannelSetting is one key a post's settings may hold for a network.
 type mcpChannelSetting struct {
-	Key           string                          `json:"key" doc:"Key in settings"`
-	Label         string                          `json:"label"`
-	Type          string                          `json:"type"`
-	Scope         string                          `json:"scope" doc:"destination: settings of the variant; segment: settings of one segment; media_item: settings of one media item"`
-	Required      bool                            `json:"required"`
-	Default       any                             `json:"default,omitempty"`
-	Choices       []string                        `json:"choices,omitempty" doc:"The only values allowed"`
-	OptionsSource string                          `json:"options_source,omitempty" doc:"Pass to list_channel_options to find a value"`
-	Constraints   capabilities.SettingConstraint  `json:"constraints"`
-	NeedsSettings []capabilities.SettingCondition `json:"needs_settings,omitempty" doc:"Applies only while these settings match"`
-	Unavailable   string                          `json:"unavailable,omitempty" doc:"Why this channel cannot use it"`
-	Help          string                          `json:"help,omitempty"`
+	Key                  string                           `json:"key" doc:"Key in settings"`
+	Label                string                           `json:"label"`
+	Type                 string                           `json:"type"`
+	Scope                string                           `json:"scope" doc:"destination: settings of the variant; segment: settings of one segment; media_item: settings of one media item"`
+	Required             bool                             `json:"required"`
+	Default              any                              `json:"default,omitempty"`
+	Choices              []string                         `json:"choices,omitempty" doc:"The only values allowed"`
+	OptionsSource        string                           `json:"options_source,omitempty" doc:"Pass to list_channel_options to find a value"`
+	Constraints          capabilities.SettingConstraint   `json:"constraints"`
+	NeedsSettings        []capabilities.SettingCondition  `json:"needs_settings,omitempty" doc:"Applies only while these settings match"`
+	RequiredPolicy       string                           `json:"required_policy,omitempty"`
+	Conflicts            []capabilities.SettingCondition  `json:"conflicts,omitempty"`
+	DisabledWhen         []capabilities.SettingCondition  `json:"disabled_when,omitempty"`
+	DisabledReason       string                           `json:"disabled_reason,omitempty"`
+	OptionRules          []capabilities.SettingOptionRule `json:"option_rules,omitempty"`
+	RequiresAnyOf        []string                         `json:"requires_any_of,omitempty"`
+	RequiresAnyOfMessage string                           `json:"requires_any_of_message,omitempty"`
+	Parent               string                           `json:"parent,omitempty"`
+	Unavailable          string                           `json:"unavailable,omitempty" doc:"Why this channel cannot use it"`
+	Help                 string                           `json:"help,omitempty"`
 }
 
 type mcpChannelSettings struct {
@@ -52,6 +60,7 @@ type mcpChannelSettings struct {
 	Content       capabilities.ContentConstraint   `json:"content"`
 	Media         capabilities.MediaConstraint     `json:"media"`
 	Settings      []mcpChannelSetting              `json:"settings"`
+	Notices       []capabilities.SettingNotice     `json:"notices,omitempty"`
 	Options       map[string][]capabilities.Option `json:"options,omitempty" doc:"Choices already known, by options_source; at most 50 each"`
 }
 
@@ -65,7 +74,7 @@ func mcpChannelSettingsTools() []mcpPostMovoTool {
 	return []mcpPostMovoTool{
 		{
 			name: mcpToolChannelSettings, title: "Get channel settings", mode: mcpOperationQuery, openWorld: true,
-			description: "Read what one channel accepts before writing a variant for it: its formats, text and media limits, and every settings key with its allowed values, such as a Pinterest board, YouTube category or TikTok privacy level. Returns the settings of one format; without output_profile that is the channel's usual one. Where a setting has an options_source, find its value with list_channel_options.",
+			description: "Read what one channel accepts before writing a variant for it: its formats, text and media limits, and every settings key with its allowed values and the rules between settings, such as a Pinterest board, YouTube category or TikTok privacy level. Returns the settings of one format; without output_profile that is the channel's usual one. Where a setting has an options_source, find its value with list_channel_options.",
 			status:      mcpToolStatus{Invoking: "Loading channel settings", Invoked: "Channel settings loaded"},
 			properties: map[string]any{
 				"account_id":     account,
@@ -142,7 +151,7 @@ func mcpSettingsFromCapability(resolved ResolvedAccountCapability) mcpChannelSet
 		AccountID: resolved.AccountID, Platform: resolved.Provider, PostingAs: resolved.PostingAs,
 		OutputProfile: resolved.OutputProfile, Formats: resolved.AvailableFormats,
 		TextLimit: resolved.TextLimit, Content: resolved.Content, Media: resolved.Media,
-		Settings: []mcpChannelSetting{},
+		Settings: []mcpChannelSetting{}, Notices: resolved.Notices,
 	}
 	if settings.Formats == nil {
 		settings.Formats = []capabilities.DestinationFormat{}
@@ -157,6 +166,10 @@ func mcpSettingsFromCapability(resolved ResolvedAccountCapability) mcpChannelSet
 				Default: setting.Default, Choices: setting.Options, OptionsSource: setting.OptionsSource,
 				Constraints: setting.Constraints, NeedsSettings: setting.Dependencies,
 				Unavailable: setting.UnavailableReason, Help: setting.Help,
+				RequiredPolicy: setting.RequiredPolicy, Conflicts: setting.Conflicts,
+				DisabledWhen: setting.DisabledWhen, DisabledReason: setting.DisabledReason,
+				OptionRules: setting.OptionRules, RequiresAnyOf: setting.RequiresAnyOf,
+				RequiresAnyOfMessage: setting.RequiresAnyOfMessage, Parent: setting.Parent,
 			})
 		}
 	}

@@ -9,8 +9,12 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/google/uuid"
+	"github.com/uptrace/bun"
 
+	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/services/workspaceaccess"
 )
 
 const (
@@ -257,37 +261,52 @@ func (h *MCPHandler) changeMCPPostingTime(ctx context.Context, input mcpPostingT
 	return mcpPostingTimesSaved{Times: []mcpPostingTime{mcpPostingTimeFrom(out.Body)}}, nil
 }
 
-// addMCPPostingTimes adds the time on each day. A day that has it already is
-// answered as it stands, so a repeated call adds nothing twice.
+// addMCPPostingTimes adds the time on every day or on none. A day that has it
+// already is answered as it stands, so a repeated call adds nothing twice, and
+// the lock keeps two calls at once from both finding the day free.
 func (h *MCPHandler) addMCPPostingTimes(ctx context.Context, input mcpPostingTimesInput, days []int, clock *time.Time) (mcpPostingTimesSaved, error) {
 	if len(days) == 0 || clock == nil {
 		return mcpPostingTimesSaved{}, huma.Error400BadRequest("days and time are needed to add posting times")
 	}
-	schedules := h.postingScheduleHandler()
-	present, err := schedules.listSchedules(ctx, &ListPostingSchedulesInput{WorkspaceID: input.WorkspaceID, SocialAccountID: input.AccountID})
-	if err != nil {
+	if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelAdminister); err != nil {
 		return mcpPostingTimesSaved{}, err
 	}
-	saved := mcpPostingTimesSaved{Times: []mcpPostingTime{}}
-	for _, day := range days {
-		held := slices.IndexFunc(present.Body, func(slot PostingScheduleResponse) bool {
-			return slot.LocalDayOfWeek == day && slot.LocalHour == clock.Hour() && slot.LocalMinute == clock.Minute()
-		})
-		if held >= 0 {
-			saved.Times = append(saved.Times, mcpPostingTimeFrom(present.Body[held]))
-			continue
+	if err := requireScheduleChannel(ctx, h.db, input.WorkspaceID, input.AccountID); err != nil {
+		return mcpPostingTimesSaved{}, err
+	}
+	saved := mcpPostingTimesSaved{Times: make([]mcpPostingTime, 0, len(days))}
+	err := h.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		if _, err := tx.NewRaw("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "posting-times:"+input.WorkspaceID).Exec(ctx); err != nil {
+			return err
 		}
-		request := &CreatePostingScheduleInput{}
-		request.Body.WorkspaceID, request.Body.SocialAccountID = input.WorkspaceID, input.AccountID
-		request.Body.DayOfWeek, request.Body.UTCHour, request.Body.UTCMinute = day, clock.Hour(), clock.Minute()
-		if input.Label != nil {
-			request.Body.Label = *input.Label
+		var present []models.PostingSchedule
+		if err := scopePostingSchedules(tx.NewSelect().Model(&present).
+			Where("workspace_id = ? AND utc_hour = ? AND utc_minute = ?", input.WorkspaceID, clock.Hour(), clock.Minute()), input.AccountID).
+			Order("created_at ASC", "id ASC").Scan(ctx); err != nil {
+			return err
 		}
-		out, err := schedules.createSchedule(ctx, request)
-		if err != nil {
-			return mcpPostingTimesSaved{}, err
+		for _, day := range days {
+			held := slices.IndexFunc(present, func(slot models.PostingSchedule) bool { return slot.DayOfWeek == day })
+			if held >= 0 {
+				saved.Times = append(saved.Times, mcpPostingTimeFrom(postingScheduleResponseFromModel(present[held])))
+				continue
+			}
+			slot := models.PostingSchedule{
+				ID: uuid.NewString(), WorkspaceID: input.WorkspaceID, SocialAccountID: input.AccountID,
+				DayOfWeek: day, UTCHour: clock.Hour(), UTCMinute: clock.Minute(), IsActive: true, CreatedAt: time.Now().UTC(),
+			}
+			if input.Label != nil {
+				slot.Label = *input.Label
+			}
+			if _, err := tx.NewInsert().Model(&slot).Exec(ctx); err != nil {
+				return err
+			}
+			saved.Times = append(saved.Times, mcpPostingTimeFrom(postingScheduleResponseFromModel(slot)))
 		}
-		saved.Times = append(saved.Times, mcpPostingTimeFrom(out.Body))
+		return nil
+	})
+	if err != nil {
+		return mcpPostingTimesSaved{}, huma.Error500InternalServerError("failed to save the posting times")
 	}
 	return saved, nil
 }
