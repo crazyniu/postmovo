@@ -31,7 +31,7 @@ export function channelFreeSlotsQueryOptions(workspaceId: string, from: string, 
 	};
 }
 
-const wholeQueuePages = 10;
+export const wholeQueuePages = 10;
 // Reads on through a list of scheduled posts, a page after the other. Call it
 // from an effect; a page that fails to load ends it.
 export function loadWholeQueue(query: {
