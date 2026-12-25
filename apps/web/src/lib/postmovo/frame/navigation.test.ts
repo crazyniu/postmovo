@@ -13,15 +13,19 @@ import {
 	type FrameEntryID
 } from './navigation.ts';
 
+const admin = { role: 'admin', can_approve: true, can_edit: true };
 const editor = { role: 'editor', can_approve: false, can_edit: true };
 const viewer = { role: 'viewer', can_approve: false, can_edit: false };
 const approver = { role: 'approver', can_approve: true, can_edit: false };
 const client = { ...approver, review_only_access: true };
 
-function shown(workspace: Parameters<typeof frameEntryShown>[1], linksHidden = false) {
+function shown(
+	workspace: Parameters<typeof frameEntryShown>[1],
+	{ linksHidden = false, hasTeam = false } = {}
+) {
 	return [...mainEntries, ...developerEntries, ...bottomEntries]
 		.map((entry) => entry.id)
-		.filter((id: FrameEntryID) => frameEntryShown(id, workspace, { linksHidden }));
+		.filter((id: FrameEntryID) => frameEntryShown(id, workspace, { linksHidden, hasTeam }));
 }
 
 describe('the sidebar', () => {
@@ -58,7 +62,7 @@ describe('the sidebar', () => {
 	});
 
 	it('leaves out what a member cannot use', () => {
-		expect(shown(viewer, true)).toEqual([
+		expect(shown(viewer, { linksHidden: true })).toEqual([
 			'home',
 			'connections',
 			'posts',
@@ -72,6 +76,12 @@ describe('the sidebar', () => {
 		]);
 		expect(shown(approver)).toContain('approvals');
 		expect(shown(client)).toEqual(['posts', 'approvals', 'settings']);
+	});
+
+	it('shows an admin approvals once somebody else can ask for one', () => {
+		expect(shown(admin)).not.toContain('approvals');
+		expect(shown(admin, { hasTeam: true })).toContain('approvals');
+		expect(shown(editor, { hasTeam: true })).not.toContain('approvals');
 	});
 });
 

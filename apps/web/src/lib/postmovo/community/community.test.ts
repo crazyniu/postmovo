@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-	channelProblems,
+	channelsToReconnect,
 	commentUrl,
 	groupByPost,
 	mentionsAlone,
@@ -104,31 +104,28 @@ describe('deep and broken reply chains', () => {
 	});
 });
 
-describe('channelProblems', () => {
-	const state = (id: string, status: string, error_code = '', feed?: string) => ({
-		social_account_id: id,
-		platform: 'youtube',
-		status,
-		error_code,
-		feed
-	});
-
-	it('names each channel once, preferring reconnect over off', () => {
+describe('the inbox list', () => {
+	it('names each channel to reconnect once and leaves other trouble out', () => {
+		const state = (id: string, status: string, error_code = '', feed?: string) => ({
+			social_account_id: id,
+			platform: 'youtube',
+			status,
+			error_code,
+			feed
+		});
 		expect(
-			channelProblems([
-				state('a', 'disabled'),
+			channelsToReconnect([
 				state('a', 'failed', 'auth_expired'),
+				state('a', 'permission_required', 'missing_scope'),
 				state('b', 'ok'),
 				state('c', 'rate_limited'),
 				state('d', 'permission_required'),
-				state('e', 'disabled', '', 'reviews')
+				state('e', 'permission_required', '', 'reviews'),
+				state('f', 'disabled', 'feature_disabled')
 			])
 		).toEqual([
-			{ accountId: 'a', platform: 'youtube', problem: 'reconnect' },
-			{ accountId: 'd', platform: 'youtube', problem: 'reconnect' }
-		]);
-		expect(channelProblems([state('a', 'failed', 'feature_disabled')])).toEqual([
-			{ accountId: 'a', platform: 'youtube', problem: 'off' }
+			{ accountId: 'a', platform: 'youtube' },
+			{ accountId: 'd', platform: 'youtube' }
 		]);
 	});
 

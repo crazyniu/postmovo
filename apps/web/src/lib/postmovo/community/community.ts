@@ -143,34 +143,26 @@ type SyncState = Pick<
 	components['schemas']['EngagementSyncState'],
 	'social_account_id' | 'platform' | 'status' | 'error_code' | 'feed'
 >;
-export type ChannelProblem = { accountId: string; platform: string; problem: 'reconnect' | 'off' };
+export type UnreadableChannel = Pick<SyncState, 'platform'> & { accountId: string };
 
-// Channels whose comments can't be read: comments turned off, or the channel
-// needs reconnecting. Other collection trouble retries by itself.
-export function channelProblems(states: readonly SyncState[]): ChannelProblem[] {
-	const problems = new Map<string, ChannelProblem>();
+// Channels whose comments can't be read until they are reconnected, each once.
+// Other trouble goes away by itself.
+export function channelsToReconnect(states: readonly SyncState[]): UnreadableChannel[] {
+	const channels = new Map<string, UnreadableChannel>();
 	for (const state of states) {
 		if (state.feed && state.feed !== 'comments') continue;
 		const code = state.error_code.toLowerCase();
-		const problem =
-			state.status === 'disabled' || code === 'feature_disabled'
-				? 'off'
-				: state.status === 'permission_required' ||
-					  code.includes('permission') ||
-					  code.includes('auth')
-					? 'reconnect'
-					: null;
-		if (!problem) continue;
-		const known = problems.get(state.social_account_id);
-		// Reconnecting is the bigger problem: turning comments on wouldn't help yet.
-		if (known?.problem === 'reconnect') continue;
-		problems.set(state.social_account_id, {
+		const refused =
+			state.status === 'permission_required' ||
+			code.includes('permission') ||
+			code.includes('auth');
+		if (!refused || channels.has(state.social_account_id)) continue;
+		channels.set(state.social_account_id, {
 			accountId: state.social_account_id,
-			platform: state.platform,
-			problem
+			platform: state.platform
 		});
 	}
-	return [...problems.values()];
+	return [...channels.values()];
 }
 
 export type PostSort = 'recent' | 'unanswered';

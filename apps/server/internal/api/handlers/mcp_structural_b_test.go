@@ -169,11 +169,11 @@ func TestMCPSearchDocsFindsGuides(t *testing.T) {
 		require.True(t, strings.HasPrefix(entry["path"].(string), "/docs/"))
 		if entry["path"] == "/docs/guides/accounts" {
 			foundAccounts = true
-			require.Contains(t, entry["title"], "Accounts")
-			require.Contains(t, entry["snippet"], "social accounts")
+			require.Contains(t, entry["title"], "channels")
+			require.Contains(t, entry["snippet"], "social networks")
 		}
 	}
-	require.True(t, foundAccounts, "account-connection search must include the Accounts guide")
+	require.True(t, foundAccounts, "a search for connecting an account must include its guide")
 
 	empty := mcpCallOperation(t, srv, "web-token", "docs-empty", mcpToolSearchDocs, map[string]any{
 		"query": "   ",

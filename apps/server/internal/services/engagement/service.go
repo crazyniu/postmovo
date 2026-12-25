@@ -267,13 +267,13 @@ func (s *Service) refreshWorkspace(ctx context.Context, workspaceID string, forc
 		if engagement == nil || !engagement.EngagementSupport().Enabled {
 			continue
 		}
-		if !s.isEngagementEnabled(ctx, account.ID) {
-			_ = s.recordState(ctx, rendition.ID, account, "disabled", "feature_disabled", "Engagement is disabled for this account.", false, 0, 0)
+		// The gate also closes for a missing permission, so that comes first.
+		if missing := platform.MissingAnalyticsScopes(account.GrantedScopes, engagement.EngagementSupport().RequiredScopes); len(missing) > 0 {
+			_ = s.recordState(ctx, rendition.ID, account, "permission_required", "missing_scope", "Reconnect this account and grant engagement access.", false, 24*time.Hour, 0)
 			continue
 		}
-		support := engagement.EngagementSupport()
-		if missing := platform.MissingAnalyticsScopes(account.GrantedScopes, support.RequiredScopes); len(missing) > 0 {
-			_ = s.recordState(ctx, rendition.ID, account, "permission_required", "missing_scope", "Reconnect this account and grant engagement access.", false, 24*time.Hour, 0)
+		if !s.isEngagementEnabled(ctx, account.ID) {
+			_ = s.recordState(ctx, rendition.ID, account, "disabled", "feature_disabled", "Engagement is disabled for this account.", false, 0, 0)
 			continue
 		}
 		state := s.loadState(ctx, rendition.ID)
@@ -331,16 +331,15 @@ func (s *Service) syncEngagement(ctx context.Context, renditionID string) error 
 	if account.ID == "" {
 		return nil
 	}
-	if !s.isEngagementEnabled(ctx, account.ID) {
-		return s.recordState(ctx, rendition.ID, account, "disabled", "feature_disabled", "Engagement is disabled for this account.", false, 0, 0)
-	}
 	commenter := s.adapter(account)
 	if commenter == nil || !commenter.EngagementSupport().Enabled {
 		return s.recordState(ctx, rendition.ID, account, "unsupported", "unsupported", "Engagement collection is not supported for this provider.", true, 0, 0)
 	}
-	support := commenter.EngagementSupport()
-	if missing := platform.MissingAnalyticsScopes(account.GrantedScopes, support.RequiredScopes); len(missing) > 0 {
+	if missing := platform.MissingAnalyticsScopes(account.GrantedScopes, commenter.EngagementSupport().RequiredScopes); len(missing) > 0 {
 		return s.recordState(ctx, rendition.ID, account, "permission_required", "missing_scope", "Reconnect this account and grant engagement access.", false, 24*time.Hour, 0)
+	}
+	if !s.isEngagementEnabled(ctx, account.ID) {
+		return s.recordState(ctx, rendition.ID, account, "disabled", "feature_disabled", "Engagement is disabled for this account.", false, 0, 0)
 	}
 	token, err := s.engagementToken(ctx, account)
 	if err != nil {

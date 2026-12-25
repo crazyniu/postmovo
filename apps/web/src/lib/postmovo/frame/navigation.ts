@@ -168,13 +168,14 @@ const navigationItem = new Map<FrameEntryID, PrimaryNavigationItem['id']>([
 export function frameEntryShown(
 	id: FrameEntryID,
 	workspace: FrameWorkspace,
-	options: { linksHidden: boolean }
+	options: { linksHidden: boolean; hasTeam: boolean }
 ): boolean {
 	const itemID = navigationItem.get(id);
 	if (itemID) {
 		return isNavigationItemAvailable(
 			primaryNavigation.find((item) => item.id === itemID)!,
-			workspace
+			workspace,
+			options.hasTeam
 		);
 	}
 	if (id === 'settings') return true;
