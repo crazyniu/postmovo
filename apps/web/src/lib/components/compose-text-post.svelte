@@ -628,20 +628,6 @@
 
 	let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
 	let savedIndicatorTimer: ReturnType<typeof setTimeout> | null = null;
-	const uiTimers = new Set<ReturnType<typeof setTimeout>>();
-
-	function scheduleUiTimeout(callback: () => void, delayMs: number) {
-		const timer = setTimeout(() => {
-			uiTimers.delete(timer);
-			if (!composerDestroyed) callback();
-		}, delayMs);
-		uiTimers.add(timer);
-	}
-
-	function clearUiTimers() {
-		for (const timer of uiTimers) clearTimeout(timer);
-		uiTimers.clear();
-	}
 	let savedIndicatorVisible = $state(false);
 	let lastSavedSnapshot = $state('');
 	let lastSavedScheduleAt = $state('');
@@ -2582,7 +2568,6 @@
 		composerMedia.pasteMediaUploadQueue.reset();
 		clearAutoSaveTimer();
 		clearSavedIndicator();
-		clearUiTimers();
 		ai.dispose();
 		capabilityResolver.dispose();
 		composerMedia.dispose();
@@ -3477,6 +3462,11 @@
 		else success = message;
 	}
 
+	/** A window refreshes the page behind it as it closes, so the lists are read once. */
+	function closingRefreshes(): boolean {
+		return Boolean(composerWindow) && !composerDestroyed;
+	}
+
 	async function moveToDrafts() {
 		if (!publicationId || isSaving || isSubmitting) return;
 		error = '';
@@ -3491,16 +3481,18 @@
 			await (await sessionFor(selectedWorkspaceId, publicationId)).cancel();
 			lastSavedSnapshot = getSaveSnapshot();
 			confirmDone(m.compose_moved_to_drafts(), Boolean(onSuccess));
-			ui.invalidatePublications(
-				{
-					workspaceId: selectedWorkspaceId,
-					scopes: ['activity', 'calendar', 'drafts'],
-					dateKeys: affectedDateKeys,
-					activities: ['draft', 'scheduled']
-				},
-				{ immediate: true }
-			);
-			if (onSuccess) scheduleUiTimeout(() => onSuccess(), 500);
+			if (!onSuccess || !closingRefreshes()) {
+				ui.invalidatePublications(
+					{
+						workspaceId: selectedWorkspaceId,
+						scopes: ['activity', 'calendar', 'drafts'],
+						dateKeys: affectedDateKeys,
+						activities: ['draft', 'scheduled']
+					},
+					{ immediate: true }
+				);
+			}
+			if (!composerDestroyed) onSuccess?.();
 		} catch (cause) {
 			error = toUserMessage(cause, m.compose_move_to_drafts_failed());
 			soundPreferences.play('error');
@@ -3571,21 +3563,21 @@
 			}
 
 			lastSavedSnapshot = getSaveSnapshot();
-			confirmDone(m.compose_changes_saved(), navigateOnSuccess && Boolean(onSuccess));
+			const closes = navigateOnSuccess && Boolean(onSuccess);
+			confirmDone(m.compose_changes_saved(), closes);
 			soundPreferences.play('success');
 			if (scheduledAt) void celebrateSchedule();
-			ui.invalidatePublications(
-				{
-					workspaceId: selectedWorkspaceId,
-					scopes: ['activity', 'drafts'],
-					activities: scheduledAt ? ['draft', 'scheduled'] : ['draft']
-				},
-				{ immediate: true }
-			);
-
-			if (navigateOnSuccess && onSuccess) {
-				scheduleUiTimeout(() => onSuccess(), 500);
+			if (!closes || !closingRefreshes()) {
+				ui.invalidatePublications(
+					{
+						workspaceId: selectedWorkspaceId,
+						scopes: ['activity', 'drafts'],
+						activities: scheduledAt ? ['draft', 'scheduled'] : ['draft']
+					},
+					{ immediate: true }
+				);
 			}
+			if (closes && !composerDestroyed) onSuccess?.();
 			return true;
 		} catch (cause) {
 			error = toUserMessage(cause, m.compose_save_changes_failed());
@@ -3737,8 +3729,7 @@
 			}
 			soundPreferences.play('success');
 			void celebrateSchedule();
-			// The closing window refreshes the page behind it, so the lists are read once.
-			if (staysOpen || !composerWindow) {
+			if (staysOpen || !closingRefreshes()) {
 				ui.invalidatePublications(
 					{
 						workspaceId: workspaceID,
