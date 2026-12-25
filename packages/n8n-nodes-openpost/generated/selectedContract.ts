@@ -406,7 +406,7 @@ export const selectedContract = {
       result: {
         body_path: "",
       },
-      summary: "List Social Sets",
+      summary: "List channel groups",
       synthetic: false,
     },
     {
@@ -482,7 +482,7 @@ export const selectedContract = {
       result: {
         id_path: "id",
       },
-      summary: "Get a Social Set",
+      summary: "Get a channel group",
       synthetic: false,
     },
     {

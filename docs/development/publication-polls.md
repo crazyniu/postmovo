@@ -49,7 +49,7 @@ Native validation uses the provider catalogue, then account-resolved constraints
 
 Each thread segment owns its poll. A destination that joins a thread may use explicit text or omit choices. It cannot carry native, custom or legacy polls across the join. Joined text versions append poll blocks in source order after the combined body. The preview follows the same order. The composer blocks conversion to one post when later segments contain shared polls, preserving their content for an explicit decision.
 
-Resolved capabilities include segment-scoped fields applicable to any effective post in a preserved thread. The composer and validation still check media on the poll's own post. Media on another post cannot hide its native poll fields. Joined outputs use their combined media shape; Social Set presets retain only fields common to every supported shape.
+Resolved capabilities include segment-scoped fields applicable to any effective post in a preserved thread. The composer and validation still check media on the poll's own post. Media on another post cannot hide its native poll fields. Joined outputs use their combined media shape; channel group presets retain only fields common to every supported shape.
 
 Removing the shared poll clears only generated poll text and settings. Independent legacy settings remain with their destination.
 

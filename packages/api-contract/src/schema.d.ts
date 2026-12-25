@@ -2144,7 +2144,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Render an Insights summary as an image
+         * Render an Analytics summary as an image
          * @description Draws the summary text as a square JPEG with the channel's name and photo, for downloading or attaching to a new post. Nothing is saved.
          */
         post: operations["render-insights-share-card"];
@@ -3987,10 +3987,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Social Sets */
+        /** List channel groups */
         get: operations["list-social-sets"];
         put?: never;
-        /** Create a Social Set */
+        /** Create a channel group */
         post: operations["create-social-set"];
         delete?: never;
         options?: never;
@@ -4007,7 +4007,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Resolve reusable settings for a Social Set account and format */
+        /** Resolve reusable settings for a channel group's channel and format */
         post: operations["resolve-social-set-settings"];
         delete?: never;
         options?: never;
@@ -4022,13 +4022,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a Social Set */
+        /** Get a channel group */
         get: operations["get-social-set"];
-        /** Replace a Social Set */
+        /** Replace a channel group */
         put: operations["update-social-set"];
         post?: never;
         /**
-         * Delete a Social Set
+         * Delete a channel group
          * @description Existing publications keep their snapshotted destinations.
          */
         delete: operations["delete-social-set"];
@@ -6984,7 +6984,7 @@ export interface components {
             segments?: components["schemas"]["PublicationSegmentInput"][] | null;
             /** @description Accounts to create default renditions for */
             social_account_ids?: string[] | null;
-            /** @description Social Set used to initialize the snapshotted destinations */
+            /** @description Channel group used to initialize the snapshotted destinations */
             social_set_id?: string;
             /** @description Canonical source text */
             source_text: string;
@@ -7032,7 +7032,7 @@ export interface components {
              * @description Plan up to three complementary posts before generating selected drafts
              */
             series_count?: number;
-            /** @description Optional Social Set candidate snapshot */
+            /** @description Optional channel group candidate snapshot */
             social_set_id?: string;
             /** @description Optional build-level Voice Profile override */
             voice_profile_id?: string;
@@ -7090,7 +7090,7 @@ export interface components {
             is_default?: boolean;
             /** @description BCP 47 locale for account settings validation */
             locale?: string;
-            /** @description Social Set name */
+            /** @description Channel group name */
             name: string;
             /** @description ISO 3166-1 alpha-2 region for account settings validation */
             region?: string;
@@ -9978,7 +9978,7 @@ export interface components {
             attachment_count?: number;
             /** @description Provider format, including instagram.story for a vertical Story */
             output_profile?: string;
-            /** @description Text card style settings, also accepted in rendition and Social Set defaults */
+            /** @description Text card style settings, also accepted in rendition and channel group defaults */
             settings?: {
                 [key: string]: unknown;
             };
@@ -10540,7 +10540,7 @@ export interface components {
             scheduled_at?: string;
             /** @description Replacement ordered canonical segments */
             segments?: components["schemas"]["PublicationSegmentInput"][] | null;
-            /** @description Social Set provenance; does not replace snapshotted destinations */
+            /** @description Channel group provenance; does not replace snapshotted destinations */
             social_set_id?: string;
             /** @description Canonical source text */
             source_text?: string;
@@ -11906,7 +11906,7 @@ export interface components {
             output_profiles?: string[] | null;
             /** @description Boolean setting this option is nested under. The parent counts as on while any child is on */
             parent?: string;
-            /** @description Choose this setting on each post, never in reusable Social Set defaults */
+            /** @description Choose this setting on each post, never in reusable channel group defaults */
             post_only?: boolean;
             required: boolean;
             /** @enum {string} */
@@ -12706,7 +12706,7 @@ export interface components {
             is_default: boolean;
             /** @description BCP 47 locale for account settings validation */
             locale?: string;
-            /** @description Social Set name */
+            /** @description Channel group name */
             name: string;
             /** @description ISO 3166-1 alpha-2 region for account settings validation */
             region?: string;
@@ -29561,7 +29561,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Social Set ID */
+                /** @description Channel group ID */
                 id: string;
             };
             cookie?: never;
@@ -29620,7 +29620,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Social Set ID */
+                /** @description Channel group ID */
                 id: string;
             };
             cookie?: never;
@@ -29704,7 +29704,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description Social Set ID */
+                /** @description Channel group ID */
                 id: string;
             };
             cookie?: never;

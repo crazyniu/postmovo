@@ -65,7 +65,7 @@ type CreatePublicationBody struct {
 	Title              string                    `json:"title" doc:"Internal publication title"`
 	Intent             string                    `json:"intent,omitempty" enum:"post,thread,story,short_video,video" doc:"Deprecated compatibility alias for creation_preset"`
 	CreationPreset     string                    `json:"creation_preset,omitempty" enum:"post,thread,story,short_video,video" doc:"Starter preset; destination renditions own their formats"`
-	SocialSetID        string                    `json:"social_set_id,omitempty" doc:"Social Set used to initialize the snapshotted destinations"`
+	SocialSetID        string                    `json:"social_set_id,omitempty" doc:"Channel group used to initialize the snapshotted destinations"`
 	ContentProfile     string                    `json:"content_profile" doc:"Content profile"`
 	SourceText         string                    `json:"source_text" doc:"Canonical source text"`
 	SourceURL          string                    `json:"source_url,omitempty" doc:"Source URL for link shares"`
@@ -86,7 +86,7 @@ type PublicationUpdateBody struct {
 	Title              *string                   `json:"title,omitempty" doc:"Internal publication title"`
 	Intent             *string                   `json:"intent,omitempty" enum:"post,thread,story,short_video,video" doc:"Deprecated compatibility alias for creation_preset"`
 	CreationPreset     *string                   `json:"creation_preset,omitempty" enum:"post,thread,story,short_video,video" doc:"Starter preset; destination renditions own their formats"`
-	SocialSetID        *string                   `json:"social_set_id,omitempty" doc:"Social Set provenance; does not replace snapshotted destinations"`
+	SocialSetID        *string                   `json:"social_set_id,omitempty" doc:"Channel group provenance; does not replace snapshotted destinations"`
 	ContentProfile     *string                   `json:"content_profile,omitempty" doc:"Content profile"`
 	SourceText         *string                   `json:"source_text,omitempty" doc:"Canonical source text"`
 	SourceURL          *string                   `json:"source_url,omitempty" doc:"Source URL"`

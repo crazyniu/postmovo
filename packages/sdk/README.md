@@ -85,7 +85,7 @@ const qrDataUrl = await postmovo.links.qr("ws_...", link.id, "svg");
 const report = await postmovo.links.report("ws_...", { link_id: link.id, days: 7 });
 ```
 
-## Accounts, Social Sets, jobs
+## Accounts, channel groups, jobs
 
 ```ts
 const accounts = await postmovo.accounts.list("ws_...");

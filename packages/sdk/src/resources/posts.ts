@@ -49,7 +49,7 @@ export class Posts {
   }
 
   /**
-   * Creates a draft post. It does not publish. Omit `social_account_ids` for a draft without destinations; pass `social_set_id` to copy a Social Set's accounts and defaults.
+   * Creates a draft post. It does not publish. Omit `social_account_ids` for a draft without destinations; pass `social_set_id` to copy a channel group's accounts and defaults.
    * @returns The post, with the `revision` to pass to later actions.
    * @example
    * const draft = await postmovo.posts.create({

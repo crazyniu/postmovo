@@ -15,7 +15,7 @@ const (
 	tagPosts             = "Posts"
 	tagProviderReadiness = "Provider Readiness"
 	tagPublications      = "Publications"
-	tagSocialSets        = "Social Sets"
+	tagSocialSets        = "Channel Groups"
 	tagStockMedia        = "Stock Media"
 	tagWorkspaces        = "Workspaces"
 

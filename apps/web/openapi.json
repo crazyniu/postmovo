@@ -4345,7 +4345,7 @@
 						"type": ["array", "null"]
 					},
 					"social_set_id": {
-						"description": "Social Set used to initialize the snapshotted destinations",
+						"description": "Channel group used to initialize the snapshotted destinations",
 						"type": "string"
 					},
 					"source_text": {
@@ -4441,7 +4441,7 @@
 						"type": "integer"
 					},
 					"social_set_id": {
-						"description": "Optional Social Set candidate snapshot",
+						"description": "Optional channel group candidate snapshot",
 						"type": "string"
 					},
 					"voice_profile_id": {
@@ -4566,7 +4566,7 @@
 						"type": "string"
 					},
 					"name": {
-						"description": "Social Set name",
+						"description": "Channel group name",
 						"maxLength": 80,
 						"minLength": 1,
 						"type": "string"
@@ -10763,7 +10763,7 @@
 					},
 					"settings": {
 						"additionalProperties": {},
-						"description": "Text card style settings, also accepted in rendition and Social Set defaults",
+						"description": "Text card style settings, also accepted in rendition and channel group defaults",
 						"type": "object"
 					},
 					"social_account_id": {
@@ -12170,7 +12170,7 @@
 						"type": ["array", "null"]
 					},
 					"social_set_id": {
-						"description": "Social Set provenance; does not replace snapshotted destinations",
+						"description": "Channel group provenance; does not replace snapshotted destinations",
 						"type": "string"
 					},
 					"source_text": {
@@ -15247,7 +15247,7 @@
 						"type": "string"
 					},
 					"post_only": {
-						"description": "Choose this setting on each post, never in reusable Social Set defaults",
+						"description": "Choose this setting on each post, never in reusable channel group defaults",
 						"type": "boolean"
 					},
 					"required": {
@@ -17076,7 +17076,7 @@
 						"type": "string"
 					},
 					"name": {
-						"description": "Social Set name",
+						"description": "Channel group name",
 						"maxLength": 80,
 						"minLength": 1,
 						"type": "string"
@@ -28393,7 +28393,7 @@
 						"description": "Service Unavailable"
 					}
 				},
-				"summary": "Render an Insights summary as an image",
+				"summary": "Render an Analytics summary as an image",
 				"tags": ["Publications"]
 			}
 		},
@@ -39610,8 +39610,8 @@
 						"description": "Error"
 					}
 				},
-				"summary": "List Social Sets",
-				"tags": ["Social Sets"],
+				"summary": "List channel groups",
+				"tags": ["Channel Groups"],
 				"x-openpost-automation": {
 					"access": "read",
 					"effect": "query",
@@ -39702,8 +39702,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Create a Social Set",
-				"tags": ["Social Sets"],
+				"summary": "Create a channel group",
+				"tags": ["Channel Groups"],
 				"x-openpost-automation": {
 					"access": "write",
 					"effect": "local-mutation",
@@ -39788,8 +39788,8 @@
 						"description": "Bad Gateway"
 					}
 				},
-				"summary": "Resolve reusable settings for a Social Set account and format",
-				"tags": ["Social Sets"]
+				"summary": "Resolve reusable settings for a channel group's channel and format",
+				"tags": ["Channel Groups"]
 			}
 		},
 		"/social-sets/{id}": {
@@ -39798,12 +39798,12 @@
 				"operationId": "delete-social-set",
 				"parameters": [
 					{
-						"description": "Social Set ID",
+						"description": "Channel group ID",
 						"in": "path",
 						"name": "id",
 						"required": true,
 						"schema": {
-							"description": "Social Set ID",
+							"description": "Channel group ID",
 							"type": "string"
 						}
 					},
@@ -39880,8 +39880,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Delete a Social Set",
-				"tags": ["Social Sets"],
+				"summary": "Delete a channel group",
+				"tags": ["Channel Groups"],
 				"x-openpost-automation": {
 					"access": "write",
 					"effect": "destructive",
@@ -39894,12 +39894,12 @@
 				"operationId": "get-social-set",
 				"parameters": [
 					{
-						"description": "Social Set ID",
+						"description": "Channel group ID",
 						"in": "path",
 						"name": "id",
 						"required": true,
 						"schema": {
-							"description": "Social Set ID",
+							"description": "Channel group ID",
 							"type": "string"
 						}
 					}
@@ -39956,8 +39956,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Get a Social Set",
-				"tags": ["Social Sets"],
+				"summary": "Get a channel group",
+				"tags": ["Channel Groups"],
 				"x-openpost-automation": {
 					"access": "read",
 					"effect": "query",
@@ -39984,12 +39984,12 @@
 				"operationId": "update-social-set",
 				"parameters": [
 					{
-						"description": "Social Set ID",
+						"description": "Channel group ID",
 						"in": "path",
 						"name": "id",
 						"required": true,
 						"schema": {
-							"description": "Social Set ID",
+							"description": "Channel group ID",
 							"type": "string"
 						}
 					}
@@ -40076,8 +40076,8 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Replace a Social Set",
-				"tags": ["Social Sets"],
+				"summary": "Replace a channel group",
+				"tags": ["Channel Groups"],
 				"x-openpost-automation": {
 					"access": "write",
 					"effect": "local-mutation",

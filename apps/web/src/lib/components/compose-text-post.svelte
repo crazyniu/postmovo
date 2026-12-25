@@ -2954,7 +2954,7 @@
 		if (keep.length > 0 && keep.length < selectedAccountIds.length) selectedAccountIds = keep;
 	}
 
-	// A saved post without destinations starts from the default Social Set, as a new post does.
+	// A saved post without destinations starts from the default channel group, as a new post does.
 	async function applyDefaultSocialSet(workspaceId: string) {
 		let sets: SocialSet[];
 		try {

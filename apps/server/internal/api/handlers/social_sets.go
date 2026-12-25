@@ -91,7 +91,7 @@ type SocialSetResponse struct {
 type CreateSocialSetInput struct {
 	Body struct {
 		WorkspaceID string                  `json:"workspace_id" doc:"Target workspace ID"`
-		Name        string                  `json:"name" minLength:"1" maxLength:"80" doc:"Social Set name"`
+		Name        string                  `json:"name" minLength:"1" maxLength:"80" doc:"Channel group name"`
 		IsDefault   bool                    `json:"is_default,omitempty" doc:"Use this set when the composer opens"`
 		Locale      string                  `json:"locale,omitempty" doc:"BCP 47 locale for account settings validation"`
 		Region      string                  `json:"region,omitempty" doc:"ISO 3166-1 alpha-2 region for account settings validation"`
@@ -100,9 +100,9 @@ type CreateSocialSetInput struct {
 }
 
 type UpdateSocialSetInput struct {
-	PathID string `path:"id" doc:"Social Set ID"`
+	PathID string `path:"id" doc:"Channel group ID"`
 	Body   struct {
-		Name      string                  `json:"name" minLength:"1" maxLength:"80" doc:"Social Set name"`
+		Name      string                  `json:"name" minLength:"1" maxLength:"80" doc:"Channel group name"`
 		IsDefault bool                    `json:"is_default" doc:"Use this set when the composer opens"`
 		Locale    string                  `json:"locale,omitempty" doc:"BCP 47 locale for account settings validation"`
 		Region    string                  `json:"region,omitempty" doc:"ISO 3166-1 alpha-2 region for account settings validation"`
@@ -115,11 +115,11 @@ type ListSocialSetsInput struct {
 }
 
 type GetSocialSetInput struct {
-	PathID string `path:"id" doc:"Social Set ID"`
+	PathID string `path:"id" doc:"Channel group ID"`
 }
 
 type DeleteSocialSetInput struct {
-	PathID  string `path:"id" doc:"Social Set ID"`
+	PathID  string `path:"id" doc:"Channel group ID"`
 	Confirm bool   `query:"confirm" doc:"Explicit deletion confirmation"`
 }
 
@@ -147,33 +147,33 @@ type socialSetAccountRow struct {
 func (h *SocialSetHandler) RegisterRoutes(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "resolve-social-set-settings", Method: http.MethodPost, Path: socialSetsPath + "/resolve-settings",
-		Summary: "Resolve reusable settings for a Social Set account and format", Tags: []string{tagSocialSets},
+		Summary: "Resolve reusable settings for a channel group's channel and format", Tags: []string{tagSocialSets},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}, Errors: []int{400, 403, 502},
 		MaxBodyBytes: 32 * 1024,
 	}, h.resolveSettings)
 	huma.Register(api, huma.Operation{
 		OperationID: "list-social-sets", Method: http.MethodGet, Path: socialSetsPath,
-		Summary: "List Social Sets", Tags: []string{tagSocialSets},
+		Summary: "List channel groups", Tags: []string{tagSocialSets},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 	}, h.list)
 	huma.Register(api, huma.Operation{
 		OperationID: "create-social-set", Method: http.MethodPost, Path: socialSetsPath,
-		Summary: "Create a Social Set", Tags: []string{tagSocialSets}, Errors: []int{400, 403, 409},
+		Summary: "Create a channel group", Tags: []string{tagSocialSets}, Errors: []int{400, 403, 409},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 	}, h.create)
 	huma.Register(api, huma.Operation{
 		OperationID: "get-social-set", Method: http.MethodGet, Path: socialSetsPath + "/{id}",
-		Summary: "Get a Social Set", Tags: []string{tagSocialSets}, Errors: []int{403, 404},
+		Summary: "Get a channel group", Tags: []string{tagSocialSets}, Errors: []int{403, 404},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 	}, h.get)
 	huma.Register(api, huma.Operation{
 		OperationID: "update-social-set", Method: http.MethodPut, Path: socialSetsPath + "/{id}",
-		Summary: "Replace a Social Set", Tags: []string{tagSocialSets}, Errors: []int{400, 403, 404, 409},
+		Summary: "Replace a channel group", Tags: []string{tagSocialSets}, Errors: []int{400, 403, 404, 409},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 	}, h.update)
 	huma.Register(api, huma.Operation{
 		OperationID: "delete-social-set", Method: http.MethodDelete, Path: socialSetsPath + "/{id}",
-		Summary: "Delete a Social Set", Description: "Existing publications keep their snapshotted destinations.",
+		Summary: "Delete a channel group", Description: "Existing publications keep their snapshotted destinations.",
 		Tags: []string{tagSocialSets}, Errors: []int{400, 403, 404},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 	}, h.delete)
@@ -188,7 +188,7 @@ func (h *SocialSetHandler) list(ctx context.Context, input *ListSocialSetsInput)
 		Where("workspace_id = ?", input.WorkspaceID).
 		OrderExpr("is_default DESC, name ASC, created_at ASC").
 		Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return nil, huma.Error500InternalServerError("failed to list Social Sets")
+		return nil, huma.Error500InternalServerError("failed to list channel groups")
 	}
 	responses, err := loadSocialSetResponses(ctx, h.db, sets)
 	if err != nil {
@@ -233,7 +233,7 @@ func (h *SocialSetHandler) create(ctx context.Context, input *CreateSocialSetInp
 		}
 		return insertSocialSetAccounts(txCtx, tx, set.ID, input.Body.Accounts, accounts)
 	}); err != nil {
-		return nil, huma.Error500InternalServerError("failed to create Social Set")
+		return nil, huma.Error500InternalServerError("failed to create channel group")
 	}
 	return h.output(ctx, set.ID)
 }
@@ -289,7 +289,7 @@ func (h *SocialSetHandler) update(ctx context.Context, input *UpdateSocialSetInp
 		}
 		return insertSocialSetAccounts(txCtx, tx, set.ID, input.Body.Accounts, accounts)
 	}); err != nil {
-		return nil, huma.Error500InternalServerError("failed to update Social Set")
+		return nil, huma.Error500InternalServerError("failed to update channel group")
 	}
 	return h.output(ctx, set.ID)
 }
@@ -313,9 +313,9 @@ func (h *SocialSetHandler) delete(ctx context.Context, input *DeleteSocialSetInp
 		_, err := tx.NewDelete().Model(set).Where("id = ?", set.ID).Exec(txCtx)
 		return err
 	}); err != nil {
-		return nil, huma.Error500InternalServerError("failed to delete Social Set")
+		return nil, huma.Error500InternalServerError("failed to delete channel group")
 	}
-	return actionMessage("Social Set deleted", ""), nil
+	return actionMessage("Channel group deleted", ""), nil
 }
 
 func (h *SocialSetHandler) output(ctx context.Context, id string) (*SocialSetOutput, error) {
@@ -342,7 +342,7 @@ func (h *SocialSetHandler) resolveSettings(ctx context.Context, input *ResolveSo
 		return nil, huma.Error400BadRequest("A channel of this group is disconnected. Reconnect it or take it out of the group.")
 	}
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to load Social Set account")
+		return nil, huma.Error500InternalServerError("failed to load channel group account")
 	}
 	if err := requireSocialSetWorkspaceAccess(ctx, h.db, account.WorkspaceID, middleware.GetUserID(ctx), false); err != nil {
 		return nil, err
@@ -369,7 +369,7 @@ func (h *SocialSetHandler) resolvePresetCapability(
 		return capabilities.ResolvedCapability{Capability: capabilities.Capability{Provider: account.Platform, Settings: capabilities.TextCardSettings()}, Compatible: true}, nil
 	}
 	if profile == "" {
-		return capabilities.ResolvedCapability{}, huma.Error400BadRequest("choose a format before setting Social Set defaults")
+		return capabilities.ResolvedCapability{}, huma.Error400BadRequest("choose a format before setting channel group defaults")
 	}
 	resolved := h.resolver.resolveAccountCapability(ctx, account, locale, region, capabilities.ResolveInput{
 		RequestedOutputProfile: profile,
@@ -446,7 +446,7 @@ func (h *SocialSetHandler) validateSocialSetAccounts(ctx context.Context, worksp
 		Where("workspace_id = ?", workspaceID).
 		Where("is_active = ?", true).
 		Where("id IN (?)", bun.List(ids)).Scan(ctx); err != nil {
-		return nil, huma.Error500InternalServerError("failed to validate Social Set accounts")
+		return nil, huma.Error500InternalServerError("failed to validate channel group accounts")
 	}
 	if len(rows) != len(ids) {
 		return nil, huma.Error400BadRequest("one or more accounts are disconnected or outside this workspace")
@@ -479,7 +479,7 @@ func (h *SocialSetHandler) validateSocialSetAccountDefaults(ctx context.Context,
 	profile := strings.TrimSpace(input.DefaultOutputProfile)
 	if profile == "" && !accountSupportsTextCards(account, "") {
 		if len(context) > 0 {
-			return huma.Error400BadRequest("choose a format before setting Social Set defaults")
+			return huma.Error400BadRequest("choose a format before setting channel group defaults")
 		}
 		return nil
 	}
@@ -502,7 +502,7 @@ func (h *SocialSetHandler) validateSocialSetAccountDefaults(ctx context.Context,
 	}
 	if account.Platform == capabilities.ProviderDiscord {
 		if err := platform.ValidateDiscordEmbedPreset(input.DefaultSettings["embed"]); err != nil {
-			return huma.Error400BadRequest("Social Set embed is invalid: " + err.Error())
+			return huma.Error400BadRequest("the channel group's embed is invalid: " + err.Error())
 		}
 	}
 	if err := validateSocialSetDefaultSettings(resolved.Capability, input.DefaultSegmentSettings, context, capabilities.SettingScopeSegment); err != nil {
@@ -592,7 +592,7 @@ func ensureSocialSetNameAvailable(ctx context.Context, db bun.IDB, workspaceID, 
 	}
 	count, err := query.Count(ctx)
 	if err != nil {
-		return huma.Error500InternalServerError("failed to validate Social Set name")
+		return huma.Error500InternalServerError("failed to validate channel group name")
 	}
 	if count > 0 {
 		return huma.Error409Conflict("A channel group with this name already exists. Choose another name.")
@@ -604,9 +604,9 @@ func loadSocialSet(ctx context.Context, db bun.IDB, id string) (*models.SocialSe
 	var set models.SocialSet
 	if err := db.NewSelect().Model(&set).Where("id = ?", id).Scan(ctx); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, huma.Error404NotFound("Social Set not found")
+			return nil, huma.Error404NotFound("channel group not found")
 		}
-		return nil, huma.Error500InternalServerError("failed to load Social Set")
+		return nil, huma.Error500InternalServerError("failed to load channel group")
 	}
 	return &set, nil
 }
@@ -636,17 +636,17 @@ func loadSocialSetResponses(ctx context.Context, db bun.IDB, sets []models.Socia
 		Where("account.is_active = ?", true).
 		OrderExpr("membership.social_set_id ASC, membership.display_order ASC, membership.created_at ASC").
 		Scan(ctx, &rows); err != nil {
-		return nil, huma.Error500InternalServerError("failed to load Social Set accounts")
+		return nil, huma.Error500InternalServerError("failed to load channel group accounts")
 	}
 	bySet := map[string][]SocialSetAccountResponse{}
 	for _, row := range rows {
 		defaultSettings, err := decodeSocialSetDefaults(row.DefaultSettingsJSON)
 		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to decode Social Set settings")
+			return nil, huma.Error500InternalServerError("failed to decode channel group settings")
 		}
 		defaultSegmentSettings, err := decodeSocialSetDefaults(row.DefaultSegmentSettingsJSON)
 		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to decode Social Set post settings")
+			return nil, huma.Error500InternalServerError("failed to decode channel group post settings")
 		}
 		bySet[row.SocialSetID] = append(bySet[row.SocialSetID], SocialSetAccountResponse{
 			SocialAccountID: row.SocialAccountID, Platform: row.Platform,
@@ -681,17 +681,17 @@ func loadSocialSetSnapshot(ctx context.Context, db bun.IDB, workspaceID, setID s
 	if err := db.NewSelect().Model(&rows).
 		Where("social_set_id = ?", setID).
 		Order("display_order ASC", "created_at ASC").Scan(ctx); err != nil {
-		return nil, huma.Error500InternalServerError("failed to load Social Set accounts")
+		return nil, huma.Error500InternalServerError("failed to load channel group accounts")
 	}
 	inputs := make([]SocialSetAccountInput, 0, len(rows))
 	for _, row := range rows {
 		defaultSettings, err := decodeSocialSetDefaults(row.DefaultSettingsJSON)
 		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to decode Social Set settings")
+			return nil, huma.Error500InternalServerError("failed to decode channel group settings")
 		}
 		defaultSegmentSettings, err := decodeSocialSetDefaults(row.DefaultSegmentSettingsJSON)
 		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to decode Social Set post settings")
+			return nil, huma.Error500InternalServerError("failed to decode channel group post settings")
 		}
 		inputs = append(inputs, SocialSetAccountInput{
 			SocialAccountID: row.SocialAccountID, DefaultOutputProfile: row.DefaultOutputProfile,
