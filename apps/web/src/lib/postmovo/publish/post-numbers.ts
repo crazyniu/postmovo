@@ -132,6 +132,11 @@ export const tableKeys = [
 	'impressions'
 ] as const;
 
+/** What a card has room for: the first numbers that say something. */
+const cardKeys = ['seen', 'likes', 'comments', 'shares', 'saves', 'clicks', 'reach'] as const;
+export const cardNumbers = (numbers: PostNumbers) =>
+	cardKeys.filter((key) => (numbers[key] ?? 0) > 0).slice(0, 5);
+
 // An average over several channels would need each channel's own count of views.
 const averages: readonly NumberKey[] = ['viewDuration', 'viewedPart'];
 const summed = ['seen', 'engagement', ...numberKeys, ...detailKeys] as const;

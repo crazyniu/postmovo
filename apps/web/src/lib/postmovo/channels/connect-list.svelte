@@ -1,10 +1,12 @@
 <script lang="ts" generics="P extends { platform: string }">
-	// The networks in the New connection drawer: found by name or by what they
-	// are for, one line each. Choosing one goes straight to its sign-in.
+	// The networks to connect, in the New connection drawer and below the
+	// connected channels: found by name or by what they are for, one line each.
+	// Choosing one goes straight to its sign-in.
 	import { buttonVariants } from '@openpost/ui/components/button';
 	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import ListSearch from '#lib/components/list-search.svelte';
+	import { dotted } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { popularFirst } from '../channel-networks.ts';
 	import { networkType, networkTypeLabel, networkTypes } from '../connections/network-types.ts';
@@ -17,6 +19,7 @@
 		title,
 		enabled,
 		note,
+		factsOf,
 		onselect
 	}: {
 		providers: readonly P[];
@@ -24,6 +27,8 @@
 		enabled: (provider: P) => boolean;
 		/** Why the network can't connect right now, shown instead of its account kinds. */
 		note: (provider: P) => string;
+		/** How many of its channels are connected, and what can be posted there. */
+		factsOf?: (platform: string) => { connected: number; posts: readonly string[] };
 		onselect: (provider: P) => void;
 	} = $props();
 
@@ -70,6 +75,7 @@
 		<ul data-slot="choice-list" data-plain data-testid="provider-list">
 			{#each shown as provider (provider.platform)}
 				{@const open = enabled(provider)}
+				{@const facts = factsOf?.(provider.platform)}
 				<li>
 					<button
 						type="button"
@@ -85,8 +91,15 @@
 						/>
 						<span class="shrink-0">{title(provider)}</span>
 						<span class="min-w-0 flex-1 truncate text-muted-foreground"
-							>{open ? networkAccountKinds(provider.platform) : ''}</span
+							>{open
+								? dotted([networkAccountKinds(provider.platform), facts?.posts.join(', ')])
+								: ''}</span
 						>
+						{#if facts?.connected}
+							<span class="shrink-0 text-muted-foreground tabular-nums"
+								>{m.postmovo_home_channels_count({ count: facts.connected })}</span
+							>
+						{/if}
 						{#if open}
 							<span class={buttonVariants({ variant: 'ghost', size: 'sm' })}>
 								<ThemeIcon role="add" class="size-4" />{m.common_connect()}

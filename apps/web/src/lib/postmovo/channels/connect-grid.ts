@@ -1,3 +1,4 @@
+import type { CapabilityCatalog } from '@openpost/query-catalog';
 import { m } from '#lib/paraglide/messages.js';
 
 // Which kinds of account each network connects, shown under its name in the
@@ -34,6 +35,27 @@ const accountKinds = new Map<string, () => string>([
 
 export function networkAccountKinds(platform: string): string {
 	return accountKinds.get(platform)?.() ?? '';
+}
+
+const mediaWords = new Map<string, () => string>([
+	['text', () => m.workflows_response_text()],
+	['single_image', () => m.common_images()],
+	['multiple_images', () => m.common_images()],
+	['video', () => m.common_videos()],
+	['document', () => m.postmovo_connect_posts_documents()]
+]);
+
+/** What PostMovo can post to a network, in words, from what the server says it can. */
+export function postableKinds(
+	capabilities: NonNullable<CapabilityCatalog['capabilities']>,
+	platform: string
+): string[] {
+	const kinds = new Set(
+		capabilities
+			.filter((item) => item.provider === platform && !item.unavailable_reason)
+			.flatMap((item) => item.media_shapes ?? [])
+	);
+	return [...new Set([...mediaWords].flatMap(([kind, word]) => (kinds.has(kind) ? [word()] : [])))];
 }
 
 const reportedKinds = new Map<string, () => string>([

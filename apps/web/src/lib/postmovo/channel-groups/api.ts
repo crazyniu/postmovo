@@ -4,7 +4,7 @@ import { client } from '#lib/api/client.ts';
 import { apiProblem } from '#lib/errors.ts';
 import { queryAPI } from '#lib/query/api.ts';
 import { queryClient } from '#lib/query/client.ts';
-import { groupAccountsInput, type ChannelGroup } from './groups.ts';
+import { groupAccountIds, groupAccountsInput, type ChannelGroup } from './groups.ts';
 
 export function channelGroupsQueryOptions(workspaceId: string) {
 	return workspaceSocialSetsQueryOptions(queryAPI, workspaceId);
@@ -43,6 +43,17 @@ export async function saveChannelGroup(
 	} finally {
 		refresh(workspaceId);
 	}
+}
+
+/** Adds the accounts a group does not hold yet. */
+export async function addToChannelGroup(
+	workspaceId: string,
+	group: ChannelGroup,
+	accountIds: readonly string[]
+) {
+	const members = groupAccountIds(group);
+	const added = accountIds.filter((id) => !members.includes(id));
+	if (added.length) await saveChannelGroup(workspaceId, group, group.name, [...members, ...added]);
 }
 
 export async function deleteChannelGroup(workspaceId: string, id: string) {

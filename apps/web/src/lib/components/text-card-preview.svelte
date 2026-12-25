@@ -73,8 +73,8 @@
 	});
 </script>
 
-{#if request}
-	<div class="space-y-2 empty:hidden" aria-busy={result.loading}>
+{#if request && (result.error || (showImages && images.length))}
+	<div class="space-y-2" aria-busy={result.loading}>
 		{#if result.error}
 			<InlineNotice tone="error" message={result.error}>
 				{#snippet actions()}<Button variant="outline" onclick={() => preview.retry()}
