@@ -761,7 +761,7 @@ func (y *YouTubeAdapter) youtubeCaptionExists(ctx context.Context, accessToken, 
 		if err != nil {
 			return false, fmt.Errorf("youtube caption reconciliation: %w", err)
 		}
-		if err := youtubeAPIError(response); err != nil {
+		if err := youtubeExtraAPIError(response); err != nil {
 			return false, fmt.Errorf("youtube caption reconciliation: %w", err)
 		}
 		var captions youtubeCaptionsListResponse
@@ -799,7 +799,7 @@ func (y *YouTubeAdapter) insertYouTubeCaption(ctx context.Context, accessToken, 
 	if response.statusCode == http.StatusConflict && strings.EqualFold(youtubeErrorReason(response.body), "captionExists") {
 		return nil
 	}
-	return youtubeAPIError(response)
+	return youtubeExtraAPIError(response)
 }
 
 func buildYouTubeCaptionRequest(videoID string, req UploadMediaRequest) (*bytes.Buffer, string, error) {
@@ -900,13 +900,18 @@ func (y *YouTubeAdapter) setYouTubeThumbnail(ctx context.Context, accessToken, v
 	if err != nil {
 		return fmt.Errorf("youtube thumbnail upload: %w", err)
 	}
-	if resp.statusCode < 200 || resp.statusCode >= 300 {
+	extraErr := youtubeExtraAPIError(resp)
+	if extraErr != nil {
+		var answer *HTTPError
+		if errors.As(extraErr, &answer) && answer.StatusCode == http.StatusTooManyRequests {
+			return extraErr
+		}
 		_, domain := youtubeErrorDetail(resp.body)
 		if domain == "youtube.thumbnail" {
 			return &HTTPError{StatusCode: resp.statusCode, Code: youtubeThumbnailNeedsVerification}
 		}
 	}
-	return youtubeAPIError(resp)
+	return extraErr
 }
 
 func (y *YouTubeAdapter) startYouTubeResumableUpload(ctx context.Context, accessToken string, req UploadMediaRequest, metadata youtubeVideoInsertRequest, mediaSize int64) (string, error) {
@@ -1224,7 +1229,7 @@ func (y *YouTubeAdapter) insertYouTubePlaylistItem(ctx context.Context, accessTo
 	if err != nil {
 		return fmt.Errorf("youtube playlist insert: %w", err)
 	}
-	return youtubeAPIError(resp)
+	return youtubeExtraAPIError(resp)
 }
 
 func (y *YouTubeAdapter) youtubePlaylistItemExists(ctx context.Context, accessToken, playlistID, videoID string) (bool, error) {
@@ -1238,7 +1243,7 @@ func (y *YouTubeAdapter) youtubePlaylistItemExists(ctx context.Context, accessTo
 	if err != nil {
 		return false, fmt.Errorf("youtube playlist reconciliation: %w", err)
 	}
-	if err := youtubeAPIError(response); err != nil {
+	if err := youtubeExtraAPIError(response); err != nil {
 		return false, fmt.Errorf("youtube playlist reconciliation: %w", err)
 	}
 	var items youtubePlaylistItemsListResponse
@@ -1385,6 +1390,27 @@ func youtubeAPIError(response *youtubeHTTPResponse) error {
 		providerErr := err.(*HTTPError)
 		providerErr.Code = "youtube:daily_upload_quota_exceeded"
 		providerErr.RetryAfter = 0
+	}
+	return err
+}
+
+// youtubeExtraAPIError classifies Google's documented quota/rate responses on
+// post-upload extras as retryable, even when Google uses HTTP 403 rather than
+// 429. Keep the original provider status for diagnostics and leave the initial
+// video-upload quota policy untouched.
+func youtubeExtraAPIError(response *youtubeHTTPResponse) error {
+	err := youtubeAPIError(response)
+	if response.statusCode != http.StatusForbidden {
+		return err
+	}
+	switch youtubeErrorReason(response.body) {
+	case "quotaExceeded", "rateLimitExceeded", "userRateLimitExceeded", "dailyLimitExceeded", "concurrentLimitExceeded":
+		var answer *HTTPError
+		if errors.As(err, &answer) && answer.Code != "youtube:daily_upload_quota_exceeded" {
+			answer.providerStatus = answer.StatusCode
+			answer.StatusCode = http.StatusTooManyRequests
+			answer.Code = "youtube:extra_rate_limited"
+		}
 	}
 	return err
 }
