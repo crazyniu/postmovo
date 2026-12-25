@@ -300,3 +300,18 @@ it('keeps following the post while an account has people tagged on its files', (
 	expect(host.variants.get('bsky')?.p1).toMatchObject({ mediaInherited: false });
 	expect(media.isFitDerived('bsky', 'p1')).toBe(true);
 });
+
+it('follows the post again only with a stored list that was made from it', () => {
+	const { host, media } = setup();
+	const own = (...mediaIds: string[]) => ({ p1: { mediaIds, mediaInherited: false } as never });
+	host.variants.set('bsky', own('small')).set('chosen', own('big'));
+	media.followStoredLists({ bsky: { p1: ['big'] } });
+	expect(media.madeFrom('bsky', 'p1')).toEqual(['big']);
+	expect(media.madeFrom('chosen', 'p1')).toBeNull();
+
+	host.posts = [{ key: 'p1', mediaIds: ['new'] }];
+	media.releaseStaleFits();
+	expect(host.variants.get('bsky')?.p1).toMatchObject({ mediaInherited: true, mediaIds: ['new'] });
+	// The same file as the post's, but somebody chose it for this account.
+	expect(host.getVariantMediaIds('chosen', 'p1')).toEqual(['big']);
+});

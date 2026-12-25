@@ -21,7 +21,8 @@ type AccountPerformance struct {
 	PublicationCount int           `json:"publication_count"`
 	Visibility       MetricSummary `json:"visibility"`
 	Engagement       MetricSummary `json:"engagement"`
-	RatedEngagement  MetricSummary `json:"rated_engagement" doc:"Engagement of the posts that also report visibility; divide it by visibility for the engagement rate"`
+	RatedEngagement  MetricSummary `json:"rated_engagement" doc:"Engagement of the posts that also report visibility; divide it by rated_visibility for the engagement rate"`
+	RatedVisibility  MetricSummary `json:"rated_visibility" doc:"Visibility of the posts that also report engagement"`
 	Followers        *int64        `json:"followers,omitempty"`
 	FollowerDelta    *int64        `json:"follower_delta,omitempty"`
 	Status           string        `json:"status"`
@@ -53,11 +54,13 @@ func addVisibility(summary *MetricSummary, visibility *ContentVisibility) {
 	}
 }
 
-// addRatedEngagement leaves out posts whose network reports no visibility: their
-// engagement over the other posts' views would inflate the rate.
-func addRatedEngagement(summary *MetricSummary, visibility *ContentVisibility, values platform.AnalyticsValues) {
+// addRated adds a post with engagement to both sides of the engagement rate, if
+// its network reports visibility too. Both sides cover the same posts: engagement
+// over the other posts' views would inflate the rate, views alone would dilute it.
+func addRated(engagement, seen *MetricSummary, visibility *ContentVisibility, values platform.AnalyticsValues) {
 	if visibility != nil {
-		addSummaryValue(summary, platform.EngagementTotal(values))
+		addSummaryValue(engagement, platform.EngagementTotal(values))
+		addVisibility(seen, visibility)
 	}
 }
 
@@ -87,7 +90,7 @@ func buildAccountPerformance(content []ContentOverview, accounts []AccountOvervi
 		if platform.HasEngagementMetric(values) {
 			row.Engagement.Value += platform.EngagementTotal(values)
 			row.Engagement.Measured++
-			addRatedEngagement(&row.RatedEngagement, item.Visibility, values)
+			addRated(&row.RatedEngagement, &row.RatedVisibility, item.Visibility, values)
 		}
 	}
 	ids := make([]string, 0, len(byID))

@@ -776,6 +776,7 @@
 		);
 		return () => unsavedChanges?.clear(unsavedChangesKey);
 	});
+	composerWindow?.guardBack(() => isSubmitting || savingChanges || composerWorkspaceStateDirty);
 	// PostMovo fork: closing while a file uploads asks first; the draft itself stays.
 	const pendingUploadCount = $derived(composerMedia.pasteMediaUploads.length);
 	$effect(() => {
@@ -1352,6 +1353,9 @@
 			formatLockedByAccount,
 			scheduleOverridesByAccount,
 			variants: variantEntries,
+			mediaMadeFrom: variantEntries.map(([accountId]) =>
+				posts.map((post) => composerMedia.madeFrom(String(accountId), post.key))
+			),
 			mediaAltTexts: Array.from(composerMedia.mediaAltTexts.entries()),
 			linkUrl,
 			settingsByAccount,
@@ -2153,6 +2157,7 @@
 				settingsForAccount,
 				getVariantContent,
 				getVariantMediaIds,
+				mediaMadeFrom: composerMedia.madeFrom,
 				nativeDescriptionKey,
 				joinedDescriptionKey,
 				authoredJoinedBody
@@ -2180,7 +2185,7 @@
 		captionMentionsByAccount = hydrated.captionMentionsByAccount;
 		settingsByAccount = hydrated.settingsByAccount;
 		variants = normalizeVariantsMap(hydrated.variants, posts);
-		composerMedia.followStoredLists();
+		composerMedia.followStoredLists(hydrated.mediaMadeFrom);
 		segmentSettingsByPost = hydrated.segmentSettingsByPost;
 		mediaSettingsByAccount = hydrated.mediaSettingsByAccount;
 	}

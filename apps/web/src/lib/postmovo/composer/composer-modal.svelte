@@ -5,7 +5,7 @@
 	// own navigation guard. The composer's code loads once the page is quiet, so
 	// the first New post opens at once.
 	import { onMount, untrack } from 'svelte';
-	import { beforeNavigate, goto } from '$app/navigation';
+	import { beforeNavigate, goto, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import * as Drawer from '@openpost/ui/components/drawer';
 	import { sidebarPreferences } from '#lib/stores/sidebar-preferences.svelte.ts';
@@ -33,15 +33,35 @@
 	// The kind is fixed while open: saving a new post moves the dialog's URL to
 	// the draft without remounting the composer.
 	let mode = $state.raw<ComposerModalTarget | null>(null);
+	// The dialog's own address, for the moment Back has taken it out of the browser.
+	let address = $state.raw<typeof page.shallow>(null);
+	// Whether the navigation that ends the dialog went through the guards.
+	let released = $state(false);
+	let holdsWork = () => false;
+	onNavigate((navigation) => {
+		if (!navigation.shallow) released = true;
+	});
 	$effect.pre(() => {
 		const next = target;
+		const shown = page.shallow;
+		const asked = released;
 		untrack(() => {
 			if (next) {
-				if (!mode) mode = next;
+				address = shown;
+				if (!mode) {
+					mode = next;
+					released = false;
+				}
 				return;
 			}
 			if (!mode) return;
+			// Back asks nobody. The dialog takes its address back and leaves like by its Close button.
+			if (!asked && address && holdsWork()) {
+				void goto(address.url.href, { shallow: true }).then(close, close);
+				return;
+			}
 			mode = null;
+			holdsWork = () => false;
 			// Back closes the dialog too, so a reload must not bring it back.
 			sidebarPreferences.leaveComposer();
 			// The page underneath stayed mounted: show what the composer saved.
@@ -56,14 +76,15 @@
 
 	provideComposerModal({
 		get url() {
-			return page.shallow?.url ?? page.url;
+			return (target ? page.shallow : address)?.url ?? page.url;
 		},
 		get params() {
-			return page.shallow?.params ?? {};
+			return (target ? page.shallow : address)?.params ?? {};
 		},
 		close,
 		startOver,
-		openPost
+		openPost,
+		guardBack: (check) => (holdsWork = check)
 	});
 
 	function startOver() {

@@ -5610,8 +5610,10 @@ export interface components {
             publication_count: number;
             /** Format: int64 */
             published: number;
-            /** @description Engagement of the posts that also report visibility; divide it by visibility for the engagement rate */
+            /** @description Engagement of the posts that also report visibility; divide it by rated_visibility for the engagement rate */
             rated_engagement: components["schemas"]["MetricSummary"];
+            /** @description Visibility of the posts that also report engagement */
+            rated_visibility: components["schemas"]["MetricSummary"];
             status: string;
             username: string;
             visibility: components["schemas"]["MetricSummary"];
@@ -9868,6 +9870,7 @@ export interface components {
             /** Format: int64 */
             published: number;
             rated_engagement: components["schemas"]["MetricSummary"];
+            rated_visibility: components["schemas"]["MetricSummary"];
             visibility: components["schemas"]["MetricSummary"];
         };
         PostFormat: {
@@ -9880,6 +9883,7 @@ export interface components {
             /** Format: int64 */
             published: number;
             rated_engagement: components["schemas"]["MetricSummary"];
+            rated_visibility: components["schemas"]["MetricSummary"];
             visibility: components["schemas"]["MetricSummary"];
         };
         PostHour: {
@@ -9893,6 +9897,7 @@ export interface components {
             /** Format: int64 */
             published: number;
             rated_engagement: components["schemas"]["MetricSummary"];
+            rated_visibility: components["schemas"]["MetricSummary"];
             visibility: components["schemas"]["MetricSummary"];
             /**
              * Format: int64
@@ -12475,8 +12480,10 @@ export interface components {
             impressions: components["schemas"]["MetricSummary"];
             /** Format: int64 */
             published: number;
-            /** @description Engagement of the posts that also report visibility; divide it by visibility for the engagement rate */
+            /** @description Engagement of the posts that also report visibility; divide it by rated_visibility for the engagement rate */
             rated_engagement: components["schemas"]["MetricSummary"];
+            /** @description Visibility of the posts that also report engagement */
+            rated_visibility: components["schemas"]["MetricSummary"];
             reach: components["schemas"]["MetricSummary"];
             shares: components["schemas"]["MetricSummary"];
             views: components["schemas"]["MetricSummary"];

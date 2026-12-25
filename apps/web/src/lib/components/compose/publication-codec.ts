@@ -45,6 +45,18 @@ const captionMentionsSchema = z.object({
 	mentions: z.unknown()
 });
 
+/**
+ * Kept with an account's own files: the post's files they were made from, one
+ * list per post that the segment holds, null where somebody chose the files.
+ */
+const MADE_FROM_KEY = 'media_from_post';
+const madeFromSchema = z.array(z.array(z.string()).nullable());
+
+function readMadeFrom(segment: { settings?: ProviderSettings } | undefined, index: number) {
+	const parsed = madeFromSchema.safeParse(segment?.settings?.[MADE_FROM_KEY]);
+	return parsed.success ? parsed.data[index] : undefined;
+}
+
 export function nativeDescriptionKeyForProvider(
 	platform: string,
 	previewFormat: string
@@ -107,6 +119,8 @@ export interface HydratedCanonicalPublication {
 	captionMentionsByAccount: Record<string, CaptionMentionsEntry | null>;
 	settingsByAccount: Record<string, ComposerSettings>;
 	variants: Map<string, Record<string, VariantPost>>;
+	/** The post's files an account's list was made from, by account and post. */
+	mediaMadeFrom: Record<string, Record<string, string[]>>;
 	segmentSettingsByPost: Record<string, Record<string, ComposerSettings>>;
 	mediaSettingsByAccount: Record<string, Record<string, ComposerSettings>>;
 }
@@ -171,6 +185,7 @@ export function hydrateCanonicalPublication(
 		(left, right) => left.position - right.position
 	);
 	const hydratedVariants = new Map(existingVariants);
+	const mediaMadeFrom: Record<string, Record<string, string[]>> = {};
 	for (const rendition of renditions) {
 		const record: Record<string, VariantPost> = {};
 		let hasOverride = false;
@@ -201,6 +216,14 @@ export function hydrateCanonicalPublication(
 				? false
 				: (joinedSource?.media_inherited ?? renditionSegment?.media_inherited ?? true);
 			if (!contentInherited || !mediaInherited) hasOverride = true;
+			const madeFrom = joinedSource
+				? readMadeFrom(rendition.segments?.[0], index)
+				: readMadeFrom(renditionSegment, 0);
+			if (madeFrom && !mediaInherited)
+				mediaMadeFrom[rendition.social_account_id] = {
+					...mediaMadeFrom[rendition.social_account_id],
+					[post.key]: madeFrom
+				};
 			record[post.key] = {
 				content: suppressLegacyContinuation
 					? ''
@@ -266,9 +289,11 @@ export function hydrateCanonicalPublication(
 				continue;
 			}
 			hydratedSegmentIDs.add(segment.publication_segment_id);
+			const settings = { ...segment.settings };
+			delete settings[MADE_FROM_KEY];
 			segmentSettingsByPost[post.key] = {
 				...(segmentSettingsByPost[post.key] ?? {}),
-				[rendition.social_account_id]: parseComposerSettingsRecord(segment.settings ?? {})
+				[rendition.social_account_id]: parseComposerSettingsRecord(settings)
 			};
 			for (const media of segment.media ?? []) {
 				const mediaSettings = parseComposerSettingsRecord(media.settings ?? {});
@@ -307,6 +332,7 @@ export function hydrateCanonicalPublication(
 		captionMentionsByAccount,
 		settingsByAccount,
 		variants: hydratedVariants,
+		mediaMadeFrom,
 		segmentSettingsByPost,
 		mediaSettingsByAccount
 	};
@@ -353,6 +379,7 @@ export interface BuildComposerPublicationPayloadInput<
 	settingsForAccount: (account: TAccount) => ComposerSettings;
 	getVariantContent: (accountId: string, postKey: string) => string | null;
 	getVariantMediaIds: (accountId: string, postKey: string) => string[] | null;
+	mediaMadeFrom: (accountId: string, postKey: string) => string[] | null;
 	nativeDescriptionKey: (account: TAccount) => string | undefined;
 	joinedDescriptionKey: (account: TAccount) => string | undefined;
 	authoredJoinedBody: (account: TAccount) => string;
@@ -387,6 +414,7 @@ export function buildComposerPublicationPayload<
 		settingsForAccount,
 		getVariantContent,
 		getVariantMediaIds,
+		mediaMadeFrom,
 		nativeDescriptionKey,
 		joinedDescriptionKey,
 		authoredJoinedBody
@@ -500,12 +528,17 @@ export function buildComposerPublicationPayload<
 				if (Object.keys(settings).length > 0) nextMedia.settings = settings;
 				return nextMedia;
 			});
+			const madeFrom = sourcePosts.map((post) =>
+				mediaMadeFrom(rendition.social_account_id, post.key)
+			);
 			const renditionSegment: ComposerRenditionSegment = {
 				...segment,
 				body,
 				media_inherited: mediaInherited,
 				media: mediaInherited ? segment.media : media
 			};
+			if (madeFrom.some(Boolean))
+				renditionSegment.settings = { ...segment.settings, [MADE_FROM_KEY]: madeFrom };
 			if (joinsSegments) {
 				renditionSegment.source_overrides = sourcePosts.map((post, sourceIndex) => {
 					const variant = source[post.key];

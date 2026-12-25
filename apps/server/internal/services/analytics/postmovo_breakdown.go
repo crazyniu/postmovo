@@ -22,6 +22,7 @@ type PostGroup struct {
 	Metrics         map[string]MetricSummary `json:"metrics" doc:"Totals of likes, comments, shares, saves, clicks, views, impressions and reach, for those the networks report"`
 	Engagement      MetricSummary            `json:"engagement"`
 	RatedEngagement MetricSummary            `json:"rated_engagement"`
+	RatedVisibility MetricSummary            `json:"rated_visibility"`
 	Visibility      MetricSummary            `json:"visibility"`
 }
 
@@ -70,7 +71,7 @@ func (group *PostGroup) add(item ContentOverview) {
 	values := compatibleContentValues(item.Metrics, item.MetricMetadata)
 	if platform.HasEngagementMetric(values) {
 		addSummaryValue(&group.Engagement, platform.EngagementTotal(values))
-		addRatedEngagement(&group.RatedEngagement, visibility, values)
+		addRated(&group.RatedEngagement, &group.RatedVisibility, visibility, values)
 	}
 	if group.Metrics == nil {
 		group.Metrics = map[string]MetricSummary{}

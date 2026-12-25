@@ -69,7 +69,8 @@ func TestReactionsStandInForLikesWhenSorting(t *testing.T) {
 }
 
 // X and LinkedIn report impressions, never views, and Telegram reports neither.
-func TestEngagementRateCoversOnlyPostsThatReportVisibility(t *testing.T) {
+// Views without engagement stay out of the rate, and a measured zero counts.
+func TestEngagementRateCoversOnlyPostsThatReportBoth(t *testing.T) {
 	t.Parallel()
 	count := platform.AnalyticsMetricMetadata{Unit: platform.AnalyticsMetricUnitCount, Aggregation: platform.AnalyticsMetricAggregationLifetimeTotal}
 	post := func(id, provider string, values platform.AnalyticsValues) ContentOverview {
@@ -86,21 +87,32 @@ func TestEngagementRateCoversOnlyPostsThatReportVisibility(t *testing.T) {
 		post("seen", "x", platform.AnalyticsValues{platform.MetricImpressions: 1000, platform.MetricLikes: 10}),
 		post("viewed", "threads", platform.AnalyticsValues{platform.MetricViews: 100, platform.MetricLikes: 5}),
 		post("unseen", "telegram", platform.AnalyticsValues{platform.MetricLikes: 500}),
+		post("watched", "threads", platform.AnalyticsValues{platform.MetricViews: 900}),
+		post("quiet", "x", platform.AnalyticsValues{platform.MetricImpressions: 50, platform.MetricLikes: 0}),
 	}
 	projectContentVisibility(content)
 
 	summary := summarizeWholeAccountContent(content)
-	require.Equal(t, MetricSummary{Value: 515, Measured: 3}, summary.Engagement)
-	require.Equal(t, MetricSummary{Value: 1100, Measured: 2}, summary.Visibility)
-	require.Equal(t, MetricSummary{Value: 15, Measured: 2}, summary.RatedEngagement)
+	require.Equal(t, MetricSummary{Value: 515, Measured: 4}, summary.Engagement)
+	require.Equal(t, MetricSummary{Value: 2050, Measured: 4}, summary.Visibility)
+	require.Equal(t, MetricSummary{Value: 15, Measured: 3}, summary.RatedEngagement)
+	require.Equal(t, MetricSummary{Value: 1150, Measured: 3}, summary.RatedVisibility)
+	rated := map[string][2]MetricSummary{}
 	for _, row := range buildAccountPerformance(content, nil) {
-		if row.Platform == "telegram" {
-			require.Zero(t, row.RatedEngagement)
-		} else {
-			require.Equal(t, row.Engagement, row.RatedEngagement)
-		}
+		rated[row.Platform] = [2]MetricSummary{row.RatedEngagement, row.RatedVisibility}
 	}
+	require.Equal(t, map[string][2]MetricSummary{
+		"x":        {{Value: 10, Measured: 2}, {Value: 1050, Measured: 2}},
+		"threads":  {{Value: 5, Measured: 1}, {Value: 100, Measured: 1}},
+		"telegram": {},
+	}, rated)
+	var group PostGroup
+	for _, item := range content {
+		group.add(item)
+	}
+	require.Equal(t, summary.RatedEngagement, group.RatedEngagement)
+	require.Equal(t, summary.RatedVisibility, group.RatedVisibility)
 
 	orderContentOverviews(content, "engagement_rate")
-	require.Equal(t, []string{"viewed", "seen", "unseen"}, []string{content[0].PublicationID, content[1].PublicationID, content[2].PublicationID})
+	require.Equal(t, []string{"viewed", "seen"}, []string{content[0].PublicationID, content[1].PublicationID})
 }

@@ -11,7 +11,7 @@ export type PostHour = Schemas['PostHour'];
 export type EngagementPace = Schemas['EngagementPace'];
 type Group = Pick<
 	PostDay,
-	'published' | 'metrics' | 'engagement' | 'rated_engagement' | 'visibility'
+	'published' | 'metrics' | 'engagement' | 'rated_engagement' | 'rated_visibility' | 'visibility'
 >;
 type Measured = { value: number; measured: number };
 
@@ -40,12 +40,14 @@ export function together(groups: readonly Group[]): Group {
 		metrics: {},
 		engagement: nothing,
 		rated_engagement: nothing,
+		rated_visibility: nothing,
 		visibility: nothing
 	};
 	for (const group of groups) {
 		total.published += group.published;
 		total.engagement = plus(total.engagement, group.engagement);
 		total.rated_engagement = plus(total.rated_engagement, group.rated_engagement);
+		total.rated_visibility = plus(total.rated_visibility, group.rated_visibility);
 		total.visibility = plus(total.visibility, group.visibility);
 		for (const key of metricKeys) {
 			const metric = group.metrics[key];
@@ -55,7 +57,8 @@ export function together(groups: readonly Group[]): Group {
 	return total;
 }
 
-export const rateOf = (group: Group) => engagementRate(group.rated_engagement, group.visibility);
+export const rateOf = (group: Group) =>
+	engagementRate(group.rated_engagement, group.rated_visibility);
 
 function grouped<Key, Item>(items: readonly Item[], keyOf: (item: Item) => Key): Map<Key, Item[]> {
 	const groups = new Map<Key, Item[]>();

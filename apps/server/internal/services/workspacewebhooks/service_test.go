@@ -351,6 +351,49 @@ func TestResendDuringASlowRequestWaitsForItsAnswer(t *testing.T) {
 	}
 }
 
+// An attempt that outlived its lease, on a server that was asleep for a while.
+func TestALateFailureLeavesTheMessageToTheNextAttempt(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	service, db, _, _ := newTestService(t, http.StatusNoContent)
+	var slept atomic.Int64
+	service.now = func() time.Time { return time.Now().UTC().Add(time.Duration(slept.Load())) }
+	arrived := make(chan struct{})
+	answers := []chan int{make(chan int), make(chan int)}
+	var requests atomic.Int32
+	slow := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		answer := answers[requests.Add(1)-1]
+		arrived <- struct{}{}
+		w.WriteHeader(<-answer)
+	}))
+	t.Cleanup(slow.Close)
+	t.Cleanup(func() { close(answers[0]); close(answers[1]) })
+	service.httpClient = slow.Client()
+	deliveryID, payload := queuedDelivery(t, service, db, slow.URL)
+	attempt := func() <-chan error {
+		ended := make(chan error, 1)
+		go func() { ended <- service.HandleJob(ctx, payload) }()
+		<-arrived
+		return ended
+	}
+
+	first := attempt()
+	slept.Store(int64(sendingLease + time.Second))
+	second := attempt()
+	answers[0] <- http.StatusBadGateway
+	require.Error(t, <-first)
+	require.ErrorIs(t, service.HandleJob(ctx, payload), ErrSending, "the second attempt is still on its way")
+
+	answers[1] <- http.StatusNoContent
+	require.NoError(t, <-second)
+	require.EqualValues(t, 2, requests.Load())
+	deliveries, err := service.Deliveries(ctx, "ws-1", "", 0)
+	require.NoError(t, err)
+	require.Equal(t, deliveryID, deliveries[0].ID)
+	require.Equal(t, StatusDelivered, deliveries[0].Status)
+	require.Equal(t, 1, deliveries[0].AttemptCount, "the late failure does not count")
+}
+
 func TestAMessageIsFreeAgainWhenItsAttemptNeverEnded(t *testing.T) {
 	t.Parallel()
 	service, db, server, got := newTestService(t, http.StatusNoContent)

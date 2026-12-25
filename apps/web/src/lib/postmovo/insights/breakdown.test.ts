@@ -9,7 +9,9 @@ import {
 	metricOf,
 	overTime,
 	rateByPace,
+	rateOf,
 	stepLength,
+	together,
 	type PostDay
 } from './breakdown.ts';
 import { followerLines } from './followers.ts';
@@ -23,6 +25,7 @@ const day = (platform: string, date: string, published: number, rate = 5): PostD
 	metrics: { likes: measured(published * rate), saves: none },
 	engagement: measured(published * rate),
 	rated_engagement: measured(published * rate),
+	rated_visibility: measured(published * 100),
 	visibility: measured(published * 100)
 });
 
@@ -37,6 +40,18 @@ describe('posts by network and day', () => {
 		expect(second.platform).toBe('youtube');
 		expect(metricOf(first.total, 'likes')).toBe(15);
 		expect(metricOf(first.total, 'saves')).toBeUndefined();
+	});
+
+	it('rates only posts that report both engagement and views', () => {
+		const watched = {
+			...day('youtube', '2026-12-01', 9),
+			engagement: none,
+			rated_engagement: none,
+			rated_visibility: none
+		};
+		const all = together([day('instagram', '2026-12-01', 1), watched]);
+		expect(all.visibility.value).toBe(1000);
+		expect(rateOf(all)).toBe(5);
 	});
 
 	it('cuts a range into days, weeks or months and keeps the empty steps', () => {
@@ -92,6 +107,7 @@ describe('hours, formats and changes', () => {
 		metrics: {},
 		engagement: { value: engagement, measured: posts },
 		rated_engagement: none,
+		rated_visibility: none,
 		visibility: none
 	});
 

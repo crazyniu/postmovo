@@ -52,7 +52,8 @@ func TestMCPAnalyticsReportLeavesOutWhatNoNetworkReported(t *testing.T) {
 		PublicationTotal: 2,
 		Summary: analyticsservice.Summary{
 			Published:       3,
-			Visibility:      analyticsservice.MetricSummary{Value: 400, Measured: 2},
+			Visibility:      analyticsservice.MetricSummary{Value: 500, Measured: 3},
+			RatedVisibility: analyticsservice.MetricSummary{Value: 400, Measured: 2},
 			RatedEngagement: analyticsservice.MetricSummary{Value: 20, Measured: 2},
 			Followers:       analyticsservice.MetricSummary{Value: 90, Measured: 1, Delta: &change},
 		},
@@ -81,7 +82,7 @@ func TestMCPAnalyticsReportLeavesOutWhatNoNetworkReported(t *testing.T) {
 	require.Nil(t, validateMCPToolOutput(mcpToolAnalytics, map[string]any{"structuredContent": report}))
 	encoded, err := json.Marshal(report)
 	require.NoError(t, err)
-	require.Contains(t, string(encoded), `"totals":{"published":3,"views":400,`)
+	require.Contains(t, string(encoded), `"totals":{"published":3,"views":500,`)
 }
 
 func TestMCPErrorsNameTheWayOut(t *testing.T) {

@@ -18,6 +18,8 @@ export type ComposerModal = Place & {
 	startOver(): void;
 	/** Replaces the finished post with a stored one in the same dialog. */
 	openPost(id: string): void;
+	/** The browser's Back button asks no navigation guard: whether the post holds work it would drop. */
+	guardBack(holdsWork: () => boolean): void;
 };
 
 export type ComposerModalTarget = { kind: 'new' } | { kind: 'edit'; id: string };

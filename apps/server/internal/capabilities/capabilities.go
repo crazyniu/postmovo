@@ -2542,8 +2542,9 @@ func splitSettingItems(value string) []string {
 
 // validateUnsupportedSettings flags provider settings that are not in the
 // capability catalog. Mention metadata is validated by the publication text
-// owners, not the provider settings catalog. Null values clear stored settings
-// and do not request a provider feature.
+// owners, not the provider settings catalog, and media_from_post is the
+// composer's note on which of the post's files an account's own were made from.
+// Null values clear stored settings and do not request a provider feature.
 func validateUnsupportedSettings(capability Capability, settings map[string]any) []ValidationIssue {
 	if len(settings) == 0 {
 		return nil
@@ -2555,7 +2556,7 @@ func validateUnsupportedSettings(capability Capability, settings map[string]any)
 	issues := []ValidationIssue{}
 	for key, value := range settings {
 		key = strings.TrimSpace(key)
-		if value == nil || key == "" || key == "attachment_requirement" || key == "mentions" || key == "caption_mentions" {
+		if value == nil || key == "" || key == "attachment_requirement" || key == "mentions" || key == "caption_mentions" || key == "media_from_post" {
 			continue
 		}
 		if _, ok := known[key]; ok {
