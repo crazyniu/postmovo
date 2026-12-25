@@ -64,7 +64,7 @@ export function rangeDays(
 }
 
 // Engagement per view, as a percentage; null until both are measured. Both have
-// to cover the same posts, so callers pass rated_engagement, not all engagement.
+// to cover the same posts, so callers pass rated_engagement and rated_visibility.
 export function engagementRate(engagement: Measured, views: Measured): number | null {
 	if (engagement.measured === 0 || views.measured === 0 || views.value <= 0) return null;
 	return (engagement.value / views.value) * 100;
