@@ -73,13 +73,14 @@
 	});
 </script>
 
+<!-- It waits in the page before any drawer opens, so it has to stand above them. -->
 <Tooltip.Root bind:open={() => open, (next) => !next && hide()}>
 	<Tooltip.Content
 		customAnchor={place}
 		side="bottom"
 		align="start"
 		role="alert"
-		class="pointer-events-none"
+		class="pointer-events-none z-60"
 	>
 		{text}
 	</Tooltip.Content>

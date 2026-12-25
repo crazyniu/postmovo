@@ -108,6 +108,12 @@
 		scrollbar-color: #2b2a2a #0e0e0e;
 	}
 
+	/* Tooltips stand outside this frame and would be dark on dark in the light scheme. */
+	:global(html:has(.auth-shell) [data-slot='tooltip-content']) {
+		--foreground: #ffffff;
+		--background: #0e0e0e;
+	}
+
 	.auth-shell {
 		--background: #0e0e0e;
 		--foreground: #ffffff;

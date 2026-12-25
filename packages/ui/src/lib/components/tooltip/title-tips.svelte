@@ -113,7 +113,12 @@
 </script>
 
 <Root bind:open={() => open, (next) => !next && hide()}>
-	<Content customAnchor={place} class="pointer-events-none break-words whitespace-pre-line" aria-hidden="true">
+	<!-- It waits in the page before any drawer opens, so it has to stand above them. -->
+	<Content
+		customAnchor={place}
+		class="pointer-events-none z-60 break-words whitespace-pre-line"
+		aria-hidden="true"
+	>
 		{text}
 	</Content>
 </Root>
