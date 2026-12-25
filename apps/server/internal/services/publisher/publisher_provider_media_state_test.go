@@ -215,3 +215,26 @@ func TestPublisherRefreshesExpiredReadyXMedia(t *testing.T) {
 	require.Equal(t, "x-media-2", upload())
 	require.Equal(t, 2, adapter.uploads)
 }
+
+// refusingAdapter takes the video and refuses its captions.
+type refusingAdapter struct{ fakeResumablePublisherAdapter }
+
+func (*refusingAdapter) UploadMediaResumable(_ context.Context, _, _ string, _ platform.UploadMediaRequest, state platform.ResumableMediaUploadState, checkpoint platform.MediaUploadCheckpoint) (string, error) {
+	state.ProviderMediaID, state.Refused = "video-1", []string{"youtube:caption_refused"}
+	return state.ProviderMediaID, checkpoint(state)
+}
+
+func TestAPublishedChannelSaysWhatItsNetworkLeftOut(t *testing.T) {
+	t.Parallel()
+	srv := newMediaFixture(t, "youtube", "video", `{"privacy":"private","category_id":"22"}`,
+		models.MediaAttachment{ID: "video", FilePath: "uploads/video.mp4", MimeType: "video/mp4"})
+	videoID, err := srv.upload(t, &refusingAdapter{})
+	require.NoError(t, err)
+	require.NoError(t, srv.service.completeRendition(t.Context(), &srv.publication, &srv.rendition, videoID, "https://www.youtube.com/watch?v=video-1", time.Now().UTC()))
+
+	var published models.Rendition
+	require.NoError(t, srv.db.NewSelect().Model(&published).Where("id = ?", srv.rendition.ID).Scan(t.Context()))
+	require.Equal(t, models.RenditionStatusPublished, published.Status)
+	require.Equal(t, "YouTube published the video without your caption file. Add captions in YouTube Studio.", published.ErrorMessage)
+	require.Empty(t, published.ErrorCode, "nothing failed")
+}

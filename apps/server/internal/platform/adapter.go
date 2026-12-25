@@ -612,6 +612,9 @@ type ResumableMediaUploadState struct {
 	LastCheckedAt       time.Time
 	Status              MediaUploadStatus
 	RetryClassification MediaRetryClassification
+	// Refused names the extras (cover, captions, playlist) the network did not
+	// take although the video is out, each by its stable failure code.
+	Refused []string
 }
 
 type MediaUploadCheckpoint func(state ResumableMediaUploadState) error

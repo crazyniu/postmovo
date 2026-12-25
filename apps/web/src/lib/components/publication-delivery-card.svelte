@@ -72,7 +72,8 @@
 		failed || retriesItself
 			? serverWords(errorMessage || rendition.error_message || delivery?.terminal_reason || '') ||
 					m.activity_unknown_failure()
-			: ''
+			: // It is out, but its network left out the cover, the captions or the playlist.
+				serverWords(rendition.status === 'published' ? (rendition.error_message ?? '') : '')
 	);
 	const tone = $derived.by(() => {
 		if (['live', 'published', 'success'].includes(presentedState)) return 'success' as const;
