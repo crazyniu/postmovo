@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { joinPostText } from '@openpost/platform-text/mentions';
-import { linksInPart, splitText } from './split-text';
+import { linksInPart, splitText, threadSplitKey } from './split-text';
 
 const letters = (text: string) => [...text].length;
 const bodies = (body: string, limit: number) =>
@@ -79,5 +79,35 @@ describe('splitText', () => {
 		expect(parts[0].mentions).toEqual([]);
 		expect(parts[1].mentions).toEqual([{ start: 9, end: 22, text: '@anna.example', target }]);
 		expect(joinPostText(parts)).toEqual({ body, mentions });
+	});
+});
+
+describe('threadSplitKey', () => {
+	const posts = [
+		{ key: 'p1', content: 'First', mediaIds: [] },
+		{ key: 'p2', content: 'Second', mediaIds: [] }
+	];
+	const original = JSON.stringify({ draft: posts, variants: [], segmentSettingsByPost: {} });
+	it('allows restoring an unchanged auto-split draft', () => {
+		expect(threadSplitKey(posts, original)).toBe(threadSplitKey(posts, original));
+	});
+	it('does not consider account-specific edits unchanged', () => {
+		const changed = JSON.stringify({
+			draft: posts,
+			variants: [['x', { p2: { content: 'Own second part', contentInherited: false } }]],
+			segmentSettingsByPost: {}
+		});
+		expect(threadSplitKey(posts, changed)).not.toBe(threadSplitKey(posts, original));
+	});
+	it('keeps edited segment settings and replaced parts distinct', () => {
+		const changed = JSON.stringify({
+			draft: posts,
+			variants: [],
+			segmentSettingsByPost: { p2: { x: { reply_settings: 'mentionedUsers' } } }
+		});
+		expect(threadSplitKey(posts, changed)).not.toBe(threadSplitKey(posts, original));
+		expect(threadSplitKey([{ ...posts[0], key: 'replacement' }, posts[1]], original)).not.toBe(
+			threadSplitKey(posts, original)
+		);
 	});
 });

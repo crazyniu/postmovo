@@ -136,7 +136,7 @@
 	import { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
 	import { catalogWords } from '#lib/postmovo/composer/catalog-words.svelte.ts';
 	import { leadingSettings } from '#lib/postmovo/composer/leading-settings.ts';
-	import { linksInPart, splitText } from '#lib/postmovo/composer/split-text.ts';
+	import { linksInPart, splitText, threadSplitKey } from '#lib/postmovo/composer/split-text.ts';
 	import { titleFromText, youtubeTitle } from '#lib/postmovo/composer/title-from-text.ts';
 	import SaveIndicator from './save-indicator.svelte';
 	import AccountStrip from '#lib/postmovo/composer/account-strip.svelte';
@@ -3951,8 +3951,9 @@
 
 	// The post before it was cut, so switching back returns it as it was.
 	let beforeSplit: { source: PostItem; made: string; oneCut: string[] } | undefined;
-	const partsKey = (items: readonly PostItem[]) =>
-		JSON.stringify(items.map(({ key, content, mediaIds, poll }) => [key, content, mediaIds, poll]));
+	// Own account text, links, mentions and settings can change without changing
+	// the shared body; restoring the original must not discard those edits.
+	const partsKey = () => threadSplitKey(posts, getSaveSnapshot());
 
 	function setThread(account: SocialAccount, on: boolean) {
 		if (!on) leaveThread(account);
@@ -4032,7 +4033,7 @@
 			activePostIndex = 0;
 			scheduleAutoSave();
 		}
-		beforeSplit = { source, made: partsKey(posts), oneCut: Object.keys(formats) };
+		beforeSplit = { source, made: partsKey(), oneCut: Object.keys(formats) };
 		validationIssues = [];
 		capabilityResolver.scheduleCapabilityResolve();
 	}
@@ -4041,7 +4042,7 @@
 		const others = selectedAccounts.some(
 			(item) => item.id !== account.id && takesThreads(item) && postsAsThread(item)
 		);
-		if (others || !beforeSplit || beforeSplit.made !== partsKey(posts)) {
+		if (others || !beforeSplit || beforeSplit.made !== partsKey()) {
 			selectDestinationFormat(
 				account,
 				onePostFormat(account) ?? `${getPlatformKey(account.platform)}.post`

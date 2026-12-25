@@ -2,6 +2,7 @@
 // near enough, else at the end of a line, a sentence or a word.
 import type { PostTextValue, TextMention } from '@openpost/platform-text/mentions';
 import { composerURLs } from '#lib/components/compose/composer-links.ts';
+import type { PostItem } from '#lib/components/compose/draft-utils.ts';
 import type { ComposerTrackedLink } from '#lib/components/compose/tracked-links.ts';
 
 export interface TextPart extends PostTextValue {
@@ -113,4 +114,9 @@ export function splitText(
 	}
 	add(from, text.length);
 	return parts;
+}
+
+/** Only an untouched whole draft can be restored to the original single post. */
+export function threadSplitKey(posts: readonly PostItem[], draftSnapshot: string): string {
+	return JSON.stringify([posts.map(({ key }) => key), draftSnapshot]);
 }
