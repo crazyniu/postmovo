@@ -275,7 +275,7 @@
 	"The name you typed does not match the name of the workspace.": "Der eingegebene Name stimmt nicht mit dem Namen des Workspaces überein.",
 	"The workspace was renamed in the meantime. Open this window again and type the new name.": "Der Workspace wurde inzwischen umbenannt. Öffne dieses Fenster erneut und gib den neuen Namen ein.",
 	"Your account still belongs to an old workspace. Contact support to remove it, then delete your account.": "Dein Konto gehört noch zu einem alten Workspace. Bitte den Support, ihn zu entfernen, und lösche danach dein Konto.",
-	"Cancel your subscription under Settings › Plans and billing before deleting this account.": "Kündige dein Abo unter Einstellungen › Plans and billing, bevor du dieses Konto löschst.",
+	"Cancel your subscription under Settings › Plans and billing before deleting this account.": "Kündige dein Abo unter Einstellungen › Tarife und Abrechnung, bevor du dieses Konto löschst.",
 	"This is the only administrator. Make another account an administrator before deleting this one.": "Dies ist das einzige Administratorkonto. Mache ein anderes Konto zum Administrator, bevor du dieses Konto löschst.",
 	"Your account needs a repair before it can be deleted. Contact support.": "Dein Konto muss repariert werden, bevor du es löschen kannst. Wende dich an den Support.",
 	"This file was deleted 90 days after your plan ended. Choose another one.": "Diese Datei wurde 90 Tage nach Ende deines Tarifs gelöscht. Wähle eine andere."

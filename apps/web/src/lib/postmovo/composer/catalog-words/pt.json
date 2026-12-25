@@ -134,7 +134,7 @@
 	"An announcement is highlighted in chat and can't be deleted from PostMovo.": "Um anúncio fica destacado no chat e não pode ser eliminado do PostMovo.",
 	"Choose from the options TikTok offers this account.": "Escolhe entre as opções que o TikTok disponibiliza para este canal.",
 	"Everyone on this list receives the email.": "Todas as pessoas desta lista recebem o email.",
-	"Google accepts What's New, Event, and Offer local posts.": "O Google aceita publicações locais do tipo Novidades, Evento e Oferta.",
+	"Google accepts What's New, Event, and Offer local posts.": "O Google aceita posts locais do tipo Novidades, Evento e Oferta.",
 	"Keeps the shot out of your followers' feeds.": "Mantém o vídeo fora dos feeds dos teus seguidores.",
 	"Optional link for link and image posts.": "Link opcional para posts com links e imagens.",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "Hora no formato RFC 3339 com fuso horário, por exemplo, 2030-10-12T12:00:00Z. O YouTube torna o vídeo público nessa hora. Uma hora passada publica-o imediatamente. O agendamento do PostMovo controla quando começa o carregamento.",
