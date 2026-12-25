@@ -24,8 +24,7 @@ func (m *MastodonAdapter) ListComments(ctx context.Context, accessToken, account
 }
 
 func (m *MastodonAdapter) ReplyToComment(ctx context.Context, accessToken, accountID, commentID, message string) (string, error) {
-	result, err := m.Publish(ctx, accessToken, accountID, &PublishRequest{Content: message, ReplyToID: commentID})
-	return result.ExternalID, err
+	return m.answerStatus(ctx, accessToken, accountID, commentID, message)
 }
 
 func (m *MastodonAdapter) HideComment(context.Context, string, string, string) error {

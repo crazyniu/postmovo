@@ -4,10 +4,12 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/openpost/backend/internal/inboxactivity"
 	"github.com/stretchr/testify/require"
 )
 
@@ -61,6 +63,58 @@ func TestMastodonMentionPageExcludesDirectMessagesAndValidatesContinuation(t *te
 			require.Equal(t, "80", page.Items[0].ID)
 		})
 	}
+}
+
+func TestMastodonAnswersNameThePersonAndKeepTheAudience(t *testing.T) {
+	status := `{"id":"80","visibility":"private","account":{"id":"alice","acct":"alice@remote.example"}}`
+	var sent url.Values
+	stubGoogleBusinessClient(t, func(request *http.Request) (*http.Response, error) {
+		if request.Method == http.MethodGet {
+			require.Equal(t, "/api/v1/statuses/80", request.URL.Path)
+			return jsonResponse(request, status), nil
+		}
+		require.Equal(t, "/api/v1/statuses", request.URL.Path)
+		require.NoError(t, request.ParseForm())
+		sent = request.PostForm
+		return jsonResponse(request, `{"id":"81","url":"https://social.example/@founder/81"}`), nil
+	})
+	adapter := NewMastodonAdapter("", "", "", "https://social.example")
+
+	id, err := adapter.ReplyToComment(t.Context(), "credential", "founder", "80", "Thanks!")
+	require.NoError(t, err)
+	require.Equal(t, "81", id)
+	require.Equal(t, "80", sent.Get("in_reply_to_id"))
+	require.Equal(t, "@alice@remote.example Thanks!", sent.Get("status"), "Mastodon tells only people who are named")
+	require.Equal(t, "private", sent.Get("visibility"), "an answer among followers does not go out in public")
+
+	_, err = adapter.ReplyToAccountActivity(t.Context(), "credential", "founder", "80", inboxactivity.EngagementSubject{Kind: "post", RemoteID: "80", Visibility: "private"}, "Thanks!")
+	require.NoError(t, err)
+	require.Equal(t, "@alice@remote.example Thanks!", sent.Get("status"))
+
+	for message, want := range map[string]string{
+		"Thank you, @Alice@remote.example.": "Thank you, @Alice@remote.example.",
+		"@alice@remote.example2 knows":      "@alice@remote.example @alice@remote.example2 knows",
+	} {
+		_, err = adapter.ReplyToComment(t.Context(), "credential", "founder", "80", message)
+		require.NoError(t, err)
+		require.Equal(t, want, sent.Get("status"))
+	}
+
+	status = `{"id":"80","visibility":"public","account":{"id":"founder","acct":"founder"}}`
+	_, err = adapter.ReplyToComment(t.Context(), "credential", "founder", "80", "One more thing")
+	require.NoError(t, err)
+	require.Equal(t, "One more thing", sent.Get("status"), "nobody names themselves")
+}
+
+func TestMastodonCommentsLeaveOutPrivateMessages(t *testing.T) {
+	stubGoogleBusinessClient(t, func(request *http.Request) (*http.Response, error) {
+		require.Equal(t, "/api/v1/statuses/7/context", request.URL.Path)
+		return jsonResponse(request, `{"descendants":[{"id":"8","visibility":"public","content":"<p>Lovely</p>","account":{"id":"alice"}},{"id":"9","visibility":"direct","content":"<p>Only for you</p>","account":{"id":"alice"}}]}`), nil
+	})
+	comments, err := NewMastodonAdapter("", "", "", "https://social.example").ListComments(t.Context(), "credential", "founder", "7")
+	require.NoError(t, err)
+	require.Len(t, comments, 1)
+	require.Equal(t, "8", comments[0].ID)
 }
 
 func TestGoogleReviewsRetainAnonymousRatingsAndOwnerReplyModeration(t *testing.T) {
