@@ -198,8 +198,8 @@ type providerFailureOverride struct {
 
 var providerFailureOverrides = map[string]providerFailureOverride{
 	"x:credits_depleted": {
-		message: "The X developer account has run out of API credits. Add credits in the X developer console, then try again.",
-		action:  ActionProvider,
+		message: "PostMovo's X developer account has no API credits left. Try again later.",
+		action:  ActionRetry,
 	},
 	"bluesky:unconfirmed_email": {
 		message: "Verify your email in Bluesky before publishing videos. Text and image posts remain available.",

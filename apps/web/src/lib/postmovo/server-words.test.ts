@@ -44,6 +44,24 @@ describe('the words of the server', () => {
 		expect(serverWords(half)).toBe(half);
 	});
 
+	it('leaves out the English list behind a refused post', async () => {
+		await loadServerWords('zh');
+		expect(
+			serverWords(
+				'This post has errors that block publishing. Fix the issues listed on the post, then try again. mastodon: Text is over the limit.'
+			)
+		).toBe(
+			serverWords(
+				'This post has errors that block publishing. Fix the issues listed on the post, then try again.'
+			)
+		);
+		expect(
+			serverWords(
+				'This post has errors that block publishing. Fix the issues listed on the post, then try again.'
+			)
+		).toMatch(/\p{Script=Han}/u);
+	});
+
 	it('gives the reason a post failed in the reader’s language', async () => {
 		await loadServerWords('zh');
 		expect(serverWords('TikTok signed this channel out. Reconnect it, then publish again.')).toBe(

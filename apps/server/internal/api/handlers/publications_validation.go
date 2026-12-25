@@ -526,12 +526,13 @@ func renditionScopeIssues(rendition models.Rendition, account models.SocialAccou
 		return nil
 	}
 	return []capabilities.ValidationIssue{{
-		Severity: "error",
-		Code:     "missing_scope",
-		Message:  "Connected account is missing required publishing scopes: " + strings.Join(missing, ", "),
-		Provider: rendition.Platform,
-		Profile:  rendition.Profile,
-		Field:    "granted_scopes",
+		Severity:   "error",
+		Code:       "missing_scope",
+		Message:    "Reconnect this channel and allow PostMovo to publish on it.",
+		Provider:   rendition.Platform,
+		Profile:    rendition.Profile,
+		Field:      "granted_scopes",
+		Parameters: map[string]any{"missing_scopes": missing},
 	}}
 }
 

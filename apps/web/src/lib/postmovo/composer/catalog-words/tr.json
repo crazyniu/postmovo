@@ -455,5 +455,21 @@
 	"Feed": "Akış",
 	"Story": "Hikâye",
 	"Shot": "Çalışma",
-	"Video post": "Video gönderisi"
+	"Video post": "Video gönderisi",
+	"Instagram supports at most 3 collaborators.": "Instagram en fazla 3 iş birlikçisine izin veriyor.",
+	"Instagram Trial Reels require the Reel format.": "Instagram deneme Reels'leri için Reel biçimi gerekir.",
+	"Instagram Trial Reels cannot include collaborators.": "Instagram deneme Reels'lerine iş birlikçisi eklenemez.",
+	"YouTube titles cannot contain <> characters": "YouTube başlıkları < veya > içeremez",
+	"YouTube descriptions cannot contain < or >": "YouTube açıklamaları < veya > içeremez",
+	"YouTube descriptions are limited to %d bytes": "YouTube açıklamaları en fazla $1 bayt olabilir",
+	"Turn on Server Members Intent for this bot in the Discord Developer Portal (Bot, Privileged Gateway Intents).": "Discord geliştirici portalında bu bot için “Server Members Intent” seçeneğini aç (Bot, Privileged Gateway Intents).",
+	"Make a role mentionable in Discord, or give the bot Mention @everyone, @here, and All Roles in this channel.": "Discord'da bir rolün etiketlenmesine izin ver veya bota bu kanalda “@everyone, @here ve Tüm Rollerden Bahset” iznini ver.",
+	"The bot cannot currently view and send to any text or announcement channel.": "Bot şu anda hiçbir metin veya duyuru kanalını görüp mesaj gönderemiyor.",
+	"Account limits could not be refreshed; standard X limits were applied.": "Hesap sınırları yenilenemedi; X'in standart sınırları uygulandı.",
+	"Video file is too large for this account.": "Video dosyası bu hesap için çok büyük.",
+	"That Discord mention setting is not allowed by the bot's permissions in this channel.": "Botun bu kanaldaki izinleri bu Discord bahsetme ayarına izin vermiyor.",
+	"Upload to TikTok inbox is turned off for this PostMovo installation. Choose Direct Post.": "TikTok gelen kutusuna yükleme burada kapalı. Doğrudan yayınlamayı seç.",
+	"Direct Post to TikTok is turned off for this PostMovo installation. Choose Upload to inbox.": "TikTok'ta doğrudan yayınlama burada kapalı. Gelen kutusuna yüklemeyi seç.",
+	"Attach the required image before publishing.": "Yayınlamadan önce gerekli görseli ekle.",
+	"Attach the required video before publishing.": "Yayınlamadan önce gerekli videoyu ekle."
 }

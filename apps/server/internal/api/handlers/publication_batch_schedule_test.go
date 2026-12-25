@@ -51,7 +51,17 @@ func TestBatchScheduleKeepsSeriesApartAndCommitsOnlyCurrentItems(t *testing.T) {
 		require.Len(t, outcomes, 2)
 		require.Equal(t, "scheduled", outcomes[0].State)
 		require.Equal(t, "failed", outcomes[1].State)
+		require.Equal(t, batchPostChanged, outcomes[1].Error)
 	}
+	edited, err := h.publicationApplication().Get(ctx, "user-1", third.ID)
+	require.NoError(t, err)
+	taken := BatchScheduleItem{PublicationID: third.ID, ExpectedRevision: edited.Revision, ScheduledAt: preview.Items[0].ScheduledAt}
+	response = publicationApplicationRequest(ctx, t, server, http.MethodPost, "/api/v1/publications/batch-schedule/confirm", map[string]any{"workspace_id": "ws-1", "batch_id": "taken-date", "items": []BatchScheduleItem{taken}})
+	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+	var refused []BatchScheduleOutcome
+	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &refused))
+	require.Len(t, refused, 1)
+	require.Equal(t, batchDateTaken, refused[0].Error)
 	count, err := srv.db.NewSelect().Model((*models.Job)(nil)).Where("scope_id = ?", second.ID).Count(ctx)
 	require.NoError(t, err)
 	require.EqualValues(t, 1, count)

@@ -455,5 +455,21 @@
 	"Feed": "Лента",
 	"Story": "История",
 	"Shot": "Работа",
-	"Video post": "Пост с видео"
+	"Video post": "Пост с видео",
+	"Instagram supports at most 3 collaborators.": "Instagram допускает не более 3 соавторов.",
+	"Instagram Trial Reels require the Reel format.": "Для пробных Reels в Instagram нужен формат Reel.",
+	"Instagram Trial Reels cannot include collaborators.": "В пробных Reels в Instagram нельзя указывать соавторов.",
+	"YouTube titles cannot contain <> characters": "Заголовки на YouTube не могут содержать символы < и >",
+	"YouTube descriptions cannot contain < or >": "Описания на YouTube не могут содержать символы < и >",
+	"YouTube descriptions are limited to %d bytes": "Описание на YouTube не может быть длиннее $1 байт",
+	"Turn on Server Members Intent for this bot in the Discord Developer Portal (Bot, Privileged Gateway Intents).": "Включите для этого бота Server Members Intent на портале разработчиков Discord (Bot, Privileged Gateway Intents).",
+	"Make a role mentionable in Discord, or give the bot Mention @everyone, @here, and All Roles in this channel.": "Разрешите упоминать роль в Discord или дайте боту в этом канале право «Упоминание @everyone, @here и всех ролей».",
+	"The bot cannot currently view and send to any text or announcement channel.": "Сейчас бот не видит ни одного текстового канала или канала объявлений, в который может писать.",
+	"Account limits could not be refreshed; standard X limits were applied.": "Не удалось обновить ограничения аккаунта; действуют стандартные ограничения X.",
+	"Video file is too large for this account.": "Размер видео превышает ограничение для этого аккаунта.",
+	"That Discord mention setting is not allowed by the bot's permissions in this channel.": "Права бота в этом канале не разрешают такую настройку упоминаний Discord.",
+	"Upload to TikTok inbox is turned off for this PostMovo installation. Choose Direct Post.": "Загрузка во входящие TikTok здесь отключена. Выберите прямую публикацию.",
+	"Direct Post to TikTok is turned off for this PostMovo installation. Choose Upload to inbox.": "Прямая публикация в TikTok здесь отключена. Выберите загрузку во входящие.",
+	"Attach the required image before publishing.": "Перед публикацией добавьте нужное изображение.",
+	"Attach the required video before publishing.": "Перед публикацией добавьте нужное видео."
 }
