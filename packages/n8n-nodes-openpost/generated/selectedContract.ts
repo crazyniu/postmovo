@@ -348,7 +348,7 @@ export const selectedContract = {
       result: {
         id_path: "id",
       },
-      summary: "Inspect provider readiness for a workspace",
+      summary: "Check what each channel can publish",
       synthetic: false,
     },
     {
@@ -2923,7 +2923,7 @@ export const selectedContract = {
       synthetic: false,
     },
   ],
-  checksum: "ea718e2b7b1d3031012afea2c53408a3645e97bbe447c34bb936e767d096ae08",
+  checksum: "dbb3da14ec24c75e34a49dc78a66f97b4269c76cf3e4b3fc313320b18ed8f502",
   findings: [
     {
       code: "selector-metadata-missing",

@@ -6,8 +6,9 @@
 export const postmovoReferenceGroups = [
   {
     name: "Workspaces",
-    description: "The workspaces your key can reach.",
-    operations: ["list-workspaces"],
+    description:
+      "The workspaces your key can reach, and how far its requests are from your limits.",
+    operations: ["list-workspaces", "get-api-usage"],
   },
   {
     name: "Channels",
@@ -15,6 +16,7 @@ export const postmovoReferenceGroups = [
     operations: [
       "list-accounts",
       "get-account-destination-options",
+      "get-provider-readiness",
       "lookup-account-mentions",
       "pause-channel-queue",
       "resume-channel-queue",
@@ -38,6 +40,7 @@ export const postmovoReferenceGroups = [
       "retry-failed-publication-renditions",
       "retry-publication-rendition",
       "list-publication-events",
+      "list-assigned-publication-reviews",
     ],
   },
   {
@@ -104,7 +107,12 @@ export const postmovoReferenceGroups = [
   {
     name: "Analytics",
     description: "Post and channel results.",
-    operations: ["get-analytics-overview", "get-publication-analytics", "export-analytics"],
+    operations: [
+      "get-analytics-overview",
+      "get-publication-analytics",
+      "export-analytics",
+      "refresh-analytics",
+    ],
   },
   {
     name: "Comments",
@@ -125,14 +133,32 @@ export const postmovoReferenceGroups = [
       "create-webhook",
       "update-webhook",
       "delete-webhook",
+      "test-webhook",
+      "renew-webhook-secret",
       "list-webhook-deliveries",
+      "get-webhook-delivery",
       "resend-webhook-delivery",
+    ],
+  },
+  {
+    name: "Webhooks for apps",
+    description: "Events for an app that people connect to their PostMovo account.",
+    operations: [
+      "create-external-webhook",
+      "list-external-webhooks",
+      "delete-external-webhook",
+      "list-external-webhook-deliveries",
     ],
   },
   {
     name: "Connect links",
     description: "Links that let someone connect a channel to your workspace.",
-    operations: ["create-connect-link", "get-connect-link"],
+    operations: [
+      "create-connect-link",
+      "list-connect-links",
+      "get-connect-link",
+      "revoke-connect-link",
+    ],
   },
   {
     name: "Jobs",

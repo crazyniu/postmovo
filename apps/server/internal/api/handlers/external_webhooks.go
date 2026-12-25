@@ -26,10 +26,10 @@ func NewExternalWebhookHandler(service *externalwebhooks.Service, db *bun.DB, au
 
 type CreateExternalWebhookInput struct {
 	Body struct {
-		InstallationID string   `json:"installation_id,omitempty"`
-		WorkspaceID    string   `json:"workspace_id"`
-		URL            string   `json:"url" format:"uri"`
-		EventTypes     []string `json:"event_types" minItems:"1" uniqueItems:"true"`
+		InstallationID string   `json:"installation_id,omitempty" doc:"Leave it out: the access token names the connection"`
+		WorkspaceID    string   `json:"workspace_id" doc:"A workspace the person approved for the app"`
+		URL            string   `json:"url" format:"uri" doc:"A public https address"`
+		EventTypes     []string `json:"event_types" minItems:"1" uniqueItems:"true" doc:"Events of a post, such as published and failed, or * for all"`
 	}
 }
 
@@ -38,7 +38,7 @@ type ExternalWebhookResponse struct {
 	InstallationID string `json:"installation_id"`
 	WorkspaceID    string `json:"workspace_id"`
 	URL            string `json:"url"`
-	EventTypes     string `json:"event_types"`
+	EventTypes     string `json:"event_types" doc:"The events, with a space between them"`
 	Status         string `json:"status"`
 	CreatedAt      string `json:"created_at"`
 }
@@ -51,14 +51,14 @@ type CreateExternalWebhookOutput struct {
 }
 
 type ListExternalWebhooksInput struct {
-	InstallationID string `query:"installation_id"`
+	InstallationID string `query:"installation_id" doc:"Leave it out: the access token names the connection"`
 }
 type ListExternalWebhooksOutput struct{ Body []ExternalWebhookResponse }
 type ExternalWebhookPathInput struct {
 	ID string `path:"id"`
 }
 type ListExternalWebhookDeliveriesInput struct {
-	InstallationID string `query:"installation_id"`
+	InstallationID string `query:"installation_id" doc:"Leave it out: the access token names the connection"`
 	Limit          int    `query:"limit" default:"100" minimum:"1" maximum:"200"`
 }
 type ListExternalWebhookDeliveriesOutput struct {
@@ -67,10 +67,10 @@ type ListExternalWebhookDeliveriesOutput struct {
 
 func (h *ExternalWebhookHandler) RegisterRoutes(api huma.API) {
 	auth := huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}
-	huma.Register(api, huma.Operation{OperationID: "create-external-webhook", Method: http.MethodPost, Path: "/external-webhooks", Summary: "Create a signed publication webhook", Tags: []string{"Integrations"}, Middlewares: auth, DefaultStatus: http.StatusCreated, Errors: []int{400, 403}}, h.create)
-	huma.Register(api, huma.Operation{OperationID: "list-external-webhooks", Method: http.MethodGet, Path: "/external-webhooks", Summary: "List external application webhooks", Tags: []string{"Integrations"}, Middlewares: auth}, h.list)
-	huma.Register(api, huma.Operation{OperationID: "list-external-webhook-deliveries", Method: http.MethodGet, Path: "/external-webhooks/deliveries", Summary: "List external webhook delivery attempts", Tags: []string{"Integrations"}, Middlewares: auth}, h.listDeliveries)
-	huma.Register(api, huma.Operation{OperationID: "delete-external-webhook", Method: http.MethodDelete, Path: "/external-webhooks/{id}", Summary: "Revoke an external application webhook", Tags: []string{"Integrations"}, Middlewares: auth, Errors: []int{404}}, h.revoke)
+	huma.Register(api, huma.Operation{OperationID: "create-external-webhook", Method: http.MethodPost, Path: "/external-webhooks", Summary: "Add a webhook for an app", Description: "Sends your app the events of a workspace of the person who connected it. The access token needs events:subscribe. The signing secret is returned only in this response.", Tags: []string{"Integrations"}, Middlewares: auth, DefaultStatus: http.StatusCreated, Errors: []int{400, 403}}, h.create)
+	huma.Register(api, huma.Operation{OperationID: "list-external-webhooks", Method: http.MethodGet, Path: "/external-webhooks", Summary: "List an app's webhooks", Description: "Lists the webhooks of the connection the access token belongs to.", Tags: []string{"Integrations"}, Middlewares: auth}, h.list)
+	huma.Register(api, huma.Operation{OperationID: "list-external-webhook-deliveries", Method: http.MethodGet, Path: "/external-webhooks/deliveries", Summary: "List an app's webhook deliveries", Description: "Lists the newest deliveries with their state, attempts and your server's last answer.", Tags: []string{"Integrations"}, Middlewares: auth}, h.listDeliveries)
+	huma.Register(api, huma.Operation{OperationID: "delete-external-webhook", Method: http.MethodDelete, Path: "/external-webhooks/{id}", Summary: "Delete an app's webhook", Description: "Ends a webhook. Nothing more is sent to it.", Tags: []string{"Integrations"}, Middlewares: auth, Errors: []int{404}}, h.revoke)
 }
 
 func (h *ExternalWebhookHandler) create(ctx context.Context, input *CreateExternalWebhookInput) (*CreateExternalWebhookOutput, error) {

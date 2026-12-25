@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -9,6 +10,7 @@ import {
   postmovoDocsSearchTitle,
   postmovoDocsText,
 } from "../packages/social-images/src/postmovo-docs.js";
+import { postmovoPublicOpenAPI } from "../packages/social-images/src/postmovo-openapi.js";
 
 test("prose carries PostMovo's name and identifiers keep upstream's", () => {
   assert.equal(
@@ -142,4 +144,32 @@ test("an API description is cut after a whole sentence and a short one gets more
   );
   // A guide's own description is written by hand and stays as it is.
   assert.equal(postmovoDocsSearchDescription("/guides/team", "Short."), "Short.");
+});
+
+test("a guide names only calls that the API reference describes", () => {
+  const spec = JSON.parse(readFileSync("apps/web/openapi.json", "utf8"));
+  const described = Object.entries(postmovoPublicOpenAPI(spec).paths).map(([route, item]) => ({
+    route: new RegExp(`^${route.replaceAll(/\{[^}]+\}/gu, "[^/]+")}$`, "u"),
+    methods: Object.keys(item).map((method) => method.toUpperCase()),
+  }));
+  const isDescribed = (path, method) =>
+    path === "/openapi.json" ||
+    described.some(
+      ({ route, methods }) => route.test(path) && (!method || methods.includes(method)),
+    );
+
+  const missing = [];
+  for (const file of globSync("apps/docs/content/docs/**/*.mdx")) {
+    if (file.includes("/api-reference/")) continue;
+    const text = readFileSync(file, "utf8");
+    const named = text.matchAll(/\b(GET|POST|PUT|PATCH|DELETE) (?:\/v1)?(\/[\w{}<>/-]*[\w}>])/gu);
+    const called = text.matchAll(/https:\/\/api\.postmovo\.com\/v1(\/[\w{}<>$./-]*[\w}>])/gu);
+    for (const [, method, path] of named) {
+      if (!isDescribed(path, method)) missing.push(`${file}: ${method} ${path}`);
+    }
+    for (const [, path] of called) {
+      if (!isDescribed(path)) missing.push(`${file}: ${path}`);
+    }
+  }
+  assert.deepEqual(missing, []);
 });
