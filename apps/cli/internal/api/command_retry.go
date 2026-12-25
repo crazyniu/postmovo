@@ -17,6 +17,11 @@ func TrackCommandWrites(ctx context.Context) (context.Context, func() bool) {
 	return context.WithValue(ctx, writeTraceKey{}, trace), trace.Load
 }
 
+// WithoutWriteTrace marks a request that changes nothing although it is a POST.
+func WithoutWriteTrace(ctx context.Context) context.Context {
+	return context.WithValue(ctx, writeTraceKey{}, nil)
+}
+
 func recordCommandWrite(ctx context.Context, method string, status int) {
 	// A rate-limit refusal does not write; earlier writes remain recorded.
 	if method == http.MethodGet || method == http.MethodHead || method == http.MethodOptions || status == http.StatusTooManyRequests {

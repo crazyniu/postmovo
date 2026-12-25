@@ -73,7 +73,7 @@ func newAccountSettingsCmd() *cobra.Command {
 			}
 			_, resolved, err := api.Call[struct {
 				Accounts []json.RawMessage `json:"accounts"`
-			}](cmd.Context(), client, http.MethodPost, "/capabilities/resolve", nil, request)
+			}](api.WithoutWriteTrace(cmd.Context()), client, http.MethodPost, "/capabilities/resolve", nil, request)
 			if err != nil {
 				return err
 			}

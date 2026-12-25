@@ -23,6 +23,7 @@ func TestCLIErrorOnlyRecommendsSafeCommandRetry(t *testing.T) {
 		{"ambiguous unkeyed webhook create", "POST /webhooks", []string{"webhook", "create", "https://example.com", "--events", "post.published"}, 502, false, 1},
 		{"rate-limited first write", "POST /webhooks", []string{"webhook", "create", "https://example.com", "--events", "post.published"}, 429, true, 1},
 		{"safe webhook read", "GET /webhooks", []string{"webhook", "list"}, 502, true, 0},
+		{"account settings only read", "POST /capabilities/resolve", []string{"account", "settings", "news"}, 502, true, 1},
 		{"successful create then schedule rate-limited", "POST /publications/post-1/schedule", []string{"post", "create", "--content", "Hello", "--accounts", "news", "--schedule", "2030-01-01T10:00:00Z"}, 429, false, 2},
 		{"successful create then status lost", "GET /publications/post-1", []string{"post", "create", "--content", "Hello", "--accounts", "news", "--schedule", "2030-01-01T10:00:00Z"}, 502, false, 2},
 	} {
@@ -30,6 +31,7 @@ func TestCLIErrorOnlyRecommendsSafeCommandRetry(t *testing.T) {
 			server := newCommandServer(t, map[string]string{
 				"GET /webhooks":                      "{}",
 				"POST /webhooks":                     "{}",
+				"POST /capabilities/resolve":         "{}",
 				"POST /publications":                 `{"id":"post-1","revision":3}`,
 				"POST /publications/post-1/schedule": `{}`,
 				"GET /publications/post-1":           "{}",
