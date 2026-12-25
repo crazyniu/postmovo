@@ -35,14 +35,15 @@
 		if (viewables[0]) viewer?.open(viewables[0].key, button);
 	}
 
-	const video = $derived(Boolean(postVideo(publication)));
+	const video = $derived(viewables.some((item) => item.video) || Boolean(postVideo(publication)));
 	const count = $derived(
-		new Set(
-			[
-				...(publication.media ?? []),
-				...(publication.segments ?? []).flatMap((segment) => segment.media ?? [])
-			].map((item) => item.id)
-		).size
+		viewables.length ||
+			new Set(
+				[
+					...(publication.media ?? []),
+					...(publication.segments ?? []).flatMap((segment) => segment.media ?? [])
+				].map((item) => item.id)
+			).size
 	);
 	const small = $derived(size < 40);
 </script>
