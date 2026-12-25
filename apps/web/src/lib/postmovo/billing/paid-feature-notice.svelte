@@ -16,7 +16,7 @@
 </script>
 
 <section
-	class="mb-6 flex flex-wrap items-center gap-3 rounded-xl border bg-primary/5 p-4"
+	class="flex flex-wrap items-center gap-3 rounded-xl border bg-primary/5 p-4"
 	data-testid="paid-feature-notice"
 >
 	<span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">

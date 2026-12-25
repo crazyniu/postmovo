@@ -58,7 +58,6 @@ light provider buttons that each name only the provider. -->
 		{#each providers as provider (provider.id)}
 			<Button
 				type="button"
-				variant="outline"
 				class="h-13 min-w-[8rem] flex-1 gap-1.5 rounded-[10px] border-transparent bg-foreground text-base text-background hover:bg-foreground/90 hover:text-background md:h-13 [@media(pointer:coarse)]:h-13"
 				aria-label={m.auth_sso_continue_with({ provider: provider.name })}
 				disabled={disabled || Boolean(loadingProviderID)}

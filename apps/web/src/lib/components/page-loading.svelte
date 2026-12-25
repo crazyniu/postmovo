@@ -161,7 +161,7 @@
 		{:else if layout === 'settings' && variant === 'list'}
 			<div data-slot="page-stack">
 				<Skeleton class="h-8 w-64 max-w-full" />
-				<div class="divide-y border bg-card">
+				<div class="divide-y overflow-hidden rounded-xl border bg-card">
 					{#each itemKeys.slice(0, 4) as key (`setting-${key}`)}
 						<div class="p-3"><Skeleton class="h-4 w-2/5" /></div>
 					{/each}

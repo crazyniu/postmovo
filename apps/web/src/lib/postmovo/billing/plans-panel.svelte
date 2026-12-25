@@ -193,7 +193,6 @@
 					<!-- A phone's store sold the plan, so nothing is for sale here. -->
 					{#if current || !plan.phoneStore}
 						<Button
-							variant={paid.id === featured ? 'outline' : 'default'}
 							class={[
 								'min-h-10 w-full [@media(pointer:coarse)]:min-h-11',
 								paid.id === featured &&

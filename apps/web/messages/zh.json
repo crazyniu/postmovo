@@ -1146,6 +1146,7 @@
 	"interaction_tag_armed": "再次按退格键以移除 {tag}",
 	"interaction_tag_removed": "已移除 {tag}",
 	"common_this_field_is_required": "此字段为必填项。",
+	"postmovo_field_url": "请输入以 https:// 开头的完整网址",
 	"compose_remove_tag": "移除 {tag}",
 	"compose_loading_provider_options": "正在加载选项…",
 	"compose_no_provider_options": "此渠道没有可用的“{setting}”选项。",

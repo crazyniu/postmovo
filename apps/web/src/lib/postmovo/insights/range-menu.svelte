@@ -1,7 +1,8 @@
 <script lang="ts">
 	// The days the page is about: the usual ranges, or two dates.
+	import DateField from '../kit/date-field.svelte';
 	import { Button } from '@openpost/ui/components/button';
-	import { Input } from '@openpost/ui/components/input';
+	import { Label } from '@openpost/ui/components/label';
 	import * as Popover from '@openpost/ui/components/popover';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -24,6 +25,7 @@
 		onpick: (selection: RangeSelection) => void;
 	} = $props();
 
+	const uid = $props.id();
 	let open = $state(false);
 	let from = $state('');
 	let to = $state('');
@@ -77,12 +79,14 @@
 				if (valid) pick({ range: 'custom', from, to });
 			}}
 		>
-			<label class="grid gap-1">
-				{m.common_from()}<Input type="date" bind:value={from} max={today()} />
-			</label>
-			<label class="grid gap-1">
-				{m.media_to()}<Input type="date" bind:value={to} max={today()} />
-			</label>
+			<div class="grid gap-1.5">
+				<Label for="{uid}-from">{m.common_from()}</Label>
+				<DateField id="{uid}-from" bind:value={from} max={to || today()} />
+			</div>
+			<div class="grid gap-1.5">
+				<Label for="{uid}-to">{m.media_to()}</Label>
+				<DateField id="{uid}-to" bind:value={to} min={from} max={today()} />
+			</div>
 			{#if from && to && !valid}
 				<p class="text-destructive">{m.analytics_range_invalid()}</p>
 			{/if}

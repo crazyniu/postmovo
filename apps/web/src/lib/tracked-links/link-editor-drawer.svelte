@@ -1,4 +1,6 @@
 <script lang="ts">
+	import DateField from '#lib/postmovo/kit/date-field.svelte';
+	import * as Field from '@openpost/ui/components/field';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import Disclosure from '#lib/components/disclosure.svelte';
 	import FormField from '#lib/components/form-field.svelte';
@@ -361,15 +363,15 @@
 					<div class="space-y-4 pt-3">
 						<FormField id="link-expires" label={m.settings_expires()}>
 							{#snippet children({ id })}
-								<Input {id} type="datetime-local" bind:value={expires} />
+								<DateField {id} withTime clearable bind:value={expires} />
 							{/snippet}
 						</FormField>
 						{#if !link?.locked}
-							<fieldset class="space-y-4 border-t pt-4">
-								<legend class="sr-only">{m.links_switch()}</legend>
+							<Field.Set class="border-t pt-4">
+								<Field.Legend class="sr-only">{m.links_switch()}</Field.Legend>
 								<FormField id="link-switch-at" label={m.links_switch()}>
 									{#snippet children({ id })}
-										<Input {id} type="datetime-local" bind:value={switchAt} />
+										<DateField {id} withTime clearable bind:value={switchAt} />
 									{/snippet}
 								</FormField>
 								<FormField
@@ -390,9 +392,9 @@
 										/>
 									{/snippet}
 								</FormField>
-							</fieldset>
-							<fieldset class="space-y-3 border-t pt-4">
-								<legend class="sr-only">{m.links_split()}</legend>
+							</Field.Set>
+							<Field.Set class="gap-3 border-t pt-4">
+								<Field.Legend class="sr-only">{m.links_split()}</Field.Legend>
 								<p class="text-sm font-medium" aria-hidden="true">{m.links_split()}</p>
 								{#if splits.length}
 									<div class="flex items-center gap-2">
@@ -453,7 +455,7 @@
 									<ThemeIcon role="add" class="size-4" />
 									{m.links_add_destination()}
 								</Button>
-							</fieldset>
+							</Field.Set>
 						{/if}
 					</div>
 				</Disclosure>

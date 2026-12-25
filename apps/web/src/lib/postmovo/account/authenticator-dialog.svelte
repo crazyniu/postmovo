@@ -179,7 +179,7 @@
 				</Dialog.Description>
 			</Dialog.Header>
 			<ol
-				class="grid grid-cols-2 gap-x-4 gap-y-1 border bg-background p-3 font-mono text-sm"
+				class="grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border bg-background p-3 font-mono text-sm"
 				aria-label={m.settings_recovery_codes_list_label()}
 				data-testid="recovery-code-list"
 			>
@@ -218,7 +218,7 @@
 				<img
 					src={setup.qr_code_data_url}
 					alt={m.settings_totp_setup_qr_alt()}
-					class="size-44 justify-self-center border bg-white p-2"
+					class="size-44 justify-self-center rounded-lg border bg-white p-2"
 					data-testid="totp-setup-qr-code"
 				/>
 				<div class="grid gap-1.5 text-sm">

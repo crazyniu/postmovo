@@ -127,7 +127,7 @@
 	<Input
 		bind:ref={inputRef}
 		{id}
-		class="h-11 min-w-28 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 sm:h-7"
+		class="h-11 min-w-28 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 sm:h-7 dark:bg-transparent"
 		bind:value={draft}
 		{placeholder}
 		oncompositionstart={() => (isComposing = true)}

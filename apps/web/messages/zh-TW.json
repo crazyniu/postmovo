@@ -1279,6 +1279,7 @@
 	"interaction_tag_armed": "再按一次 Backspace 即可移除 {tag}",
 	"interaction_tag_removed": "已移除 {tag}",
 	"common_this_field_is_required": "此欄位為必填。",
+	"postmovo_field_url": "請輸入以 https:// 開頭的完整網址",
 	"compose_remove_tag": "移除 {tag}",
 	"compose_loading_provider_options": "正在載入選項…",
 	"compose_no_provider_options": "此頻道沒有可用的「{setting}」選項。",

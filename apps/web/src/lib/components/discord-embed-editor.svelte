@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DateField from '#lib/postmovo/kit/date-field.svelte';
 	import * as Field from '@openpost/ui/components/field';
 	import { Button } from '@openpost/ui/components/button';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
@@ -158,18 +159,13 @@
 					<label class="text-xs font-medium" for={`${id}-timestamp`}
 						>{m.compose_embed_timestamp()}</label
 					>
-					<Input
+					<DateField
 						id={`${id}-timestamp`}
-						type="datetime-local"
-						class="mt-1 h-11"
+						withTime
+						clearable
 						value={localTimestamp(parsed.timestamp)}
-						oninput={(event) =>
-							save({
-								...parsed,
-								timestamp: event.currentTarget.value
-									? new Date(event.currentTarget.value).toISOString()
-									: ''
-							})}
+						onchange={(value) =>
+							save({ ...parsed, timestamp: value ? new Date(value).toISOString() : '' })}
 					/>
 				</div>
 				<div>

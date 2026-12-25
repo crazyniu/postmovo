@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { untrack } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
@@ -176,7 +177,7 @@
 					disabled={busy}
 				/>
 			</div>
-			<fieldset disabled={busy} class="space-y-5">
+			<Field.Set disabled={busy} class="gap-5">
 				{#each rows as row (row.key)}
 					<MentionProfileField
 						{workspaceId}
@@ -199,7 +200,7 @@
 						}}
 					/>
 				{/each}
-			</fieldset>
+			</Field.Set>
 			{#if error}<InlineNotice tone="error" message={error} />{/if}
 			{#if editingID}<p class="text-xs text-muted-foreground">
 					{m.saved_mentions_delete_hint()}

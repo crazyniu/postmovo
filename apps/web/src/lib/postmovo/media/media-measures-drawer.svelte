@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Leaves only files between two sizes or two days. Nothing changes before
 	// Apply. Mounted while open, so it starts from what is set now.
+	import DateField from '../kit/date-field.svelte';
 	import { untrack } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Drawer from '@openpost/ui/components/drawer';
@@ -90,12 +91,7 @@
 						{#each days as { key, label } (key)}
 							<FormField id="{uid}-{key}" {label}>
 								{#snippet children({ id })}
-									<Input
-										{id}
-										type="date"
-										bind:value={draft[key]}
-										aria-invalid={dateWrong || undefined}
-									/>
+									<DateField {id} clearable bind:value={draft[key]} invalid={dateWrong} />
 								{/snippet}
 							</FormField>
 						{/each}

@@ -5,6 +5,11 @@
  * for is that component, and only its place on the page is set here.
  */
 @layer utilities {
+  /* Times are typed; the calendar field picks the day. */
+  [data-slot="input"][type="time"]::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
   /* What stands on a list page: the toolbar, the table, a note. */
   [data-slot="page-stack"] {
     display: grid;
