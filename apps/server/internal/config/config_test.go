@@ -253,24 +253,24 @@ func TestLoadSupportsProviderBotContracts(t *testing.T) {
 
 	cfg := Load()
 
-	require.Len(t, cfg.ProviderApps, 15)
+	require.Len(t, cfg.ProviderApps, 14)
 	require.Equal(t, "devnull", cfg.ProviderApps[1].Provider)
 	require.Equal(t, "ssh_signature", cfg.ProviderApps[1].ConnectionMode)
 	require.Equal(t, "webhook", cfg.ProviderApps[2].ConnectionMode)
 	require.Equal(t, "peertube", cfg.ProviderApps[3].Provider)
 	require.Equal(t, "lemmy", cfg.ProviderApps[4].Provider)
 	require.Equal(t, "piefed", cfg.ProviderApps[5].Provider)
-	for offset, provider := range []string{"wordpress", "devto", "hashnode", "nostr", "listmonk", "whop"} {
+	for offset, provider := range []string{"wordpress", "devto", "nostr", "listmonk", "whop"} {
 		require.Equal(t, provider, cfg.ProviderApps[6+offset].Provider)
 	}
-	require.Equal(t, "pinterest", cfg.ProviderApps[12].Provider)
-	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/pinterest/callback", cfg.ProviderApps[12].RedirectURI)
-	require.Equal(t, "telegram", cfg.ProviderApps[13].Provider)
-	require.Equal(t, "openpost_bot", cfg.ProviderApps[13].BotUsername)
-	require.Empty(t, cfg.ProviderApps[13].RedirectURI)
-	require.Equal(t, "discord", cfg.ProviderApps[14].Provider)
-	require.Equal(t, "bot", cfg.ProviderApps[14].ConnectionMode)
-	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[14].RedirectURI)
+	require.Equal(t, "pinterest", cfg.ProviderApps[11].Provider)
+	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/pinterest/callback", cfg.ProviderApps[11].RedirectURI)
+	require.Equal(t, "telegram", cfg.ProviderApps[12].Provider)
+	require.Equal(t, "openpost_bot", cfg.ProviderApps[12].BotUsername)
+	require.Empty(t, cfg.ProviderApps[12].RedirectURI)
+	require.Equal(t, "discord", cfg.ProviderApps[13].Provider)
+	require.Equal(t, "bot", cfg.ProviderApps[13].ConnectionMode)
+	require.Equal(t, "https://app.postmovo.com/api/v1/accounts/discord/callback", cfg.ProviderApps[13].RedirectURI)
 }
 
 func TestOauthRedirectFromFrontendPreferesExplicitEnv(t *testing.T) {

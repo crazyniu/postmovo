@@ -2767,7 +2767,6 @@
 	"postmovo_connect_kind_communities": "Komunity",
 	"postmovo_connect_wordpress": "Zverejňujte články na svojej vlastnej stránke WordPress. Vo WordPress vytvorte heslo aplikácie v časti Používatelia › Profil.",
 	"postmovo_connect_devto": "Zverejňujte články na dev.to. Vytvorte kľúč API na DEV v časti Settings › Extensions.",
-	"postmovo_connect_hashnode": "Zverejňujte články na svojom blogu Hashnode. Hashnode sprístupňuje API iba blogom s plánom Pro.",
 	"postmovo_connect_nostr": "Zverejňujte poznámky na verejných relé Nostr. PostMovo ich podpisuje vaším súkromným kľúčom a uchováva ho zašifrovaný.",
 	"postmovo_connect_listmonk": "Odošlite príspevok ako e-mail z vlastného servera listmonk. V časti Admin › Users vytvorte používateľa API.",
 	"postmovo_connect_kind_whop": "Fóra",

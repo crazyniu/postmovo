@@ -40,7 +40,6 @@ const (
 	ProviderPieFed         = "piefed"
 	ProviderWordPress      = "wordpress"
 	ProviderDevTo          = "devto"
-	ProviderHashnode       = "hashnode"
 	ProviderNostr          = "nostr"
 	ProviderListmonk       = "listmonk"
 	ProviderWhop           = "whop"
@@ -543,7 +542,6 @@ func buildCatalog() []Capability {
 		defaultQueued(Capability{Provider: ProviderWordPress, Profile: models.ContentProfileShortText, Label: "WordPress post", TextLimit: providerlimits.ArticleTextLimit, TitleRequired: true, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: wordpressSettings()}),
 		defaultQueued(Capability{Provider: ProviderWordPress, Profile: models.ContentProfileImagePost, Label: "WordPress post with pictures", TextLimit: providerlimits.ArticleTextLimit, TitleRequired: true, Media: MediaConstraint{MinCount: 1, MaxCount: 10, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}}, Settings: wordpressSettings()}),
 		defaultQueued(Capability{Provider: ProviderDevTo, Profile: models.ContentProfileShortText, Label: "DEV article", TextLimit: providerlimits.ArticleTextLimit, TitleRequired: true, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: devtoSettings()}),
-		defaultQueued(Capability{Provider: ProviderHashnode, Profile: models.ContentProfileShortText, Label: "Hashnode article", TextLimit: providerlimits.HashnodeTextLimit, TitleRequired: true, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: hashnodeSettings()}),
 		defaultQueued(Capability{Provider: ProviderNostr, Profile: models.ContentProfileShortText, Label: "Nostr note", TextLimit: providerlimits.NostrTextLimit, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}}),
 		defaultQueued(Capability{Provider: ProviderNostr, Profile: models.ContentProfileImagePost, Label: "Nostr note with pictures", TextLimit: providerlimits.NostrTextLimit, Media: MediaConstraint{MinCount: 1, MaxCount: 4, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}}}),
 		defaultQueued(Capability{Provider: ProviderListmonk, Profile: models.ContentProfileShortText, Label: "listmonk email", TextLimit: providerlimits.ArticleTextLimit, TitleRequired: true, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: listmonkSettings()}),
@@ -1044,7 +1042,6 @@ var providerDisplayNames = map[string]string{
 	ProviderPieFed:         "PieFed",
 	ProviderWordPress:      "WordPress",
 	ProviderDevTo:          "DEV",
-	ProviderHashnode:       "Hashnode",
 	ProviderNostr:          "Nostr",
 	ProviderListmonk:       "listmonk",
 	ProviderWhop:           "Whop",

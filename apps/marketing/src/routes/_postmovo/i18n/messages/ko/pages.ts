@@ -78,7 +78,6 @@ const pages: typeof en = {
 		tumblr: { title: '텍스트, 사진, 동영상', text: '텍스트, 사진, 동영상' },
 		wordpress: { title: '블로그 글', text: '블로그 글' },
 		devto: { title: '아티클', text: '아티클' },
-		hashnode: { title: '아티클', text: '아티클' },
 		nostr: { title: '노트와 사진', text: '노트와 사진' },
 		twitch: { title: '채팅 메시지', text: '채팅 메시지' },
 		kick: { title: '채팅 메시지', text: '채팅 메시지' },

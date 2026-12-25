@@ -3,7 +3,6 @@ import type { PreviewPlatformKey } from "./model";
 // PostMovo fork: the networks that turn Markdown into headings, lists and links.
 const markdownNetworks = new Set<string>([
   "devto",
-  "hashnode",
   "lemmy",
   "listmonk",
   "peertube",

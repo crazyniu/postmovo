@@ -39,7 +39,7 @@ func mcpListAccountsTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolAccounts,
 		"title":       "List social accounts",
-		"description": "List connected destinations before drafting or scheduling for a workspace. Returns active social account IDs, platforms, slugs, usernames, and instance URLs. Pair with list_provider_catalog for platform availability and get_provider_readiness for account-scoped checks before scheduling.",
+		"description": "List connected destinations before drafting or scheduling for a workspace. Returns active social account IDs, platforms, slugs, usernames, and instance URLs, and needs_reconnect for a channel whose sign-in no longer works: posts to it fail until the person reconnects it with a link from create_connect_link. Pair with list_provider_catalog for platform availability and get_provider_readiness for account-scoped checks before scheduling.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -675,7 +675,7 @@ func mcpSearchDocsTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolSearchDocs,
 		"title":       "Search docs",
-		"description": "Search PostMovo documentation and assistant skills when setup, concept, or how-to guidance is needed. Returns matching guide titles, /docs paths, and snippets; resolve paths against the app origin. Backed by a curated offline registry, so it never calls external services.",
+		"description": "Search the full text of the PostMovo documentation when setup, concept, or how-to guidance is needed. Returns the best matching sections with their title, address and text.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{
@@ -954,11 +954,17 @@ func mcpToolInvocationStatus(toolName string) mcpToolStatus {
 	if status, ok := mcpToolStatuses[toolName]; ok {
 		return status
 	}
+	if tool, ok := mcpPostMovoToolNamed(toolName); ok {
+		return tool.status
+	}
 	return mcpToolStatus{Invoking: "Running tool", Invoked: "Tool complete"}
 }
 
 //nolint:gocyclo // Tool cases are a flat schema catalog, not nested control flow.
 func mcpToolOutputSchema(toolName string) map[string]any {
+	if tool, ok := mcpPostMovoToolNamed(toolName); ok {
+		return tool.output()
+	}
 	if toolName == mcpToolListPubs {
 		return mcpStructuredOutputSchema(map[string]any{
 			"posts":       mcpArraySchema(mcpOpenObjectSchema()),

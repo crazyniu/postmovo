@@ -2767,7 +2767,6 @@
 	"postmovo_connect_kind_communities": "مجتمعات",
 	"postmovo_connect_wordpress": "انشر المقالات على موقع WordPress الخاص بك. أنشئ كلمة مرور للتطبيق في WordPress ضمن Users › Profile.",
 	"postmovo_connect_devto": "انشر المقالات على dev.to. أنشئ مفتاح API في DEV ضمن Settings › Extensions.",
-	"postmovo_connect_hashnode": "انشر المقالات على مدونة Hashnode الخاصة بك. تفتح Hashnode واجهة API للمدونات ضمن خطة Pro فقط.",
 	"postmovo_connect_nostr": "انشر الملاحظات على مرحّلات Nostr العامة. يوقّعها PostMovo بمفتاحك الخاص ويحفظه مشفّرًا.",
 	"postmovo_connect_listmonk": "أرسل منشورًا كرسالة بريد إلكتروني من خادم listmonk الخاص بك. أنشئ مستخدم API هناك ضمن Admin › Users.",
 	"postmovo_connect_kind_whop": "منتديات",

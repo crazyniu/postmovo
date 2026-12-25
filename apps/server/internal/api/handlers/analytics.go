@@ -74,31 +74,7 @@ func (h *AnalyticsHandler) RegisterRoutes(api huma.API) {
 		Tags:        []string{tagAnalytics},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 500},
-	}, func(ctx context.Context, input *GetAnalyticsOverviewInput) (*GetAnalyticsOverviewOutput, error) {
-		if err := h.requireWorkspaceAccess(ctx, input.WorkspaceID, false); err != nil {
-			return nil, err
-		}
-		if err := analyticsservice.ValidateRange(input.Days, input.From, input.To); err != nil {
-			return nil, huma.Error400BadRequest(err.Error())
-		}
-		overview, err := h.service.OverviewWithOptions(ctx, input.WorkspaceID, input.Days, analyticsservice.OverviewOptions{
-			From: input.From, To: input.To, AccountID: input.AccountID, AccountIDs: strings.Split(input.AccountIDs, ","),
-			TagIDs: strings.Split(input.TagIDs, ","),
-			Sort:   input.Sort,
-			Cursor: input.Cursor,
-			Limit:  input.Limit,
-		})
-		if errors.Is(err, analyticsservice.ErrInvalidRange) {
-			return nil, huma.Error400BadRequest(err.Error())
-		}
-		if errors.Is(err, analyticsservice.ErrInvalidOverviewCursor) {
-			return nil, huma.Error400BadRequest("invalid analytics cursor")
-		}
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to load analytics")
-		}
-		return &GetAnalyticsOverviewOutput{Body: overview}, nil
-	})
+	}, h.getOverview)
 
 	huma.Register(api, huma.Operation{
 		OperationID: "get-publication-analytics",
@@ -147,6 +123,32 @@ func (h *AnalyticsHandler) RegisterRoutes(api huma.API) {
 		output.Body.Message = "Analytics refresh queued."
 		return output, nil
 	})
+}
+
+func (h *AnalyticsHandler) getOverview(ctx context.Context, input *GetAnalyticsOverviewInput) (*GetAnalyticsOverviewOutput, error) {
+	if err := h.requireWorkspaceAccess(ctx, input.WorkspaceID, false); err != nil {
+		return nil, err
+	}
+	if err := analyticsservice.ValidateRange(input.Days, input.From, input.To); err != nil {
+		return nil, huma.Error400BadRequest(err.Error())
+	}
+	overview, err := h.service.OverviewWithOptions(ctx, input.WorkspaceID, input.Days, analyticsservice.OverviewOptions{
+		From: input.From, To: input.To, AccountID: input.AccountID, AccountIDs: strings.Split(input.AccountIDs, ","),
+		TagIDs: strings.Split(input.TagIDs, ","),
+		Sort:   input.Sort,
+		Cursor: input.Cursor,
+		Limit:  input.Limit,
+	})
+	if errors.Is(err, analyticsservice.ErrInvalidRange) {
+		return nil, huma.Error400BadRequest(err.Error())
+	}
+	if errors.Is(err, analyticsservice.ErrInvalidOverviewCursor) {
+		return nil, huma.Error400BadRequest("invalid analytics cursor")
+	}
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to load analytics")
+	}
+	return &GetAnalyticsOverviewOutput{Body: overview}, nil
 }
 
 func (h *AnalyticsHandler) requireWorkspaceAccess(ctx context.Context, workspaceID string, edit bool) error {

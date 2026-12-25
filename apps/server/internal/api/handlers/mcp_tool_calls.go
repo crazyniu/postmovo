@@ -281,6 +281,9 @@ func (h *MCPHandler) callDiscoveredMCPOperation(ctx context.Context, userID stri
 }
 
 func (h *MCPHandler) callMCPOperation(ctx context.Context, userID, operation string, args map[string]any) (any, *mcpError) {
+	if tool, ok := mcpPostMovoToolNamed(operation); ok {
+		return h.callPostMovoTool(ctx, userID, tool, args)
+	}
 	switch operation {
 	case mcpToolListScratchpad, mcpToolGetScratchpad, mcpToolCreateScratchpad, mcpToolUpdateScratchpad, mcpToolPlanScratchpad, mcpToolLinkScratchpad, mcpToolDraftScratchpad, mcpToolWritingContext:
 		return h.callScratchpadTool(ctx, userID, operation, args)
@@ -405,7 +408,7 @@ func (h *MCPHandler) callReadOnlyGlobalTool(ctx context.Context, userID, toolNam
 	case mcpToolProviders:
 		return h.listProviderCatalog(ctx), nil
 	case mcpToolSearchDocs:
-		return h.searchDocs(args)
+		return h.searchDocs(ctx, args)
 	default:
 		return nil, &mcpError{Code: -32602, Message: "unknown tool"}
 	}

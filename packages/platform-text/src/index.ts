@@ -84,13 +84,6 @@ export const PLATFORM_LIMITS = {
     media: "Text only; link a cover image",
     note: "A title is required, with up to 4 tags.",
   },
-  hashnode: {
-    key: "hashnode",
-    name: "Hashnode",
-    charLimit: 90_000,
-    media: "Text only",
-    note: "A blog and title are required.",
-  },
   nostr: {
     key: "nostr",
     name: "Nostr",

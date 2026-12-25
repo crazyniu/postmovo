@@ -46,7 +46,7 @@ A price per user punishes you for letting a client or a colleague look at the ca
 
 Five channels cost less, ten with approvals cost a third, and there are more places to publish.
 
-- **More places to publish.** Buffer lists Instagram, Facebook, LinkedIn, X, TikTok, YouTube, Threads, Bluesky, Mastodon, Pinterest, Google Business Profile and Substack. PostMovo has the first eleven and adds [Discord](/channels/discord), [Telegram](/channels/telegram), Tumblr, Twitch, Kick, WordPress, DEV, Hashnode, Nostr and more. Substack is not among them.
+- **More places to publish.** Buffer lists Instagram, Facebook, LinkedIn, X, TikTok, YouTube, Threads, Bluesky, Mastodon, Pinterest, Google Business Profile and Substack. PostMovo has the first eleven and adds [Discord](/channels/discord), [Telegram](/channels/telegram), Tumblr, Twitch, Kick, WordPress, DEV, Nostr and more. Substack is not among them.
 - **Full YouTube.** Long videos and Shorts, with title, description, category, playlist and thumbnail.
 - **Feeds in the same place.** Follow blogs in **Create → Feeds** and turn a story into a post with one button.
 - **An API key in every plan,** with an [n8n node](/blog/automate-social-media-with-n8n) and a command line for people who want to automate.

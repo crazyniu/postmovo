@@ -13,12 +13,13 @@ icon: Images
 
 Whichever path you pick, the result is a media item with an ID in the workspace's library. The assistant attaches that ID to a post.
 
-| Your file is              | Tool                                      | Limit                                       |
-| ------------------------- | ----------------------------------------- | ------------------------------------------- |
-| Already in the library    | `list_media`, `get_media`                 | None. Reuse it.                             |
-| At a public URL           | `upload_media_from_url`                   | 50 MiB                                      |
-| On your device            | `render_local_media_upload` (file picker) | Normal media limits                         |
-| On your device, no picker | `upload_media_base64`                     | 8 MiB decoded, 12 MiB for the whole request |
+| Your file is            | Tool                                      | Limit                                       |
+| ----------------------- | ----------------------------------------- | ------------------------------------------- |
+| Already in the library  | `list_media`, `get_media`                 | None. Reuse it.                             |
+| At a public URL         | `upload_media_from_url`                   | 50 MiB                                      |
+| On your device          | `render_local_media_upload` (file picker) | Normal media limits                         |
+| On your device, shell   | `create_media_upload`                     | 5 GB                                        |
+| On your device, neither | `upload_media_base64`                     | 8 MiB decoded, 12 MiB for the whole request |
 
 Every path applies the usual [media limits](/guides/media-limits), permissions and duplicate check.
 
@@ -50,9 +51,24 @@ A client that supports MCP Apps, such as ChatGPT, can open a file picker with `r
 The file goes straight to PostMovo, so its bytes never enter the conversation. The one-use upload ticket belongs to your account and workspace and expires after ten minutes.
 
   </Tab>
+  <Tab title="From a shell">
+
+An assistant that can run commands, such as Claude Code, Codex or Cursor, sends the file itself. This is the way for videos.
+
+1. `create_media_upload` takes the file name, its exact size in bytes and its MIME type, and returns one signed request.
+2. The assistant sends the file with that request, for example with `curl --upload-file`.
+3. `complete_media_upload` checks the file and returns the media item. A large video answers `verifying` first; the assistant asks again a few seconds later.
+
+Ask for it in plain words:
+
+```text
+Upload ~/Videos/launch.mp4 to PostMovo and make a draft with it for my YouTube channel.
+```
+
+  </Tab>
   <Tab title="Base64 fallback">
 
-If the client can read local files but cannot show the picker, it can call `upload_media_base64`. It needs full access and edit access to the workspace.
+If the client can read local files but has neither a picker nor a shell, it can call `upload_media_base64`. It needs full access and edit access to the workspace.
 
 | Argument         | Required | Notes                                                 |
 | ---------------- | -------- | ----------------------------------------------------- |

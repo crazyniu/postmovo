@@ -2767,7 +2767,6 @@
 	"postmovo_connect_kind_communities": "커뮤니티",
 	"postmovo_connect_wordpress": "자체 WordPress 사이트에 글을 발행하세요. WordPress의 Users › Profile에서 애플리케이션 비밀번호를 만드세요.",
 	"postmovo_connect_devto": "dev.to에 글을 발행하세요. DEV의 Settings › Extensions에서 API 키를 만드세요.",
-	"postmovo_connect_hashnode": "Hashnode 블로그에 글을 발행하세요. Hashnode는 Pro 요금제의 블로그에만 API를 제공합니다.",
 	"postmovo_connect_nostr": "공개 Nostr 릴레이에 노트를 게시합니다. PostMovo는 비공개 키로 서명하고 암호화해 보관합니다.",
 	"postmovo_connect_listmonk": "내 listmonk 서버에서 게시물을 이메일로 보냅니다. Admin › Users에서 API 사용자를 만드세요.",
 	"postmovo_connect_kind_whop": "포럼",

@@ -89,7 +89,6 @@ const limits = {
 	},
 	wordpress: { text: 100000, images: { most: 10, files: 'JPEG, PNG, WebP, GIF' }, deletes: true },
 	devto: { text: 100000 },
-	hashnode: { text: 90000 },
 	nostr: { text: 15000, images: { most: 4, files: 'JPEG, PNG, WebP, GIF' }, deletes: true },
 	twitch: { text: 500, deletes: true },
 	kick: { text: 500, deletes: true },

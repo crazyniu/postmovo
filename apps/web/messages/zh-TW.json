@@ -3055,7 +3055,6 @@
 	"postmovo_connect_kind_communities": "社群",
 	"postmovo_connect_wordpress": "將文章發佈到你自己的 WordPress 網站。在 WordPress 的 Users › Profile 中建立應用程式密碼。",
 	"postmovo_connect_devto": "將文章發佈到 dev.to。在 DEV 的 Settings › Extensions 中建立 API 金鑰。",
-	"postmovo_connect_hashnode": "將文章發佈到你的 Hashnode 部落格。Hashnode 只對使用 Pro 方案的部落格開放 API。",
 	"postmovo_connect_nostr": "將筆記發佈到公開的 Nostr 中繼站。PostMovo 會使用你的私鑰簽署，並以加密方式保存。",
 	"postmovo_connect_listmonk": "透過你自己的 listmonk 伺服器將貼文作為電子郵件傳送。在 Admin › Users 中建立 API 使用者。",
 	"postmovo_connect_kind_whop": "論壇",

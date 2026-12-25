@@ -82,7 +82,6 @@ const pages: typeof en = {
 		tumblr: { title: 'Textos, fotos e vídeos', text: 'textos, fotos e vídeos' },
 		wordpress: { title: 'Posts de blog', text: 'posts de blog' },
 		devto: { title: 'Artigos', text: 'artigos' },
-		hashnode: { title: 'Artigos', text: 'artigos' },
 		nostr: { title: 'Notas e fotos', text: 'notas e fotos' },
 		twitch: { title: 'Mensagens de chat', text: 'mensagens de chat' },
 		kick: { title: 'Mensagens de chat', text: 'mensagens de chat' },

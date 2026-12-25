@@ -2767,7 +2767,6 @@
 	"postmovo_connect_kind_communities": "コミュニティ",
 	"postmovo_connect_wordpress": "自分のWordPressサイトに記事を公開します。WordPressの「ユーザー」›「プロフィール」でアプリケーションパスワードを作成してください。",
 	"postmovo_connect_devto": "dev.toに記事を公開します。DEVの「Settings」›「Extensions」でAPIキーを作成してください。",
-	"postmovo_connect_hashnode": "Hashnodeブログに記事を公開します。HashnodeのProプランのブログだけがAPIを利用できます。",
 	"postmovo_connect_nostr": "公開Nostrリレーにノートを投稿します。PostMovoは秘密鍵で署名し、暗号化して保管します。",
 	"postmovo_connect_listmonk": "自分のlistmonkサーバーからメールとして投稿を送信します。そこで「Admin」›「Users」からAPIユーザーを作成してください。",
 	"postmovo_connect_kind_whop": "フォーラム",

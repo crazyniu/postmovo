@@ -74,7 +74,7 @@ Delete each moved post in the old tool, or it goes out twice. The other two keep
 | Mastodon                             | Yes    | Not on its pricing page       | Yes                     |
 | Twitch                               | No     | Yes                           | Yes, chat announcements |
 | Discord, Telegram, Tumblr            | No     | Not on its pricing page       | Yes                     |
-| WordPress, DEV, Hashnode articles    | No     | Not on its pricing page       | Yes                     |
+| WordPress, DEV articles              | No     | Not on its pricing page       | Yes                     |
 
 [All 27 networks of PostMovo](/channels).
 

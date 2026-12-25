@@ -77,7 +77,6 @@ const pages: typeof en = {
 		tumblr: { title: 'テキスト・写真・動画', text: 'テキスト・写真・動画' },
 		wordpress: { title: 'ブログ記事', text: 'ブログ記事' },
 		devto: { title: '記事', text: '記事' },
-		hashnode: { title: '記事', text: '記事' },
 		nostr: { title: 'ノート・写真', text: 'ノート・写真' },
 		twitch: { title: 'チャットメッセージ', text: 'チャットメッセージ' },
 		kick: { title: 'チャットメッセージ', text: 'チャットメッセージ' },

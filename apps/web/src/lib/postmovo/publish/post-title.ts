@@ -14,7 +14,6 @@ const titledNetworks = new Set([
 	'piefed',
 	'wordpress',
 	'devto',
-	'hashnode',
 	'listmonk',
 	'dribbble'
 ]);

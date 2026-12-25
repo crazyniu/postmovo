@@ -73,7 +73,6 @@ const rules: Record<PreviewPlatformKey, RichTextRules> = {
   kick: { url: "full", mention: "x" },
   wordpress: { url: "full" },
   devto: { url: "full", markdownLink: true },
-  hashnode: { url: "full", markdownLink: true },
   listmonk: { url: "full", markdownLink: true },
   dribbble: { url: "full" },
   unsupported: { url: "full" },

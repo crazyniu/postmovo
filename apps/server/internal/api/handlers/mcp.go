@@ -212,6 +212,9 @@ type MCPHandler struct {
 	engagement       *engagementservice.Service
 	notifications    *notifications.Service
 	trackedLinks     *trackedLinkHandler
+	analytics        *AnalyticsHandler
+	connectLinks     *ConnectLinksHandler
+	docs             *mcpDocsCorpus
 	toolMode         mcpToolMode
 }
 
@@ -418,6 +421,9 @@ type mcpError struct {
 	Message string `json:"message"`
 	// Kind is the stable code of a tool failure. JSON-RPC errors omit it.
 	Kind string `json:"-"`
+	// Status and Issues repeat a REST problem in a tool failure (PostMovo).
+	Status int             `json:"-"`
+	Issues []mcpErrorIssue `json:"-"`
 }
 
 type mcpContent struct {
@@ -539,7 +545,7 @@ func (h *MCPHandler) processMCPRequest(c echo.Context, principal *middleware.Pri
 			return c.JSON(http.StatusOK, mcpResponse{JSONRPC: "2.0", ID: req.ID, Error: versionErr})
 		}
 	}
-	result, rpcErr := h.dispatch(c.Request().Context(), principal, req, protocolVersion, mode)
+	result, rpcErr := h.dispatch(c.Request().Context(), principal, req, protocolVersion, mode, mcpToolSelectionFrom(c))
 	resp := mcpResponse{JSONRPC: "2.0", ID: req.ID}
 	if rpcErr != nil {
 		resp.Error = rpcErr
@@ -819,7 +825,7 @@ func (h *MCPHandler) acceptNotification(req mcpRequest) *mcpError {
 	return &mcpError{Code: -32600, Message: "notifications must use notifications/* methods"}
 }
 
-func (h *MCPHandler) dispatch(ctx context.Context, principal *middleware.Principal, req mcpRequest, protocolVersion string, mode mcpToolMode) (any, *mcpError) {
+func (h *MCPHandler) dispatch(ctx context.Context, principal *middleware.Principal, req mcpRequest, protocolVersion string, mode mcpToolMode, selection mcpToolSelection) (any, *mcpError) {
 	ctx = contextWithMCPPrincipal(ctx, principal)
 	ctx = contextWithMCPWorkspaceScope(ctx, principal.WorkspaceID)
 	switch req.Method {
@@ -830,7 +836,7 @@ func (h *MCPHandler) dispatch(ctx context.Context, principal *middleware.Princip
 				"name":    "postmovo",
 				"version": h.serverVersion,
 			},
-			"instructions": h.mcpInstructions(principal.Scope, mode),
+			"instructions": h.mcpInstructions(principal.Scope, mode) + selection.instructions(),
 			"capabilities": map[string]any{
 				"tools":     map[string]any{"listChanged": false},
 				"prompts":   map[string]any{"listChanged": false},
@@ -840,7 +846,7 @@ func (h *MCPHandler) dispatch(ctx context.Context, principal *middleware.Princip
 	case "ping":
 		return map[string]any{}, nil
 	case "tools/list":
-		return map[string]any{"tools": h.mcpAdvertisedToolsForScope(principal.Scope, mode)}, nil
+		return map[string]any{"tools": h.mcpToolsFor(principal.Scope, mode, selection)}, nil
 	case "resources/list":
 		return h.listMCPResources(), nil
 	case "resources/read":
@@ -872,6 +878,7 @@ func mcpOperationCatalog() []mcpOperationDefinition {
 	tools := append(mcpInboxTools(), mcpScratchpadTools()...)
 	tools = append(tools, mcpContentWeekTool())
 	tools = append(tools, mcpTrackedLinkTools()...)
+	tools = append(tools, mcpPostMovoOperations()...)
 	return append(tools, []mcpOperationDefinition{
 		mcpListWorkspacesTool(),
 		mcpListProviderCatalogTool(),

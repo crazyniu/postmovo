@@ -78,7 +78,6 @@ const pages: typeof en = {
 		tumblr: { title: '文字、照片與影片', text: '文字、照片與影片' },
 		wordpress: { title: '部落格文章', text: '部落格文章' },
 		devto: { title: '文章', text: '文章' },
-		hashnode: { title: '文章', text: '文章' },
 		nostr: { title: '筆記與照片', text: '筆記與照片' },
 		twitch: { title: '聊天訊息', text: '聊天訊息' },
 		kick: { title: '聊天訊息', text: '聊天訊息' },

@@ -263,6 +263,9 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	commentHandler.RegisterRoutes(api)
 	analyticsHandler := handlers.NewAnalyticsHandler(deps.DB, deps.Authenticator, deps.AnalyticsService)
 	analyticsHandler.RegisterRoutes(api)
+	if deps.MCPHandler != nil {
+		deps.MCPHandler.SetAnalytics(analyticsHandler)
+	}
 	engagementHandler := handlers.NewEngagementHandler(deps.Authenticator, deps.EngagementService)
 	engagementHandler.RegisterRoutes(api)
 	handlers.NewNotificationHandler(deps.DB, deps.Authenticator, deps.NotificationService).RegisterRoutes(api)
@@ -364,7 +367,11 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	oauthHandler.GetAuthURL(api)
 	oauthHandler.Callback(api)
 	oauthHandler.AppCallback(api)
-	handlers.NewConnectLinksHandler(deps.DB, deps.Authenticator, oauthHandler).RegisterRoutes(api)
+	connectLinksHandler := handlers.NewConnectLinksHandler(deps.DB, deps.Authenticator, oauthHandler)
+	connectLinksHandler.RegisterRoutes(api)
+	if deps.MCPHandler != nil {
+		deps.MCPHandler.SetConnectLinks(connectLinksHandler)
+	}
 	handlers.NewRelayHandler(destinationOptionsHandler, oauthHandler).WithPlans(deps.Entitlement).RegisterRoutes(api)
 	oauthHandler.ExchangeCode(api)
 	oauthHandler.BlueskyLogin(api)

@@ -18,7 +18,6 @@ const types = new Map<string, NetworkType>([
 	['kick', 'chat'],
 	['wordpress', 'writing'],
 	['devto', 'writing'],
-	['hashnode', 'writing'],
 	['listmonk', 'writing']
 ]);
 
