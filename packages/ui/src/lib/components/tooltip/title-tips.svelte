@@ -100,7 +100,10 @@
 				if (event.target instanceof Element && event.target.matches(':focus-visible'))
 					take(event.target);
 			}),
-			on(document, 'focusout', hide),
+			// A menu moves the focus along with the pointer: only the element's own loss counts.
+			on(document, 'focusout', (event) => {
+				if (event.target instanceof Node && anchor?.contains(event.target)) hide();
+			}),
 			on(document, 'pointerdown', hide, { capture: true }),
 			on(document, 'keydown', hide, { capture: true }),
 			on(document, 'scroll', hide, { capture: true, passive: true })

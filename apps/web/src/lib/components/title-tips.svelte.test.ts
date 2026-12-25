@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import Fixture from './title-tips.fixture.svelte';
 import '../../routes/layout.css';
 
@@ -49,4 +49,22 @@ it('leaves a control its only name and does not repeat readable text', async () 
 	await expect.poll(shown).toEqual([]);
 	await new Promise((resolve) => setTimeout(resolve, 600));
 	expect(shown()).toEqual([]);
+});
+
+it('says why a menu item is disabled, by pointer and by keyboard', async () => {
+	const reason = 'Only an administrator can delete it';
+	await render(Fixture, {});
+	await page.getByRole('button', { name: 'More' }).click();
+	// A menu moves the focus along with the pointer.
+	await page.getByRole('menuitem', { name: 'Rename' }).hover();
+	await page.getByRole('menuitem', { name: 'Delete' }).hover();
+	await expect.poll(shown).toEqual([reason]);
+	await page.getByRole('menuitem', { name: 'Rename' }).hover();
+	await expect.poll(shown).toEqual([]);
+
+	await userEvent.keyboard('{ArrowDown}');
+	await expect.element(page.getByRole('menuitem', { name: 'Delete' })).toHaveFocus();
+	await expect.poll(shown).toEqual([reason]);
+	await userEvent.keyboard('{ArrowUp}');
+	await expect.poll(shown).toEqual([]);
 });

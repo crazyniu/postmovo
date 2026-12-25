@@ -29,18 +29,22 @@ export const menuSubContentClass = {
   context: `${menuContentClass.context} shadow-lg`,
 } as const;
 
+/**
+ * The highlight recolours a row's plain and muted text only. Anything with a colour
+ * of its own, such as a network's icon, a picture's letter or a badge, keeps it.
+ */
 const row =
-  "relative flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-blocked:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "relative flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:[&_.text-muted-foreground]:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-blocked:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
-export const menuItemClass = `${row} px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive data-[variant=destructive]:*:[svg]:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20`;
+export const menuItemClass = `${row} px-1.5 data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive data-[variant=destructive]:*:[svg]:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20`;
 
 /** Checkbox and radio rows put their check at the inline end, like every other menu. */
-export const menuToggleItemClass = `${row} ps-1.5 pe-8 focus:**:text-accent-foreground data-inset:ps-7`;
+export const menuToggleItemClass = `${row} ps-1.5 pe-8 data-inset:ps-7`;
 
 export const menuToggleIndicatorClass =
   "pointer-events-none absolute end-2 flex items-center justify-center";
 
-export const menuSubTriggerClass = `${row} px-1.5 focus:**:text-accent-foreground data-inset:ps-7 data-open:bg-accent data-open:text-accent-foreground`;
+export const menuSubTriggerClass = `${row} px-1.5 data-inset:ps-7 data-open:bg-accent data-open:text-accent-foreground`;
 
 export const menuShortcutClass = "ms-auto ps-4 text-xs tracking-widest text-muted-foreground";
 
