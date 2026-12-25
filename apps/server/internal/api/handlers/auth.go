@@ -1098,7 +1098,7 @@ func (h *AuthHandler) Me(api huma.API) {
 		if err != nil {
 			return nil, huma.Error404NotFound("user not found")
 		}
-		h.rememberLanguage(ctx, user)
+		rememberLanguage(ctx, h.db, user)
 
 		return &MeOutput{Body: h.profileForUser(ctx, user)}, nil
 	})
