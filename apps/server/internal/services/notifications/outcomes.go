@@ -376,7 +376,7 @@ func materializeEngagementOutcome(value semanticOutcome) (createInput, error) {
 	input.Body = "Someone replied to your post."
 	switch value.payload["activity_kind"] {
 	case "mention":
-		input.Title, input.Body = "New mention", "Someone mentioned your account."
+		input.Title, input.Body = "New mention", "Someone mentioned you."
 	case "review":
 		input.Title, input.Body = "New review", "Your business received a review."
 	}

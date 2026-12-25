@@ -8,7 +8,7 @@ An editor or admin sends a saved draft to one approver. Ordinary posts need no a
 - The approver approves or asks for changes. Repeating a request whose answer was lost returns the same result. Neither creates delivery jobs.
 - Changing content, destinations, media or settings invalidates the approval and cancels pending jobs in the same transaction. A review epoch that only grows stops an edit and its undo from reviving an old approval. A new time invalidates it only when the submitted version had a time.
 - Queueing and every write to a network check the approval again, media uploads and first comments included. Reading back an already sent post does not need one.
-- Community replies are not part of a post's approval. Outside applications cannot call approval operations.
+- Replies in the Inbox are not part of a post's approval. Outside applications cannot call approval operations.
 
 ## Review-only approvers
 
@@ -31,7 +31,7 @@ YouTube's API policies ask for the person's consent to every upload and comment.
 - **Videos.** `youtube_upload_approvals` holds one row per approved version: post, channel, and the content, media and settings hashes of the authorization receipt. The time is not part of it. `publicationauth/youtube.go` writes a row when a person sends, plans or approves a video. Cancelling a post deletes its rows.
 - **The hold.** The worker checks the row right before it uploads (`publisher/postmovo_youtube_approval.go`). Without one the rendition stays `scheduled` and answers `awaiting_approval`. Approving it after its time enqueues it at once. Reminder destinations never wait.
 - **Editing.** When a person edits a video that waits, it keeps waiting; when they edit one that was approved, the new version is approved with it. A program's edit always waits.
-- **Replies.** `engagement/postmovo_prepared_reply.go` stores a program's reply on the comment (`prepared_reply`) until a person sends it from Community. A comment that PostMovo does not hold is refused with `409`.
+- **Replies.** `engagement/postmovo_prepared_reply.go` stores a program's reply on the comment (`prepared_reply`) until a person sends it from the Inbox. A comment that PostMovo does not hold is refused with `409`.
 - **Refused with `403`** from outside: approving a video, deleting a published one, and hiding, deleting or liking a comment.
 - **Notices.** The author hears of a waiting video when it is planned and again when its time has come, under the review topic.
 

@@ -15,12 +15,11 @@ import { splitMarketingListPage } from '@openpost/social-images';
 // Only the language list: this file is also read by build scripts, which have no page state.
 import { localizedRoutes } from './i18n/locales';
 
-export const appUrl = 'https://app.postmovo.com';
+const appUrl = 'https://app.postmovo.com';
 export const loginUrl = `${appUrl}/login`;
 export const signupUrl = `${appUrl}/register`;
 export const contactEmail = 'contact@postmovo.com';
 export const securityEmail = 'security@postmovo.com';
-export const sourceUrl = 'https://github.com/crazyniu/postmovo';
 export { postmovoMcpUrl as mcpUrl } from '@openpost/social-images/postmovo-site';
 
 // The current developer documentation. It keeps its own look until it is restyled.
@@ -60,14 +59,6 @@ export type {
 export const channelName = (channel: PostmovoChannel) => channel.short ?? channel.name;
 export const channelColor = (slug: string) =>
 	postmovoChannels.find((channel) => channel.slug === slug)?.color ?? '#1B2140';
-
-export const formatDate = (iso: string) =>
-	new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
-		month: 'long',
-		day: 'numeric',
-		year: 'numeric',
-		timeZone: 'UTC'
-	});
 
 export const formatShortDate = (iso: string) =>
 	new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {

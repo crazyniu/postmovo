@@ -200,8 +200,7 @@ function emptyComposer(postKeys: string[]) {
 		composerMediaLimit: 10,
 		posts: postKeys.map((key) => ({ key, mediaIds: [] })),
 		getVariantContent: () => null,
-		mergeMediaIds: (current: string[], added: string[]) => [...new Set([...current, ...added])],
-		startFirstComposition: vi.fn()
+		mergeMediaIds: (current: string[], added: string[]) => [...new Set([...current, ...added])]
 	});
 	vi.spyOn(media, 'generateMissingMediaAltText').mockResolvedValue();
 	return { host, media, uploads };

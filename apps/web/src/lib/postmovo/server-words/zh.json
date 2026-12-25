@@ -141,7 +141,6 @@
 	"Only drafts can be added to the queue.": "只有草稿才能加入队列。",
 	"A channel of this post can't publish right now. Check it in the channel settings.": "这篇帖子的某个渠道暂时无法发布。请在渠道设置中查看。",
 	"Only scheduled posts and drafts with a date can be moved.": "只有已排期的帖子和有日期的草稿才能移动。",
-	"A channel appears twice in the order.": "顺序中有重复的渠道。",
 	"cancel the schedule before sending this post for review": "请先取消排期，再将这篇帖子送审。",
 	"this post changed; ask the author to send a new review": "帖子已修改。请让作者重新送审。",
 	"this post already has a review decision; refresh to see it": "这篇帖子已有审核结果。请刷新页面查看。",

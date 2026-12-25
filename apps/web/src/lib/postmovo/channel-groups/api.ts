@@ -1,4 +1,4 @@
-// PostMovo fork: reads and writes of channel groups (upstream Social Sets).
+// PostMovo fork: reads and writes of channel groups (`social-sets` in the API).
 import { openPostQueryKeys, workspaceSocialSetsQueryOptions } from '@openpost/query-catalog';
 import { client } from '#lib/api/client.ts';
 import { apiProblem } from '#lib/errors.ts';

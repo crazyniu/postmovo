@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';

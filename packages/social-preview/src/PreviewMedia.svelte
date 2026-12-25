@@ -1,14 +1,13 @@
 <script lang="ts">
   import { fillLabel, previewLabels } from "./labels";
   import "./brand-accents.css";
-  import { previewEditing } from "./editing";
   import PreviewDocument from "./PreviewDocument.svelte";
   import PreviewVideo from "./PreviewVideo.svelte";
   import MediaNavigation from "./MediaNavigation.svelte";
   import FileText from "@lucide/svelte/icons/file-text";
   import ImageIcon from "@lucide/svelte/icons/image";
   import Play from "@lucide/svelte/icons/play";
-  import type { PreviewMedia, PreviewSegment } from "./model";
+  import type { PreviewMedia } from "./model";
   const t = previewLabels();
 
   type Layout =
@@ -22,7 +21,6 @@
 
   interface Props {
     media: PreviewMedia[];
-    segment?: PreviewSegment;
     layout?: Layout;
     class?: string;
     emptyLabel?: string;
@@ -31,13 +29,11 @@
 
   let {
     media,
-    segment,
     layout = "grid",
     class: className = "",
     emptyLabel = "",
     emptyKind = "video",
   }: Props = $props();
-  const editing = previewEditing();
   const MAX_VISIBLE_POSITION_DOTS = 5;
   let currentIndex = $state(0);
   let measuredRatios = $state<Record<string, number>>({});
@@ -79,37 +75,30 @@
     class={["media-tile", `kind-${item.kind}`, extraClass]}
     style:--media-ratio={aspectRatio(item) ?? 16 / 9}
   >
-    {#snippet display()}
-      {#if item.kind === "video"}
-        <!-- The id is part of the key so another item behind the same source starts fresh. -->
-        {#key JSON.stringify([item.src, item.poster, item.previewFrameSeconds, item.id])}
-        <PreviewVideo
-          {item}
-          mode={overflow > 0 ? "still" : "player"}
-          onloadedmetadata={(video) =>
-            measure(item, video.videoWidth, video.videoHeight)}
-        />
-        {/key}
-        {#if item.durationLabel}<span class="duration">{item.durationLabel}</span
-          >{/if}
-      {:else if item.kind === "document"}
-        <PreviewDocument media={item} />
-      {:else}
-        <img
-          src={item.src}
-          style:object-position={item.focalPoint ? `${(item.focalPoint.x + 1) * 50}% ${(1 - item.focalPoint.y) * 50}%` : undefined}
-          alt={item.alt || ""}
-          onload={(event) => {
-            const image = event.currentTarget as HTMLImageElement;
-            measure(item, image.naturalWidth, image.naturalHeight);
-          }}
-        />
-      {/if}
-    {/snippet}
-    {#if editing()?.media}
-      {@render editing()!.media!(item, display, segment)}
+    {#if item.kind === "video"}
+      <!-- The id is part of the key so another item behind the same source starts fresh. -->
+      {#key JSON.stringify([item.src, item.poster, item.previewFrameSeconds, item.id])}
+      <PreviewVideo
+        {item}
+        mode={overflow > 0 ? "still" : "player"}
+        onloadedmetadata={(video) =>
+          measure(item, video.videoWidth, video.videoHeight)}
+      />
+      {/key}
+      {#if item.durationLabel}<span class="duration">{item.durationLabel}</span
+        >{/if}
+    {:else if item.kind === "document"}
+      <PreviewDocument media={item} />
     {:else}
-      {@render display()}
+      <img
+        src={item.src}
+        style:object-position={item.focalPoint ? `${(item.focalPoint.x + 1) * 50}% ${(1 - item.focalPoint.y) * 50}%` : undefined}
+        alt={item.alt || ""}
+        onload={(event) => {
+          const image = event.currentTarget as HTMLImageElement;
+          measure(item, image.naturalWidth, image.naturalHeight);
+        }}
+      />
     {/if}
     {#if overflow > 0}<span class="overflow-count">+{overflow}</span>{/if}
   </div>
@@ -133,7 +122,6 @@
 {:else if layout === "carousel" && active}
   <div
     class={["media-carousel", className]}
-    class:editing={Boolean(editing()?.media)}
     style:--carousel-ratio={Math.max(
       0.75,
       Math.min(1.91, aspectRatio(media[0]) ?? 1),
@@ -255,12 +243,6 @@
     font-size: 0.7rem;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
-  }
-
-  .media-carousel.editing .carousel-count {
-    right: auto;
-    left: 0.7rem;
-    pointer-events: none;
   }
 
   .duration {

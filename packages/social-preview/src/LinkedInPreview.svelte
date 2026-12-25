@@ -1,7 +1,6 @@
 <script lang="ts">
   import { previewLabels } from "./labels";
   import "./brand-accents.css";
-  import { previewEditing } from "./editing";
   import Globe2 from "@lucide/svelte/icons/globe-2";
   import MoreHorizontal from "@lucide/svelte/icons/ellipsis";
   import type { PreviewModel, PreviewSegment } from "./model";
@@ -13,8 +12,6 @@
   import VerifiedBadge from "./VerifiedBadge.svelte";
   import PreviewText from "./PreviewText.svelte";
   const t = previewLabels();
-
-  const editing = previewEditing();
 
   interface Props {
     model: PreviewModel;
@@ -38,7 +35,7 @@
 
 {#snippet postText(segment: PreviewSegment)}
   <div class="post-text">
-    {#if editing()?.text}{@render editing()!.text!(segment)}{:else}<PreviewText text={segment.text || t().yourPost} lines={2} buttonLabel={t().moreLower} platform="linkedin" mentions={segment.text ? segment.mentions : undefined} />{/if}
+    <PreviewText text={segment.text || t().yourPost} lines={2} buttonLabel={t().moreLower} platform="linkedin" mentions={segment.text ? segment.mentions : undefined} />
   </div>
 {/snippet}
 
@@ -123,7 +120,6 @@
                 />{/if}
               {#if reply.media?.length}<PreviewMedia
                   media={reply.media}
-                segment={reply}
                   layout="grid"
                 />{/if}
             </div>

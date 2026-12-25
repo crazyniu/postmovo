@@ -135,7 +135,7 @@ type SettingDefinition struct {
 	OutputProfiles     []string           `json:"output_profiles,omitempty"`
 	MediaShapes        []string           `json:"media_shapes,omitempty"`
 	Required           bool               `json:"required"`
-	PostOnly           bool               `json:"post_only,omitempty" doc:"Choose this setting on each post, never in reusable Social Set defaults"`
+	PostOnly           bool               `json:"post_only,omitempty" doc:"Choose this setting on each post, never in reusable channel group defaults"`
 	RequiredPolicy     string             `json:"required_policy,omitempty" enum:"never,always,when_available"`
 	Default            any                `json:"default,omitempty"`
 	Constraints        SettingConstraint  `json:"constraints,omitempty"`

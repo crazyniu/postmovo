@@ -37,7 +37,7 @@ type PreviewTextCardInput struct {
 		Text            string         `json:"text" maxLength:"2200" doc:"Effective destination text"`
 		OutputProfile   string         `json:"output_profile,omitempty" doc:"Provider format, including instagram.story for a vertical Story"`
 		AttachmentCount int            `json:"attachment_count,omitempty" minimum:"0" maximum:"35" doc:"Following attachments; adds a next-slide arrow"`
-		Settings        map[string]any `json:"settings,omitempty" doc:"Text card style settings, also accepted in rendition and Social Set defaults"`
+		Settings        map[string]any `json:"settings,omitempty" doc:"Text card style settings, also accepted in rendition and channel group defaults"`
 	}
 }
 

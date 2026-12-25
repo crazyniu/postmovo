@@ -53,7 +53,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 **Queues and time**
 
 - A post in a channel's queue is a variant with its own `schedule_override`, so queueing, dragging and resuming count as authored changes and go through the publication update with its revision check.
-- A channel's queue has its own time zone; slot hours are wall-clock times in it. Insights days, the week streak and goals use the workspace's zone. The zone menu on Publish only changes what this browser shows.
+- A channel's queue has its own time zone; slot hours are wall-clock times in it. Analytics days, the week streak and goals use the workspace's zone. The zone menu on Calendar only changes what this browser shows.
 - A paused channel is held at the top of the publisher's destination loop, not by removing jobs. Resuming gives every overdue destination, including one whose random delay ran it early, the channel's next free slot. Share now confirmed after the pause still goes out.
 
 **Networks**
@@ -62,7 +62,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 - `POSTMOVO_TIKTOK_DIRECT_POST_IN_REVIEW=true` keeps TikTok Direct Post to the review workspaces; everyone else sends to the TikTok inbox. When the audit passes, remove the setting, `draft: true` in `postmovo-site.js` and the TikTok section in the docs' `guides/accounts.mdx`.
 - Do not change the permissions a network's sign-in asks for while its app is in review. Facebook leaves out `pages_messaging`, which Meta's Page use case does not offer.
 - Instagram can publish a container and then report it as failed. Recovery looks for the live post before it reports a failure (`platform/postmovo_instagram_publish_recovery.go`).
-- Posts deleted on Facebook or Instagram itself leave Insights only when the account still reads; otherwise the read is a failure, not a deletion.
+- Posts deleted on Facebook or Instagram itself leave Analytics only when the account still reads; otherwise the read is a failure, not a deletion.
 - Channels sharing one sign-in disconnect alone; the last one also revokes the sign-in.
 
 **Plans and API**

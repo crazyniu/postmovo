@@ -123,26 +123,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/accounts/order": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set the order of a workspace's channels
-         * @description Saves the order channels list in. Channels left out follow the listed ones, newest first.
-         */
-        put: operations["set-channel-order"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/accounts/peertube/login": {
         parameters: {
             query?: never;
@@ -383,23 +363,6 @@ export interface paths {
          * @description Adds a Pinterest board, or a section of one, to the connected account at once, and returns the value to put in a post's settings. Read the collection again before you repeat a request that got no answer.
          */
         post: operations["create-account-publishing-option"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/accounts/{account_id}/refresh-metadata": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Refresh a connected account's provider profile metadata */
-        post: operations["refresh-account-metadata"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1096,23 +1059,6 @@ export interface paths {
         put?: never;
         /** Start an explicit OIDC identity link */
         post: operations["start-oidc-identity-link"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/oidc/{provider_id}/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Revoke the PostMovo session and prepare optional provider logout */
-        post: operations["logout-oidc-session"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2198,7 +2144,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Render an Insights summary as an image
+         * Render an Analytics summary as an image
          * @description Draws the summary text as a square JPEG with the channel's name and photo, for downloading or attaching to a new post. Nothing is saved.
          */
         post: operations["render-insights-share-card"];
@@ -3161,27 +3107,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/publication-builds/{id}/commit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send a ready build to the composer
-         * @deprecated
-         * @description Deprecated: choose an alternative with POST /publication-builds/{id}/options/{option_id}/commit instead.
-         */
-        post: operations["commit-publication-build"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/publication-builds/{id}/options/{option_id}": {
         parameters: {
             query?: never;
@@ -3405,26 +3330,6 @@ export interface paths {
         put?: never;
         /** Preview exact dates for selected drafts without queuing them */
         post: operations["preview-batch-schedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/publications/preflight": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check a draft for possible omissions
-         * @description Advisory only. Never saves the snapshot or changes provider readiness. Checks placeholders even without a configured decision model.
-         */
-        post: operations["preflight-publication"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4003,23 +3908,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/scratchpad/plan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set tentative dates together without scheduling posts */
-        put: operations["plan-scratchpad"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/scratchpad/{id}": {
         parameters: {
             query?: never;
@@ -4099,10 +3987,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Social Sets */
+        /** List channel groups */
         get: operations["list-social-sets"];
         put?: never;
-        /** Create a Social Set */
+        /** Create a channel group */
         post: operations["create-social-set"];
         delete?: never;
         options?: never;
@@ -4119,7 +4007,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Resolve reusable settings for a Social Set account and format */
+        /** Resolve reusable settings for a channel group's channel and format */
         post: operations["resolve-social-set-settings"];
         delete?: never;
         options?: never;
@@ -4134,13 +4022,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a Social Set */
+        /** Get a channel group */
         get: operations["get-social-set"];
-        /** Replace a Social Set */
+        /** Replace a channel group */
         put: operations["update-social-set"];
         post?: never;
         /**
-         * Delete a Social Set
+         * Delete a channel group
          * @description Existing publications keep their snapshotted destinations.
          */
         delete: operations["delete-social-set"];
@@ -5066,46 +4954,6 @@ export interface paths {
         head?: never;
         /** Update workspace settings */
         patch: operations["update-workspace-settings"];
-        trace?: never;
-    };
-    "/workspaces/{id}/setup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get workspace setup progress
-         * @description Projects role- and deployment-applicable setup progress from the Workspace, subscription, connected-destination, and Publication state without storing a separate onboarding step index.
-         */
-        get: operations["get-workspace-setup"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/workspaces/{id}/setup/composition": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record the first meaningful Workspace composition
-         * @description Atomically records meaningful text, attached media, or an intentional content-mode choice once per Workspace.
-         */
-        post: operations["start-workspace-composition"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/workspaces/{id}/team": {
@@ -7136,7 +6984,7 @@ export interface components {
             segments?: components["schemas"]["PublicationSegmentInput"][] | null;
             /** @description Accounts to create default renditions for */
             social_account_ids?: string[] | null;
-            /** @description Social Set used to initialize the snapshotted destinations */
+            /** @description Channel group used to initialize the snapshotted destinations */
             social_set_id?: string;
             /** @description Canonical source text */
             source_text: string;
@@ -7184,7 +7032,7 @@ export interface components {
              * @description Plan up to three complementary posts before generating selected drafts
              */
             series_count?: number;
-            /** @description Optional Social Set candidate snapshot */
+            /** @description Optional channel group candidate snapshot */
             social_set_id?: string;
             /** @description Optional build-level Voice Profile override */
             voice_profile_id?: string;
@@ -7242,7 +7090,7 @@ export interface components {
             is_default?: boolean;
             /** @description BCP 47 locale for account settings validation */
             locale?: string;
-            /** @description Social Set name */
+            /** @description Channel group name */
             name: string;
             /** @description ISO 3166-1 alpha-2 region for account settings validation */
             region?: string;
@@ -9348,24 +9196,6 @@ export interface components {
             provider_id: string;
             provider_name: string;
         };
-        OIDCLogoutInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/OIDCLogoutInputBody.json
-             */
-            readonly $schema?: string;
-            return_path?: string;
-        };
-        OIDCLogoutOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/OIDCLogoutOutputBody.json
-             */
-            readonly $schema?: string;
-            logout_url?: string;
-        };
         OIDCProviderSummary: {
             id: string;
             /** @enum {string} */
@@ -9775,16 +9605,6 @@ export interface components {
             /** @enum {string} */
             plan: "essentials" | "team" | "agency";
         };
-        PlanScratchpadInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/PlanScratchpadInputBody.json
-             */
-            readonly $schema?: string;
-            items: components["schemas"]["ScratchpadPlanChange"][] | null;
-            workspace_id: string;
-        };
         PlanSubscription: {
             /**
              * Format: date-time
@@ -10112,43 +9932,6 @@ export interface components {
                 [key: string]: components["schemas"]["ChannelPreference"];
             };
         };
-        PreflightFinding: {
-            account_id: string;
-            /** @enum {string} */
-            code: "missing_attachment" | "missing_first_comment" | "first_comment_unsupported" | "unfinished_placeholder" | "voice_avoid_conflict" | "disclosure_review_recommended";
-            /** @enum {string} */
-            field: "text" | "media" | "first_comment";
-            rendition_id?: string;
-            segment_id: string;
-            /** @enum {string} */
-            severity: "warning";
-        };
-        PreflightPublicationInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/PreflightPublicationInputBody.json
-             */
-            readonly $schema?: string;
-            disclosure_review?: boolean;
-            /** @description Current composer snapshot including unsaved edits and segment references. */
-            draft: components["schemas"]["CreatePublicationBody"];
-            /** Format: int64 */
-            expected_revision?: number;
-            /** @description Saved post being edited. Requires expected_revision. */
-            publication_id?: string;
-        };
-        PreflightResult: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/PreflightResult.json
-             */
-            readonly $schema?: string;
-            ai_evaluated: boolean;
-            findings: components["schemas"]["PreflightFinding"][];
-            fingerprint: string;
-        };
         PrepareMediaImageBody: {
             /**
              * Format: uri
@@ -10195,7 +9978,7 @@ export interface components {
             attachment_count?: number;
             /** @description Provider format, including instagram.story for a vertical Story */
             output_profile?: string;
-            /** @description Text card style settings, also accepted in rendition and Social Set defaults */
+            /** @description Text card style settings, also accepted in rendition and channel group defaults */
             settings?: {
                 [key: string]: unknown;
             };
@@ -10757,7 +10540,7 @@ export interface components {
             scheduled_at?: string;
             /** @description Replacement ordered canonical segments */
             segments?: components["schemas"]["PublicationSegmentInput"][] | null;
-            /** @description Social Set provenance; does not replace snapshotted destinations */
+            /** @description Channel group provenance; does not replace snapshotted destinations */
             social_set_id?: string;
             /** @description Canonical source text */
             source_text?: string;
@@ -11895,13 +11678,6 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
-        ScratchpadPlanChange: {
-            /** Format: int64 */
-            expected_revision: number;
-            id: string;
-            /** @description YYYY-MM-DD or empty to clear */
-            planned_date: string;
-        };
         SearchPage: {
             /**
              * Format: uri
@@ -11990,28 +11766,6 @@ export interface components {
             readonly $schema?: string;
             /** @description Where invoices go. Empty goes back to the organization owner's address. */
             email: string;
-        };
-        SetChannelOrderInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SetChannelOrderInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description The workspace's channels in their new order */
-            account_ids: string[] | null;
-            /** @description Workspace ID */
-            workspace_id: string;
-        };
-        SetChannelOrderOutputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/SetChannelOrderOutputBody.json
-             */
-            readonly $schema?: string;
-            /** @description The saved order */
-            account_ids: string[] | null;
         };
         SetEngagementStateInputBody: {
             /**
@@ -12152,7 +11906,7 @@ export interface components {
             output_profiles?: string[] | null;
             /** @description Boolean setting this option is nested under. The parent counts as on while any child is on */
             parent?: string;
-            /** @description Choose this setting on each post, never in reusable Social Set defaults */
+            /** @description Choose this setting on each post, never in reusable channel group defaults */
             post_only?: boolean;
             required: boolean;
             /** @enum {string} */
@@ -12441,31 +12195,6 @@ export interface components {
             readonly $schema?: string;
             /** Format: int64 */
             expected_revision: number;
-        };
-        StartWorkspaceCompositionInputBody: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/StartWorkspaceCompositionInputBody.json
-             */
-            readonly $schema?: string;
-            /** @description Opaque browser-generated key used to reconcile an uncertain claim response */
-            origin_key: string;
-            /**
-             * @description Meaningful composer interaction category
-             * @enum {string}
-             */
-            signal: "text" | "media" | "content_mode";
-        };
-        StartWorkspaceCompositionResponse: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/StartWorkspaceCompositionResponse.json
-             */
-            readonly $schema?: string;
-            /** @description Whether this request recorded the Workspace's first meaningful composition */
-            claimed: boolean;
         };
         StockMediaProvenance: {
             attribution_text: string;
@@ -12977,7 +12706,7 @@ export interface components {
             is_default: boolean;
             /** @description BCP 47 locale for account settings validation */
             locale?: string;
-            /** @description Social Set name */
+            /** @description Channel group name */
             name: string;
             /** @description ISO 3166-1 alpha-2 region for account settings validation */
             region?: string;
@@ -13489,51 +13218,6 @@ export interface components {
             /** @description Whether this workspace requires organization SSO */
             sso_required: boolean;
         };
-        WorkspaceSetupResponse: {
-            /**
-             * Format: uri
-             * @description A URL to the JSON Schema for this object.
-             * @example https://example.com/api/v1/schemas/WorkspaceSetupResponse.json
-             */
-            readonly $schema?: string;
-            /** @description Safe same-origin application route for the next setup action */
-            action_href?: string;
-            /** @description Whether the Workspace has a connected destination and a scheduled or submitted Publication */
-            activated: boolean;
-            /**
-             * Format: int64
-             * @description Number of completed setup steps
-             */
-            completed_steps: number;
-            /**
-             * @description Authorized action for the next setup step
-             * @enum {string}
-             */
-            next_action?: "name_workspace" | "resume_checkout" | "connect_destination" | "create_publication";
-            /**
-             * @description First incomplete setup step available to the current user
-             * @enum {string}
-             */
-            next_step?: "workspace" | "subscription" | "destination" | "composition" | "publication";
-            /** @description Ordered authoritative setup progress applicable to the current user's role and deployment */
-            steps: components["schemas"]["WorkspaceSetupStepResponse"][] | null;
-            /**
-             * Format: int64
-             * @description Number of applicable setup steps
-             */
-            total_steps: number;
-            /** @description Whether the current user has an applicable, authorized incomplete setup step */
-            visible: boolean;
-        };
-        WorkspaceSetupStepResponse: {
-            /** @description Whether the authoritative product state completes this step */
-            completed: boolean;
-            /**
-             * @description Setup step derived from Workspace state
-             * @enum {string}
-             */
-            id: "workspace" | "subscription" | "destination" | "composition" | "publication";
-        };
         WorkspaceTeamOutputBody: {
             /**
              * Format: uri
@@ -13940,57 +13624,6 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "set-channel-order": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetChannelOrderInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SetChannelOrderOutputBody"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15085,92 +14718,6 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Bad Gateway */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "refresh-account-metadata": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description PostMovo account ID */
-                account_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AccountResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Implemented */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17605,42 +17152,6 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "logout-oidc-session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OIDCLogoutInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    "Set-Cookie"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OIDCLogoutOutputBody"];
-                };
-            };
-            /** @description Error */
-            default: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25523,83 +25034,6 @@ export interface operations {
             };
         };
     };
-    "commit-publication-build": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Publication build ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CommitPublicationBuildOutputBody"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "save-publication-option": {
         parameters: {
             query?: never;
@@ -26587,84 +26021,6 @@ export interface operations {
             };
             /** @description Error */
             default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "preflight-publication": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PreflightPublicationInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PreflightResult"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -29404,93 +28760,6 @@ export interface operations {
             };
         };
     };
-    "plan-scratchpad": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PlanScratchpadInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScratchpadPage"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     "get-scratchpad-item": {
         parameters: {
             query: {
@@ -30292,7 +29561,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Social Set ID */
+                /** @description Channel group ID */
                 id: string;
             };
             cookie?: never;
@@ -30351,7 +29620,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Social Set ID */
+                /** @description Channel group ID */
                 id: string;
             };
             cookie?: never;
@@ -30435,7 +29704,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description Social Set ID */
+                /** @description Channel group ID */
                 id: string;
             };
             cookie?: never;
@@ -34835,128 +34104,6 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "get-workspace-setup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Workspace ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkspaceSetupResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    "start-workspace-composition": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Workspace ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StartWorkspaceCompositionInputBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartWorkspaceCompositionResponse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };

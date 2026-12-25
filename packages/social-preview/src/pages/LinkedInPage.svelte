@@ -4,10 +4,8 @@
   import Bookmark from "@lucide/svelte/icons/bookmark";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import CirclePlay from "@lucide/svelte/icons/circle-play";
-  import Home from "@lucide/svelte/icons/house";
   import ImageIcon from "@lucide/svelte/icons/image";
   import Newspaper from "@lucide/svelte/icons/newspaper";
-  import Search from "@lucide/svelte/icons/search";
   import PlatformGlyph from "../PlatformGlyph.svelte";
   import PreviewAvatar from "../PreviewAvatar.svelte";
   import SocialPreview from "../SocialPreview.svelte";

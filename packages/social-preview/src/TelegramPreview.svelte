@@ -1,7 +1,6 @@
 <script lang="ts">
   import { previewLabels } from "./labels";
   import "./brand-accents.css";
-  import { previewEditing } from "./editing";
   import Eye from "@lucide/svelte/icons/eye";
   import FileText from "@lucide/svelte/icons/file-text";
   import type { PreviewModel } from "./model";
@@ -10,8 +9,6 @@
   import PreviewMedia from "./PreviewMedia.svelte";
   import PreviewAttachment from "./PreviewAttachment.svelte";
   const t = previewLabels();
-
-  const editing = previewEditing();
 
   interface Props {
     model: PreviewModel;
@@ -51,7 +48,7 @@
       {:else if model.format === "video"}
         <PreviewMedia media={[]} emptyLabel={t().videoPreview} />
       {/if}
-      {#if editing()?.text && segment}{@render editing()!.text!(segment)}{:else if segment?.text}<p dir="auto"><RichText text={segment.text} platform="telegram" mentions={segment.mentions} /></p>{/if}
+      {#if segment?.text}<p dir="auto"><RichText text={segment.text} platform="telegram" mentions={segment.mentions} /></p>{/if}
       {#if card?.kind === "link"}<PreviewAttachment {card} {segment} platform="telegram" />{/if}
       <footer>
         <span class="views"><Eye aria-hidden="true" />0</span>

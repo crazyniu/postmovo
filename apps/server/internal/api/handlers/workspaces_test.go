@@ -75,8 +75,6 @@ func newWorkspaceTestServerWithAuthenticator(t *testing.T, entitlement entitleme
 	handler.UpdateWorkspaceMember(api)
 	handler.RemoveWorkspaceMember(api)
 	handler.AcceptWorkspaceInvitation(api)
-	handler.GetWorkspaceSetup(api)
-	handler.StartWorkspaceComposition(api)
 
 	return &workspaceTestServer{echo: e, db: db, api: api, handler: handler}
 }
@@ -89,52 +87,6 @@ func browserSessionTestAuthenticator() middleware.Authenticator {
 			UserID: "user-1", Email: "user@example.com", SessionID: "browser-session",
 		},
 	}
-}
-
-func TestWorkspaceCompositionClaimStaysWorkspaceScoped(t *testing.T) {
-	t.Parallel()
-
-	srv := newWorkspaceTestServer(t, entitlements.NewSelfHostedService())
-	seedWorkspaceUserAndMember(t, srv.db, "user-1", "user@example.com", models.WorkspaceRoleAdmin)
-	ctx := context.Background()
-	_, err := srv.db.NewInsert().Model(&models.Workspace{ID: "ws-2", OrganizationID: "org-1", Name: "Second"}).Exec(ctx)
-	require.NoError(t, err)
-	_, err = srv.db.NewInsert().Model(&models.WorkspaceMember{WorkspaceID: "ws-2", UserID: "user-1", Role: models.WorkspaceRoleAdmin}).Exec(ctx)
-	require.NoError(t, err)
-
-	first := srv.postJSON(t, "/api/v1/workspaces/ws-1/setup/composition", map[string]any{"signal": "text", "origin_key": "origin-signal-0001"}, "web-token")
-	require.Equal(t, http.StatusOK, first.Code, first.Body.String())
-	second := srv.postJSON(t, "/api/v1/workspaces/ws-2/setup/composition", map[string]any{"signal": "media", "origin_key": "origin-signal-0002"}, "web-token")
-	require.Equal(t, http.StatusOK, second.Code, second.Body.String())
-	var claims []models.WorkspaceFirstComposition
-	require.NoError(t, srv.db.NewSelect().Model(&claims).Order("workspace_id").Scan(ctx))
-	require.Len(t, claims, 2)
-	require.Equal(t, "origin-signal-0001", claims[0].OriginKey)
-	require.Equal(t, "origin-signal-0002", claims[1].OriginKey)
-
-	denied := srv.postJSON(t, "/api/v1/workspaces/ws-1/setup/composition", map[string]any{"signal": "text", "origin_key": "origin-signal-0001"}, "other-workspace-token")
-	require.Equal(t, http.StatusForbidden, denied.Code, denied.Body.String())
-}
-
-func TestWorkspaceSetupHidesActionsFromViewersAndRejectsScopedTokens(t *testing.T) {
-	t.Parallel()
-
-	authenticator := workspaceTestAuthenticator{
-		"viewer-token": {UserID: "viewer-1", Email: "viewer@example.com"},
-		"scoped-token": {UserID: "viewer-1", Email: "viewer@example.com", WorkspaceID: "other-workspace"},
-	}
-	srv := newWorkspaceTestServerWithAuthenticator(t, entitlements.NewSelfHostedService(), authenticator)
-	seedWorkspaceUserAndMember(t, srv.db, "viewer-1", "viewer@example.com", models.WorkspaceRoleViewer)
-
-	viewer := srv.getJSON(t, "/api/v1/workspaces/ws-1/setup", "viewer-token")
-	require.Equal(t, http.StatusOK, viewer.Code, viewer.Body.String())
-	var projection WorkspaceSetupResponse
-	require.NoError(t, json.Unmarshal(viewer.Body.Bytes(), &projection))
-	require.False(t, projection.Visible)
-	require.Empty(t, projection.NextAction)
-
-	scoped := srv.getJSON(t, "/api/v1/workspaces/ws-1/setup", "scoped-token")
-	require.Equal(t, http.StatusForbidden, scoped.Code, scoped.Body.String())
 }
 
 func (s *workspaceTestServer) createWorkspace(t *testing.T, name string) *httptest.ResponseRecorder {

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { previewLabels } from "../labels";
   import Bell from "@lucide/svelte/icons/bell";
-  import Home from "@lucide/svelte/icons/house";
   import Menu from "@lucide/svelte/icons/menu";
   import Mic from "@lucide/svelte/icons/mic";
   import Search from "@lucide/svelte/icons/search";

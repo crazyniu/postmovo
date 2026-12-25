@@ -1,7 +1,6 @@
 <script lang="ts">
   import { previewLabels } from "./labels";
   import "./brand-accents.css";
-  import { previewEditing } from "./editing";
   import Globe2 from "@lucide/svelte/icons/globe-2";
   import MoreHorizontal from "@lucide/svelte/icons/ellipsis";
   import X from "@lucide/svelte/icons/x";
@@ -13,8 +12,6 @@
   import VerticalPreview from "./VerticalPreview.svelte";
   import PreviewText from "./PreviewText.svelte";
   const t = previewLabels();
-
-  const editing = previewEditing();
 
   interface Props {
     model: PreviewModel;
@@ -48,7 +45,7 @@
       </div>
     </header>
 
-    {#if editing()?.text}<div class="post-text">{@render editing()!.text!(primary)}</div>{:else if text}<div class="post-text"><PreviewText {text} lines={5} platform="facebook" mentions={text === primary.text ? primary.mentions : undefined} /></div>{/if}
+    {#if text}<div class="post-text"><PreviewText {text} lines={5} platform="facebook" mentions={text === primary.text ? primary.mentions : undefined} /></div>{/if}
     {#if model.card}<PreviewAttachment segment={primary}
         card={model.card}
         platform="facebook"

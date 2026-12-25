@@ -5,7 +5,6 @@ import type { MentionMetadata } from '@openpost/platform-text/mentions';
 import type { ProviderReadinessDecision } from '#lib/provider-readiness.ts';
 import type { PostItem, VariantPost } from './draft-utils';
 import type { ComposerModeKey, ComposerPublicationPayload, ComposerSettings } from './modes';
-import type { ComposerIssue } from './validation';
 import type { resolvePollPreview } from './polls';
 import type { AttachmentRequirement } from './ai-build-metadata';
 import type { QueryMutationSession } from '#lib/query/authorization-boundary.ts';
@@ -50,7 +49,6 @@ export interface ComposerHost {
 	requestedOutputProfiles: Record<string, string>;
 	formatLockedByAccount: Record<string, boolean>;
 	settingsByAccount: Record<string, ComposerSettings>;
-	scheduleOverridesByAccount: Record<string, string>;
 	captionMentionsByAccount: Record<
 		string,
 		{ field: string; body: string; mentions: MentionMetadata } | null
@@ -68,7 +66,6 @@ export interface ComposerHost {
 	readonly mediaAltTexts: Map<string, string>;
 	readonly attachmentRequirements: Record<string, AttachmentRequirement>;
 	readonly hasPendingPasteMediaUploads: boolean;
-	readonly pasteMediaUploadBlocker: () => string;
 	readonly resolvedCapabilities: Record<string, ResolvedAccountCapabilityWithReadiness>;
 	readonly getVariantContent: (accountId: string, postKey: string) => string | null;
 	readonly getVariantPost: (accountId: string, postKey: string) => VariantPost | null;
@@ -80,11 +77,9 @@ export interface ComposerHost {
 	) => components['schemas']['ResolveCapabilityMediaInput'][];
 	readonly getEditorContentForPost: (post: PostItem) => string;
 	readonly getEditorMediaIdsForPost: (post: PostItem) => string[];
-	readonly setEditorMediaIds: (postIndex: number, mediaIds: string[]) => void;
 	readonly mergeMediaIds: (current: string[], incoming: string[]) => string[];
 	readonly settingsForAccount: (account: SocialAccount) => ComposerSettings;
 	readonly destinationSettingsForAccount: (account: SocialAccount) => ComposerSettings;
-	readonly joinedDescriptionKey: (account: SocialAccount) => string | undefined;
 	readonly pollProjection: (
 		post: PostItem,
 		account: SocialAccount
@@ -110,7 +105,6 @@ export interface ComposerHost {
 		mentions?: MentionMetadata
 	) => void;
 	readonly setPostContent: (index: number, value: string, mentions?: MentionMetadata) => void;
-	readonly composerIssuePostIndex: (issue: ComposerIssue) => number;
 	readonly saveDraft: (options?: {
 		saveAsCopy?: boolean;
 		scheduledAt?: string | null;
@@ -119,5 +113,4 @@ export interface ComposerHost {
 	readonly scheduleAutoSave: () => void;
 	readonly resolveCapabilities: () => Promise<void>;
 	readonly scheduleCapabilityResolve: () => void;
-	readonly startFirstComposition: (signal: 'text' | 'media' | 'content_mode') => Promise<void>;
 }

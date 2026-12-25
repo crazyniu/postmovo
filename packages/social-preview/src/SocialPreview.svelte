@@ -14,7 +14,6 @@
   import TelegramPreview from "./TelegramPreview.svelte";
   import YouTubePreview from "./YouTubePreview.svelte";
 
-  import PreviewMediaView from "./PreviewMedia.svelte";
   import { providePreviewEditing, type PreviewEditing } from "./editing";
   import {
     fillLabel,
@@ -68,20 +67,10 @@
   aria-label={previewLabel}
 >
   {#if model.platform === "unsupported"}
-    {#if editor?.text}
-      <div class="fallback-editor">
-        <p role="status">{t().unavailableBody}</p>
-        {#each model.segments as segment, index (segment.id)}
-          {@render editor.text(segment)}
-          <PreviewMediaView media={segment.media ?? (index === 0 ? model.media : [])} {segment} />
-        {/each}
-      </div>
-    {:else}
-      <div class="unsupported-preview" role="status">
-        <strong>{t().unavailableTitle}</strong>
-        <p>{t().unavailableBody}</p>
-      </div>
-    {/if}
+    <div class="unsupported-preview" role="status">
+      <strong>{t().unavailableTitle}</strong>
+      <p>{t().unavailableBody}</p>
+    </div>
   {:else if model.platform === "pinterest"}
     <PinterestPreview {model} {compact} />
   {:else if model.platform === "googlebusiness"}
@@ -255,22 +244,6 @@
     display: grid;
     gap: 0.75rem;
     width: min(100%, 38rem);
-  }
-
-  .fallback-editor {
-    display: grid;
-    width: 100%;
-    min-width: 0;
-    gap: 1rem;
-    padding: 1rem;
-    border: 1px solid var(--border, #e5e7eb);
-    border-radius: 0.75rem;
-  }
-
-  .fallback-editor > p {
-    margin: 0;
-    color: var(--muted-foreground, #6b7280);
-    font-size: 0.85rem;
   }
 
   .unsupported-preview {

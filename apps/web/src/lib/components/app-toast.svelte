@@ -4,22 +4,13 @@
 	interface Props {
 		message: string;
 		onDismiss: () => void;
-		dismissLabel: string;
 		tone?: 'neutral' | 'success' | 'error';
 		actionLabel?: string;
 		actionHref?: string;
 		onAction?: () => void;
 	}
 
-	let {
-		message,
-		onDismiss,
-		dismissLabel: _dismissLabel,
-		tone = 'neutral',
-		actionLabel,
-		actionHref,
-		onAction
-	}: Props = $props();
+	let { message, onDismiss, tone = 'neutral', actionLabel, actionHref, onAction }: Props = $props();
 
 	$effect(() => {
 		const action = actionLabel

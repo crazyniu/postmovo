@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { keepMenuContentId } from '../menu-content-id.svelte.js';
 	import { menuSubContentClass, submenuSide } from '../menu-styles.js';
 	import { cn } from '../../utils.js';
 	import { ContextMenu as ContextMenuPrimitive } from 'bits-ui';

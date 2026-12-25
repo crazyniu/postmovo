@@ -119,7 +119,6 @@
 	"Only drafts can be added to the queue.": "Nur Entwürfe können in die Warteschlange gestellt werden.",
 	"A channel of this post can't publish right now. Check it in the channel settings.": "Ein Kanal dieses Beitrags kann gerade nichts veröffentlichen. Sieh in den Kanaleinstellungen nach.",
 	"Only scheduled posts and drafts with a date can be moved.": "Nur geplante Beiträge und Entwürfe mit Datum können verschoben werden.",
-	"A channel appears twice in the order.": "Ein Kanal kommt in der Reihenfolge doppelt vor.",
 	"cancel the schedule before sending this post for review": "Heb die Planung auf, bevor du diesen Beitrag zur Prüfung sendest.",
 	"this post changed; ask the author to send a new review": "Dieser Beitrag wurde geändert. Bitte den Autor, ihn erneut zur Prüfung zu senden.",
 	"this post already has a review decision; refresh to see it": "Für diesen Beitrag gibt es bereits eine Prüfentscheidung. Aktualisiere die Seite, um sie anzuzeigen.",

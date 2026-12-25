@@ -31,7 +31,7 @@ func tiktokDirectPost() []SettingCondition {
 	return []SettingCondition{{Key: "content_posting_method", Operator: "equals", Value: "DIRECT_POST"}}
 }
 
-// tiktokSettings is shared by the video and photo formats. Social Set defaults
+// tiktokSettings is shared by the video and photo formats. Channel group defaults
 // keep only settings that are identical across a provider's formats, so the
 // wording here must not name the media type.
 func tiktokSettings() []SettingDefinition {

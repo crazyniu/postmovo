@@ -12,11 +12,7 @@
 	import type { ComposerAIBuilder } from './ai-builder.svelte';
 
 	// The AI workspace dialog and the review for dropping a destination's media requirement.
-	let {
-		ai,
-		accounts,
-		workspaceId
-	}: { ai: ComposerAIBuilder; accounts: SocialAccount[]; workspaceId: string } = $props();
+	let { ai, accounts }: { ai: ComposerAIBuilder; accounts: SocialAccount[] } = $props();
 </script>
 
 <AIWorkspaceDialog

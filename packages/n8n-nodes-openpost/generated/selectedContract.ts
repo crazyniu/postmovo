@@ -406,7 +406,7 @@ export const selectedContract = {
       result: {
         body_path: "",
       },
-      summary: "List Social Sets",
+      summary: "List channel groups",
       synthetic: false,
     },
     {
@@ -482,7 +482,7 @@ export const selectedContract = {
       result: {
         id_path: "id",
       },
-      summary: "Get a Social Set",
+      summary: "Get a channel group",
       synthetic: false,
     },
     {
@@ -2923,7 +2923,7 @@ export const selectedContract = {
       synthetic: false,
     },
   ],
-  checksum: "27e733d3119fee1826d3273849fbc44b16e7daa5d063961c8d676d1a3fc89d64",
+  checksum: "71e4f789d1ef4bc1ae2f4bfb6c33c2aa83914f9e7403aef07795b8da5af66526",
   findings: [
     {
       code: "selector-metadata-missing",

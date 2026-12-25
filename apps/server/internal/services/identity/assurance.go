@@ -6,7 +6,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"net/url"
 	"strings"
 	"time"
 
@@ -190,31 +189,4 @@ func (s *Service) ConsumeReauthGrant(ctx context.Context, raw, userID, sessionID
 		return ErrInvalidReauthGrant
 	}
 	return nil
-}
-
-func (s *Service) RPLogoutURL(ctx context.Context, providerID, returnPath string) (string, error) {
-	provider, err := s.GetProvider(ctx, providerID)
-	if err != nil {
-		return "", err
-	}
-	runtime, err := s.runtime(ctx, *provider)
-	if err != nil {
-		return "", err
-	}
-	if runtime.EndSessionEndpoint == "" {
-		return "", nil
-	}
-	parsed, err := url.Parse(runtime.EndSessionEndpoint)
-	allowedScheme := parsed != nil && parsed.Scheme == "https"
-	if provider.Source == "environment" {
-		allowedScheme = parsed != nil && (parsed.Scheme == "https" || parsed.Scheme == "http")
-	}
-	if err != nil || !allowedScheme || parsed.Host == "" {
-		return "", nil
-	}
-	query := parsed.Query()
-	query.Set("client_id", provider.ClientID)
-	query.Set("post_logout_redirect_uri", s.config.PublicURL+SafeReturnPath(returnPath))
-	parsed.RawQuery = query.Encode()
-	return parsed.String(), nil
 }

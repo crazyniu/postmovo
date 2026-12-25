@@ -1,11 +1,6 @@
 <script lang="ts">
   import { previewLabels } from "../labels";
   import "../brand-accents.css";
-  import Home from "@lucide/svelte/icons/house";
-  import Plus from "@lucide/svelte/icons/plus";
-  import Search from "@lucide/svelte/icons/search";
-  import User from "@lucide/svelte/icons/user-round";
-  import Video from "@lucide/svelte/icons/video";
   import PlatformGlyph from "../PlatformGlyph.svelte";
   import PreviewAvatar from "../PreviewAvatar.svelte";
   import SocialPreview from "../SocialPreview.svelte";

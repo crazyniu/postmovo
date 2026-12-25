@@ -43,7 +43,7 @@ export class PostMovo {
   readonly workspaces: Workspaces;
   /** Connected social accounts, mention lookup, and destination options. */
   readonly accounts: Accounts;
-  /** Social Sets: saved groups of accounts and destination defaults. */
+  /** Channel groups (`social-sets` in the API): saved groups of accounts and destination defaults. */
   readonly socialSets: SocialSets;
   /**
    * Create, validate, schedule, publish, and inspect posts. See {@link https://postmovo.com/docs/automate/sdk/posts}.

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { m } from '#lib/paraglide/messages.js';
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';

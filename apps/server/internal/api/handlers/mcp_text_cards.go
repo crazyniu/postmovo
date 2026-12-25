@@ -11,7 +11,7 @@ func mcpPreviewTextCardTool() mcpOperationDefinition {
 	return mcpOperationDescriptor(map[string]any{
 		"name":        mcpToolPreviewTextCard,
 		"title":       "Preview text as image",
-		"description": "Preview Instagram or Pixelfed text cards with the publishing renderer. Returns JPEG images without saving or publishing. The same settings belong in variant settings or Social Set default_settings: text_card (text_only, always, off), text_card_appearance (light, dark), text_card_background (solid, gradient, mesh), text_card_color and text_card_color_end (hex colors), text_card_rounded and text_card_shadow (booleans). Use instagram.story for vertical Stories. With always, generated text images precede attachments; all images count toward the destination limit. get_post includes the saved delivery order in segments.output_media.",
+		"description": "Preview Instagram or Pixelfed text cards with the publishing renderer. Returns JPEG images without saving or publishing. The same settings belong in variant settings or channel group default_settings: text_card (text_only, always, off), text_card_appearance (light, dark), text_card_background (solid, gradient, mesh), text_card_color and text_card_color_end (hex colors), text_card_rounded and text_card_shadow (booleans). Use instagram.story for vertical Stories. With always, generated text images precede attachments; all images count toward the destination limit. get_post includes the saved delivery order in segments.output_media.",
 		"inputSchema": map[string]any{
 			"type": "object",
 			"properties": map[string]any{

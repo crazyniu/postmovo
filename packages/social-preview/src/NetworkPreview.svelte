@@ -22,7 +22,6 @@
 <script lang="ts">
   import { previewLabels } from "./labels";
   import "./brand-accents.css";
-  import { previewEditing } from "./editing";
   import { usesMarkdown } from "./markdown-marks";
   import MarkdownText from "./MarkdownText.svelte";
   import type { PreviewModel } from "./model";
@@ -31,8 +30,6 @@
   import PreviewMedia from "./PreviewMedia.svelte";
   import RichText from "./RichText.svelte";
   const t = previewLabels();
-
-  const editing = previewEditing();
 
   interface Props {
     model: PreviewModel;
@@ -49,7 +46,7 @@
   const time = $derived(model.createdAtLabel ?? t().now);
   // Articles and shots always have a title; the others only when one is set.
   const titled = $derived(
-    kind === "article" || kind === "shot" || (platform !== "nostr" && Boolean(model.title || editing()?.title)),
+    kind === "article" || kind === "shot" || (platform !== "nostr" && Boolean(model.title)),
   );
   const cover = $derived(kind === "article" ? media.slice(0, 1) : []);
   const mediaFirst = $derived(platform === "tumblr");
@@ -58,13 +55,13 @@
 {#snippet title()}
   {#if titled}
     <h2 dir="auto">
-      {#if editing()?.title}{@render editing()!.title!(model.title ?? "", primary)}{:else}{model.title || t().untitledPost}{/if}
+      {model.title || t().untitledPost}
     </h2>
   {/if}
 {/snippet}
 
 {#snippet body()}
-  {#if editing()?.text}{@render editing()!.text!(primary)}{:else if primary.text && usesMarkdown(platform)}
+  {#if primary.text && usesMarkdown(platform)}
     <div class="words"><MarkdownText text={primary.text} {platform} mentions={primary.mentions} /></div>
   {:else if primary.text}<p class="words" dir="auto"><RichText text={primary.text} {platform} mentions={primary.mentions} /></p>{/if}
 {/snippet}
@@ -80,7 +77,7 @@
     </div>
   {:else if kind === "shot"}
     <div class="frame">
-      <PreviewMedia media={media.slice(0, 1)} segment={primary} layout="single" emptyLabel={t().photoPreview} emptyKind="image" />
+      <PreviewMedia media={media.slice(0, 1)} layout="single" emptyLabel={t().photoPreview} emptyKind="image" />
     </div>
     {@render title()}
     <div class="byline">
@@ -89,23 +86,23 @@
     </div>
     {@render body()}
   {:else if kind === "article"}
-    {#if cover.length}<div class="cover"><PreviewMedia media={cover} segment={primary} layout="single" /></div>{/if}
+    {#if cover.length}<div class="cover"><PreviewMedia media={cover} layout="single" /></div>{/if}
     {@render title()}
     <div class="byline">
       <PreviewAvatar identity={model.identity} size={28} />
       <strong>{name}</strong><span>{time}</span>
     </div>
     {@render body()}
-    <PreviewMedia media={media.slice(1)} segment={primary} />
+    <PreviewMedia media={media.slice(1)} />
   {:else}
     <div class="byline">
       <PreviewAvatar identity={model.identity} size={40} />
       <strong>{name}</strong><span>{time}</span>
     </div>
-    {#if mediaFirst}<PreviewMedia {media} segment={primary} />{/if}
+    {#if mediaFirst}<PreviewMedia {media} />{/if}
     {@render title()}
     {@render body()}
-    {#if !mediaFirst}<PreviewMedia {media} segment={primary} />{/if}
+    {#if !mediaFirst}<PreviewMedia {media} />{/if}
     {#if card}<PreviewAttachment {card} segment={primary} {platform} />{/if}
   {/if}
 </article>

@@ -119,7 +119,6 @@
 	"Only drafts can be added to the queue.": "لا يمكن إضافة سوى المسودات إلى قائمة الانتظار.",
 	"A channel of this post can't publish right now. Check it in the channel settings.": "إحدى قنوات هذا المنشور لا يمكنها النشر الآن. تحقق منها في إعدادات القنوات.",
 	"Only scheduled posts and drafts with a date can be moved.": "لا يمكن نقل سوى المنشورات المجدولة والمسودات التي لها تاريخ.",
-	"A channel appears twice in the order.": "تظهر إحدى القنوات مرتين في الترتيب.",
 	"cancel the schedule before sending this post for review": "ألغِ الجدولة قبل إرسال هذا المنشور للمراجعة.",
 	"this post changed; ask the author to send a new review": "تغيّر هذا المنشور؛ اطلب من كاتبه إرساله للمراجعة من جديد.",
 	"this post already has a review decision; refresh to see it": "لدى هذا المنشور قرار مراجعة بالفعل؛ حدّث الصفحة لعرضه.",

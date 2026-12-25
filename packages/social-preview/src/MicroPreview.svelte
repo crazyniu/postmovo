@@ -1,7 +1,6 @@
 <script lang="ts">
   import { fillLabel, previewLabels } from "./labels";
   import "./brand-accents.css";
-  import { previewEditing } from "./editing";
   import Globe2 from "@lucide/svelte/icons/globe-2";
   import LockKeyhole from "@lucide/svelte/icons/lock-keyhole";
   import MoreHorizontal from "@lucide/svelte/icons/ellipsis";
@@ -14,8 +13,6 @@
   import PreviewPollView from "./PreviewPoll.svelte";
   import VerifiedBadge from "./VerifiedBadge.svelte";
   const t = previewLabels();
-
-  const editing = previewEditing();
 
   type MicroPlatform = Extract<
     PreviewPlatform,
@@ -90,14 +87,13 @@
   {@const poll = segment.poll ?? (index === 0 ? model.poll : undefined)}
   {#if warning}{@render contentWarning(warning, segment.id)}{/if}
   {#if !warning || revealedWarnings[segment.id] === warning}
-    {#if editing()?.text}<div class="post-text">{@render editing()!.text!(segment)}</div>{:else if segment.text}<p class="post-text" dir="auto"><RichText text={segment.text} {platform} mentions={segment.mentions} /></p>{/if}
+    {#if segment.text}<p class="post-text" dir="auto"><RichText text={segment.text} {platform} mentions={segment.mentions} /></p>{/if}
     {#if card}<PreviewAttachment {card} {platform} {segment} />{/if}
-    {#if poll}<PreviewPollView {poll} {platform} {segment} />{/if}
+    {#if poll}<PreviewPollView {poll} {platform} />{/if}
     {@const segmentMedia = segment.media ?? (index === 0 ? model.media : [])}
     {#if segmentMedia.length > 0}
       <PreviewMediaView
         media={segmentMedia}
-        {segment}
         layout={platform === "threads" ? "carousel" : "grid"}
       />
     {/if}

@@ -51,7 +51,6 @@ type publicationBuildApplication interface {
 	Get(context.Context, string, string) (publicationbuilder.Build, error)
 	Retry(context.Context, string, string) (publicationbuilder.Build, error)
 	Cancel(context.Context, string, string) (publicationbuilder.Build, error)
-	Commit(context.Context, string, string, publicationbuilder.PublicationApplication) (publicationbuilder.Build, error)
 	ResolvePlanningInput(context.Context, string, publicationbuilder.BuildInput, []string, []publicationbuilder.BuildAsset) (publicationbuilder.BuildInput, error)
 }
 
@@ -100,7 +99,7 @@ type CreatePublicationBuildBody struct {
 	WorkspaceID       string                               `json:"workspace_id" doc:"Workspace that owns the source material and destinations"`
 	Idea              string                               `json:"idea,omitempty" maxLength:"20000" doc:"Idea, note, update, or Markdown source text"`
 	AccountIDs        []string                             `json:"account_ids,omitempty" maxItems:"20" uniqueItems:"true" doc:"Candidate connected account IDs"`
-	SocialSetID       string                               `json:"social_set_id,omitempty" doc:"Optional Social Set candidate snapshot"`
+	SocialSetID       string                               `json:"social_set_id,omitempty" doc:"Optional channel group candidate snapshot"`
 	VoiceProfileID    string                               `json:"voice_profile_id,omitempty" doc:"Optional build-level Voice Profile override"`
 	ContextURLs       []string                             `json:"context_urls,omitempty" maxItems:"10" uniqueItems:"true" doc:"Public HTTP or HTTPS sources loaded by the guarded background worker"`
 	ContextNotes      string                               `json:"context_notes,omitempty" maxLength:"10000" doc:"Private planning notes supplied as untrusted source material"`
@@ -228,13 +227,6 @@ func (h *PublicationBuildHandler) RegisterRoutes(api huma.API) {
 		Summary: "Cancel a publication build", Tags: []string{publicationBuildsTag}, Errors: []int{403, 404, 503},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 	}, h.cancel)
-	huma.Register(api, huma.Operation{
-		OperationID: "commit-publication-build", Method: http.MethodPost, Path: publicationBuildsPath + "/{id}/commit",
-		Summary: "Send a ready build to the composer", Tags: []string{publicationBuildsTag}, Errors: []int{403, 404, 409, 503},
-		Description: "Deprecated: choose an alternative with POST /publication-builds/{id}/options/{option_id}/commit instead.",
-		Deprecated:  true,
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-	}, h.commit)
 	huma.Register(api, huma.Operation{
 		OperationID: "commit-publication-option", Method: http.MethodPost, Path: publicationBuildsPath + "/{id}/options/{option_id}/commit",
 		Summary: "Choose one creative alternative and create a draft", Tags: []string{publicationBuildsTag}, Errors: []int{400, 403, 404, 409, 503},
@@ -597,34 +589,6 @@ func (h *PublicationBuildHandler) cancel(
 	return &PublicationBuildOutput{Body: build}, nil
 }
 
-func (h *PublicationBuildHandler) commit(
-	ctx context.Context,
-	input *PublicationBuildPathInput,
-) (*CommitPublicationBuildOutput, error) {
-	if h == nil || h.publications == nil {
-		return nil, huma.Error503ServiceUnavailable("Publication Builder handoff is unavailable")
-	}
-	if _, err := h.loadAuthorizedBuild(ctx, input.PathID, workspaceaccess.LevelEdit); err != nil {
-		return nil, err
-	}
-	build, err := h.application.Commit(
-		ctx,
-		strings.TrimSpace(middleware.GetUserID(ctx)),
-		strings.TrimSpace(input.PathID),
-		h.publications,
-	)
-	if err != nil {
-		return nil, publicationBuildError(err)
-	}
-	if strings.TrimSpace(build.PublicationID) == "" {
-		return nil, huma.Error503ServiceUnavailable("Publication Builder handoff did not return a Publication")
-	}
-	output := &CommitPublicationBuildOutput{}
-	output.Body.PublicationID = build.PublicationID
-	output.Body.Href = "/publications/" + build.PublicationID
-	return output, nil
-}
-
 func (h *PublicationBuildHandler) loadAuthorizedBuild(
 	ctx context.Context,
 	buildID string,
@@ -723,19 +687,19 @@ func (h *PublicationBuildHandler) loadPublicationBuildSocialSetCandidates(
 		Where("id = ? AND workspace_id = ?", socialSetID, workspaceID).
 		Scan(ctx); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("Social Set is unavailable in this Workspace")
+			return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("Channel group is unavailable in this Workspace")
 		}
-		return publicationBuildCandidateSnapshot{}, huma.Error503ServiceUnavailable("Social Set could not be loaded")
+		return publicationBuildCandidateSnapshot{}, huma.Error503ServiceUnavailable("Channel group could not be loaded")
 	}
 	var rows []models.SocialSetAccount
 	if err := h.db.NewSelect().Model(&rows).
 		Where("social_set_id = ?", set.ID).
 		OrderExpr("display_order ASC, created_at ASC").
 		Scan(ctx); err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return publicationBuildCandidateSnapshot{}, huma.Error503ServiceUnavailable("Social Set destinations could not be loaded")
+		return publicationBuildCandidateSnapshot{}, huma.Error503ServiceUnavailable("Channel group destinations could not be loaded")
 	}
 	if len(rows) == 0 {
-		return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("The selected Social Set has no destinations")
+		return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("The selected channel group has no destinations")
 	}
 	return filterPublicationBuildSocialSet(rows, selectedAccountIDs)
 }
@@ -751,7 +715,7 @@ func filterPublicationBuildSocialSet(
 	selected := make(map[string]struct{}, len(selectedAccountIDs))
 	for _, accountID := range selectedAccountIDs {
 		if _, ok := membership[accountID]; !ok {
-			return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("account_ids must be a subset of the selected Social Set")
+			return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("account_ids must be a subset of the selected channel group")
 		}
 		selected[accountID] = struct{}{}
 	}
@@ -767,7 +731,7 @@ func filterPublicationBuildSocialSet(
 		snapshot.DefaultOutputProfiles[row.SocialAccountID] = strings.TrimSpace(row.DefaultOutputProfile)
 	}
 	if len(snapshot.AccountIDs) == 0 || len(snapshot.AccountIDs) > maxPublicationBuildAccounts {
-		return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("A publication build requires 1 to 20 Social Set destinations")
+		return publicationBuildCandidateSnapshot{}, huma.Error400BadRequest("A publication build requires 1 to 20 channel group destinations")
 	}
 	return snapshot, nil
 }

@@ -10,7 +10,7 @@
 	import StandaloneShell from '#lib/components/standalone-shell.svelte';
 	import { client } from '#lib/api/client.ts';
 	import { auth } from '#lib/stores/auth.ts';
-	import { get, type Readable } from 'svelte/store';
+	import { get } from 'svelte/store';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import {
 		workspaceInvitationAcceptanceCachePlan,

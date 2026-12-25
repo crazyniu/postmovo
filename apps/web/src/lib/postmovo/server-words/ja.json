@@ -119,7 +119,6 @@
 	"Only drafts can be added to the queue.": "キューに追加できるのは下書きだけです。",
 	"A channel of this post can't publish right now. Check it in the channel settings.": "この投稿のチャンネルの1つは現在公開できません。チャンネル設定で確認してください。",
 	"Only scheduled posts and drafts with a date can be moved.": "移動できるのは、予約済みの投稿と日付のある下書きだけです。",
-	"A channel appears twice in the order.": "順番に同じチャンネルが2回表示されています。",
 	"cancel the schedule before sending this post for review": "この投稿をレビューに送る前に、予約をキャンセルしてください。",
 	"this post changed; ask the author to send a new review": "この投稿が変更されました。作成者にもう一度レビューを依頼してください。",
 	"this post already has a review decision; refresh to see it": "この投稿にはすでにレビュー結果があります。更新して確認してください。",

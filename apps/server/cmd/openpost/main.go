@@ -80,7 +80,6 @@ import (
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicationbuilder"
 	"github.com/openpost/backend/internal/services/publicationdiscovery"
-	"github.com/openpost/backend/internal/services/publicationpreflight"
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/openpost/backend/internal/services/publisher"
 	"github.com/openpost/backend/internal/services/ratelimit"
@@ -864,7 +863,6 @@ func main() {
 		mcpOAuthHandler.SetExternalApplicationService(externalApplicationService)
 		mcpOAuthHandler.RegisterEchoRoutes(e)
 		apiroutes.RegisterHumaRoutes(api, apiroutes.RouteDeps{
-			PublicationPreflight:      publicationpreflight.New(db, decisionGenerator, cfg.DecisionModel),
 			AccountFeatures:           features,
 			DB:                        db,
 			Readiness:                 readiness,

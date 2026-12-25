@@ -20,7 +20,6 @@ import (
 	"github.com/openpost/backend/internal/services/notifications"
 	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/ratelimit"
-	"github.com/openpost/backend/internal/services/setupprojection"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/services/workspacedeletion"
 	"github.com/openpost/backend/internal/services/workspaceprovisioning"
@@ -34,7 +33,6 @@ type WorkspaceHandler struct {
 	entitlement   entitlements.Service
 	notifications *notifications.Service
 	team          *workspaceteam.Service
-	setup         *setupprojection.Service
 	deletion      *workspacedeletion.Service
 	frontendURL   string
 	inviteLimiter *ratelimit.Limiter
@@ -52,7 +50,6 @@ func NewWorkspaceHandler(db *bun.DB, authenticator middleware.Authenticator, ent
 	return &WorkspaceHandler{
 		db: db, auth: authenticator, entitlement: entitlementService,
 		team:          workspaceteam.NewService(db, entitlementService, nil),
-		setup:         setupprojection.NewService(db),
 		inviteLimiter: ratelimit.New(),
 	}
 }
@@ -110,46 +107,6 @@ type WorkspaceResponse struct {
 
 type ListWorkspacesOutput struct {
 	Body []WorkspaceResponse
-}
-
-type WorkspaceSetupStepResponse struct {
-	ID        string `json:"id" enum:"workspace,subscription,destination,composition,publication" doc:"Setup step derived from Workspace state"`
-	Completed bool   `json:"completed" doc:"Whether the authoritative product state completes this step"`
-}
-
-type WorkspaceSetupResponse struct {
-	Visible        bool                         `json:"visible" doc:"Whether the current user has an applicable, authorized incomplete setup step"`
-	Activated      bool                         `json:"activated" doc:"Whether the Workspace has a connected destination and a scheduled or submitted Publication"`
-	CompletedSteps int                          `json:"completed_steps" doc:"Number of completed setup steps"`
-	TotalSteps     int                          `json:"total_steps" doc:"Number of applicable setup steps"`
-	NextStep       string                       `json:"next_step,omitempty" enum:"workspace,subscription,destination,composition,publication" doc:"First incomplete setup step available to the current user"`
-	NextAction     string                       `json:"next_action,omitempty" enum:"name_workspace,resume_checkout,connect_destination,create_publication" doc:"Authorized action for the next setup step"`
-	ActionHref     string                       `json:"action_href,omitempty" doc:"Safe same-origin application route for the next setup action"`
-	Steps          []WorkspaceSetupStepResponse `json:"steps" doc:"Ordered authoritative setup progress applicable to the current user's role and deployment"`
-}
-
-type GetWorkspaceSetupInput struct {
-	PathID string `path:"id" doc:"Workspace ID"`
-}
-
-type GetWorkspaceSetupOutput struct {
-	Body WorkspaceSetupResponse
-}
-
-type StartWorkspaceCompositionInput struct {
-	PathID string `path:"id" doc:"Workspace ID"`
-	Body   struct {
-		Signal    string `json:"signal" enum:"text,media,content_mode" doc:"Meaningful composer interaction category"`
-		OriginKey string `json:"origin_key" minLength:"16" maxLength:"100" doc:"Opaque browser-generated key used to reconcile an uncertain claim response"`
-	}
-}
-
-type StartWorkspaceCompositionResponse struct {
-	Claimed bool `json:"claimed" doc:"Whether this request recorded the Workspace's first meaningful composition"`
-}
-
-type StartWorkspaceCompositionOutput struct {
-	Body StartWorkspaceCompositionResponse
 }
 
 type DeleteWorkspaceInput struct {
@@ -885,93 +842,6 @@ func (h *WorkspaceHandler) ListWorkspaces(api huma.API) {
 			workspaces = filtered
 		}
 		return &ListWorkspacesOutput{Body: workspaces}, nil
-	})
-}
-
-func (h *WorkspaceHandler) GetWorkspaceSetup(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "get-workspace-setup",
-		Method:      http.MethodGet,
-		Path:        "/workspaces/{id}/setup",
-		Summary:     "Get workspace setup progress",
-		Description: "Projects role- and deployment-applicable setup progress from the Workspace, subscription, connected-destination, and Publication state without storing a separate onboarding step index.",
-		Tags:        []string{tagWorkspaces},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-		Errors:      []int{403, 404},
-	}, func(ctx context.Context, input *GetWorkspaceSetupInput) (*GetWorkspaceSetupOutput, error) {
-		userID := middleware.GetUserID(ctx)
-		if err := requireWorkspaceLevel(ctx, h.db, input.PathID, userID, workspaceaccess.LevelRead); err != nil {
-			return nil, err
-		}
-		canEdit, err := workspaceEditAllowed(ctx, h.db, input.PathID, userID)
-		if err != nil {
-			return nil, huma.Error500InternalServerError(errValidateWorkspaceAccess)
-		}
-		canManageWorkspace, err := workspaceAdminAllowed(ctx, h.db, input.PathID, userID)
-		if err != nil {
-			return nil, huma.Error500InternalServerError(errValidateWorkspaceAccess)
-		}
-		projection, err := h.setup.Project(ctx, setupprojection.Input{
-			WorkspaceID: input.PathID, UserID: userID, CanEdit: canEdit, CanManageWorkspace: canManageWorkspace,
-		})
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, huma.Error404NotFound("workspace not found")
-		}
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to project workspace setup")
-		}
-		response := WorkspaceSetupResponse{
-			Visible: projection.Visible, Activated: projection.Activated,
-			CompletedSteps: projection.CompletedSteps, TotalSteps: projection.TotalSteps,
-			NextStep: projection.NextStep, NextAction: projection.NextAction, ActionHref: projection.ActionHref,
-			Steps: make([]WorkspaceSetupStepResponse, 0, len(projection.Steps)),
-		}
-		for _, step := range projection.Steps {
-			response.Steps = append(response.Steps, WorkspaceSetupStepResponse{ID: step.ID, Completed: step.Completed})
-		}
-		return &GetWorkspaceSetupOutput{Body: response}, nil
-	})
-}
-
-func (h *WorkspaceHandler) StartWorkspaceComposition(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID:   "start-workspace-composition",
-		Method:        http.MethodPost,
-		Path:          "/workspaces/{id}/setup/composition",
-		Summary:       "Record the first meaningful Workspace composition",
-		Description:   "Atomically records meaningful text, attached media, or an intentional content-mode choice once per Workspace.",
-		Tags:          []string{tagWorkspaces},
-		DefaultStatus: http.StatusOK,
-		Middlewares:   huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-		Errors:        []int{403, 404},
-	}, func(ctx context.Context, input *StartWorkspaceCompositionInput) (*StartWorkspaceCompositionOutput, error) {
-		userID := middleware.GetUserID(ctx)
-		if err := requireWorkspaceLevel(ctx, h.db, input.PathID, userID, workspaceaccess.LevelEdit); err != nil {
-			return nil, err
-		}
-		claim := &models.WorkspaceFirstComposition{
-			WorkspaceID: input.PathID,
-			Signal:      input.Body.Signal,
-			OriginKey:   input.Body.OriginKey,
-			CreatedAt:   time.Now().UTC(),
-		}
-		result, err := h.db.NewInsert().Model(claim).On("CONFLICT (workspace_id) DO NOTHING").Exec(ctx)
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to record Workspace composition")
-		}
-		rows, err := result.RowsAffected()
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to inspect Workspace composition")
-		}
-		claimed := rows == 1
-		if !claimed {
-			var stored models.WorkspaceFirstComposition
-			if err := h.db.NewSelect().Model(&stored).Where("workspace_id = ?", input.PathID).Scan(ctx); err != nil {
-				return nil, huma.Error500InternalServerError("failed to reconcile Workspace composition")
-			}
-			claimed = stored.OriginKey == input.Body.OriginKey
-		}
-		return &StartWorkspaceCompositionOutput{Body: StartWorkspaceCompositionResponse{Claimed: claimed}}, nil
 	})
 }
 

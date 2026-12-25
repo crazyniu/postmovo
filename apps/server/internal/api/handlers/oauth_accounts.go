@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"log"
 	"net/http"
 	"slices"
 	"strings"
@@ -14,14 +13,10 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
-	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/accountavatar"
 	"github.com/openpost/backend/internal/services/mediastore"
-	"github.com/openpost/backend/internal/services/organizationguard"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
-	"github.com/openpost/backend/internal/services/youtubeprofile"
 	"github.com/openpost/backend/internal/textutil"
-	"github.com/uptrace/bun"
 )
 
 func (h *OAuthHandler) ListAccounts(api huma.API) {
@@ -57,7 +52,7 @@ func (h *OAuthHandler) ListAccounts(api huma.API) {
 
 func (h *OAuthHandler) listWorkspaceAccounts(ctx context.Context, workspaceID string) ([]models.SocialAccount, error) {
 	var accounts []models.SocialAccount
-	err := h.db.NewSelect().Model(&accounts).Where("workspace_id = ?", workspaceID).Where("is_active = ?", true).OrderExpr(channelPositionOrder).Order("created_at DESC").Scan(ctx)
+	err := h.db.NewSelect().Model(&accounts).Where("workspace_id = ?", workspaceID).Where("is_active = ?", true).Order("created_at DESC").Scan(ctx)
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to list accounts")
 	}
@@ -118,99 +113,6 @@ func (h *OAuthHandler) UpdateAccount(api huma.API) {
 	})
 }
 
-func (h *OAuthHandler) RefreshAccountMetadata(api huma.API) {
-	huma.Register(api, huma.Operation{
-		OperationID: "refresh-account-metadata",
-		Method:      http.MethodPost,
-		Path:        "/accounts/{account_id}/refresh-metadata",
-		Summary:     "Refresh a connected account's provider profile metadata",
-		Tags:        []string{tagAccounts},
-		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
-		Errors:      []int{403, 404, 409, 501, 502},
-	}, func(ctx context.Context, input *RefreshAccountMetadataInput) (*RefreshAccountMetadataOutput, error) {
-		account, err := h.getEditableAccount(ctx, input.AccountID, middleware.GetUserID(ctx))
-		if err != nil {
-			return nil, err
-		}
-		if h.tokenSource == nil {
-			return nil, huma.Error501NotImplemented("account metadata refresh is unavailable")
-		}
-
-		adapter, _ := h.provider(platform.AccountProviderKey(account.Platform, account.InstanceURL, account.CapabilityState))
-		if adapter == nil {
-			return nil, huma.Error501NotImplemented("profile refresh is unavailable for this account provider")
-		}
-		accessToken, err := h.tokenSource.GetValidAccessToken(ctx, account.ID)
-		if err != nil {
-			return nil, huma.Error502BadGateway("the provider access token could not be loaded")
-		}
-		updated, err := h.refreshAccountProfile(ctx, account, adapter, accessToken)
-		if err != nil {
-			return nil, err
-		}
-		resp := accountResponse(updated, h.disableLinkedInThreadReplies)
-		return &RefreshAccountMetadataOutput{Body: resp}, nil
-	})
-}
-
-func (h *OAuthHandler) refreshAccountProfile(ctx context.Context, account models.SocialAccount, adapter platform.Adapter, accessToken string) (models.SocialAccount, error) {
-	if account.Platform == "youtube" {
-		return h.refreshYouTubeAccountProfile(ctx, account, adapter, accessToken)
-	}
-	profile, err := refreshProviderAccountMetadata(ctx, adapter, accessToken, account)
-	if err != nil {
-		if errors.Is(err, platform.ErrAccountMetadataRefreshUnsupported) {
-			return models.SocialAccount{}, huma.Error501NotImplemented("profile refresh is unavailable for this account type")
-		}
-		return models.SocialAccount{}, huma.Error502BadGateway("the provider profile could not be refreshed")
-	}
-	if profile == nil || strings.TrimSpace(profile.ID) == "" {
-		return models.SocialAccount{}, huma.Error502BadGateway("the provider returned an invalid account profile")
-	}
-	if strings.TrimSpace(profile.ID) != strings.TrimSpace(account.AccountID) {
-		return models.SocialAccount{}, huma.Error409Conflict("the provider returned a different account identity; reconnect this account instead")
-	}
-	cachedAvatarURL := ""
-	if h.accountAvatars != nil && strings.TrimSpace(profile.AvatarURL) != "" {
-		cachedAvatarURL, err = h.accountAvatars.CacheAvatar(ctx, account.ID, profile.AvatarURL)
-		if err != nil {
-			log.Printf("failed to cache %s avatar for account %s", account.Platform, account.ID)
-			return models.SocialAccount{}, huma.Error502BadGateway("the provider profile photo could not be saved")
-		}
-		cachedProfile := *profile
-		cachedProfile.AvatarURL = cachedAvatarURL
-		profile = &cachedProfile
-	}
-
-	if err := h.updateAccountProfileMetadata(ctx, account, profile); err != nil {
-		if cachedAvatarURL != "" {
-			_ = h.accountAvatars.Delete(ctx, cachedAvatarURL)
-		}
-		return models.SocialAccount{}, err
-	}
-	if cachedAvatarURL != "" && account.AccountAvatarURL != cachedAvatarURL {
-		_ = h.accountAvatars.Delete(ctx, account.AccountAvatarURL)
-	}
-	return h.fetchUpdatedAccount(ctx, account.ID)
-}
-
-func (h *OAuthHandler) refreshYouTubeAccountProfile(ctx context.Context, account models.SocialAccount, adapter platform.Adapter, accessToken string) (models.SocialAccount, error) {
-	service := youtubeprofile.NewService(h.db, h.tokenSource, h.accountAvatars)
-	if err := service.Refresh(ctx, account, adapter, accessToken); err != nil {
-		if errors.Is(err, youtubeprofile.ErrIdentityChanged) {
-			return models.SocialAccount{}, huma.Error409Conflict("the provider returned a different account identity; reconnect this account instead")
-		}
-		if errors.Is(err, youtubeprofile.ErrAccountChanged) {
-			return models.SocialAccount{}, huma.Error409Conflict("the account changed while its profile was refreshing; try again")
-		}
-		if errors.Is(err, platform.ErrAccountMetadataRefreshUnsupported) {
-			return models.SocialAccount{}, huma.Error501NotImplemented("profile refresh is unavailable for this account type")
-		}
-		return models.SocialAccount{}, huma.Error502BadGateway("the provider profile could not be refreshed")
-	}
-	return h.fetchUpdatedAccount(ctx, account.ID)
-}
-
 func (h *OAuthHandler) SetAccountAvatarStorage(storage mediastore.BlobStorage) {
 	if storage == nil {
 		h.accountAvatars = nil
@@ -223,53 +125,6 @@ func (h *OAuthHandler) SetAccountAvatarStorage(storage mediastore.BlobStorage) {
 	if h.accountSaver != nil {
 		h.accountSaver.SetAvatarCache(h.accountAvatars)
 	}
-}
-
-func (h *OAuthHandler) updateAccountProfileMetadata(ctx context.Context, account models.SocialAccount, profile *platform.UserProfile) error {
-	username := strings.TrimSpace(textutil.FirstNonEmpty(profile.Username, profile.DisplayName))
-	displayName := textutil.FirstNonEmpty(strings.TrimSpace(profile.DisplayName), username)
-	avatarURL := strings.TrimSpace(profile.AvatarURL)
-	if username == "" && avatarURL == "" {
-		return nil
-	}
-
-	// Share the connection transaction's fence. Fetching the provider profile and
-	// photo stays outside the lock, then the revision predicates reject stale work.
-	return organizationguard.WithWorkspace(ctx, h.db, account.WorkspaceID, func(ctx context.Context, db bun.IDB) error {
-		query := db.NewUpdate().Model((*models.SocialAccount)(nil)).
-			Where("id = ? AND workspace_id = ? AND account_id = ? AND is_active = ?", account.ID, account.WorkspaceID, account.AccountID, true).
-			Where("account_avatar_url = ?", account.AccountAvatarURL).
-			Where("account_username = ? AND oauth_grant_id = ?", account.AccountUsername, account.OAuthGrantID)
-		if username != "" {
-			query = query.Set("account_username = ?", username).Set("display_name = ?", displayName)
-		}
-		if avatarURL != "" {
-			query = query.Set("account_avatar_url = ?", avatarURL)
-		}
-		result, err := query.Exec(ctx)
-		if err != nil {
-			return huma.Error500InternalServerError("failed to update account metadata")
-		}
-		updated, err := result.RowsAffected()
-		if err != nil {
-			return huma.Error500InternalServerError("failed to verify account metadata update")
-		}
-		if updated != 1 {
-			return huma.Error409Conflict("the account changed while its profile was refreshing; try again")
-		}
-		return nil
-	})
-}
-
-func refreshProviderAccountMetadata(ctx context.Context, adapter platform.Adapter, accessToken string, account models.SocialAccount) (*platform.UserProfile, error) {
-	if refresher, ok := adapter.(platform.AccountMetadataRefresher); ok {
-		capabilityState := map[string]string{}
-		_ = json.Unmarshal([]byte(account.CapabilityState), &capabilityState)
-		return refresher.RefreshAccountMetadata(ctx, accessToken, platform.AccountMetadataRequest{
-			AccountID: account.AccountID, CapabilityState: capabilityState,
-		})
-	}
-	return adapter.GetProfile(ctx, accessToken)
 }
 
 func validateAccountSlug(slug string) error {

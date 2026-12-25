@@ -39,13 +39,6 @@ type deleteScratchpadInput struct {
 	ExpectedRevision int    `query:"expected_revision" minimum:"1" required:"true"`
 }
 
-type planScratchpadInput struct {
-	Body struct {
-		WorkspaceID string                            `json:"workspace_id" minLength:"1"`
-		Items       []scratchpad.ScratchpadPlanChange `json:"items" minItems:"1" maxItems:"100"`
-	}
-}
-
 type linkScratchpadDraftInput struct {
 	ID   string `path:"id" doc:"Existing draft post ID"`
 	Body struct {
@@ -96,11 +89,6 @@ func (h *PublicationHandler) RegisterScratchpadRoutes(api huma.API) {
 			}
 			item, err := service.Create(ctx, actor(ctx), in.Body)
 			return &scratchpadItemOutput{Body: item}, scratchpadError(err)
-		})
-	huma.Register(api, op("plan-scratchpad", http.MethodPut, "/plan", "Set tentative dates together without scheduling posts"),
-		func(ctx context.Context, in *planScratchpadInput) (*scratchpadPageOutput, error) {
-			page, err := service.Plan(ctx, actor(ctx), in.Body.WorkspaceID, in.Body.Items)
-			return &scratchpadPageOutput{Body: page}, scratchpadError(err)
 		})
 	huma.Register(api, op("update-scratchpad-item", http.MethodPut, "/{id}", "Replace a Scratchpad item at its expected revision"),
 		func(ctx context.Context, in *updateScratchpadInput) (*scratchpadItemOutput, error) {

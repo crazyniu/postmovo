@@ -141,7 +141,6 @@
 	"Only drafts can be added to the queue.": "只有草稿可以加入佇列。",
 	"A channel of this post can't publish right now. Check it in the channel settings.": "這篇貼文的某個頻道暫時無法發佈。請在頻道設定中查看。",
 	"Only scheduled posts and drafts with a date can be moved.": "只有已排程的貼文和有日期的草稿可以移動。",
-	"A channel appears twice in the order.": "發文順序中有重複的頻道。",
 	"cancel the schedule before sending this post for review": "請先取消排程，再傳送這篇貼文進行審核。",
 	"this post changed; ask the author to send a new review": "這篇貼文已變更，請請作者重新送審。",
 	"this post already has a review decision; refresh to see it": "這篇貼文已有審核結果，請重新整理查看。",

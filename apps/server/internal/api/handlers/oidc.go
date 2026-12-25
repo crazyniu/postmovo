@@ -135,20 +135,6 @@ type OIDCUnlinkIdentityInput struct {
 	}
 }
 
-type OIDCLogoutInput struct {
-	ProviderID string `path:"provider_id"`
-	Body       struct {
-		ReturnPath string `json:"return_path,omitempty"`
-	}
-}
-
-type OIDCLogoutOutput struct {
-	SetCookie string `header:"Set-Cookie"`
-	Body      struct {
-		LogoutURL string `json:"logout_url,omitempty"`
-	}
-}
-
 type OIDCBackchannelLogoutInput struct {
 	ProviderID string `path:"provider_id"`
 	RawBody    []byte `contentType:"application/x-www-form-urlencoded"`
@@ -249,7 +235,6 @@ func (h *OIDCHandler) registerAuthenticatedRoutes(api huma.API) {
 	h.registerIdentityLinkRoutes(api)
 	h.registerReauthenticationRoutes(api)
 	h.registerIdentityManagementRoutes(api)
-	h.registerOIDCLogoutRoute(api)
 }
 
 func (h *OIDCHandler) registerIdentityLinkRoutes(api huma.API) {
@@ -452,31 +437,6 @@ func (h *OIDCHandler) registerIdentityManagementRoutes(api huma.API) {
 		}
 		out := &MessageOutput{}
 		out.Body.Message = "Identity unlinked."
-		return out, nil
-	})
-}
-
-func (h *OIDCHandler) registerOIDCLogoutRoute(api huma.API) {
-	authMiddleware := middleware.AuthMiddleware(api, h.authenticator)
-	huma.Register(api, huma.Operation{
-		OperationID: "logout-oidc-session",
-		Method:      http.MethodPost,
-		Path:        "/auth/oidc/{provider_id}/logout",
-		Summary:     "Revoke the PostMovo session and prepare optional provider logout",
-		Tags:        []string{tagAuth},
-		Middlewares: huma.Middlewares{middleware.RequestMetadataMiddleware(), authMiddleware},
-	}, func(ctx context.Context, input *OIDCLogoutInput) (*OIDCLogoutOutput, error) {
-		sessionID := middleware.GetSessionID(ctx)
-		if h.auth.sessions != nil && sessionID != "" {
-			if err := h.auth.sessions.RevokeSession(ctx, middleware.GetUserID(ctx), sessionID); err != nil &&
-				!errors.Is(err, sql.ErrNoRows) {
-				return nil, huma.Error500InternalServerError("failed to revoke PostMovo session")
-			}
-		}
-		logoutURL, _ := h.identity.RPLogoutURL(ctx, input.ProviderID, input.Body.ReturnPath)
-		out := &OIDCLogoutOutput{}
-		out.SetCookie = expiredSessionCookie(middleware.IsSecureRequest(ctx)).String()
-		out.Body.LogoutURL = logoutURL
 		return out, nil
 	})
 }

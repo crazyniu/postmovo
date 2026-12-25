@@ -211,9 +211,6 @@ func runReviewOnlySweep(t *testing.T) map[string]sweepResult {
 	require.NoError(t, err)
 	bodies := map[string]any{
 		"update-scratchpad-item": scratchpad.ScratchpadInput{WorkspaceID: note.WorkspaceID, Text: "Client edit", ExpectedRevision: note.Revision},
-		"plan-scratchpad": map[string]any{"workspace_id": note.WorkspaceID, "items": []scratchpad.ScratchpadPlanChange{
-			{ID: note.ID, ExpectedRevision: note.Revision, PlannedDate: "2031-01-01"},
-		}},
 	}
 
 	tokens := apitokens.NewService(db)
@@ -441,7 +438,7 @@ activate-regenerated-totp-recovery-codes authorize-external-application
 begin-email-change begin-login-passkey begin-passkey-reauthentication
 begin-passkey-registration begin-totp-recovery-code-regeneration begin-totp-setup
 cancel-publication-angle-plan cancel-publication-build cancel-publication-discovery-run
-change-password commit-publication-build commit-publication-option complete-account-selection
+change-password commit-publication-option complete-account-selection
 confirm-email-change confirm-email-verification confirm-totp-setup
 create-mcp-oauth-authorization create-notification-mute create-publication-build delete-account
 delete-comment delete-notifications disable-totp discover-publication-opportunities
@@ -451,7 +448,7 @@ finish-passkey-registration generate-series-post get-external-authorization-requ
 get-link-preview get-publication-angle-plan get-publication-discovery-run
 get-telegram-connection-progress get-totp-recovery-code-status hide-comment
 issue-telegram-connection-code list-linkable-oidc-providers list-login-oidc-providers login
-logout-oidc-session mark-notifications-read plan-publication-angles queue-engagement-action
+mark-notifications-read plan-publication-angles queue-engagement-action
 reauthenticate-with-password register remove-passkey reply-to-comment request-password-reset
 resend-email-change resend-email-verification reset-password retry-publication-build
 save-publication-option search-stock-media select-stock-media set-engagement-state

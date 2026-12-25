@@ -4,7 +4,6 @@
 	can open it from the object itself; Bits returns focus to this trigger on close.
 -->
 <script lang="ts">
-	import { m } from '#lib/paraglide/messages.js';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';

@@ -39,7 +39,7 @@ func (h *PublicationHandler) RegisterShareCardRoutes(api huma.API) {
 		OperationID:  "render-insights-share-card",
 		Method:       http.MethodPost,
 		Path:         "/insights/share-card",
-		Summary:      "Render an Insights summary as an image",
+		Summary:      "Render an Analytics summary as an image",
 		Description:  "Draws the summary text as a square JPEG with the channel's name and photo, for downloading or attaching to a new post. Nothing is saved.",
 		Tags:         []string{tagPublications},
 		MaxBodyBytes: 32 * 1024,

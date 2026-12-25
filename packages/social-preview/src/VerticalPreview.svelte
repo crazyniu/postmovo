@@ -1,6 +1,5 @@
 <script lang="ts">
   import { fillLabel, formatLabel, previewLabels } from "./labels";
-  import { previewEditing } from "./editing";
   import { VideoPlayback } from "./video-playback.svelte";
   import PreviewVideo from "./PreviewVideo.svelte";
   import MediaNavigation from "./MediaNavigation.svelte";
@@ -17,7 +16,6 @@
   import RichText from "./RichText.svelte";
   const t = previewLabels();
 
-  const editing = previewEditing();
   // Owned here so the player's progress line can follow it.
   const playback = new VideoPlayback();
 
@@ -160,7 +158,7 @@
           <span>{platform === "youtube" ? t().subscribe : t().follow}</span>
         {/if}
       </div>
-      {#if platform === "youtube" && editing()?.title}<div class="editable-caption">{@render editing()!.title!(caption ?? "", segment)}</div>{:else if editing()?.text}<div class="editable-caption">{@render editing()!.text!(segment)}</div>{:else}<p dir="auto">{#if caption}<RichText text={caption} {platform} mentions={caption === segment.text ? segment.mentions : undefined} />{:else}{t().yourCaption}{/if}</p>{/if}
+      <p dir="auto">{#if caption}<RichText text={caption} {platform} mentions={caption === segment.text ? segment.mentions : undefined} />{:else}{t().yourCaption}{/if}</p>
       <div class="audio-row">
         <Music2 aria-hidden="true" />
         <span

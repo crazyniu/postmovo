@@ -75,10 +75,8 @@ type MediaHost = Pick<
 	| 'getEditorContentForPost'
 	| 'getEditorMediaIdsForPost'
 	| 'mergeMediaIds'
-	| 'setEditorMediaIds'
 	| 'scheduleAutoSave'
 	| 'scheduleCapabilityResolve'
-	| 'startFirstComposition'
 >;
 
 /**
@@ -504,7 +502,6 @@ export class ComposerMedia {
 	setPasteTargetMediaIds = (target: PasteMediaUploadTarget, mediaIds: string[]): void => {
 		const postIndex = this.host.posts.findIndex((post) => post.key === target.postKey);
 		if (postIndex < 0) return;
-		if (mediaIds.length > 0) void this.host.startFirstComposition('media');
 		if (target.variantAccountId) {
 			this.setVariantMediaIds(target.variantAccountId, postIndex, mediaIds);
 		} else {

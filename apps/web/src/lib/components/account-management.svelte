@@ -968,7 +968,6 @@
 		message={toastMessage}
 		tone={toastTone}
 		onDismiss={clearToast}
-		dismissLabel={m.common_dismiss()}
 		actionHref={toastActionHref || undefined}
 		actionLabel={toastActionLabel || undefined}
 	/>

@@ -232,12 +232,7 @@
 </svelte:head>
 
 {#if toast}
-	<AppToast
-		message={toast}
-		tone={toastTone}
-		dismissLabel={m.common_dismiss()}
-		onDismiss={() => (toast = '')}
-	/>
+	<AppToast message={toast} tone={toastTone} onDismiss={() => (toast = '')} />
 {/if}
 
 <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{statusMessage}</p>
