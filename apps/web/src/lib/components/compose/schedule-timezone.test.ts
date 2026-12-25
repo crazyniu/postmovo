@@ -29,7 +29,8 @@ describe('preserving a post’s saved schedule', () => {
 		expect(workspaceScheduleToISO(date.add({ days: 1 }), '01:30', zone, previous)).toBe(
 			'2027-11-08T06:30:00.000Z'
 		);
-		expect(workspaceScheduleToISO(date, '01:30', 'America/Los_Angeles', previous)).toBe(
+		const now = Date.parse('2027-11-01T00:00:00Z');
+		expect(workspaceScheduleToISO(date, '01:30', 'America/Los_Angeles', previous, now)).toBe(
 			'2027-11-07T08:30:00.000Z'
 		);
 	});
@@ -37,8 +38,12 @@ describe('preserving a post’s saved schedule', () => {
 	it('keeps the earlier occurrence for a new schedule and rejects missing wall times', () => {
 		const zone = 'America/New_York';
 		const date = new CalendarDate(2027, 11, 7);
-		expect(workspaceScheduleToISO(date, '01:30', zone)).toBe('2027-11-07T05:30:00.000Z');
-		expect(workspaceScheduleToISO(date, '01:30', zone, 'invalid')).toBe('2027-11-07T05:30:00.000Z');
+		const now = Date.parse('2027-11-07T05:29:00Z');
+		for (const previous of [undefined, 'invalid']) {
+			expect(workspaceScheduleToISO(date, '01:30', zone, previous, now)).toBe(
+				'2027-11-07T05:30:00.000Z'
+			);
+		}
 		expect(workspaceScheduleToISO(new CalendarDate(2027, 3, 14), '02:30', zone)).toBeUndefined();
 	});
 });
@@ -98,6 +103,15 @@ describe('a time that passed while the post was being finished', () => {
 		const chosen = new Date(now + delay * 60_000 - 3 * 60_000).toISOString();
 		const next = justMissed(chosen, delay, now);
 		expect(next && isSchedulableInstant(next, delay, now)).toBe(true);
+	});
+	it('stays ahead when the clocks repeat the hour', () => {
+		const zone = 'America/New_York';
+		const saved = '2027-11-07T06:09:00.000Z';
+		const now = Date.parse('2027-11-07T06:10:00Z');
+		const next = justMissed(saved, 0, now)!;
+		const { date, time } = workspaceScheduleFromISO(next, zone)!;
+		expect(time).toBe('01:12');
+		expect(workspaceScheduleToISO(date, time, zone, saved, now)).toBe(next);
 	});
 	it('leaves a possible time alone, and never revives one long gone', () => {
 		expect(justMissed('2027-03-14T09:04:00.000Z', 0, now)).toBeUndefined();
