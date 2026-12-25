@@ -111,12 +111,8 @@
 	<div data-slot="drawer-header">
 		<div class="flex items-center gap-2">
 			<!-- svelte-ignore a11y_autofocus -->
-			<Button
-				variant="ghost"
-				size="icon-sm"
-				autofocus
-				aria-label={m.common_back()}
-				onclick={onClose}><ThemeIcon role="chevron-left" class="size-4" /></Button
+			<Button variant="ghost" size="icon" autofocus aria-label={m.common_back()} onclick={onClose}
+				><ThemeIcon role="chevron-left" class="size-4" /></Button
 			>
 			<h2 class="font-medium">{m.postmovo_composer_reuse()}</h2>
 		</div>

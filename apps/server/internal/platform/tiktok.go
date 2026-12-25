@@ -286,25 +286,25 @@ func (t *TikTokAdapter) Publish(ctx context.Context, accessToken, _ string, req 
 
 func (t *TikTokAdapter) publish(ctx context.Context, accessToken string, req *PublishRequest) (string, error) {
 	if len(req.PlatformMediaIDs) == 0 || len(req.PlatformMediaIDs) != len(req.Media) {
-		return "", fmt.Errorf("tiktok publishing requires media URLs and metadata")
+		return "", beforePublishing(fmt.Errorf("tiktok publishing requires media URLs and metadata"))
 	}
 	if reason := t.postingModeUnavailableReason(req.Settings); reason != "" {
-		return "", fmt.Errorf("tiktok: %s", reason)
+		return "", beforePublishing(fmt.Errorf("tiktok: %s", reason))
 	}
 	if !providerlimits.IsTikTokUploadMode(req.Settings) || req.Profile == "carousel" || allTikTokMediaImages(req.Media) {
 		if err := validateTikTokPublicMediaURLs(req.PlatformMediaIDs); err != nil {
-			return "", err
+			return "", beforePublishing(err)
 		}
 	}
 	if req.Profile == "carousel" || allTikTokMediaImages(req.Media) {
 		return t.publishPhotoPost(ctx, accessToken, req)
 	}
 	if len(req.Media) != 1 || !isVideoMime(req.Media[0].MimeType) {
-		return "", fmt.Errorf("tiktok video publishing requires exactly one video attachment")
+		return "", beforePublishing(fmt.Errorf("tiktok video publishing requires exactly one video attachment"))
 	}
 	postingMethod, err := tiktokPostingMethod(req.Settings)
 	if err != nil {
-		return "", err
+		return "", beforePublishing(err)
 	}
 	if postingMethod == "UPLOAD" {
 		return t.publishInboxVideo(ctx, accessToken, req)
@@ -337,11 +337,11 @@ func (t *TikTokAdapter) publishInboxVideo(ctx context.Context, accessToken strin
 
 func (t *TikTokAdapter) publishDirectVideoFromURL(ctx context.Context, accessToken string, req *PublishRequest) (string, error) {
 	if settingInt(req.Settings, "cover_timestamp_ms") < 0 {
-		return "", fmt.Errorf("tiktok cover timestamp must be non-negative")
+		return "", beforePublishing(fmt.Errorf("tiktok cover timestamp must be non-negative"))
 	}
 	privacyLevel, err := t.privacyLevel(ctx, accessToken, req.Settings)
 	if err != nil {
-		return "", err
+		return "", beforePublishing(err)
 	}
 
 	payload := map[string]any{
@@ -570,7 +570,7 @@ func (t *TikTokAdapter) initInboxVideoUpload(ctx context.Context, accessToken st
 func (t *TikTokAdapter) publishPhotoPost(ctx context.Context, accessToken string, req *PublishRequest) (string, error) {
 	postingMethod, title, description, err := validateTikTokPhotoPost(req)
 	if err != nil {
-		return "", err
+		return "", beforePublishing(err)
 	}
 	postInfo := map[string]any{
 		"title":       title,
@@ -593,7 +593,7 @@ func (t *TikTokAdapter) publishPhotoPost(ctx context.Context, accessToken string
 	} else {
 		privacyLevel, err := t.privacyLevel(ctx, accessToken, req.Settings)
 		if err != nil {
-			return "", err
+			return "", beforePublishing(err)
 		}
 		postInfo["privacy_level"] = privacyLevel
 		postInfo["disable_comment"] = !settingBool(req.Settings, "comment")

@@ -61,6 +61,14 @@ export function sharedTitle(publication: ExcerptPublication): string {
 	return titles.size === 1 ? [...titles][0] : '';
 }
 
+/** The title to set above the text: none when the text begins with that very line. */
+export function titleAbove(title: string, text: string): string {
+	const [first] = withoutMarks(text.trimStart()).split('\n', 1);
+	const cut = title.replace(/…$/u, '').trim();
+	const same = first.trim() === title || (cut.length >= 40 && first.startsWith(cut));
+	return same ? '' : title;
+}
+
 /** What a post is called in a menu, a dialog or a message. */
 export function postName(publication: ExcerptPublication): string {
 	return (

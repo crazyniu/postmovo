@@ -130,9 +130,11 @@
 		{:else if presentedState === 'ambiguous' && recoveryAction === 'reconcile'}
 			<p class="mt-2 text-sm text-muted-foreground">{m.publication_delivery_reconcile()}</p>
 		{:else if recoveryAction === 'manual_resolution'}
-			<p class="mt-2 text-sm text-muted-foreground">
-				{m.publication_delivery_manual_resolution_help()}
-			</p>
+			{#if !reason}
+				<p class="mt-2 text-sm text-muted-foreground">
+					{m.publication_delivery_manual_resolution_help()}
+				</p>
+			{/if}
 			{#if onEdit}
 				<Button class="mt-3" variant="outline" onclick={() => onEdit(rendition.id)}>
 					{m.publication_delivery_edit_retry()}
@@ -150,7 +152,7 @@
 			target="_blank"
 			rel="noreferrer"
 			variant="ghost"
-			class="shrink-0 text-muted-foreground"
+			class="-my-1.5 shrink-0 text-muted-foreground"
 		>
 			{m.publication_view_on_platform({ platform: platformName })}
 			<ThemeIcon role="external-link" class="ms-1.5 size-3.5" />

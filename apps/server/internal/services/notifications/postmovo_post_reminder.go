@@ -40,8 +40,7 @@ func (s *Service) RemindToPost(ctx context.Context, db bun.IDB, post *models.Pub
 	payload := map[string]any{
 		"publication_id": post.ID, "account_id": rendition.SocialAccountID, "provider": rendition.Platform,
 	}
-	words := []rune(strings.Join(strings.Fields(rendition.Body), " "))
-	putOptionalFact(payload, "text", string(words[:min(len(words), 120)]))
+	putOptionalFact(payload, "text", firstWords(rendition.Body, 120))
 	outcome, err := newOutcome(semanticOutcome{
 		recipientID: post.CreatedByID, workspaceID: post.WorkspaceID, topic: TypePostReminder,
 		// Editing the post replaces its destination rows, so they cannot name it.

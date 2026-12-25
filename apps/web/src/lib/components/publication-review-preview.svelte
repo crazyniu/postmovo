@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Card from '@openpost/ui/components/card';
 	import Disclosure from '#lib/components/disclosure.svelte';
 	import type { components } from '#lib/api/types.js';
 	import type { SocialAccount } from '#lib/api/client.ts';
@@ -14,6 +15,7 @@
 	import { settingLabel } from '#lib/setting-label.ts';
 	import { timeLocale } from '#lib/postmovo/preferences/personal.svelte.ts';
 	import { createPostDates } from '#lib/postmovo/publish/post-dates.ts';
+	import { renditionTitle } from '#lib/postmovo/publish/post-title.ts';
 	import { publishTimeZone } from '#lib/postmovo/publish/view-zone.svelte.ts';
 	import { renditionSentTime, renditionTime } from '#lib/postmovo/publish/queue.ts';
 	import { withoutMarks } from '@openpost/social-preview/markdown-marks';
@@ -90,6 +92,26 @@
 		}
 		return Object.fromEntries(entries);
 	}
+	/** What one part has besides its text: a title only where the network shows one. */
+	function partDetails(
+		rendition: components['schemas']['RenditionResponse'],
+		segment: components['schemas']['RenditionSegmentResponse'] | null,
+		index: number
+	) {
+		const values = { ...rendition.settings, ...segment?.settings };
+		const own = settings(values);
+		return {
+			title: destinationTitle(own) || index > 0 ? '' : renditionTitle(rendition),
+			description: String(own.description ?? '').trim()
+				? ''
+				: segment?.description?.trim() || rendition.description,
+			rows: settingRows(rendition, values).filter(
+				({ key }) =>
+					(key !== 'first_comment' || index === 0) &&
+					!(settingsDisclosure && (key === 'title' || key === 'description'))
+			)
+		};
+	}
 	// Members who cannot list the workspace's accounts, such as a review-only client,
 	// still see the destination from the identity stored with the rendition.
 	function identityAccount(
@@ -146,49 +168,46 @@
 				</p>
 			{/if}
 			{#if account}
-				<ComposerPreview
-					model={buildComposerPreview({
-						account,
-						mode: (rendition.segments?.length ?? 0) > 1 ? 'thread' : 'post',
-						outputProfile: rendition.output_profile,
-						// A network's own title goes out first, as the composer shows it.
-						title:
-							destinationTitle(settings(rendition.settings)) ||
-							(rendition.segments?.[0]?.title?.trim()
-								? rendition.segments[0].title
-								: withoutMarks(rendition.title || publication.title)),
-						subtitle: rendition.segments?.[0]?.description?.trim()
-							? rendition.segments[0].description
-							: rendition.description,
-						destinationSettings: settings(rendition.settings),
-						createdAtLabel: postedAt(rendition),
-						segments: (rendition.segments ?? []).map((segment) => ({
-							id: segment.id,
-							text: segment.body,
-							url: segment.url,
-							settings: settings(segment.settings),
-							media: (segment.output_media ?? segment.media ?? []).map((media) => ({
-								id: media.id,
-								mimeType: media.mime_type,
-								altText: media.alt_text,
-								aspectRatio: media.height ? media.width / media.height : undefined,
-								settings: settings(media.settings ?? {})
+				<Card.Root data-slot="preview-card">
+					<ComposerPreview
+						model={buildComposerPreview({
+							account,
+							mode: (rendition.segments?.length ?? 0) > 1 ? 'thread' : 'post',
+							outputProfile: rendition.output_profile,
+							// A network's own title goes out first, as the composer shows it.
+							title:
+								destinationTitle(settings(rendition.settings)) ||
+								(rendition.segments?.[0]?.title?.trim()
+									? rendition.segments[0].title
+									: withoutMarks(rendition.title || publication.title)),
+							subtitle: rendition.segments?.[0]?.description?.trim()
+								? rendition.segments[0].description
+								: rendition.description,
+							destinationSettings: settings(rendition.settings),
+							createdAtLabel: postedAt(rendition),
+							segments: (rendition.segments ?? []).map((segment) => ({
+								id: segment.id,
+								text: segment.body,
+								url: segment.url,
+								settings: settings(segment.settings),
+								media: (segment.output_media ?? segment.media ?? []).map((media) => ({
+									id: media.id,
+									mimeType: media.mime_type,
+									altText: media.alt_text,
+									aspectRatio: media.height ? media.width / media.height : undefined,
+									settings: settings(media.settings ?? {})
+								}))
 							}))
-						}))
-					})}
-				/>
+						})}
+					/>
+				</Card.Root>
 			{:else}
 				<p class="whitespace-pre-wrap">{rendition.body}</p>
 				<p class="text-sm text-destructive">{m.review_account_missing()}</p>
 			{/if}
 			{#snippet settingLists()}
 				{#each rendition.segments?.length ? rendition.segments : [null] as segment, index (segment?.id ?? rendition.id)}
-					<!-- PostMovo fork: a post's own title only names it in lists. -->
-					{@const title = segment?.title?.trim() ? segment.title : rendition.title}
-					{@const description = segment?.description?.trim()
-						? segment.description
-						: rendition.description}
-					{@const values = { ...rendition.settings, ...segment?.settings }}
+					{@const { title, description, rows } = partDetails(rendition, segment, index)}
 					<dl
 						class="grid gap-2 text-sm"
 						aria-label={(rendition.segments?.length ?? 0) > 1 ? String(index + 1) : undefined}
@@ -201,7 +220,7 @@
 								<dt class="font-medium">{m.common_description()}</dt>
 								<dd class="break-words whitespace-pre-wrap">{description}</dd>
 							</div>{/if}
-						{#each settingRows(rendition, values).filter((row) => (row.key !== 'first_comment' || index === 0) && !(settingsDisclosure && (row.key === 'title' || row.key === 'description'))) as row (row.key)}
+						{#each rows as row (row.key)}
 							<div class="grid min-w-0 gap-1">
 								<dt class="font-medium">{row.label}</dt>
 								<dd class="break-words whitespace-pre-wrap">{row.value}</dd>

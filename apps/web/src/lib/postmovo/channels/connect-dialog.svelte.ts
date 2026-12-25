@@ -1,7 +1,9 @@
 // PostMovo fork: the connect dialog opens from anywhere a channel is missing or
 // has to sign in again. The app's frame holds the one copy.
+import type { SocialAccount } from '#lib/api/client.ts';
+
 let open = $state(false);
-let platform = $state('');
+let account = $state.raw<SocialAccount>();
 
 export const connectDialog = {
 	get open() {
@@ -10,12 +12,18 @@ export const connectDialog = {
 	set open(value: boolean) {
 		open = value;
 	},
-	/** The network it signs in to at once; empty shows all of them. */
-	get platform() {
-		return platform;
+	/** The account that signs in again; without one the dialog shows every network. */
+	get account() {
+		return account;
 	},
-	show(network = '') {
-		platform = network;
+	/** Connects another account. */
+	show() {
+		account = undefined;
+		open = true;
+	},
+	/** Goes straight to the sign-in of this account. */
+	reconnect(signedOut: SocialAccount) {
+		account = signedOut;
 		open = true;
 	}
 };

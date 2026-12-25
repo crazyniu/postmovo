@@ -14,6 +14,8 @@
 	interface Props {
 		open?: boolean;
 		provider: 'peertube' | 'lemmy' | 'piefed';
+		/** Names the account that signs in again. */
+		heading?: string;
 		instance?: string;
 		username?: string;
 		password?: string;
@@ -30,6 +32,7 @@
 	let {
 		open = $bindable(false),
 		provider,
+		heading,
 		instance = $bindable(''),
 		username = $bindable(''),
 		password = $bindable(''),
@@ -45,11 +48,12 @@
 
 	const isPeertube = $derived(provider === 'peertube');
 	const title = $derived(
-		isPeertube
-			? m.accounts_connect_peertube()
-			: provider === 'lemmy'
-				? m.accounts_connect_lemmy()
-				: m.accounts_connect_piefed()
+		heading ??
+			(isPeertube
+				? m.accounts_connect_peertube()
+				: provider === 'lemmy'
+					? m.accounts_connect_lemmy()
+					: m.accounts_connect_piefed())
 	);
 	const description = $derived(
 		isPeertube

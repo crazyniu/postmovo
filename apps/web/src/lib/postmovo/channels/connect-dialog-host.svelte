@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: the app's one connect dialog, loaded the first time it opens.
 	import type { Component } from 'svelte';
+	import type { SocialAccount } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -9,7 +10,7 @@
 
 	type DialogProps = {
 		open?: boolean;
-		platform?: string;
+		reconnecting?: SocialAccount;
 		onConnected: (accountIDs: string[]) => void;
 	};
 	let ConnectDialog = $state.raw<Component<DialogProps, object, 'open'>>();
@@ -29,7 +30,7 @@
 {#if ConnectDialog}
 	<ConnectDialog
 		bind:open={connectDialog.open}
-		platform={connectDialog.platform}
+		reconnecting={connectDialog.account}
 		onConnected={(accountIDs) =>
 			void announceConnected(accountIDs, workspaceCtx.currentWorkspace?.id ?? '')}
 	/>

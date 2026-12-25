@@ -17,6 +17,9 @@ type PostReviewFacts struct {
 	RecipientUserID, WorkspaceID, PublicationID, ReviewID, State string
 	// Scheduled says that the approved post goes out by itself.
 	Scheduled bool
+	// ActorName is who sent the post or decided on it. Text quotes the post, or
+	// the changes that person asks for.
+	ActorName, Text string
 }
 
 func NewPostReviewOutcome(facts PostReviewFacts) (Outcome, error) {
@@ -29,6 +32,8 @@ func NewPostReviewOutcome(facts PostReviewFacts) (Outcome, error) {
 	if facts.Scheduled {
 		payload["scheduled"] = true
 	}
+	putOptionalFact(payload, "actor_name", firstWords(facts.ActorName, 120))
+	putOptionalFact(payload, "text", firstWords(facts.Text, 240))
 	return newOutcome(semanticOutcome{recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID, topic: TypePostReview, eventID: facts.ReviewID + ":" + facts.State, payload: payload})
 }
 
@@ -53,9 +58,7 @@ func NewPostReviewBatchOutcome(facts PostReviewBatchFacts) (Outcome, error) {
 	if facts.State == "approved" {
 		payload["scheduled"] = true
 	}
-	if name := []rune(strings.Join(strings.Fields(facts.ActorName), " ")); len(name) > 0 {
-		payload["actor_name"] = string(name[:min(len(name), 120)])
-	}
+	putOptionalFact(payload, "actor_name", firstWords(facts.ActorName, 120))
 	return newOutcome(semanticOutcome{recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID, topic: TypePostReview, eventID: "batch:" + hex.EncodeToString(digest[:16]) + ":" + facts.State, payload: payload})
 }
 

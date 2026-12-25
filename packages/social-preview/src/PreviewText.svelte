@@ -28,6 +28,21 @@
   const lineLimit = $derived(Math.max(1, Math.floor(lines)));
   let expanded = $state(false);
   let truncated = $state(false);
+  let shownLines = $state(0);
+
+  // The last line shown carries the button, so it has to have words on it.
+  function lastLineWithWords(node: HTMLElement, limit: number): number {
+    const top = node.getBoundingClientRect().top;
+    const lineHeight = node.clientHeight / limit;
+    const words = document.createRange();
+    words.selectNodeContents(node);
+    let last = 1;
+    for (const box of words.getClientRects()) {
+      const line = Math.floor((box.top + box.height / 2 - top) / lineHeight) + 1;
+      if (box.width > 1 && line <= limit) last = Math.max(last, line);
+    }
+    return last;
+  }
 
   function observeOverflow(
     node: HTMLParagraphElement,
@@ -38,10 +53,13 @@
     function measure() {
       if (!active) return;
       // Measure the collapsed box even when expanded, without painting an intermediate state.
-      const previousClamp = node.style.webkitLineClamp;
-      node.style.webkitLineClamp = String(currentLimit);
+      const previousHeight = node.style.maxHeight;
+      node.style.maxHeight = `${currentLimit}lh`;
       truncated = node.scrollHeight > node.clientHeight + 1;
-      node.style.webkitLineClamp = previousClamp;
+      shownLines = truncated
+        ? lastLineWithWords(node, currentLimit)
+        : currentLimit;
+      node.style.maxHeight = previousHeight;
     }
     const observer = new ResizeObserver(measure);
     observer.observe(node);
@@ -60,12 +78,12 @@
   }
 </script>
 
-<div class={["preview-text", className]}>
+<div class={["preview-text", className]} data-folded={(truncated && !expanded) || undefined}>
   <p
     dir="auto"
     id={contentId}
     use:observeOverflow={{ text: `${author ?? ""}${text}`, limit: lineLimit }}
-    style:-webkit-line-clamp={expanded ? "unset" : lineLimit}
+    style:max-height={expanded ? "none" : `${shownLines || lineLimit}lh`}
   >
     {#if author}<strong><bdi>{author}</bdi></strong>{/if}<RichText {text} {platform} {mentions} />
   </p>
@@ -75,20 +93,23 @@
       aria-expanded={expanded}
       aria-controls={contentId}
       onclick={() => (expanded = !expanded)}
-      >{expanded ? t().seeLess : (buttonLabel ?? t().seeMore)}</button
+      >{expanded
+        ? t().seeLess
+        : `… ${buttonLabel ?? t().seeMore}`}</button
     >
   {/if}
 </div>
 
 <style>
+  /* The text keeps its line breaks; the spaces of this markup must not add one below it. */
   .preview-text {
+    position: relative;
     min-width: 0;
     color: inherit;
     font: inherit;
+    white-space: normal;
   }
   p {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
     overflow: hidden;
     margin: 0;
     white-space: pre-wrap;
@@ -110,6 +131,15 @@
     font-weight: 600;
     cursor: pointer;
   }
+  /* As on the networks: at the end of the last line, over what the fold hides. */
+  [data-folded] > button {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    min-height: 1lh;
+    padding-inline-start: 0.5em;
+    background: var(--native-surface, var(--native-bg, Canvas));
+  }
   strong {
     margin-inline-end: 0.35rem;
   }
@@ -124,6 +154,11 @@
     button {
       min-width: 44px;
       min-height: 44px;
+    }
+    [data-folded] > button::after {
+      position: absolute;
+      inset: -12px 0;
+      content: "";
     }
   }
 </style>

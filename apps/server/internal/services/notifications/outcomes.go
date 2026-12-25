@@ -174,6 +174,15 @@ func putOptionalFact(payload map[string]any, key, value string) {
 	}
 }
 
+// firstWords puts a text on one line and cuts it to at most limit characters.
+func firstWords(text string, limit int) string {
+	words := []rune(strings.Join(strings.Fields(text), " "))
+	if len(words) <= limit {
+		return string(words)
+	}
+	return strings.TrimSpace(string(words[:limit-1])) + "…"
+}
+
 type EngagementReceivedFacts struct {
 	Kind            string
 	RecipientUserID string

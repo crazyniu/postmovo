@@ -16,7 +16,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { locales, type Locale } from '#lib/paraglide/runtime.js';
 	import { getSettingsAutosave } from '#lib/settings-autosave.svelte.ts';
-	import { composerPreferences } from '#lib/stores/composer-preferences.svelte.ts';
 	import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
@@ -139,20 +138,6 @@
 				]}
 				onValueChange={(value) => {
 					personalPreferences.setLanding(parseLandingPage(value));
-					saved();
-				}}
-			/>
-		</SettingRow>
-		<SettingRow
-			label={m.postmovo_prefs_compact_tabs()}
-			labelId="pref-compact-tabs"
-			description={m.postmovo_prefs_compact_tabs_body()}
-		>
-			<Switch
-				aria-labelledby="pref-compact-tabs"
-				checked={composerPreferences.compactDestinationTabs}
-				onCheckedChange={(checked) => {
-					composerPreferences.setCompactDestinationTabs(checked === true);
 					saved();
 				}}
 			/>

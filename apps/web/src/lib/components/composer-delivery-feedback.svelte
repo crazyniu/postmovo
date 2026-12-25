@@ -65,7 +65,7 @@
 </script>
 
 <section
-	class="mx-auto w-full max-w-lg px-4 py-10 md:py-16"
+	class="mx-auto w-full max-w-2xl px-4 py-10 md:py-16"
 	aria-labelledby="composer-delivery-outcomes-heading"
 	data-testid="composer-delivery-feedback"
 >
@@ -78,7 +78,7 @@
 			<ProtectedIcon icon="success" class="size-9 text-success-foreground" />
 		{/if}
 		<h2 id="composer-delivery-outcomes-heading" class="mt-4 text-lg font-semibold">{heading}</h2>
-		{#if workspaceActivated}
+		{#if workspaceActivated && !problems}
 			<p class="mt-1 text-sm text-muted-foreground">{m.workspace_activation_description()}</p>
 		{/if}
 	</div>
@@ -107,6 +107,7 @@
 		<Button variant="outline" onclick={onCreateAnother}>
 			{m.workspace_activation_create_another()}
 		</Button>
-		<Button onclick={onDone}>{m.common_done()}</Button>
+		<!-- A refused post is the next thing to do, not leaving. -->
+		<Button variant={problems ? 'outline' : 'default'} onclick={onDone}>{m.common_done()}</Button>
 	</div>
 </section>

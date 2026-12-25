@@ -197,13 +197,14 @@ const rewrittenTypes = new Set([
 	'reply_failed'
 ]);
 
-function reviewWords({
-	state,
-	scheduled,
-	due,
-	review_ids: reviews,
-	actor_name: name
-}: Facts): Words | undefined {
+/** The post or the wishes an event is about, after the name of whoever they come from. */
+function saidBy({ actor_name: name, text }: Facts, otherwise: string): string {
+	if (!text) return otherwise;
+	return name ? `${name}: ${text}` : text;
+}
+
+function reviewWords(facts: Facts): Words | undefined {
+	const { state, scheduled, due, review_ids: reviews, actor_name: name } = facts;
 	const count = reviews?.length ?? 1;
 	if (state === 'youtube_video') {
 		return {
@@ -228,14 +229,14 @@ function reviewWords({
 				}
 			: {
 					title: m.postmovo_notice_review(),
-					body: m.postmovo_notice_review_body(),
+					body: saidBy(facts, m.postmovo_notice_review_body()),
 					action: m.postmovo_notice_review_open()
 				};
 	}
 	if (state === 'changes_requested') {
 		return {
 			title: m.review_changes_requested(),
-			body: m.postmovo_notice_changes_body(),
+			body: saidBy(facts, m.postmovo_notice_changes_body()),
 			action: m.workspace_activation_view_publication()
 		};
 	}

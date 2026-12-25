@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/svelte-query';
 import { afterEach, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
-import { client, type Workspace } from '#lib/api/client.ts';
+import { client, type SocialAccount, type Workspace } from '#lib/api/client.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { auth } from '#lib/stores/auth.ts';
 import { userProfileDefaults } from '#lib/test-fixtures/user-profile.ts';
@@ -116,9 +116,10 @@ it('starts Google Business OAuth in the selected workspace', async () => {
 		.toEqual([[{ kind: 'external-oauth', url, workspaceID: workspace.id }]]);
 });
 
-async function openNetwork(platform: string, authMode = 'oauth') {
+async function openNetwork(platform: string, authMode = 'oauth', reconnecting?: SocialAccount) {
 	const workspace = { ...setupWorkspace(), can_edit: false };
 	const onContinue = vi.fn();
+	const onCancel = vi.fn();
 	vi.spyOn(client, 'GET').mockImplementation(async (path) => {
 		const response = new Response();
 		if (path === '/accounts') return { data: [], response };
@@ -142,12 +143,46 @@ async function openNetwork(platform: string, authMode = 'oauth') {
 	});
 	render(
 		AccountManagement,
-		{ workspace, links, onContinue, onConnected: vi.fn() },
+		{ workspace, links, onContinue, onConnected: vi.fn(), reconnecting, onCancel },
 		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
 	);
-	await page.getByTestId(`provider-card-${platform}`).click();
-	return { workspace, onContinue };
+	if (!reconnecting) await page.getByTestId(`provider-card-${platform}`).click();
+	return { workspace, onContinue, onCancel };
 }
+
+it('names an account that signs in again, asks only for its password and ends when closed', async () => {
+	// SAFETY: the sign-in reads only these fields of an account.
+	const signedOut = {
+		id: 'account-1',
+		platform: 'lemmy',
+		account_username: 'juniper',
+		instance_url: 'https://lemmy.example'
+	} as SocialAccount;
+	const { onCancel } = await openNetwork('lemmy', 'app_password', signedOut);
+	const dialog = page.getByRole('dialog', { name: 'Reconnect juniper · Lemmy' });
+	await expect
+		.element(dialog.getByLabelText('Server address'))
+		.toHaveValue('https://lemmy.example');
+	await expect.element(dialog.getByLabelText('Username')).toHaveValue('juniper');
+	await expect.element(dialog.getByLabelText('Password')).toHaveValue('');
+	expect(onCancel).not.toHaveBeenCalled();
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	await expect.poll(() => onCancel.mock.calls.length).toBe(1);
+});
+
+it('goes on to the network after the Instagram method is chosen again', async () => {
+	// SAFETY: the sign-in reads only these fields of an account.
+	const signedOut = {
+		id: 'account-2',
+		platform: 'instagram',
+		account_username: 'juniper',
+		instance_url: ''
+	} as SocialAccount;
+	const { onContinue, onCancel } = await openNetwork('instagram', 'oauth', signedOut);
+	await page.getByRole('button', { name: /Continue with Instagram/ }).click();
+	await expect.poll(() => onContinue.mock.calls.length).toBe(1);
+	expect(onCancel).not.toHaveBeenCalled();
+});
 
 it('offers both Instagram sign-ins, the direct one first', async () => {
 	await openNetwork('instagram');

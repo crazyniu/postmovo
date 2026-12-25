@@ -211,7 +211,8 @@ func applyListMediaFeatureFilter(query *bun.SelectQuery, input *ListMediaInput) 
 					OR id IN (SELECT cover_preview_media_id FROM design_documents WHERE cover_preview_media_id IS NOT NULL AND deleted_at IS NULL)
 					OR id IN (SELECT p.preview_media_id FROM design_pages p JOIN design_documents d ON d.id = p.design_document_id WHERE p.preview_media_id IS NOT NULL AND d.deleted_at IS NULL)
 					OR id IN (SELECT p.latest_export_media_id FROM design_pages p JOIN design_documents d ON d.id = p.design_document_id WHERE p.latest_export_media_id IS NOT NULL AND d.deleted_at IS NULL)
-					OR id IN (SELECT preview_media_id FROM design_templates WHERE preview_media_id IS NOT NULL)`)
+					OR id IN (SELECT preview_media_id FROM design_templates WHERE preview_media_id IS NOT NULL)
+					OR id IN (SELECT named.media_id FROM (?) AS named)`, medialifecycle.SettingReferences(input.WorkspaceID))
 			return group
 		})
 	case "unused":
@@ -228,7 +229,8 @@ func applyListMediaFeatureFilter(query *bun.SelectQuery, input *ListMediaInput) 
 				AND id NOT IN (SELECT cover_preview_media_id FROM design_documents WHERE cover_preview_media_id IS NOT NULL AND deleted_at IS NULL)
 				AND id NOT IN (SELECT p.preview_media_id FROM design_pages p JOIN design_documents d ON d.id = p.design_document_id WHERE p.preview_media_id IS NOT NULL AND d.deleted_at IS NULL)
 				AND id NOT IN (SELECT p.latest_export_media_id FROM design_pages p JOIN design_documents d ON d.id = p.design_document_id WHERE p.latest_export_media_id IS NOT NULL AND d.deleted_at IS NULL)
-				AND id NOT IN (SELECT preview_media_id FROM design_templates WHERE preview_media_id IS NOT NULL)`)
+				AND id NOT IN (SELECT preview_media_id FROM design_templates WHERE preview_media_id IS NOT NULL)
+				AND id NOT IN (SELECT named.media_id FROM (?) AS named)`, medialifecycle.SettingReferences(input.WorkspaceID))
 	}
 	return query
 }

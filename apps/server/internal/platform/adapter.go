@@ -107,6 +107,11 @@ func executePreparedPublishWrite(req *PublishRequest, prepared PublishResult, wr
 	}
 	externalID, err := write()
 	if err != nil {
+		var unpublished *unpublishedError
+		if errors.As(err, &unpublished) {
+			prepared.SubmissionState = PublishSubmissionRejected
+			prepared.RetrySafety = PublishRetrySafe
+		}
 		return prepared, err
 	}
 	result := AcceptedPublishResult(externalID)
@@ -116,6 +121,21 @@ func executePreparedPublishWrite(req *PublishRequest, prepared PublishResult, wr
 		return result, err
 	}
 	return result, nil
+}
+
+// unpublishedError marks a failure in a step that cannot make a post public,
+// such as opening an upload or creating a container. The write fence covers the
+// whole publish call, so without this mark an unclear answer in such a step
+// counts as a post that may already be live.
+type unpublishedError struct{ err error }
+
+func (e *unpublishedError) Error() string { return e.err.Error() }
+func (e *unpublishedError) Unwrap() error { return e.err }
+
+// beforePublishing reports a failure after which nothing can be public yet, so
+// the post is safe to send again.
+func beforePublishing(err error) error {
+	return &unpublishedError{err: err}
 }
 
 // SetWriteFence is called by the application execution primitive. Provider

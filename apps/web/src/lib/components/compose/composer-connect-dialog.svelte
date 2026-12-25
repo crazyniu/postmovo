@@ -3,6 +3,8 @@
 	// providers finish in place and hand back the new account IDs; OAuth providers
 	// leave for the provider, and the draft (`draftId`) opens again on return.
 	import * as Drawer from '@openpost/ui/components/drawer';
+	import type { SocialAccount } from '#lib/api/client.ts';
+	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import ConnectNetworks from '#lib/postmovo/channels/connect-networks.svelte';
 	import RequestChannel from '#lib/postmovo/channels/request-channel.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -10,13 +12,13 @@
 	let {
 		open = $bindable(false),
 		onConnected,
-		platform = '',
+		reconnecting,
 		draftId = ''
 	}: {
 		open?: boolean;
 		onConnected: (accountIDs: string[]) => void;
-		/** Starts connecting this platform at once, to refresh a channel's connection. */
-		platform?: string;
+		/** Signs this account in again at once instead of connecting another one. */
+		reconnecting?: SocialAccount;
 		draftId?: string;
 	} = $props();
 
@@ -30,17 +32,24 @@
 
 <Drawer.Root bind:open>
 	<Drawer.Content data-testid="composer-connect-dialog" onOpenAutoFocus={() => (focused = true)}>
-		<Drawer.Header title={m.postmovo_connections_new()} />
+		<Drawer.Header
+			title={reconnecting
+				? m.postmovo_reconnect_network({ network: destinationAccountLabel(reconnecting) })
+				: m.postmovo_connections_new()}
+		/>
 		<Drawer.Body>
-			<ConnectNetworks
-				platform={focused ? platform : ''}
-				{draftId}
-				onConnected={(accountIDs) => {
-					open = false;
-					onConnected(accountIDs);
-				}}
-			/>
-			<RequestChannel />
+			{#if focused || !reconnecting}
+				<ConnectNetworks
+					{reconnecting}
+					{draftId}
+					onCancel={() => (open = false)}
+					onConnected={(accountIDs) => {
+						open = false;
+						onConnected(accountIDs);
+					}}
+				/>
+			{/if}
+			{#if !reconnecting}<RequestChannel />{/if}
 		</Drawer.Body>
 	</Drawer.Content>
 </Drawer.Root>

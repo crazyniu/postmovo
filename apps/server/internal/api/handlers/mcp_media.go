@@ -95,7 +95,7 @@ func (h *MCPHandler) listMedia(ctx context.Context, userID string, args map[stri
 		switch filter {
 		case "", "all":
 		case "favorites", "used", "unused":
-			query = applyListMediaFeatureFilter(query, &ListMediaInput{Filter: filter})
+			query = applyListMediaFeatureFilter(query, &ListMediaInput{Filter: filter, WorkspaceID: input.WorkspaceID})
 		default:
 			return nil, &mcpError{Code: -32602, Message: "filter must be one of all, favorites, used, or unused"}
 		}

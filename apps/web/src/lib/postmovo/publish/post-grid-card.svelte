@@ -12,7 +12,7 @@
 	import PostIdChip from './post-id-chip.svelte';
 	import PostPicture from './post-picture.svelte';
 	import type { PostRow } from './post-views.ts';
-	import { excerptText, sharedTitle } from './post-title.ts';
+	import { excerptText, sharedTitle, titleAbove } from './post-title.ts';
 	import type { Publication } from './queue.ts';
 
 	let {
@@ -35,8 +35,9 @@
 
 	const shown = 5;
 	const publication = $derived(row.publication);
-	const title = $derived(sharedTitle(publication));
-	const text = $derived(excerptText(publication) || (title ? '' : m.common_untitled_post()));
+	const words = $derived(excerptText(publication));
+	const title = $derived(titleAbove(sharedTitle(publication), words));
+	const text = $derived(words || (title ? '' : m.common_untitled_post()));
 </script>
 
 <CardGrid.Item data-testid="post-grid-card" data-status={publication.status}>
@@ -72,9 +73,9 @@
 		>
 	</button>
 	{#if row.error}
-		<p class="line-clamp-2 text-destructive">{row.error}</p>
+		<p class="break-words text-destructive">{row.error}</p>
 	{:else if row.warning}
-		<p class="line-clamp-2 text-warning-foreground">{row.warning}</p>
+		<p class="break-words text-warning-foreground">{row.warning}</p>
 	{/if}
 	<p class="mt-auto truncate text-muted-foreground">
 		{note ? `${when} · ${note}` : when}

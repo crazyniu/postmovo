@@ -255,22 +255,33 @@ func (s *Service) blockers(ctx context.Context, db deletionDB, workspace *models
 	if count <= 1 {
 		blockers = append(blockers, Blocker{Code: "final_workspace", Message: "This is your only workspace. Create another one before you delete it."})
 	}
-	writes, err := db.NewSelect().Model((*models.ProviderWriteAttempt)(nil)).Where("workspace_id = ? AND status IN (?)", workspace.ID, bun.List([]string{"prepared", "sending", "ambiguous"})).Exists(ctx)
+	writes, err := unfinishedWrites(ctx, db, workspace.ID)
 	if err != nil {
 		return nil, err
 	}
-	jobWrites, cleanup, err := s.jobBlockers(ctx, db, workspace.ID)
+	jobs, cleanup, err := s.jobBlockers(ctx, db, workspace.ID)
 	if err != nil {
 		return nil, err
 	}
-	writes = writes || jobWrites
-	if writes {
+	if writes || jobs {
 		blockers = append(blockers, Blocker{Code: "pending_external_writes", Message: "Posts of this workspace are still being published. Wait until they are done, then delete the workspace."})
 	}
 	if cleanup {
 		blockers = append(blockers, Blocker{Code: "pending_cleanup", Message: "PostMovo is still cleaning up this workspace. Try again in a few minutes."})
 	}
 	return blockers, nil
+}
+
+// unfinishedWrites reports whether a network is still being served and a job
+// will finish it. A write only a person can settle holds nothing back: one
+// whose outcome stayed unknown, or a video waiting in the TikTok app.
+func unfinishedWrites(ctx context.Context, db deletionDB, workspaceID string) (bool, error) {
+	return db.NewSelect().Model((*models.ProviderWriteAttempt)(nil)).
+		Join("JOIN jobs AS job ON job.id = provider_write_attempt.job_id").
+		Where("provider_write_attempt.workspace_id = ?", workspaceID).
+		Where("provider_write_attempt.status IN ('prepared', 'sending') AND provider_write_attempt.provider_state <> 'inbox_delivered'").
+		Where("job.status IN (?)", bun.List([]string{jobregistry.StatusPending, jobregistry.StatusProcessing})).
+		Exists(ctx)
 }
 
 func (s *Service) jobBlockers(ctx context.Context, db deletionDB, workspaceID string) (bool, bool, error) {
@@ -326,48 +337,6 @@ func StoredObjectKeys(ctx context.Context, db deletionDB, workspaceIDs []string)
 	}
 	sort.Strings(ordered)
 	return ordered, nil
-}
-
-type PendingWork struct {
-	ProviderWrites int `json:"pending_provider_writes"`
-	Jobs           int `json:"pending_jobs"`
-	CleanupJobs    int `json:"pending_cleanup_jobs"`
-}
-
-func InspectPendingWorkWithReferences(ctx context.Context, db deletionDB, workspaceIDs, extraReferences []string, decryptors ...AcceptURLDecryptor) (PendingWork, error) {
-	result := PendingWork{}
-	if len(workspaceIDs) == 0 && len(extraReferences) == 0 {
-		return result, nil
-	}
-	count, err := pendingProviderWriteCount(ctx, db, workspaceIDs)
-	if err != nil {
-		return result, err
-	}
-	result.ProviderWrites = int(count)
-	keys, err := StoredObjectKeys(ctx, db, workspaceIDs)
-	if err != nil {
-		return result, err
-	}
-	references, err := loadDeletionReferences(ctx, db, workspaceIDs, keys, firstDecryptor(decryptors))
-	if err != nil {
-		return result, err
-	}
-	references = append(references, extraReferences...)
-	result.Jobs, result.CleanupJobs, err = inspectReferencedJobs(ctx, db, references)
-	if err != nil {
-		return result, err
-	}
-	return result, nil
-}
-
-func pendingProviderWriteCount(ctx context.Context, db deletionDB, workspaceIDs []string) (int64, error) {
-	if len(workspaceIDs) == 0 {
-		return 0, nil
-	}
-	return db.NewSelect().Model((*models.ProviderWriteAttempt)(nil)).
-		Where("workspace_id IN (?)", bun.List(workspaceIDs)).
-		Where("status IN (?) OR (status = ? AND LOWER(provider_state) = ?)", bun.List([]string{"prepared", "sending", "ambiguous"}), "accepted", "scheduled").
-		Count(ctx)
 }
 
 // supersededPostMargin separates a post that is safely in the future from one

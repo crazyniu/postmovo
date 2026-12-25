@@ -266,13 +266,28 @@ func readXResponse(resp *http.Response) ([]byte, error) {
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		providerErr := NewHTTPError(resp.StatusCode, resp.Header, respBody)
-		if resp.StatusCode == http.StatusPaymentRequired {
-			var typed *HTTPError
-			if errors.As(providerErr, &typed) {
-				typed.Code = "x:credits_depleted"
-			}
+		var typed *HTTPError
+		if code := xRefusalCode(resp.StatusCode, respBody); code != "" && errors.As(providerErr, &typed) {
+			typed.Code = code
 		}
 		return nil, providerErr
 	}
 	return respBody, nil
+}
+
+// xRefusalCode names the refusals of X that need their own advice. X answers a
+// repeated post with HTTP 403 and gives the reason only in its detail text;
+// without a code it would pass for a missing permission.
+func xRefusalCode(status int, body []byte) string {
+	if status == http.StatusPaymentRequired {
+		return "x:credits_depleted"
+	}
+	var answer struct {
+		Detail string `json:"detail"`
+	}
+	if status == http.StatusForbidden && json.Unmarshal(body, &answer) == nil &&
+		strings.Contains(strings.ToLower(answer.Detail), "duplicate content") {
+		return "x:duplicate_content"
+	}
+	return ""
 }

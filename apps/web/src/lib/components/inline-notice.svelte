@@ -31,12 +31,13 @@
 	}: Props = $props();
 </script>
 
-<!-- The action stands beside the words instead of over them, so long words never run under it. -->
+<!-- The action stands beside the words instead of over them, so long words never run under it.
+     The icon goes with the first line, wherever the action's height puts it. -->
 <Alert.Root
 	data-slot="inline-notice"
 	variant={tone === 'error' ? 'destructive' : tone}
 	class={cn(
-		'grid-cols-[minmax(0,1fr)_auto] has-data-[slot=alert-action]:pe-2.5 has-[>svg]:grid-cols-[auto_minmax(0,1fr)_auto]',
+		'grid-cols-[minmax(0,1fr)_auto] gap-x-2 has-data-[slot=alert-action]:pe-2.5',
 		size === 'compact' && 'py-1.5 text-xs',
 		className
 	)}
@@ -44,10 +45,14 @@
 	aria-live={tone === 'error' ? 'assertive' : 'polite'}
 	aria-label={label}
 >
-	<ProtectedIcon icon={tone} />
-	<Alert.Description class={cn('min-w-0 self-center', size === 'compact' && 'text-xs')}>
-		{#if message}{message}{/if}
-		{@render children?.()}
+	<Alert.Description
+		class={cn('flex min-w-0 items-start gap-2 self-center', size === 'compact' && 'text-xs')}
+	>
+		<ProtectedIcon icon={tone} class="h-lh w-4 shrink-0" />
+		<div class="min-w-0 flex-1">
+			{#if message}{message}{/if}
+			{@render children?.()}
+		</div>
 	</Alert.Description>
 	{#if actions || onDismiss}
 		<Alert.Action class="static -my-0.5 flex flex-wrap items-center gap-2 self-center">

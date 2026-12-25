@@ -30,7 +30,7 @@
 </script>
 
 {#snippet heading()}
-	<div class="flex min-w-0 flex-wrap items-center gap-2">
+	<div class="flex min-h-(--theme-control-height) min-w-0 flex-wrap items-center gap-2">
 		<SheetTitle class="min-w-0 break-words">{title}</SheetTitle>
 		{@render badge?.()}
 	</div>
@@ -41,10 +41,14 @@
 		<div class="min-w-0 flex-1">
 			{#if picture}{@render picture()}{:else}{@render heading()}{/if}
 		</div>
-		{@render tools?.()}
+		{#if tools}
+			<div class="flex h-(--theme-control-height) shrink-0 items-center gap-2">
+				{@render tools()}
+			</div>
+		{/if}
 		<SheetPrimitive.Close data-slot="sheet-close">
 			{#snippet child({ props })}
-				<Button {...props} variant="ghost" size="icon-sm" aria-label={m.common_close()}>
+				<Button {...props} variant="ghost" size="icon" aria-label={m.common_close()}>
 					<ThemeIcon role="close" />
 				</Button>
 			{/snippet}

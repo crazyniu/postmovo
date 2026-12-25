@@ -12,6 +12,7 @@
 		entry,
 		look,
 		time,
+		narrowTime,
 		status,
 		tone,
 		channelNames,
@@ -21,6 +22,8 @@
 		entry: CalendarGroup;
 		look: 'line' | 'card';
 		time: string;
+		/** The time on a card that shares its day's width with another. */
+		narrowTime: string;
 		/** The entry's state in words, for its label. */
 		status: string;
 		tone: PostTone;
@@ -30,9 +33,8 @@
 	} & HTMLButtonAttributes = $props();
 
 	const shown = 3;
-	const marks = $derived(
-		entry.renditions.length > shown ? entry.renditions.slice(0, shown - 1) : entry.renditions
-	);
+	const count = $derived(entry.renditions.length);
+	const marks = $derived(count > shown ? entry.renditions.slice(0, shown - 1) : entry.renditions);
 	const words = $derived(calendarGroupText(entry) || m.common_untitled_post());
 	// Deleted from its network: the entry stays on its day, struck through.
 	const state = $derived(calendarGroupGone(entry) ? 'gone' : entry.stage);
@@ -49,16 +51,22 @@
 	aria-label={`${time}, ${channelNames.join(', ')}, ${status}: ${words}`}
 	data-testid="calendar-post"
 >
-	<span data-slot="calendar-entry-time">{time}</span>
-	<span data-slot="calendar-entry-marks" aria-hidden="true">
-		{#each marks as rendition (rendition.id)}
-			<PlatformTile platform={rendition.platform} glyph={10} class="size-4 rounded-sm" />
-		{/each}
-		{#if entry.renditions.length > marks.length}
-			<span class="px-0.5 text-xs text-muted-foreground tabular-nums"
-				>+{entry.renditions.length - marks.length}</span
-			>
-		{/if}
+	<span data-slot="calendar-entry-lead">
+		<span data-slot="calendar-entry-time" data-wide>{time}</span>
+		<span data-slot="calendar-entry-time" data-narrow>{narrowTime}</span>
+		<span data-slot="calendar-entry-marks" aria-hidden="true">
+			{#each marks as rendition, index (rendition.id)}
+				<span class="contents" data-wide={(index > 0 && count > 2) || undefined}
+					><PlatformTile platform={rendition.platform} glyph={10} class="size-4 rounded-sm" /></span
+				>
+			{/each}
+			{#if count > marks.length}
+				<span data-slot="calendar-entry-rest" data-wide>+{count - marks.length}</span>
+			{/if}
+			{#if count > 2}
+				<span data-slot="calendar-entry-rest" data-narrow>+{count - 1}</span>
+			{/if}
+		</span>
 	</span>
 	<span data-slot="calendar-entry-words" dir="auto">{words}</span>
 </button>

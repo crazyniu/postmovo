@@ -147,6 +147,39 @@ func TestDeletePartiallyPublishedFailedPublication(t *testing.T) {
 	}
 }
 
+// A post whose outcome stayed unknown was refused as "being published right
+// now" for good, although nothing worked on it any more.
+func TestDeletePublicationWithUnknownOutcome(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name, jobStatus string
+		wantDeleted     bool
+	}{
+		{name: "the job gave up", jobStatus: "failed", wantDeleted: true},
+		{name: "the job looks again", jobStatus: jobStatusPending},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			srv := newMCPTestServer(t)
+			ctx := t.Context()
+			seedPipelinePublication(t, srv.db, models.PublicationStatusFailed)
+			seedPipelineRendition(t, srv.db, "rendition-unknown", "x:unknown", models.RenditionStatusFailed, 0, time.Time{})
+			seedPipelineJob(t, srv.db, "job-unknown", "", tc.jobStatus, time.Now().UTC().Add(time.Hour))
+			seedPipelineAttempt(t, srv.db, "unknown", "job-unknown", "rendition-unknown", providerwrite.StatusAmbiguous)
+
+			err := srv.handler.publicationHandler().publicationApplication().Delete(ctx, "user-1", pipelinePublicationID, 1)
+			exists, existsErr := srv.db.NewSelect().Model((*models.Publication)(nil)).Where("id = ?", pipelinePublicationID).Exists(ctx)
+			require.NoError(t, existsErr)
+			require.Equal(t, !tc.wantDeleted, exists)
+			if tc.wantDeleted {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorContains(t, err, errPublicationAlreadyProcessing.Error())
+		})
+	}
+}
+
 // installationScopedAuthenticator carries an installation identity past the
 // REST scope map, which today refuses these operations to external-app tokens
 // outright. The handler guard must still hold if that map later admits them.

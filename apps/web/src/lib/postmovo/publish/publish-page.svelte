@@ -502,6 +502,10 @@
 	{accountName}
 	formatDateTime={dates.moment}
 	onreconnect={workspace?.can_connect
-		? (id) => connectDialog.show(accountByID.get(id)?.platform)
+		? (id) => {
+				const account = accountByID.get(id);
+				if (account) connectDialog.reconnect(account);
+				else connectDialog.show();
+			}
 		: undefined}
 />

@@ -665,16 +665,25 @@ func (h *PublicationHandler) rejectProtectedPrimaryPublicationJobTx(ctx context.
 // rejectUnpublishedProtectedPrimaryPublicationJobTx blocks deletion only while
 // a pending or failed primary job has an in-flight/uncertain attempt or an
 // accepted write whose exact rendition or segment is not yet persisted as
-// published. Partially published failed posts remain deletable.
+// published. Partially published failed posts remain deletable, and so does a
+// post whose outcome stayed unknown when its job gave up: only a person can
+// find that out, and nothing sends it again.
 func (h *PublicationHandler) rejectUnpublishedProtectedPrimaryPublicationJobTx(ctx context.Context, tx bun.Tx, publicationID string) error {
-	attempts, err := h.loadProtectedPrimaryPublicationAttemptsTx(ctx, tx, publicationID)
+	attempts, err := h.loadProtectedPrimaryPublicationAttemptsTx(ctx, tx, publicationID, exceptUnknownOutcomes)
 	if err != nil {
 		return err
 	}
 	return rejectUnpublishedProtectedAttemptsTx(ctx, tx, attempts)
 }
 
-func (h *PublicationHandler) loadProtectedPrimaryPublicationAttemptsTx(ctx context.Context, tx bun.Tx, publicationID string) ([]models.ProviderWriteAttempt, error) {
+// exceptUnknownOutcomes leaves out the writes a person has to look up at the
+// network, because no job continues them.
+func exceptUnknownOutcomes(query *bun.SelectQuery) *bun.SelectQuery {
+	return query.Where("NOT (protected_job.status = ? AND protected_attempt.status = ?)",
+		jobregistry.StatusFailed, providerwrite.StatusAmbiguous)
+}
+
+func (h *PublicationHandler) loadProtectedPrimaryPublicationAttemptsTx(ctx context.Context, tx bun.Tx, publicationID string, narrow ...func(*bun.SelectQuery) *bun.SelectQuery) ([]models.ProviderWriteAttempt, error) {
 	var attempts []models.ProviderWriteAttempt
 	if err := tx.NewSelect().TableExpr("jobs AS protected_job").
 		ColumnExpr("protected_attempt.*").
@@ -686,6 +695,7 @@ func (h *PublicationHandler) loadProtectedPrimaryPublicationAttemptsTx(ctx conte
 			providerwrite.StatusAmbiguous,
 			providerwrite.StatusAccepted,
 		})).
+		Apply(narrow...).
 		OrderExpr("protected_attempt.id ASC").
 		Scan(ctx, &attempts); err != nil {
 		return nil, err

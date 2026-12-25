@@ -47,5 +47,6 @@ describe('the time on a calendar entry', () => {
 		const dates = createPostDates('Asia/Taipei');
 		expect(dates.short('2026-12-25T01:00:00Z')).toBe('9 AM');
 		expect(dates.short('2026-12-25T01:05:00Z')).toBe('9:05 AM');
+		expect(dates.bare('2026-12-25T13:00:00Z')).toBe('9:00');
 	});
 });

@@ -1,4 +1,4 @@
-import type { Workspace } from '#lib/api/client.ts';
+import type { SocialAccount, Workspace } from '#lib/api/client.ts';
 
 export type AccountManagementFeedback = {
 	message: string;
@@ -35,6 +35,8 @@ export interface AccountManagementProps {
 	onConnected: (accountIDs: string[]) => void;
 	/** PostMovo fork: the workspace has no channel yet, so the networks are fewer and calmer. */
 	firstChannel?: boolean;
-	/** PostMovo fork: starts connecting this platform at once, as a channel's Refresh connection. */
-	startPlatform?: string;
+	/** PostMovo fork: signs this account in again; its network is then the only one here. */
+	reconnecting?: SocialAccount;
+	/** PostMovo fork: that sign-in was closed before it finished. */
+	onCancel?: () => void;
 }

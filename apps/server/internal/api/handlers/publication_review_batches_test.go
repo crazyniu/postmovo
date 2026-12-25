@@ -261,3 +261,26 @@ func TestSingleReviewRequestLinksTheReviewerToTheInbox(t *testing.T) {
 	require.Len(t, received, 1)
 	require.Equal(t, "/review?workspace_id=ws-1", received[0].Href)
 }
+
+func TestReviewNoticesSayWhoAndWhat(t *testing.T) {
+	f := newReviewInboxFixture(t)
+	_, err := f.srv.db.NewUpdate().Model((*models.User)(nil)).Set("display_name = ?", "Mia Lang").Where("id = ?", "user-1").Exec(t.Context())
+	require.NoError(t, err)
+	review := f.sendReview(t, f.createPost(t, "Opening\n day").ID, "client-1")
+	decided := publicationApplicationRequest(t.Context(), t, f.client, http.MethodPut, "/api/v1/publications/"+review.PublicationID+"/reviews/"+review.ID,
+		map[string]any{"expected_epoch": review.Epoch, "decision": "changes_requested", "feedback": "Use the new price."})
+	require.Equal(t, http.StatusOK, decided.Code, decided.Body.String())
+
+	for recipient, want := range map[string]map[string]string{
+		"client-1": {"actor_name": "Mia Lang", "text": "Opening day"},
+		"user-1":   {"actor_name": "Acme Client", "text": "Use the new price."},
+	} {
+		var received models.UserNotification
+		require.NoError(t, f.srv.db.NewSelect().Model(&received).Where("user_id = ?", recipient).Scan(t.Context()))
+		var facts map[string]any
+		require.NoError(t, json.Unmarshal([]byte(received.PayloadJSON), &facts))
+		for key, value := range want {
+			require.Equal(t, value, facts[key], recipient)
+		}
+	}
+}

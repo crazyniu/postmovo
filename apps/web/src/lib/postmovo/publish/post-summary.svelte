@@ -13,7 +13,7 @@
 	import MediaViewer from '../media-viewer.svelte';
 	import PlayMark from '../play-mark.svelte';
 	import PostThumbnail from './post-thumbnail.svelte';
-	import { sharedTitle } from './post-title.ts';
+	import { sharedTitle, titleAbove } from './post-title.ts';
 	import PostWords from './post-words.svelte';
 	import { postText, type Publication } from './queue.ts';
 
@@ -125,7 +125,8 @@
 			>
 				<div class="space-y-3" bind:offsetHeight={words}>
 					{#each blocks as block, index (block.id)}
-						{@const title = index === 0 ? sharedTitle(publication) || block.title : block.title}
+						{@const named = (index === 0 && sharedTitle(publication)) || block.title}
+						{@const title = titleAbove(named, block.body)}
 						<div class={[index > 0 && 'border-t pt-3']}>
 							{#if title}<p dir="auto" class="mb-1 font-semibold">{title}</p>{/if}
 							{#if block.body}<PostWords {publication} text={block.body} />{/if}

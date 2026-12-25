@@ -21,7 +21,8 @@
 		providerNeedsAdminSetup,
 		providerReadiness,
 		providerReadinessMessage,
-		providerTitle
+		providerTitle,
+		destinationAccountLabel
 	} from './account-presentation';
 	import { m } from '#lib/paraglide/messages.js';
 	import { offeredNetworks } from '#lib/postmovo/channel-networks.ts';
@@ -52,7 +53,8 @@
 		onContinue,
 		onConnected,
 		firstChannel = false,
-		startPlatform = ''
+		reconnecting,
+		onCancel
 	}: AccountManagementProps = $props();
 
 	let selectedWorkspaceId = $derived(workspace?.id ?? '');
@@ -230,7 +232,11 @@
 		if (result.isSuccess && selectedWorkspaceId === workspaceID) clearConnectionFailure();
 	}
 
-	const offeredProviderEntries = $derived(offeredNetworks(connectionProviderEntries));
+	const offeredProviderEntries = $derived(
+		offeredNetworks(connectionProviderEntries).filter(
+			({ platform }) => !reconnecting || platform === reconnecting.platform
+		)
+	);
 	// PostMovo fork: customers never see the networks waiting for the operator's
 	// setup.
 	let directProviders = $derived(
@@ -263,15 +269,38 @@
 		}
 	}
 
-	// PostMovo fork: a channel's Refresh connection goes straight to its
-	// network's sign-in once the providers load.
-	let startedPlatform = '';
+	// PostMovo fork: signing an account in again goes straight to its network
+	// once the providers load. The sign-in names the account and knows its server.
+	let started = '';
 	$effect(() => {
-		if (!startPlatform || startedPlatform === startPlatform) return;
-		const provider = providerEntries.find((entry) => entry.platform === startPlatform);
+		const account = reconnecting;
+		if (!account || started === account.id) return;
+		const provider = providerEntries.find((entry) => entry.platform === account.platform);
 		if (!provider) return;
-		startedPlatform = startPlatform;
+		started = account.id;
 		untrack(() => connectProvider(provider));
+	});
+	const reconnectTitle = $derived(
+		reconnecting && m.postmovo_reconnect_network({ network: destinationAccountLabel(reconnecting) })
+	);
+	// Leaving for the network's own page: from asking for its address until this page is gone.
+	let leaving = $state(false);
+	const signingIn = $derived(
+		leaving ||
+			oauthConfirmOpen ||
+			compatModalOpen ||
+			fediverseModalOpen ||
+			blueskyModalOpen ||
+			discordModalOpen ||
+			telegramModalOpen ||
+			credentialRequest !== null
+	);
+	// There is nothing else to do here than that sign-in, so closing it ends the errand.
+	let signInBegan = $state(false);
+	$effect(() => {
+		if (!reconnecting) return;
+		if (signingIn) signInBegan = true;
+		else if (untrack(() => signInBegan) && !lastFailedMessage) onCancel?.();
 	});
 
 	let destroyed = false;
@@ -285,6 +314,7 @@
 		if (workspaceID !== activeAccountScope) {
 			activeAccountScope = workspaceID;
 			connectionMutationSequence += 1;
+			leaving = false;
 			oauthConfirmOpen = false;
 			credentialRequest = null;
 			blueskyModalOpen = false;
@@ -311,6 +341,7 @@
 			showToast(m.accounts_create_workspace_first());
 			return;
 		}
+		leaving = true;
 		try {
 			const { data, error: err } = await client.GET('/accounts/{platform}/auth-url', {
 				params: {
@@ -331,6 +362,7 @@
 			});
 		} catch (e) {
 			if (!isCurrentConnectionRequest(request)) return;
+			leaving = false;
 			const provider = providerEntries.find((entry) => entry.platform === 'x') ?? null;
 			showConnectError(
 				e instanceof Error ? e : new Error(m.accounts_connect_failed()),
@@ -399,8 +431,9 @@
 		}
 		clearToast();
 		fediverseProvider = provider;
-		fediverseInstance = '';
-		fediverseUsername = '';
+		fediverseInstance = reconnecting?.instance_url ?? '';
+		// A PeerTube account goes by its channel, not by the name that signs in.
+		fediverseUsername = provider === 'peertube' ? '' : (reconnecting?.account_username ?? '');
 		fediversePassword = '';
 		fediverseChannel = '';
 		fediverseError = '';
@@ -530,7 +563,7 @@
 			return;
 		}
 		clearToast();
-		blueskyHandle = '';
+		blueskyHandle = reconnecting?.account_username ?? '';
 		blueskyAppPassword = '';
 		blueskyError = '';
 		blueskyModalOpen = true;
@@ -675,6 +708,7 @@
 			showToast(m.accounts_create_workspace_first());
 			return;
 		}
+		leaving = true;
 		try {
 			const { data, error: err } = await client.GET('/accounts/{platform}/auth-url', {
 				params: {
@@ -696,6 +730,7 @@
 			});
 		} catch (e) {
 			if (!isCurrentConnectionRequest(request)) return;
+			leaving = false;
 			const provider = providerEntries.find((entry) => entry.platform === platform) ?? null;
 			showConnectError(
 				e instanceof Error ? e : new Error(m.accounts_connect_failed()),
@@ -713,7 +748,8 @@
 	// plan's channels are full, opens the plans instead of the sign-in.
 	const connectPlan = createPlanStanding(() => selectedWorkspaceId);
 	const planChannelsFull = $derived(
-		connectPlan.enabled &&
+		!reconnecting &&
+			connectPlan.enabled &&
 			connectPlan.channelLimit !== undefined &&
 			(connectPlan.usedChannels ?? 0) >= connectPlan.channelLimit
 	);
@@ -801,7 +837,7 @@
 		}
 		clearToast();
 		compatModalProvider = provider;
-		customCompatInstance = '';
+		customCompatInstance = reconnecting?.instance_url ?? '';
 		compatError = '';
 		compatModalOpen = true;
 	}
@@ -924,6 +960,9 @@
 	}
 </script>
 
+<!-- Back from the network's page without signing in. -->
+<svelte:window onpageshow={({ persisted }) => persisted && (leaving = false)} />
+
 {#if toastMessage}
 	<AppToast
 		message={toastMessage}
@@ -978,7 +1017,7 @@
 				</InlineNotice>
 			</div>
 		{/if}
-		{#if providersLoading && !providersReady}
+		{#if (providersLoading && !providersReady) || (signInBegan && !lastFailedMessage)}
 			{#if firstChannel}
 				<NetworkTilesPending />
 			{:else}
@@ -1032,6 +1071,8 @@
 	<CredentialNetworkDialog
 		workspaceID={request.workspaceID}
 		{provider}
+		title={reconnectTitle}
+		siteURL={reconnecting?.instance_url}
 		isCurrent={() => isCurrentConnectionRequest(request)}
 		onClose={() => (credentialRequest = null)}
 		onConnected={(connection) =>
@@ -1040,16 +1081,14 @@
 {/if}
 <CredentialConnectDialog
 	bind:open={compatModalOpen}
-	title={compatModalProvider === 'pixelfed'
-		? m.accounts_connect_pixelfed()
-		: m.accounts_connect_mastodon()}
+	title={reconnectTitle ??
+		(compatModalProvider === 'pixelfed'
+			? m.accounts_connect_pixelfed()
+			: m.accounts_connect_mastodon())}
 	fields={[
 		{
 			id: `${compatModalProvider}-server`,
-			label:
-				compatModalProvider === 'pixelfed'
-					? m.accounts_mastodon_server_address()
-					: m.accounts_mastodon_server_address(),
+			label: m.accounts_mastodon_server_address(),
 			placeholder: compatModalProvider === 'pixelfed' ? 'pixelfed.social' : 'mastodon.social',
 			autocomplete: 'url',
 			get value() {
@@ -1083,6 +1122,7 @@
 <FediverseConnectDialog
 	bind:open={fediverseModalOpen}
 	provider={fediverseProvider}
+	heading={reconnectTitle}
 	bind:instance={fediverseInstance}
 	bind:username={fediverseUsername}
 	bind:password={fediversePassword}
@@ -1098,7 +1138,7 @@
 
 <CredentialConnectDialog
 	bind:open={blueskyModalOpen}
-	title={m.accounts_connect_bluesky()}
+	title={reconnectTitle ?? m.accounts_connect_bluesky()}
 	description={m.accounts_bluesky_description()}
 	descriptionHref="https://bsky.app/settings/app-passwords"
 	fields={[
@@ -1182,7 +1222,7 @@
 <CredentialConnectDialog
 	bind:open={discordModalOpen}
 	wide
-	title={m.accounts_oauth_confirm_title({ platform: 'Discord' })}
+	title={reconnectTitle ?? m.accounts_oauth_confirm_title({ platform: 'Discord' })}
 	description={discordBotConfigured
 		? m.accounts_discord_bot_description()
 		: m.accounts_discord_description()}

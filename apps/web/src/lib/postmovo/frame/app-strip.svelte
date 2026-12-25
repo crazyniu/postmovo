@@ -61,7 +61,7 @@
 	}
 
 	function reconnect() {
-		if (signedOut.length === 1) connectDialog.show(signedOut[0].platform);
+		if (signedOut.length === 1) connectDialog.reconnect(signedOut[0]);
 		else void goto(resolveAppPath('/connections'));
 	}
 
