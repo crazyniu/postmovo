@@ -147,10 +147,11 @@ export function shouldRetryPostMovo(input: {
   error?: unknown;
   idempotency: string;
 }): boolean {
-  if (!input.statusCode) return true;
+  const read = ["GET", "HEAD"].includes(input.method);
+  const safeMutation = ["required", "optional", "natural"].includes(input.idempotency);
+  if (!input.statusCode) return read || safeMutation;
   if (![429, 502, 503, 504].includes(input.statusCode)) return false;
-  if (["GET", "HEAD"].includes(input.method)) return true;
-  return ["required", "optional", "natural"].includes(input.idempotency);
+  return read || safeMutation;
 }
 
 export function normalizeNodeValue(value: unknown): unknown {

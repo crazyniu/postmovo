@@ -66,6 +66,14 @@ describe("PostMovo request mapper", () => {
     expect(request.options.qs).toMatchObject({ workspace_id: "ws-1", limit: 50, offset: 50 });
   });
 
+  test("does not retry an unprotected mutation after a lost response", () => {
+    expect(shouldRetryPostMovo({ method: "POST", idempotency: "none" })).toBe(false);
+    expect(shouldRetryPostMovo({ method: "PATCH", idempotency: "none" })).toBe(false);
+    expect(shouldRetryPostMovo({ method: "GET", idempotency: "none" })).toBe(true);
+    expect(shouldRetryPostMovo({ method: "POST", idempotency: "required" })).toBe(true);
+    expect(shouldRetryPostMovo({ method: "POST", idempotency: "natural" })).toBe(true);
+  });
+
   test("retries naturally idempotent completion requests only for transient failures", () => {
     // Safety branch first: a mutation without an idempotency guarantee must not replay.
     expect(shouldRetryPostMovo({ method: "POST", statusCode: 503, idempotency: "none" })).toBe(
