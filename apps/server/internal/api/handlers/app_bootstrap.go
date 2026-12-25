@@ -102,13 +102,14 @@ func (h *AppBootstrapHandler) handleBootstrap(
 	}
 
 	reads := appReadModel{db: h.db, accountPolicy: h.accountPolicy, identity: h.identity}
-	profile, err := reads.userProfile(ctx, userID)
+	user, err := reads.user(ctx, userID)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return out, nil
 		}
 		return nil, huma.Error500InternalServerError("failed to load session user")
 	}
+	rememberLanguage(ctx, h.db, user)
 	workspaces, err := reads.workspaces(ctx, userID)
 	if err != nil {
 		return nil, huma.Error500InternalServerError("failed to fetch workspaces")
@@ -121,7 +122,7 @@ func (h *AppBootstrapHandler) handleBootstrap(
 
 	out.Body.Authenticated = true
 	out.Body.PausedWorkspaces = paused
-	out.Body.User = &AppBootstrapUserProfile{UserProfile: *profile}
+	out.Body.User = &AppBootstrapUserProfile{UserProfile: *reads.profileForUser(ctx, user)}
 	out.Body.Workspaces = workspaces
 	selected := selectBootstrapWorkspace(workspaces, input.PreferredWorkspaceID)
 	if selected == nil {

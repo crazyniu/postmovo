@@ -32,10 +32,30 @@ func TestEveryLanguageKnowsItsSentences(t *testing.T) {
 	require.Equal(t, "Your code is 123456.", Words{language: "de"}.Say("postmovo_mail_code_sentence", "code", "123456"))
 }
 
-func TestTimeCannotBeReadAsAnotherDay(t *testing.T) {
+func TestEveryLanguageWritesDatesItsOwnWay(t *testing.T) {
 	moment := time.Date(2027, 1, 2, 23, 4, 0, 0, time.FixedZone("Taipei", 8*60*60))
-	require.Equal(t, "January 2, 2027 at 15:04 UTC", In("en").Time(moment))
-	require.Equal(t, "2027-01-02 15:04 UTC", In("de").Time(moment))
+	for language, want := range map[string]string{
+		"en": "January 2, 2027 at 15:04 UTC", "de": "2. Januar 2027 um 15:04 UTC", "pl": "2 stycznia 2027 o 15:04 UTC", "zh-TW": "2027年1月2日 15:04 UTC",
+	} {
+		require.Equal(t, want, In(language).Time(moment))
+	}
+	for language := range languages {
+		written := map[string]bool{}
+		for month := time.January; month <= time.December; month++ {
+			date := In(language).Date(time.Date(2027, month, 24, 0, 0, 0, 0, time.UTC))
+			require.Contains(t, date, "24", language)
+			require.NotContains(t, date, "{", language)
+			written[date] = true
+		}
+		require.Len(t, written, 12, language)
+	}
+}
+
+func TestValuesKeepTheirOrderInArabic(t *testing.T) {
+	said := In("ar").Say("postmovo_notification_comment_by", "author", "@mia", "network", "Instagram")
+	require.Contains(t, said, "\u2068@mia\u2069")
+	require.Contains(t, In("ar").Say("postmovo_mail_code_sentence", "code", "123456"), " 123456", "a code is copied without anything around it")
+	require.NotContains(t, In("de").Say("postmovo_notification_comment_by", "author", "@mia", "network", "Instagram"), "\u2068")
 }
 
 func TestRequestedFollowsTheWebApp(t *testing.T) {
