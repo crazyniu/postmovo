@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"net/http"
@@ -30,10 +31,12 @@ const (
 
 type PublicationReviewInboxInput struct {
 	WorkspaceID string `query:"workspace_id" required:"true" minLength:"1"`
+	Cursor      string `query:"cursor,omitempty" doc:"Continue with next_cursor from the previous page"`
 }
 type PublicationReviewInboxBody struct {
-	Items   []PublicationReviewResponse `json:"items" doc:"Reviews assigned to the caller that still await a decision, oldest first"`
-	HasMore bool                        `json:"has_more" doc:"More pending reviews exist beyond this page of 100"`
+	Items      []PublicationReviewResponse `json:"items" doc:"Reviews assigned to the caller that still await a decision, oldest first"`
+	HasMore    bool                        `json:"has_more" doc:"More pending reviews exist beyond this page of 100"`
+	NextCursor string                      `json:"next_cursor,omitempty" doc:"Pass as cursor to continue reading assigned reviews"`
 }
 type PublicationReviewInboxOutput struct{ Body PublicationReviewInboxBody }
 
@@ -96,16 +99,33 @@ func (h *PublicationHandler) listAssignedPublicationReviews(ctx context.Context,
 	}
 	// Only the publication's current, undecided epoch is actionable.
 	var reviews []models.PublicationReview
-	if err := h.db.NewSelect().Model(&reviews).
+	query := h.db.NewSelect().Model(&reviews).
 		Join("JOIN publications AS publication ON publication.review_id = publication_review.id AND publication.review_epoch = publication_review.epoch").
 		Where("publication_review.workspace_id = ? AND publication.workspace_id = ?", workspaceID, workspaceID).
 		Where("publication_review.reviewer_id = ? AND publication_review.decision = ''", userID).
-		Where("publication.review_state = 'pending'").
-		Order("publication_review.created_at ASC", "publication_review.id ASC").
+		Where("publication.review_state = 'pending'")
+	if input.Cursor != "" {
+		// A decided review can still anchor this page, but another reviewer or
+		// workspace must not supply the anchor.
+		last := new(models.PublicationReview)
+		err := h.db.NewSelect().Model(last).Column("id", "created_at").
+			Where("id = ? AND workspace_id = ? AND reviewer_id = ?", input.Cursor, workspaceID, userID).Scan(ctx)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, huma.Error400BadRequest("cursor is not a next_cursor of this list")
+		}
+		if err != nil {
+			return nil, huma.Error500InternalServerError("list pending reviews")
+		}
+		query = query.Where("(publication_review.created_at, publication_review.id) > (?, ?)", last.CreatedAt, last.ID)
+	}
+	if err := query.Order("publication_review.created_at ASC", "publication_review.id ASC").
 		Limit(reviewInboxLimit + 1).Scan(ctx); err != nil {
 		return nil, huma.Error500InternalServerError("list pending reviews")
 	}
 	body := PublicationReviewInboxBody{Items: make([]PublicationReviewResponse, 0, min(len(reviews), reviewInboxLimit)), HasMore: len(reviews) > reviewInboxLimit}
+	if body.HasMore {
+		body.NextCursor = reviews[reviewInboxLimit-1].ID
+	}
 	for _, review := range reviews[:min(len(reviews), reviewInboxLimit)] {
 		// The join guarantees this is the publication's current review.
 		item, err := reviewResponse(review, &models.Publication{ReviewID: review.ID, ReviewEpoch: review.Epoch})
