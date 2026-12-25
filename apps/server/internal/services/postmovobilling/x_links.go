@@ -56,18 +56,24 @@ func (s *Service) PreviewXLinks(ctx context.Context, organizationID string) (Cos
 }
 
 // BuyXLinks charges a pack at once and adds it. A declined payment changes
-// nothing.
-func (s *Service) BuyXLinks(ctx context.Context, organizationID string) error {
+// nothing. added is false when the money was taken and Paddle does not show the
+// payment yet.
+func (s *Service) BuyXLinks(ctx context.Context, organizationID string) (added bool, err error) {
 	subscriptionID, pack, err := s.xLinks(ctx, organizationID)
 	if err != nil {
-		return err
+		return false, err
+	}
+	// Paddle doesn't say which payment a charge became: it is the one after this.
+	earlier, err := s.latestCharge(ctx, subscriptionID)
+	if err != nil {
+		return false, err
 	}
 	if _, err := s.paddle.CreateSubscriptionCharge(ctx, &paddle.CreateSubscriptionChargeRequest{
 		SubscriptionID: subscriptionID, EffectiveFrom: paddle.EffectiveFromImmediately,
 		Items:            []paddle.CreateSubscriptionChargeItems{*paddle.NewCreateSubscriptionChargeItemsSubscriptionChargeItemFromCatalog(pack)},
 		OnPaymentFailure: paddle.PtrTo(paddle.SubscriptionOnPaymentFailurePreventChange),
 	}); err != nil {
-		return chargeError(ctx, err)
+		return false, chargeError(ctx, err)
 	}
 
 	// The money is taken. The rest goes on when the browser is gone, and what
@@ -75,16 +81,16 @@ func (s *Service) BuyXLinks(ctx context.Context, organizationID string) error {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), chargeTimeout)
 	defer cancel()
 	for {
-		added, err := s.addLatestXLinks(ctx, organizationID, subscriptionID)
+		added, err := s.addXLinksAfter(ctx, organizationID, subscriptionID, earlier)
 		if err != nil {
 			slog.WarnContext(ctx, "X posts with a link wait for Paddle's webhook", "subscription", subscriptionID, "error", err)
 		}
 		if added || err != nil {
-			return nil
+			return added, nil
 		}
 		select {
 		case <-ctx.Done():
-			return nil
+			return false, nil
 		case <-time.After(chargePause):
 		}
 	}
@@ -136,23 +142,42 @@ func (s *Service) xLinks(ctx context.Context, organizationID string) (subscripti
 	return standing.Subscription.ID, &paddle.SubscriptionChargeItemFromCatalog{PriceID: price, Quantity: 1}, nil
 }
 
-// addLatestXLinks adds the newest pack the subscription paid for, and answers
-// false when that one was there already.
-func (s *Service) addLatestXLinks(ctx context.Context, organizationID, subscriptionID string) (added bool, err error) {
-	pages, err := s.paddle.ListTransactions(ctx, &paddle.ListTransactionsRequest{
+// charges lists the one-time payments of a subscription, newest first.
+func (s *Service) charges(ctx context.Context, subscriptionID string) (*paddle.Collection[*paddle.Transaction], error) {
+	return s.paddle.ListTransactions(ctx, &paddle.ListTransactionsRequest{
 		SubscriptionID: []string{subscriptionID}, Origin: []string{string(paddle.TransactionOriginSubscriptionCharge)},
 		Status: []string{"billed", "paid", "completed"}, OrderBy: paddle.PtrTo("created_at[DESC]"), PerPage: paddle.PtrTo(5),
 	})
+}
+
+// latestCharge returns the newest one-time payment, or nothing without one.
+func (s *Service) latestCharge(ctx context.Context, subscriptionID string) (id string, err error) {
+	pages, err := s.charges(ctx, subscriptionID)
+	if err == nil {
+		err = pages.Iter(ctx, func(transaction *paddle.Transaction) (bool, error) {
+			id = transaction.ID
+			return false, nil
+		})
+	}
+	if err != nil {
+		return "", paddleError("loading earlier payments", err)
+	}
+	return id, nil
+}
+
+// addXLinksAfter adds the pack paid for after the earlier payment. It answers
+// true once that pack is there, also when the webhook was faster.
+func (s *Service) addXLinksAfter(ctx context.Context, organizationID, subscriptionID, earlier string) (added bool, err error) {
+	pages, err := s.charges(ctx, subscriptionID)
 	if err != nil {
 		return false, err
 	}
 	err = pages.Iter(ctx, func(transaction *paddle.Transaction) (bool, error) {
-		packs := paidXLinks(transaction)
-		if packs == 0 {
-			return true, nil
+		if transaction.ID == earlier {
+			return false, nil
 		}
-		added, err = s.plans.AddXLinks(ctx, organizationID, transaction.ID, packs*postmovoplans.XLinkPack.Posts)
-		return false, err
+		added, err = s.addXLinks(ctx, organizationID, transaction)
+		return !added, err
 	})
 	return added, err
 }
@@ -179,17 +204,19 @@ func (s *Service) syncXLinks(ctx context.Context, transactionID string) error {
 		slog.ErrorContext(ctx, "paid X posts with a link belong to no organization", "transaction", transactionID)
 		return nil
 	}
-	return s.addXLinks(ctx, organizationID, transaction)
+	_, err = s.addXLinks(ctx, organizationID, transaction)
+	return err
 }
 
-// addXLinks adds the packs a transaction paid for, once.
-func (s *Service) addXLinks(ctx context.Context, organizationID string, transaction *paddle.Transaction) error {
+// addXLinks adds the packs a transaction paid for, once. It answers true when
+// they are there, also from before.
+func (s *Service) addXLinks(ctx context.Context, organizationID string, transaction *paddle.Transaction) (bool, error) {
 	packs := paidXLinks(transaction)
 	if packs == 0 {
-		return nil
+		return false, nil
 	}
 	_, err := s.plans.AddXLinks(ctx, organizationID, transaction.ID, packs*postmovoplans.XLinkPack.Posts)
-	return err
+	return err == nil, err
 }
 
 // paidXLinks counts the packs a transaction paid for. A charge is "billed" for

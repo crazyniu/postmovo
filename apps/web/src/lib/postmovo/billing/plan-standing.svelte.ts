@@ -59,12 +59,6 @@ export function storePlan(workspaceId: string, plan: PlanData): void {
 	if (plan.plan !== 'none') planDialog.bought('plans');
 }
 
-/** The X posts with a link the organization has, as last loaded. */
-export function xLinksLeft(workspaceId: string): number {
-	const plan = queryClient.getQueryData<PlanData>(planQueryOptions(workspaceId).queryKey);
-	return plan?.x_posts?.links_left ?? 0;
-}
-
 /** Starts the organization's trial without a card and refreshes everything the plan gates. */
 export async function claimTrial(workspaceId: string): Promise<void> {
 	const result = await client.POST('/workspaces/{id}/plan/trial', {

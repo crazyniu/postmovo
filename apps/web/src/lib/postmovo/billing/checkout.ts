@@ -8,7 +8,7 @@ import { getLocaleTag } from '#lib/i18n.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { queryClient } from '#lib/query/client.ts';
-import { storePlan, xLinksLeft } from './plan-standing.svelte.ts';
+import { storePlan } from './plan-standing.svelte.ts';
 import { paidPlans, type BillingCycle, type PaidPlanID } from './plans.ts';
 
 export interface PlanOrder {
@@ -96,13 +96,10 @@ export function xLinksCostQueryOptions(workspaceId: string) {
 
 /** Pays for a pack of X posts with a link. True once they are there, false while they still come. */
 export async function buyXLinks(workspaceId: string): Promise<boolean> {
-	const before = xLinksLeft(workspaceId);
-	storePlan(
-		workspaceId,
-		answer(await client.POST('/workspaces/{id}/plan/x-links', inWorkspace(workspaceId)))
-	);
+	const plan = answer(await client.POST('/workspaces/{id}/plan/x-links', inWorkspace(workspaceId)));
+	storePlan(workspaceId, plan);
 	await refreshInvoices(workspaceId);
-	return xLinksLeft(workspaceId) > before;
+	return plan.x_links_added === true;
 }
 
 /** Prepares the payment of a pack for a plan bought in the phone app, which has no card here. */
@@ -112,22 +109,19 @@ export async function startXLinksCheckout(workspaceId: string) {
 	);
 }
 
-/** Asks whether that payment went through; true once the posts are there. */
+/** Asks whether that payment went through; true once the posts it bought are there. */
 export async function confirmXLinksCheckout(
 	workspaceId: string,
-	transactionId: string,
-	before: number
+	transactionId: string
 ): Promise<boolean> {
-	storePlan(
-		workspaceId,
-		answer(
-			await client.POST('/workspaces/{id}/plan/checkout/confirm', {
-				...inWorkspace(workspaceId),
-				body: { transaction_id: transactionId }
-			})
-		)
+	const plan = answer(
+		await client.POST('/workspaces/{id}/plan/checkout/confirm', {
+			...inWorkspace(workspaceId),
+			body: { transaction_id: transactionId }
+		})
 	);
-	return xLinksLeft(workspaceId) > before;
+	storePlan(workspaceId, plan);
+	return plan.x_links_added === true;
 }
 
 /** What ending the free trial now costs, tax included. */

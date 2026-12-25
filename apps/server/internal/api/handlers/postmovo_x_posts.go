@@ -186,5 +186,17 @@ func (h *PlansHandler) buyXLinks(ctx context.Context, input *WorkspacePlanInput)
 	if err != nil {
 		return nil, err
 	}
-	return h.planAfter(ctx, input.ID, organizationID, h.billing.BuyXLinks(ctx, organizationID))
+	added, err := h.billing.BuyXLinks(ctx, organizationID)
+	return h.planAfterXLinks(ctx, input.ID, organizationID, added, err)
+}
+
+// planAfterXLinks returns the plan and whether the pack just paid for is there.
+// What is left does not tell: posts go out and other packs come in the meantime.
+func (h *PlansHandler) planAfterXLinks(ctx context.Context, workspaceID, organizationID string, added bool, err error) (*PlanOutput, error) {
+	output, err := h.planAfter(ctx, workspaceID, organizationID, err)
+	if err != nil {
+		return nil, err
+	}
+	output.Body.XLinksAdded = added
+	return output, nil
 }
