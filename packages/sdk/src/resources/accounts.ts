@@ -32,7 +32,7 @@ export class Accounts {
 
   /** Lists the networks available on the instance. */
   async providers(): Promise<ProviderInfo[]> {
-    return (await this.http.get("/api/v1/accounts/providers")) as ProviderInfo[];
+    return ((await this.http.get("/api/v1/accounts/providers")) as ProviderInfo[] | null) ?? [];
   }
 
   /** Returns setup state and blockers for each network in the workspace. */
