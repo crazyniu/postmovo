@@ -10,7 +10,7 @@
 	import { registerChannelCommands } from './channel-commands.svelte';
 	import { registerPostCommands } from './recent-posts-commands.svelte';
 	import { commandKeys } from './command-keys';
-	import { paletteScore } from './palette-score';
+	import { rankGroups } from './palette-score';
 	import ShortcutsDialog from './shortcuts-dialog.svelte';
 	import {
 		commandPalette,
@@ -28,17 +28,10 @@
 
 	// bits points aria-controls at a Viewport this palette does not render.
 	const listId = 'command-palette-list';
-	const groups = $derived(commandPalette.isOpen ? commandPalette.groups() : []);
+	const groups = $derived(
+		commandPalette.isOpen ? rankGroups(commandPalette.groups(), commandPalette.query) : []
+	);
 	const recent = $derived(commandPalette.query.trim() ? [] : commandPalette.recentItems(groups));
-
-	function searchTerms(item: CommandPaletteItem): string[] {
-		return [item.label, item.context ?? '', ...(item.keywords ?? [])].filter(Boolean);
-	}
-
-	// Score the label first, then context and keywords: item values are ids, not copy.
-	function filter(_value: string, search: string, keywords?: string[]) {
-		return keywords?.length ? paletteScore(search, keywords) : 0;
-	}
 
 	function run(item: CommandPaletteItem) {
 		void commandPalette.run(item);
@@ -65,7 +58,6 @@
 	{@const keys = commandKeys.get(item.id)}
 	<Command.Item
 		value={`${valuePrefix}${item.id}`}
-		keywords={searchTerms(item)}
 		disabled={item.disabled}
 		onSelect={() => run(item)}
 		class="[@media(pointer:coarse)]:min-h-11"
@@ -110,7 +102,8 @@
 	>
 		<Dialog.Title class="sr-only">{m.command_palette_title()}</Dialog.Title>
 		<Dialog.Description class="sr-only">{m.command_palette_description()}</Dialog.Description>
-		<Command.Root {filter} loop class="min-w-0 rounded-none bg-popover p-0">
+		<!-- Ranked above: its own filter moves rows in the DOM, and rows that leave the list stay behind. -->
+		<Command.Root shouldFilter={false} loop class="min-w-0 rounded-none bg-popover p-0">
 			<Command.Input
 				bind:value={commandPalette.query}
 				bind:ref={input}

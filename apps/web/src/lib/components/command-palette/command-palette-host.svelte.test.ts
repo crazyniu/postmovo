@@ -49,8 +49,10 @@ it('opens on a slash and offers what can be done with the channel somebody names
 	await userEvent.keyboard('/');
 	const search = page.getByTestId('command-palette-input');
 	await expect.element(search).toHaveValue('');
-	await search.fill('ana');
 	const items = page.getByTestId('command-palette-item');
+	await search.fill('b');
+	await expect.element(items.filter({ hasText: 'Ben Roth' }).first()).toBeVisible();
+	await search.fill('ana');
 	await expect.element(items.filter({ hasText: 'Copy channel ID' })).toHaveTextContent('Ana Lima');
 	await expect.element(items.filter({ hasText: 'Reconnect' })).toBeVisible();
 	await expect.element(page.getByText('Ben Roth')).not.toBeInTheDocument();
