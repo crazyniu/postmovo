@@ -18,10 +18,14 @@
 	const draft = $derived(canEdit && publication.status === 'draft');
 	const settled = $derived(canEdit && !planned && !draft);
 	const accounts = $derived((publication.renditions ?? []).length);
-	// Shown as buttons here, so the menu leaves them out.
+	// Shown as buttons here or beside their network, so the menu leaves them out.
 	const shown = $derived([
 		'open',
 		'details',
+		'reconnect',
+		'retry',
+		'edit-retry',
+		'approve-video',
 		...(planned ? ['share-now'] : []),
 		...(draft ? ['queue', 'plan'] : []),
 		...(settled ? ['duplicate'] : [])
@@ -70,7 +74,7 @@
 	{/if}
 {/if}
 {#if commands.editable(publication)}
-	<Button onclick={() => commands.edit(publication)}
+	<Button onclick={() => void commands.edit(publication)}
 		><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
 	>
 {/if}

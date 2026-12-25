@@ -1,15 +1,29 @@
 // The Posts page's grid and table: one row or card per post, their order, and
 // the dates and states they show.
+import { addDays, calendarDays } from './calendar.ts';
 import { dayInZone, renditionTime } from './queue.ts';
 import type { ChannelSelection } from './channel-filter.ts';
 
 export type PostLayout = 'grid' | 'table';
 export const postSorts = ['newest', 'oldest', 'created', 'created-oldest'] as const;
 export type PostSort = (typeof postSorts)[number];
-export type PostDateRange = 'today' | 'week' | 'month';
+export const postDatePresets = ['today', 'tomorrow', 'week', 'next-week', 'month'] as const;
+export type PostDatePreset = (typeof postDatePresets)[number];
+/** A range by name, or two days: `2026-12-01..2026-12-24`, open where one is left out. */
+export type PostDateRange = PostDatePreset | `${string}..${string}`;
 
 // One channel a post goes to, as the grid and table draw it.
-export type PostChannel = { id: string; name: string; platform: string; avatarUrl?: string };
+export type PostChannel = {
+	id: string;
+	name: string;
+	platform: string;
+	avatarUrl?: string;
+	/** The post there; empty while it is not out. */
+	url: string;
+	/** How it stands there, and what went wrong. */
+	status: string;
+	problem: string;
+};
 
 // One post as the grid and the table list it.
 export type PostRow<P> = {
@@ -57,8 +71,10 @@ export function postLayout(url: Params, remembered: string | null): PostLayout {
 	return remembered === 'table' ? 'table' : 'grid';
 }
 
-export function postSort(url: Params): PostSort {
-	return postSorts.find((sort) => sort === url.searchParams.get('sort')) ?? 'newest';
+/** The order the address names, else the one last used in this workspace. */
+export function postSort(url: Params, remembered: string | null = null): PostSort {
+	const known = (name: string | null) => postSorts.find((sort) => sort === name);
+	return known(url.searchParams.get('sort')) ?? known(remembered) ?? 'newest';
 }
 /** An order that starts at the far end needs every post before its first is known. */
 export function oldestFirst(sort: PostSort): boolean {
@@ -67,8 +83,20 @@ export function oldestFirst(sort: PostSort): boolean {
 
 export function postDateRange(url: Params): PostDateRange | '' {
 	// `date` is the calendar's day, so the range has its own parameter.
-	const named = url.searchParams.get('when');
-	return named === 'today' || named === 'week' || named === 'month' ? named : '';
+	const named = url.searchParams.get('when') ?? '';
+	const { from, to } = ownDates(named);
+	if (from || to) return `${from}..${to}`;
+	return postDatePresets.find((preset) => preset === named) ?? '';
+}
+
+interface OwnDates {
+	from: string;
+	to: string;
+}
+/** The first and last day of a range with days of its own; empty where it is open. */
+export function ownDates(range: string): OwnDates {
+	const [, from = '', to = ''] = /^(\d{4}-\d{2}-\d{2})?\.\.(\d{4}-\d{2}-\d{2})?$/.exec(range) ?? [];
+	return { from, to };
 }
 
 type DatedPost = {
@@ -157,8 +185,8 @@ export function sortPosts<P extends DatedPost & { created_at?: string }>(
 		.map((entry) => entry.post);
 }
 
-// Whether an instant falls in today, this week or this month of the viewer's
-// zone. Weeks start on `weekStartsOn` (0 is Sunday).
+// Whether an instant falls in a range of the viewer's zone. Weeks start on
+// `weekStartsOn` (0 is Sunday).
 export function inDateRange(
 	at: string,
 	range: PostDateRange | '',
@@ -170,26 +198,36 @@ export function inDateRange(
 	if (!at) return false;
 	const day = dayInZone(at, timeZone);
 	const today = dayInZone(now, timeZone);
-	if (range === 'today') return day === today;
-	if (range === 'month') return day.slice(0, 7) === today.slice(0, 7);
-	// Noon UTC of a calendar day keeps date arithmetic clear of zone shifts.
-	const noon = (value: string) => new Date(`${value}T12:00:00Z`);
-	const offset = (noon(today).getUTCDay() - weekStartsOn + 7) % 7;
-	const start = noon(today).getTime() - offset * 86_400_000;
-	const moment = noon(day).getTime();
-	return moment >= start && moment < start + 7 * 86_400_000;
+	switch (range) {
+		case 'today':
+			return day === today;
+		case 'tomorrow':
+			return day === addDays(today, 1);
+		case 'month':
+			return day.slice(0, 7) === today.slice(0, 7);
+		case 'week':
+		case 'next-week': {
+			const [first] = calendarDays(today, 'week', weekStartsOn);
+			const start = addDays(first, range === 'week' ? 0 : 7);
+			return day >= start && day < addDays(start, 7);
+		}
+		default: {
+			const { from, to } = ownDates(range);
+			return day >= from && (!to || day <= to);
+		}
+	}
 }
 
-// The channels a platform choice leaves: the chosen channels that are on
-// that platform. Null still means every channel.
+// The channels a choice of platforms leaves: the chosen channels that are on
+// one of them. Null still means every channel.
 export function platformChannels(
 	accounts: readonly { id: string; platform: string }[],
-	platform: string,
+	platforms: readonly string[],
 	channels: ChannelSelection
 ): ChannelSelection {
-	if (!platform) return channels;
+	if (!platforms.length) return channels;
 	return accounts
-		.filter((account) => account.platform === platform)
+		.filter((account) => platforms.includes(account.platform))
 		.map((account) => account.id)
 		.filter((id) => !channels || channels.includes(id));
 }

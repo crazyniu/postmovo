@@ -27,11 +27,16 @@ describe('post views', () => {
 		expect(postSort(url(''))).toBe('newest');
 		expect(postSort(url('?sort=created-oldest'))).toBe('created-oldest');
 		expect(postSort(url('?sort=sideways'))).toBe('newest');
+		expect(postSort(url(''), 'oldest')).toBe('oldest');
+		expect(postSort(url('?sort=created'), 'oldest')).toBe('created');
 	});
 
 	it('ignores an unknown date range', () => {
 		expect(postDateRange(url('?when=week'))).toBe('week');
 		expect(postDateRange(url('?when=year'))).toBe('');
+		expect(postDateRange(url('?when=2026-12-01..2026-12-24'))).toBe('2026-12-01..2026-12-24');
+		expect(postDateRange(url('?when=..2026-12-24'))).toBe('..2026-12-24');
+		expect(postDateRange(url('?when=..'))).toBe('');
 	});
 
 	it('dates a post by when it went out, goes out or was last changed', () => {
@@ -116,19 +121,34 @@ describe('post views', () => {
 		expect(inDateRange('2026-12-01T02:00:00Z', 'month', now, zone, 1)).toBe(true);
 		expect(inDateRange('2026-11-30T12:00:00Z', 'month', now, zone, 1)).toBe(false);
 		expect(inDateRange('', 'month', now, zone, 1)).toBe(false);
+		// In Taipei it is Monday the 21st.
+		expect(inDateRange('2026-12-21T16:30:00Z', 'tomorrow', now, zone, 1)).toBe(true);
+		expect(inDateRange('2026-12-22T16:30:00Z', 'tomorrow', now, zone, 1)).toBe(false);
+		expect(inDateRange('2026-12-27T16:30:00Z', 'next-week', now, zone, 1)).toBe(true);
+		expect(inDateRange('2026-12-27T15:30:00Z', 'next-week', now, zone, 1)).toBe(false);
+		expect(inDateRange('2027-01-03T16:30:00Z', 'next-week', now, zone, 1)).toBe(false);
+		const own = '2026-12-01..2026-12-24';
+		expect(inDateRange('2026-12-24T15:30:00Z', own, now, zone, 1)).toBe(true);
+		expect(inDateRange('2026-12-24T16:30:00Z', own, now, zone, 1)).toBe(false);
+		expect(inDateRange('2026-11-30T15:30:00Z', own, now, zone, 1)).toBe(false);
+		expect(inDateRange('2027-06-01T00:00:00Z', '2026-12-01..', now, zone, 1)).toBe(true);
 		expect(inDateRange('', '', now, zone, 1)).toBe(true);
 	});
 
-	it('narrows channels to a platform', () => {
+	it('narrows channels to platforms', () => {
 		const accounts = [
 			{ id: 'yt', platform: 'youtube' },
 			{ id: 'ig1', platform: 'instagram' },
 			{ id: 'ig2', platform: 'instagram' }
 		];
 		expect(platformsOf(accounts)).toEqual(['youtube', 'instagram']);
-		expect(platformChannels(accounts, '', null)).toBeNull();
-		expect(platformChannels(accounts, 'instagram', null)).toEqual(['ig1', 'ig2']);
-		expect(platformChannels(accounts, 'instagram', ['yt', 'ig2'])).toEqual(['ig2']);
-		expect(platformChannels(accounts, 'tiktok', null)).toEqual([]);
+		expect(platformChannels(accounts, [], null)).toBeNull();
+		expect(platformChannels(accounts, ['instagram'], null)).toEqual(['ig1', 'ig2']);
+		expect(platformChannels(accounts, ['instagram'], ['yt', 'ig2'])).toEqual(['ig2']);
+		expect(platformChannels(accounts, ['youtube', 'instagram'], ['yt', 'ig2'])).toEqual([
+			'yt',
+			'ig2'
+		]);
+		expect(platformChannels(accounts, ['tiktok'], null)).toEqual([]);
 	});
 });

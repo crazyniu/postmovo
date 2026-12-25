@@ -3,6 +3,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import { Label } from '@openpost/ui/components/label';
+	import PasswordInput from '#lib/components/password-input.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -142,13 +143,13 @@
 				</div>
 				<div class="space-y-2">
 					<Label for="fediverse-password">{m.common_password()}</Label>
-					<Input
-						type="password"
+					<PasswordInput
 						id="fediverse-password"
 						bind:value={password}
 						autocomplete="current-password"
 						required
 					/>
+					<p class="text-sm text-muted-foreground">{m.postmovo_connect_password_kept()}</p>
 				</div>
 				{#if isPeertube}
 					<div class="space-y-2">

@@ -9,6 +9,7 @@
 	import { openComposerDialog } from '#lib/postmovo/composer/composer-modal.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { announceConnected } from './connected.ts';
+	import { joinGroup, takeConnectGroup } from './connect-group.ts';
 	import { takeConnectDraft } from './connect-draft.ts';
 	import { readConnectionArrival, type ConnectionArrival } from './connection-arrival.ts';
 
@@ -24,9 +25,10 @@
 		}
 		const workspace = workspaceCtx.currentWorkspace;
 		if (!workspace || workspace.id !== workspaceId) return;
-		void announceConnected(channelIds, workspaceId);
-		const draft = takeConnectDraft();
-		if (!draft || !workspace.can_edit) return;
+		void joinGroup(workspaceId, takeConnectGroup(), channelIds);
+		const draft = workspace.can_edit ? takeConnectDraft() : '';
+		void announceConnected(channelIds, workspaceId, { postWaits: draft !== '' });
+		if (!draft) return;
 		const accounts = new URLSearchParams({ account_ids: channelIds.join(',') });
 		await openComposerDialog(
 			resolveAppPath(`/publications/${encodeURIComponent(draft)}?${accounts}`)

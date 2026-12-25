@@ -197,7 +197,12 @@ it('names an account that signs in again, asks only for its password and ends wh
 		.element(dialog.getByLabelText('Server address'))
 		.toHaveValue('https://lemmy.example');
 	await expect.element(dialog.getByLabelText('Username')).toHaveValue('juniper');
-	await expect.element(dialog.getByLabelText('Password')).toHaveValue('');
+	const password = dialog.getByLabelText('Password', { exact: true });
+	await expect.element(password).toHaveValue('');
+	await password.fill('correct horse');
+	await expect.element(password).toHaveAttribute('type', 'password');
+	await dialog.getByRole('button', { name: 'Show password' }).click();
+	await expect.element(password).toHaveAttribute('type', 'text');
 	expect(onCancel).not.toHaveBeenCalled();
 	await dialog.getByRole('button', { name: 'Cancel' }).click();
 	await expect.poll(() => onCancel.mock.calls.length).toBe(1);

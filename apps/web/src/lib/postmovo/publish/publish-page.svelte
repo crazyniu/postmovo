@@ -5,6 +5,7 @@
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
 	import {
 		analyticsOverviewQueryOptions,
+		publicationReviewInboxQueryOptions,
 		workspaceAccountsQueryOptions
 	} from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
@@ -12,7 +13,7 @@
 	import { Spinner } from '@openpost/ui/components/spinner';
 	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { isConfinedApprover } from '#lib/app-navigation.ts';
@@ -25,10 +26,12 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { queryAPI } from '#lib/query/api.ts';
+	import { publicationReviewQueryAPI } from '#lib/query/publication-reviews.ts';
 	import { readLocalStorage } from '#lib/safe-storage.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import PostReview from '../approvals/post-review.svelte';
 	import { channelGroupsQueryOptions } from '../channel-groups/api.ts';
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
@@ -38,6 +41,7 @@
 	import FilterMenu from '../kit/filter-menu.svelte';
 	import LoadMore from '../kit/load-more.svelte';
 	import type { PickOption } from '../kit/options.ts';
+	import CheckMenu from '../kit/check-menu.svelte';
 	import PickMenu from '../kit/pick-menu.svelte';
 	import SelectionBar from '../kit/selection-bar.svelte';
 	import { queuePausesQueryOptions } from '../shell.ts';
@@ -45,9 +49,10 @@
 	import { tagIndex, tagsFor } from '../tags/tags.ts';
 	import SaveViewButton from '../views/save-view-button.svelte';
 	import { loadWholeQueue, refreshPublishViews } from './api.ts';
-	import type { CalendarGroup } from './calendar.ts';
 	import { renditionChannel } from './channel-name.ts';
 	import { followGoingOut, tellFailed } from './follow-going-out.svelte.ts';
+	import { createOpenPost } from './open-post.svelte.ts';
+	import OwnDatesDialog from './own-dates-dialog.svelte';
 	import PostActions from './post-actions.svelte';
 	import PostCommandDialogs from './post-command-dialogs.svelte';
 	import { PostCommands } from './post-commands.svelte.ts';
@@ -59,6 +64,7 @@
 	import { createPostLists } from './post-lists.svelte.ts';
 	import { numbersByRendition, sumNumbers } from './post-numbers.ts';
 	import { postRow } from './post-row.ts';
+	import { isDraft } from './post-status.ts';
 	import { madeWith, postFilterGroups } from './post-filters.ts';
 	import PostTable from './post-table.svelte';
 	import { postName, shortName } from './post-title.ts';
@@ -79,7 +85,7 @@
 
 	let { view = 'list' }: { view?: 'list' | 'calendar' } = $props();
 
-	followLinkWorkspace();
+	const link = followLinkWorkspace();
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
 	const canEdit = $derived(Boolean(workspace?.can_edit));
@@ -127,6 +133,7 @@
 
 	const lists = createPostLists(() => workspaceId);
 	const filter = createPostsFilter(() => ({
+		workspaceId,
 		accounts,
 		groups: groupsQuery.data ?? [],
 		tagsOf: (id) => postTags.get(id),
@@ -142,10 +149,16 @@
 	let wanted = $state(step);
 	let choosingScope = $state<string | null>(null);
 	const choosingAll = $derived(choosingScope !== null);
+	// Opening a post's details leaves the list as it is.
+	const narrowedBy = $derived.by(() => {
+		const params = new URLSearchParams(page.url.search);
+		params.delete('open');
+		return params.toString();
+	});
 	const selectionScope = $derived(
 		JSON.stringify([
 			workspaceId,
-			page.url.search,
+			narrowedBy,
 			filter.search,
 			view,
 			timeZone,
@@ -196,7 +209,7 @@
 	const layoutKey = $derived(`postmovo.publish.layout.${workspaceId}`);
 	const layout = $derived(postLayout(page.url, readLocalStorage(layoutKey)));
 
-	// The table's numbers, read from the oldest sent post on it to today.
+	// The posts' numbers, read from the oldest sent one on the page to today.
 	const numbersFrom = $derived(
 		listed
 			.filter((post) => post.renditions?.some((item) => item.status === 'published'))
@@ -212,12 +225,7 @@
 			sort: 'newest',
 			limit: 100
 		}),
-		enabled:
-			openWorkspaceId !== '' &&
-			view === 'list' &&
-			layout === 'table' &&
-			numbersFrom !== '' &&
-			!readingOn
+		enabled: openWorkspaceId !== '' && view === 'list' && numbersFrom !== '' && !readingOn
 	}));
 	$effect(() => loadWholeQueue(numbersQuery));
 	const numbers = $derived(numbersByRendition(numbersQuery.data?.pages ?? []));
@@ -228,21 +236,22 @@
 		);
 
 	// The details follow the post in the lists, so they show a change made from
-	// them; one opened from the calendar that is not listed keeps its own copy,
-	// renewed while it goes out.
-	let drawerOpen = $state(false);
-	let opened = $state.raw<Publication | null>(null);
-	const openedRow = $derived.by(() => {
-		if (!opened) return null;
-		const id = opened.id;
-		return postRow(lists.all.find((post) => post.id === id) ?? opened, { accountByID, paused });
-	});
-	function openPost(post: Publication) {
-		opened = post;
-		drawerOpen = true;
+	// them. One that is on none of them is read by its ID.
+	const openPosts = createOpenPost(() => ({
+		workspaceId,
+		ready: link.arrived && workspaceId !== '',
+		listed: lists.all
+	}));
+	const opened = $derived(openPosts.publication);
+	const openedRow = $derived(opened && postRow(opened, { accountByID, paused }));
+	const openPost = (post: Publication) => openPosts.show(post);
+	/** A draft is there to be written on; anything else is looked at first. */
+	function openListed(post: Publication) {
+		if (isDraft(post) && commands.editable(post)) void commands.edit(post);
+		else openPost(post);
 	}
 	const openedIndex = $derived(
-		view === 'list' ? listed.findIndex((post) => post.id === opened?.id) : -1
+		view === 'list' ? listed.findIndex((post) => post.id === openPosts.id) : -1
 	);
 	function neighbour(offset: number) {
 		const post = openedIndex < 0 ? undefined : listed[openedIndex + offset];
@@ -250,19 +259,37 @@
 	}
 	const commands = new PostCommands(() => ({
 		canEdit,
+		account: (rendition) => accountByID.get(rendition.social_account_id),
 		accountName,
 		open: openPost,
-		close: (id) => {
-			if (opened?.id === id) drawerOpen = false;
-		}
+		close: async (id) => {
+			if (openPosts.id === id) await openPosts.close();
+		},
+		refresh: openPosts.refresh,
+		review: (post) =>
+			reviewable.has(post.id) ? () => (toReview = { workspaceId, postId: post.id }) : undefined
 	}));
+
+	// Posts that wait for this person's approval open it from here too.
+	const reviews = createQuery(() => ({
+		...publicationReviewInboxQueryOptions(publicationReviewQueryAPI, workspaceId),
+		enabled:
+			workspaceId !== '' &&
+			workspace?.can_approve === true &&
+			(opened ? [...lists.all, opened] : lists.all).some((post) => post.review_state === 'pending')
+	}));
+	const reviewable = $derived(
+		new Set((reviews.data?.items ?? []).map((review) => review.publication_id))
+	);
+	let toReview = $state.raw<{ workspaceId: string; postId: string }>();
+
 	followGoingOut(
 		() => lists.moving,
 		(post, failed) => {
-			if (opened?.id === post.id) opened = post;
 			refreshPublishViews(post.workspace_id);
+			openPosts.refresh(post);
 			refreshSignedOut(post.workspace_id, post.renditions ?? []);
-			if (failed && !(drawerOpen && opened?.id === post.id)) tellFailed(post, () => openPost(post));
+			if (failed && openPosts.id !== post.id) tellFailed(post, () => openPost(post));
 		}
 	);
 
@@ -297,33 +324,30 @@
 		selected = [];
 	}
 
-	// Older links name a post as ?publication=<id>: they go to its own page.
-	$effect(() => {
-		const id = page.url.searchParams.get('publication');
-		if (!id) return;
-		const home = page.url.searchParams.get('workspace_id');
-		const query = home ? `?${new URLSearchParams({ workspace_id: home })}` : '';
-		void goto(resolveAppPath(`/publications/${encodeURIComponent(id)}${query}`), { replace: true });
+	// Older links name a post as ?publication=<id>: they go to its own page. So
+	// does one in a workspace this person cannot open here.
+	const ownPage = $derived.by(() => {
+		const { searchParams } = page.url;
+		const id = searchParams.get('publication');
+		if (id) return { id, home: searchParams.get('workspace_id') };
+		if (!openPosts.id || link.arrived || link.pending) return null;
+		return { id: openPosts.id, home: searchParams.get('workspace_id') };
 	});
-	// A notice about a video that waits opens its details over the list. One that
-	// is no longer planned has its own page.
 	$effect(() => {
-		const id = page.url.searchParams.get('open');
-		if (!id || !workspaceId) return;
-		const home = page.url.searchParams.get('workspace_id') || workspaceId;
-		if (home === workspaceId) {
-			const post = lists.moving.find((item) => item.id === id);
-			if (post) {
-				openPost(post);
-				filter.set({ open: '' });
-				return;
-			}
-			const { scheduled } = lists;
-			if (scheduled.isPending) return;
-			if (scheduled.hasNextPage && !scheduled.isFetchNextPageError) return;
-		}
-		const own = `/publications/${encodeURIComponent(id)}?workspace_id=${encodeURIComponent(home)}`;
-		void goto(resolveAppPath(own), { replace: true });
+		if (!ownPage) return;
+		const query = ownPage.home ? `?${new URLSearchParams({ workspace_id: ownPage.home })}` : '';
+		void goto(resolveAppPath(`/publications/${encodeURIComponent(ownPage.id)}${query}`), {
+			replace: true
+		});
+	});
+	// A whole ID in the search names one post, which may be on none of the lists.
+	$effect(() => {
+		const id = filter.search.trim();
+		if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return;
+		untrack(() => {
+			filter.search = '';
+			openPosts.showID(id);
+		});
 	});
 
 	// Nothing can be planned without an account, so until there is a post the
@@ -344,10 +368,8 @@
 			dated: view === 'list'
 		})
 	);
-	const platforms = $derived<PickOption[]>([
-		{ value: '', label: m.postmovo_posts_all_platforms() },
-		...platformsOf(accounts).map((id) => ({ value: id, label: getPlatformName(id), platform: id }))
-	]);
+	const platforms = $derived(platformsOf(accounts));
+	let ownDatesOpen = $state(false);
 	const sorts = [
 		{ value: 'newest', label: m.postmovo_posts_sort_date() },
 		{ value: 'oldest', label: m.postmovo_posts_sort_date_oldest() },
@@ -362,31 +384,6 @@
 		if (!ui.startNewPost()) event.preventDefault();
 	}
 </script>
-
-{#snippet menuOf(post: Publication)}
-	<ObjectActionsMenu
-		label={m.publication_menu_actions_for({
-			title: shortName(postName(post) || m.common_untitled_post())
-		})}
-		entries={commands.menu(post)}
-	/>
-{/snippet}
-{#snippet card(post: Publication, onopen: () => void, entry?: CalendarGroup)}
-	<PostGridCard
-		row={postRow(post, { accountByID, paused }, entry?.renditions)}
-		when={dates.moment(entry?.at ?? sortDate(post, 'newest'))}
-		note={madeWith(post)}
-		tags={tagsOf(post)}
-		{onopen}
-		selected={chosenIds.has(post.id)}
-		onselect={canEdit && view === 'list' ? (on) => choose(post.id, on) : undefined}
-	>
-		{#snippet menu()}{@render menuOf(post)}{/snippet}
-	</PostGridCard>
-{/snippet}
-{#snippet dayCard(entry: CalendarGroup, open: () => void)}
-	{@render card(entry.publication, open, entry)}
-{/snippet}
 
 <svelte:head>
 	<title>{m.common_posts()} - PostMovo</title>
@@ -424,14 +421,30 @@
 						onclear={() => (filter.search = '')}
 					/>
 				</Toolbar.Fill>
-				<FilterMenu groups={filterGroups} testId="publish-filter" />
+				<FilterMenu
+					groups={filterGroups}
+					more={view === 'list'
+						? {
+								label: m.postmovo_posts_own_dates_ellipsis(),
+								on: filter.range.includes('..'),
+								run: () => (ownDatesOpen = true),
+								clear: () => filter.set({ when: '' })
+							}
+						: undefined}
+					testId="publish-filter"
+				/>
 				{#if !confined && filter.active}<SaveViewButton />{/if}
-				{#if platforms.length > 2}
-					<PickMenu
+				{#if platforms.length > 1}
+					<CheckMenu
 						label={m.calendar_platform_filter()}
-						value={filter.platform}
-						options={platforms}
-						onpick={(value) => filter.set({ platform: value })}
+						all={m.postmovo_posts_all_platforms()}
+						options={platforms.map((id) => ({
+							value: id,
+							label: getPlatformName(id),
+							platform: id
+						}))}
+						chosen={filter.platforms}
+						onchange={(platform) => filter.set({ platform })}
 						testId="publish-platform"
 					/>
 				{/if}
@@ -442,7 +455,7 @@
 						prefix={m.postmovo_posts_sort_by()}
 						value={filter.sort}
 						options={sorts}
-						onpick={(value) => filter.set({ sort: value === 'newest' ? '' : value })}
+						onpick={filter.setSort}
 						testId="publish-sort"
 					/>
 				{/if}
@@ -483,14 +496,36 @@
 			{commands}
 			onzone={chooseZone}
 			onnew={newPostLink}
-			onopen={openPost}
-			{dayCard}
+			onopen={openListed}
 		/>
 	{:else if rows.length}
 		<div data-slot="page-stack">
 			{#if layout === 'grid'}
 				<CardGrid.Root data-testid="posts-grid">
-					{#each listed as post (post.id)}{@render card(post, () => openPost(post))}{/each}
+					{#each rows as row (row.publication.id)}
+						{@const post = row.publication}
+						<PostGridCard
+							{row}
+							when={dates.moment(sortDate(post, 'newest'))}
+							note={madeWith(post)}
+							tags={tagsOf(post)}
+							numbers={numbersOf(post)}
+							step={commands.next(post)}
+							busy={commands.busy !== ''}
+							onopen={() => openListed(post)}
+							selected={chosenIds.has(post.id)}
+							onselect={canEdit ? (on) => choose(post.id, on) : undefined}
+						>
+							{#snippet menu()}
+								<ObjectActionsMenu
+									label={m.publication_menu_actions_for({
+										title: shortName(postName(post) || m.common_untitled_post())
+									})}
+									entries={commands.menu(post)}
+								/>
+							{/snippet}
+						</PostGridCard>
+					{/each}
 				</CardGrid.Root>
 			{:else}
 				<PostTable
@@ -501,7 +536,7 @@
 					selectable={canEdit}
 					bind:selected
 					{commands}
-					onopen={openPost}
+					onopen={openListed}
 				/>
 			{/if}
 			<LoadMore
@@ -533,8 +568,10 @@
 </PageContainer>
 
 <PostDrawer
-	bind:open={drawerOpen}
+	bind:open={() => openPosts.open, (open) => !open && void openPosts.close()}
 	row={openedRow}
+	missing={openPosts.missing}
+	onretry={openPosts.retry}
 	workspaceId={openWorkspaceId}
 	{accountByID}
 	formatDateTime={dates.moment}
@@ -556,6 +593,19 @@
 	{/snippet}
 	{#snippet footer(publication)}<PostActions {publication} {commands} {canEdit} />{/snippet}
 </PostDrawer>
+{#if toReview?.workspaceId === workspaceId}
+	{#key workspaceId}
+		<PostReview {workspaceId} target={toReview} {accounts} {dates} />
+	{/key}
+{/if}
+{#if ownDatesOpen}
+	<OwnDatesDialog
+		bind:open={ownDatesOpen}
+		range={filter.range}
+		{timeZone}
+		onapply={(when) => filter.set({ when })}
+	/>
+{/if}
 <PostCommandDialogs
 	{commands}
 	{workspaceId}
