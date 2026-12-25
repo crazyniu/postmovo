@@ -1358,17 +1358,14 @@ func isLinkedInDocumentMime(mimeType string) bool {
 	}
 }
 
+// linkedInMediaTitle is the title shown with the file. LinkedIn wants one for
+// a document, whose name serves when nobody wrote a title.
 func linkedInMediaTitle(req *PublishRequest) string {
-	if title := settingString(req.Settings, "document_title"); title != "" {
-		return title
-	}
-	if strings.TrimSpace(req.Title) != "" {
-		return strings.TrimSpace(req.Title)
-	}
-	if len(req.Media) > 0 && strings.TrimSpace(req.Media[0].OriginalFilename) != "" {
+	title := textutil.FirstNonEmpty(settingString(req.Settings, "document_title"), settingString(req.Settings, "title"), ownTitle(req))
+	if title == "" && len(req.Media) > 0 && isLinkedInDocumentMime(req.Media[0].MimeType) {
 		return strings.TrimSpace(req.Media[0].OriginalFilename)
 	}
-	return settingString(req.Settings, "title")
+	return title
 }
 
 func linkedinHeaders(accessToken, apiVersion string) map[string]string {

@@ -3758,7 +3758,7 @@ export interface paths {
         put?: never;
         /**
          * Move one destination of a scheduled post
-         * @description Gives one unpublished destination of a scheduled post, or of a draft with a date, a new time. The other destinations keep theirs, and a draft stays a draft.
+         * @description Gives one unpublished destination of a scheduled post, or of a draft with a date, a new time. Those in other_variant_ids move with it, the rest keep theirs, and a draft stays a draft.
          */
         post: operations["reschedule-publication-variant"];
         delete?: never;
@@ -11245,6 +11245,8 @@ export interface components {
              * @description Revision of the post being moved
              */
             expected_revision: number;
+            /** @description Other destinations of the post that move to the same time */
+            other_variant_ids?: string[];
             /**
              * Format: date-time
              * @description The destination's new time (ISO 8601)

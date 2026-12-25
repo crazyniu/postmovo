@@ -1,18 +1,19 @@
 <script lang="ts">
 	// One post on the calendar: its time, the networks it goes to and how its
 	// text starts. "line" is a month's single line, "card" a week's card. The
-	// time tells its state by its colour, and its label in words.
+	// time tells what needs a person by its colour, and the label in words.
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import { m } from '#lib/paraglide/messages.js';
 	import PlatformTile from '../platform-tile.svelte';
 	import { calendarGroupGone, calendarGroupText, type CalendarGroup } from './calendar.ts';
-	import { awaitsVideoApproval } from './post-views.ts';
+	import type { PostTone } from './post-views.ts';
 
 	let {
 		entry,
 		look,
 		time,
 		status,
+		tone,
 		channelNames,
 		busy = false,
 		...rest
@@ -22,6 +23,7 @@
 		time: string;
 		/** The entry's state in words, for its label. */
 		status: string;
+		tone: PostTone;
 		/** The accounts' names, in the order of the entry's networks. */
 		channelNames: readonly string[];
 		busy?: boolean;
@@ -33,13 +35,7 @@
 	);
 	const words = $derived(calendarGroupText(entry) || m.common_untitled_post());
 	// Deleted from its network: the entry stays on its day, struck through.
-	const state = $derived(
-		calendarGroupGone(entry)
-			? 'gone'
-			: entry.renditions.some(awaitsVideoApproval)
-				? 'waiting'
-				: entry.status
-	);
+	const state = $derived(calendarGroupGone(entry) ? 'gone' : entry.stage);
 </script>
 
 <button
@@ -48,6 +44,7 @@
 	data-slot="calendar-entry"
 	data-look={look}
 	data-state={state}
+	data-tone={tone}
 	aria-busy={busy}
 	aria-label={`${time}, ${channelNames.join(', ')}, ${status}: ${words}`}
 	data-testid="calendar-post"

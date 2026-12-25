@@ -216,6 +216,32 @@ describe('publication composer payloads', () => {
 		});
 	});
 
+	it('names a post after its text and gives a network only a title somebody wrote', () => {
+		const post = {
+			mode: 'post' as const,
+			workspaceId: 'ws-1',
+			accounts: [
+				{ id: 'fb-1', platform: 'facebook' },
+				{ id: 'yt-1', platform: 'youtube' }
+			],
+			settingsByAccount: { 'yt-1': { title: 'Autumn' } }
+		};
+		const payload = buildPublicationPayload({
+			...post,
+			fields: { postText: 'Fresh **beans**\nCome by' },
+			media: []
+		});
+		expect(payload.title).toBe('Fresh beans');
+		expect(payload.renditions.map((rendition) => rendition.title)).toEqual(['', 'Autumn']);
+
+		const picture = buildPublicationPayload({
+			...post,
+			fields: {},
+			media: [{ id: 'image-1', mimeType: 'image/jpeg' }]
+		});
+		expect(picture.title).toBe('');
+	});
+
 	it('drops provider settings left over from a previous format', () => {
 		const payload = buildPublicationPayload({
 			mode: 'post',

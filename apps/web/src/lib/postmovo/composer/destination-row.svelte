@@ -22,6 +22,8 @@
 		issues?: readonly string[];
 		open: boolean;
 		onToggle: () => void;
+		/** The author works on this account. */
+		onEnter?: () => void;
 		/** Beside the issues: ways to solve them. */
 		solve?: Snippet;
 		children: Snippet;
@@ -34,6 +36,7 @@
 		issues = [],
 		open,
 		onToggle,
+		onEnter,
 		solve,
 		children
 	}: Props = $props();
@@ -99,6 +102,6 @@
 		</div>
 	{/if}
 	{#if open}
-		<div id="{id}-body" data-slot="destination-body">{@render children()}</div>
+		<div id="{id}-body" data-slot="destination-body" onfocusin={onEnter}>{@render children()}</div>
 	{/if}
 </section>

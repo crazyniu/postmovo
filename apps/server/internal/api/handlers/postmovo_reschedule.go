@@ -1,13 +1,15 @@
 package handlers
 
-// PostMovo fork: Buffer's calendar drag. Moves one destination of a scheduled
-// post, or of a draft with a date, to another time. A draft stays a draft. The other destinations keep their times and the
-// post's own time becomes its earliest destination, as Add to Queue leaves it.
+// PostMovo fork: dragging on the calendar. Moves one or more destinations of a
+// scheduled post, or of a draft with a date, to another time. A draft stays a
+// draft. The other destinations keep their times and the post's own time
+// becomes its earliest destination, as Add to Queue leaves it.
 
 import (
 	"context"
 	"database/sql"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -23,6 +25,7 @@ type RescheduleVariantInput struct {
 	Body      struct {
 		ExpectedRevision int       `json:"expected_revision" minimum:"1" doc:"Revision of the post being moved"`
 		ScheduledAt      time.Time `json:"scheduled_at" doc:"The destination's new time (ISO 8601)"`
+		OtherVariantIDs  []string  `json:"other_variant_ids,omitempty" nullable:"false" doc:"Other destinations of the post that move to the same time"`
 	}
 }
 
@@ -30,14 +33,14 @@ type RescheduleVariantOutput struct {
 	Body PublicationResponse
 }
 
-// RegisterRescheduleRoutes adds moving one destination of a scheduled post.
+// RegisterRescheduleRoutes adds moving destinations of a scheduled post.
 func (h *PublicationHandler) RegisterRescheduleRoutes(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "reschedule-publication-variant",
 		Method:      http.MethodPost,
 		Path:        publicationsPath + "/{id}/variants/{variant_id}/reschedule",
 		Summary:     "Move one destination of a scheduled post",
-		Description: "Gives one unpublished destination of a scheduled post, or of a draft with a date, a new time. The other destinations keep theirs, and a draft stays a draft.",
+		Description: "Gives one unpublished destination of a scheduled post, or of a draft with a date, a new time. Those in other_variant_ids move with it, the rest keep theirs, and a draft stays a draft.",
 		Tags:        []string{tagPublications},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 404, 409},
@@ -69,17 +72,21 @@ func (h *PublicationHandler) rescheduleVariant(ctx context.Context, userID strin
 	if !at.After(time.Now()) {
 		return PublicationResponse{}, huma.Error400BadRequest("Pick a time in the future.")
 	}
+	moved := append([]string{input.VariantID}, input.Body.OtherVariantIDs...)
 	var plan channelQueuePlan
 	if !waiting {
-		if plan, err = variantSchedulePlan(ctx, h.db, post, input.VariantID, at); err != nil {
+		if plan, err = variantSchedulePlan(ctx, h.db, post, moved, at); err != nil {
 			return PublicationResponse{}, err
 		}
 		// Another channel's time passed while its queue is paused. It waits for
-		// that queue, so only the moved destination gets a new job.
+		// that queue, so only the moved destinations get a new job.
 		waiting = !datedDraft && !plan.earliest.After(time.Now())
 	}
 	if waiting {
-		times := map[string]time.Time{input.VariantID: at}
+		times := make(map[string]time.Time, len(moved))
+		for _, id := range moved {
+			times[id] = at
+		}
 		if err := h.moveWaitingDestinations(ctx, post, input.Body.ExpectedRevision, times); err != nil {
 			return PublicationResponse{}, publicationApplicationError(err)
 		}
@@ -115,8 +122,8 @@ func (h *PublicationHandler) applySchedulePlan(ctx context.Context, userID strin
 }
 
 // variantSchedulePlan keeps every unpublished destination's time and gives
-// the moved one its new time.
-func variantSchedulePlan(ctx context.Context, db bun.IDB, post *models.Publication, variantID string, at time.Time) (channelQueuePlan, error) {
+// the moved ones their new time.
+func variantSchedulePlan(ctx context.Context, db bun.IDB, post *models.Publication, moved []string, at time.Time) (channelQueuePlan, error) {
 	var renditions []models.Rendition
 	if err := db.NewSelect().Model(&renditions).
 		Where("publication_id = ?", post.ID).
@@ -125,22 +132,23 @@ func variantSchedulePlan(ctx context.Context, db bun.IDB, post *models.Publicati
 		return channelQueuePlan{}, err
 	}
 	plan := channelQueuePlan{at: map[string]time.Time{}}
-	found := false
 	for _, rendition := range renditions {
 		current := post.ScheduledAt
 		if !rendition.ScheduleOverride.IsZero() {
 			current = rendition.ScheduleOverride
 		}
-		if rendition.ID == variantID {
-			current, found = at, true
+		if slices.Contains(moved, rendition.ID) {
+			current = at
 		}
 		plan.at[rendition.ID] = current.UTC()
 		if plan.earliest.IsZero() || current.Before(plan.earliest) {
 			plan.earliest = current.UTC()
 		}
 	}
-	if !found {
-		return channelQueuePlan{}, huma.Error404NotFound("This channel's post is not waiting to publish.")
+	for _, id := range moved {
+		if _, waits := plan.at[id]; !waits {
+			return channelQueuePlan{}, huma.Error404NotFound("This channel's post is not waiting to publish.")
+		}
 	}
 	return plan, nil
 }

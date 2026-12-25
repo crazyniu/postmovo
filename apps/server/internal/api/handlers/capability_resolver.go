@@ -19,6 +19,7 @@ import (
 	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/publicurl"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
@@ -33,6 +34,7 @@ type CapabilityResolverHandler struct {
 	tokenSource AccessTokenSource
 	publicMedia *publicurl.MediaVerifier
 	readiness   *providerreadiness.Service
+	entitlement entitlements.Service
 	cacheMu     sync.Mutex
 	cache       map[string]accountCapabilityCacheEntry
 	// resolveConcurrency bounds provider work per resolve request. Tests set it
@@ -110,6 +112,10 @@ func (h *CapabilityResolverHandler) SetPublicMediaVerifier(verifier *publicurl.M
 
 func (h *CapabilityResolverHandler) SetProviderReadiness(service *providerreadiness.Service) {
 	h.readiness = service
+}
+
+func (h *CapabilityResolverHandler) SetEntitlement(service entitlements.Service) {
+	h.entitlement = service
 }
 
 func (h *CapabilityResolverHandler) SetProvider(name string, adapter platform.Adapter) {
@@ -371,6 +377,7 @@ func (h *CapabilityResolverHandler) resolveAccountEntry(
 	}
 	resolved := h.resolveAccountCapability(ctx, account, input.Body.Locale, input.Body.Region, resolveInput)
 	satisfyCanonicalURLRequirement(&resolved, input.Body.SourceURL, accountSegments)
+	h.refuseXLink(ctx, account, accountSegments, input.Body.Settings[account.ID], &resolved)
 	immediate := h.publicationReadiness(ctx, readiness, account, resolved.Capability, providerreadiness.OperationPublishImmediate, input.Body.Settings[account.ID])
 	scheduled := h.publicationReadiness(ctx, readiness, account, resolved.Capability, providerreadiness.OperationPublishScheduled, input.Body.Settings[account.ID])
 	return ResolvedAccountCapability{

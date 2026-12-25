@@ -219,7 +219,7 @@ func (s *Service) prepareSegments(ctx context.Context, plan *deliveryPlan, rows 
 		plan.segments = []preparedSegment{{
 			id:            plan.rendition.ID,
 			body:          plan.rendition.Body,
-			title:         textutil.FirstNonEmptyRaw(plan.rendition.Title, plan.publication.Title),
+			title:         deliveredTitle(textutil.FirstNonEmptyRaw(plan.rendition.Title, plan.publication.Title), plan.publication.SourceText, plan.rendition.Body),
 			description:   plan.rendition.Description,
 			settings:      maps.Clone(plan.baseSettings),
 			media:         []models.MediaAttachment{},
@@ -319,10 +319,19 @@ func (s *Service) resolveSegmentText(
 		return err
 	}
 	segment.body = delivered
-	segment.title = textutil.FirstNonEmptyRaw(row.Title, rendition.Title, plan.publication.Title)
+	segment.title = deliveredTitle(textutil.FirstNonEmptyRaw(row.Title, rendition.Title, plan.publication.Title), plan.publication.SourceText, delivered)
 	segment.description = textutil.FirstNonEmptyRaw(segmentDescription, renditionDescription)
 	segment.settings = merged
 	return nil
+}
+
+// deliveredTitle is the title a destination gets. A post without one is named
+// after its text, and that name follows the text this destination sends.
+func deliveredTitle(title, source, delivered string) string {
+	if title == "" || platform.TitleFromText(title, source) {
+		return platform.FirstLine(delivered)
+	}
+	return title
 }
 
 // resolveSegmentLink keeps automatic cards in sync with outgoing URLs.

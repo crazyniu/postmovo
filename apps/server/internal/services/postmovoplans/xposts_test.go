@@ -128,12 +128,24 @@ func TestPostsWithALinkComeOutOfPacks(t *testing.T) {
 	// no bill at all.
 	test.organization("phone", testNow)
 	require.NoError(t, test.plans.ApplySubscription(t.Context(), "phone", Subscription{Store: StoreAppStore, ID: "store", Status: "active", UpdatedAt: testNow, RenewsAt: testNow.AddDate(0, 1, 0)}, Team, "monthly"))
-	refusedOnX(t, test.onX("phone", link, "phone"), "X charges extra for posts with a link, and this one has https://example.com. Take the link out to post it.", false)
+	takeOut := "X charges extra for posts with a link, and this one has https://example.com. Take the link out to post it."
+	refusedOnX(t, test.onX("phone", link, "phone"), takeOut, false)
 	test.organization("ours", testNow)
 	_, err := test.plans.SetPlan(t.Context(), "ours", Agency, 0, "monthly")
 	require.NoError(t, err)
 	require.NoError(t, test.onX("ours", link, "ours"))
 	require.Equal(t, XPosts{Used: 1, Limit: 1000, RepliesLimit: 1000, RenewsAt: time.Date(2027, 2, 1, 0, 0, 0, 0, time.UTC)}, test.xPosts("ours"))
+
+	// While a post is written, only somebody who cannot buy a pack hears of it.
+	writing := func(organization string) error {
+		return test.plans.CheckXLink(t.Context(), "ws-"+organization, link)
+	}
+	refusedOnX(t, writing("phone"), takeOut, false)
+	require.NoError(t, writing("shop"))
+	require.NoError(t, writing("ours"))
+	_, err = test.plans.AddXLinks(t.Context(), "phone", "txn_2", 1)
+	require.NoError(t, err)
+	require.NoError(t, writing("phone"))
 }
 
 func TestAPostXDidNotTakeIsGivenBack(t *testing.T) {

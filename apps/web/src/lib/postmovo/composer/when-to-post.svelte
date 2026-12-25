@@ -54,7 +54,7 @@
 	]);
 </script>
 
-<div class="grid gap-3" data-testid="composer-when">
+<div class="grid gap-3" id="composer-when" data-testid="composer-when">
 	<FormSection label={m.postmovo_when_title()}>
 		<ChoiceBar
 			value={timing}

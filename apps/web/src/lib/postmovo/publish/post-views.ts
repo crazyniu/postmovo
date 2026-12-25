@@ -35,6 +35,8 @@ export function postTone(status: string): PostTone {
 			return 'success';
 		case 'failed':
 			return 'destructive';
+		case 'partly':
+			return 'warning';
 		case 'retrying':
 		case 'scheduled':
 		case 'publishing':

@@ -31,8 +31,6 @@
 		addDays,
 		calendarDays,
 		calendarEntries,
-		calendarGroupGone,
-		calendarGroups,
 		minutesInZone,
 		monthWeeks,
 		shiftAnchor,
@@ -42,10 +40,9 @@
 		type CalendarMode
 	} from './calendar.ts';
 	import { renditionChannel } from './channel-name.ts';
-	import { offNetworkStatus } from './network-deletion.ts';
 	import type { PostCommands } from './post-commands.svelte.ts';
 	import type { PostDates } from './post-dates.ts';
-	import { awaitsVideoApproval } from './post-views.ts';
+	import { postRow } from './post-row.ts';
 	import type { PostsFilter } from './posts-filter.svelte.ts';
 	import { dayInZone, newPostHref, type Publication, type Rendition } from './queue.ts';
 	import TimeZoneMenu from './time-zone-menu.svelte';
@@ -126,17 +123,12 @@
 			allPages: true
 		})
 	);
-	// One entry per post and moment, with every network it reaches then.
 	const entries = $derived(
-		new Map(
-			[
-				...calendarEntries<Rendition, Publication>({
-					publications: publicationsQuery.data ?? [],
-					timeZone,
-					matches: filter.matchesNetwork
-				})
-			].map(([day, list]) => [day, calendarGroups(list)])
-		)
+		calendarEntries<Rendition, Publication>({
+			publications: publicationsQuery.data ?? [],
+			timeZone,
+			matches: filter.matchesNetwork
+		})
 	);
 	const posts = (day: string) => entries.get(day) ?? [];
 
@@ -173,16 +165,8 @@
 		item.renditions.map(
 			(rendition) => renditionChannel(rendition, accountByID.get(rendition.social_account_id)).name
 		);
-	const states = {
-		queued: m.activity_status_scheduled,
-		draft: m.activity_status_draft,
-		published: m.activity_status_published,
-		failed: m.activity_status_failed
-	} satisfies Record<CalendarGroup['status'], () => string>;
-	const stateOf = (item: CalendarGroup) =>
-		(calendarGroupGone(item) && offNetworkStatus(item.renditions)) ||
-		(item.renditions.some(awaitsVideoApproval) && m.review_pending()) ||
-		states[item.status]();
+	const rowOf = (item: CalendarGroup) =>
+		postRow(item.publication, { accountByID, paused: new Set() }, item.renditions);
 
 	// A larger look at the post the pointer rests on. Moving on to the next one
 	// shows that at once.
@@ -213,11 +197,13 @@
 <svelte:window onscrollcapture={hidePeek} />
 
 {#snippet entry(item: CalendarGroup)}
+	{@const row = rowOf(item)}
 	<CalendarEntry
 		entry={item}
 		look={mode === 'month' ? 'line' : 'card'}
-		time={dates.time(item.at)}
-		status={stateOf(item)}
+		time={dates.short(item.at)}
+		status={row.status}
+		tone={row.tone}
 		channelNames={namesOf(item)}
 		busy={moves.busy === item.key || moves.entry?.key === item.key}
 		draggable={moves.movable(item)}
@@ -351,7 +337,7 @@
 		item={peek.item}
 		anchor={peek.anchor}
 		when={dates.moment(peek.item.at)}
-		status={stateOf(peek.item)}
+		status={rowOf(peek.item).status}
 		channelNames={namesOf(peek.item)}
 	/>
 {/if}
