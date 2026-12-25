@@ -44,3 +44,22 @@ it('has no box where posts cannot be chosen', async () => {
 	await expect.element(page.getByTestId('post-grid-open')).toBeVisible();
 	expect(page.getByRole('checkbox').elements()).toHaveLength(0);
 });
+
+it('shows its pictures at full size without opening the post', async () => {
+	const onopen = vi.fn();
+	const picture = (id: string) => ({ id, mime_type: 'image/png', original_filename: `${id}.png` });
+	// SAFETY: the card and the large view read only these fields.
+	const pictures = {
+		...publication,
+		media: [picture('one'), picture('two')],
+		segments: [{ id: 's', body: '', media: [picture('one')] }]
+	} as Publication;
+	render(PostGridCard, { row: { ...row, publication: pictures }, when: 'Today', onopen }, wrapper);
+
+	await page.getByRole('button', { name: /^Image preview: The timer/ }).click();
+	const dialog = page.getByRole('dialog');
+	await expect.element(dialog.getByText('1 / 2')).toBeVisible();
+	await dialog.getByRole('button', { name: 'Next item' }).click();
+	await expect.element(dialog.getByText('2 / 2')).toBeVisible();
+	expect(onopen).not.toHaveBeenCalled();
+});

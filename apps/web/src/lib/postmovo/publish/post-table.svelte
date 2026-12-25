@@ -61,18 +61,20 @@
 </script>
 
 {#snippet content(row: Row)}
-	<CellButton class="flex w-full items-center gap-2" onclick={() => onopen(row.publication)}>
-		<PostPicture publication={row.publication} size={24} />
-		<span dir="auto" class="min-w-0 flex-1 truncate">{textOf(row)}</span>
-		{#if row.error || row.warning}
-			<span
-				class={[
-					'max-w-1/2 shrink-0 truncate',
-					row.error ? 'text-destructive' : 'text-warning-foreground'
-				]}>{row.error || row.warning}</span
-			>
-		{/if}
-	</CellButton>
+	<div class="flex items-center gap-2">
+		<PostPicture publication={row.publication} size={24} name={shortName(textOf(row))} />
+		<CellButton class="flex flex-1 items-center gap-2" onclick={() => onopen(row.publication)}>
+			<span dir="auto" class="min-w-0 flex-1 truncate">{textOf(row)}</span>
+			{#if row.error || row.warning}
+				<span
+					class={[
+						'max-w-1/2 shrink-0 truncate',
+						row.error ? 'text-destructive' : 'text-warning-foreground'
+					]}>{row.error || row.warning}</span
+				>
+			{/if}
+		</CellButton>
+	</div>
 {/snippet}
 {#snippet platforms(row: Row)}<PostNetworks channels={row.channels} />{/snippet}
 {#snippet date(row: Row)}

@@ -6,10 +6,12 @@
 	import { Button } from '@openpost/ui/components/button';
 	import * as Table from '@openpost/ui/components/table';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Snippet } from 'svelte';
 	import type { MoreAction } from './actions.ts';
 	import MoreMenu from './more-menu.svelte';
+	import { nextOrder, sortRows, type TableOrder } from './sort-rows.ts';
 	import type { TableColumn } from './table.ts';
 
 	let {
@@ -49,6 +51,14 @@
 		testId?: string;
 		rowTestId?: string;
 	} = $props();
+
+	let order = $state<TableOrder>();
+	const sorted = $derived(sortRows(rows, columns, order, getLocaleTag()));
+	const directionOf = (column: TableColumn<Row>) => {
+		if (column.sort?.on) return 'descending';
+		if (order?.id !== column.id) return undefined;
+		return order.down ? 'descending' : 'ascending';
+	};
 
 	const shownIds = $derived(rows.map(rowId));
 	const chosenHere = $derived(shownIds.filter((id) => selected.includes(id)));
@@ -92,20 +102,28 @@
 					</Table.Head>
 				{/if}
 				{#each columns as column (column.id)}
+					{@const direction = directionOf(column)}
 					<Table.Head
 						class={[column.fill && filling, column.end && 'text-end']}
 						style={sizeOf(column)}
-						aria-sort={column.sort?.on ? 'descending' : undefined}
+						aria-sort={direction}
 					>
-						{#if column.sort}
+						{#if column.sort || column.by}
 							<Button
 								variant="ghost"
 								size="sm"
 								class={column.end ? '-me-2.5' : '-ms-2.5'}
-								onclick={column.sort.run}
+								onclick={() =>
+									column.sort ? column.sort.run() : (order = nextOrder(rows, column, order))}
 							>
 								{column.label}
-								<ThemeIcon role={column.sort.on ? 'arrow-down' : 'sort'} />
+								<ThemeIcon
+									role={direction
+										? direction === 'descending'
+											? 'arrow-down'
+											: 'arrow-up'
+										: 'sort'}
+								/>
 							</Button>
 						{:else}{column.label}{/if}
 					</Table.Head>
@@ -116,7 +134,7 @@
 			</Table.Row>
 		</Table.Header>
 		<Table.Body>
-			{#each rows as row (rowId(row))}
+			{#each sorted as row (rowId(row))}
 				{@const id = rowId(row)}
 				<Table.Row
 					data-testid={rowTestId}

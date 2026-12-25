@@ -13,13 +13,26 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { apiTokenExpiryRequest, type APITokenExpiryPreset } from '#lib/settings/settings-data.ts';
+	import {
+		apiTokenExpiryRequest,
+		type APITokenExpiryPreset,
+		type APITokenSummary
+	} from '#lib/settings/settings-data.ts';
 	import CopyLine from '../kit/copy-line.svelte';
 	import IconTile from '../kit/icon-tile.svelte';
 	import { createAPIKey } from './api-access.ts';
 	import { keyScopes } from './scopes.ts';
 
-	let { open = $bindable(false), workspaceId }: { open?: boolean; workspaceId: string } = $props();
+	let {
+		open = $bindable(false),
+		workspaceId,
+		like
+	}: {
+		open?: boolean;
+		workspaceId: string;
+		/** A key whose name and rights the new one starts with; its expiry is chosen anew. */
+		like?: APITokenSummary;
+	} = $props();
 
 	const uid = $props.id();
 	const expiries = [
@@ -40,9 +53,9 @@
 	$effect(() => {
 		if (!open) return;
 		untrack(() => {
-			name = '';
-			scope = 'api:write';
-			everywhere = false;
+			name = like?.name ?? '';
+			scope = like?.scope ?? 'api:write';
+			everywhere = Boolean(like && !like.workspace_id);
 			expiry = '90';
 			failure = '';
 			created = '';
@@ -70,7 +83,7 @@
 			created = await createAPIKey({
 				name: name.trim() || m.postmovo_api_key_name_placeholder(),
 				scope: chosen.value,
-				workspaceId: everywhere ? '' : workspaceId,
+				workspaceId: everywhere ? '' : like?.workspace_id || workspaceId,
 				expiry:
 					'expires_at' in expiryRequest && expiryRequest.expires_at
 						? { expires_at: expiryRequest.expires_at }

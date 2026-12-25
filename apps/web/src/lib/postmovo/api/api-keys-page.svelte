@@ -25,7 +25,7 @@
 	import PageNote from '../kit/page-note.svelte';
 	import PickMenu from '../kit/pick-menu.svelte';
 	import type { PickOption } from '../kit/options.ts';
-	import type { TableColumn } from '../kit/table.ts';
+	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import { apiUsageQueryOptions, revokeAPIToken } from './api-access.ts';
 	import AccessPanels from './access-panels.svelte';
 	import ApiButton from './api-button.svelte';
@@ -54,6 +54,11 @@
 	];
 
 	// The API drawer of another page leads here to make a key.
+	let keyLike = $state.raw<APITokenSummary>();
+	function makeKey(like?: APITokenSummary) {
+		keyLike = like;
+		keyOpen = true;
+	}
 	let keyOpen = $state(page.url.searchParams.get('new') === '1');
 	let pending = $state.raw<APITokenSummary>();
 	let confirmOpen = $state(false);
@@ -75,14 +80,39 @@
 	}
 
 	const columns: TableColumn<APITokenSummary>[] = [
-		{ id: 'name', label: m.media_sort_name(), cell: nameCell, fill: true },
+		{ id: 'name', label: m.media_sort_name(), cell: nameCell, fill: true, by: (key) => key.name },
 		{ id: 'key', label: m.postmovo_api_key(), cell: keyCell },
-		{ id: 'workspace', label: m.settings_workspace(), cell: workspaceCell },
-		{ id: 'created', label: m.media_created(), cell: createdCell },
-		{ id: 'used', label: m.settings_last_used(), cell: usedCell },
-		{ id: 'expires', label: m.settings_expires(), cell: expiresCell },
-		{ id: 'permission', label: m.postmovo_api_permission(), cell: permissionCell },
-		{ id: 'status', label: m.common_status(), cell: statusCell }
+		{
+			id: 'workspace',
+			label: m.settings_workspace(),
+			cell: workspaceCell,
+			by: (key) => workspaceName(key.workspace_id)
+		},
+		{
+			id: 'created',
+			label: m.media_created(),
+			cell: createdCell,
+			by: (key) => timeOf(key.created_at)
+		},
+		{
+			id: 'used',
+			label: m.settings_last_used(),
+			cell: usedCell,
+			by: (key) => timeOf(key.last_used_at)
+		},
+		{
+			id: 'expires',
+			label: m.settings_expires(),
+			cell: expiresCell,
+			by: (key) => timeOf(key.expires_at)
+		},
+		{
+			id: 'permission',
+			label: m.postmovo_api_permission(),
+			cell: permissionCell,
+			by: (key) => scopeLabel(key.scope)
+		},
+		{ id: 'status', label: m.common_status(), cell: statusCell, by: (key) => key.status }
 	];
 </script>
 
@@ -160,7 +190,7 @@
 				testId="api-keys-permission"
 			/>
 			<ApiButton page="keys"><AccessPanels /></ApiButton>
-			<Button disabled={!room} onclick={() => (keyOpen = true)} data-testid="api-new-key">
+			<Button disabled={!room} onclick={() => makeKey()} data-testid="api-new-key">
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_home_create_key()}
 			</Button>
 		</Toolbar.Root>
@@ -191,6 +221,13 @@
 				rowName={(key) => key.name}
 				actions={(key) => [
 					{
+						id: 'duplicate',
+						label: m.common_duplicate(),
+						icon: 'copy',
+						reason: room ? undefined : m.postmovo_api_limit_reached(),
+						run: () => makeKey(key)
+					},
+					{
 						id: 'revoke',
 						label: m.postmovo_api_revoke(),
 						icon: 'delete',
@@ -209,7 +246,11 @@
 	</div>
 </PageContainer>
 
-<KeyDrawer bind:open={keyOpen} workspaceId={workspaceCtx.currentWorkspace?.id ?? ''} />
+<KeyDrawer
+	bind:open={keyOpen}
+	like={keyLike}
+	workspaceId={workspaceCtx.currentWorkspace?.id ?? ''}
+/>
 <DestructiveConfirmDialog
 	bind:open={confirmOpen}
 	title={m.postmovo_api_revoke_title({ name: pending?.name ?? '' })}

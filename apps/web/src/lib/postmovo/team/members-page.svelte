@@ -329,12 +329,17 @@
 				: row.email;
 
 	const columns = $derived<TableColumn<TeamRow>[]>([
-		{ id: 'name', label: m.media_sort_name(), cell: nameCell, fill: true },
-		{ id: 'role', label: m.settings_role(), cell: roleCell },
+		{ id: 'name', label: m.media_sort_name(), cell: nameCell, fill: true, by: (row) => row.name },
+		{ id: 'role', label: m.settings_role(), cell: roleCell, by: (row) => row.role },
 		...(canManage
 			? [{ id: 'security', label: m.settings_security_sign_in(), cell: securityCell }]
 			: []),
-		{ id: 'status', label: m.common_status(), cell: statusCell }
+		{
+			id: 'status',
+			label: m.common_status(),
+			cell: statusCell,
+			by: (row) => (row.kind === 'invitation' ? '' : row.status)
+		}
 	]);
 </script>
 

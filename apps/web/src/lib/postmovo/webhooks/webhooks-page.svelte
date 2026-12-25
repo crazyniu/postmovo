@@ -23,7 +23,7 @@
 	import ApiButton from '../api/api-button.svelte';
 	import type { MoreAction } from '../kit/actions.ts';
 	import DataTable from '../kit/data-table.svelte';
-	import type { TableColumn } from '../kit/table.ts';
+	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import { createSettingsAccess } from '../settings-access.svelte.ts';
 	import { deleteWebhook, updateWebhook, webhooksQueryOptions, type Webhook } from './api.ts';
 	import { endpointHost } from './delivery.ts';
@@ -112,9 +112,25 @@
 	}
 
 	const columns: TableColumn<Webhook>[] = [
-		{ id: 'url', label: m.postmovo_webhooks_url(), cell: urlCell, fill: true },
-		{ id: 'events', label: m.postmovo_webhooks_events(), cell: eventsCell },
-		{ id: 'last', label: m.postmovo_webhooks_last(), cell: lastCell },
+		{
+			id: 'url',
+			label: m.postmovo_webhooks_url(),
+			cell: urlCell,
+			fill: true,
+			by: (webhook) => webhook.url
+		},
+		{
+			id: 'events',
+			label: m.postmovo_webhooks_events(),
+			cell: eventsCell,
+			by: (webhook) => webhook.events?.length ?? 0
+		},
+		{
+			id: 'last',
+			label: m.postmovo_webhooks_last(),
+			cell: lastCell,
+			by: (webhook) => timeOf(webhook.last_delivery_at)
+		},
 		{ id: 'status', label: m.common_status(), cell: statusCell }
 	];
 	function eventCount(webhook: Webhook): string {

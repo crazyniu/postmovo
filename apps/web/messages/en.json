@@ -2121,6 +2121,7 @@
 	"postmovo_logs_cut_off": "Only the newest {limit} of each type are shown.",
 	"postmovo_logs_ok": "OK",
 	"postmovo_logs_error": "Error",
+	"postmovo_logs_copy_shown": "Copy shown logs",
 	"postmovo_logs_copy_all": "Copy all details",
 	"postmovo_logs_kind_webhook": "Webhook delivery",
 	"postmovo_logs_kind_tool": "AI tool call",

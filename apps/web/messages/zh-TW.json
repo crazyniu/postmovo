@@ -2121,6 +2121,7 @@
 	"postmovo_logs_cut_off": "每種類型只顯示最新的 {limit} 筆。",
 	"postmovo_logs_ok": "成功",
 	"postmovo_logs_error": "錯誤",
+	"postmovo_logs_copy_shown": "複製顯示的記錄",
 	"postmovo_logs_copy_all": "複製全部詳細資料",
 	"postmovo_logs_kind_webhook": "Webhook 傳送",
 	"postmovo_logs_kind_tool": "AI 工具呼叫",

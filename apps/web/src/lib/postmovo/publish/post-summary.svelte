@@ -6,12 +6,11 @@
 	import { Button } from '@openpost/ui/components/button';
 	import * as Card from '@openpost/ui/components/card';
 	import MediaPreviewImage from '#lib/components/media-preview-image.svelte';
-	import { formatVideoDuration } from '#lib/media-presentation.ts';
-	import { getAuthenticatedMediaByID } from '#lib/media-url.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import MediaStill from '../composer/media-still.svelte';
 	import MediaViewer from '../media-viewer.svelte';
 	import PlayMark from '../play-mark.svelte';
+	import { postAttachments, type PostAttachment as Item } from './post-media.ts';
 	import PostThumbnail from './post-thumbnail.svelte';
 	import { sharedTitle, titleAbove } from './post-title.ts';
 	import PostWords from './post-words.svelte';
@@ -33,30 +32,7 @@
 		const text = postText(publication);
 		return text ? [{ id: 'source', title: '', body: text }] : [];
 	});
-	const attached = $derived.by(() => {
-		const seen = new Set<string>();
-		return [
-			...(publication.media ?? []),
-			...(publication.segments ?? []).flatMap((segment) => segment.media ?? [])
-		]
-			.filter((item) => {
-				if (seen.has(item.id)) return false;
-				seen.add(item.id);
-				return true;
-			})
-			.map((item) => ({
-				key: item.id,
-				src: getAuthenticatedMediaByID(item.id),
-				video: item.mime_type.startsWith('video/'),
-				image: item.mime_type.startsWith('image/'),
-				alt: item.alt_text ?? '',
-				name: item.original_filename,
-				length: item.duration_ms ? formatVideoDuration(item.duration_ms) : '',
-				width: item.width,
-				height: item.height
-			}));
-	});
-	type Item = (typeof attached)[number];
+	const attached = $derived(postAttachments(publication));
 	const media = $derived(attached.filter((item) => item.video || item.image));
 	const files = $derived(attached.filter((item) => !item.video && !item.image));
 	const single = $derived(media.length === 1 ? media[0] : undefined);

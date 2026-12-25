@@ -23,9 +23,21 @@
 	}
 
 	const columns: TableColumn<Tag>[] = [
-		{ id: 'name', label: m.media_sort_name(), cell: nameCell, fill: true },
-		{ id: 'posts', label: m.common_posts(), text: (tag) => String(tag.post_count), end: true },
-		{ id: 'ideas', label: m.common_ideas(), text: (tag) => String(tag.idea_count), end: true }
+		{ id: 'name', label: m.media_sort_name(), cell: nameCell, fill: true, by: (tag) => tag.name },
+		{
+			id: 'posts',
+			label: m.common_posts(),
+			text: (tag) => String(tag.post_count),
+			by: (tag) => tag.post_count,
+			end: true
+		},
+		{
+			id: 'ideas',
+			label: m.common_ideas(),
+			text: (tag) => String(tag.idea_count),
+			by: (tag) => tag.idea_count,
+			end: true
+		}
 	];
 </script>
 

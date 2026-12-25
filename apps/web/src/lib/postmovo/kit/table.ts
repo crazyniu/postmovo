@@ -15,6 +15,11 @@ export interface TableColumn<Row> {
 	width?: string;
 	/** Numbers stand at the end of their column. */
 	end?: boolean;
-	/** Clicking the head puts the highest first. */
+	/** What clicking the head sorts the rows by. Only for lists that are read whole. */
+	by?: (row: Row) => string | number | null | undefined;
+	/** Clicking the head has the page put the highest first. */
 	sort?: { on: boolean; run: () => void };
 }
+
+/** A date from the server as a number to sort by. */
+export const timeOf = (value: string | null | undefined) => (value ? Date.parse(value) : undefined);
