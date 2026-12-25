@@ -2105,7 +2105,7 @@
 			(account &&
 				row?.querySelectorAll<HTMLElement>(`[data-account-id="${CSS.escape(account.id)}"]`)) ||
 			[];
-		const find = (selector: string, within?: HTMLElement) => {
+		const find = (selector: string, within?: HTMLElement | null) => {
 			for (const place of within ? [within] : [...own, row]) {
 				const found = place?.querySelector<HTMLElement>(selector);
 				if (found) return found;

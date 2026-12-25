@@ -78,7 +78,7 @@ function accountCharacterLimit(
 }
 
 export function uniquePlatformLimits(
-	accounts: Array<AccountLimitTarget>,
+	accounts: readonly AccountLimitTarget[],
 	resolvedAccounts: ResolvedAccountLimits = {}
 ): PlatformLimit[] {
 	const seen = new Set<string>();
