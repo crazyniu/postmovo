@@ -147,6 +147,22 @@ export const docsPageCatalog = Object.freeze([
     }
   },
   {
+    "page": "automate/cli/analytics-and-ideas.mdx",
+    "title": "Read analytics and manage ideas from the terminal",
+    "description": "Read post and channel numbers with the postmovo command, export them as CSV or Excel, manage queues, ideas, tags and templates, and send events to a server.",
+    "route": "/automate/cli/analytics-and-ideas",
+    "agentRepresentation": {
+      "membership": "ordinary"
+    },
+    "agentDiscovery": {
+      "membership": "unlisted"
+    },
+    "agentCorpus": {
+      "membership": "included",
+      "section": "automate"
+    }
+  },
+  {
     "page": "automate/cli/index.mdx",
     "title": "Social media CLI for PostMovo",
     "description": "Install the postmovo command-line tool, sign in to PostMovo and choose a workspace, so you can draft, schedule and check social posts from a terminal.",
@@ -1755,7 +1771,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "mcp/skills/index.mdx",
     "title": "Use PostMovo from a terminal agent",
-    "description": "Give Claude Code, Codex or another coding agent the PostMovo command-line tool and a short rule set, so it drafts and schedules posts from your terminal.",
+    "description": "Give Claude Code, Codex or another coding agent the PostMovo command-line tool and skill, so it drafts and schedules posts from your terminal.",
     "route": "/mcp/skills",
     "agentRepresentation": {
       "membership": "ordinary"
