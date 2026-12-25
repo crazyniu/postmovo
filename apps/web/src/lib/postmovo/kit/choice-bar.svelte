@@ -52,7 +52,7 @@
 		{@const id = `${uid}-${option.value}`}
 		<Field.Label
 			for={id}
-			class="-ms-px -mt-px min-w-26 flex-1 cursor-pointer has-[>[data-slot=field]]:rounded-none has-[>[data-slot=field]]:border-0 has-[>[data-slot=field]]:border-s has-[>[data-slot=field]]:border-t has-[>[data-slot=field]]:has-[:focus-visible]:ring-inset *:data-[slot=field]:py-1.5"
+			class="-ms-px -mt-px min-w-max flex-1 cursor-pointer has-[>[data-slot=field]]:rounded-none has-[>[data-slot=field]]:border-0 has-[>[data-slot=field]]:border-s has-[>[data-slot=field]]:border-t has-[>[data-slot=field]]:has-[:focus-visible]:ring-inset *:data-[slot=field]:py-1.5"
 			data-value={option.value}
 			title={option.reason || undefined}
 		>
