@@ -114,6 +114,7 @@ Go paths in this file are under `apps/server/internal/` when they start with `se
 - Show failures through `lib/errors.ts`, at the cause when there is room, else as a toast. Never raw exception text.
 - New text goes into `apps/web/messages/en.json` once; reuse `common_*`. Other languages fall back to English until translated. Remove a message from every language: `check-i18n` rejects unused ones.
 - Arabic sets `dir="rtl"`: use logical classes (`ms`, `pe`, `start`, `text-start`). Pixel surfaces stay `dir="ltr"`.
+- Join names with `commaList`, the parts of a line with `dotted` and a sign with `withSign` from `#lib/i18n.ts`; joined by hand they run the wrong way in Arabic.
 - Format shortcuts with `formatShortcut` from `#lib/shortcuts.ts`.
 - `app.html` sets the colour scheme before anything loads. Keep its storage key equal to ModeWatcher's.
 - The service worker caches public app files only, never API answers, signed-in pages or media. Test it on the production build.
