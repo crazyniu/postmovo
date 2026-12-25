@@ -61,15 +61,15 @@ it('sends a failed post again only where that cannot post it twice', async () =>
 	expect(step?.id).toBe('retry');
 	step?.run();
 	await expect.poll(() => commands.busy).toBe('');
-	expect(send.mock.calls.map(([path, options]) => [path, options?.params])).toEqual(
-		[1, 4].map((index) => [
-			'/publications/{id}/renditions/{account_id}/retry',
-			{
+	expect(send).toHaveBeenCalledTimes(2);
+	for (const index of [1, 4]) {
+		expect(send).toHaveBeenCalledWith('/publications/{id}/renditions/{account_id}/retry', {
+			params: {
 				path: { id: 'post-1', account_id: `account-${index}` },
 				query: { target_key: `target-${index}` }
 			}
-		])
-	);
+		});
+	}
 });
 
 it('names the one step that helps, and none where a person has nothing to do', () => {
