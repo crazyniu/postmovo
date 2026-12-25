@@ -36,7 +36,7 @@ targetRules = ["discord-client-secret"]
 condition = "AND"
 regexTarget = "match"
 paths = ['''(?:^|/)(?:frontend|apps/web)/messages/[^/]+\.json$''']
-regexes = ['''(?:Discord\p{L}*(?: bot)?|Discord-Bot)",\s+"accounts_discord_bot_description''']
+regexes = ['''Discord[\p{L} -]*",\s+"accounts_discord_bot_description''']
 
 [[allowlists]]
 description = "The IndexNow key is public by protocol: search engines read it from a file at the root of postmovo.com"
