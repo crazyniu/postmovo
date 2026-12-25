@@ -89,62 +89,49 @@ type MediaUsage struct {
 	Count int              `json:"count"`
 }
 
-type mediaPage struct {
-	Media []MediaListItem `json:"media"`
-	Total int             `json:"total"`
-}
-
 func (c *Client) ListMedia(ctx context.Context, workspaceID string, limit int, filters url.Values) ([]MediaListItem, error) {
-	page, err := c.listMediaPage(ctx, workspaceID, limit, filters)
-	if err != nil {
-		return nil, err
-	}
-	return page.Media, nil
-}
-
-// FindMediaIDs checks the requested IDs in this workspace, not just the newest
-// 200 library items. Pagination stops as soon as all requested IDs are found.
-func (c *Client) FindMediaIDs(ctx context.Context, workspaceID string, ids []string) (map[string]bool, error) {
-	pending := make(map[string]bool, len(ids))
-	for _, id := range ids {
-		pending[id] = true
-	}
-	found := make(map[string]bool, len(pending))
-	filters := url.Values{"asset_kind": {"all"}, "lifecycle": {"all"}}
-	for offset := 0; len(pending) > 0; {
-		if offset > 0 {
-			filters.Set("offset", strconv.Itoa(offset))
-		}
-		page, err := c.listMediaPage(ctx, workspaceID, 200, filters)
-		if err != nil {
-			return nil, err
-		}
-		for _, item := range page.Media {
-			if pending[item.ID] {
-				found[item.ID] = true
-				delete(pending, item.ID)
-			}
-		}
-		offset += len(page.Media)
-		if len(page.Media) < 200 || offset >= page.Total {
-			break
-		}
-	}
-	return found, nil
-}
-
-func (c *Client) listMediaPage(ctx context.Context, workspaceID string, limit int, filters url.Values) (*mediaPage, error) {
 	v := url.Values{}
 	maps.Copy(v, filters)
 	v.Set("workspace_id", workspaceID)
 	if limit > 0 {
 		v.Set("limit", strconv.Itoa(limit))
 	}
-	var out mediaPage
+	var out struct {
+		Media []MediaListItem `json:"media"`
+		Total int             `json:"total"`
+	}
 	if err := c.GetJSON(ctx, "/api/v1/media?"+v.Encode(), &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out.Media, nil
+}
+
+// FindMediaIDs says which of the IDs the media library holds, however old the
+// files are. It stops at the page with the last one. Files in the trash do not
+// count: a post that took one would silently bring it back.
+func (c *Client) FindMediaIDs(ctx context.Context, workspaceID string, ids []string) (map[string]bool, error) {
+	const pageSize = 200
+	pending := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		pending[id] = true
+	}
+	found := make(map[string]bool, len(pending))
+	for offset := 0; len(pending) > 0; offset += pageSize {
+		page, err := c.ListMedia(ctx, workspaceID, pageSize, url.Values{"offset": {strconv.Itoa(offset)}})
+		if err != nil {
+			return nil, err
+		}
+		for _, item := range page {
+			if pending[item.ID] {
+				found[item.ID] = true
+				delete(pending, item.ID)
+			}
+		}
+		if len(page) < pageSize {
+			break
+		}
+	}
+	return found, nil
 }
 
 // UploadMedia uploads a local file through a streaming media upload session.

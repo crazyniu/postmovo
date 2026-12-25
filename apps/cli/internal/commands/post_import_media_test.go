@@ -58,6 +58,9 @@ func TestCLIResolvesMediaIDBeyondNewestPage(t *testing.T) {
 			if q.Get("workspace_id") != "ws-1" {
 				t.Error("wrong workspace")
 			}
+			if q.Has("lifecycle") || q.Has("asset_kind") {
+				t.Errorf("looked outside the library: %s", r.URL.RawQuery)
+			}
 			offset := q.Get("offset")
 			offsets = append(offsets, offset)
 			page := first

@@ -520,8 +520,8 @@ func resolveMedia(cmd *cobra.Command, client *api.Client, workspaceID string, me
 	return resolveKnownMedia(cmd, client, workspaceID, inputs, existing)
 }
 
-// A path that is not a local file is not a media ID. The API generates opaque
-// workspace media IDs; don't infer existence from their spelling.
+// mediaIDCandidates returns the values that can only be media IDs: neither a
+// local file nor written like a path.
 func mediaIDCandidates(inputs []mediaInput) []string {
 	var ids []string
 	for _, input := range inputs {
