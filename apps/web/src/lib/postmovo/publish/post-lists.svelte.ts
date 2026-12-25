@@ -6,7 +6,8 @@ import {
 	type ActivityPublicationBucket
 } from '@openpost/query-catalog';
 import { queryAPI } from '#lib/query/api.ts';
-import { loadWholeQueue } from './api.ts';
+import { loadWholeQueue, wholeQueuePages } from './api.ts';
+import { matchingSelectionProgress } from './matching-selection.ts';
 import type { Publication } from './queue.ts';
 
 export function createPostLists(workspaceId: () => string) {
@@ -56,6 +57,17 @@ export function createPostLists(workspaceId: () => string) {
 		},
 		get loadingMore() {
 			return published.isFetchingNextPage;
+		},
+		selectionProgress(publishedPageLimit: number) {
+			return matchingSelectionProgress(
+				lists.map((query) => ({
+					failed: query.isError || query.isFetchNextPageError,
+					pending: query.isPending || query.isFetching,
+					more: query.hasNextPage,
+					pages: query.data?.pages.length ?? 0,
+					limit: query === published ? publishedPageLimit : wholeQueuePages
+				}))
+			);
 		},
 		get pagesRead() {
 			return published.data?.pages.length ?? 0;

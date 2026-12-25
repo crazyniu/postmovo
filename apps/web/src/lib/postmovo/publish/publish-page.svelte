@@ -26,6 +26,7 @@
 	import { analyticsQueryAPI } from '#lib/query/analytics.ts';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { readLocalStorage } from '#lib/safe-storage.ts';
+	import { showToast } from '#lib/toast.ts';
 	import { ui } from '#lib/stores/ui.svelte.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import ApiButton from '../api/api-button.svelte';
@@ -50,6 +51,7 @@
 	import PostActions from './post-actions.svelte';
 	import PostCommandDialogs from './post-command-dialogs.svelte';
 	import { PostCommands } from './post-commands.svelte.ts';
+	import { finishMatchingSelection } from './matching-selection.ts';
 	import { createPostDates } from './post-dates.ts';
 	import PostDestinationActions from './post-destination-actions.svelte';
 	import PostDrawer from './post-drawer.svelte';
@@ -137,11 +139,25 @@
 	const step = 40;
 	const pagesAtMost = 25;
 	let wanted = $state(step);
-	let choosingAll = $state(false);
+	let choosingScope = $state<string | null>(null);
+	const choosingAll = $derived(choosingScope !== null);
+	const selectionScope = $derived(
+		JSON.stringify([
+			workspaceId,
+			page.url.search,
+			filter.search,
+			view,
+			timeZone,
+			workspaceCtx.weekStartsOn,
+			canEdit
+		])
+	);
+	const selectionProgress = $derived(lists.selectionProgress(pagesAtMost));
 	$effect(() => {
-		void [workspaceId, page.url.search, filter.search];
+		void selectionScope;
 		wanted = step;
-		choosingAll = false;
+		choosingScope = null;
+		selected = [];
 	});
 	const found = $derived(
 		sortPosts(
@@ -254,18 +270,26 @@
 	}
 	// First the posts on the page, then all that match, once the older ones are read.
 	function chooseAll() {
-		if (chosen.length === listed.length) wanted = Infinity;
-		choosingAll = true;
+		if (chosen.length < listed.length) {
+			selected = listed.map((post) => post.id);
+			return;
+		}
+		wanted = Infinity;
+		choosingScope = selectionScope;
 	}
 	$effect(() => {
-		if (!choosingAll || readingOn) return;
-		choosingAll = false;
+		if (choosingScope === null) return;
+		const outcome = finishMatchingSelection(choosingScope, selectionScope, selectionProgress);
+		if (outcome === 'pending') return;
+		choosingScope = null;
+		if (outcome === 'obsolete') return;
 		wanted = listed.length;
-		selected = listed.map((post) => post.id);
+		if (outcome === 'complete') selected = listed.map((post) => post.id);
+		else showToast(m.postmovo_posts_select_matching_incomplete(), 'error');
 	});
 	function clearChosen() {
 		if (choosingAll) wanted = listed.length;
-		choosingAll = false;
+		choosingScope = null;
 		selected = [];
 	}
 
@@ -363,10 +387,10 @@
 
 <PageContainer title={m.common_all_posts()} themeIconRole="calendar" {loading} loadingLayout="list">
 	{#snippet navigation()}
-		{#if chosen.length && view === 'list'}
+		{#if (chosen.length || choosingAll) && view === 'list'}
 			<SelectionBar count={chosen.length} onclear={clearChosen}>
 				{#snippet more()}
-					{#if choosingAll || chosen.length < listed.length || moreToRead}
+					{#if choosingAll || chosen.length < listed.length || selectionProgress !== 'complete'}
 						<Button variant="outline" disabled={choosingAll} onclick={chooseAll}>
 							{#if choosingAll}<Spinner />{/if}{choosingAll || chosen.length === listed.length
 								? m.postmovo_posts_select_matching()

@@ -1,0 +1,186 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { QueryClientProvider } from '@tanstack/svelte-query';
+import { OpenPostQueryError } from '@openpost/query-catalog';
+import { client, type Workspace } from '#lib/api/client.ts';
+import { queryClient } from '#lib/query/client.ts';
+import { queryAPI } from '#lib/query/api.ts';
+import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+import PublishPage from './publish-page.svelte';
+import type { Publication } from './queue.ts';
+import '../../../routes/layout.css';
+
+const workspace = {
+	id: 'workspace-a',
+	name: 'Workspace A',
+	avatar_url: '',
+	color: '#f97316',
+	created_at: '2026-09-01T10:00:00Z',
+	organization_id: '',
+	organization_name: '',
+	organization_role: 'owner',
+	role: 'admin',
+	can_edit: true,
+	can_connect: true,
+	can_approve: true,
+	sso_required: false,
+	sso_authenticated: true,
+	sso_identity_linked: true,
+	review_only_access: false
+} satisfies Workspace;
+
+function post(id: string, workspaceId = workspace.id): Publication {
+	return {
+		id,
+		workspace_id: workspaceId,
+		created_by: 'fixture-user',
+		creation_source: 'web',
+		creation_preset: '',
+		content_profile: '',
+		intent: '',
+		random_delay_minutes: 0,
+		random_delay_inherited: false,
+		metadata: {},
+		segments: [],
+		media: [],
+		status: 'draft',
+		revision: 1,
+		created_at: '2026-12-24T12:00:00Z',
+		updated_at: '2026-12-24T12:00:00Z',
+		source_text: id,
+		title: '',
+		renditions: []
+	};
+}
+
+function deferred<T>() {
+	let resolve!: (value: T) => void;
+	const promise = new Promise<T>((done) => {
+		resolve = done;
+	});
+	return { promise, resolve };
+}
+const list = vi.spyOn(queryAPI, 'listActivityPublications');
+const get = vi.spyOn(client, 'GET');
+const remove = vi.spyOn(client, 'DELETE');
+const create = vi.spyOn(client, 'POST');
+
+beforeEach(() => {
+	queryClient.clear();
+	workspaceCtx.currentWorkspace = workspace;
+	workspaceCtx.workspaces = [workspace];
+	workspaceCtx.settingsWorkspaceID = workspace.id;
+	get.mockReset();
+	get.mockImplementation(async (path) => ({
+		data: path === '/posting-schedules/queue-pauses' ? { items: [] } : [],
+		response: new Response()
+	}));
+	remove.mockReset();
+	remove.mockRejectedValue(new Error('Unexpected DELETE in selection test'));
+	create.mockReset();
+	create.mockRejectedValue(new Error('Unexpected POST in selection test'));
+	list.mockReset();
+});
+afterEach(() => {
+	queryClient.clear();
+	workspaceCtx.currentWorkspace = null;
+	workspaceCtx.workspaces = [];
+	workspaceCtx.settingsWorkspaceID = '';
+});
+
+it('waits for the draft bucket before selecting all matching posts', async () => {
+	const second = deferred<{ items: Publication[]; total: number; nextCursor: string }>();
+	list.mockImplementation(async (_id, bucket, { cursor }) => {
+		if (bucket !== 'draft') return { items: [], total: 0, nextCursor: '' };
+		return cursor ? second.promise : { items: [post('First draft')], total: 2, nextCursor: 'next' };
+	});
+	const screen = await render(
+		PublishPage,
+		{},
+		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
+	);
+	await screen.getByRole('checkbox', { name: 'First draft' }).click();
+	await screen.getByRole('button', { name: 'Select all matching posts' }).click();
+	await expect.element(screen.getByRole('button', { name: 'Delete', exact: true })).toBeDisabled();
+	second.resolve({ items: [post('Late draft')], total: 2, nextCursor: '' });
+	await expect.element(screen.getByRole('checkbox', { name: 'Late draft' })).toBeChecked();
+	await expect.element(screen.getByRole('checkbox', { name: 'First draft' })).toBeChecked();
+	await expect.element(screen.getByRole('button', { name: 'Delete', exact: true })).toBeEnabled();
+	expect(remove).not.toHaveBeenCalled();
+	expect(create).not.toHaveBeenCalled();
+});
+
+it('does not select posts in a new workspace after the old page returns', async () => {
+	const second = deferred<{ items: Publication[]; total: number; nextCursor: string }>();
+	list.mockImplementation(async (id, bucket, { cursor }) => {
+		if (bucket !== 'draft') return { items: [], total: 0, nextCursor: '' };
+		if (id === 'workspace-b') return { items: [post('Other draft', id)], total: 1, nextCursor: '' };
+		return cursor ? second.promise : { items: [post('First draft')], total: 2, nextCursor: 'next' };
+	});
+	const screen = await render(
+		PublishPage,
+		{},
+		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
+	);
+	await screen.getByRole('checkbox', { name: 'First draft' }).click();
+	await screen.getByRole('button', { name: 'Select all matching posts' }).click();
+	await expect.element(screen.getByRole('button', { name: 'Delete', exact: true })).toBeDisabled();
+	workspaceCtx.currentWorkspace = { ...workspace, id: 'workspace-b' };
+	workspaceCtx.settingsWorkspaceID = 'workspace-b';
+	second.resolve({ items: [post('Old late draft')], total: 2, nextCursor: '' });
+	await expect.element(screen.getByRole('checkbox', { name: 'Other draft' })).not.toBeChecked();
+	expect(remove).not.toHaveBeenCalled();
+	expect(create).not.toHaveBeenCalled();
+});
+
+it('keeps a loaded-only selection when an independent bucket reaches its safety cap', async () => {
+	list.mockImplementation(async (_id, bucket, { cursor }) => {
+		if (bucket !== 'draft') return { items: [], total: 0, nextCursor: '' };
+		const n = Number(cursor || '1');
+		return { items: [post(`Draft ${n}`)], total: 11, nextCursor: String(n + 1) };
+	});
+	const screen = await render(
+		PublishPage,
+		{},
+		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
+	);
+	await expect
+		.element(screen.getByRole('checkbox', { name: 'Draft 10', exact: true }))
+		.toBeVisible();
+	await screen.getByRole('checkbox', { name: 'Draft 1', exact: true }).click();
+	await screen.getByRole('button', { name: 'Select all', exact: true }).click();
+	await screen.getByRole('button', { name: 'Select all matching posts' }).click();
+	await expect
+		.element(screen.getByRole('button', { name: 'Select all matching posts' }))
+		.toBeEnabled();
+	await expect
+		.element(screen.getByRole('checkbox', { name: 'Draft 10', exact: true }))
+		.toBeChecked();
+	expect(list.mock.calls.filter(([, bucket]) => bucket === 'draft')).toHaveLength(10);
+	expect(remove).not.toHaveBeenCalled();
+	expect(create).not.toHaveBeenCalled();
+});
+
+it('keeps the previous selection when a later page fails after new rows arrived', async () => {
+	const second = deferred<{ items: Publication[]; total: number; nextCursor: string }>();
+	list.mockImplementation(async (_id, bucket, { cursor }) => {
+		if (bucket !== 'draft') return { items: [], total: 0, nextCursor: '' };
+		if (!cursor) return { items: [post('First draft')], total: 2, nextCursor: 'next' };
+		if (cursor === 'next') return second.promise;
+		throw new OpenPostQueryError('Fixture page refused', { status: 400 });
+	});
+	const screen = await render(
+		PublishPage,
+		{},
+		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
+	);
+	await screen.getByRole('checkbox', { name: 'First draft' }).click();
+	await screen.getByRole('button', { name: 'Select all matching posts' }).click();
+	await expect.element(screen.getByRole('button', { name: 'Delete', exact: true })).toBeDisabled();
+	second.resolve({ items: [post('Late draft')], total: 2, nextCursor: 'failed' });
+	await expect.element(screen.getByRole('button', { name: 'Delete', exact: true })).toBeEnabled();
+	await expect.element(screen.getByRole('checkbox', { name: 'First draft' })).toBeChecked();
+	await expect.element(screen.getByRole('checkbox', { name: 'Late draft' })).not.toBeChecked();
+	expect(remove).not.toHaveBeenCalled();
+	expect(create).not.toHaveBeenCalled();
+});
