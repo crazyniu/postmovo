@@ -10,6 +10,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
+	import { commaList } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { emptyUTM } from '#lib/tracked-links/utm.ts';
 	import {
@@ -149,7 +150,7 @@
 											<p class="font-medium break-all" dir="ltr">
 												{group.link.short_url.replace(/^https?:\/\//, '')}
 											</p>
-											<p class="text-muted-foreground" dir="auto">{group.names.join(', ')}</p>
+											<p class="text-muted-foreground" dir="auto">{commaList(group.names)}</p>
 										</div>
 										<Button
 											variant="ghost"
@@ -196,10 +197,11 @@
 											<span class="break-all" dir="ltr">{row.url}</span>
 											{#if trackedRows.includes(row)}
 												<span class="block text-xs text-muted-foreground" dir="auto"
-													>{row.accounts
-														.filter(({ link }) => !link)
-														.map(({ account }) => accountLabel(account))
-														.join(', ')}</span
+													>{commaList(
+														row.accounts
+															.filter(({ link }) => !link)
+															.map(({ account }) => accountLabel(account))
+													)}</span
 												>
 											{/if}
 										</span>

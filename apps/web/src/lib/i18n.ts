@@ -41,6 +41,24 @@ export function dotted(parts: readonly (string | number | false | null | undefin
 	return said.map((part) => isolated(String(part))).join(' · ');
 }
 
+/** Names one after the other, with the comma of the reader's language. */
+export function commaList(names: readonly string[]): string {
+	return names.map(isolated).join(comma(getCurrentLocale()));
+}
+
+function comma(locale: Locale): string {
+	switch (locale) {
+		case 'ar':
+			return '، ';
+		case 'ja':
+		case 'zh':
+		case 'zh-TW':
+			return '、';
+		default:
+			return ', ';
+	}
+}
+
 /** A handle, a size or a date that keeps its own order inside right-to-left text. */
 export function isolated(text: string): string {
 	return getTextDirection() === 'rtl' ? `\u2068${text}\u2069` : text;

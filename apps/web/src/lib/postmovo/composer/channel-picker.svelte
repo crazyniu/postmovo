@@ -19,7 +19,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { createPlanStanding } from '../billing/plan-standing.svelte.ts';
 	import { socialAccountName } from '#lib/utils.ts';
-	import { dotted } from '#lib/i18n.ts';
+	import { commaList, dotted } from '#lib/i18n.ts';
 
 	interface Props {
 		workspaceId: string;
@@ -106,7 +106,7 @@
 					aria-hidden="true"
 				></span>
 			{/if}
-			<span class="sr-only">{name}{issues.length ? `: ${issues.join(', ')}` : ''}</span>
+			<span class="sr-only">{name}{issues.length ? `: ${commaList(issues)}` : ''}</span>
 		</button>
 	{/each}
 

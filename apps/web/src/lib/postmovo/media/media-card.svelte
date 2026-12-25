@@ -8,7 +8,7 @@
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { formatSize, isVideo, type MediaItem } from '#lib/media-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { dotted } from '#lib/i18n.ts';
+	import { commaList, dotted } from '#lib/i18n.ts';
 	import ActionButtons from '../kit/action-buttons.svelte';
 	import type { MoreAction } from '../kit/actions.ts';
 	import Meter from '../kit/meter.svelte';
@@ -132,7 +132,7 @@
 	{#if tagNames.length && !trashed}
 		<p class="flex min-w-0 items-center gap-1.5 text-muted-foreground">
 			<ThemeIcon role="tag" class="size-3.5 shrink-0" />
-			<span class="truncate" title={tagNames.join(', ')}><bdi>{tagNames.join(', ')}</bdi></span>
+			<span class="truncate" title={commaList(tagNames)}><bdi>{commaList(tagNames)}</bdi></span>
 		</p>
 	{/if}
 	{#if trashed && actions.length}

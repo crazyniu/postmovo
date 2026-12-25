@@ -12,7 +12,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PlatformIcon from '#lib/components/platform-icon.svelte';
 	import { errorStatus, toUserMessage } from '#lib/errors.ts';
-	import { dotted, getLocaleTag } from '#lib/i18n.ts';
+	import { commaList, dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ActionButtons from '#lib/postmovo/kit/action-buttons.svelte';
 	import type { MoreAction } from '#lib/postmovo/kit/actions.ts';
@@ -111,7 +111,7 @@
 						>
 					{/if}
 					{#if link.tags.length}
-						<PanelRow icon="tag" label={m.common_tags()}><bdi>{link.tags.join(', ')}</bdi></PanelRow
+						<PanelRow icon="tag" label={m.common_tags()}><bdi>{commaList(link.tags)}</bdi></PanelRow
 						>
 					{/if}
 					{#if link.expires_at}

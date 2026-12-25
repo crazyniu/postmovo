@@ -1,4 +1,5 @@
 import type { ProviderInfo, SocialAccount } from '#lib/api/client.ts';
+import { commaList } from '#lib/i18n.ts';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	presentProviderReadiness,
@@ -41,11 +42,11 @@ export function accountsInWords(
 	const alone = (account: SocialAccount) =>
 		all.filter((other) => destinationPlatformName(other) === destinationPlatformName(account))
 			.length === 1;
-	return accounts
-		.map((account) =>
+	return commaList(
+		accounts.map((account) =>
 			alone(account) ? destinationPlatformName(account) : destinationAccountLabel(account)
 		)
-		.join(', ');
+	);
 }
 
 function accountPlatformName(account: SocialAccount, entries: ProviderEntry[]): string {

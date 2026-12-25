@@ -8,6 +8,7 @@
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
+	import { commaList } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { socialAccountName } from '#lib/utils.ts';
 	import { addToChannelGroup } from './api.ts';
@@ -39,7 +40,7 @@
 		const members = groupAccountIds(group);
 		return accounts.every((account) => members.includes(account.id));
 	};
-	const names = $derived(accounts.map((account) => socialAccountName(account)).join(', '));
+	const names = $derived(commaList(accounts.map((account) => socialAccountName(account))));
 
 	$effect(() => {
 		if (!open) return;

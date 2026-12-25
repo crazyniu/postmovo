@@ -5,7 +5,7 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
-	import { dotted } from '#lib/i18n.ts';
+	import { commaList, dotted } from '#lib/i18n.ts';
 	import PollContentFields from './poll-content-fields.svelte';
 	import PollDestinationEditor from './poll-destination-editor.svelte';
 	import {
@@ -187,7 +187,7 @@
 			/>{/if}
 		{#if !value && !creationAccountID && unsupported.length}<InlineNotice
 				message={m.compose_poll_unsupported_accounts({
-					accounts: unsupported.map((destination) => destination.label).join(', ')
+					accounts: commaList(unsupported.map((destination) => destination.label))
 				})}
 			/>{/if}
 		<Dialog.Footer>

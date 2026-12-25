@@ -14,9 +14,12 @@ export function formatActivityTime(value: string | undefined, now = Date.now()):
 	return activityTime(value, now, 'long', { hour: 'numeric', minute: '2-digit' });
 }
 
-/** The same where there is little room: "5m ago" within a day, then the date alone. */
+/**
+ * The same where there is little room: "5m ago" within a day, then the date alone.
+ * The narrow form is good in English only: French and Russian write "-5 min" in it.
+ */
 export function formatShortActivityTime(value: string | undefined, now = Date.now()): string {
-	return activityTime(value, now, 'narrow', {});
+	return activityTime(value, now, getLocaleTag().startsWith('en') ? 'narrow' : 'short', {});
 }
 
 function activityTime(

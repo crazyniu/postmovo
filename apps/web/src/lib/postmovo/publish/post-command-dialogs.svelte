@@ -4,6 +4,7 @@
 	import * as RadioGroup from '@openpost/ui/components/radio-group';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
+	import { commaList } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { publicationDeleteKind, publicationPartlyOut } from '#lib/publications/post-menu.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
@@ -88,14 +89,14 @@
 			{@render scope('here', m.postmovo_delete_here(), m.postmovo_delete_here_hint())}
 			{@render scope(
 				'everywhere',
-				m.postmovo_delete_everywhere({ networks: networks.deleting.join(', ') }),
+				m.postmovo_delete_everywhere({ networks: commaList(networks.deleting) }),
 				m.postmovo_delete_everywhere_hint()
 			)}
 		</RadioGroup.Root>
 		{#if everywhere && networks.keeping.length}
 			<InlineNotice
 				tone="warning"
-				message={m.postmovo_delete_everywhere_not({ networks: networks.keeping.join(', ') })}
+				message={m.postmovo_delete_everywhere_not({ networks: commaList(networks.keeping) })}
 			/>
 		{/if}
 	{/if}

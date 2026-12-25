@@ -1,6 +1,7 @@
 // PostMovo fork: words for the raw values networks use in a post's
 // settings, so a select or a details row never reads "DIRECT_POST".
 import { z } from 'zod';
+import { commaList } from '#lib/i18n.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { catalogWords } from './catalog-words.svelte.ts';
 
@@ -58,6 +59,6 @@ export function settingText(key: string) {
 		z.boolean().transform((flag) => (flag ? m.common_yes() : m.common_no())),
 		z.number().transform(String),
 		z.string().transform((text) => (text.trim() ? optionLabel(key, text.trim()) : '')),
-		z.array(z.string()).transform((list) => list.map((item) => optionLabel(key, item)).join(', '))
+		z.array(z.string()).transform((list) => commaList(list.map((item) => optionLabel(key, item))))
 	]);
 }

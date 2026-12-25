@@ -4,7 +4,7 @@
 	// network; resting on it says which channel it is, how the post stands there
 	// and what went wrong.
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import { andMore } from '#lib/i18n.ts';
+	import { andMore, commaList } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
 	import PlatformTile from '../platform-tile.svelte';
@@ -72,5 +72,5 @@
 	{#if channels.length > shown}
 		<span class="text-muted-foreground tabular-nums">{andMore(channels.length - shown)}</span>
 	{/if}
-	<span class="sr-only">{channels.map((channel) => channel.name).join(', ')}</span>
+	<span class="sr-only">{commaList(channels.map((channel) => channel.name))}</span>
 </span>

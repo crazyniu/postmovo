@@ -2,6 +2,7 @@ import { toast } from 'svelte-sonner';
 import { SvelteMap } from 'svelte/reactivity';
 import type { SocialAccount } from '#lib/api/client.ts';
 import { toUserMessage } from '#lib/errors.ts';
+import { commaList } from '#lib/i18n.ts';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	captureQueryMutationSession,
@@ -376,7 +377,7 @@ export class ComposerLinkTracking {
 		if (!domain || more.length || accounts.length !== this.host.selectedAccounts.length) {
 			showToast(m.compose_links_offer_review(), 'neutral', {
 				...options,
-				description: [...new Set(this.suggested.map(({ url }) => linkSite(url)))].join(', '),
+				description: commaList([...new Set(this.suggested.map(({ url }) => linkSite(url)))]),
 				actionLabel: m.nav_review(),
 				onAction: review
 			});
