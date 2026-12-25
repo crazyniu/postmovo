@@ -35,12 +35,12 @@ const home: typeof en = {
 			text: 'Salve as ideias assim que elas surgirem, organize com tags e transforme em posts quando chegar a hora.'
 		},
 		community: {
-			label: 'Comunidade',
+			label: 'Caixa de entrada',
 			title: 'Responda comentários em um só lugar',
 			text: 'Leia e responda os comentários dos seus canais em uma única lista, com respostas salvas para as perguntas que chegam toda semana.'
 		},
 		insights: {
-			label: 'Análises',
+			label: 'Analytics',
 			title: 'Veja o que funciona',
 			text: 'Acompanhe o desempenho dos seus canais e posts, descubra o que deu certo e exporte um relatório quando precisar.'
 		}
@@ -158,7 +158,7 @@ const home: typeof en = {
 			{
 				question: 'Que métricas o PostMovo mostra?',
 				answer: [
-					'Em Análises, você vê visualizações, engajamento, seguidores e mais de cada post e canal, com dados da API oficial de cada rede. Você pode exportar um relatório em PDF ou compartilhar um resumo como post.'
+					'Em Analytics, você vê visualizações, engajamento, seguidores e mais de cada post e canal, com dados da API oficial de cada rede. Você pode exportar um relatório em PDF ou compartilhar um resumo como post.'
 				]
 			},
 			{

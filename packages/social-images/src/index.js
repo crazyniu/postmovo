@@ -240,7 +240,7 @@ const postmovoEntries = [
       title: `${channel.name} scheduler: ${channel.formats} - PostMovo`,
       socialTitle: `${channel.name} post scheduler.`,
       description: channel.insights
-        ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. Free for 30 days.`
+        ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Analytics. Free for 30 days.`
         : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them for you. The first 30 days are free.`,
       label: `${channel.name} scheduler`,
       subject: channel.name,
@@ -254,7 +254,7 @@ const postmovoEntries = [
     title: "PostMovo news: product updates and new channels",
     socialTitle: "What's new in PostMovo.",
     description:
-      "Product updates from PostMovo: new channels, new features and what changed in the calendar, Insights, Community and the MCP server, in plain words.",
+      "Product updates from PostMovo: new channels, new features and what changed in the calendar, Analytics, the Inbox and the MCP server, in plain words.",
     label: "News",
     lastModified: newestDate(postmovoNews),
   }),

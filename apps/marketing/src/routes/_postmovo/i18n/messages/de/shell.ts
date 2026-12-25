@@ -29,7 +29,7 @@ const shell: typeof en = {
 				text: 'Ideen auf einem Board sammeln und zu Beiträgen machen'
 			},
 			community: {
-				title: 'Community',
+				title: 'Inbox',
 				text: 'Kommentare aus deinen Kanälen in einem Posteingang beantworten'
 			},
 			insights: {

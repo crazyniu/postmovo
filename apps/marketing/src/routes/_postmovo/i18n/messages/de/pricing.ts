@@ -47,7 +47,7 @@ const pricing: typeof en = {
 				'{essentialsPosts} Beiträge pro Monat auf X',
 				'Unbegrenzt viele Ideen',
 				'Analysen',
-				'Community-Posteingang',
+				'Inbox für Kommentare',
 				'API, MCP und CLI mit {essentialsKeys} API-Schlüsseln',
 				'{essentialsStorage} für Medien',
 				'1 Nutzer'
@@ -121,7 +121,7 @@ const pricing: typeof en = {
 				}
 			},
 			community: {
-				name: 'Community',
+				name: 'Inbox',
 				rows: {
 					inbox: 'Kommentare in einem Posteingang beantworten',
 					xReplies: 'Gelesene Antworten pro Monat auf X',

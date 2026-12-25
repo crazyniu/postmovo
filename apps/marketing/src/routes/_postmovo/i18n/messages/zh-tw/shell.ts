@@ -30,7 +30,7 @@ const shell: typeof en = {
 				text: '在看板上收集點子，再變成貼文'
 			},
 			community: {
-				title: '社群',
+				title: '互動',
 				text: '在同一個收件匣回覆各頻道的留言'
 			},
 			insights: {

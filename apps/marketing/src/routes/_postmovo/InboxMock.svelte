@@ -4,7 +4,7 @@
 	import { avatars } from './art';
 	import { play } from './motion';
 
-	// The Community inbox with sample comments.
+	// The Inbox with sample comments.
 	let { platform = 'youtube' }: { platform?: string } = $props();
 	const comments = $derived([
 		{ avatar: 3, name: 'Leo P.', text: 'Where did you get that ring light? 🔥', platform },
@@ -12,14 +12,14 @@
 		{
 			avatar: 4,
 			name: 'Mina C.',
-			text: 'Does this work with several accounts?',
+			text: 'Does this work with several channels?',
 			platform: 'facebook'
 		}
 	]);
 </script>
 
 <div class="pm-inbox pm-window" aria-hidden="true" use:play>
-	<div class="pm-inbox-head"><b>Community</b><span><i>3 to answer</i><i>2 to answer</i></span></div>
+	<div class="pm-inbox-head"><b>Inbox</b><span><i>3 to answer</i><i>2 to answer</i></span></div>
 	{#each comments as comment, index (comment.name)}
 		<div class="pm-inbox-row" data-active={index === 0 ? '' : undefined} style:--i={index}>
 			<span class="pm-inbox-av"

@@ -33,12 +33,12 @@ const home = {
 			text: 'Save ideas the moment you have them, tag them, and turn them into posts when you are ready.'
 		},
 		community: {
-			label: 'Community',
+			label: 'Inbox',
 			title: 'Answer comments in one place',
 			text: 'Read and answer comments from your channels in one list, with saved replies for the questions you get every week.'
 		},
 		insights: {
-			label: 'Insights',
+			label: 'Analytics',
 			title: 'See what works',
 			text: 'See how your channels and posts are doing, find what worked, and export a report when you need one.'
 		}
@@ -158,7 +158,7 @@ const home = {
 			{
 				question: 'What analytics does PostMovo show?',
 				answer: [
-					'Insights shows views, engagement, followers and more for each post and channel, from each network’s official API. You can export a PDF report or share a summary as a post.'
+					'Analytics shows views, engagement, followers and more for each post and channel, from each network’s official API. You can export a PDF report or share a summary as a post.'
 				]
 			},
 			{

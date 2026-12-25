@@ -46,8 +46,8 @@ const pricing: typeof en = {
 				'Publicaciones e hilos programados sin límite',
 				'{essentialsPosts} publicaciones al mes en X',
 				'Ideas sin límite',
-				'Estadísticas',
-				'Bandeja de entrada de Comunidad',
+				'Analíticas',
+				'Bandeja de entrada para comentarios',
 				'API, MCP y CLI con {essentialsKeys} claves de API',
 				'{essentialsStorage} para tus archivos',
 				'1 usuario'
@@ -85,7 +85,7 @@ const pricing: typeof en = {
 	},
 	compare: {
 		title: 'Compara lo que incluye cada plan',
-		lede: 'Todas las redes, los agentes de IA, la API, la bandeja de entrada y Estadísticas están en todos los planes. Cambian los canales, las personas y los espacios de trabajo.',
+		lede: 'Todas las redes, los agentes de IA, la API, la bandeja de entrada y las analíticas están en todos los planes. Cambian los canales, las personas y los espacios de trabajo.',
 		feature: 'Función',
 		from: '{price} al mes',
 		included: 'Incluido',
@@ -121,7 +121,7 @@ const pricing: typeof en = {
 				}
 			},
 			community: {
-				name: 'Comunidad',
+				name: 'Bandeja de entrada',
 				rows: {
 					inbox: 'Responder comentarios desde una sola bandeja',
 					xReplies: 'Respuestas al mes leídas en X',
@@ -130,9 +130,9 @@ const pricing: typeof en = {
 				}
 			},
 			insights: {
-				name: 'Estadísticas',
+				name: 'Analíticas',
 				rows: {
-					insights: 'Estadísticas de canales y publicaciones',
+					insights: 'Analíticas de canales y publicaciones',
 					reports: 'Informes en PDF y Markdown',
 					goal: 'Objetivo de publicación y racha'
 				}

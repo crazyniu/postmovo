@@ -46,8 +46,8 @@ const pricing: typeof en = {
 				'Publications et threads programmés illimités',
 				'{essentialsPosts} publications par mois sur X',
 				'Idées illimitées',
-				'Statistiques',
-				'Boîte de réception Communauté',
+				'Analyses',
+				'Boîte de réception des commentaires',
 				'API, MCP et CLI avec {essentialsKeys} clés API',
 				'{essentialsStorage} de médias',
 				'1 utilisateur'
@@ -85,7 +85,7 @@ const pricing: typeof en = {
 	},
 	compare: {
 		title: 'Comparez ce qu’inclut chaque offre',
-		lede: 'Tous les réseaux, les agents IA, l’API, la boîte de réception et les Statistiques sont inclus dans toutes les offres. Ce qui change : les canaux, les personnes et les espaces de travail.',
+		lede: 'Tous les réseaux, les agents IA, l’API, la boîte de réception et les analyses sont inclus dans toutes les offres. Ce qui change : les canaux, les personnes et les espaces de travail.',
 		feature: 'Fonctionnalité',
 		from: '{price} par mois',
 		included: 'Inclus',
@@ -121,7 +121,7 @@ const pricing: typeof en = {
 				}
 			},
 			community: {
-				name: 'Communauté',
+				name: 'Boîte de réception',
 				rows: {
 					inbox: 'Réponse aux commentaires dans une seule boîte de réception',
 					xReplies: 'Réponses lues par mois sur X',
@@ -130,9 +130,9 @@ const pricing: typeof en = {
 				}
 			},
 			insights: {
-				name: 'Statistiques',
+				name: 'Analyses',
 				rows: {
-					insights: 'Statistiques des canaux et des publications',
+					insights: 'Analyses des canaux et des publications',
 					reports: 'Rapports PDF et Markdown',
 					goal: 'Objectif de publication et série'
 				}

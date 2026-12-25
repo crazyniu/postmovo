@@ -29,11 +29,11 @@ const shell = {
 				text: 'Collect ideas on a board and turn them into posts'
 			},
 			community: {
-				title: 'Community',
+				title: 'Inbox',
 				text: 'Answer comments from your channels in one inbox'
 			},
 			insights: {
-				title: 'Insights',
+				title: 'Analytics',
 				text: 'See which posts and channels work best'
 			},
 			collaborate: {

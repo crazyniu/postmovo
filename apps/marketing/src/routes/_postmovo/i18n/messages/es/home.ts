@@ -35,12 +35,12 @@ const home: typeof en = {
 			text: 'Guarda las ideas en cuanto se te ocurran, etiquétalas y conviértelas en publicaciones cuando llegue el momento.'
 		},
 		community: {
-			label: 'Comunidad',
+			label: 'Bandeja de entrada',
 			title: 'Responde los comentarios desde un solo lugar',
 			text: 'Lee y responde los comentarios de tus canales en una sola lista, con respuestas guardadas para las preguntas que te hacen cada semana.'
 		},
 		insights: {
-			label: 'Estadísticas',
+			label: 'Analíticas',
 			title: 'Descubre qué funciona',
 			text: 'Mira cómo van tus canales y publicaciones, encuentra lo que funcionó y exporta un informe cuando lo necesites.'
 		}
@@ -159,7 +159,7 @@ const home: typeof en = {
 			{
 				question: '¿Qué estadísticas muestra PostMovo?',
 				answer: [
-					'La sección Estadísticas muestra las visualizaciones, la interacción, los seguidores y más datos de cada publicación y canal, tomados de la API oficial de cada red. Puedes exportar un informe en PDF o compartir un resumen como publicación.'
+					'La sección Analíticas muestra las visualizaciones, la interacción, los seguidores y más datos de cada publicación y canal, tomados de la API oficial de cada red. Puedes exportar un informe en PDF o compartir un resumen como publicación.'
 				]
 			},
 			{

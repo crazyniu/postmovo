@@ -30,11 +30,11 @@ const shell: typeof en = {
 				text: 'Rassemblez vos idées sur un tableau et transformez-les en publications'
 			},
 			community: {
-				title: 'Communauté',
+				title: 'Boîte de réception',
 				text: 'Répondez aux commentaires de vos canaux dans une seule boîte de réception'
 			},
 			insights: {
-				title: 'Statistiques',
+				title: 'Analyses',
 				text: 'Voyez quelles publications et quels canaux marchent le mieux'
 			},
 			collaborate: {

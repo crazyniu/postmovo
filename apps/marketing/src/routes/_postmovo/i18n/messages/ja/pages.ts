@@ -53,7 +53,7 @@ const pages: typeof en = {
 		description:
 			'{name}の{formatsText}を1つのカレンダーから予約。下書きはAIエージェントに任せられます。最初の{trial}日間は無料。',
 		descriptionWithInsights:
-			'{name}の{formatsText}を1つのカレンダーから予約。下書きはAIエージェントに任せ、成果はインサイトで確認できます。{trial}日間無料。'
+			'{name}の{formatsText}を1つのカレンダーから予約。下書きはAIエージェントに任せ、成果は「分析」で確認できます。{trial}日間無料。'
 	},
 	// What each channel publishes. Sentences use them as "{name}の{formatsText}を…".
 	formats: {

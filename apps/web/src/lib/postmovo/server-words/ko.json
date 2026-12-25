@@ -75,7 +75,7 @@
 	"Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app.": "Facebook을 통해 연결한 Instagram 계정만 앱에서 게시물을 삭제할 수 있습니다. Instagram 앱에서 삭제하세요.",
 	"PostMovo can't delete %s posts yet. Delete it in the %s app.": "PostMovo에서는 아직 $1 게시물을 삭제할 수 없습니다. $2 앱에서 삭제하세요.",
 	"%s doesn't let this connection delete posts. Delete it in the %s app.": "$1에서는 이 연결로 게시물을 삭제할 수 없습니다. $2 앱에서 삭제하세요.",
-	"%s needs one more permission. Reconnect the account to allow PostMovo to delete posts, then try again.": "$1에 권한이 하나 더 필요합니다. 계정을 다시 연결하고 PostMovo가 게시물을 삭제하도록 허용한 후 다시 시도하세요.",
+	"%s needs one more permission. Reconnect the channel to allow PostMovo to delete posts, then try again.": "$1에 권한이 하나 더 필요합니다. 채널을 다시 연결하고 PostMovo가 게시물을 삭제하도록 허용한 후 다시 시도하세요.",
 	"%s is limiting requests right now. Try again in a few minutes.": "현재 $1에서 요청을 제한하고 있습니다. 몇 분 후 다시 시도하세요.",
 	"%s didn't delete the post. Try again.": "$1에서 게시물을 삭제하지 못했습니다. 다시 시도하세요.",
 	"PostMovo couldn't confirm that %s deleted the post. Try again.": "PostMovo에서 $1이(가) 게시물을 삭제했는지 확인하지 못했습니다. 다시 시도하세요.",

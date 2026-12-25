@@ -5,7 +5,7 @@
 	import { avatars, media } from './art';
 	import { play } from './motion';
 
-	// The Publish calendar with sample channels and posts. Drawn in HTML, not a screenshot.
+	// The calendar with sample channels and posts. Drawn in HTML, not a screenshot.
 	let { focus }: { focus?: string } = $props();
 
 	const days = ['Mon 14', 'Tue 15', 'Wed 16', 'Thu 17', 'Fri 18'];

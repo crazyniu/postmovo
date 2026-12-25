@@ -2,8 +2,8 @@ import type en from '../en/features';
 
 // Feature page texts (`/features/<slug>`). `{trial}` (how many days are free), `{price}` (a
 // price with its currency sign, so never type a number or a sign next to it) and `{name}` (the
-// feature's name: Publicar, Criar, Comunidade, Análises, Colaborar) are filled in by the page.
-// App pages and tabs: Publicar, Comunidade, Análises, Início, Revisão, Fila, Rascunhos, Enviados.
+// feature's name: Publicar, Criar, Caixa de entrada, Analytics, Colaborar) are filled in by the page.
+// App pages: Publicações, Caixa de entrada, Analytics, Início, Aprovações, Filas.
 // Roles: Admin, Editor, Aprovador, Visualizador. The composer is "editor de posts", so it is never
 // mistaken for the Editor role.
 const features: typeof en = {
@@ -104,30 +104,30 @@ const features: typeof en = {
 			},
 			{
 				title: 'Saiba em que pé está cada post',
-				body: 'A página Publicar tem uma aba para cada etapa, para você sempre saber o que está agendado, o que ainda está sendo escrito, o que aguarda aprovação e o que já foi publicado. Você também pode excluir um post já enviado do YouTube, Bluesky, Mastodon, WordPress e outras redes que permitem, sem sair do PostMovo.',
+				body: 'A página Publicações mostra o status de cada post, para você sempre saber o que está agendado, o que ainda está sendo escrito, o que aguarda aprovação e o que já foi publicado. Você também pode excluir um post já publicado do YouTube, Bluesky, Mastodon, WordPress e outras redes que permitem, sem sair do PostMovo.',
 				points: [
-					'Abas Fila, Rascunhos, Aprovações e Enviados',
-					'Visualização em lista e em calendário',
-					'Exclua da rede um post já enviado'
+					'Um status em cada post',
+					'Visualização em grade, tabela e calendário',
+					'Exclua da rede um post já publicado'
 				],
 				aside: {
-					label: 'Abas de Publicar',
+					label: 'O que o status mostra',
 					rows: [
 						{
-							text: 'Fila',
-							note: 'Agendados para sair'
+							text: 'Rascunho',
+							note: 'Ainda sendo escrito'
 						},
 						{
-							text: 'Rascunhos',
-							note: 'Ainda sendo escritos'
+							text: 'Aguardando aprovação',
+							note: 'Está com um aprovador'
 						},
 						{
-							text: 'Aprovações',
-							note: 'Aguardando aprovação'
+							text: 'Agendado',
+							note: 'Sai no horário marcado'
 						},
 						{
-							text: 'Enviados',
-							note: 'Publicados'
+							text: 'Publicado',
+							note: 'No ar na rede'
 						}
 					]
 				}
@@ -294,7 +294,7 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Os comentários dos seus canais em uma só lista',
-				body: 'A Comunidade reúne os comentários em uma só caixa de entrada, para você responder às pessoas sem precisar visitar cada rede.',
+				body: 'A Caixa de entrada reúne os comentários dos seus canais, para você responder às pessoas sem precisar visitar cada rede.',
 				points: [
 					'Uma só caixa de entrada para os comentários',
 					'Sem ficar trocando de app',
@@ -304,7 +304,7 @@ const features: typeof en = {
 					label: 'Responder um comentário',
 					rows: [
 						{
-							text: 'Abra a Comunidade'
+							text: 'Abra a Caixa de entrada'
 						},
 						{
 							text: 'Escolha um comentário'
@@ -367,7 +367,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: 'Com quais redes a Comunidade funciona?',
+				question: 'Com quais redes a Caixa de entrada funciona?',
 				answer: [
 					'Com os canais marcados como disponíveis nesta página. Outros entram conforme cada rede aprova o aplicativo do PostMovo.'
 				]
@@ -385,7 +385,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: 'A Comunidade está incluída no preço?',
+				question: 'A Caixa de entrada está incluída no preço?',
 				answer: ['Sim. Faz parte de todos os planos.']
 			}
 		]
@@ -396,14 +396,14 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Os números que importam em cada canal',
-				body: 'Em Análises, você vê visualizações, engajamento, seguidores, tempo de exibição e compartilhamentos dos seus canais, e sabe se a semana subiu, caiu ou ficou estável.',
+				body: 'Em Analytics, você vê visualizações, engajamento, seguidores, tempo de exibição e compartilhamentos dos seus canais, e sabe se a semana subiu, caiu ou ficou estável.',
 				points: [
 					'Visualizações e engajamento',
 					'Variação de seguidores',
 					'Tempo de exibição e compartilhamentos'
 				],
 				aside: {
-					label: 'O que você vê em Análises',
+					label: 'O que você vê em Analytics',
 					rows: [
 						{
 							text: 'Visualizações',
@@ -498,7 +498,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: 'Quais redes aparecem em Análises?',
+				question: 'Quais redes aparecem em Analytics?',
 				answer: [
 					'Os canais marcados como disponíveis nesta página. Outros entram conforme cada rede aprova o aplicativo do PostMovo.'
 				]
@@ -514,7 +514,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: 'As Análises estão incluídas no preço?',
+				question: 'O Analytics está incluído no preço?',
 				answer: ['Sim. Fazem parte de todos os planos.']
 			}
 		]
@@ -581,10 +581,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Revisão antes de qualquer post ir ao ar',
-				body: 'Um editor envia um post a um aprovador, e o post aguarda em Aprovações, na página Publicar, até ser aprovado. Um espaço de trabalho também pode exigir revisão para todos os posts, o que é ideal para trabalhos com clientes.',
+				body: 'Um editor envia um post a um aprovador, e o post aguarda na página Aprovações até ser aprovado. Um espaço de trabalho também pode exigir revisão para todos os posts, o que é ideal para trabalhos com clientes.',
 				points: [
 					'Envie um post para revisão',
-					'Uma aba Aprovações para o que está aguardando',
+					'Uma página Aprovações para o que está aguardando',
 					'Exija revisão para todos os posts'
 				],
 				aside: {
@@ -641,9 +641,7 @@ const features: typeof en = {
 			},
 			{
 				question: 'Onde aparecem os posts que aguardam aprovação?',
-				answer: [
-					'Em Aprovações, na página Publicar, que lista todos os posts que aguardam uma decisão.'
-				]
+				answer: ['Na página Aprovações, que lista todos os posts que aguardam uma decisão.']
 			},
 			{
 				question: 'Qual plano inclui aprovações?',

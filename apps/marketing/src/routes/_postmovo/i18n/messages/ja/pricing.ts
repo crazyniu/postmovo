@@ -46,8 +46,8 @@ const pricing: typeof en = {
 				'予約投稿とスレッドが無制限',
 				'Xへの投稿は月{essentialsPosts}件',
 				'アイデア無制限',
-				'インサイト',
-				'コミュニティ受信トレイ',
+				'分析',
+				'コメントの受信箱',
 				'API、MCP、CLI（APIキー{essentialsKeys}個）',
 				'メディア容量{essentialsStorage}',
 				'1ユーザー'
@@ -85,7 +85,7 @@ const pricing: typeof en = {
 	},
 	compare: {
 		title: 'プランごとの機能を比較',
-		lede: 'すべてのSNS、AIエージェント、API、受信トレイ、インサイトは、どのプランでも使えます。違うのは、チャンネル、人数、ワークスペースの数です。',
+		lede: 'すべてのSNS、AIエージェント、API、受信箱、分析は、どのプランでも使えます。違うのは、チャンネル、人数、ワークスペースの数です。',
 		feature: '機能',
 		from: '月額{price}',
 		included: '利用可',
@@ -121,7 +121,7 @@ const pricing: typeof en = {
 				}
 			},
 			community: {
-				name: 'コミュニティ',
+				name: '受信箱',
 				rows: {
 					inbox: '1つの受信トレイでコメントに返信',
 					xReplies: 'Xから読み込む返信の月間件数',
@@ -130,9 +130,9 @@ const pricing: typeof en = {
 				}
 			},
 			insights: {
-				name: 'インサイト',
+				name: '分析',
 				rows: {
-					insights: 'チャンネルと投稿のインサイト',
+					insights: 'チャンネルと投稿の分析',
 					reports: 'PDF・Markdownレポート',
 					goal: '投稿目標と連続記録'
 				}

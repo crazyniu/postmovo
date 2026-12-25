@@ -168,7 +168,7 @@
 	const chosenNames = $derived(
 		filter.accountIds.length && filter.accountIds.length < connected.length
 			? filter.accountIds.map(accountName).filter(Boolean).join(', ')
-			: m.postmovo_analytics_all_accounts()
+			: m.postmovo_publish_all_channels()
 	);
 	const tagNames = $derived(
 		tags

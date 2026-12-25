@@ -82,7 +82,6 @@
   "postmovo_notification_failed_body": "Na jednom alebo viacerých kanáloch sa ho nepodarilo zverejniť.",
   "postmovo_notification_failed_on": "Nepodarilo sa ho zverejniť na: {channels}.",
   "postmovo_notification_failed_title": "Príspevok si vyžaduje pozornosť",
-  "postmovo_notification_mention_body": "Niekto spomenul váš účet.",
   "postmovo_notification_mention_by": "{author} vás spomenul na {network}.",
   "postmovo_notification_mention_title": "Nová zmienka",
   "postmovo_notification_open_community": "Otvoriť Komunitu",

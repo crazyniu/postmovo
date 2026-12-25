@@ -54,7 +54,7 @@
 		{
 			icon: ChartLine,
 			title: 'Results and comments',
-			text: 'Your AI can read post numbers and your Community inbox, and reply to comments.'
+			text: 'Your AI can read post numbers and the comments in your Inbox, and reply to them.'
 		},
 		{
 			icon: KeyRound,
@@ -72,7 +72,7 @@
 		{ name: 'validate_post', text: 'Check a post against each network’s rules', full: false },
 		{ name: 'suggest_next_slot', text: 'Find the next open posting time', full: false },
 		{ name: 'get_post_metrics', text: 'Read a post’s numbers', full: false },
-		{ name: 'list_inbox', text: 'Read comments in your Community inbox', full: false },
+		{ name: 'list_inbox', text: 'Read the comments in your Inbox', full: false },
 		{ name: 'create_post', text: 'Save a new draft', full: true },
 		{ name: 'set_post_variants', text: 'Write a version for each channel', full: true },
 		{ name: 'upload_media_from_url', text: 'Attach media from a link', full: true },

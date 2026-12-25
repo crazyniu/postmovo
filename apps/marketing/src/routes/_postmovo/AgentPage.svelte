@@ -91,7 +91,7 @@
 		{
 			icon: MessagesSquare,
 			title: 'Answer comments',
-			text: `${agent.name} can read your Community inbox and draft replies for the comments that need you.`
+			text: `${agent.name} can read the comments in your Inbox and draft replies for the comments that need you.`
 		},
 		{
 			icon: ChartLine,

@@ -138,7 +138,7 @@ const channels: typeof en = {
 				images: '1投稿の画像数',
 				video: '動画',
 				comments: 'PostMovoでのコメント対応',
-				insights: 'インサイトの数値',
+				insights: '「分析」の数値',
 				deletes: '公開済み投稿の削除'
 			},
 			yes: '対応',

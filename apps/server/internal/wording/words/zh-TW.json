@@ -96,7 +96,7 @@
   "postmovo_notification_failed_body": "有一或多個頻道無法發佈貼文。",
   "postmovo_notification_failed_on": "無法發佈到 {channels}。",
   "postmovo_notification_failed_title": "貼文需要處理",
-  "postmovo_notification_mention_body": "有人提及你的帳號。",
+  "postmovo_notification_mention_body": "有人提及你。",
   "postmovo_notification_mention_by": "{author} 在 {network} 上提及你。",
   "postmovo_notification_mention_title": "有人提及你",
   "postmovo_notification_open_community": "開啟互動",

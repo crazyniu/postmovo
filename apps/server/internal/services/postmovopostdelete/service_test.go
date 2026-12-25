@@ -157,7 +157,7 @@ func TestAFailedDeleteKeepsThePostAndCanBeRetried(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, StateFailed, views[f.rendition.ID].State)
 	require.Equal(t, CodeReconnectRequired, views[f.rendition.ID].ErrorCode)
-	require.Equal(t, "Facebook needs one more permission. Reconnect the account to allow PostMovo to delete posts, then try again.", views[f.rendition.ID].ErrorMessage)
+	require.Equal(t, "Facebook needs one more permission. Reconnect the channel to allow PostMovo to delete posts, then try again.", views[f.rendition.ID].ErrorMessage)
 	var rendition models.Rendition
 	require.NoError(t, f.db.NewSelect().Model(&rendition).Where("id = ?", f.rendition.ID).Scan(t.Context()))
 	require.Equal(t, models.RenditionStatusPublished, rendition.Status)

@@ -2,7 +2,7 @@ import type en from '../en/features';
 
 // Texts of the feature pages at `/features/<slug>`. `{trial}` (how many days are free),
 // `{price}` (a price with its currency sign: never type a number or a sign next to it) and
-// `{name}` (the feature's name: 公開, 作成, コミュニティ, インサイト, コラボレーション) are filled
+// `{name}` (the feature's name: 公開, 作成, 受信箱, 分析, コラボレーション) are filled
 // in by the page; keep them as they are. App pages and tabs: Publish 公開, Home ホーム, Review
 // レビュー, Queue キュー, Drafts 下書き, Sent 送信済み. Roles: Admin 管理者, Editor 編集者,
 // Approver 承認者, Viewer 閲覧者. Comments are 未対応 until answered, then 対応済み.
@@ -99,30 +99,30 @@ const features: typeof en = {
 			},
 			{
 				title: 'すべての投稿の状況がわかる',
-				body: '「公開」ページは段階ごとにタブが分かれ、予約済みのもの、まだ書いている途中のもの、承認待ちのもの、公開されたものがいつでもわかります。YouTube、Bluesky、Mastodon、WordPressなど、削除に対応しているSNSに公開した投稿は、PostMovoを離れずに削除することもできます。',
+				body: '「投稿」ページではすべての投稿にステータスが付き、予約済みのもの、まだ書いている途中のもの、承認待ちのもの、公開されたものがいつでもわかります。YouTube、Bluesky、Mastodon、WordPressなど、削除に対応しているSNSに公開した投稿は、PostMovoを離れずに削除することもできます。',
 				points: [
-					'「キュー」「下書き」「承認」「送信済み」タブ',
-					'リスト表示とカレンダー表示',
+					'すべての投稿にステータスを表示',
+					'グリッド、テーブル、カレンダーの表示',
 					'公開済みの投稿をSNSから削除'
 				],
 				aside: {
-					label: '「公開」のタブ',
+					label: 'ステータスの意味',
 					rows: [
-						{
-							text: 'キュー',
-							note: '公開予定'
-						},
 						{
 							text: '下書き',
 							note: '作成中'
 						},
 						{
-							text: '承認',
-							note: '承認待ち'
+							text: '承認待ち',
+							note: '承認者が確認中'
 						},
 						{
-							text: '送信済み',
-							note: '公開済み'
+							text: '予約済み',
+							note: '時間になると公開'
+						},
+						{
+							text: '公開済み',
+							note: 'SNSに表示中'
 						}
 					]
 				}
@@ -285,13 +285,13 @@ const features: typeof en = {
 		sections: [
 			{
 				title: '各チャンネルのコメントを1つのリストに',
-				body: 'コミュニティはコメントを1つの受信トレイに集めるので、SNSを1つずつ開かなくても返信できます。',
+				body: '受信箱には各チャンネルのコメントが集まるので、SNSを1つずつ開かなくても返信できます。',
 				points: ['コメントの受信トレイは1つ', 'アプリの切り替えは不要', 'PostMovoを離れずに返信'],
 				aside: {
 					label: 'コメントに返信する',
 					rows: [
 						{
-							text: '「コミュニティ」を開く'
+							text: '「受信箱」を開く'
 						},
 						{
 							text: 'コメントを選ぶ'
@@ -350,7 +350,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: 'コミュニティはどのSNSに対応していますか？',
+				question: '受信箱はどのSNSに対応していますか？',
 				answer: [
 					'このページで「利用可能」と表示されているチャンネルです。ほかのSNSも、各SNSがPostMovoアプリを承認し次第、加わります。'
 				]
@@ -366,7 +366,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: 'コミュニティは料金に含まれていますか？',
+				question: '受信箱は料金に含まれていますか？',
 				answer: ['はい。すべてのプランで使えます。']
 			}
 		]
@@ -377,10 +377,10 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'チャンネルごとの大事な数字',
-				body: 'インサイトでは、チャンネルの表示回数、エンゲージメント、フォロワー数、再生時間、シェア数を確認できます。その週が上向きだったのか、下向きだったのか、横ばいだったのかがわかります。',
+				body: '「分析」では、チャンネルの表示回数、エンゲージメント、フォロワー数、再生時間、シェア数を確認できます。その週が上向きだったのか、下向きだったのか、横ばいだったのかがわかります。',
 				points: ['表示回数とエンゲージメント', 'フォロワー数の増減', '再生時間とシェア数'],
 				aside: {
-					label: 'インサイトでわかること',
+					label: '「分析」でわかること',
 					rows: [
 						{
 							text: '表示回数',
@@ -467,7 +467,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: 'インサイトはどのSNSに対応していますか？',
+				question: '「分析」はどのSNSに対応していますか？',
 				answer: [
 					'このページで「利用可能」と表示されているチャンネルです。ほかのSNSも、各SNSがPostMovoアプリを承認し次第、加わります。'
 				]
@@ -483,7 +483,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: 'インサイトは料金に含まれていますか？',
+				question: '「分析」は料金に含まれていますか？',
 				answer: ['はい。すべてのプランで使えます。']
 			}
 		]
@@ -550,10 +550,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'どの投稿も、公開前にレビュー',
-				body: '編集者が投稿を承認者に送ると、承認されるまで「公開」ページの「承認」タブで待機します。ワークスペースごとに、すべての投稿でレビューを必須にすることもできます。クライアントワークに向いた設定です。',
+				body: '編集者が投稿を承認者に送ると、承認されるまで「承認」ページで待機します。ワークスペースごとに、すべての投稿でレビューを必須にすることもできます。クライアントワークに向いた設定です。',
 				points: [
 					'投稿をレビューに送る',
-					'承認待ちは「承認」タブに集約',
+					'承認待ちは「承認」ページに集約',
 					'すべての投稿でレビューを必須に'
 				],
 				aside: {
@@ -604,9 +604,7 @@ const features: typeof en = {
 			},
 			{
 				question: '承認待ちの投稿はどこに表示されますか？',
-				answer: [
-					'「公開」ページの「承認」タブです。判断を待っている投稿がすべて一覧で表示されます。'
-				]
+				answer: ['「承認」ページです。判断を待っている投稿がすべて一覧で表示されます。']
 			},
 			{
 				question: '承認機能はどのプランで使えますか？',

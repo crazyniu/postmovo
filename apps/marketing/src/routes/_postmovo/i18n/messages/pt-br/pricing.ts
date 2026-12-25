@@ -46,8 +46,8 @@ const pricing: typeof en = {
 				'Posts e threads agendados sem limite',
 				'{essentialsPosts} posts por mês no X',
 				'Ideias sem limite',
-				'Análises',
-				'Caixa de entrada da Comunidade',
+				'Analytics',
+				'Caixa de entrada para comentários',
 				'API, MCP e CLI com {essentialsKeys} chaves de API',
 				'{essentialsStorage} de mídia',
 				'1 usuário'
@@ -85,7 +85,7 @@ const pricing: typeof en = {
 	},
 	compare: {
 		title: 'Compare o que cada plano inclui',
-		lede: 'Todas as redes, os agentes de IA, a API, a caixa de entrada e as Análises estão em todos os planos. O que muda são os canais, as pessoas e os espaços de trabalho.',
+		lede: 'Todas as redes, os agentes de IA, a API, a caixa de entrada e o Analytics estão em todos os planos. O que muda são os canais, as pessoas e os espaços de trabalho.',
 		feature: 'Funcionalidade',
 		from: '{price} ao mês',
 		included: 'Incluído',
@@ -121,7 +121,7 @@ const pricing: typeof en = {
 				}
 			},
 			community: {
-				name: 'Comunidade',
+				name: 'Caixa de entrada',
 				rows: {
 					inbox: 'Responda comentários em uma só caixa de entrada',
 					xReplies: 'Respostas lidas por mês no X',
@@ -130,7 +130,7 @@ const pricing: typeof en = {
 				}
 			},
 			insights: {
-				name: 'Análises',
+				name: 'Analytics',
 				rows: {
 					insights: 'Análises de canais e posts',
 					reports: 'Relatórios em PDF e Markdown',

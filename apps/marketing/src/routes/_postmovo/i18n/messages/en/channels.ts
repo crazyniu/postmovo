@@ -152,7 +152,7 @@ const channels = {
 				images: 'Images per post',
 				video: 'Video',
 				comments: 'Comments in PostMovo',
-				insights: 'Numbers in Insights',
+				insights: 'Numbers in Analytics',
 				deletes: 'Delete a sent post'
 			},
 			yes: 'Yes',

@@ -82,7 +82,6 @@
   "postmovo_notification_failed_body": "Nie udało się opublikować posta na co najmniej jednym kanale.",
   "postmovo_notification_failed_on": "Nie udało się opublikować posta na: {channels}.",
   "postmovo_notification_failed_title": "Post wymaga uwagi",
-  "postmovo_notification_mention_body": "Ktoś wspomniał o Twoim koncie.",
   "postmovo_notification_mention_by": "{author} wspomniał o Tobie na {network}.",
   "postmovo_notification_mention_title": "Nowe wspomnienie",
   "postmovo_notification_open_community": "Otwórz Społeczność",

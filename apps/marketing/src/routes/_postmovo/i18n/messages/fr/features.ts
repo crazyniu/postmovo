@@ -2,8 +2,8 @@ import type en from '../en/features';
 
 // Feature page texts (`/features/<slug>`). `{trial}`, `{price}` (a price with its currency sign:
 // never type a number or a sign next to it) and `{name}` (the feature's name: Publier, Créer,
-// Communauté, Statistiques, Collaborer) are filled in by the page; keep them as they are.
-// App pages and tabs read as in the menus (Publier, Communauté, Statistiques, Accueil, Validation,
+// Boîte de réception, Analyses, Collaborer) are filled in by the page; keep them as they are.
+// App pages and tabs read as in the menus (Posts, Boîte de réception, Analyses, Accueil, Approbations,
 // File d’attente, Brouillons, Envoyées); roles are Admin, Éditeur, Approbateur, Lecteur.
 const features: typeof en = {
 	page: {
@@ -103,30 +103,30 @@ const features: typeof en = {
 			},
 			{
 				title: 'Sachez où en est chaque publication',
-				body: 'La page Publier comporte un onglet par étape : vous savez toujours ce qui est programmé, ce qui est encore en cours de rédaction, ce qui attend une approbation et ce qui est déjà en ligne. Vous pouvez aussi supprimer une publication envoyée sur YouTube, Bluesky, Mastodon, WordPress et les autres réseaux qui le permettent, sans quitter PostMovo.',
+				body: 'La page Posts affiche le statut de chaque publication : vous savez toujours ce qui est programmé, ce qui est encore en cours de rédaction, ce qui attend une approbation et ce qui est déjà en ligne. Vous pouvez aussi supprimer une publication déjà en ligne sur YouTube, Bluesky, Mastodon, WordPress et les autres réseaux qui le permettent, sans quitter PostMovo.',
 				points: [
-					'Onglets File d’attente, Brouillons, Approbations et Envoyées',
-					'Une vue liste et une vue calendrier',
-					'Supprimez du réseau une publication déjà envoyée'
+					'Un statut sur chaque publication',
+					'Vues grille, tableau et calendrier',
+					'Supprimez du réseau une publication en ligne'
 				],
 				aside: {
-					label: 'Les onglets de Publier',
+					label: 'Ce que dit le statut',
 					rows: [
 						{
-							text: 'File d’attente',
-							note: 'Programmées, prêtes à partir'
-						},
-						{
-							text: 'Brouillons',
+							text: 'Brouillon',
 							note: 'Encore en cours de rédaction'
 						},
 						{
-							text: 'Approbations',
-							note: 'En attente d’approbation'
+							text: 'En attente d’approbation',
+							note: 'Chez un approbateur'
 						},
 						{
-							text: 'Envoyées',
-							note: 'Publiées'
+							text: 'Programmé',
+							note: 'Part à l’heure prévue'
+						},
+						{
+							text: 'Publié',
+							note: 'En ligne sur le réseau'
 						}
 					]
 				}
@@ -295,7 +295,7 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Les commentaires de vos canaux dans une seule liste',
-				body: 'Communauté rassemble les commentaires dans une seule boîte de réception : vous répondez sans vous rendre sur chaque réseau.',
+				body: 'La Boîte de réception rassemble les commentaires de vos canaux : vous répondez sans vous rendre sur chaque réseau.',
 				points: [
 					'Une seule boîte de réception pour les commentaires',
 					'Plus besoin de passer d’une application à l’autre',
@@ -305,7 +305,7 @@ const features: typeof en = {
 					label: 'Répondre à un commentaire',
 					rows: [
 						{
-							text: 'Ouvrez Communauté'
+							text: 'Ouvrez la Boîte de réception'
 						},
 						{
 							text: 'Choisissez un commentaire'
@@ -368,7 +368,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: 'Avec quels réseaux la boîte de réception Communauté fonctionne-t-elle ?',
+				question: 'Avec quels réseaux la Boîte de réception fonctionne-t-elle ?',
 				answer: [
 					'Avec les canaux indiqués comme disponibles sur cette page. D’autres s’ajouteront à mesure que chaque réseau approuvera l’application PostMovo.'
 				]
@@ -386,7 +386,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: 'La boîte de réception Communauté est-elle incluse dans le prix ?',
+				question: 'La Boîte de réception est-elle incluse dans le prix ?',
 				answer: ['Oui. Elle fait partie de toutes les offres.']
 			}
 		]
@@ -397,10 +397,10 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Les chiffres qui comptent pour chaque canal',
-				body: 'La section Statistiques affiche les vues, l’engagement, les abonnés, la durée de visionnage et les partages de vos canaux : vous voyez si la semaine a été en hausse, en baisse ou stable.',
+				body: 'La section Analyses affiche les vues, l’engagement, les abonnés, la durée de visionnage et les partages de vos canaux : vous voyez si la semaine a été en hausse, en baisse ou stable.',
 				points: ['Vues et engagement', 'Évolution des abonnés', 'Durée de visionnage et partages'],
 				aside: {
-					label: 'Ce que montre Statistiques',
+					label: 'Ce que montrent les Analyses',
 					rows: [
 						{
 							text: 'Vues',
@@ -495,7 +495,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: 'Quels réseaux la section Statistiques couvre-t-elle ?',
+				question: 'Quels réseaux la section Analyses couvre-t-elle ?',
 				answer: [
 					'Les canaux indiqués comme disponibles sur cette page. D’autres s’ajouteront à mesure que chaque réseau approuvera l’application PostMovo.'
 				]
@@ -511,7 +511,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: 'La section Statistiques est-elle incluse dans le prix ?',
+				question: 'La section Analyses est-elle incluse dans le prix ?',
 				answer: ['Oui. Elle fait partie de toutes les offres.']
 			}
 		]
@@ -578,10 +578,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Une relecture avant toute mise en ligne',
-				body: 'Un éditeur envoie une publication à un approbateur, et elle attend dans l’onglet Approbations de la page Publier jusqu’à ce qu’elle soit validée. Un espace de travail peut aussi exiger une validation pour chaque publication, ce qui convient bien au travail pour des clients.',
+				body: 'Un éditeur envoie une publication à un approbateur, et elle attend sur la page Approbations jusqu’à ce qu’elle soit validée. Un espace de travail peut aussi exiger une validation pour chaque publication, ce qui convient bien au travail pour des clients.',
 				points: [
 					'Envoyez une publication en validation',
-					'Un seul onglet Approbations pour ce qui attend',
+					'Une seule page Approbations pour ce qui attend',
 					'Exigez une validation pour chaque publication'
 				],
 				aside: {
@@ -639,7 +639,7 @@ const features: typeof en = {
 			{
 				question: 'Où apparaissent les publications en attente de validation ?',
 				answer: [
-					'Dans l’onglet Approbations de la page Publier, qui liste toutes les publications en attente d’une décision.'
+					'Sur la page Approbations, qui liste toutes les publications en attente d’une décision.'
 				]
 			},
 			{

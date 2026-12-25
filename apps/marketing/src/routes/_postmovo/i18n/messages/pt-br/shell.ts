@@ -31,11 +31,11 @@ const shell: typeof en = {
 				text: 'Reúna ideias em um quadro e transforme em posts'
 			},
 			community: {
-				title: 'Comunidade',
+				title: 'Caixa de entrada',
 				text: 'Responda os comentários dos seus canais em uma só caixa de entrada'
 			},
 			insights: {
-				title: 'Análises',
+				title: 'Analytics',
 				text: 'Veja quais posts e canais funcionam melhor'
 			},
 			collaborate: {

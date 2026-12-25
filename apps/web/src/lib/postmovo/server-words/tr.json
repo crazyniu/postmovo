@@ -75,7 +75,7 @@
 	"Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app.": "Instagram, yalnızca Facebook üzerinden bağlanan hesaplarda uygulamaların gönderileri silmesine izin veriyor. Gönderiyi Instagram uygulamasından sil.",
 	"PostMovo can't delete %s posts yet. Delete it in the %s app.": "PostMovo henüz $1 gönderilerini silemiyor. Gönderiyi $2 uygulamasından sil.",
 	"%s doesn't let this connection delete posts. Delete it in the %s app.": "$1, bu bağlantının gönderileri silmesine izin vermiyor. Gönderiyi $2 uygulamasından sil.",
-	"%s needs one more permission. Reconnect the account to allow PostMovo to delete posts, then try again.": "$1 için bir izin daha gerekiyor. PostMovo'nun gönderileri silebilmesi için hesabı yeniden bağla, ardından tekrar dene.",
+	"%s needs one more permission. Reconnect the channel to allow PostMovo to delete posts, then try again.": "$1 için bir izin daha gerekiyor. PostMovo'nun gönderileri silebilmesi için kanalı yeniden bağla, ardından tekrar dene.",
 	"%s is limiting requests right now. Try again in a few minutes.": "$1 şu anda istekleri sınırlıyor. Birkaç dakika sonra tekrar dene.",
 	"%s didn't delete the post. Try again.": "$1 gönderiyi silmedi. Tekrar dene.",
 	"PostMovo couldn't confirm that %s deleted the post. Try again.": "PostMovo, $1 gönderiyi sildiğini doğrulayamadı. Tekrar dene.",

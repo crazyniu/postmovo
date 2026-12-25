@@ -123,7 +123,7 @@
 		resolveAppPath(`/publications?status=scheduled&channel=${encodeURIComponent(account.id)}`);
 	const next = (account: SocialAccount) => dates.moment(nextFree.get(account.id)) || '–';
 	const columns: TableColumn<SocialAccount>[] = $derived([
-		{ id: 'account', label: m.common_account(), cell: accountCell, fill: true },
+		{ id: 'account', label: m.common_channel(), cell: accountCell, fill: true },
 		{ id: 'times', label: m.postmovo_queues_slots(), cell: times },
 		...(canEdit ? [{ id: 'next', label: m.postmovo_queues_next(), text: next }] : []),
 		{ id: 'waiting', label: m.common_queued(), cell: waiting },
@@ -213,7 +213,7 @@
 				rowId={(account) => account.id}
 				rowName={(account) => socialAccountName(account)}
 				onopen={(account) => configureQueue(account.id)}
-				empty={m.postmovo_connections_none_match()}
+				empty={m.account_picker_no_matches()}
 				testId="queues"
 				rowTestId="queue"
 			/>

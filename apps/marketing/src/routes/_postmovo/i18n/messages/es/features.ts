@@ -3,9 +3,9 @@ import type en from '../en/features';
 // Feature pages at `/features/<slug>`. `page` holds the words every feature page shares; each
 // other entry is one feature's page. `{trial}` (how many days are free), `{price}` (a price
 // with its currency sign, so never type a number or a sign next to it) and `{name}` (the feature's
-// name: Publicar, Crear, Comunidad, Estadísticas, Colaborar) are filled in by the page.
-// App pages and tabs: Publicar, Comunidad, Estadísticas, Inicio, Revisión, Cola, Borradores,
-// Enviadas. Roles: Administrador, Editor, Aprobador, Lector.
+// name: Publicar, Crear, Bandeja de entrada, Analíticas, Colaborar) are filled in by the page.
+// App pages: Publicaciones, Bandeja de entrada, Analíticas, Inicio, Aprobaciones, Colas,
+// Roles: Administrador, Editor, Aprobador, Lector.
 const features: typeof en = {
 	page: {
 		cta: 'Empieza gratis',
@@ -104,30 +104,30 @@ const features: typeof en = {
 			},
 			{
 				title: 'Ten claro en qué punto está cada publicación',
-				body: 'La página Publicar tiene una pestaña para cada etapa, así siempre sabes qué está programado, qué se sigue escribiendo, qué espera aprobación y qué ha salido ya. También puedes eliminar una publicación enviada de YouTube, Bluesky, Mastodon, WordPress y otras redes que lo permiten, sin salir de PostMovo.',
+				body: 'La página Publicaciones muestra el estado de cada publicación, así siempre sabes qué está programado, qué se sigue escribiendo, qué espera aprobación y qué ha salido ya. También puedes eliminar una publicación ya publicada en YouTube, Bluesky, Mastodon, WordPress y otras redes que lo permiten, sin salir de PostMovo.',
 				points: [
-					'Pestañas Cola, Borradores, Aprobaciones y Enviadas',
-					'Vista de lista y vista de calendario',
-					'Elimina de su red una publicación enviada'
+					'Un estado en cada publicación',
+					'Vistas de cuadrícula, tabla y calendario',
+					'Elimina de su red lo que ya se publicó'
 				],
 				aside: {
-					label: 'Pestañas de Publicar',
+					label: 'Qué indica cada estado',
 					rows: [
 						{
-							text: 'Cola',
-							note: 'Programadas para salir'
-						},
-						{
-							text: 'Borradores',
+							text: 'Borrador',
 							note: 'Aún en redacción'
 						},
 						{
-							text: 'Aprobaciones',
-							note: 'A la espera de aprobación'
+							text: 'Pendiente de aprobación',
+							note: 'La tiene un aprobador'
 						},
 						{
-							text: 'Enviadas',
-							note: 'Publicadas'
+							text: 'Programada',
+							note: 'Sale a su hora'
+						},
+						{
+							text: 'Publicada',
+							note: 'Visible en la red'
 						}
 					]
 				}
@@ -296,7 +296,7 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Los comentarios de tus canales en una sola lista',
-				body: 'Comunidad reúne los comentarios en una sola bandeja de entrada, para que respondas a la gente sin tener que entrar en cada red.',
+				body: 'La Bandeja de entrada reúne los comentarios de tus canales, para que respondas a la gente sin tener que entrar en cada red.',
 				points: [
 					'Una sola bandeja para los comentarios',
 					'Sin saltar de una aplicación a otra',
@@ -306,7 +306,7 @@ const features: typeof en = {
 					label: 'Responder un comentario',
 					rows: [
 						{
-							text: 'Abre Comunidad'
+							text: 'Abre la Bandeja de entrada'
 						},
 						{
 							text: 'Elige un comentario'
@@ -369,7 +369,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: '¿Con qué redes funciona Comunidad?',
+				question: '¿Con qué redes funciona la Bandeja de entrada?',
 				answer: [
 					'Con los canales marcados como disponibles en esta página. Se irán sumando más a medida que cada red apruebe la aplicación de PostMovo.'
 				]
@@ -387,7 +387,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: '¿Comunidad está incluida en el precio?',
+				question: '¿La Bandeja de entrada está incluida en el precio?',
 				answer: ['Sí. Forma parte de todos los planes.']
 			}
 		]
@@ -398,14 +398,14 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Las cifras que importan de cada canal',
-				body: 'Estadísticas muestra las visualizaciones, la interacción, los seguidores, el tiempo de visualización y los compartidos de tus canales, para que sepas si una semana fue mejor, peor o igual.',
+				body: 'Analíticas muestra las visualizaciones, la interacción, los seguidores, el tiempo de visualización y los compartidos de tus canales, para que sepas si una semana fue mejor, peor o igual.',
 				points: [
 					'Visualizaciones e interacción',
 					'Variación de seguidores',
 					'Tiempo de visualización y compartidos'
 				],
 				aside: {
-					label: 'Qué muestra Estadísticas',
+					label: 'Qué muestra Analíticas',
 					rows: [
 						{
 							text: 'Visualizaciones',
@@ -500,7 +500,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: '¿Qué redes cubre Estadísticas?',
+				question: '¿Qué redes cubre Analíticas?',
 				answer: [
 					'Los canales marcados como disponibles en esta página. Se irán sumando más a medida que cada red apruebe la aplicación de PostMovo.'
 				]
@@ -516,7 +516,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: '¿Estadísticas está incluida en el precio?',
+				question: '¿Analíticas está incluida en el precio?',
 				answer: ['Sí. Forma parte de todos los planes.']
 			}
 		]
@@ -583,10 +583,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Revisa antes de que salga nada',
-				body: 'Un editor envía una publicación a un aprobador, y esta espera en Aprobaciones, dentro de la página Publicar, hasta que se aprueba. Un espacio de trabajo también puede exigir una revisión para cada publicación, ideal para el trabajo con clientes.',
+				body: 'Un editor envía una publicación a un aprobador, y esta espera en la página Aprobaciones hasta que se aprueba. Un espacio de trabajo también puede exigir una revisión para cada publicación, ideal para el trabajo con clientes.',
 				points: [
 					'Envía una publicación a revisión',
-					'Una pestaña Aprobaciones con todo lo pendiente',
+					'Una página Aprobaciones con todo lo pendiente',
 					'Exige una revisión para cada publicación'
 				],
 				aside: {
@@ -644,7 +644,7 @@ const features: typeof en = {
 			{
 				question: '¿Dónde aparecen las publicaciones pendientes de aprobación?',
 				answer: [
-					'En Aprobaciones, dentro de la página Publicar, que muestra todas las publicaciones que esperan una decisión.'
+					'En la página Aprobaciones, que muestra todas las publicaciones que esperan una decisión.'
 				]
 			},
 			{

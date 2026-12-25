@@ -282,7 +282,7 @@
 	]);
 
 	const columns: TableColumn<SocialAccount>[] = $derived([
-		{ id: 'account', label: m.common_account(), cell: accountCell, fill: true },
+		{ id: 'account', label: m.common_channel(), cell: accountCell, fill: true },
 		...(canEdit
 			? [{ id: 'groups', label: m.postmovo_connections_groups(), cell: groupsCell }]
 			: []),
@@ -405,7 +405,7 @@
 				onopen={(account) => openDetails(account.id)}
 				actions={rowActions}
 				muted={(account) => statusOf(account) === 'reconnect'}
-				empty={m.postmovo_connections_none_match()}
+				empty={m.account_picker_no_matches()}
 				testId="connections"
 				rowTestId="connection"
 			/>

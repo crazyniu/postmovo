@@ -82,7 +82,6 @@
   "postmovo_notification_failed_body": "Não foi possível publicá-lo num ou mais canais.",
   "postmovo_notification_failed_on": "Não foi possível publicá-lo em {channels}.",
   "postmovo_notification_failed_title": "O post precisa de atenção",
-  "postmovo_notification_mention_body": "Alguém mencionou a tua conta.",
   "postmovo_notification_mention_by": "{author} mencionou-te no {network}.",
   "postmovo_notification_mention_title": "Nova menção",
   "postmovo_notification_open_community": "Abrir Comunidade",

@@ -75,7 +75,7 @@
 	"Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app.": "لا تسمح التطبيقات بحذف المنشورات من Instagram إلا للحسابات المتصلة عبر Facebook. احذفه من تطبيق Instagram.",
 	"PostMovo can't delete %s posts yet. Delete it in the %s app.": "لا يستطيع PostMovo حذف منشورات $1 بعد. احذفه من تطبيق $2.",
 	"%s doesn't let this connection delete posts. Delete it in the %s app.": "لا يسمح $1 لهذا الاتصال بحذف المنشورات. احذفه من تطبيق $2.",
-	"%s needs one more permission. Reconnect the account to allow PostMovo to delete posts, then try again.": "يحتاج $1 إلى إذن إضافي. أعد ربط الحساب واسمح لـ PostMovo بحذف المنشورات، ثم حاول مرة أخرى.",
+	"%s needs one more permission. Reconnect the channel to allow PostMovo to delete posts, then try again.": "يحتاج $1 إلى إذن إضافي. أعد ربط القناة واسمح لـ PostMovo بحذف المنشورات، ثم حاول مرة أخرى.",
 	"%s is limiting requests right now. Try again in a few minutes.": "يحدّ $1 من الطلبات حاليًا. حاول مرة أخرى بعد بضع دقائق.",
 	"%s didn't delete the post. Try again.": "لم يحذف $1 المنشور. حاول مرة أخرى.",
 	"PostMovo couldn't confirm that %s deleted the post. Try again.": "تعذّر على PostMovo تأكيد أن $1 حذف المنشور. حاول مرة أخرى.",

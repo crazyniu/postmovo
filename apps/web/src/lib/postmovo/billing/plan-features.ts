@@ -17,7 +17,7 @@ export const planFeatures = {
 		m.postmovo_plan_feature_unlimited_posts,
 		() => xPosts('essentials'),
 		m.postmovo_plan_feature_unlimited_ideas,
-		m.postmovo_nav_insights,
+		m.common_analytics,
 		m.postmovo_plan_feature_community,
 		() => m.postmovo_plan_feature_api({ count: 3 }),
 		() => storage(20),

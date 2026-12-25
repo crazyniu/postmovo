@@ -46,8 +46,8 @@ const pricing: typeof en = {
 				'예약 게시물과 스레드 무제한',
 				'X 게시물 월 {essentialsPosts}개',
 				'아이디어 무제한',
-				'인사이트',
-				'커뮤니티 수신함',
+				'분석',
+				'댓글 수신함',
 				'API, MCP, CLI와 API 키 {essentialsKeys}개',
 				'미디어 {essentialsStorage}',
 				'사용자 1명'
@@ -85,7 +85,7 @@ const pricing: typeof en = {
 	},
 	compare: {
 		title: '플랜별 기능 비교',
-		lede: '모든 네트워크, AI 에이전트, API, 수신함, 인사이트는 모든 플랜에 포함됩니다. 플랜마다 다른 것은 채널, 사용자, 워크스페이스 수입니다.',
+		lede: '모든 네트워크, AI 에이전트, API, 수신함, 분석은 모든 플랜에 포함됩니다. 플랜마다 다른 것은 채널, 사용자, 워크스페이스 수입니다.',
 		feature: '기능',
 		from: '월 {price}',
 		included: '포함',
@@ -121,7 +121,7 @@ const pricing: typeof en = {
 				}
 			},
 			community: {
-				name: '커뮤니티',
+				name: '수신함',
 				rows: {
 					inbox: '수신함 하나에서 댓글에 답하기',
 					xReplies: 'X에서 읽어 오는 월간 답글 수',
@@ -130,9 +130,9 @@ const pricing: typeof en = {
 				}
 			},
 			insights: {
-				name: '인사이트',
+				name: '분석',
 				rows: {
-					insights: '채널·게시물 인사이트',
+					insights: '채널·게시물 분석',
 					reports: 'PDF·Markdown 리포트',
 					goal: '게시 목표와 연속 기록'
 				}

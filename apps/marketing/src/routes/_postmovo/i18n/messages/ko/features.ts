@@ -2,9 +2,9 @@ import type en from '../en/features';
 
 // Feature page texts (`/features/<slug>`). `{trial}`, `{price}` (a price with its currency sign:
 // never type a number or a sign next to it) and `{name}` (the feature's name from
-// `shell.nav.features`: 게시, 제작, 커뮤니티, 인사이트, 협업) are filled in by the page; keep them
+// `shell.nav.features`: 게시, 제작, 수신함, 분석, 협업) are filled in by the page; keep them
 // as they are, and put no particle directly after `{name}`.
-// App pages and tabs: Publish 게시, Community 커뮤니티, Insights 인사이트, Home 홈, Review 검토,
+// App pages: Posts 게시물, Inbox 수신함, Analytics 분석, Home 홈, Review 검토,
 // Queue 대기열, Drafts 초안, Sent 게시됨. Roles: Admin 관리자, Editor 편집자, Approver 승인자,
 // Viewer 뷰어. A network that approves the app is 플랫폼, as on the home page.
 const features: typeof en = {
@@ -92,30 +92,26 @@ const features: typeof en = {
 			},
 			{
 				title: '모든 게시물의 상태를 한눈에',
-				body: '게시 페이지는 단계별로 탭이 나뉘어 있어, 무엇이 예약되었고 무엇이 아직 작성 중이며 무엇이 승인을 기다리고 무엇이 이미 게시되었는지 언제든 알 수 있습니다. YouTube, Bluesky, Mastodon, WordPress처럼 삭제를 허용하는 SNS의 게시물은 PostMovo를 떠나지 않고 삭제할 수도 있습니다.',
-				points: [
-					'대기열·초안·승인·게시됨 탭',
-					'목록 보기와 캘린더 보기',
-					'게시된 게시물을 SNS에서 삭제'
-				],
+				body: '게시물 페이지에는 게시물마다 상태가 표시되어, 무엇이 예약되었고 무엇이 아직 작성 중이며 무엇이 승인을 기다리고 무엇이 이미 게시되었는지 언제든 알 수 있습니다. YouTube, Bluesky, Mastodon, WordPress처럼 삭제를 허용하는 SNS의 게시물은 PostMovo를 떠나지 않고 삭제할 수도 있습니다.',
+				points: ['모든 게시물에 상태 표시', '격자, 표, 달력 보기', '게시된 게시물을 SNS에서 삭제'],
 				aside: {
-					label: '게시 페이지의 탭',
+					label: '상태가 알려 주는 것',
 					rows: [
-						{
-							text: '대기열',
-							note: '게시 예정'
-						},
 						{
 							text: '초안',
 							note: '작성 중'
 						},
 						{
-							text: '승인',
-							note: '승인 대기 중'
+							text: '승인 대기 중',
+							note: '승인자가 확인 중'
+						},
+						{
+							text: '예약됨',
+							note: '시간이 되면 게시'
 						},
 						{
 							text: '게시됨',
-							note: '게시 완료'
+							note: 'SNS에 공개됨'
 						}
 					]
 				}
@@ -274,13 +270,13 @@ const features: typeof en = {
 		sections: [
 			{
 				title: '여러 채널의 댓글을 목록 하나로',
-				body: '커뮤니티는 댓글을 수신함 하나로 모아 줍니다. SNS를 일일이 방문하지 않고도 답할 수 있습니다.',
+				body: '수신함은 여러 채널의 댓글을 한곳에 모아 줍니다. SNS를 일일이 방문하지 않고도 답할 수 있습니다.',
 				points: ['댓글을 모은 수신함 하나', '앱을 오갈 필요 없음', 'PostMovo 안에서 바로 답하기'],
 				aside: {
 					label: '댓글에 답하기',
 					rows: [
 						{
-							text: '커뮤니티를 엽니다'
+							text: '수신함을 엽니다'
 						},
 						{
 							text: '댓글을 고릅니다'
@@ -335,7 +331,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: '커뮤니티는 어떤 SNS를 지원하나요?',
+				question: '수신함은 어떤 SNS를 지원하나요?',
 				answer: [
 					'이 페이지에 “지금 이용 가능”으로 표시된 채널입니다. 각 플랫폼이 PostMovo 앱을 승인하는 대로 더 추가됩니다.'
 				]
@@ -349,7 +345,7 @@ const features: typeof en = {
 				answer: ['네. 수신함에서 댓글에 답하거나, 숨기거나, 답변 완료로 표시할 수 있습니다.']
 			},
 			{
-				question: '커뮤니티는 요금에 포함되나요?',
+				question: '수신함은 요금에 포함되나요?',
 				answer: ['네. 모든 플랜에 들어 있습니다.']
 			}
 		]
@@ -360,10 +356,10 @@ const features: typeof en = {
 		sections: [
 			{
 				title: '채널마다 꼭 봐야 할 수치',
-				body: '인사이트는 채널의 조회수, 참여도, 팔로워, 시청 시간, 공유 수를 보여 줍니다. 한 주가 올랐는지, 내렸는지, 그대로인지 바로 알 수 있습니다.',
+				body: '분석은 채널의 조회수, 참여도, 팔로워, 시청 시간, 공유 수를 보여 줍니다. 한 주가 올랐는지, 내렸는지, 그대로인지 바로 알 수 있습니다.',
 				points: ['조회수와 참여도', '팔로워 증감', '시청 시간과 공유 수'],
 				aside: {
-					label: '인사이트에서 보는 수치',
+					label: '분석에서 보는 수치',
 					rows: [
 						{
 							text: '조회수',
@@ -450,7 +446,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: '인사이트는 어떤 SNS를 지원하나요?',
+				question: '분석은 어떤 SNS를 지원하나요?',
 				answer: [
 					'이 페이지에 “지금 이용 가능”으로 표시된 채널입니다. 각 플랫폼이 PostMovo 앱을 승인하는 대로 더 추가됩니다.'
 				]
@@ -466,7 +462,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: '인사이트는 요금에 포함되나요?',
+				question: '분석은 요금에 포함되나요?',
 				answer: ['네. 모든 플랜에 들어 있습니다.']
 			}
 		]
@@ -533,10 +529,10 @@ const features: typeof en = {
 			},
 			{
 				title: '나가기 전에 반드시 검토',
-				body: '편집자가 게시물을 승인자에게 보내면, 승인될 때까지 게시 페이지의 승인 탭에서 대기합니다. 워크스페이스에서 모든 게시물에 검토를 필수로 정할 수도 있어 클라이언트 작업에 알맞습니다.',
+				body: '편집자가 게시물을 승인자에게 보내면, 승인될 때까지 승인 페이지에서 대기합니다. 워크스페이스에서 모든 게시물에 검토를 필수로 정할 수도 있어 클라이언트 작업에 알맞습니다.',
 				points: [
 					'게시물 검토 요청',
-					'대기 중인 게시물을 모은 승인 탭',
+					'대기 중인 게시물을 모은 승인 페이지',
 					'모든 게시물에 검토 필수 지정'
 				],
 				aside: {
@@ -587,7 +583,7 @@ const features: typeof en = {
 			},
 			{
 				question: '승인 대기 중인 게시물은 어디에서 볼 수 있나요?',
-				answer: ['게시 페이지의 승인 탭입니다. 결정을 기다리는 게시물이 모두 나열됩니다.']
+				answer: ['승인 페이지입니다. 결정을 기다리는 게시물이 모두 나열됩니다.']
 			},
 			{
 				question: '승인 기능은 어느 플랜에 포함되나요?',

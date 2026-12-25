@@ -2,7 +2,7 @@
 	import ChannelTile from './ChannelTile.svelte';
 	import { countUp, play } from './motion';
 
-	// Insights with sample numbers. Drawn in HTML and SVG.
+	// Analytics with sample numbers. Drawn in HTML and SVG.
 	let { platform = 'youtube' }: { platform?: string } = $props();
 	const stats = [
 		{ label: 'Views', value: '48.2K', change: '+18%' },
@@ -75,7 +75,7 @@
 
 <div class="pm-ana pm-window" aria-hidden="true" use:play use:scrub>
 	<div class="pm-ana-head">
-		<b><ChannelTile {platform} size={18} />Insights</b><span>Last 30 days</span>
+		<b><ChannelTile {platform} size={18} />Analytics</b><span>Last 30 days</span>
 	</div>
 	<div class="pm-ana-stats">
 		{#each stats as stat (stat.label)}

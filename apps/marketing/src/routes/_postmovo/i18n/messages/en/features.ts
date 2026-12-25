@@ -6,8 +6,8 @@
 //
 // Words in braces are filled in by the page: `{trial}` (how many days are free), `{price}` (a
 // price with its currency sign, so never type a number or a sign next to it) and `{name}` (the
-// feature's name). Keep them as they are in every language. Names of app pages and tabs (Publish,
-// Community, Insights, Home, Review, Queue, Drafts, Sent), of roles (Admin, Editor, Approver,
+// feature's name). Keep them as they are in every language. Names of app pages and tabs (Posts,
+// Inbox, Analytics, Home, Approvals, Queues), of roles (Admin, Editor, Approver,
 // Viewer) and of plans (Free, Team) should read the way the same words do on the pricing page
 // and in the menus. Channel and product names stay as they are.
 const features = {
@@ -108,30 +108,30 @@ const features = {
 			},
 			{
 				title: 'Know where every post stands',
-				body: 'The Publish page has a tab for each stage, so you always know what is scheduled, what is still being written, what waits for approval and what has gone out. You can also delete a sent post from YouTube, Bluesky, Mastodon, WordPress and other networks that allow it, without leaving PostMovo.',
+				body: 'The Posts page shows the status of every post, so you always know what is scheduled, what is still being written, what waits for approval and what has gone out. You can also delete a published post from YouTube, Bluesky, Mastodon, WordPress and other networks that allow it, without leaving PostMovo.',
 				points: [
-					'Queue, Drafts, Approvals and Sent tabs',
-					'A list view and a calendar view',
-					'Delete a sent post from its network'
+					'A status on every post',
+					'Grid, table and calendar views',
+					'Delete a published post from its network'
 				],
 				aside: {
-					label: 'Publish tabs',
+					label: 'What a status says',
 					rows: [
 						{
-							text: 'Queue',
-							note: 'Scheduled to go out'
-						},
-						{
-							text: 'Drafts',
+							text: 'Draft',
 							note: 'Still being written'
 						},
 						{
-							text: 'Approvals',
-							note: 'Waiting for an approver'
+							text: 'Awaiting approval',
+							note: 'An approver has it'
 						},
 						{
-							text: 'Sent',
-							note: 'Published'
+							text: 'Scheduled',
+							note: 'Goes out at its time'
+						},
+						{
+							text: 'Published',
+							note: 'Live on the network'
 						}
 					]
 				}
@@ -298,7 +298,7 @@ const features = {
 		sections: [
 			{
 				title: 'Comments from your channels in one list',
-				body: 'Community brings comments into one inbox, so you can answer people without visiting each network.',
+				body: 'The Inbox brings the comments from your channels together, so you can answer people without visiting each network.',
 				points: [
 					'One inbox for comments',
 					'No switching between apps',
@@ -308,7 +308,7 @@ const features = {
 					label: 'Answer a comment',
 					rows: [
 						{
-							text: 'Open Community'
+							text: 'Open the Inbox'
 						},
 						{
 							text: 'Pick a comment'
@@ -371,7 +371,7 @@ const features = {
 		],
 		faqs: [
 			{
-				question: 'Which networks does Community work with?',
+				question: 'Which networks does the Inbox work with?',
 				answer: [
 					'The channels marked as available on this page. More join as each network approves the PostMovo app.'
 				]
@@ -385,7 +385,7 @@ const features = {
 				answer: ['Yes. From the inbox you can reply to a comment, hide it or mark it as answered.']
 			},
 			{
-				question: 'Is Community included in the price?',
+				question: 'Is the Inbox included in the price?',
 				answer: ['Yes. It is part of every plan.']
 			}
 		]
@@ -396,10 +396,10 @@ const features = {
 		sections: [
 			{
 				title: 'The numbers that matter for each channel',
-				body: 'Insights shows views, engagement, followers, watch time and shares for your channels, so you can tell whether a week went up, down or stayed flat.',
+				body: 'Analytics shows views, engagement, followers, watch time and shares for your channels, so you can tell whether a week went up, down or stayed flat.',
 				points: ['Views and engagement', 'Follower change', 'Watch time and shares'],
 				aside: {
-					label: 'What Insights shows',
+					label: 'What Analytics shows',
 					rows: [
 						{
 							text: 'Views',
@@ -486,7 +486,7 @@ const features = {
 		],
 		faqs: [
 			{
-				question: 'Which networks does Insights cover?',
+				question: 'Which networks does Analytics cover?',
 				answer: [
 					'The channels marked as available on this page. More join as each network approves the PostMovo app.'
 				]
@@ -502,7 +502,7 @@ const features = {
 				]
 			},
 			{
-				question: 'Is Insights included in the price?',
+				question: 'Is Analytics included in the price?',
 				answer: ['Yes. It is part of every plan.']
 			}
 		]
@@ -569,10 +569,10 @@ const features = {
 			},
 			{
 				title: 'Review before anything goes out',
-				body: 'An editor sends a post to an approver, and it waits under Approvals on the Publish page until it is approved. A workspace can also require a review for every post, which suits client work.',
+				body: 'An editor sends a post to an approver, and it waits on the Approvals page until it is approved. A workspace can also require a review for every post, which suits client work.',
 				points: [
 					'Send a post for review',
-					'One Approvals tab for what is waiting',
+					'One Approvals page for what is waiting',
 					'Require a review for every post'
 				],
 				aside: {
@@ -623,9 +623,7 @@ const features = {
 			},
 			{
 				question: 'Where do posts waiting for approval appear?',
-				answer: [
-					'Under Approvals on the Publish page, which lists every post that is waiting for a decision.'
-				]
+				answer: ['On the Approvals page, which lists every post that is waiting for a decision.']
 			},
 			{
 				question: 'Which plan includes approvals?',

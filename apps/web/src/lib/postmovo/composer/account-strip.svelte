@@ -158,7 +158,7 @@
 <Toolbar.Root data-testid="composer-accounts-toolbar">
 	<Toolbar.Fill>
 		<ListSearch
-			label={m.postmovo_composer_accounts_search()}
+			label={m.postmovo_composer_channels_search()}
 			clearLabel={m.posts_clear_search()}
 			bind:value={search}
 			onclear={() => (search = '')}
@@ -231,8 +231,8 @@
 	</form>
 {/if}
 
-<FormSection label={m.postmovo_composer_accounts()} testId="composer-accounts">
-	<div data-slot="account-strip" role="group" aria-label={m.postmovo_composer_accounts()}>
+<FormSection label={m.postmovo_sidebar_channels()} testId="composer-accounts">
+	<div data-slot="account-strip" role="group" aria-label={m.postmovo_sidebar_channels()}>
 		{#each shown as account (account.id)}
 			{@const on = selected.has(account.id)}
 			{@const words = about(account)}
@@ -266,7 +266,7 @@
 				{loading
 					? m.common_loading()
 					: accounts.length
-						? m.postmovo_composer_accounts_none()
+						? m.account_picker_no_matches()
 						: m.postmovo_publish_no_channels()}
 			</p>
 		{/each}

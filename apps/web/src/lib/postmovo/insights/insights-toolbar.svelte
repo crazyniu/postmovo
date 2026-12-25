@@ -72,7 +72,7 @@
 	{#if accounts.length > 1}
 		<CheckMenu
 			label={m.postmovo_sidebar_channels()}
-			all={m.postmovo_analytics_all_accounts()}
+			all={m.postmovo_publish_all_channels()}
 			options={accounts.map((account) => ({
 				value: account.id,
 				label: socialAccountName(account),
