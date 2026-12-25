@@ -3264,5 +3264,13 @@
 	"postmovo_comment_delete_hint": "It is deleted on {platform} for everyone. This can’t be undone.",
 	"postmovo_comment_hide_for_good": "YouTube hides it from everyone and never shows it again.",
 	"postmovo_inbox_oldest": "Oldest first",
-	"postmovo_inbox_no_match": "No comments like that here"
+	"postmovo_inbox_no_match": "No comments like that here",
+	"postmovo_analytics_gained": "Gained",
+	"postmovo_analytics_growth": "Growth",
+	"postmovo_analytics_range_180": "Last 180 days",
+	"postmovo_analytics_no_permission": "Numbers are missing for {channels}: PostMovo was not allowed to read them. Reconnect and allow analytics.",
+	"postmovo_analytics_channel_gone": "Disconnected channel",
+	"postmovo_analytics_comments_arrive": "When comments arrive",
+	"postmovo_insights_share_numbers": "Numbers",
+	"postmovo_insights_share_all_numbers": "All numbers"
 }

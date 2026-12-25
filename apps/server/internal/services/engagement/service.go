@@ -910,30 +910,31 @@ func validateEngagementAction(item models.EngagementItem, action, message string
 		return validateCommentReply(item, message)
 	case "comment":
 		return validateNewComment(item, message)
-	case "hide":
-		if !item.CanHide {
-			return "", fmt.Errorf("this provider does not allow this item to be hidden")
-		}
-	case "unhide":
-		if !canUnhide(item) {
-			return "", fmt.Errorf("this item cannot be shown again on this provider")
-		}
-	case "delete":
-		if !item.CanDelete {
-			return "", fmt.Errorf("this item cannot be deleted by the connected account")
-		}
-	case "like":
-		if !item.CanLike || item.Liked {
-			return "", fmt.Errorf("this provider does not allow this item to be liked")
-		}
-	case "unlike":
-		if !item.CanUnlike || !item.Liked {
-			return "", fmt.Errorf("this provider does not allow this item's like to be removed")
-		}
 	default:
-		return "", fmt.Errorf("unsupported engagement action %q", action)
+		return message, validateModeration(item, action)
 	}
-	return message, nil
+}
+
+func validateModeration(item models.EngagementItem, action string) error {
+	allowed, refusal := false, ""
+	switch action {
+	case "hide":
+		allowed, refusal = item.CanHide, "this provider does not allow this item to be hidden"
+	case "unhide":
+		allowed, refusal = canUnhide(item), "this item cannot be shown again on this provider"
+	case "delete":
+		allowed, refusal = item.CanDelete, "this item cannot be deleted by the connected account"
+	case "like":
+		allowed, refusal = item.CanLike && !item.Liked, "this provider does not allow this item to be liked"
+	case "unlike":
+		allowed, refusal = item.CanUnlike && item.Liked, "this provider does not allow this item's like to be removed"
+	default:
+		refusal = fmt.Sprintf("unsupported engagement action %q", action)
+	}
+	if !allowed {
+		return errors.New(refusal)
+	}
+	return nil
 }
 
 // QueueProviderCommentAction moves the publication comment endpoints onto the

@@ -30,12 +30,13 @@ export function createReplying(context: () => { actorId: string; workspaceId: st
 		if (!result.ok) showToast(toUserMessage(result.error, m.engagement_action_failed()), 'error');
 		return !result.ok;
 	};
-	async function run<Result extends ActionResult>(work: () => Promise<Result>) {
-		if (busy) return null;
+	async function run(work: () => Promise<ActionResult>): Promise<ActionResult> {
+		if (busy) return { ok: false, error: null };
 		busy = true;
 		const result = await work();
 		busy = false;
-		return failed(result) ? null : result;
+		failed(result);
+		return result;
 	}
 	function write(key: string, text: string) {
 		writingFor = key;
@@ -93,7 +94,7 @@ export function createReplying(context: () => { actorId: string; workspaceId: st
 			if (!text) return;
 			const { actorId, workspaceId } = context();
 			const done = await run(() => commentAction(actorId, workspaceId, item, 'reply', text));
-			if (!done) return;
+			if (!done.ok) return;
 			sent.set(item.id, text);
 			drafts.delete(item.id);
 			if (writingFor === item.id) writingFor = '';
@@ -109,7 +110,7 @@ export function createReplying(context: () => { actorId: string; workspaceId: st
 			if (!text) return;
 			const { actorId, workspaceId } = context();
 			const done = await run(() => commentAction(actorId, workspaceId, item, 'comment', text));
-			if (!done) return;
+			if (!done.ok) return;
 			drafts.delete(key);
 			if (writingFor === key) writingFor = '';
 			const platform = getPlatformName(item.platform);

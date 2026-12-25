@@ -3264,5 +3264,13 @@
 	"postmovo_comment_delete_hint": "它會在 {platform} 上對所有人刪除，無法復原。",
 	"postmovo_comment_hide_for_good": "YouTube 會對所有人隱藏它，而且無法重新顯示。",
 	"postmovo_inbox_oldest": "最舊在前",
-	"postmovo_inbox_no_match": "這裡沒有符合的留言"
+	"postmovo_inbox_no_match": "這裡沒有符合的留言",
+	"postmovo_analytics_gained": "新增",
+	"postmovo_analytics_growth": "成長率",
+	"postmovo_analytics_range_180": "最近 180 天",
+	"postmovo_analytics_no_permission": "{channels} 缺少數據：PostMovo 沒有取得讀取權限。請重新連結並允許讀取數據分析。",
+	"postmovo_analytics_channel_gone": "已中斷連結的頻道",
+	"postmovo_analytics_comments_arrive": "留言進來的時間",
+	"postmovo_insights_share_numbers": "數據",
+	"postmovo_insights_share_all_numbers": "全部數據"
 }

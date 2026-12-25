@@ -9,7 +9,7 @@ import (
 	"github.com/openpost/backend/internal/models"
 )
 
-var ErrInvalidRange = errors.New("choose 7, 30, 90, or 365 days, 0 for all time, or valid inclusive from/to dates")
+var ErrInvalidRange = errors.New("choose 7, 30, 90, 180, or 365 days, 0 for all time, or valid inclusive from/to dates")
 
 // ValidateRange is shared by overview and export.
 func ValidateRange(days int, from, to string) error {
@@ -22,7 +22,7 @@ func ValidateRange(days int, from, to string) error {
 		return nil
 	}
 	switch days {
-	case 0, 7, 30, 90, 365:
+	case 0, 7, 30, 90, 180, 365:
 		return nil
 	default:
 		return ErrInvalidRange
