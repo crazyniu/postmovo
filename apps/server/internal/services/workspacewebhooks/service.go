@@ -260,31 +260,17 @@ func (s *Service) Update(ctx context.Context, workspaceID, id string, change Upd
 
 // apply makes a change whose URL is already checked.
 func (s *Service) apply(webhook *models.WorkspaceWebhook, change Update) error {
-	var err error
+	err := s.applyHeaders(webhook, change)
+	if err != nil {
+		return err
+	}
 	if change.Name != nil {
 		if webhook.Name, err = checkName(*change.Name); err != nil {
 			return err
 		}
 	}
 	if change.URL != nil {
-		// A stored value goes only to the address it was entered for.
-		if *change.URL != webhook.URL && len(webhook.HeadersEncrypted) > 0 && keepsValue(change.Headers) {
-			return fmt.Errorf("%w: enter the header values again for the new URL", ErrInvalid)
-		}
 		webhook.URL = *change.URL
-	}
-	if change.Headers != nil {
-		present, err := s.headers(*webhook)
-		if err != nil {
-			return err
-		}
-		headers, err := checkHeaders(change.Headers, present)
-		if err != nil {
-			return err
-		}
-		if webhook.HeadersEncrypted, err = s.sealHeaders(headers); err != nil {
-			return err
-		}
 	}
 	if change.Events != nil {
 		if webhook.EventTypes, err = checkEvents(change.Events); err != nil {

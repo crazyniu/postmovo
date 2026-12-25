@@ -71,6 +71,28 @@ func keepsValue(headers []WebhookHeader) bool {
 	return headers == nil || slices.ContainsFunc(headers, func(header WebhookHeader) bool { return header.Value == nil })
 }
 
+// applyHeaders changes the headers of an endpoint that still has its present URL:
+// a stored value goes only to the address it was entered for.
+func (s *Service) applyHeaders(webhook *models.WorkspaceWebhook, change Update) error {
+	moved := change.URL != nil && *change.URL != webhook.URL
+	if moved && len(webhook.HeadersEncrypted) > 0 && keepsValue(change.Headers) {
+		return fmt.Errorf("%w: enter the header values again for the new URL", ErrInvalid)
+	}
+	if change.Headers == nil {
+		return nil
+	}
+	present, err := s.headers(*webhook)
+	if err != nil {
+		return err
+	}
+	headers, err := checkHeaders(change.Headers, present)
+	if err != nil {
+		return err
+	}
+	webhook.HeadersEncrypted, err = s.sealHeaders(headers)
+	return err
+}
+
 func (s *Service) sealHeaders(headers map[string]string) ([]byte, error) {
 	if len(headers) == 0 {
 		return nil, nil
