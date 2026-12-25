@@ -1,6 +1,7 @@
 package postmovoplanwatch
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -43,6 +44,8 @@ type watchTest struct {
 	watch   *Service
 	paddle  map[string]any
 	resumed []string
+	// mailsStay is the status a mail stays in instead of being delivered.
+	mailsStay string
 }
 
 func newWatchTest(t *testing.T) *watchTest {
@@ -103,7 +106,7 @@ func (test *watchTest) subscribe(status, cycle string, renews time.Time) {
 }
 
 // look runs a job of the watch twice, as a repeated one, and delivers what it
-// wrote.
+// wrote. It returns every mail so far, but none that failed.
 func (test *watchTest) look(jobType, payload string) []notifications.EmailMessage {
 	test.Helper()
 	for range 2 {
@@ -113,7 +116,15 @@ func (test *watchTest) look(jobType, payload string) []notifications.EmailMessag
 	require.NoError(test, test.db.NewSelect().Model(&jobs).Where("type = ?", notifications.JobTypeEmailDelivery).Scan(test.Context()))
 	test.box.mails = nil
 	for _, job := range jobs {
-		require.NoError(test, test.mails.HandleJob(test.Context(), job.Type, job.Payload))
+		status := cmp.Or(test.mailsStay, jobregistry.StatusCompleted)
+		if job.Status == jobregistry.StatusFailed || job.Status == jobregistry.StatusCompleted {
+			status = job.Status
+		}
+		if status == jobregistry.StatusCompleted {
+			require.NoError(test, test.mails.HandleJob(test.Context(), job.Type, job.Payload))
+		}
+		_, err := test.db.NewUpdate().Model((*models.Job)(nil)).Set("status = ?", status).Where("id = ?", job.ID).Exec(test.Context())
+		require.NoError(test, err)
 	}
 	return test.box.mails
 }
