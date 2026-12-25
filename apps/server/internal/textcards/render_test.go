@@ -2,11 +2,14 @@ package textcards
 
 import (
 	"bytes"
+	"image"
 	"image/jpeg"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/go-text/typesetting/di"
 	"github.com/stretchr/testify/require"
 )
 
@@ -55,6 +58,107 @@ func TestFontsCoverTheLanguagesPeopleWriteIn(t *testing.T) {
 	}
 }
 
+// A letter that joins the next one is drawn in another form than when it stands alone.
+func TestArabicLettersJoin(t *testing.T) {
+	t.Parallel()
+	faces, err := newFaces()
+	require.NoError(t, err)
+	for _, word := range []string{"نص", "يوم", "قهوة", "النافذة", "ديسمبر"} {
+		letters := []rune(word)
+		for _, run := range wrapText(word, faces, 64, 4000)[0].runs {
+			for _, glyph := range run.Glyphs {
+				letter := letters[glyph.TextIndex()]
+				alone, _ := run.Face.NominalGlyph(letter)
+				if strings.ContainsRune("نيق", letter) {
+					require.NotEqual(t, alone, glyph.GlyphID, "%q in %q", letter, word)
+				}
+			}
+		}
+	}
+}
+
+// wordsFromLeft lists the words of a line as they stand on the card, the leftmost first.
+func wordsFromLeft(body string, item line) []string {
+	var seen []rune
+	for _, run := range item.runs {
+		part := slices.Clone([]rune(body)[run.Runes.Offset : run.Runes.Offset+run.Runes.Count])
+		if run.Direction.Progression() == di.TowardTopLeft {
+			slices.Reverse(part)
+		}
+		seen = append(seen, part...)
+	}
+	words := strings.Fields(string(seen))
+	for i, word := range words {
+		if paragraphDirection([]rune(word)) == di.DirectionRTL {
+			letters := []rune(word)
+			slices.Reverse(letters)
+			words[i] = string(letters)
+		}
+	}
+	return words
+}
+
+func TestLinesRunTheWayTheirParagraphIsRead(t *testing.T) {
+	t.Parallel()
+	faces, err := newFaces()
+	require.NoError(t, err)
+	for _, test := range []struct {
+		body      string
+		fromRight bool
+		want      []string
+	}{
+		{"يوم 25 ديسمبر من 9:00 إلى 18:30.", true, []string{".18:30", "إلى", "9:00", "من", "ديسمبر", "25", "يوم"}},
+		{"25 نوفمبر – 25 ديسمبر 2026", true, []string{"2026", "ديسمبر", "25", "–", "نوفمبر", "25"}},
+		{"قهوة North Coffee جديدة", true, []string{"جديدة", "North", "Coffee", "قهوة"}},
+		{"שלום 2026!", true, []string{"!2026", "שלום"}},
+		{"Open from 9:00 يوم 25 ديسمبر only.", false, []string{"Open", "from", "9:00", "ديسمبر", "25", "يوم", "only."}},
+	} {
+		lines := wrapText(test.body, faces, 36, 4000)
+		require.Len(t, lines, 1)
+		require.Equal(t, test.fromRight, lines[0].rtl, test.body)
+		require.Equal(t, test.want, wordsFromLeft(test.body, lines[0]), test.body)
+	}
+}
+
+func TestArabicNameStandsBesideItsPicture(t *testing.T) {
+	t.Parallel()
+	images, err := Render(t.Context(), "Hello", "instagram.feed", DefaultStyle, Identity{Name: "مقهى"}, nil, 0)
+	require.NoError(t, err)
+	photo, err := jpeg.Decode(bytes.NewReader(images[0].JPEG))
+	require.NoError(t, err)
+	ink := 0
+	for y := 535; y < 590; y++ {
+		for x := 238; x < 380; x++ {
+			if r, _, _, _ := photo.At(x, y).RGBA(); r < 16000 {
+				ink++
+			}
+		}
+	}
+	require.Greater(t, ink, 50)
+}
+
+func TestInitialStandsInTheMiddleOfItsDisc(t *testing.T) {
+	t.Parallel()
+	for _, name := range []string{"Ivy", "Window Seat", "مقهى"} {
+		images, err := Render(t.Context(), "Hello", "instagram.feed", DefaultStyle, Identity{Name: name}, nil, 0)
+		require.NoError(t, err)
+		photo, err := jpeg.Decode(bytes.NewReader(images[0].JPEG))
+		require.NoError(t, err)
+		// The disc is (136, 539, 214, 617); the letter is the only dark ink on it.
+		var ink image.Rectangle
+		for y := 539; y < 617; y++ {
+			for x := 136; x < 214; x++ {
+				if r, _, _, _ := photo.At(x, y).RGBA(); r < 0x8000 {
+					ink = ink.Union(image.Rect(x, y, x+1, y+1))
+				}
+			}
+		}
+		require.False(t, ink.Empty(), name)
+		require.InDelta(t, 175, float64(ink.Min.X+ink.Max.X)/2, 3, "%s from the left, ink %v", name, ink)
+		require.InDelta(t, 578, float64(ink.Min.Y+ink.Max.Y)/2, 3, "%s from the top, ink %v", name, ink)
+	}
+}
+
 func TestAvatarPlaceholderFollowsCardColor(t *testing.T) {
 	t.Parallel()
 	defaultStyle, err := Parse(map[string]any{"text_card": "always", "text_card_shadow": false})
@@ -70,9 +174,9 @@ func TestAvatarPlaceholderFollowsCardColor(t *testing.T) {
 		require.Len(t, images, 1)
 		photo, err := jpeg.Decode(bytes.NewReader(images[0].JPEG))
 		require.NoError(t, err)
-		// Avatar rect is (136, top+54, 214, top+132); a short body makes
-		// cardHeight 380 and top (1350-380)/2 = 485, so the centre is (175, 578).
-		r, g, b, _ := photo.At(175, 578).RGBA()
+		// Avatar rect is (136, top+54, 214, top+132); a short body makes cardHeight 380 and
+		// top (1350-380)/2 = 485. The initial fills the centre (175, 578), the disc shows below it.
+		r, g, b, _ := photo.At(175, 605).RGBA()
 		return [3]int{int(r >> 8), int(g >> 8), int(b >> 8)}
 	}
 	near := func(got [3]int, want ...int) bool {
@@ -157,7 +261,7 @@ func TestAvatarPlaceholderContrastsAgainstPaperInBothAppearances(t *testing.T) {
 				r, g, b, _ := photo.At(x, y).RGBA()
 				return [3]int{int(r >> 8), int(g >> 8), int(b >> 8)}
 			}
-			disc := at(175, 578)
+			disc := at(175, 605)
 			paper := at(950, 685)
 			require.GreaterOrEqual(t, testContrast(disc, paper), 1.5, "disc %v must stay visible against paper %v", disc, paper)
 			darkest := [3]int{255, 255, 255}

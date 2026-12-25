@@ -9,9 +9,12 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/go-text/typesetting/di"
 	textfont "github.com/go-text/typesetting/font"
+	"github.com/go-text/typesetting/font/opentype"
 	"github.com/go-text/typesetting/shaping"
 	"golang.org/x/image/math/fixed"
+	"golang.org/x/text/unicode/bidi"
 )
 
 const textWidth = 808
@@ -66,6 +69,9 @@ func (fonts fontMap) rebind(lines []line) []line {
 	return result
 }
 
+// The Arabic font holds every weight in one file. The others are bold files.
+var bold = []textfont.Variation{{Tag: opentype.MustNewTag("wght"), Value: 700}}
+
 func newFaces() (fontMap, error) {
 	fonts, err := loadFonts()
 	if err != nil {
@@ -74,6 +80,7 @@ func newFaces() (fontMap, error) {
 	faces := make(fontMap, len(fonts))
 	for i, font := range fonts {
 		faces[i] = textfont.NewFace(font)
+		faces[i].SetVariations(bold)
 	}
 	return faces, nil
 }
@@ -140,6 +147,30 @@ func splitParagraphs(value string) []string {
 	return strings.Split(value, "\n")
 }
 
+// paragraphDirection is the way a paragraph is read: that of its first letter outside an isolate
+// (rules P2 and P3 of the Unicode bidirectional algorithm), so "25 ديسمبر" is read from the right.
+func paragraphDirection(text []rune) di.Direction {
+	isolates := 0
+	for _, char := range text {
+		properties, _ := bidi.LookupRune(char)
+		switch properties.Class() {
+		case bidi.LRI, bidi.RLI, bidi.FSI:
+			isolates++
+		case bidi.PDI:
+			isolates = max(0, isolates-1)
+		case bidi.L:
+			if isolates == 0 {
+				return di.DirectionLTR
+			}
+		case bidi.R, bidi.AL:
+			if isolates == 0 {
+				return di.DirectionRTL
+			}
+		}
+	}
+	return di.DirectionLTR
+}
+
 func wrapText(value string, faces fontMap, size, width int) []line {
 	return wrapParagraphs(splitParagraphs(value), faces, size, width, math.MaxInt)
 }
@@ -159,7 +190,8 @@ func wrapParagraphs(paragraphs []string, faces fontMap, size, width, limit int) 
 			continue
 		}
 		text := []rune(paragraph)
-		input := shaping.Input{Text: text, RunEnd: len(text), Size: fixed.I(size)}
+		direction := paragraphDirection(text)
+		input := shaping.Input{Text: text, RunEnd: len(text), Direction: direction, Size: fixed.I(size)}
 		inputs := segmenter.Split(input, faces)
 		runs := make(shaping.Line, len(inputs))
 		for i, input := range inputs {
@@ -167,7 +199,7 @@ func wrapParagraphs(paragraphs []string, faces fontMap, size, width, limit int) 
 			normalizeFallbackSpaces(&runs[i], text, faces[0], input.Size)
 		}
 		var wrapper shaping.LineWrapper
-		wrapper.Prepare(shaping.WrapConfig{Direction: runs[0].Direction}, text, shaping.NewSliceIterator(runs))
+		wrapper.Prepare(shaping.WrapConfig{Direction: direction}, text, shaping.NewSliceIterator(runs))
 		for {
 			if len(lines) == limit {
 				return nil
@@ -175,7 +207,7 @@ func wrapParagraphs(paragraphs []string, faces fontMap, size, width, limit int) 
 			wrapped, done := wrapper.WrapNextLine(width)
 			visual := append(shaping.Line(nil), wrapped.Line...)
 			sort.SliceStable(visual, func(i, j int) bool { return visual[i].VisualIndex < visual[j].VisualIndex })
-			item := line{runs: visual, rtl: bool(runs[0].Direction.Progression())}
+			item := line{runs: visual, rtl: direction == di.DirectionRTL}
 			for _, run := range visual {
 				item.width += run.Advance.Ceil()
 			}
