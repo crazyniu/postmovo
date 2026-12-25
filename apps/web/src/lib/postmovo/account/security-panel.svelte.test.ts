@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import { get } from 'svelte/store';
 import { client, type User } from '#lib/api/client.ts';
 import { auth } from '#lib/stores/auth.ts';
 import { accepted, clearPage, renderPage, type Answers } from '../kit/page.test-support.ts';
 import SecurityPanel from './security-panel.svelte';
+import ProfilePanel from './profile-panel.svelte';
 import '../../../routes/layout.css';
 
 const user = {
@@ -99,4 +101,39 @@ it('ends this session last when signing out everywhere', async () => {
 	expect(end).toHaveBeenLastCalledWith('/auth/sessions/{session_id}', {
 		params: { path: { session_id: 'this' } }
 	});
+});
+
+it('keeps both profile fields when independent saves finish in reverse response order', async () => {
+	const stored = { ...user };
+	const finish: (() => void)[] = [];
+	const patch = vi.spyOn(client, 'PATCH').mockImplementation(async (_url, options) => {
+		const change = options?.body;
+		if (change && typeof change === 'object') {
+			if ('display_name' in change && typeof change.display_name === 'string')
+				stored.display_name = change.display_name;
+			if ('username' in change && typeof change.username === 'string')
+				stored.username = change.username;
+		}
+		const result = accepted({ ...stored });
+		return new Promise((resolve) => finish.push(() => resolve(result)));
+	});
+	renderPage(ProfilePanel, answers);
+	await page.getByLabelText('Name', { exact: true }).fill('New Name');
+	await page.getByLabelText('Username', { exact: true }).fill('new_name');
+	await page.getByRole('button', { name: 'Save', exact: true }).first().click();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect.poll(() => finish.length).toBe(2);
+	finish[1]();
+	await expect.poll(() => get(auth).user?.username).toBe('new_name');
+	finish[0]();
+	await expect.poll(() => patch.mock.calls.map(([, options]) => options?.body)).toEqual([
+		{ display_name: 'New Name' },
+		{ username: 'new_name' }
+	]);
+	await expect.poll(() => get(auth).user).toMatchObject({
+		display_name: 'New Name',
+		username: 'new_name'
+	});
+	await expect.element(page.getByLabelText('Name', { exact: true })).toHaveValue('New Name');
+	await expect.element(page.getByLabelText('Username', { exact: true })).toHaveValue('new_name');
 });

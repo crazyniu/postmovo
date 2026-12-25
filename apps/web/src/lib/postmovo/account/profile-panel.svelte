@@ -22,13 +22,17 @@
 		const before = get(auth).user;
 		if (!identity || !before) return;
 		const result = await client.PATCH('/auth/profile', {
-			body: { display_name: before.display_name, username: before.username, ...change }
+			body: change
 		});
 		if (result.error !== undefined) throw apiProblem(result);
 		const now = get(auth).user;
 		if (!now || !auth.isIdentityCurrent(identity)) return;
 		const { display_name, username } = result.data;
-		auth.setUser({ ...now, display_name, username });
+		auth.setUser({
+			...now,
+			...(change.display_name !== undefined && { display_name }),
+			...(change.username !== undefined && { username })
+		});
 		autosave?.markSaved();
 	}
 
