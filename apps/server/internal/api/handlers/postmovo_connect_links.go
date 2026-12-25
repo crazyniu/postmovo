@@ -21,7 +21,6 @@ import (
 	"net/url"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -31,6 +30,7 @@ import (
 	"github.com/openpost/backend/internal/api/middleware"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
+	"github.com/openpost/backend/internal/services/account_saver"
 	"github.com/openpost/backend/internal/services/providerreadiness"
 	"github.com/openpost/backend/internal/services/workspaceaccess"
 	"github.com/openpost/backend/internal/services/workspacewebhooks"
@@ -570,12 +570,8 @@ func (h *ConnectLinksHandler) selectAccounts(ctx context.Context, input *SelectC
 	linkCtx := connectLinkContext(ctx, link)
 	selection := &CompleteAccountSelectionInput{ConnectionID: link.SelectionID}
 	selection.Body.SelectionIDs = input.Body.SelectionIDs
-	completed, err := h.oauth.completeAccountSelection(linkCtx, selection)
-	if err != nil {
+	if _, err := h.oauth.completeAccountSelection(linkCtx, selection); err != nil {
 		return nil, err
-	}
-	if err := h.oauth.completeConnectLink(ctx, link, completed.Body.AccountIDs); err != nil {
-		return nil, huma.Error500InternalServerError("failed to finish connecting")
 	}
 	return h.page(ctx, &ConnectPageInput{Token: input.Token, ConnectCookie: input.ConnectCookie})
 }
@@ -603,40 +599,30 @@ func connectReturnURL(link models.ConnectLink) string {
 }
 
 // connectLinkContext acts as the link's creator, scoped to its workspace, the
-// way the creator's own API key would.
+// way the creator's own API key would. Accounts saved under it use the link up
+// in the same transaction.
 func connectLinkContext(ctx context.Context, link models.ConnectLink) context.Context {
 	ctx = context.WithValue(ctx, middleware.UserIDKey, link.CreatedByID)
 	ctx = context.WithValue(ctx, middleware.WorkspaceIDKey, link.WorkspaceID)
-	return context.WithValue(ctx, connectLinkKey{}, &connectLinkRun{id: link.ID, attempt: link.BrowserHash})
+	ctx = account_saver.WithSavedTogether(ctx, func(ctx context.Context, tx bun.Tx, accounts []*models.SocialAccount) error {
+		return useConnectLink(ctx, tx, link, accounts)
+	})
+	return context.WithValue(ctx, connectLinkKey{}, connectLinkRun{id: link.ID, attempt: link.BrowserHash})
 }
 
 type connectLinkKey struct{}
 
-// connectLinkRun carries a link through an OAuth start or callback and
-// collects the accounts the callback saves.
+// connectLinkRun carries a link through an OAuth start or callback.
 type connectLinkRun struct {
 	id string
 	// attempt is the browser hash of the start this run belongs to: each start
 	// makes a new one, so it also tells an older sign-in from the current one.
-	attempt  string
-	mu       sync.Mutex
-	accounts []string
+	attempt string
 }
 
 func connectAttemptFromContext(ctx context.Context) (linkID, attempt string) {
-	if run, ok := ctx.Value(connectLinkKey{}).(*connectLinkRun); ok {
-		return run.id, run.attempt
-	}
-	return "", ""
-}
-
-// recordConnectedAccount notes an account a connect link's callback saved.
-func recordConnectedAccount(ctx context.Context, accountID string) {
-	if run, ok := ctx.Value(connectLinkKey{}).(*connectLinkRun); ok {
-		run.mu.Lock()
-		run.accounts = append(run.accounts, accountID)
-		run.mu.Unlock()
-	}
+	run, _ := ctx.Value(connectLinkKey{}).(connectLinkRun)
+	return run.id, run.attempt
 }
 
 func (h *OAuthHandler) connectPageURL(token string) string {
@@ -689,10 +675,9 @@ func (h *OAuthHandler) finishConnectLinkCallback(
 		resp.Body(capture)
 		location = capture.location
 	}
-	run, _ := ctx.Value(connectLinkKey{}).(*connectLinkRun)
 	switch {
-	case len(run.accounts) > 0:
-		err = h.completeConnectLink(ctx, *link, run.accounts)
+	case connectLocationParam(location, "new_channels") != "":
+		return page, nil // the save used the link up
 	case strings.Contains(location, "status=selection_required"):
 		err = h.selectingConnectLink(ctx, *link, connectLocationParam(location, "connection_id"))
 	default:
@@ -766,22 +751,25 @@ func (h *OAuthHandler) selectingConnectLink(ctx context.Context, link models.Con
 	return h.updateConnectLink(ctx, link, connectLinkSelecting, selectionID, "")
 }
 
-// completeConnectLink marks a link used and tells the workspace's webhooks.
-// The accounts are saved by now, so it asks only that nothing completed the
-// link before: a start or an expiry in the meantime must not hide them.
-func (h *OAuthHandler) completeConnectLink(ctx context.Context, link models.ConnectLink, accountIDs []string) error {
+// useConnectLink marks a link used and tells the workspace's webhooks, in the
+// transaction that saves its accounts. A link works once, and revoking it moves
+// its end: either way the sign-in under way saves nothing. A newer start, or the
+// link's end passing by itself, does not undo what the network just granted.
+func useConnectLink(ctx context.Context, tx bun.Tx, link models.ConnectLink, accounts []*models.SocialAccount) error {
 	now := time.Now().UTC()
-	return h.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
-		result, err := tx.NewUpdate().Model((*models.ConnectLink)(nil)).
-			Set("status = ?", connectLinkConnected).Set("account_ids = ?", strings.Join(accountIDs, " ")).
-			Set("selection_id = ''").Set("error_reason = ''").Set("completed_at = ?", now).Set("updated_at = ?", now).
-			Where("id = ? AND status <> ?", link.ID, connectLinkConnected).Exec(ctx)
-		if err != nil {
-			return err
-		}
-		if rows, _ := result.RowsAffected(); rows == 0 {
-			return nil
-		}
-		return workspacewebhooks.EnqueueConnection(ctx, tx, link.WorkspaceID, link.ID, accountIDs, now)
-	})
+	accountIDs := make([]string, 0, len(accounts))
+	for _, account := range accounts {
+		accountIDs = append(accountIDs, account.ID)
+	}
+	result, err := tx.NewUpdate().Model((*models.ConnectLink)(nil)).
+		Set("status = ?", connectLinkConnected).Set("account_ids = ?", strings.Join(accountIDs, " ")).
+		Set("selection_id = ''").Set("error_reason = ''").Set("completed_at = ?", now).Set("updated_at = ?", now).
+		Where("id = ? AND status <> ? AND expires_at = ?", link.ID, connectLinkConnected, link.ExpiresAt).Exec(ctx)
+	if err != nil {
+		return err
+	}
+	if rows, err := result.RowsAffected(); err != nil || rows != 1 {
+		return huma.Error409Conflict("This link has expired or has already been used.")
+	}
+	return workspacewebhooks.EnqueueConnection(ctx, tx, link.WorkspaceID, link.ID, accountIDs, now)
 }

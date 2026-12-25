@@ -104,7 +104,6 @@ func (h *OAuthHandler) saveCloudChannels(
 	}
 	saved := savedChannels{first: accounts[0].ClaimedFirst}
 	for _, account := range accounts {
-		recordConnectedAccount(ctx, account.ID)
 		saved.ids = append(saved.ids, account.ID)
 	}
 	return saved, nil

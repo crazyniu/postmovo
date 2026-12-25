@@ -3,6 +3,7 @@
 import { client } from '#lib/api/client.ts';
 import { apiProblem, toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
+import { whileSamePerson } from '#lib/query/authorization-boundary.ts';
 import type { WorkspaceInvitation } from '#lib/settings/settings-data.ts';
 import { inviteLinkNote, type TeamRole } from './members.ts';
 
@@ -50,7 +51,7 @@ export async function invitePeople(
 	role: TeamRole
 ): Promise<InviteResult[]> {
 	const results: InviteResult[] = [];
-	for (const email of addresses) {
+	for (const email of whileSamePerson(addresses)) {
 		try {
 			const result = await client.POST('/workspaces/{id}/invitations', {
 				params: { path: { id: workspaceId } },

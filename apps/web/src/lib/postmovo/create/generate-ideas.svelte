@@ -14,6 +14,7 @@
 		discoverPublicationOpportunities,
 		type PublicationOpportunity
 	} from '#lib/post-builder/client.ts';
+	import { whileSamePerson } from '#lib/query/authorization-boundary.ts';
 	import { saveNote } from '#lib/scratchpad/client.ts';
 	import { showToast } from '#lib/toast.ts';
 	import FormSection from '../kit/form-section.svelte';
@@ -72,7 +73,7 @@
 		saving = true;
 		failure = '';
 		try {
-			for (const idea of ideas.filter((option) => kept.includes(option.id))) {
+			for (const idea of whileSamePerson(ideas.filter((option) => kept.includes(option.id)))) {
 				await saveNote({ workspace_id: workspaceId, text: idea.title, draft_text: idea.hook });
 			}
 			showToast(m.postmovo_ideas_added(), 'success');

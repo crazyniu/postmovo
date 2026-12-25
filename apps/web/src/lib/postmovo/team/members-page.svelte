@@ -99,14 +99,14 @@
 	/** One change to the team, for the workspace and the person it began with. */
 	async function change(
 		context: string,
-		run: (workspace: string) => Promise<void>
+		run: (workspace: string, current: () => boolean) => Promise<void>
 	): Promise<DestructiveActionOutcome> {
 		const workspace = workspaceId;
 		busy = true;
 		const result = await runScopedMutation({
 			context,
 			isCurrent: () => workspaceId === workspace,
-			run: () => run(workspace)
+			run: (scope) => run(workspace, () => scope.current())
 		});
 		busy = false;
 		// Leaving the workspace, or a newer one on screen, ends the change too.
@@ -203,19 +203,21 @@
 	openNewFromAddress(() => canInvite, invite);
 	async function sendInvitations(addresses: string[], role: TeamRole): Promise<InviteResult[]> {
 		let sent: InviteResult[] = [];
-		await change(m.settings_invite_failed(), async (workspace) => {
-			sent = await invitePeople(workspace, addresses, role);
+		await change(m.settings_invite_failed(), async (workspace, current) => {
+			const results = await invitePeople(workspace, addresses, role);
+			if (current()) sent = results;
 			await reload(workspace);
 		});
 		return sent;
 	}
 	function resendInvitation(invitation: WorkspaceInvitation) {
-		return change(m.settings_invite_failed(), async (workspace) => {
+		return change(m.settings_invite_failed(), async (workspace, current) => {
 			const result = await client.POST('/workspaces/{id}/invitations/{invitation_id}/resend', {
 				params: { path: { id: workspace, invitation_id: invitation.id } }
 			});
 			throwIfProblem(result, m.settings_invite_failed());
 			if (!result.data) throw new Error(m.settings_invite_failed());
+			if (!current()) return;
 			showToast(m.settings_invitation_resent(), 'success');
 			// The new link comes once: the dialog shows it.
 			inviteResults = [invited(invitation.email, result.data)];

@@ -63,6 +63,15 @@ export function queryMutationSessionIsCurrent(session: QueryMutationSession): bo
 	return boundary.isIdentityCurrent?.(session.authorizationIdentity) ?? false;
 }
 
+/** The steps one person asked for: none is taken once somebody else is signed in. */
+export function* whileSamePerson<T>(steps: Iterable<T>): Generator<T, void> {
+	const session = captureQueryMutationSession();
+	for (const step of steps) {
+		if (!queryMutationSessionIsCurrent(session)) return;
+		yield step;
+	}
+}
+
 export function settleQueryMutationSession(
 	session: QueryMutationSession,
 	response: Pick<Response, 'status' | 'headers'>

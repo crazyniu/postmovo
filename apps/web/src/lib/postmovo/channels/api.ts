@@ -2,6 +2,7 @@
 import { client } from '#lib/api/client.ts';
 import { apiProblem } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
+import { whileSamePerson } from '#lib/query/authorization-boundary.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { refreshPublishViews } from '../publish/api.ts';
@@ -88,7 +89,7 @@ export async function addSlots(
 	minute: number
 ) {
 	try {
-		for (const day of days) {
+		for (const day of whileSamePerson(days)) {
 			await ensure(
 				client.POST('/posting-schedules', {
 					body: {
@@ -111,7 +112,8 @@ export async function addSlots(
 
 export async function removeSlots(workspaceId: string, channelId: string, ids: readonly string[]) {
 	try {
-		for (let start = 0; start < ids.length; start += 7) {
+		const starts = Array.from({ length: Math.ceil(ids.length / 7) }, (_, batch) => batch * 7);
+		for (const start of whileSamePerson(starts)) {
 			await ensure(
 				client.POST('/posting-schedules/batch-delete', {
 					body: { workspace_id: workspaceId, ids: ids.slice(start, start + 7) }
@@ -130,7 +132,7 @@ export async function setSlotsActive(
 	active: boolean
 ) {
 	try {
-		for (const id of ids) {
+		for (const id of whileSamePerson(ids)) {
 			await ensure(
 				client.PATCH('/posting-schedules/{id}', {
 					params: { path: { id } },

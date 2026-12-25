@@ -2,9 +2,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import { client } from '#lib/api/client.ts';
+import { registerQueryAuthorizationBoundary } from '#lib/query/authorization-boundary.ts';
 import { accepted, clearPage, inApp, serve } from '../kit/page.test-support.ts';
 import ConnectLinksDrawer from './connect-links-drawer.svelte';
 import ConnectPage from './connect-page.svelte';
+import { createConnectLink } from './links.ts';
 import '../../../routes/layout.css';
 
 // oxlint-disable-next-line anti-slop/no-module-mocking
@@ -38,6 +40,7 @@ beforeEach(async () => {
 	});
 });
 afterEach(() => {
+	registerQueryAuthorizationBoundary(undefined);
 	vi.unstubAllGlobals();
 	clearPage();
 });
@@ -77,6 +80,45 @@ it('makes a link for one network and copies it, and copies or revokes only one t
 	expect(revoke).toHaveBeenCalledWith('/connect-links/{id}', {
 		params: { path: { id: 'open' }, query: { workspace_id: 'workspace-1' } }
 	});
+});
+
+it('keeps a link that arrives late from the person who signed in meanwhile', async () => {
+	let person = 'mia';
+	registerQueryAuthorizationBoundary({
+		captureIdentity: () => ({ userID: person, epoch: 1 }),
+		isIdentityCurrent: (identity) => identity?.userID === person,
+		settleUnauthorized: () => {}
+	});
+	const copied = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+	vi.spyOn(client, 'POST').mockImplementation(async () => {
+		person = 'noah';
+		return accepted({ url: 'https://app.example/connect/new' });
+	});
+	expect(await createConnectLink('workspace-1', [])).toBe(false);
+	expect(copied).not.toHaveBeenCalled();
+});
+
+it('shows that a link ended while its pages were chosen', async () => {
+	const choosing = {
+		workspace_name: 'Little Joy',
+		status: 'selecting',
+		platforms: ['facebook'],
+		platform: 'facebook',
+		options: [{ id: 'page-1', display_name: 'North Coffee' }],
+		return_url: '',
+		return_host: '',
+		expires_at: '2027-01-01T00:00:00Z'
+	};
+	let status = 'selecting';
+	vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+		if (init?.method !== 'POST') return Response.json({ ...choosing, status });
+		status = 'expired';
+		return Response.json({}, { status: 409 });
+	});
+	await render(ConnectPage);
+	await page.getByRole('checkbox').first().click();
+	await page.getByRole('button', { name: 'Connect' }).click();
+	await expect.element(page.getByText('Ask Little Joy for a new one.')).toBeVisible();
 });
 
 it('ends on its own page when the link came from no site', async () => {

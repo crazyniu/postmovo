@@ -4,6 +4,10 @@ import { client } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
 import { apiProblem, toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
+import {
+	captureQueryMutationSession,
+	queryMutationSessionIsCurrent
+} from '#lib/query/authorization-boundary.ts';
 import { queryClient } from '#lib/query/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 import { showToast } from '#lib/toast.ts';
@@ -43,12 +47,16 @@ export function connectLinksQueryOptions(workspaceId: string) {
 const refresh = (workspaceId: string) =>
 	queryClient.invalidateQueries({ queryKey: queryKey(workspaceId) });
 
-/** Makes a link and copies it; without networks it offers every one. */
+/**
+ * Makes a link and copies it; without networks it offers every one. A link that
+ * arrives when somebody else is signed in by now is not handed to them.
+ */
 export async function createConnectLink(
 	workspaceId: string,
 	platforms: readonly string[],
 	days: number = usualConnectLinkDays
 ): Promise<boolean> {
+	const session = captureQueryMutationSession();
 	try {
 		const result = await client.POST('/connect-links', {
 			body: {
@@ -58,11 +66,13 @@ export async function createConnectLink(
 			}
 		});
 		if (!result.data) throw apiProblem(result);
+		if (!queryMutationSessionIsCurrent(session)) return false;
 		void refresh(workspaceId);
 		await copyText(result.data.url ?? '');
 		return true;
 	} catch (cause) {
-		showToast(toUserMessage(cause, m.postmovo_connect_link_create_failed()), 'error');
+		if (queryMutationSessionIsCurrent(session))
+			showToast(toUserMessage(cause, m.postmovo_connect_link_create_failed()), 'error');
 		return false;
 	}
 }

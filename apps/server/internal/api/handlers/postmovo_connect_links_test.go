@@ -394,6 +394,62 @@ func TestConnectLinkMadeInTheApp(t *testing.T) {
 	require.Equal(t, []string{"expired", ""}, []string{links[0].Status, links[0].URL})
 }
 
+// interruptedSignIn runs something else between a network's answer and the save.
+type interruptedSignIn struct {
+	*directOAuthTestAdapter
+	beforeSave func()
+}
+
+func (a *interruptedSignIn) GetProfile(ctx context.Context, accessToken string) (*platform.UserProfile, error) {
+	a.beforeSave()
+	return a.directOAuthTestAdapter.GetProfile(ctx, accessToken)
+}
+
+// Whoever revokes a link is told that it has ended: a sign-in under way at that
+// moment must not add a channel afterwards, and neither must one whose link
+// somebody else has used by then.
+func TestConnectLinkThatEndsDuringASignInSavesNothing(t *testing.T) {
+	t.Parallel()
+	revoke := func(c *connectLinkTest, id string) {
+		rec := c.request(http.MethodDelete, "/api/v1/connect-links/"+id+"?workspace_id=ws-1", nil, true, "")
+		require.Equal(c.t, http.StatusNoContent, rec.Code, rec.Body.String())
+	}
+	use := func(c *connectLinkTest, id string) {
+		_, err := c.db.ExecContext(c.t.Context(), "UPDATE connect_links SET status = 'connected', completed_at = now() WHERE id = ?", id)
+		require.NoError(c.t, err)
+	}
+	ended := func(c *connectLinkTest, token, status string) {
+		require.Equal(c.t, status, c.page(token).Status)
+		count, err := c.db.NewSelect().Model((*models.SocialAccount)(nil)).Where("workspace_id = 'ws-1'").Count(c.t.Context())
+		require.NoError(c.t, err)
+		require.Zero(c.t, count)
+	}
+	for status, end := range map[string]func(*connectLinkTest, string){"expired": revoke, "connected": use} {
+		t.Run(status+" while signing in", func(t *testing.T) {
+			t.Parallel()
+			adapter := &interruptedSignIn{directOAuthTestAdapter: &directOAuthTestAdapter{}}
+			c := newConnectLinkTest(t, "threads", adapter)
+			link, token := c.createLink("threads")
+			adapter.beforeSave = func() { end(c, link.ID) }
+			state, cookie := c.start(token, "threads")
+			c.callback("threads", state, cookie)
+			ended(c, token, status)
+		})
+		t.Run(status+" while choosing pages", func(t *testing.T) {
+			t.Parallel()
+			adapter := &selectionTestAdapter{}
+			c := newConnectLinkTest(t, "facebook", adapter)
+			link, token := c.createLink("facebook")
+			state, cookie := c.start(token, "facebook")
+			c.callback("facebook", state, cookie)
+			adapter.onSelect = func() { end(c, link.ID) }
+			rec := c.request(http.MethodPost, "/api/v1/connect/"+token+"/selection", map[string]any{"selection_ids": []string{"page-2"}}, false, cookie)
+			require.Equal(t, http.StatusConflict, rec.Code, rec.Body.String())
+			ended(c, token, status)
+		})
+	}
+}
+
 func TestConnectLinksNeedTheRightToConnect(t *testing.T) {
 	t.Parallel()
 	c := newConnectLinkTest(t, "threads", &directOAuthTestAdapter{})
