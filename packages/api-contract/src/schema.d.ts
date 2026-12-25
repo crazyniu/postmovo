@@ -5842,6 +5842,8 @@ export interface components {
             readonly $schema?: string;
             /** @description Whether the request has a credential authorized for application bootstrap */
             authenticated: boolean;
+            /** @description Workspaces the person can't open for now because their plan covers fewer people */
+            paused_workspaces?: components["schemas"]["PausedWorkspace"][];
             selected_workspace_id: string | null;
             selected_workspace_settings: components["schemas"]["AppBootstrapWorkspaceSettings"];
             user: components["schemas"]["AppBootstrapUserProfile"];
@@ -9451,6 +9453,11 @@ export interface components {
             readonly $schema?: string;
             action: string;
             password: string;
+        };
+        PausedWorkspace: {
+            avatar_url: string;
+            id: string;
+            name: string;
         };
         PlaceIdeasInputBody: {
             /**

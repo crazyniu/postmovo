@@ -109,6 +109,50 @@ func TestAppBootstrapFailsClosedWhenAuthenticationIsUnavailable(t *testing.T) {
 	})
 }
 
+func TestAppBootstrapNamesWorkspacesASmallerPlanPaused(t *testing.T) {
+	t.Parallel()
+	db := testdb.New(t)
+	now := time.Now().UTC()
+	insert := func(rows ...any) {
+		for _, row := range rows {
+			_, err := db.NewInsert().Model(row).Exec(t.Context())
+			require.NoError(t, err)
+		}
+	}
+	member := func(workspaceID, status string, pausedAt time.Time) *models.WorkspaceMember {
+		return &models.WorkspaceMember{
+			WorkspaceID: workspaceID, UserID: "guest", Role: models.WorkspaceRoleEditor, Status: status, PlanPausedAt: pausedAt,
+		}
+	}
+	insert(
+		&models.User{ID: "guest", Email: "guest@example.com", CreatedAt: now},
+		&models.Workspace{ID: "own", Name: "My workspace", CreatedAt: now},
+		&models.Workspace{ID: "team", Name: "Team", CreatedAt: now},
+		&models.Workspace{ID: "left", Name: "Removed by an administrator", CreatedAt: now},
+		member("own", models.WorkspaceMemberStatusActive, time.Time{}),
+		member("team", models.WorkspaceMemberStatusInactive, now),
+		member("left", models.WorkspaceMemberStatusInactive, time.Time{}),
+	)
+	tokens := apitokens.NewService(db)
+	bootstrap := func(workspaceID string) AppBootstrapOutput {
+		token, err := tokens.GenerateTokenWithOptions(t.Context(), "guest", "Test", apitokens.ScopeCLI, apitokens.GenerateOptions{WorkspaceID: workspaceID})
+		require.NoError(t, err)
+		e := echo.New()
+		api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("Test", "1.0.0"))
+		authenticator := middleware.NewCompositeServiceWithSessions(authservice.NewService("bootstrap-test-secret"), tokens, nil)
+		NewAppBootstrapHandler(db, authenticator, AccountPolicy{}, nil).RegisterRoutes(api)
+		response := getAppBootstrap(t, e, token.Token)
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+		return decodeAppBootstrap(t, response)
+	}
+
+	all := bootstrap("")
+	require.Len(t, all.Body.Workspaces, 1)
+	require.Equal(t, "own", all.Body.Workspaces[0].WorkspaceID)
+	require.Equal(t, []PausedWorkspace{{ID: "team", Name: "Team"}}, all.Body.PausedWorkspaces)
+	require.Empty(t, bootstrap("own").Body.PausedWorkspaces, "a key for one workspace names no other")
+}
+
 func getAppBootstrap(
 	t *testing.T,
 	e *echo.Echo,

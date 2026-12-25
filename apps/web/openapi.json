@@ -1516,6 +1516,13 @@
 						"description": "Whether the request has a credential authorized for application bootstrap",
 						"type": "boolean"
 					},
+					"paused_workspaces": {
+						"description": "Workspaces the person can't open for now because their plan covers fewer people",
+						"items": {
+							"$ref": "#/components/schemas/PausedWorkspace"
+						},
+						"type": "array"
+					},
 					"selected_workspace_id": {
 						"type": ["string", "null"]
 					},
@@ -9508,6 +9515,22 @@
 					}
 				},
 				"required": ["action", "password"],
+				"type": "object"
+			},
+			"PausedWorkspace": {
+				"additionalProperties": false,
+				"properties": {
+					"avatar_url": {
+						"type": "string"
+					},
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					}
+				},
+				"required": ["id", "name", "avatar_url"],
 				"type": "object"
 			},
 			"PlaceIdeasInputBody": {
