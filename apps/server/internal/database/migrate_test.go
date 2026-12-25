@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -166,6 +167,49 @@ func TestMigrateRefusesADatabaseWithAnUnknownSchemaVersion(t *testing.T) {
 	require.ErrorContains(t, err, "does not know")
 	err = database.MigrateWithExtraFiles(t.Context(), db, map[string]string{formatName(kept, "shared"): `SELECT 1;`})
 	require.ErrorContains(t, err, fmt.Sprintf("schema version %d, which this OpenPost binary does not know", removed))
+}
+
+// Going back to the version before has to work after a file that only adds.
+func TestMigrateStartsOnANewerDatabaseThatKeepsItWorking(t *testing.T) {
+	t.Parallel()
+	db := testdb.Open(t, testdb.NewEmptyURL(t))
+	next := nextVersion(t)
+	require.NoError(t, database.MigrateWithExtraFiles(t.Context(), db, map[string]string{
+		formatName(next, "adds"): "-- rollback: safe\nCREATE TABLE rollback_probe (id integer);",
+	}))
+	require.NoError(t, database.Migrate(t.Context(), db), "the version before starts")
+	require.NoError(t, database.RequireCurrentSchema(t.Context(), db))
+
+	require.NoError(t, database.MigrateWithExtraFiles(t.Context(), db, map[string]string{
+		formatName(next, "adds"):      "-- rollback: safe\nCREATE TABLE rollback_probe (id integer);",
+		formatName(next+1, "removes"): "-- rollback: unsafe\nDROP TABLE rollback_probe;",
+	}), "and the newer one can come back")
+	require.ErrorContains(t, database.Migrate(t.Context(), db), fmt.Sprintf("schema version %d", next+1))
+}
+
+func TestSchemaFilesSayWhetherARollbackIsSafe(t *testing.T) {
+	t.Parallel()
+	for body, want := range map[string]string{
+		"CREATE TABLE a (id text);":                                                            "must say whether",
+		"-- rollback: safe\nALTER TABLE a DROP COLUMN b;":                                      "DROP COLUMN",
+		"-- rollback: safe\nALTER TABLE a RENAME COLUMN b TO c;":                               "RENAME",
+		"-- rollback: safe\nALTER TABLE a ALTER COLUMN b SET NOT NULL;":                        "SET NOT NULL",
+		"-- rollback: safe\nALTER TABLE a ALTER COLUMN b TYPE bigint;":                         "TYPE",
+		"-- rollback: safe\nALTER TABLE a ADD COLUMN b text NOT NULL;":                         "required column",
+		"-- rollback: safe\nALTER TABLE a ADD CONSTRAINT c CHECK (b > 0);":                     "ADD CONSTRAINT",
+		"-- rollback: safe\nCREATE UNIQUE INDEX i ON a (b);":                                   "unique",
+		"-- rollback: unsafe\nDROP TABLE a;":                                                   "",
+		"-- rollback: safe\nCREATE TABLE a (b text NOT NULL); CREATE UNIQUE INDEX i ON a (b);": "",
+		"-- Nothing is dropped: no DROP TABLE.\n-- rollback: safe\nALTER TABLE a ADD COLUMN b boolean NOT NULL DEFAULT false, ADD COLUMN c text;": "",
+	} {
+		safe, err := database.RollbackSafe(nextVersion(t)+9053, body)
+		if want != "" {
+			require.ErrorContains(t, err, want, body)
+			continue
+		}
+		require.NoError(t, err, body)
+		require.Equal(t, !strings.Contains(body, "unsafe"), safe, body)
+	}
 }
 
 func TestConcurrentMigrationsSerializeOnTheAdvisoryLock(t *testing.T) {

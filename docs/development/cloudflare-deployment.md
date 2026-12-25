@@ -19,7 +19,24 @@ Merging into `dev/postmovo-brand` deploys. When CI passes on the trunk, it compa
 - The workflow applies pending schema files to the live database before it switches to the new version. When a file fails, or the live database is newer than the version, the deployment stops and the live version keeps running.
 - The workflows need the repository secrets `CLOUDFLARE_DEPLOY_TOKEN` and `OPENPOST_DATABASE_URL` (app; the same address as on the Worker, so change both together) and `CLOUDFLARE_PAGES_TOKEN` (site, Pages write only).
 
-To roll back the app, run the `Deploy app` job of an earlier CI run again (`gh run rerun --job <id>`). `wrangler rollback` changes the Worker only, not the server behind it. For the site, choose an earlier deployment in Cloudflare Pages. Schema files are not rolled back, and a version does not start on a database with a schema file it does not know: after such a file ran, correct the change on the trunk instead. Revert the change on the trunk as well, or the next merge deploys it again.
+## Roll back
+
+A deployment runs the server image and the Worker of one commit, so going back means deploying the earlier commit again. `wrangler rollback` changes the Worker only, not the server behind it.
+
+1. Find the last good CI run on the trunk, and its `Deploy app` job:
+
+   ```sh
+   gh run list --workflow ci.yml --branch dev/postmovo-brand --status success
+   gh run view <run> --json jobs --jq '.jobs[] | select(.name | startswith("Deploy app")) | "\(.databaseId) \(.name)"'
+   ```
+
+2. Run that job again: `gh run rerun --job <id>`. It builds the image of the old commit, checks it, and switches once it starts on the live database. This takes about six minutes.
+3. `https://app.postmovo.com/api/v1/version` names the old commit when it is done.
+4. Revert the change on the trunk, or the next merge deploys it again.
+
+Schema files are not rolled back. The older version starts when every file it does not know is marked `-- rollback: safe` (see [Database](postmovo-fork.md#database)). After an `unsafe` one the job stops at "Update the live database", the live version keeps running, and the fault has to be corrected on the trunk.
+
+For the site, choose an earlier deployment in Cloudflare Pages.
 
 ## Secrets
 
