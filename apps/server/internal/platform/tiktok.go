@@ -829,17 +829,13 @@ func (t *TikTokAdapter) ResolveAccountPublishingCapabilities(ctx context.Context
 	if err != nil {
 		return AccountCapabilityResult{}, err
 	}
-	privacy := make([]DestinationOption, 0, len(info.PrivacyLevelOptions))
-	for _, option := range info.PrivacyLevelOptions {
-		privacy = append(privacy, DestinationOption{Value: option, Label: tiktokPrivacyLabel(option)})
-	}
 	return AccountCapabilityResult{
 		Revision:  "tiktok-creator-info-v2",
 		PostingAs: strings.TrimSpace(info.CreatorNickname),
 		Options: map[string][]DestinationOption{
-			"tiktok_privacy_levels": privacy,
+			tiktokPrivacyLevels: info.privacyOptions(),
 		},
-		CompleteOptionSources: []string{"tiktok_privacy_levels"},
+		CompleteOptionSources: []string{tiktokPrivacyLevels},
 		Constraints: map[string]interface{}{
 			"max_video_duration_seconds": info.MaxVideoDurationSec,
 		},
