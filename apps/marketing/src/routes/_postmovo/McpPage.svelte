@@ -23,7 +23,16 @@
 	import TerminalMock from './TerminalMock.svelte';
 	import { reveal } from './motion';
 	import { pricingLine } from './pricing';
-	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, mcpUrl, setupPrompt, signupUrl } from './site';
+	import {
+		agentDocsUrl,
+		agents,
+		channelList,
+		docsLinks,
+		docsUrl,
+		mcpUrl,
+		setupPrompt,
+		signupUrl
+	} from './site';
 
 	const mcpAgents = agents.filter((agent) => agent.slug !== 'grok-bot');
 	const featured = ['claude', 'chatgpt', 'cursor'].flatMap(

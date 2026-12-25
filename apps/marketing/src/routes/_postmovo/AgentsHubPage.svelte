@@ -19,7 +19,15 @@
 	import TerminalMock from './TerminalMock.svelte';
 	import { reveal } from './motion';
 	import { pricingLine } from './pricing';
-	import { agentDocsUrl, agents, channelList, docsLinks, docsUrl, setupPrompt, signupUrl } from './site';
+	import {
+		agentDocsUrl,
+		agents,
+		channelList,
+		docsLinks,
+		docsUrl,
+		setupPrompt,
+		signupUrl
+	} from './site';
 
 	const makers = [
 		{ name: 'OpenAI', slugs: ['chatgpt', 'codex'] },
@@ -169,7 +177,7 @@
 		label="PostMovo for AI agents"
 		title="AI Agent Social Media Posting"
 		bullets={[
-			'One prompt sets it up in any agent',
+			'One prompt sets it up in any MCP client',
 			'MCP server, CLI and API for any other agent',
 			`Draft, schedule and publish to ${channelList.length} networks`
 		]}
@@ -240,8 +248,8 @@
 			<div class="pm-sec-head" use:reveal>
 				<h2 id="pm-hub-agents">Which AI agents can post to social media with PostMovo?</h2>
 				<p>
-					The same prompt works in all of them. Each agent also has its own guide, if you want to
-					see every step.
+					The same prompt works in every agent that supports MCP. Each agent also has its own guide,
+					if you want to see every step.
 				</p>
 			</div>
 			<!-- A wide table scrolls sideways, so the keyboard has to reach the box. -->
