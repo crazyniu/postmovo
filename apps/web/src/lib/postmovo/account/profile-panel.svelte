@@ -17,22 +17,16 @@
 	const autosave = getSettingsAutosave();
 	const user = $derived($auth.user);
 
-	async function save(change: { display_name?: string; username?: string }) {
+	/** One line at a time: the other may be on its way too, and is not this answer's to tell. */
+	async function save(change: { display_name: string } | { username: string }) {
 		const identity = auth.captureIdentity();
-		const before = get(auth).user;
-		if (!identity || !before) return;
-		const result = await client.PATCH('/auth/profile', {
-			body: change
-		});
+		if (!identity) return;
+		const result = await client.PATCH('/auth/profile', { body: change });
 		if (result.error !== undefined) throw apiProblem(result);
 		const now = get(auth).user;
 		if (!now || !auth.isIdentityCurrent(identity)) return;
 		const { display_name, username } = result.data;
-		auth.setUser({
-			...now,
-			...(change.display_name !== undefined && { display_name }),
-			...(change.username !== undefined && { username })
-		});
+		auth.setUser({ ...now, ...('username' in change ? { username } : { display_name }) });
 		autosave?.markSaved();
 	}
 
