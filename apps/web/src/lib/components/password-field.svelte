@@ -1,9 +1,6 @@
 <script lang="ts">
-	import { Button } from '@openpost/ui/components/button';
-	import { Input } from '@openpost/ui/components/input';
 	import { Label } from '@openpost/ui/components/label';
-	import { m } from '#lib/paraglide/messages.js';
-	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import PasswordInput from './password-input.svelte';
 
 	type Props = {
 		id: string;
@@ -22,36 +19,9 @@
 		describedby,
 		required = false
 	}: Props = $props();
-
-	let visible = $state(false);
 </script>
 
 <div class="space-y-2">
 	<Label for={id}>{label}</Label>
-	<div class="relative">
-		<Input
-			type={visible ? 'text' : 'password'}
-			{id}
-			bind:value
-			{required}
-			{autocomplete}
-			aria-describedby={describedby}
-			class="pe-12"
-		/>
-		<Button
-			type="button"
-			variant="ghost"
-			size="icon"
-			class="absolute end-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-			aria-label={visible ? m.auth_password_hide() : m.auth_password_show()}
-			aria-pressed={visible}
-			onclick={() => (visible = !visible)}
-		>
-			{#if visible}
-				<ThemeIcon role="eye-off" />
-			{:else}
-				<ThemeIcon role="eye" />
-			{/if}
-		</Button>
-	</div>
+	<PasswordInput {id} bind:value {required} {autocomplete} aria-describedby={describedby} />
 </div>

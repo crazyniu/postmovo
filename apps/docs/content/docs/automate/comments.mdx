@@ -19,6 +19,9 @@ curl "https://api.postmovo.com/v1/engagement?workspace_id=ws_...&kind=comment&un
 | `unread_only`            | Only items nobody has read.                                               |
 | `publication_id`         | Only comments on this post.                                               |
 | `account_id`, `platform` | Only this channel or network.                                             |
+| `account_ids`            | Only these channels, separated by commas.                                 |
+| `include_own`            | Also what you wrote under your posts, marked `is_ours`.                   |
+| `order`                  | `newest` (default) or `oldest` first.                                     |
 | `search`                 | Text or author.                                                           |
 | `archived`               | Archived items instead of the inbox.                                      |
 | `limit`, `cursor`        | Pages of up to 100. Send `next_cursor` from the answer until it is empty. |
@@ -29,13 +32,17 @@ Each item has the `body`, the author, the post it belongs to, and `can_*` flags 
 
 `POST /engagement/{item_id}/actions` queues an action and returns a `job_id`:
 
-| `action`         | Needs                       |
-| ---------------- | --------------------------- |
-| `reply`          | `can_reply` and a `message` |
-| `delete_reply`   | `can_delete_reply`          |
-| `hide`           | `can_hide`                  |
-| `delete`         | `can_delete`                |
-| `like`, `unlike` | `can_like`, `can_unlike`    |
+| `action`         | Needs                                 |
+| ---------------- | ------------------------------------- |
+| `reply`          | `can_reply` and a `message`           |
+| `comment`        | `can_comment_on_post` and a `message` |
+| `delete_reply`   | `can_delete_reply`                    |
+| `hide`           | `can_hide`                            |
+| `unhide`         | `can_unhide`                          |
+| `delete`         | `can_delete`                          |
+| `like`, `unlike` | `can_like`, `can_unlike`              |
+
+`comment` writes a new comment on the post of the item instead of answering it.
 
 Send a `client_operation_id` that names this exact action, and reuse it when you retry. PostMovo then sends the reply once.
 

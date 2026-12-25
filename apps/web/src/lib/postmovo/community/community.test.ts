@@ -6,6 +6,7 @@ import {
 	mentionsAlone,
 	isUnanswered,
 	preparedReply,
+	shownThreads,
 	sortGroups
 } from './community.ts';
 
@@ -50,6 +51,19 @@ describe('community', () => {
 		expect(isUnanswered({ is_ours: false, read_at: undefined })).toBe(true);
 		expect(isUnanswered({ is_ours: false, read_at: '2026-12-18T00:00:00Z' })).toBe(false);
 		expect(isUnanswered({ is_ours: true, read_at: undefined })).toBe(false);
+	});
+
+	it('narrows an open post to what waits or what we answered', () => {
+		const [group] = groupByPost([
+			item('1', '2026-12-18T10:00:00Z', { read_at: '2026-12-18T12:00:00Z' }),
+			item('2', '2026-12-18T11:00:00Z', { is_ours: true, parent_remote_id: 'remote-1' }),
+			item('3', '2026-12-18T12:00:00Z', { read_at: '2026-12-18T13:00:00Z' }),
+			item('4', '2026-12-18T13:00:00Z', { parent_remote_id: 'remote-3' })
+		]);
+		const ids = (shown: 'waiting' | 'replied') =>
+			shownThreads(group?.threads ?? [], shown).map(({ comment }) => comment.id);
+		expect(ids('waiting')).toEqual(['3']);
+		expect(ids('replied')).toEqual(['1']);
 	});
 
 	it('offers the answer an app wrote only while the comment waits for one', () => {

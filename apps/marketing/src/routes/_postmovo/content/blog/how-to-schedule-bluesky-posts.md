@@ -78,7 +78,7 @@ The three networks look alike, and the limits differ.
 | Tags                | 1 to 3         | 2 to 5              | 1 topic         |
 | Finding new readers | Feeds, reposts | Tags, boosts        | Recommendations |
 
-In PostMovo you add [Mastodon](/channels/mastodon) and [Threads](/channels/threads) to the same post. Write the Bluesky version first, since it is the shortest. Then open the other channel's row, turn on **Write a different text** and add the sentence that did not fit. [Mastodon scheduling](/blog/how-to-schedule-mastodon-posts) has its own rules, and its servers can hold a post for you.
+In PostMovo you add [Mastodon](/channels/mastodon) and [Threads](/channels/threads) to the same post. Write the Bluesky version first, since it is the shortest. Then open the other network's row, turn on **Write a different text** and add the sentence that did not fit. [Mastodon scheduling](/blog/how-to-schedule-mastodon-posts) has its own rules, and its servers can hold a post for you.
 
 {{status:threads}}
 

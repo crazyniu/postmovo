@@ -5,7 +5,14 @@ import { triesAgain } from '#lib/delivery-outcome.ts';
 import { awaitsVideoApproval } from './post-views.ts';
 import { awaitsApproval } from './queue.ts';
 
-export const postStatuses = ['draft', 'approval', 'scheduled', 'published', 'failed'] as const;
+export const postStatuses = [
+	'draft',
+	'approval',
+	'scheduled',
+	'published',
+	'partly',
+	'failed'
+] as const;
 export type PostStatus = (typeof postStatuses)[number];
 
 interface StatedDestination {
@@ -36,7 +43,10 @@ export function postStates<Destination extends StatedDestination>(
 		if (awaitsApproval(post)) states.add('approval');
 		return states;
 	}
-	for (const destination of (post.renditions ?? []).filter(shown)) {
+	const destinations = (post.renditions ?? []).filter(shown);
+	const refused = destinations.some((item) => item.status === 'failed' && !triesAgain(item));
+	if (refused && destinations.some((item) => item.status === 'published')) states.add('partly');
+	for (const destination of destinations) {
 		if (destination.status === 'published') states.add('published');
 		else if (destination.status !== 'failed' || triesAgain(destination)) states.add('scheduled');
 		else if (!post.failure_dismissed_at) states.add('failed');

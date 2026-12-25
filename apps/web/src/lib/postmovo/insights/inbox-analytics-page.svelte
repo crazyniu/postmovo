@@ -6,17 +6,21 @@
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
-	import { getLocaleTag } from '#lib/i18n.ts';
+	import { dotted, getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { getPlatformName } from '#lib/utils.ts';
+	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
+	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import FirstChannel from '../channels/first-channel.svelte';
 	import ChartCard from '../kit/chart-card.svelte';
+	import HeatLegend from '../kit/heat-legend.svelte';
+	import HeatMap from '../kit/heat-map.svelte';
 	import StatStrip from '../kit/stat-strip.svelte';
 	import type { Stat } from '../kit/stats.ts';
 	import PlatformTile from '../platform-tile.svelte';
 	import { dayInZone } from '../publish/queue.ts';
 	import { formatWait } from '../scorecard/scorecard.ts';
+	import InboxChannelTable from './inbox-channel-table.svelte';
 	import {
 		inboxAnalyticsQueryOptions,
 		inboxKeys,
@@ -28,7 +32,16 @@
 	} from './inbox-numbers.ts';
 	import InsightsToolbar from './insights-toolbar.svelte';
 	import { rangeDays } from './insights.ts';
-	import { compact, dateRange, movedSince, rateText, shortHours, stepName } from './metrics.ts';
+	import {
+		compact,
+		dateRange,
+		hourName,
+		movedSince,
+		rateText,
+		shortHours,
+		stepName,
+		weekdayName
+	} from './metrics.ts';
 	import { createInsightsScope } from './scope.svelte.ts';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 
@@ -120,6 +133,20 @@
 	const perPlatform = m.postmovo_analytics_metric_per_platform({ metric: m.common_comments() });
 	const color = 'var(--chart-1)';
 
+	const channels = $derived(inbox?.channels ?? []);
+	const hours = $derived(inbox?.hours ?? []);
+	function channelOf(id: string) {
+		const account = scope.accounts.find((candidate) => candidate.id === id);
+		return {
+			name: account ? socialAccountName(account) : m.postmovo_analytics_channel_gone(),
+			platform: account?.platform ?? ''
+		};
+	}
+	const weekdays = $derived(
+		Array.from({ length: 7 }, (_, index) => (workspaceCtx.weekStartsOn + index) % 7)
+	);
+	const hourNames = Array.from({ length: 24 }, (_, hour) => hourName(hour));
+
 	// Comments come from an account, so without one the page is about connecting it.
 	const standing = createChannelStanding(() => workspaceId);
 	const loading = $derived(Boolean(workspaceId) && !standing.none && inboxQuery.isPending);
@@ -128,6 +155,7 @@
 {#snippet mark(row: { platform: string })}
 	<PlatformTile platform={row.platform} glyph={11} class="size-4 rounded-[3px]" />
 {/snippet}
+{#snippet legend()}<HeatLegend />{/snippet}
 {#snippet chart()}
 	{#if quiet}
 		<EmptyState
@@ -227,7 +255,40 @@
 						ariaLabel={m.postmovo_analytics_response_time()}
 					/>
 				</ChartCard>
+				<ChartCard
+					title={m.postmovo_analytics_comments_arrive()}
+					tools={quiet ? undefined : legend}
+					empty={quiet}
+					wide
+					testId="inbox-hours"
+				>
+					<HeatMap
+						label={m.postmovo_analytics_comments_arrive()}
+						rows={weekdays.map(weekdayName)}
+						columns={hourNames}
+						cellAt={(row, hour) => {
+							const found = hours.find(
+								(cell) => cell.weekday === weekdays[row] && cell.hour === hour
+							);
+							return found && { ...found, value: found.received };
+						}}
+						cellLabel={(cell) =>
+							dotted([
+								`${weekdayName(cell.weekday)} ${hourNames[cell.hour] ?? ''}`,
+								cell.received === 1
+									? m.engagement_one_comment()
+									: m.engagement_comment_count({ count: cell.received })
+							])}
+					/>
+				</ChartCard>
 			</div>
+			{#if channels.length > 1}
+				<InboxChannelTable
+					rows={channels}
+					{channelOf}
+					onpick={(channel) => filter.set({ channel })}
+				/>
+			{/if}
 		</div>
 	{/if}
 </PageContainer>

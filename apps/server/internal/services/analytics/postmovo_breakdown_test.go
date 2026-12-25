@@ -53,6 +53,10 @@ func TestOverviewGroupsPostsForItsCharts(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, overview.Breakdown)
 
+	require.Len(t, overview.Breakdown.Channels, 2)
+	require.Equal(t, "instagram", overview.Breakdown.Channels[0].AccountID)
+	require.Equal(t, 2, overview.Breakdown.Channels[0].Published)
+
 	require.Len(t, overview.Breakdown.Days, 2)
 	page, channel := overview.Breakdown.Days[0], overview.Breakdown.Days[1]
 	require.Equal(t, "2026-10-06", page.Date)

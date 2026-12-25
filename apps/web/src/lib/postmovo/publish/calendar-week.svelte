@@ -1,6 +1,6 @@
 <script lang="ts">
-	// A week by the hour. Every post is a card at its time; those that would
-	// cover one another stand side by side. A click on a free time to come
+	// A week by the hour, or one day alone. Every post is a card at its time;
+	// those that would cover one another stand side by side. A click on a free time to come
 	// starts a post there.
 	import type { Snippet } from 'svelte';
 	import * as Card from '@openpost/ui/components/card';
@@ -30,7 +30,8 @@
 		formatTime,
 		newHref,
 		onnew,
-		onday
+		onday,
+		alone = false
 	}: {
 		days: readonly string[];
 		today: string;
@@ -46,14 +47,17 @@
 		/** Where a new post at that minute starts; empty where none can. */
 		newHref: (day: string, minutes: number) => string;
 		onnew: (event: MouseEvent) => void;
-		onday: (day: string) => void;
+		/** Opens a day with all its posts; not needed for one that shows them. */
+		onday?: (day: string) => void;
+		/** One day in a frame that names it: no head, and room for every post. */
+		alone?: boolean;
 	} = $props();
 
 	// A card's height in minutes of the day, as `--theme-hour-height` draws it,
 	// and the least of it that still shows its time.
 	const cardMinutes = 90;
 	const leastMinutes = 30;
-	const sideBySide = 2;
+	const sideBySide = $derived(alone ? Infinity : 2);
 	const hours = Array.from({ length: 24 }, (_, hour) => hour);
 	const at = (minutes: number) => `calc(${minutes / 60} * var(--theme-hour-height))`;
 	const timeOf = (day: string, minutes: number) =>
@@ -73,6 +77,7 @@
 	}
 
 	// It opens on the current hour when posts are near it, else on the first post.
+	// A day alone starts with its first post.
 	const hoursInView = 8;
 	let scroller = $state<HTMLElement>();
 	let scrolledFor = '';
@@ -85,29 +90,36 @@
 			.sort((left, right) => left - right);
 		const here = days.includes(today);
 		const now = Math.max(0, Math.floor(nowMinutes / 60) - 2) * 60;
-		const near = here && starts.some((start) => start >= now && start < now + hoursInView * 60);
+		const near =
+			here && !alone && starts.some((start) => start >= now && start < now + hoursInView * 60);
 		const from = near || !starts.length ? (here ? now : 7 * 60) : starts[0];
 		scroller.scrollTop = (scroller.scrollHeight * Math.floor(from / 60)) / 24;
 	});
 </script>
 
-<Card.Root data-slot="calendar" data-view="week" data-testid="calendar-week">
-	<div data-slot="calendar-head">
-		<div></div>
-		{#each days as day (day)}
-			<div>
-				{labels.weekday(day)}
-				<button
-					type="button"
-					data-slot="calendar-date"
-					aria-current={day === today ? 'date' : undefined}
-					aria-label={labels.long(day)}
-					onclick={() => onday(day)}
-					data-testid="calendar-day-head">{labels.day(day)}</button
-				>
-			</div>
-		{/each}
-	</div>
+<Card.Root
+	data-slot="calendar"
+	data-view="week"
+	data-alone={alone || undefined}
+	style="--calendar-days: {days.length}"
+	data-testid={alone ? 'calendar-day' : 'calendar-week'}
+>
+	{#if !alone}<div data-slot="calendar-head">
+			<div></div>
+			{#each days as day (day)}
+				<div>
+					{labels.weekday(day)}
+					<button
+						type="button"
+						data-slot="calendar-date"
+						aria-current={day === today ? 'date' : undefined}
+						aria-label={labels.long(day)}
+						onclick={() => onday?.(day)}
+						data-testid="calendar-day-head">{labels.day(day)}</button
+					>
+				</div>
+			{/each}
+		</div>{/if}
 	<div data-slot="calendar-scroll" bind:this={scroller}>
 		<div data-slot="calendar-hours" aria-hidden="true">
 			{#each hours as hour (hour)}
@@ -157,7 +169,7 @@
 								type="button"
 								data-slot="calendar-more"
 								aria-label={label}
-								onclick={() => onday(day)}
+								onclick={() => onday?.(day)}
 								data-testid="calendar-more"
 								><span data-wide>{label}</span><span data-narrow>{andMore(place.more)}</span
 								></button

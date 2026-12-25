@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -780,6 +781,7 @@ type facebookGraphComment struct {
 	CreatedTime string `json:"created_time"`
 	IsHidden    bool   `json:"is_hidden"`
 	CanHide     bool   `json:"can_hide"`
+	LikeCount   *int64 `json:"like_count"`
 	CanComment  bool   `json:"can_comment"`
 	From        struct {
 		ID   string `json:"id"`
@@ -849,6 +851,7 @@ func facebookCommentFromGraph(item facebookGraphComment, pageID, parentID string
 		CanReply:    item.CanComment,
 		CanHide:     item.CanHide,
 		CanDelete:   true,
+		LikeCount:   item.LikeCount,
 		Attachments: facebookCommentAttachments(item),
 	}
 }
@@ -877,7 +880,7 @@ func collectFacebookComments(ctx context.Context, origin string, items []faceboo
 // Comments can carry their own attachment. The current Comment reference
 // omits the field, but Graph still returns it for photo, video, and link
 // comments.
-const facebookCommentFields = "id,from,message,created_time,is_hidden,can_hide,can_comment,attachment"
+const facebookCommentFields = "id,from,message,created_time,is_hidden,can_hide,can_comment,like_count,attachment"
 
 func (f *FacebookAdapter) ListComments(ctx context.Context, accessToken, pageID string, externalID string) ([]Comment, error) {
 	// The comments edge lists top-level comments only. Replies live on each
@@ -935,8 +938,16 @@ func (f *FacebookAdapter) ReplyToComment(ctx context.Context, accessToken, _ str
 }
 
 func (f *FacebookAdapter) HideComment(ctx context.Context, accessToken, _ string, commentID string) error {
+	return f.setCommentHidden(ctx, accessToken, commentID, true)
+}
+
+func (f *FacebookAdapter) UnhideComment(ctx context.Context, accessToken, _ string, commentID string) error {
+	return f.setCommentHidden(ctx, accessToken, commentID, false)
+}
+
+func (f *FacebookAdapter) setCommentHidden(ctx context.Context, accessToken, commentID string, hidden bool) error {
 	_, err := DoFormURLEncoded(ctx, http.MethodPost, f.graphURL(commentID), map[string]string{
-		"is_hidden":           "true",
+		"is_hidden":           strconv.FormatBool(hidden),
 		oauthParamAccessToken: accessToken,
 	}, nil)
 	if err != nil {

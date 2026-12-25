@@ -53,7 +53,7 @@ func TestPersistEngagementCommentsExcludesOwnRepliesAndDedupesNotifications(t *t
 	}).Exec(t.Context())
 	require.NoError(t, err)
 
-	// Seed a stale row from an earlier buggy sync to verify it gets cleaned up.
+	// Seed a stale row from an earlier buggy sync to verify it leaves the inbox.
 	_, err = s.db.NewInsert().Model(&models.EngagementItem{
 		ID:              "stale-own-row",
 		WorkspaceID:     "w",
@@ -91,9 +91,12 @@ func TestPersistEngagementCommentsExcludesOwnRepliesAndDedupesNotifications(t *t
 	require.NoError(t, s.persistEngagementComments(t.Context(), rendition, account, publication, comments, now))
 
 	var items []models.EngagementItem
-	require.NoError(t, s.db.NewSelect().Model(&items).Where("social_account_id = 'a'").Scan(t.Context()))
+	require.NoError(t, s.db.NewSelect().Model(&items).Where("social_account_id = 'a' AND NOT is_ours").Scan(t.Context()))
 	require.Len(t, items, 1, "only the genuine fan comment should remain in the inbox")
 	require.Equal(t, "fan-comment", items[0].RemoteID)
+	own, err := s.db.NewSelect().Model((*models.EngagementItem)(nil)).Where("social_account_id = 'a' AND is_ours AND read_at IS NOT NULL").Count(t.Context())
+	require.NoError(t, err)
+	require.EqualValues(t, 3, own, "our own answers are kept, and never wait")
 
 	notifCount, err := s.db.NewSelect().Model((*models.UserNotification)(nil)).Where("user_id = 'u' AND type = ?", notifications.TypeNewEngagement).Count(t.Context())
 	require.NoError(t, err)
@@ -105,7 +108,7 @@ func TestPersistEngagementCommentsExcludesOwnRepliesAndDedupesNotifications(t *t
 	require.NoError(t, s.persistEngagementComments(t.Context(), rendition, account, publication, comments, now.Add(10*time.Minute)))
 
 	var after []models.EngagementItem
-	require.NoError(t, s.db.NewSelect().Model(&after).Where("social_account_id = 'a'").Scan(t.Context()))
+	require.NoError(t, s.db.NewSelect().Model(&after).Where("social_account_id = 'a' AND NOT is_ours").Scan(t.Context()))
 	require.Len(t, after, 1)
 	require.Equal(t, items[0].ID, after[0].ID)
 	require.False(t, after[0].ReadAt.IsZero(), "read state must survive subsequent syncs")

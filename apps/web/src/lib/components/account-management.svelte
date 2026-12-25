@@ -53,6 +53,7 @@
 		onContinue,
 		onConnected,
 		firstChannel = false,
+		factsOf,
 		reconnecting,
 		onCancel
 	}: AccountManagementProps = $props();
@@ -1053,6 +1054,7 @@
 						title={providerTitle}
 						enabled={providerActionEnabled}
 						note={networkNote}
+						{factsOf}
 						onselect={handleProviderAction}
 					/>
 				{/if}
@@ -1142,6 +1144,7 @@
 
 <CredentialConnectDialog
 	bind:open={blueskyModalOpen}
+	keeps="session"
 	title={reconnectTitle ?? m.accounts_connect_bluesky()}
 	description={m.accounts_bluesky_description()}
 	descriptionHref="https://bsky.app/settings/app-passwords"

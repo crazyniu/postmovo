@@ -27,7 +27,7 @@ const (
 
 type ExportAnalyticsInput struct {
 	WorkspaceID string `query:"workspace_id" required:"true" doc:"Workspace ID"`
-	Days        int    `query:"days" default:"30" doc:"Reporting window: 7, 30, 90, 365 days, or 0 for all time. Custom dates override days."`
+	Days        int    `query:"days" default:"30" doc:"Reporting window: 7, 30, 90, 180, 365 days, or 0 for all time. Custom dates override days."`
 	From        string `query:"from" doc:"Inclusive start date (YYYY-MM-DD) in the Workspace timezone, supplied together with to"`
 	To          string `query:"to" doc:"Inclusive end date (YYYY-MM-DD) in the Workspace timezone, supplied together with from"`
 	AccountIDs  string `query:"account_ids" doc:"Optional comma-separated social account IDs. Intersects with account_id and platforms when supplied."`

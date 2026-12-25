@@ -230,7 +230,7 @@ postmovo analytics export [flags]
 | ----------------------- | ------- | ---------------------------------------------------------------- |
 | `--accounts <string>`   |         | Comma-separated account selectors; all accounts when omitted.    |
 | `--dataset <string>`    |         | Report, posts, daily or accounts; report follows --group-by.     |
-| `--days <int>`          | `30`    | Period in days: 7, 30, 90, 365, or 0 for all time.               |
+| `--days <int>`          | `30`    | Period in days: 7, 30, 90, 180, 365, or 0 for all time.          |
 | `--format <string>`     | `csv`   | Csv, xlsx or json.                                               |
 | `--from <string>`       |         | First day as YYYY-MM-DD, together with --to; replaces --days.    |
 | `--group-by <string>`   |         | Post, day, week, month, platform or account.                     |
@@ -254,7 +254,7 @@ postmovo analytics overview [flags]
 | `--accounts <string>` |              | Comma-separated account selectors; all accounts when omitted.                                  |
 | `--all`               |              | Read every page, not only one.                                                                 |
 | `--cursor <string>`   |              | Continue a list with the previous publication_next_cursor.                                     |
-| `--days <int>`        | `30`         | Period in days: 7, 30, 90, 365, or 0 for all time.                                             |
+| `--days <int>`        | `30`         | Period in days: 7, 30, 90, 180, 365, or 0 for all time.                                        |
 | `--from <string>`     |              | First day as YYYY-MM-DD, together with --to; replaces --days.                                  |
 | `--limit <int>`       | `10`         | Posts to list, from 1 to 100.                                                                  |
 | `--sort <string>`     | `engagement` | Order of the posts: engagement, views, visibility, newest, likes, comments or engagement_rate. |
@@ -290,7 +290,7 @@ postmovo analytics replies [flags]
 | Flag                  | Default | Description                                                   |
 | --------------------- | ------- | ------------------------------------------------------------- |
 | `--accounts <string>` |         | Comma-separated account selectors; all accounts when omitted. |
-| `--days <int>`        | `30`    | Period in days: 7, 30, 90, 365, or 0 for all time.            |
+| `--days <int>`        | `30`    | Period in days: 7, 30, 90, 180, 365, or 0 for all time.       |
 | `--from <string>`     |         | First day as YYYY-MM-DD, together with --to; replaces --days. |
 | `--to <string>`       |         | Last day as YYYY-MM-DD.                                       |
 
@@ -764,11 +764,11 @@ Queue an action supported by the item's can\_\* capabilities. For a Google revie
 postmovo inbox act <item-id> [flags]
 ```
 
-| Flag                      | Default | Description                                                 |
-| ------------------------- | ------- | ----------------------------------------------------------- |
-| `--action <string>`       | `reply` | Reply, delete_reply, hide, delete, like or unlike.          |
-| `--message <string>`      |         | Reply text; Google owner replies allow 4096 UTF-8 bytes.    |
-| `--operation-id <string>` |         | Stable ID for this exact intent, required for safe retries. |
+| Flag                      | Default | Description                                                         |
+| ------------------------- | ------- | ------------------------------------------------------------------- |
+| `--action <string>`       | `reply` | Reply, comment, delete_reply, hide, unhide, delete, like or unlike. |
+| `--message <string>`      |         | Reply text; Google owner replies allow 4096 UTF-8 bytes.            |
+| `--operation-id <string>` |         | Stable ID for this exact intent, required for safe retries.         |
 
 ### postmovo inbox get
 

@@ -1222,17 +1222,17 @@ Access: Full.
 
 ### act_on_inbox_item
 
-**Act on Inbox item.** Queue a supported action on a stored item. Use can\_\* capabilities. For reviews, reply replaces the single owner reply, at most 4096 UTF-8 bytes; delete_reply removes only the owner reply. Submission acceptance does not mean moderation approval. Reuse client_operation_id only for the same intent; inspect the returned job before another review replacement. A YouTube reply goes out once the user sends it in PostMovo.
+**Act on Inbox item.** Queue a supported action on a stored item. Use can\_\* capabilities; comment writes a new comment on the post of the item (can_comment_on_post). For reviews, reply replaces the single owner reply, at most 4096 UTF-8 bytes; delete_reply removes only the owner reply. Submission acceptance does not mean moderation approval. Reuse client_operation_id only for the same intent; inspect the returned job before another review replacement. A YouTube reply goes out once the user sends it in PostMovo.
 
 Access: Full, reaches a network.
 
-| Argument                         | Type   | Description                                                         |
-| -------------------------------- | ------ | ------------------------------------------------------------------- |
-| `action` (required)              | string | One of `reply`, `delete_reply`, `hide`, `delete`, `like`, `unlike`. |
-| `client_operation_id` (required) | string |                                                                     |
-| `item_id` (required)             | string |                                                                     |
-| `workspace_id` (required)        | string |                                                                     |
-| `message`                        | string |                                                                     |
+| Argument                         | Type   | Description                                                                              |
+| -------------------------------- | ------ | ---------------------------------------------------------------------------------------- |
+| `action` (required)              | string | One of `reply`, `comment`, `delete_reply`, `hide`, `unhide`, `delete`, `like`, `unlike`. |
+| `client_operation_id` (required) | string |                                                                                          |
+| `item_id` (required)             | string |                                                                                          |
+| `workspace_id` (required)        | string |                                                                                          |
+| `message`                        | string |                                                                                          |
 
 ### list_variant_comments
 

@@ -22,7 +22,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { showToast } from '#lib/toast.ts';
 	import type { MoreAction } from '../kit/actions.ts';
 	import DataTable from '../kit/data-table.svelte';
 	import PageNote from '../kit/page-note.svelte';
@@ -35,8 +34,8 @@
 	import { postRow } from '../publish/post-row.ts';
 	import { excerptText, sharedTitle } from '../publish/post-title.ts';
 	import { publishTimeZone } from '../publish/view-zone.svelte.ts';
-	import ApprovalDrawer from './approval-drawer.svelte';
-	import { ApprovalInbox, type ApprovalDecision } from './approval-inbox.svelte.ts';
+	import ApprovalDesk from './approval-desk.svelte';
+	import { ApprovalInbox } from './approval-inbox.svelte.ts';
 
 	let { workspaceId }: { workspaceId: string } = $props();
 
@@ -95,34 +94,8 @@
 		selected = [];
 	}
 
-	let openedID = $state('');
-	let asking = $state(false);
-	let failure = $state('');
-	/** Written but not sent, so it stays while someone looks at other posts. */
-	const feedback = $state<Record<string, string>>({});
-	const openedIndex = $derived(rows.findIndex((review) => review.id === openedID));
-	const opened = $derived(rows[openedIndex] ?? null);
-	function open(review: PublicationReview, forChanges = false) {
-		openedID = review.id;
-		asking = forChanges;
-		failure = '';
-	}
-	function neighbour(offset: number) {
-		const review = openedIndex < 0 ? undefined : rows[openedIndex + offset];
-		return review && (() => open(review));
-	}
-	async function decide(review: PublicationReview, decision: ApprovalDecision) {
-		if (inbox.busy) return;
-		failure = '';
-		try {
-			await inbox.decide(review, decision, feedback[review.id] ?? '');
-			if (openedID === review.id) openedID = '';
-		} catch (cause) {
-			const words = toUserMessage(cause, m.review_failed());
-			if (openedID === review.id) failure = words;
-			else showToast(words, 'error');
-		}
-	}
+	let desk = $state<ApprovalDesk>();
+	const open = (review: PublicationReview, forChanges = false) => desk?.open(review, forChanges);
 
 	function actionsFor(review: PublicationReview): MoreAction[] {
 		const look: MoreAction = {
@@ -138,7 +111,7 @@
 				id: 'approve',
 				label: approveLabel(review.snapshot),
 				icon: 'check',
-				run: () => void decide(review, 'approved')
+				run: () => void desk?.decide(review, 'approved')
 			},
 			{
 				id: 'changes',
@@ -161,12 +134,6 @@
 		{ id: 'planned', label: m.review_goes_out(), cell: planned },
 		{ id: 'sent', label: m.review_sent_by(), cell: sent }
 	];
-	const moment = (at: string) => `${dates.day(at)}, ${dates.time(at)}`;
-	function sentLine(review: PublicationReview) {
-		const date = moment(review.created_at);
-		const name = review.requested_by_name;
-		return name ? m.review_inbox_sent_by({ name, date }) : m.review_inbox_sent_at({ date });
-	}
 </script>
 
 <svelte:head>
@@ -280,20 +247,7 @@
 	</div>
 </PageContainer>
 
-<ApprovalDrawer
-	review={opened}
-	accounts={accounts.data ?? []}
-	sent={opened ? sentLine(opened) : ''}
-	decidable={Boolean(opened && inbox.canDecide(opened))}
-	busy={inbox.busy}
-	{failure}
-	bind:feedback={() => feedback[openedID] ?? '', (words) => (feedback[openedID] = words)}
-	bind:asking
-	previous={neighbour(-1)}
-	next={neighbour(1)}
-	ondecide={(decision) => opened && void decide(opened, decision)}
-	onclose={() => (openedID = '')}
-/>
+<ApprovalDesk bind:this={desk} {inbox} {rows} accounts={accounts.data ?? []} {dates} />
 
 <Dialog.Root bind:open={confirmOpen}>
 	<Dialog.Content class="sm:max-w-md">

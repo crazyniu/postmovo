@@ -85,7 +85,7 @@ You can learn what your readers respond to, but only if you change one thing at 
 
 After a few months, the tags show which hooks work for your account. That is worth more than any list on the internet, including this one.
 
-One idea also needs a different first line on each network. In PostMovo every channel [keeps its own version of the text](/features/publish), so you change the hook in one channel's row and leave the rest alone.
+One idea also needs a different first line on each network. In PostMovo every channel [keeps its own version of the text](/features/publish), so you change the hook in one network's row and leave the rest alone.
 
 ## Hooks for video
 

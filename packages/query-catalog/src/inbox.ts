@@ -11,9 +11,13 @@ export type EngagementKind = "comment" | "mention" | "review";
 export interface EngagementFilters {
   readonly kind?: EngagementKind | undefined;
   readonly platform?: string;
-  readonly accountId?: string;
+  /** Items of any of these channels; none means all. */
+  readonly accountIds?: readonly string[];
   readonly publicationId?: string;
   readonly search?: string;
+  /** Also what the workspace itself wrote under its posts. */
+  readonly includeOwn?: boolean;
+  readonly oldestFirst?: boolean;
   readonly unreadOnly?: boolean;
   readonly answeredOnly?: boolean;
   readonly followUpOnly?: boolean;
@@ -62,9 +66,11 @@ export function normalizeEngagementFilters(filters: EngagementFilters) {
   return {
     kind: filters.kind,
     platform: filters.platform?.trim() ?? "",
-    accountId: filters.accountId?.trim() ?? "",
+    accountIds: filters.accountIds ?? [],
     publicationId: filters.publicationId?.trim() ?? "",
     search: filters.search?.trim() ?? "",
+    includeOwn: filters.includeOwn ?? false,
+    oldestFirst: filters.oldestFirst ?? false,
     unreadOnly: filters.unreadOnly ?? false,
     answeredOnly: filters.answeredOnly ?? false,
     followUpOnly: filters.followUpOnly ?? false,

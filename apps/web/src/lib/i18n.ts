@@ -51,6 +51,15 @@ export function andMore(count: number): string {
 	return isolated(`+${count}`);
 }
 
+/** "3 days". */
+export function dayCount(count: number): string {
+	return new Intl.NumberFormat(getLocaleTag(), {
+		style: 'unit',
+		unit: 'day',
+		unitDisplay: 'long'
+	}).format(count);
+}
+
 export function getLocaleTag(locale: Locale = getCurrentLocale()): string {
 	switch (locale) {
 		case 'es':

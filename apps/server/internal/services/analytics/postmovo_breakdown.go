@@ -43,15 +43,21 @@ type PostHour struct {
 	PostGroup
 }
 
+type PostChannel struct {
+	AccountID string `json:"account_id"`
+	PostGroup
+}
+
 type EngagementPace struct {
 	Hours int     `json:"hours" doc:"Hours after publishing"`
 	Share float64 `json:"share" doc:"Share of today's engagement reached by then, 0 to 1"`
 }
 
 type PostBreakdown struct {
-	Days    []PostDay    `json:"days"`
-	Formats []PostFormat `json:"formats"`
-	Hours   []PostHour   `json:"hours"`
+	Days     []PostDay     `json:"days"`
+	Formats  []PostFormat  `json:"formats"`
+	Hours    []PostHour    `json:"hours"`
+	Channels []PostChannel `json:"channels" doc:"Channels with posts, most posts first"`
 	// Pace is empty until a post is a week old and was read more than once.
 	Pace      []EngagementPace `json:"pace"`
 	PacePosts int              `json:"pace_posts" doc:"How many posts Pace is measured on"`
@@ -107,6 +113,7 @@ func buildPostBreakdown(content []ContentOverview, location *time.Location) Post
 	days := map[dayKey]*PostDay{}
 	formats := map[string]*PostFormat{}
 	hours := map[hourKey]*PostHour{}
+	channels := map[string]*PostChannel{}
 	for _, item := range content {
 		at := item.PublishedAt.In(location)
 
@@ -126,10 +133,15 @@ func buildPostBreakdown(content []ContentOverview, location *time.Location) Post
 			hours[hour] = &PostHour{Weekday: hour.weekday, Hour: hour.hour}
 		}
 		hours[hour].add(item)
+
+		if channels[item.AccountID] == nil {
+			channels[item.AccountID] = &PostChannel{AccountID: item.AccountID}
+		}
+		channels[item.AccountID].add(item)
 	}
 	result := PostBreakdown{
 		Days: make([]PostDay, 0, len(days)), Formats: make([]PostFormat, 0, len(formats)),
-		Hours: make([]PostHour, 0, len(hours)), Pace: []EngagementPace{},
+		Hours: make([]PostHour, 0, len(hours)), Channels: make([]PostChannel, 0, len(channels)), Pace: []EngagementPace{},
 	}
 	for _, day := range days {
 		result.Days = append(result.Days, *day)
@@ -157,6 +169,15 @@ func buildPostBreakdown(content []ContentOverview, location *time.Location) Post
 			return result.Hours[i].Weekday < result.Hours[j].Weekday
 		}
 		return result.Hours[i].Hour < result.Hours[j].Hour
+	})
+	for _, channel := range channels {
+		result.Channels = append(result.Channels, *channel)
+	}
+	sort.Slice(result.Channels, func(i, j int) bool {
+		if result.Channels[i].Published != result.Channels[j].Published {
+			return result.Channels[i].Published > result.Channels[j].Published
+		}
+		return result.Channels[i].AccountID < result.Channels[j].AccountID
 	})
 	return result
 }

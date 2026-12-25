@@ -38,7 +38,7 @@ func plansOf(gate FeatureGate) replyPlans {
 // it. Hiding, deleting and liking a comment stays open.
 func requirePlanToReply(ctx context.Context, gate FeatureGate, tx bun.Tx, accountID, action, message string) error {
 	plans := plansOf(gate)
-	if plans == nil || action != "reply" {
+	if plans == nil || !writesText(action) {
 		return nil
 	}
 	var account models.SocialAccount
@@ -52,7 +52,7 @@ func requirePlanToReply(ctx context.Context, gate FeatureGate, tx bun.Tx, accoun
 }
 
 func (s *Service) xReplyPlans(account models.SocialAccount, input engagementActionJob) replyPlans {
-	if account.Platform != capabilities.ProviderX || input.Action != "reply" {
+	if account.Platform != capabilities.ProviderX || !writesText(input.Action) {
 		return nil
 	}
 	return plansOf(s.featureGate)

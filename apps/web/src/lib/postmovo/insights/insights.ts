@@ -3,7 +3,7 @@
 import type { AnalyticsRangeDays } from '@openpost/query-catalog';
 import { dayInZone } from '../publish/queue.ts';
 
-export const insightsRanges = ['7', '30', '90', '365', 'mtd', 'all'] as const;
+export const insightsRanges = ['7', '30', '90', '180', '365', 'mtd', 'all'] as const;
 export type InsightsRange = (typeof insightsRanges)[number] | 'custom';
 export type RangeFilters = { days: AnalyticsRangeDays; from?: string; to?: string };
 export type RangeSelection = { range: InsightsRange; from: string; to: string };
@@ -21,6 +21,7 @@ const fixedDays = new Map<InsightsRange, AnalyticsRangeDays>([
 	['7', 7],
 	['30', 30],
 	['90', 90],
+	['180', 180],
 	['365', 365],
 	['all', 0]
 ]);

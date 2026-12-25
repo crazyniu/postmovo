@@ -10,7 +10,7 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { socialAccountName } from '#lib/utils.ts';
-	import { saveChannelGroup } from './api.ts';
+	import { addToChannelGroup } from './api.ts';
 	import { groupAccountIds, type ChannelGroup } from './groups.ts';
 
 	let {
@@ -56,9 +56,11 @@
 		failure = '';
 		try {
 			for (const group of groups.filter(({ id }) => chosen.includes(id))) {
-				const members = groupAccountIds(group);
-				const added = accounts.map(({ id }) => id).filter((id) => !members.includes(id));
-				await saveChannelGroup(workspaceId, group, group.name, [...members, ...added]);
+				await addToChannelGroup(
+					workspaceId,
+					group,
+					accounts.map(({ id }) => id)
+				);
 				chosen = chosen.filter((id) => id !== group.id);
 			}
 			open = false;

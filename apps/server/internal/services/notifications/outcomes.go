@@ -401,6 +401,8 @@ func materializeReplyFailedOutcome(value semanticOutcome) (createInput, error) {
 	label := "Review reply"
 	switch action, _ := value.payload["action"].(string); action {
 	case "", "reply":
+	case "comment":
+		input.Title, input.Body, label = "Comment not sent", "PostMovo could not send your comment.", "Review post"
 	case "delete":
 		input.Title, input.Body, label = "Comment not deleted", "PostMovo could not delete this comment on the network.", "Review comment"
 	default:

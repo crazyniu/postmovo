@@ -2,6 +2,7 @@ package platform
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -227,7 +228,7 @@ func TestXResolveTaggedUsernamesUsesBatchLookupAndNamesMissingHandle(t *testing.
 func TestXHideReplyRequiresProviderConfirmation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
-		if r.Method != http.MethodPut || !strings.HasPrefix(r.URL.Path, "/2/tweets/") || !strings.HasSuffix(r.URL.Path, "/hidden") || string(body) != `{"hidden":true}` || r.Header.Get("Authorization") == "" {
+		if r.Method != http.MethodPut || !strings.HasPrefix(r.URL.Path, "/2/tweets/") || !strings.HasSuffix(r.URL.Path, "/hidden") || string(body) != fmt.Sprintf(`{"hidden":%t}`, r.URL.Path != "/2/tweets/103/hidden") || r.Header.Get("Authorization") == "" {
 			t.Errorf("unexpected hide request %s %s %s", r.Method, r.URL, body)
 		}
 		if r.URL.Path == "/2/tweets/101/hidden" {
@@ -248,5 +249,8 @@ func TestXHideReplyRequiresProviderConfirmation(t *testing.T) {
 	}
 	if err := x.HideComment(t.Context(), "access-token|access-secret", "account", "102"); err == nil {
 		t.Fatal("accepted unconfirmed hide")
+	}
+	if err := x.UnhideComment(t.Context(), "access-token|access-secret", "account", "103"); err != nil {
+		t.Fatal(err)
 	}
 }

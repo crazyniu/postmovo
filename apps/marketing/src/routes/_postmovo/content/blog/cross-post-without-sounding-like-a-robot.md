@@ -22,7 +22,7 @@ This is how the versions come out of [one post in PostMovo](/features/publish):
 
 1. Choose **Create post** and choose the channels at the top. Leave out those where the idea does not fit.
 2. Under **Content**, write the version for the network where the idea fits best, and make it good.
-3. Open the next channel's row and turn on **Write a different text**. Rewrite the first line, then the length and the ending. Later changes under **Content** leave it alone.
+3. Open the next network's row and turn on **Write a different text**. Rewrite the first line, then the length and the ending. Later changes under **Content** leave it alone.
 4. Watch the rows. Each says what its network still needs, such as a shorter text or a video title.
 5. Choose **Queue** under **When to post**. Each channel takes its own next posting time, so the versions do not all appear in the same minute.
 

@@ -31,6 +31,17 @@ type InboxPlatform struct {
 	InboxNumbers
 }
 
+type InboxChannel struct {
+	AccountID string `json:"account_id"`
+	InboxNumbers
+}
+
+type InboxHour struct {
+	Weekday  int `bun:"weekday" json:"weekday" minimum:"0" maximum:"6" doc:"0 is Sunday"`
+	Hour     int `bun:"hour" json:"hour" minimum:"0" maximum:"23" doc:"The hour the comments came in, in the Workspace timezone"`
+	Received int `bun:"received" json:"received"`
+}
+
 type InboxResponseTime struct {
 	Hours   int `json:"hours" doc:"Replies that came within this many hours and after the step before; 0 is everything slower"`
 	Replies int `json:"replies"`
@@ -43,6 +54,8 @@ type InboxAnalytics struct {
 	Previous      *InboxNumbers       `json:"previous,omitempty" doc:"The same number of days before the range; absent for all time"`
 	Days          []InboxDay          `json:"days" doc:"Days with comments, oldest first"`
 	Platforms     []InboxPlatform     `json:"platforms" doc:"Networks with comments, most comments first"`
+	Channels      []InboxChannel      `json:"channels" doc:"Channels with comments, most comments first"`
+	Hours         []InboxHour         `json:"hours" doc:"When in the week the comments came in; hours without any are left out"`
 	ResponseTimes []InboxResponseTime `json:"response_times"`
 }
 
@@ -73,7 +86,7 @@ func (s *Service) Inbox(ctx context.Context, workspaceID string, options InboxOp
 	}
 	result := InboxAnalytics{
 		RangeStart: start, RangeEnd: end,
-		Days: []InboxDay{}, Platforms: []InboxPlatform{}, ResponseTimes: []InboxResponseTime{},
+		Days: []InboxDay{}, Platforms: []InboxPlatform{}, Channels: []InboxChannel{}, Hours: []InboxHour{}, ResponseTimes: []InboxResponseTime{},
 	}
 
 	var days []inboxRow
@@ -94,6 +107,25 @@ func (s *Service) Inbox(ctx context.Context, workspaceID string, options InboxOp
 	}
 	for _, row := range platforms {
 		result.Platforms = append(result.Platforms, InboxPlatform{Platform: row.Name, InboxNumbers: row.numbers()})
+	}
+
+	var channels []inboxRow
+	if err := s.receivedComments(workspaceID, accountIDs, start, end).
+		ColumnExpr("e.social_account_id AS name").
+		GroupExpr("name").OrderExpr("received DESC, name").Scan(ctx, &channels); err != nil {
+		return InboxAnalytics{}, fmt.Errorf("count comments by channel: %w", err)
+	}
+	for _, row := range channels {
+		result.Channels = append(result.Channels, InboxChannel{AccountID: row.Name, InboxNumbers: row.numbers()})
+	}
+
+	at := commentReceivedSQL + " AT TIME ZONE ?"
+	if err := s.matchingComments(workspaceID, accountIDs, start, end).
+		ColumnExpr("EXTRACT(DOW FROM "+at+")::int AS weekday", location.String()).
+		ColumnExpr("EXTRACT(HOUR FROM "+at+")::int AS hour", location.String()).
+		ColumnExpr("count(*) AS received").
+		GroupExpr("weekday, hour").OrderExpr("weekday, hour").Scan(ctx, &result.Hours); err != nil {
+		return InboxAnalytics{}, fmt.Errorf("count comments by hour: %w", err)
 	}
 
 	if result.Total, result.ResponseTimes, err = s.inboxTotal(ctx, workspaceID, accountIDs, start, end); err != nil {
@@ -124,12 +156,16 @@ func (row inboxRow) numbers() InboxNumbers {
 
 // receivedComments selects the numbers of the comments that came in during a period.
 func (s *Service) receivedComments(workspaceID string, accountIDs []string, start, end time.Time) *bun.SelectQuery {
-	query := s.db.NewSelect().
-		TableExpr("engagement_items AS e").
+	return s.matchingComments(workspaceID, accountIDs, start, end).
 		ColumnExpr("count(*) AS received").
 		ColumnExpr("count(e.replied_at) AS replied").
 		ColumnExpr("count(COALESCE(e.replied_at, e.read_at)) AS answered").
-		ColumnExpr("percentile_cont(0.5) WITHIN GROUP (ORDER BY "+commentWaitSQL+") FILTER (WHERE e.replied_at IS NOT NULL) AS median_seconds").
+		ColumnExpr("percentile_cont(0.5) WITHIN GROUP (ORDER BY " + commentWaitSQL + ") FILTER (WHERE e.replied_at IS NOT NULL) AS median_seconds")
+}
+
+func (s *Service) matchingComments(workspaceID string, accountIDs []string, start, end time.Time) *bun.SelectQuery {
+	query := s.db.NewSelect().
+		TableExpr("engagement_items AS e").
 		Where("e.workspace_id = ?", workspaceID).
 		Where("e.kind = 'comment'").
 		Where("NOT e.is_ours").
