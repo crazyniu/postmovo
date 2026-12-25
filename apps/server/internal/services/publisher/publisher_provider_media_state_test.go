@@ -67,7 +67,11 @@ func newMediaFixture(t *testing.T, provider, profile, settings string, media mod
 func (f *mediaFixture) upload(t *testing.T, adapter platform.Publisher) (string, error) {
 	t.Helper()
 	// Each attempt starts with a fresh target so only persisted state can survive a retry.
-	return f.service.platformMediaID(t.Context(), &mediaUploadTarget{
+	return f.uploadIn(t.Context(), adapter)
+}
+
+func (f *mediaFixture) uploadIn(ctx context.Context, adapter platform.Publisher) (string, error) {
+	return f.service.platformMediaID(ctx, &mediaUploadTarget{
 		publication: &f.publication, rendition: &f.rendition, account: &f.account, provider: adapter, token: "access-token",
 	}, f.media)
 }
@@ -217,9 +221,13 @@ func TestPublisherRefreshesExpiredReadyXMedia(t *testing.T) {
 }
 
 // refusingAdapter takes the video and refuses its captions.
-type refusingAdapter struct{ fakeResumablePublisherAdapter }
+type refusingAdapter struct {
+	fakeResumablePublisherAdapter
+	lastTry bool
+}
 
-func (*refusingAdapter) UploadMediaResumable(_ context.Context, _, _ string, _ platform.UploadMediaRequest, state platform.ResumableMediaUploadState, checkpoint platform.MediaUploadCheckpoint) (string, error) {
+func (f *refusingAdapter) UploadMediaResumable(_ context.Context, _, _ string, req platform.UploadMediaRequest, state platform.ResumableMediaUploadState, checkpoint platform.MediaUploadCheckpoint) (string, error) {
+	f.lastTry = req.LastTry
 	state.ProviderMediaID, state.Refused = "video-1", []string{"youtube:caption_refused"}
 	return state.ProviderMediaID, checkpoint(state)
 }
@@ -237,4 +245,21 @@ func TestAPublishedChannelSaysWhatItsNetworkLeftOut(t *testing.T) {
 	require.Equal(t, models.RenditionStatusPublished, published.Status)
 	require.Equal(t, "YouTube published the video without your caption file. Add captions in YouTube Studio.", published.ErrorMessage)
 	require.Empty(t, published.ErrorCode, "nothing failed")
+}
+
+// The adapter leaves out a cover the network does not take now only when it
+// knows that no other try follows.
+func TestAnUploadKnowsTheLastTryOfItsJob(t *testing.T) {
+	t.Parallel()
+	for attempts, last := range map[int]bool{1: false, 2: true} {
+		srv := newMediaFixture(t, "youtube", "video", `{"privacy":"private","category_id":"22"}`,
+			models.MediaAttachment{ID: "video", FilePath: "uploads/video.mp4", MimeType: "video/mp4"})
+		now := time.Now().UTC()
+		_, err := srv.db.NewInsert().Model(&models.Job{ID: "job-1", Type: "publish_publication", Payload: "{}", RunAt: now, Status: "processing", Attempts: attempts, LockedAt: now, LeaseGeneration: 1}).Exec(t.Context())
+		require.NoError(t, err)
+		adapter := &refusingAdapter{}
+		_, err = srv.uploadIn(WithJobExecution(t.Context(), "job-1", attempts, now, 1), adapter)
+		require.NoError(t, err)
+		require.Equal(t, last, adapter.lastTry, "%d tries before", attempts)
+	}
 }

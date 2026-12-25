@@ -2,6 +2,7 @@ package platform
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -82,16 +83,59 @@ func TestAPeerTubeVideoStandsWithoutCaptionsItRefuses(t *testing.T) {
 
 func TestAnExtraIsSentAgainWhenTheAnswerIsNotFinal(t *testing.T) {
 	t.Parallel()
-	for _, status := range []int{http.StatusUnauthorized, http.StatusTooManyRequests, http.StatusBadGateway} {
+	for _, status := range []int{http.StatusTooManyRequests, http.StatusBadGateway} {
 		t.Run(http.StatusText(status), func(t *testing.T) {
 			t.Parallel()
 			var refused []string
-			require.Error(t, settleExtra(&HTTPError{StatusCode: status}, "youtube:caption_refused", &refused))
+			require.Error(t, settleExtra(&HTTPError{StatusCode: status}, "youtube:caption_refused", false, &refused))
 			require.Empty(t, refused)
+			require.NoError(t, settleExtra(&HTTPError{StatusCode: status}, "youtube:caption_refused", true, &refused))
+			require.Equal(t, []string{"youtube:caption_refused"}, refused, "the video stands when no other try follows")
 		})
 	}
-	var refused []string
-	require.ErrorIs(t, settleExtra(io.ErrUnexpectedEOF, "youtube:caption_refused", &refused), io.ErrUnexpectedEOF)
-	require.NoError(t, settleExtra(nil, "youtube:caption_refused", &refused))
-	require.Empty(t, refused)
+	for _, lastTry := range []bool{false, true} {
+		var refused []string
+		require.ErrorIs(t, settleExtra(io.ErrUnexpectedEOF, "youtube:caption_refused", lastTry, &refused), io.ErrUnexpectedEOF)
+		require.Error(t, settleExtra(&HTTPError{StatusCode: http.StatusUnauthorized}, "youtube:caption_refused", lastTry, &refused))
+		require.NoError(t, settleExtra(nil, "youtube:caption_refused", lastTry, &refused))
+		require.Empty(t, refused)
+	}
+}
+
+// Google answers 403 both when requests come too fast and when the quota of
+// the day is used up. Only the first passes before the last try.
+func TestYouTubeTellsAShortLimitFromTheQuotaOfTheDay(t *testing.T) {
+	originalClient := httpClient
+	t.Cleanup(func() { httpClient = originalClient })
+	for _, tc := range []struct {
+		status       int
+		domain       string
+		reason       string
+		tooFast      bool
+		verification bool
+	}{
+		{status: http.StatusForbidden, domain: "usageLimits", reason: "rateLimitExceeded", tooFast: true},
+		{status: http.StatusForbidden, domain: "usageLimits", reason: "userRateLimitExceeded", tooFast: true},
+		{status: http.StatusTooManyRequests, domain: "youtube.thumbnail", reason: "uploadRateLimitExceeded", tooFast: true},
+		{status: http.StatusForbidden, domain: "youtube.quota", reason: "quotaExceeded"},
+		{status: http.StatusForbidden, domain: "youtube.thumbnail", reason: "forbidden", verification: true},
+	} {
+		t.Run(tc.reason, func(t *testing.T) {
+			httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				return jsonResponseWithStatus(req, tc.status, fmt.Sprintf(`{"error":{"code":%d,"errors":[{"domain":%q,"reason":%q}]}}`, tc.status, tc.domain, tc.reason)), nil
+			})}
+			youtube := NewYouTubeAdapter("client", "secret", "https://app.example/callback")
+			_, lookup := youtube.youtubePlaylistItemExists(t.Context(), "token", "list-1", "video-1")
+			for name, err := range map[string]error{
+				"thumbnail": youtube.setYouTubeThumbnail(t.Context(), "token", "video-1", UploadMediaRequest{ThumbnailReader: strings.NewReader("cover")}),
+				"playlist":  youtube.insertYouTubePlaylistItem(t.Context(), "token", "list-1", "video-1"),
+				"lookup":    lookup,
+			} {
+				var answer *HTTPError
+				require.ErrorAs(t, err, &answer, name)
+				require.Equal(t, tc.tooFast, answer.StatusCode == http.StatusTooManyRequests, name)
+				require.Equal(t, tc.verification && name == "thumbnail", answer.Code == youtubeThumbnailNeedsVerification, name)
+			}
+		})
+	}
 }

@@ -213,6 +213,7 @@ func (s *Service) resumablePlatformMediaID(
 		return "", err
 	}
 	defer closeReaders()
+	_, req.LastTry = lastTry(ctx)
 	providerMediaID, uploadErr := uploader.UploadMediaResumable(ctx, target.token, account.AccountID, req, state, checkpoint)
 	if uploadErr != nil {
 		return "", s.recordRenditionMediaUploadFailure(ctx, target, media.ID, state, uploadErr)

@@ -27,7 +27,7 @@ Automatic publication reconciliation ends 24 hours after the original send, usin
 
 Pending publication checks keep posts and variants in `publishing`; they do not emit failure or retry lifecycle events. Confirmed failures and exhausted reconciliation produce actionable errors.
 
-A video is out before its cover, captions and playlist entry are sent. When YouTube or PeerTube refuses one of these for good, `settleExtra` lets the post stand: the channel is published and its `error_message` names what is missing. Only a temporary answer is tried again.
+A video is out before its cover, captions and playlist entry are sent. When YouTube or PeerTube refuses one of these for good, `settleExtra` lets the post stand: the channel is published and its `error_message` names what is missing. Only a temporary answer is tried again, and on the last try (`UploadMediaRequest.LastTry`) it counts as a refusal too. A used-up daily quota of YouTube is no temporary answer.
 
 YouTube upload finalization retains the uploaded video ID while publication waits for `processingStatus=succeeded` or `uploadStatus=processed`. Private and unlisted choices remain valid; an accepted future `publish_at` remains a provider schedule. X media processing makes at most three additional status reads per invocation, within one minute and the stored media expiry, then yields for durable reconciliation without repeating the upload or `FINALIZE`.
 

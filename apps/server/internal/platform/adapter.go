@@ -203,6 +203,9 @@ type UploadMediaRequest struct {
 	// Resumable adapters use it after a worker restart or an ambiguous network
 	// response; ordinary upload adapters can keep using Reader.
 	OpenReaderAt func(offset int64) (io.ReadCloser, error)
+	// LastTry says that no other try follows. An extra the network does not
+	// take now is then left out, so that the post stands.
+	LastTry bool
 }
 
 func checkUploadWrite(ctx context.Context, req UploadMediaRequest) error {
