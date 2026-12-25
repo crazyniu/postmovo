@@ -404,3 +404,32 @@ func TestWebhookUsageAndKeyCommands(t *testing.T) {
 		t.Errorf("key = %v", key)
 	}
 }
+
+func TestImportPreservesBlankAltTextSlots(t *testing.T) {
+	dir := t.TempDir()
+	paths := []string{filepath.Join(dir, "first.png"), filepath.Join(dir, "second.png")}
+	for _, path := range paths {
+		if err := os.WriteFile(path, []byte("fixture"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	path := filepath.Join(dir, "posts.csv")
+	if err := os.WriteFile(path, []byte("text,media,alt_text\nPhoto,"+strings.Join(paths, ";")+",;Second photo\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	output, err := newCommandServer(t, nil).run(t, "--json", "post", "import", "--dry-run", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []importRow
+	if err = json.Unmarshal([]byte(output), &rows); err != nil {
+		t.Fatalf("%v; output = %s", err, output)
+	}
+	if len(rows) != 1 || len(rows[0].AltText) != 2 || rows[0].AltText[0] != "" || rows[0].AltText[1] != "Second photo" {
+		t.Fatalf("alt text slots = %+v", rows)
+	}
+	inputs := resolveMediaInputs(rows[0].Media, rows[0].AltText)
+	if len(inputs) != 2 || inputs[0].alt != "" || inputs[1].alt != "Second photo" {
+		t.Fatalf("file alt text = %+v", inputs)
+	}
+}
