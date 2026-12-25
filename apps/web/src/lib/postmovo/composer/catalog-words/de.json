@@ -373,6 +373,7 @@
 	"Account limits were verified but could not be cached.": "Die Kontolimits wurden geprüft, konnten aber nicht zwischengespeichert werden.",
 	"TikTok can take a few minutes to process your %s before it appears on your profile.": "TikTok kann einige Minuten brauchen, um deinen $1 zu verarbeiten, bevor er in deinem Profil erscheint.",
 	"Image is %.2f MB; the maximum is %.2f MB. Resize or replace this image.": "Das Bild ist $1 MB groß; maximal sind $2 MB erlaubt. Verkleinere oder ersetze dieses Bild.",
+	"A Story takes one picture or video. Remove the others, or choose Feed to post them together.": "Eine Story kann nur ein Bild oder Video enthalten. Entferne die anderen oder wähle „Feed“, um sie zusammen zu veröffentlichen.",
 	"Remove media until this destination has no more than %d item(s).": "Entferne Medien, bis dieser Kanal höchstens $1 Element(e) enthält.",
 	"Media is %dx%d; images support at most %d pixels on the shorter side": "Die Medien sind $1 × $2 groß; Bilder dürfen an der kürzeren Seite höchstens $3 Pixel haben",
 	"This account currently supports at most %d poll options.": "Dieses Konto unterstützt derzeit höchstens $1 Umfrageoptionen.",
