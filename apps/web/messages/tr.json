@@ -2996,8 +2996,6 @@
 	"postmovo_submit_choose_when": "Paylaşım zamanını seç",
 	"postmovo_submit_pick_time": "Tarih ve saat seç",
 	"postmovo_submit_write": "Metin veya medya ekle",
-	"postmovo_submit_schedule_one": "1 kanal için zamanla",
-	"postmovo_submit_schedule_many": "{count} kanal için zamanla",
 	"postmovo_submit_now_one": "1 kanalda yayınla",
 	"postmovo_submit_now_many": "{count} kanalda yayınla",
 	"postmovo_submit_queue_one": "1 kanal için kuyruğa ekle",

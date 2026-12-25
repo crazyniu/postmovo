@@ -129,7 +129,7 @@ export class VideoCover {
 		return {
 			channels,
 			current: this.coverOfChannels(channels),
-			edit: () => this.edit(accountId)
+			edit: () => this.edit([accountId])
 		};
 	}
 
@@ -147,10 +147,10 @@ export class VideoCover {
 	takesCover = (accountId: string): boolean =>
 		this.all.some(({ account }) => account.id === accountId);
 
-	/** Opens the dialog for every channel that shares the video, or only for this one. */
-	edit = (accountId?: string) => {
-		const channels = accountId
-			? this.all.filter(({ account }) => account.id === accountId)
+	/** Opens the dialog for every channel that shares the video, or only for these. */
+	edit = (accountIds?: readonly string[]) => {
+		const channels = accountIds
+			? this.all.filter(({ account }) => accountIds.includes(account.id))
 			: this.channels;
 		if (channels.length > 0) this.editing = channels;
 	};

@@ -2996,8 +2996,6 @@
 	"postmovo_submit_choose_when": "Vyberte čas zverejnenia",
 	"postmovo_submit_pick_time": "Vyberte dátum a čas",
 	"postmovo_submit_write": "Pridajte text alebo médiá",
-	"postmovo_submit_schedule_one": "Naplánovať na 1 kanál",
-	"postmovo_submit_schedule_many": "Naplánovať na kanály: {count}",
 	"postmovo_submit_now_one": "Zverejniť na 1 kanáli",
 	"postmovo_submit_now_many": "Zverejniť na kanáloch: {count}",
 	"postmovo_submit_queue_one": "Do fronty 1 kanála",

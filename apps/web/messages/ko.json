@@ -2996,8 +2996,6 @@
 	"postmovo_submit_choose_when": "게시 시점 선택",
 	"postmovo_submit_pick_time": "날짜 및 시간 선택",
 	"postmovo_submit_write": "텍스트나 미디어를 추가하세요",
-	"postmovo_submit_schedule_one": "채널 1개에 예약",
-	"postmovo_submit_schedule_many": "채널 {count}개에 예약",
 	"postmovo_submit_now_one": "채널 1개에 게시",
 	"postmovo_submit_now_many": "채널 {count}개에 게시",
 	"postmovo_submit_queue_one": "채널 1개 대기열에 추가",

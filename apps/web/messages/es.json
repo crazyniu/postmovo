@@ -2996,8 +2996,6 @@
 	"postmovo_submit_choose_when": "Elige cuándo publicar",
 	"postmovo_submit_pick_time": "Elige fecha y hora",
 	"postmovo_submit_write": "Añade texto o multimedia",
-	"postmovo_submit_schedule_one": "Programar en 1 canal",
-	"postmovo_submit_schedule_many": "Programar en {count} canales",
 	"postmovo_submit_now_one": "Publicar en 1 canal",
 	"postmovo_submit_now_many": "Publicar en {count} canales",
 	"postmovo_submit_queue_one": "Añadir a la cola de 1 canal",
