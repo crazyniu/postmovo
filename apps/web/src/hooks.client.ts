@@ -95,6 +95,12 @@ export function initializeClientErrors() {
 
 export function markHealthyNavigation() {
 	appStarted = true;
+	try {
+		// app.html may reload once more when the first files are missing again.
+		sessionStorage.removeItem('openpost:first-files');
+	} catch {
+		// Without storage it only offers to reload.
+	}
 	chunkRecovery.markHealthyNavigation();
 }
 

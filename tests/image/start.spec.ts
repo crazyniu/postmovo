@@ -109,23 +109,30 @@ test.describe("when the first file does not arrive", () => {
   test.use({ serviceWorkers: "block" });
 
   test("the page loads once more by itself, then offers to", async ({ page }) => {
+    // Each load ends more than a minute after the one before, as when a file times out.
+    await page.addInitScript(() => {
+      const load = Number(sessionStorage.getItem("test:load") ?? 0) + 1;
+      sessionStorage.setItem("test:load", String(load));
+      const now = Date.now.bind(Date);
+      Date.now = () => now() + load * 61_000;
+    });
     let loads = 0;
-    let refused = 1;
+    let refused = [1];
     page.on("request", (request) => {
       if (request.isNavigationRequest()) loads += 1;
     });
     await page.route("**/_app/immutable/entry/start.*.js", (route) =>
-      loads === refused ? route.abort() : route.continue(),
+      refused.includes(loads) ? route.abort() : route.continue(),
     );
     const email = page.locator('input[type="email"]');
     await page.goto("/login");
     await expect(email).toBeVisible({ timeout: 30_000 });
     expect(loads).toBe(2);
 
-    refused = 3;
+    refused = [3, 4];
     await page.goto("/login");
     await page.getByRole("button", { name: "Reload" }).click();
     await expect(email).toBeVisible({ timeout: 30_000 });
-    expect(loads).toBe(4);
+    expect(loads).toBe(5);
   });
 });
