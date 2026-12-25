@@ -186,16 +186,23 @@
     margin: -0.75rem -0.75rem 0;
   }
 
+  /* The frame behind a picture is dark: the frame is rounded and cuts the picture. */
+  .cover :global(.single-media) {
+    border-radius: 0.7rem 0.7rem 0 0;
+  }
+
   .cover :global(.media-tile),
   .cover :global(img) {
     max-height: 20rem;
-    border-radius: 0.7rem 0.7rem 0 0;
     object-fit: cover;
+  }
+
+  .frame :global(:is(.single-media, .empty-media)) {
+    border-radius: 0.5rem;
   }
 
   .frame :global(:is(.media-tile, .empty-media)) {
     aspect-ratio: 4 / 3;
-    border-radius: 0.5rem;
   }
 
   .chat {

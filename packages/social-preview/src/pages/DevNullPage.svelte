@@ -275,6 +275,10 @@
       font-weight: 600;
     }
 
+    .devnull-rail-tools .signin {
+      color: light-dark(#fff, #111112);
+    }
+
     .devnull-feed {
       border-inline: 1px solid var(--devnull-hairline);
     }
