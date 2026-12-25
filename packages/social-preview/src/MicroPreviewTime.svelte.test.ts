@@ -69,3 +69,31 @@ it("caps a long localized time in a very narrow verified X preview", async () =>
     host.remove();
   }
 });
+
+it("cuts a long handle before a name that fits", async () => {
+  const host = document.createElement("div");
+  host.style.width = "320px";
+  document.body.append(host);
+  try {
+    const screen = render(SocialPreview, {
+      target: host,
+      props: {
+        model: createPreviewModel({
+          platform: "x",
+          identity: {
+            displayName: "Maple Coffee",
+            handle: "maplecoffeeroastersofficialaccount",
+          },
+          segments: [{ id: "one", text: "Hello" }],
+        }),
+      },
+    });
+    await expect.element(screen.getByLabelText("X post preview")).toBeVisible();
+    const name = host.querySelector(".name-line strong") as HTMLElement;
+    const handle = host.querySelector(".name-line span") as HTMLElement;
+    expect(handle.scrollWidth).toBeGreaterThan(handle.clientWidth);
+    expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+  } finally {
+    host.remove();
+  }
+});

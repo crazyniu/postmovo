@@ -241,8 +241,12 @@
     font-weight: 700;
   }
 
-  /* The name and handle give way to the time, but a very narrow card
-     must not let a long date cover the menu next to the author's details. */
+  /* The handle gives way first, then the name. The time only does when a very
+     narrow card has no room for a long date beside the menu. */
+  .name-line span {
+    flex-shrink: 999999;
+  }
+
   .name-line .author-time {
     flex-shrink: 0;
     max-width: calc(100% - 0.75rem);
