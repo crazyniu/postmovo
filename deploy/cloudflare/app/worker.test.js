@@ -1,8 +1,18 @@
 import { expect, mock, test } from "bun:test";
 
-mock.module("@cloudflare/containers", () => ({ Container: class {}, getContainer: () => {} }));
-const { askServer, forwardedRequest, PostmovoApp, serverEnvironment, settingsMark } =
-  await import("./worker.js");
+let container;
+mock.module("@cloudflare/containers", () => ({
+  Container: class {},
+  getContainer: () => container,
+}));
+const {
+  default: worker,
+  askServer,
+  forwardedRequest,
+  PostmovoApp,
+  serverEnvironment,
+  settingsMark,
+} = await import("./worker.js");
 
 test("a visitor cannot choose the client address or protocol the server trusts", () => {
   const forwarded = forwardedRequest(
@@ -114,6 +124,33 @@ test("a change too large to keep, or of unknown size, is sent once", async () =>
     const response = await askServer(save(init), async () => (sent++, down()), { pause: 1 });
     expect([sent, response.status]).toEqual([1, 503]);
   }
+});
+
+test("a connection that breaks without an answer never reaches the visitor as an error page", async () => {
+  let sent = 0;
+  const breaks = async () => {
+    if (++sent === 1) throw new Error("Container connectivity was lost");
+    return new Response("ready");
+  };
+  expect(await (await askServer(page(), breaks, { pause: 1 })).text()).toBe("ready");
+  sent = 0;
+  const change = await askServer(save(sized), breaks, { pause: 1 });
+  expect([sent, change.status]).toEqual([1, 503]);
+  expect((await change.json()).detail).toContain("updating");
+});
+
+test("the check of every minute asks for the app's own host and reports a server that is ill", async () => {
+  const asked = [];
+  let status = 200;
+  container = {
+    applySettings: async () => {},
+    fetch: async (request) => (asked.push(request.url), new Response("", { status })),
+  };
+  const env = { OPENPOST_APP_URL: "https://app.postmovo.com" };
+  await worker.scheduled({}, env);
+  expect(asked).toEqual(["https://app.postmovo.com/api/v1/health"]);
+  status = 500;
+  await expect(worker.scheduled({}, env)).rejects.toThrow("500");
 });
 
 test("a page that waited too long tries again by itself", async () => {
