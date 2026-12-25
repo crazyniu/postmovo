@@ -11,24 +11,25 @@ PostMovo tells you when something needs you: a post failed, a channel lost acces
 Open the menu at the bottom of the sidebar and choose **Notifications**. The number beside it is how many are unread, and the menu button carries a dot while there are any.
 
 - Select a notification to go to what it is about: the post, the channel or the comment. Opening it marks it read.
-- Filter the list by **Unread**, **Read** or **All**.
+- The list starts with **Unread**. Switch to **Read** or **All** for the others.
 - **Mark all read** clears the unread count. **Delete all** empties the list for this workspace.
 
 ## Choose what reaches you
 
 <Steps>
   <Step title="Open Settings → Notifications.">
-    **Notification settings** on the notifications page opens the same place.
+    The gear on the notifications page, **Notification settings**, opens the same place.
   </Step>
   <Step title="Go through the events.">
-    They are grouped under **Publishing**, **Conversations** and **Account and billing**. Each event
-    has a line that says when it fires.
+    They are grouped under **Publishing**, **Conversations** and **Workspace**. Each event has a
+    line that says when it fires.
   </Step>
   <Step title="Set each event.">
-    Turn **In app** on or off. For **Email**, choose **Off**, **Immediate** or **Daily**.
+    Turn **In app** on or off. For **Email**, choose **Off**, **Immediate** or **Daily**. Your
+    choices save by themselves.
   </Step>
   <Step title="Set the daily digest.">
-    Events set to **Daily** arrive in one email. Choose the **Daily digest time** and its
+    Events set to **Daily** arrive in one email. Under **Daily digest**, choose its **Time** and
     **Timezone**.
   </Step>
 </Steps>
@@ -37,28 +38,45 @@ Your choices apply only to you. Teammates set their own.
 
 ## What you can be told about
 
-| Group               | Events                                                                                                                                                                                                                                                                                                            |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Publishing          | A post waits for your review, or yours is approved or sent back. A video or reply for YouTube waits for your approval. A post is published. A scheduled post fails. A channel disconnects or its permissions expire. It's time for a post you publish yourself. Tomorrow has free slots, off until you turn it on |
-| Conversations       | New comments and mentions on your channels. A reply you sent from PostMovo did not go through                                                                                                                                                                                                                     |
-| Account and billing | A workspace invitation. A change to your role or access. A sign-in from a new device, a password or two-step change. Payment problems and plan changes that affect publishing                                                                                                                                     |
+| Group         | Event                       | When it fires                                                                                                       |
+| ------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Publishing    | **Post reviews**            | A post waits for your approval, or yours is approved or sent back. Also a video or reply for YouTube that needs you |
+| Publishing    | **Post published**          | A post is out. Off until you turn it on                                                                             |
+| Publishing    | **Publish failed**          | A scheduled post could not go out                                                                                   |
+| Publishing    | **Channel needs attention** | A channel disconnects or its permissions expire                                                                     |
+| Publishing    | **Time to post**            | A post you chose to publish yourself is due                                                                         |
+| Publishing    | **Free slots tomorrow**     | In the evening, when tomorrow's queue still has room. Off until you turn it on                                      |
+| Conversations | **New engagement**          | New comments and mentions on your channels                                                                          |
+| Conversations | **Reply failed**            | A reply you sent from PostMovo did not go through                                                                   |
+| Workspace     | **Webhook keeps failing**   | An endpoint of yours keeps rejecting deliveries                                                                     |
+| Workspace     | **Workspace invitation**    | Somebody invites you to a workspace                                                                                 |
 
-Some alerts read **Always on for this alert** in the app column. These are the ones you should not miss, and they cannot be turned off there.
+A lock in the **In app** column marks the alerts you should not miss. They cannot be turned off there.
+
+## Get a warning before the queue is empty
+
+Editors and admins find **Queue reminders** at the end of the same page. They come by email.
+
+- **Email me when the queue is running low** warns you ahead of time. Set how many days ahead below it.
+- **Email me when the queue is empty** tells you once nothing is planned any more.
+
+## Pause emails for a while
+
+Under **Temporary mutes**, choose how long, for this workspace or for all of them, and select **Start mute**. Emails you can turn off stop until then. **End now** brings them back early.
 
 ## A sensible setup
 
-- Keep failed posts and channels that need attention on **Immediate**. Both stop posts from going out.
-- Set new comments to **Daily** if you check [Community](/guides/inbox) once a day anyway.
-- If you approve posts for a team, keep reviews on **Immediate** so authors are not kept waiting.
+- Keep **Publish failed** and **Channel needs attention** on **Immediate**. Both stop posts from going out.
+- Set **New engagement** to **Daily** if you check the [inbox](/guides/inbox) once a day anyway.
+- If you approve posts for a team, keep **Post reviews** on **Immediate** so authors are not kept waiting.
 
 ## If something goes wrong
 
-- **The page says email notifications aren't available yet.** In-app notifications still work. Check them from the sidebar menu.
-- **No email arrives for an event set to Immediate.** Check the address shown at the top of the list, then your spam folder.
+- **No email arrives for an event set to Immediate.** Check the address shown at the top of the settings, then your spam folder.
 - **A notification says a post failed.** Open it and retry only the channel that failed. See [Retry a failed channel](/guides/posts#retry-a-failed-channel).
 
 <WhatsNext>
   <Card href="/guides/posts" title="Find a post" description="Fix a post that failed." />
-  <Card href="/guides/inbox" title="Community" description="Answer the comments." />
+  <Card href="/guides/inbox" title="Inbox" description="Answer the comments." />
   <Card href="/guides/settings" title="Settings" description="Everything else you can change." />
 </WhatsNext>

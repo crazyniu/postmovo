@@ -4,7 +4,7 @@ description: Give each channel its own queue, posting times and time zone in Pos
 icon: CalendarClock
 ---
 
-Every channel has its own queue. When you choose **Add to Queue**, the post takes that channel's next free posting time, so each network gets posts at the hours that suit it.
+Every channel has its own queue: a list of posting times that repeat each week. Set the times once, add drafts to the queue, and each channel posts at the hours that suit it.
 
 <BeforeYouStart>
 
@@ -16,13 +16,13 @@ Every channel has its own queue. When you choose **Add to Queue**, the post take
 ## Set your posting times
 
 <Steps>
-  <Step title="Open Channel settings.">
-    Select the channel in the sidebar, then the gear beside its name. Or open **Settings →
-    Channels**, choose **⋯** beside the channel and then **Posting schedule**.
+  <Step title="Open Posts → Queues.">
+    Each row is one channel, with its times a week, its next free time and the number of posts
+    waiting. Choose **Configure** in a row.
   </Step>
   <Step title="Add a time.">
-    Under **Posting times**, choose who the time is for: **Every day**, **Weekdays**, **Weekends**
-    or one day. Set the time and choose **Add time**. Repeat for each time you want.
+    Under **Posting times**, choose the days: **Every day**, **Weekdays**, **Weekends** or one day.
+    Set the time and choose **Add**. Repeat for each time you want.
   </Step>
   <Step title="Trim the week.">
     Each day lists its times. Select the cross beside a time to remove it, or switch a whole day off
@@ -30,23 +30,23 @@ Every channel has its own queue. When you choose **Add to Queue**, the post take
   </Step>
 </Steps>
 
-**Suggest times** replaces the channel's times with a suggested set, two a day. **Clear all** removes them. The channel then uses the workspace's posting times, which is also where every new channel starts, and posts already in its queue keep their times.
+**Suggest times** replaces the channel's times with a suggested set, two a day. **Clear all** removes them, and posts already in the queue keep their times.
+
+A channel without times of its own reads **Standard times** and posts at 8:00, 12:00 and 18:00 every day. Every new channel starts this way.
 
 ## Choose the time zone
 
-**Timezone** at the top of **Channel settings** is the zone the channel's posting times are read in. A 9:00 time on a channel set to New York goes out at 9:00 in New York, whatever zone you work in.
+**Timezone** in the same panel is the zone the channel's posting times are read in. A 9:00 time on a channel set to New York goes out at 9:00 in New York, whatever zone you work in.
 
 New channels start in the workspace time zone. A workspace admin sets it in **Settings → Preferences**.
 
-In **Publish**, the time zone menu at the end of the toolbar changes only how times are shown on your device. It moves no posts.
-
 ## Fill the queue
 
-- In the composer, **Add to Queue** places the post at each chosen channel's next free time. See [Write a post](/guides/publishing#choose-when-it-goes-out).
-- On **Publish → Queue**, **Next free times** lists the open times. Select one to start a post for that time. **More recommended times** shows later ones.
-- On a draft, choose **Add to Queue** to send it to the next free time.
+- **From a draft.** Choose **Add to Queue** in the draft's **⋯** menu or in its details.
+- **From the composer.** Under **When to post**, choose **Queue**. Each chosen channel takes its own next free time, and a line below shows when the first one posts. See [Write a post](/guides/publishing#choose-when-it-goes-out).
+- **After an approval.** An approved post without a time takes the next free time of each channel.
 
-The number beside each channel in the sidebar is how many posts wait in its queue.
+The number under **Queued** says how many posts wait for a channel. Select it to see them. **Next free time** is where the next one goes.
 
 ## Pause a queue
 
@@ -54,22 +54,23 @@ Pause a channel when you want its posts to stop without deleting them. Other cha
 
 <Steps>
   <Step title="Choose Pause queue.">
-    It is in **Channel settings**, and in **Settings → Channels** under **⋯** beside the channel.
+    It is at the top of the channel's panel in **Queues**, and in the channel's **⋯** menu in
+    **Connections**.
   </Step>
   <Step title="Confirm.">PostMovo tells you how many queued posts will stop going out.</Step>
   <Step title="Resume when you are ready.">
-    Choose **Resume queue** in the same place, or in the banner on the channel's queue. Posts whose
-    time has passed move to the channel's next free posting times, in their original order.
+    Choose **Resume queue** in the same place. Posts whose time has passed move to the channel's
+    next free times, in their original order.
   </Step>
 </Steps>
 
-A paused channel shows **Queue paused** in the sidebar and in **Settings → Channels**. **Share now** still publishes a post to a paused channel.
+A paused channel shows **Queue paused** in **Queues** and **Connections**. **Share now** still publishes a post to a paused channel.
 
 A queue also pauses by itself when your plan has ended or locks the channel. It resumes by itself once a plan covers the channel again. See [When a plan ends](/guides/billing#when-a-plan-ends).
 
 ## Set a weekly posting goal
 
-Open a channel's **Publish** page and choose **Set a posting goal**. Enter **Posts per week** and save. The page then shows how many posts went out this week against the goal, and **Home** adds it to your scorecard beside your week streak.
+In the channel's panel, choose **Set a posting goal** beside **Posts per week**, enter a number and save. The panel then counts the posts sent this week against the goal, and **Home** shows it as **Posting goal** beside your **Week streak**.
 
 <details>
 <summary>How times are shown</summary>
@@ -82,12 +83,12 @@ Open a channel's **Publish** page and choose **Set a posting goal**. Enter **Pos
   <Card
     href="/guides/calendar"
     title="Plan in the calendar"
-    description="See queued and sent posts by day, week or month."
+    description="See scheduled and published posts by week or month."
   />
   <Card
     href="/guides/posts"
     title="Find a post"
-    description="Queue, Drafts and Sent, with filters."
+    description="All posts in one list, with filters."
   />
   <Card
     href="/guides/publishing"

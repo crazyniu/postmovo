@@ -106,14 +106,14 @@ On YouTube, every video and every reply waits until you [approve it in PostMovo]
 
 ### Connect without OAuth
 
-If a client can only send a fixed header, create an API key in **Settings → API** with **CLI and automation** access and send it as `Authorization: Bearer <key>`. That key can do everything you can, so store it in the client's secret settings or an environment variable, never in a chat or a committed file. See [API keys](/automate/authentication).
+If a client can only send a fixed header, create an API key under **API keys** with the permission **CLI and automation** and send it as `Authorization: Bearer <key>`. That key can do everything you can, so store it in the client's secret settings or an environment variable, never in a chat or a committed file. See [API keys](/automate/authentication).
 
 ## See and remove connections
 
 - An assistant stays connected while you use it. One that you did not use for six months has to be connected again.
 - **Settings → Integrations** lists every assistant you connected, when, and whether it can read or also post. Choose **Disconnect** to end its access at once. Posts it already created stay.
-- **Settings → API** shows **Recent MCP activity**: the tool that ran, when, from which client, and whether it succeeded.
-- Posts an assistant created are labelled "Created with" and its name in **Publish**.
+- **Logs** shows every call from an assistant: the tool that ran, when, from which client, and whether it succeeded.
+- The details of a post an assistant created say "Created with" and its name.
 
 Requests from assistants count toward your plan's [API rate limits](/automate/rate-limits).
 

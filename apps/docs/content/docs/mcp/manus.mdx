@@ -15,7 +15,7 @@ icon: manus
 
 <Steps>
   <Step title="Create an API key.">
-    In PostMovo, open **Settings → API** and create a key with **CLI and automation** access. The
+    In PostMovo, open **API keys** and create a key with the permission **CLI and automation**. The
     key can do everything you can, so give Manus its own key.
   </Step>
   <Step title="Add the server in Manus.">
@@ -33,11 +33,11 @@ icon: manus
 
 ## If it does not connect
 
-**The server answers with 401.** Check that the header value starts with `Bearer` and that the key still exists in **Settings → API**.
+**The server answers with 401.** Check that the header value starts with `Bearer` and that the key still exists under **API keys**.
 
 **Manus publishes too early.** Ask for drafts: "Create a draft for my review. Do not schedule or publish it."
 
-**You want to stop access.** Delete the key in **Settings → API**.
+**You want to stop access.** Revoke the key under **API keys**.
 
 See [Manus custom MCP servers](https://manus.im/docs/integrations/custom-mcp).
 

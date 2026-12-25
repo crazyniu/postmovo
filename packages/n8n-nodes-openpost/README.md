@@ -14,7 +14,7 @@ On n8n Cloud, call the PostMovo API with n8n's HTTP Request node instead: [witho
 
 ## Credentials
 
-In PostMovo, open **Settings → API** and choose **New key**. For workflows that create posts, choose **REST API read and change** and **This workspace only**, and name the key after the workflow. See [API keys](https://postmovo.com/docs/automate/authentication).
+In PostMovo, open **API keys** and choose **Create key**. For workflows that create posts, keep the permission **Read and write** and leave **Access to all workspaces** off. Name the key after the workflow. See [API keys](https://postmovo.com/docs/automate/authentication).
 
 In n8n, set:
 

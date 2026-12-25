@@ -26,8 +26,9 @@ postmovo --json post validate "$post_id"
 
 <Steps>
   <Step title="Create a key for the job.">
-    In PostMovo, open **Settings → API** and choose **New key**. Choose the **CLI and automation**
-    access level, **This workspace only** and an expiration. Save the key in your CI secret store.
+    In PostMovo, open **API keys** and choose **Create key**. Choose the permission **CLI and
+    automation** and an expiration, and leave **Access to all workspaces** off. Save the key in your
+    CI secret store.
     See [Create an API key](/automate/authentication#create-an-api-key).
   </Step>
   <Step title="Pass it through environment variables.">
@@ -142,7 +143,7 @@ postmovo api PATCH /webhooks/wh_... --body '{"workspace_id": "{workspace_id}", "
 
 ## Review and revoke keys
 
-`postmovo auth token create "Nightly report" --scope api:read` makes a key for this workspace and prints it once. `postmovo auth token list` shows each key's access level, last use and expiration. Revoke one with `postmovo auth token revoke <id>`, or under **Settings → API** in the app.
+`postmovo auth token create "Nightly report" --scope api:read` makes a key for this workspace and prints it once. `postmovo auth token list` shows each key's access level, last use and expiration. Revoke one with `postmovo auth token revoke <id>`, or under **API keys** in the app.
 
 ## Stay inside the request limit
 

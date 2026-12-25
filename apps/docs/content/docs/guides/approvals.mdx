@@ -1,6 +1,6 @@
 ---
 title: Set up a social media approval workflow
-description: Send drafts to an approver before they go out, approve or request changes, and track waiting posts in Publish. For the Team and Agency plans.
+description: Send drafts to an approver before they go out, approve them or request changes, and see which posts still wait. For the Team and Agency plans.
 icon: CheckCheck
 ---
 
@@ -18,22 +18,19 @@ With approvals, a teammate or a client reads a post before it is scheduled. They
 
 Every admin of the workspace can approve posts. In a team of two, you invite your teammate as an **Editor** and approve their posts yourself.
 
-To let somebody approve who should not write posts, such as a client, open **Settings → Team**, choose **Invite team member**, enter their email and pick the **Approver** role. An approver can approve posts and connect channels, and cannot write or edit posts. See [Invite team members](/guides/team).
+For somebody who should approve but not write, such as a client, open **Members**, choose **Invite team member** and pick the **Approver** role. See [Invite team members](/guides/team).
 
 Nobody approves their own request.
 
 ## Send a draft for approval
 
 <Steps>
-  <Step title="Write the post and keep it a draft.">
-    A post that is already scheduled must go back to drafts first: open the menu beside **Save
-    changes** and choose **Move to drafts**.
+  <Step title="Write the post and choose when it goes out.">
+    Under **When to post**, pick **Schedule** and a time, or **Queue** for the next free time after
+    the approval.
   </Step>
   <Step title="Choose Request approval.">
-    Open the menu beside **Add to Queue** and select **Request approval**. Once approved, the post
-    goes into the queue. If it should go out at a certain moment, select **Custom time** in the same
-    menu, pick the time and choose **Request approval** there. Both appear once somebody else in the
-    workspace can approve.
+    The button stands beside the main one when somebody else in the workspace can approve.
   </Step>
   <Step title="Choose who approves.">
     Pick an admin or approver and add a note if it helps. The preview shows exactly what they will
@@ -45,39 +42,42 @@ Nobody approves their own request.
   </Step>
 </Steps>
 
+A post that is already scheduled must become a draft first. Open it with **Edit**, choose **Draft** under **When to post** and select **Save draft**.
+
 ## Approve or request changes
 
-The notification leads to the posts that wait for you. An approver also finds them under **Approvals** in the sidebar, which counts them. An admin opens the post in **Publish → Approvals** and chooses **View**. You see who sent the post, the note and a preview for every channel.
+**Review now** in the notification opens the posts that wait for you. Select one to see who sent it, the note and a preview for every channel.
 
 - **Approve and schedule** approves the post as it was sent. It goes out at its planned time.
 - **Approve and add to queue** takes its place when the post has no time, or the time has passed. The post then goes out at the next free time of each of its channels.
 - To send it back, write what should change under **Feedback** and choose **Request changes**.
 - **Approve all** approves every post in the list at once. They go out at their planned times or through the queue, never all at the same moment.
 
+Approvers also find the list under **Approvals** in the sidebar, with the number of posts that wait. Admins can open a waiting post from **Posts** with **Edit** and choose **View** above the text.
+
 The author gets a notification and has nothing left to do. When an approved post cannot be scheduled, for example because a channel has to be connected again, it stays an approved draft and PostMovo tells you both.
 
-An admin can also correct the post and queue, schedule or share it at once. That counts as approval, and the request ends.
+An admin can also correct the post and schedule it at once. That counts as approval, and the request ends.
 
 ## Track what is waiting
 
-**Publish → Approvals** lists the drafts that are not approved yet. A draft reads one of:
+In **Posts**, open **Filters → Status** and choose **Awaiting approval**. The list then holds the drafts that are not approved yet. Each reads one of these:
 
 | State                    | What to do                                                                        |
 | ------------------------ | --------------------------------------------------------------------------------- |
 | **Awaiting approval**    | Wait for the approver.                                                            |
 | **Changes requested**    | Read the feedback, edit the post, send it again.                                  |
 | **Needs approval again** | The post changed after it was sent, or its approver left the team. Send it again. |
-| **Approved**             | It could not be scheduled. Open it, put it right, then queue or schedule it.      |
 
-Open the post to see its state and the feedback above the text. Its button opens the request, where **Approval history** lists every version that was sent and the answer to each.
+Open the post to read the feedback above the text. The button beside it opens the request, where **Approval history** lists every version that was sent and the answer to each.
 
-Once a post is approved, it moves to **Queue**. There you can still give it another time. A post that was approved for a certain time then needs approval again.
+Once a post is approved, it reads **Scheduled**. You can still give it another time. A post that was approved for a certain time then needs approval again.
 
 ## Require approval for every post
 
 By default only the posts you send need approval. To make it a rule, a workspace admin opens **Settings → General** and turns on **Require approval for every post**.
 
-From then on, no post can be scheduled or published until somebody has approved its current version. Editors see **Request approval** in place of **Add to Queue**. What an admin queues, schedules or shares themselves counts as approved.
+From then on, no post can be scheduled or published until somebody has approved its current version. For editors, the main button of the composer reads **Request approval**. What an admin schedules, queues or publishes themselves counts as approved.
 
 The rule also holds for API keys and AI assistants, an admin's included. Only an admin signed in to PostMovo can turn it off.
 
@@ -94,7 +94,9 @@ YouTube's rules ask for your approval of every video and every reply to a commen
 What you schedule, publish or send yourself in PostMovo is approved by that. What an AI assistant, an API key, the command-line tool, n8n or another connected app plans for YouTube waits for you, and PostMovo notifies you.
 
 <Steps>
-  <Step title="Open the notification, or go to Publish → Approvals." />
+  <Step title="Open the notification.">
+    Or choose **Awaiting approval** under **Filters → Status** in **Posts** and select the post.
+  </Step>
   <Step title="Look at the video, its title and its settings." />
   <Step title="Choose Approve video.">
     The video goes out at its planned time. If that time has passed, the button reads **Approve and
@@ -104,14 +106,18 @@ What you schedule, publish or send yourself in PostMovo is approved by that. Wha
 
 The post's other channels do not wait. An approval covers exactly what you saw: if the video, its text or its settings change afterwards, PostMovo asks you again. A new time alone needs no new approval.
 
-A reply waits under its comment in **Community**. Choose **Send reply**, or edit it first.
+A reply waits under its comment in the [inbox](/guides/inbox#reply-to-a-comment). Choose **Send reply**, or edit it first.
 
 <WhatsNext>
-  <Card href="/guides/team" title="Team and access levels" description="What each role can do." />
+  <Card href="/guides/team" title="Members and roles" description="What each role can do." />
   <Card
     href="/guides/notifications"
     title="Notifications"
     description="Get told when a post waits for you."
   />
-  <Card href="/guides/posts" title="Find a post" description="Queue, Drafts, Approvals and Sent." />
+  <Card
+    href="/guides/posts"
+    title="Find a post"
+    description="Filter by status to see what is waiting."
+  />
 </WhatsNext>

@@ -27,11 +27,15 @@ The connection uses MCP, an open standard that most assistants support. There is
   </Step>
   <Step title="Sign in to PostMovo and approve.">
     The assistant opens a PostMovo page. It lists what the assistant will and will not be able to
-    do. Pick the workspace and the access, then allow it.
+    do. With several workspaces, pick one or **All my workspaces**. Then choose **Allow access**.
   </Step>
 </Steps>
 
-## Choose the access
+For an agent that can run commands, such as Claude Code, Codex or Cursor, there is a shorter way. Copy the text under **Paste this in your agent** on **Home** and send it to the agent. It sets up the connection, and you approve it in the browser.
+
+## Know the two kinds of access
+
+The assistant asks for one of them. Most ask for full access.
 
 | Access    | What the assistant can do                                                                                      |
 | --------- | -------------------------------------------------------------------------------------------------------------- |
@@ -40,7 +44,7 @@ The connection uses MCP, an open standard that most assistants support. There is
 
 With either access, the assistant never sees the passwords or keys of your social accounts, and it cannot connect or remove channels.
 
-Start with read-only if you only want reports. You can connect again with full access later.
+If you only want reports, set the scope `mcp:read` in the assistant's own settings. The [MCP guide](/mcp/mcp-guide#choose-a-scope) explains it. An assistant without such a setting gets full access.
 
 ## Try it
 
@@ -50,13 +54,15 @@ Ask in plain words:
 - "Write a post about our latest update for each of my channels and add it to my queue."
 - "Which posts failed this week, and why?"
 
-Posts an assistant created are labelled in your queue with the assistant's name. Assistants make mistakes, so read a post before it goes out. To make that a rule for a team, [require approval for every post](/guides/approvals#require-approval-for-every-post).
+A post an assistant created says so in **Post details**, such as **Created with Claude**. To see them all, choose **AI assistant (MCP)** under **Filters → Source** in **Posts**. Assistants make mistakes, so read a post before it goes out. To make that a rule for a team, [require approval for every post](/guides/approvals#require-approval-for-every-post).
 
 On YouTube you [approve every video and every reply](/guides/approvals#youtube-needs-your-approval) an assistant prepares before it goes out.
 
 ## Disconnect an assistant
 
 Open **Settings → Integrations**. **Active connections** lists each assistant with the date it was connected and whether it can read or also post. Choose **Disconnect** beside one. It loses access at once, and the posts it created stay.
+
+To see what an assistant did, open **Logs** in the sidebar. It lists every call an assistant made, and which ones failed.
 
 <WhatsNext>
   <Card href="/mcp" title="Setup guides" description="Steps for each assistant." />

@@ -918,8 +918,8 @@ export const docsPageCatalog = Object.freeze([
   },
   {
     "page": "guides/analytics.mdx",
-    "title": "Read Insights and export a report",
-    "description": "See views, engagement and followers for every post and channel in Insights, then export a social media analytics report as PDF, CSV or Markdown.",
+    "title": "Read your analytics and export a report",
+    "description": "See views, engagement and followers for every post and channel in PostMovo, then export a social media analytics report as PDF, CSV or Markdown.",
     "route": "/guides/analytics",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -935,7 +935,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/approvals.mdx",
     "title": "Set up a social media approval workflow",
-    "description": "Send drafts to an approver before they go out, approve or request changes, and track waiting posts in Publish.",
+    "description": "Send drafts to an approver before they go out, approve them or request changes, and see which posts still wait.",
     "route": "/guides/approvals",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -967,7 +967,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/calendar.mdx",
     "title": "Plan a social media content calendar",
-    "description": "See every channel's queued, sent and draft posts with their covers by day, week or month in PostMovo's calendar, and drag a post to another time.",
+    "description": "See every channel's scheduled, sent and draft posts by week or month in PostMovo's content calendar, and drag a post to another day or time.",
     "route": "/guides/calendar",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -999,7 +999,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/inbox.mdx",
     "title": "Reply to comments in one inbox",
-    "description": "Read the comments on your posts from every channel in Community, reply to comments in one inbox, reuse saved replies and mark what is answered.",
+    "description": "Read the comments on your posts from every channel in PostMovo, reply to comments in one inbox, reuse saved replies and mark what is answered.",
     "route": "/guides/inbox",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1080,7 +1080,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/posts.mdx",
     "title": "Find drafts, queued and sent posts",
-    "description": "Find any post in PostMovo's Publish page with the Queue, Drafts and Sent tabs, filters and search, then retry a failed channel or delete a post.",
+    "description": "Find any draft, scheduled or sent post in PostMovo with filters and search, read its result on each channel, retry a failed channel or delete a post.",
     "route": "/guides/posts",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1096,7 +1096,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/publishing.mdx",
     "title": "Write a post for several channels",
-    "description": "Write one post in PostMovo, give each channel its own version, add media and tags, then queue it, share it now or pick a time.",
+    "description": "Write one post in PostMovo, give each channel its own version, add media and tags, then queue it, publish it now or pick a time.",
     "route": "/guides/publishing",
     "agentRepresentation": {
       "membership": "ordinary"
@@ -1145,7 +1145,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/settings.mdx",
     "title": "Find a setting",
-    "description": "Where each PostMovo setting lives, from your profile, language and security to the workspace time zone, channels, team, tags and billing.",
+    "description": "Where each PostMovo setting lives, from your profile, language and security to the workspace time zone, team, tags, billing, API keys and logs.",
     "route": "/guides/settings",
     "agentRepresentation": {
       "membership": "ordinary"
