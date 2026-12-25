@@ -9,7 +9,10 @@
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import PostmovoWordmark from '@openpost/ui/components/postmovo-wordmark.svelte';
 	import * as Sidebar from '@openpost/ui/components/sidebar';
-	import { publicationReviewInboxQueryOptions } from '@openpost/query-catalog';
+	import {
+		publicationReviewInboxQueryOptions,
+		workspaceTeamQueryOptions
+	} from '@openpost/query-catalog';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { isBrowserHandledClick, isConfinedApprover } from '#lib/app-navigation.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
@@ -40,6 +43,7 @@
 		inboxUnreadTotal
 	} from '#lib/query/inbox.ts';
 	import { publicationReviewQueryAPI } from '#lib/query/publication-reviews.ts';
+	import { workspaceSettingsQueryAPI } from '#lib/query/workspace-settings.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { notificationInbox } from '#lib/stores/notifications.svelte.ts';
 	import { publicationView } from '#lib/stores/publication-view.svelte.ts';
@@ -73,7 +77,17 @@
 		enabled: !confined
 	}));
 	const linksHidden = $derived((visibility.data?.hidden ?? []).includes('links'));
-	const shown = (entry: FrameEntry) => frameEntryShown(entry.id, workspace, { linksHidden });
+	// An admin approves posts as well, once there is somebody to send them.
+	const team = createQuery(() => ({
+		...workspaceTeamQueryOptions(workspaceSettingsQueryAPI, workspaceId),
+		enabled:
+			Boolean(workspaceId && workspace?.client_reviews_enabled) && workspace?.role === 'admin'
+	}));
+	const hasTeam = $derived(
+		(team.data?.members ?? []).filter((member) => member.status === 'active').length > 1
+	);
+	const shown = (entry: FrameEntry) =>
+		frameEntryShown(entry.id, workspace, { linksHidden, hasTeam });
 	const main = $derived(mainEntries.filter(shown));
 	const developers = $derived(developerEntries.filter(shown));
 	const bottom = $derived(bottomEntries.filter(shown));

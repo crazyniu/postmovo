@@ -195,7 +195,7 @@
 				icon: 'refresh',
 				run: () => connectDialog.reconnect(account)
 			});
-		if (canConnect)
+		if (canEdit)
 			actions.push(
 				paused.has(account.id)
 					? {

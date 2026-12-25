@@ -38,7 +38,7 @@
 	import CommentCard from './comment-card.svelte';
 	import CommunityPostThumb from './community-post-thumb.svelte';
 	import {
-		channelProblems,
+		channelsToReconnect,
 		groupByPost,
 		isUnanswered,
 		mentionsAlone,
@@ -84,8 +84,8 @@
 	const items = $derived(itemsOf(listQuery.data?.pages));
 	const grouped = $derived(comments ? groupByPost : mentionsAlone);
 	const groups = $derived(sortGroups(grouped(items), filter.sort));
-	const problems = $derived(
-		comments ? channelProblems(listQuery.data?.pages[0]?.sync_states ?? []) : []
+	const unreadable = $derived(
+		comments ? channelsToReconnect(listQuery.data?.pages[0]?.sync_states ?? []) : []
 	);
 
 	// An open post shows every comment on it, answered ones too. A link can open
@@ -236,24 +236,19 @@
 {/snippet}
 
 {#snippet list()}
-	{#each problems as problem (problem.accountId)}
-		{@const channel = nameOf(problem.accountId) || getPlatformName(problem.platform)}
+	{#each unreadable as { accountId, platform } (accountId)}
 		<div data-slot="pane-part">
 			<InlineNotice
 				tone="warning"
-				message={problem.problem === 'reconnect'
-					? m.postmovo_community_reconnect({ channel })
-					: m.postmovo_community_off({ channel })}
+				message={m.postmovo_community_reconnect({
+					channel: nameOf(accountId) || getPlatformName(platform)
+				})}
 			>
 				{#snippet actions()}
 					<Button
 						variant="outline"
-						href={resolveAppPath(
-							`/connections?account_id=${encodeURIComponent(problem.accountId)}`
-						)}
-						>{problem.problem === 'reconnect'
-							? m.video_editor_gate_reconnect_cta()
-							: m.account_imports_turn_on()}</Button
+						href={resolveAppPath(`/connections?account_id=${encodeURIComponent(accountId)}`)}
+						>{m.video_editor_gate_reconnect_cta()}</Button
 					>
 				{/snippet}
 			</InlineNotice>

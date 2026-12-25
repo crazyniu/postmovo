@@ -138,11 +138,15 @@ export function isBrowserHandledClick(event: MouseEvent): boolean {
 	);
 }
 
-/** Members who decide client reviews in this Workspace see the Review destination. */
+/**
+ * Who sees Approvals: an approver always, an admin, who may approve as well,
+ * once somebody else is there to ask.
+ */
 export function canReviewInWorkspace(
-	workspace: { role: string; can_approve: boolean } | null | undefined
+	workspace: { role: string; can_approve: boolean } | null | undefined,
+	hasTeam = false
 ) {
-	return Boolean(workspace?.can_approve && workspace.role === 'approver');
+	return Boolean(workspace?.can_approve && (workspace.role === 'approver' || hasTeam));
 }
 
 type NavigationWorkspace =
@@ -167,10 +171,11 @@ const confinedApproverNavigationIds: readonly PrimaryNavigationItem['id'][] = [
 /** Whether a primary destination works for the current member of this Workspace. */
 export function isNavigationItemAvailable(
 	item: PrimaryNavigationItem,
-	workspace: NavigationWorkspace
+	workspace: NavigationWorkspace,
+	hasTeam = false
 ): boolean {
 	if (isConfinedApprover(workspace)) return confinedApproverNavigationIds.includes(item.id);
-	return item.id !== 'review' || canReviewInWorkspace(workspace);
+	return item.id !== 'review' || canReviewInWorkspace(workspace, hasTeam);
 }
 
 const confinedApproverSettingsTabs = [

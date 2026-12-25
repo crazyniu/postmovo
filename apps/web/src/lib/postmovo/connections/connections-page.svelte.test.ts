@@ -91,10 +91,11 @@ it('takes a shared sign-in along with the last account chosen', async () => {
 		.toEqual(['/accounts/{account_id}', '/accounts/{account_id}/grant']);
 });
 
-it('does not offer an approver to disconnect an account', async () => {
+it('lets an approver sign an account in again, not pause or disconnect it', async () => {
 	renderPage([{}], { access: { role: 'approver', can_edit: false } });
 	await page.getByRole('button', { name: 'More actions' }).click();
-	await expect.element(page.getByRole('menuitem', { name: 'Pause queue' })).toBeVisible();
+	await expect.element(page.getByRole('menuitem', { name: 'Refresh connection' })).toBeVisible();
+	await expect.element(page.getByRole('menuitem', { name: 'Pause queue' })).not.toBeInTheDocument();
 	await expect.element(page.getByRole('menuitem', { name: 'Disconnect' })).not.toBeInTheDocument();
 });
 
