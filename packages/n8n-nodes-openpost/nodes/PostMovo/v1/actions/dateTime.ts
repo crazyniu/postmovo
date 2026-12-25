@@ -13,11 +13,22 @@ export function parameterValue(name: string, value: unknown, timeZone: string): 
   if (!dateTimeFields.has(name) || typeof value !== "string") return value;
   const text = value.trim();
   if (!withoutOffset.test(text)) return value;
-  const wall = Date.parse(`${text.replace(" ", "T")}Z`);
-  if (Number.isNaN(wall)) return value;
+  const local = text.replace(" ", "T");
+  const wall = Date.parse(`${local}Z`);
+  // Date.parse normalizes some invalid calendar dates (such as February 29
+  // in a non-leap year). A date picked by the workflow must not silently move.
+  const expected = local.length === 16 ? `${local}:00` : local.slice(0, 19);
+  if (Number.isNaN(wall) || new Date(wall).toISOString().slice(0, 19) !== expected) {
+    throw new Error(`${name}: invalid local date and time: ${text}`);
+  }
   // The offset of the first guess can lie on the other side of a clock change.
   const guess = wall - offsetAt(wall, timeZone);
-  return new Date(wall - offsetAt(guess, timeZone)).toISOString();
+  const instant = wall - offsetAt(guess, timeZone);
+  // A clock gap has no instant matching the requested local time.
+  if (instant + offsetAt(instant, timeZone) !== wall) {
+    throw new Error(`${name}: ${text} does not exist in ${timeZone}; choose another time`);
+  }
+  return new Date(instant).toISOString();
 }
 
 function offsetAt(instant: number, timeZone: string): number {
