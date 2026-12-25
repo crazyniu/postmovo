@@ -687,11 +687,13 @@ export interface EngagementItem {
   author_name: string;
   author_remote_id: string;
   body: string;
+  can_comment_on_post?: boolean;
   can_delete: boolean;
   can_delete_reply?: boolean;
   can_hide: boolean;
   can_like: boolean;
   can_reply: boolean;
+  can_unhide?: boolean;
   can_unlike: boolean;
   conversation_remote_id: string;
   created_at: string;
@@ -702,9 +704,12 @@ export interface EngagementItem {
   is_ours: boolean;
   kind?: string;
   last_seen_at: string;
+  like_count?: number;
   liked: boolean;
   parent_remote_id: string;
   platform: string;
+  prepared_reply?: string;
+  prepared_reply_by?: string;
   provider_post_url?: string;
   publication_excerpt?: string;
   publication_id?: string;
@@ -713,6 +718,8 @@ export interface EngagementItem {
   remote_created_at?: string;
   remote_id: string;
   rendition_id?: string;
+  replied_at?: string;
+  reply_body?: string;
   reply_job_id?: string;
   reply_operation_state?: string;
   social_account_id: string;
