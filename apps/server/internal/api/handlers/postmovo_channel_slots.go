@@ -41,7 +41,7 @@ type freeSlotSearch struct {
 	perChannel         int      // every slot when zero
 	exceptPost         string   // its times count as free
 	now                time.Time
-	randomDelayMinutes int
+	randomDelayMinutes int // how far the post may move from its slot, either way
 }
 
 type ListChannelFreeSlotsOutput struct {
@@ -191,7 +191,7 @@ func freeSlotsForChannel(ctx context.Context, h *PostingScheduleHandler, workspa
 func FreeSlotCounter(db *bun.DB) func(ctx context.Context, workspaceID string, from, to time.Time) (int, error) {
 	schedules := &PostingScheduleHandler{db: db}
 	return func(ctx context.Context, workspaceID string, from, to time.Time) (int, error) {
-		slots, err := schedules.channelFreeSlots(ctx, workspaceID, freeSlotSearch{from: from, to: to}, from)
+		slots, err := schedules.channelFreeSlots(ctx, workspaceID, freeSlotSearch{from: from, to: to}, time.Now())
 		return len(slots), err
 	}
 }

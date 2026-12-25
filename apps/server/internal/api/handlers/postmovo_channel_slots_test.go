@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/openpost/backend/internal/models"
 )
 
 func TestChannelFreeSlotsSkipTakenAndPastSlots(t *testing.T) {
@@ -58,4 +60,25 @@ func TestChannelFreeSlotsAnswerForTheChosenChannels(t *testing.T) {
 	kept, err := h.channelFreeSlots(t.Context(), "ws-1", search, now)
 	require.NoError(t, err)
 	require.Equal(t, []ChannelFreeSlot{{SocialAccountID: "account-1", At: nextDaily(now, 9).Format(time.RFC3339)}}, kept)
+}
+
+// The evening reminder looks at tomorrow: a random delay does not take away
+// the slots at the start of that day, which are still hours ahead.
+func TestFreeSlotCounterCountsTheFirstMinutesOfTheDay(t *testing.T) {
+	t.Parallel()
+	srv := newMCPTestServer(t)
+	_, err := srv.db.NewUpdate().Model((*models.Workspace)(nil)).
+		Set("timezone = ?", "UTC").Set("random_delay_minutes = ?", 10).Where("id = ?", "ws-1").Exec(t.Context())
+	require.NoError(t, err)
+	now := time.Now().UTC()
+	day := time.Date(now.Year(), now.Month(), now.Day()+2, 0, 0, 0, 0, time.UTC)
+	_, err = srv.db.NewInsert().Model(&models.PostingSchedule{
+		ID: "after-midnight", WorkspaceID: "ws-1", SocialAccountID: "account-1",
+		DayOfWeek: int(day.Weekday()), UTCHour: 0, UTCMinute: 5, IsActive: true, CreatedAt: now,
+	}).Exec(t.Context())
+	require.NoError(t, err)
+
+	count, err := FreeSlotCounter(srv.db)(t.Context(), "ws-1", day.Add(-time.Second), day.Add(10*time.Minute))
+	require.NoError(t, err)
+	require.Equal(t, 1, count)
 }
