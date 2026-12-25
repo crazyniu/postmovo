@@ -94,12 +94,12 @@ func newPostCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			scheduledAt, label, err := parseScheduleFlag(cmd, client, workspaceID, flags.schedule, settings.Timezone)
+			when, err := readPostTime(cmd, cfg, flags.schedule, settings.Timezone)
 			if err != nil {
 				return err
 			}
-			if err := confirmNaturalSchedule(cfg.Yes, scheduledAt, label); err != nil {
-				return err
+			if when.queue && len(accountIDs) == 0 {
+				return errQueueNeedsAccount
 			}
 			mediaIDs, err := resolveMedia(cmd, client, workspaceID, flags.media, flags.mediaAlt)
 			if err != nil {
@@ -109,7 +109,7 @@ func newPostCreateCmd() *cobra.Command {
 				Segments:           segments,
 				WorkspaceID:        workspaceID,
 				SourceText:         content,
-				ScheduledAt:        scheduledAt,
+				ScheduledAt:        when.at,
 				SocialAccountIDs:   accountIDs,
 				RandomDelayMinutes: changedFlag(cmd, "random-delay", flags.randomDelay),
 			}
@@ -130,21 +130,8 @@ func newPostCreateCmd() *cobra.Command {
 			if err != nil {
 				return createError(flags.requestID, err)
 			}
-			if scheduledAt != nil {
-				if _, err := client.SchedulePublication(createCtx, publication.ID, publication.Revision); err != nil {
-					if formatFirst {
-						return err
-					}
-					return fmt.Errorf("draft created (post %s), but scheduling failed: %w\nRetry scheduling the existing post: postmovo post schedule %s --at %s\nDo not rerun post create; it creates another draft", publication.ID, err, publication.ID, scheduledAt.Format(time.RFC3339Nano))
-				}
-				publicationID := publication.ID
-				publication, err = client.GetPublication(cmd.Context(), publicationID)
-				if err != nil {
-					if formatFirst {
-						return err
-					}
-					return fmt.Errorf("post %s created and scheduling accepted, but fetching its status failed: %w\nCheck it with: postmovo post view %s", publicationID, err, publicationID)
-				}
+			if publication, err = when.plan(createCtx, cmd, client, publication); err != nil {
+				return err
 			}
 			if formatFirst {
 				return printPublicationSummary(cfg, publication)
@@ -285,6 +272,7 @@ func newPostUpdateCmd() *cobra.Command {
 				SourceURL:          changedFlag(cmd, "url", flags.format.url),
 				RandomDelayMinutes: changedFlag(cmd, "random-delay", flags.randomDelay),
 			}
+			var when postTime
 			changed := len(segments) > 0 || in.Title != nil || in.ContentProfile != nil || in.SourceURL != nil || in.RandomDelayMinutes != nil
 			if cmd.Flags().Changed("content") || cmd.Flags().Changed("file") {
 				text, err := contentFromFlags(flags.content, flags.file)
@@ -312,19 +300,18 @@ func newPostUpdateCmd() *cobra.Command {
 				if flags.schedule == "" || strings.EqualFold(strings.TrimSpace(flags.schedule), "draft") {
 					in.ClearSchedule = true
 				} else {
-					t, label, err := parseScheduleFlag(cmd, client, workspaceID, flags.schedule, settings.Timezone)
-					if err != nil {
+					if when, err = readPostTime(cmd, cfg, flags.schedule, settings.Timezone); err != nil {
 						return err
 					}
-					if t == nil {
+					if when.at == nil && !when.queue {
 						return fmt.Errorf("--schedule must resolve to a future time or draft")
 					}
-					if err := confirmNaturalSchedule(cfg.Yes, t, label); err != nil {
-						return err
+					if when.queue && current.Status == "draft" {
+						return fmt.Errorf("post %[1]s is a draft; add it to the queue with: postmovo post queue %[1]s", args[0])
 					}
-					in.ScheduledAt = t
+					in.ScheduledAt = when.at
 				}
-				changed = true
+				changed = changed || !when.queue
 			}
 			if cmd.Flags().Changed("media") {
 				mediaIDs, err := resolveMedia(cmd, client, workspaceID, flags.media, flags.mediaAlt)
@@ -341,12 +328,22 @@ func newPostUpdateCmd() *cobra.Command {
 				}
 				changed = true
 			}
-			if !changed {
+			if !changed && !when.queue {
 				return fmt.Errorf("at least one update flag is required")
 			}
-			publication, err := client.UpdatePublication(cmd.Context(), args[0], in)
-			if err != nil {
-				return err
+			publication := current
+			if changed {
+				if publication, err = client.UpdatePublication(cmd.Context(), args[0], in); err != nil {
+					return err
+				}
+			}
+			if when.queue {
+				if _, _, err := giveQueueTimes(cmd, client, workspaceID, publication); err != nil {
+					return err
+				}
+				if publication, err = client.GetPublication(cmd.Context(), args[0]); err != nil {
+					return err
+				}
 			}
 			return printPostPublicationSummary(cfg, publication)
 		},
@@ -444,23 +441,12 @@ func contentFromFlags(content, file string) (string, error) {
 	return strings.TrimSuffix(text, "\n"), nil
 }
 
-func parseScheduleFlag(cmd *cobra.Command, client *api.Client, workspaceID, raw, workspaceTZ string) (*time.Time, string, error) {
+func parseScheduleFlag(cmd *cobra.Command, raw, workspaceTZ string) (*time.Time, string, error) {
 	if strings.TrimSpace(raw) == "" {
 		return nil, "", nil
 	}
-	if isNextSlotSchedule(raw) {
-		out, err := client.NextAvailableSlot(cmd.Context(), api.NextAvailableSlotInput{WorkspaceID: workspaceID})
-		if err != nil {
-			return nil, "", err
-		}
-		if strings.TrimSpace(out.SlotTime) == "" {
-			return nil, "", fmt.Errorf("no next posting slot available: %s", out.Message)
-		}
-		t, err := time.Parse(time.RFC3339, out.SlotTime)
-		if err != nil {
-			return nil, "", fmt.Errorf("server returned invalid next slot %q: %w", out.SlotTime, err)
-		}
-		return &t, "slot", nil
+	if isQueueSchedule(raw) {
+		return nil, "", fmt.Errorf("%s is for posts; give a time here", raw)
 	}
 	cfg, err := runtimeFrom(cmd)
 	if err != nil {
@@ -475,15 +461,6 @@ func parseScheduleFlag(cmd *cobra.Command, client *api.Client, workspaceID, raw,
 		return nil, "", nil
 	}
 	return &res.Time, res.Source, nil
-}
-
-func isNextSlotSchedule(raw string) bool {
-	switch strings.ToLower(strings.TrimSpace(raw)) {
-	case "next-slot", "next slot", "slot":
-		return true
-	default:
-		return false
-	}
 }
 
 func confirmNaturalSchedule(skip bool, t *time.Time, source string) error {

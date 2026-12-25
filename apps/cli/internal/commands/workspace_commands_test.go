@@ -2,6 +2,10 @@ package commands
 
 import (
 	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -194,4 +198,59 @@ func TestUpdatingAnIdeaKeepsItsOtherFields(t *testing.T) {
 	server.mustRun(t, "idea", "update", "idea-1", "--title", "Studio tour")
 	server.mustRefuse(t, "pass --title", "idea", "update", "idea-1")
 	server.mustHaveWritten(t, `PUT /scratchpad/idea-1 {"draft_text":"Come in","expected_revision":3,"media_ids":["media-1"],"planned_date":"2026-12-30","source_url":"https://example.com","text":"Studio tour"}`)
+}
+
+func TestNextSlotFollowsEachAccountsOwnQueue(t *testing.T) {
+	const renditions = `"renditions":[{"id":"var-1","social_account_id":"acc-1","status":"scheduled"},{"id":"var-2","social_account_id":"acc-2","status":"scheduled"}]`
+	server := newCommandServer(t, map[string]string{
+		"POST /publications":                                  `{"id":"new-1","revision":1,"status":"draft"}`,
+		"GET /publications/new-1":                             `{"id":"new-1","revision":1,"status":"draft"}`,
+		"POST /publications/new-1/queue":                      `{"destinations":[{"social_account_id":"acc-1","scheduled_at":"2030-01-01T09:00:00Z"}]}`,
+		"GET /publications/post-1":                            `{"id":"post-1","revision":6,"status":"scheduled",` + renditions + `}`,
+		"GET /posting-schedules/channel-free-slots":           `{"items":[{"social_account_id":"acc-2","at":"2030-01-01T09:00:00Z"},{"social_account_id":"acc-1","at":"2030-01-02T10:00:00Z"}]}`,
+		"POST /publications/post-1/variants/var-1/reschedule": `{"id":"post-1","revision":8}`,
+		"POST /publications/post-1/variants/var-2/reschedule": `{"id":"post-1","revision":7}`,
+	})
+	written := func(want ...string) {
+		t.Helper()
+		paths := make([]string, 0, len(server.writes))
+		for _, write := range server.writes {
+			if write.body["scheduled_at"] != nil && write.path == "/publications" {
+				t.Errorf("the new post carries one time for all its accounts: %v", write.body)
+			}
+			paths = append(paths, fmt.Sprint(write.path, " ", write.body["expected_revision"], " ", write.body["scheduled_at"]))
+		}
+		if !slices.Equal(paths, want) {
+			t.Errorf("writes:\n%s\nwant:\n%s", strings.Join(paths, "\n"), strings.Join(want, "\n"))
+		}
+		server.writes = nil
+	}
+	thread := filepath.Join(t.TempDir(), "thread.md")
+	if err := os.WriteFile(thread, []byte("One\n\n---\n\nTwo\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	server.mustRefuse(t, "needs an account", "post", "create", "--content", "Hello", "--schedule", "next-slot")
+	server.mustRefuse(t, "needs an account", "thread", "create", thread, "--schedule", "next-slot")
+	server.mustRun(t, "post", "create", "--content", "Hello", "--accounts", "news,videos", "--schedule", "next-slot")
+	written("/publications <nil> <nil>", "/publications/new-1/queue 1 <nil>")
+	server.mustRun(t, "thread", "create", thread, "--accounts", "news,videos", "--schedule", "next-slot")
+	written("/publications <nil> <nil>", "/publications/new-1/queue 1 <nil>")
+
+	server.mustRefuse(t, "post queue new-1", "post", "update", "new-1", "--schedule", "next-slot")
+	server.mustRun(t, "post", "schedule", "new-1", "--at", "next-slot")
+	written("/publications/new-1/queue 1 <nil>")
+
+	both := []string{
+		"/publications/post-1/variants/var-2/reschedule 6 2030-01-01T09:00:00Z",
+		"/publications/post-1/variants/var-1/reschedule 7 2030-01-02T10:00:00Z",
+	}
+	mustContain(t, server.mustRun(t, "post", "schedule", "post-1", "--at", "next-slot"), "2030-01-01T09:00:00Z", "2030-01-02T10:00:00Z")
+	written(both...)
+	server.mustRun(t, "post", "update", "post-1", "--schedule", "next-slot")
+	written(both...)
+	server.mustRun(t, "post", "reschedule", "post-1", "news", "--at", "next-slot")
+	written("/publications/post-1/variants/var-1/reschedule 6 2030-01-02T10:00:00Z")
+
+	server.routes["GET /posting-schedules/channel-free-slots"] = `{"items":[{"social_account_id":"acc-2","at":"2030-01-01T09:00:00Z"}]}`
+	server.mustRefuse(t, "acc-1 has no free time", "post", "schedule", "post-1", "--at", "next-slot")
 }
