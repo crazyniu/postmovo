@@ -47,6 +47,7 @@
 	import SelectionBar from '../kit/selection-bar.svelte';
 	import ShortId from '../kit/short-id.svelte';
 	import { timeOf, type TableColumn } from '../kit/table.ts';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import { queuePausesQueryOptions } from '../shell.ts';
 	import ConnectionDrawer from './connection-drawer.svelte';
 	import ConnectionStatus from './connection-status.svelte';
@@ -58,6 +59,7 @@
 	} from './connections.ts';
 	import { networkType, networkTypeLabel, networkTypes } from './network-types.ts';
 
+	followLinkWorkspace();
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
 	const canConnect = $derived(workspace?.can_connect === true);

@@ -28,8 +28,8 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 			notice{"Post needs attention", "It could not be published to X @b.", "View post", "/publications/p1"},
 		},
 		"channel": {
-			TypeAccountNeedsAttention, facts{"provider": "youtube", "account_label": "@a"},
-			notice{"Channel needs reconnecting", "YouTube @a stops publishing until you reconnect it.", "Reconnect channel", "/settings?tab=channels"},
+			TypeAccountNeedsAttention, facts{"provider": "youtube", "account_label": "@a", "account_id": "a 1"},
+			notice{"Channel needs reconnecting", "YouTube @a stops publishing until you reconnect it.", "Reconnect channel", "/settings?tab=channels&account_id=a+1"},
 		},
 		"channel with a post waiting": {
 			TypeAccountNeedsAttention, facts{"provider": "youtube", "account_label": "@a", "scheduled_at_risk": true},
@@ -39,13 +39,17 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 			TypeNewEngagement, facts{"provider": "threads", "author_name": "@c"},
 			notice{"New comment", "@c replied to your post on Threads.", "Open Inbox", "/community"},
 		},
+		"comment on a known post": {
+			TypeNewEngagement, facts{"provider": "threads", "author_name": "@c", "rendition_id": "r", "publication_id": "p"},
+			notice{"New comment", "@c replied to your post on Threads.", "Open Inbox", "/community?post=r&publication=p"},
+		},
 		"mention": {
 			TypeNewEngagement, facts{"provider": "threads", "author_name": "@c", "activity_kind": "mention"},
 			notice{"New mention", "@c mentioned you on Threads.", "Open Inbox", "/community?tab=mentions"},
 		},
 		"reply": {
-			TypeReplyFailed, facts{},
-			notice{"Reply not sent", "Your reply could not be sent. Try again in the Inbox.", "Open Inbox", "/community"},
+			TypeReplyFailed, facts{"rendition_id": "r", "publication_id": "p"},
+			notice{"Reply not sent", "Your reply could not be sent. Try again in the Inbox.", "Open Inbox", "/community?post=r&publication=p"},
 		},
 		"posts to review": {
 			TypePostReview, facts{"state": "pending", "review_ids": []string{"a", "b"}},
@@ -144,7 +148,7 @@ func TestAnEventIsMailedInTheReadersLanguageAndListedForTheApps(t *testing.T) {
 	mail := onlyMailJob(t, db)
 	require.Equal(t, "Beitrag benötigt Aufmerksamkeit", mail.Title)
 	require.Contains(t, mail.Body, "LinkedIn")
-	require.Equal(t, "/publications/post-1", mail.Href)
+	require.Equal(t, "/publications/post-1?workspace_id=workspace-1", mail.Href, "its reader may have another workspace open")
 	page, err := service.List(t.Context(), "user-1", "workspace-1", "", "", 10)
 	require.NoError(t, err)
 	require.Len(t, page.Items, 1)

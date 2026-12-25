@@ -116,6 +116,39 @@ it('starts Google Business OAuth in the selected workspace', async () => {
 		.toEqual([[{ kind: 'external-oauth', url, workspaceID: workspace.id }]]);
 });
 
+it('names a network that still reviews the app as coming soon and offers nothing to press', async () => {
+	vi.spyOn(client, 'GET').mockImplementation(async (path) => {
+		const response = new Response();
+		if (path === '/accounts') return { data: [], response };
+		if (path !== '/accounts/providers') throw new Error('Unexpected request');
+		return {
+			response,
+			data: ['tiktok', 'instagram', 'x'].map((platform) => {
+				const open = platform === 'tiktok';
+				return {
+					platform,
+					auth_mode: 'oauth',
+					status: open ? 'available' : 'planned',
+					configured: open,
+					readiness: { state: open ? 'healthy' : 'degraded', connectable: open }
+				};
+			})
+		};
+	});
+	render(
+		AccountManagement,
+		{ workspace: setupWorkspace(), links, onContinue: vi.fn(), onConnected: vi.fn() },
+		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
+	);
+
+	await expect.element(page.getByTestId('provider-card-tiktok')).toBeEnabled();
+	for (const platform of ['instagram', 'x']) {
+		const network = page.getByTestId(`provider-card-${platform}`);
+		await expect.element(network).toHaveTextContent('Coming soon');
+		await expect.element(network).toBeDisabled();
+	}
+});
+
 async function openNetwork(platform: string, authMode = 'oauth', reconnecting?: SocialAccount) {
 	const workspace = { ...setupWorkspace(), can_edit: false };
 	const onContinue = vi.fn();

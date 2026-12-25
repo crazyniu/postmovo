@@ -24,13 +24,15 @@
 	import type { MoreAction } from '../kit/actions.ts';
 	import DataTable from '../kit/data-table.svelte';
 	import { timeOf, type TableColumn } from '../kit/table.ts';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import { createSettingsAccess } from '../settings-access.svelte.ts';
 	import { deleteWebhook, updateWebhook, webhooksQueryOptions, type Webhook } from './api.ts';
 	import { endpointHost } from './delivery.ts';
 	import WebhookDrawer from './webhook-drawer.svelte';
 	import WebhookStatus from './webhook-status.svelte';
 
-	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
+	const link = followLinkWorkspace();
+	const workspaceId = $derived(link.pending ? '' : (workspaceCtx.currentWorkspace?.id ?? ''));
 	// Someone who can't change them has no Webhooks in the menu; the address leads home.
 	const access = createSettingsAccess();
 	const allowed = $derived(canOpenSettings('webhooks', access.current));

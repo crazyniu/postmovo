@@ -31,6 +31,7 @@
 	import SplitLoading from '../kit/split-loading.svelte';
 	import SplitRow from '../kit/split-row.svelte';
 	import SplitView from '../kit/split-view.svelte';
+	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import { savedRepliesQueryOptions } from '../replies/api.ts';
 	import SaveViewButton from '../views/save-view-button.svelte';
 	import { commentAction } from './actions.ts';
@@ -53,6 +54,7 @@
 	let { kind }: { kind: 'comment' | 'mention' } = $props();
 	const comments = $derived(kind === 'comment');
 
+	followLinkWorkspace();
 	const workspace = $derived(workspaceCtx.currentWorkspace);
 	const workspaceId = $derived(workspace?.id ?? '');
 	const canEdit = $derived(Boolean(workspace?.can_edit));

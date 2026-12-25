@@ -29,6 +29,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import ComposerFrame from '#lib/postmovo/composer/composer-frame.svelte';
+	import { followLinkWorkspace } from '#lib/postmovo/link-workspace.svelte.ts';
 	import { reconnectAction, refreshSignedOut } from '#lib/postmovo/channels/reconnect.ts';
 	import { refreshPublishViews } from '#lib/postmovo/publish/api.ts';
 	import { followGoingOut } from '#lib/postmovo/publish/follow-going-out.svelte.ts';
@@ -91,6 +92,7 @@
 	const operationScope = new PublicationOperationScope<AuthIdentityToken | undefined>();
 
 	// PostMovo fork: in the composer dialog the post comes from the dialog's URL.
+	followLinkWorkspace();
 	const place = composerPlace();
 	const modal = composerModal();
 	const publicationId = $derived(place.params.id ?? '');

@@ -1110,8 +1110,16 @@ func (s *Service) notifyReplyFailed(ctx context.Context, item models.EngagementI
 	if s.notifications == nil || strings.TrimSpace(input.UserID) == "" {
 		return nil
 	}
+	var publicationID string
+	if item.RenditionID != "" {
+		if err := s.db.NewSelect().Model((*models.Rendition)(nil)).Column("publication_id").
+			Where("id = ?", item.RenditionID).Scan(ctx, &publicationID); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return fmt.Errorf("load the post of a comment: %w", err)
+		}
+	}
 	outcome, err := notifications.NewReplyFailedOutcome(notifications.ReplyFailedFacts{
 		RecipientUserID: input.UserID, WorkspaceID: item.WorkspaceID, EngagementID: item.ID,
+		PublicationID: publicationID, RenditionID: item.RenditionID,
 		AttemptID: textutil.FirstNonEmpty(input.ClientOperationID, item.ID+":"+input.Action), Provider: item.Platform,
 		Action: input.Action,
 	})
@@ -1313,6 +1321,7 @@ func (s *Service) finishProviderCommentAction(
 			outcome, outcomeErr := notifications.NewReplyFailedOutcome(notifications.ReplyFailedFacts{
 				RecipientUserID: input.UserID, WorkspaceID: input.WorkspaceID,
 				EngagementID: input.ProviderCommentID, AttemptID: input.JobID, Provider: provider,
+				PublicationID: input.PublicationID, RenditionID: input.RenditionID,
 				Action: input.Action,
 			})
 			if outcomeErr == nil {

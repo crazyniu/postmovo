@@ -31,18 +31,20 @@ describe('localizeNotification', () => {
 		]);
 	});
 
-	it('sends a channel that needs reconnecting to Settings › Channels and keeps other actions', () => {
+	it('opens the panel of a channel that needs reconnecting and keeps other actions', () => {
 		const retry = { label: 'Retry', operation: 'retry_failed_publication', target_id: 'p1' };
 		const result = localizeNotification(
 			notification({
 				type: 'account_needs_attention',
 				title: 'Connected account needs attention',
 				href: '/settings?tab=channels',
+				payload_json: JSON.stringify({ account_id: 'a1' }),
 				actions: [{ label: 'Reconnect account', href: '/settings?tab=channels' }, retry]
 			})
 		);
-		expect(result.href).toBe('/connections');
-		expect(result.actions).toEqual([{ label: 'Reconnect channel', href: '/connections' }, retry]);
+		const href = '/connections?account_id=a1';
+		expect(result.href).toBe(href);
+		expect(result.actions).toEqual([{ label: 'Reconnect channel', href }, retry]);
 	});
 
 	it('opens a mention on the Mentions tab', () => {
@@ -59,6 +61,21 @@ describe('localizeNotification', () => {
 		expect(result.actions).toEqual([
 			{ label: 'Open Inbox', href: '/community/mentions', kind: 'primary' }
 		]);
+	});
+
+	it('opens a comment, and a reply that failed, on their post', () => {
+		const href = '/community?item=e1';
+		const open = (patch: Partial<Notification>) =>
+			localizeNotification(notification({ href, ...patch })).href;
+		const facts = { engagement_id: 'e1', rendition_id: 'r1', publication_id: 'p1' };
+		const comment = { type: 'new_engagement', title: 'New engagement' };
+		expect(open({ ...comment, payload_json: JSON.stringify(facts) })).toBe(
+			'/community?post=r1&publication=p1'
+		);
+		expect(
+			open({ type: 'reply_failed', title: 'Reply failed', payload_json: JSON.stringify(facts) })
+		).toBe('/community?post=r1&publication=p1');
+		expect(open(comment)).toBe('/community');
 	});
 
 	it('names the channel, the person and the destinations the server recorded', () => {

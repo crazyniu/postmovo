@@ -741,7 +741,12 @@
 	}
 
 	function providerActionEnabled(provider: ProviderEntry): boolean {
-		return providerCanConnect(provider) || providerReadiness(provider).action === 'retry';
+		return providerCanConnect(provider) || providerCanRetry(provider);
+	}
+
+	/** One that still reviews PostMovo's app counts as unready too, but trying again changes nothing. */
+	function providerCanRetry(provider: ProviderEntry): boolean {
+		return provider.status !== 'planned' && providerReadiness(provider).action === 'retry';
 	}
 
 	// PostMovo fork: a network the plan leaves out, or any network once the
@@ -759,8 +764,8 @@
 	}
 	/** Why a network can't be connected right now; empty when it can. */
 	function networkNote(provider: ProviderEntry): string {
-		if (planNote(provider)) return planNote(provider);
 		if (provider.status === 'planned') return m.accounts_provider_planned();
+		if (planNote(provider)) return planNote(provider);
 		if (providerReadiness(provider).quiet) return '';
 		return providerReadinessMessage(provider);
 	}
@@ -774,7 +779,7 @@
 			connectProvider(provider);
 			return;
 		}
-		if (providerReadiness(provider).action === 'retry') {
+		if (providerCanRetry(provider)) {
 			clearConnectionFailure();
 			void loadProviders();
 		}
