@@ -86,6 +86,8 @@ function browserStorage(): StorageLike | null {
 
 export class CommandPaletteState {
 	isOpen = $state(false);
+	/** Whether the list of keyboard shortcuts is open. */
+	shortcutsOpen = $state(false);
 	/** The search text. Every close clears it so the next open starts fresh. */
 	query = $state('');
 	#providers = $state.raw<readonly RegisteredProvider[]>([]);

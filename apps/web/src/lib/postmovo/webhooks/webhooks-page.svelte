@@ -23,6 +23,7 @@
 	import ApiButton from '../api/api-button.svelte';
 	import type { MoreAction } from '../kit/actions.ts';
 	import DataTable from '../kit/data-table.svelte';
+	import { openNewFromAddress } from '../kit/open-new.svelte.ts';
 	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import { createSettingsAccess } from '../settings-access.svelte.ts';
@@ -57,6 +58,7 @@
 		openId = webhook?.id ?? '';
 		drawerOpen = true;
 	}
+	openNewFromAddress(() => Boolean(query.data), show);
 
 	let deleting = $state.raw<Webhook>();
 	let deleteOpen = $state(false);

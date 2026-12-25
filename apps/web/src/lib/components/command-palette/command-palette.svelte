@@ -8,7 +8,9 @@
 	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
 	import { createAppCommandProvider } from './app-commands';
 	import { registerPostCommands } from './recent-posts-commands.svelte';
+	import { commandKeys } from './command-keys';
 	import { paletteScore } from './palette-score';
+	import ShortcutsDialog from './shortcuts-dialog.svelte';
 	import {
 		commandPalette,
 		registerCommandProvider,
@@ -58,6 +60,7 @@
 {/snippet}
 
 {#snippet row(item: CommandPaletteItem, valuePrefix: string, context: string | undefined)}
+	{@const keys = commandKeys.get(item.id)}
 	<Command.Item
 		value={`${valuePrefix}${item.id}`}
 		keywords={searchTerms(item)}
@@ -86,6 +89,10 @@
 		{#if item.shortcut}
 			<Command.Shortcut class="tracking-normal"
 				>{@render key(formatShortcut(item.shortcut))}</Command.Shortcut
+			>
+		{:else if keys}
+			<Command.Shortcut class="flex gap-1 tracking-normal uppercase"
+				>{#each keys as part (part)}{@render key(part)}{/each}</Command.Shortcut
 			>
 		{/if}
 	</Command.Item>
@@ -148,3 +155,5 @@
 		</Command.Root>
 	</Dialog.Content>
 </Dialog.Root>
+
+<ShortcutsDialog />
