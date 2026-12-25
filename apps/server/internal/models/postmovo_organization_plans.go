@@ -34,6 +34,10 @@ type OrganizationPlan struct {
 	RenewsAt              time.Time `bun:"renews_at,nullzero"`
 	// EndsAt is set while a cancellation waits for the end of the period.
 	EndsAt time.Time `bun:"ends_at,nullzero"`
+	// CardTrialEndsAt is when the free trial of a subscription ends or ended,
+	// zero for one that was paid from the start. TrialStartedAt cannot tell
+	// them apart: it only says that the trial is used up.
+	CardTrialEndsAt time.Time `bun:"card_trial_ends_at,nullzero"`
 }
 
 // EndedPlan is an organization that had a plan and has none now.

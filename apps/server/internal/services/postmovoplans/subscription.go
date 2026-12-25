@@ -87,6 +87,19 @@ func (s Subscription) paidUntil() time.Time {
 	return s.EndsAt
 }
 
+// trialEnd is when the free trial of a subscription ends or ended, given what
+// was stored before: zero when there never was one. A trial that was paid or
+// cancelled before its time ended now.
+func (s Subscription) trialEnd(stored, now time.Time) time.Time {
+	switch {
+	case s.Trialing():
+		return s.paidUntil()
+	case stored.After(now):
+		return now
+	}
+	return stored
+}
+
 // SoldByPhoneStore reports a subscription bought in the phone app. Only the
 // store that sold it can change or cancel it.
 func (s Subscription) SoldByPhoneStore() bool {
@@ -150,11 +163,7 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 			Set("subscription_updated_at = ?, renews_at = ?, ends_at = ?", bun.NullTime{Time: subscription.UpdatedAt}, bun.NullTime{Time: subscription.RenewsAt}, bun.NullTime{Time: subscription.EndsAt}).
 			Set("updated_at = ?", s.now()).
 			Where("organization_id = ?", organizationID)
-		if subscription.Live() && row.TrialStartedAt.IsZero() {
-			// The first subscription uses up the free trial, also one that was
-			// paid from the start.
-			update.Set("trial_started_at = ?", s.now())
-		}
+		noteTrial(update, row, subscription, s.now())
 		if _, err := update.Exec(ctx); err != nil {
 			return fmt.Errorf("saving organization subscription: %w", err)
 		}
@@ -168,6 +177,18 @@ func (s *Service) ApplySubscription(ctx context.Context, organizationID string, 
 		}
 		return planChanged(ctx, tx, organizationID)
 	})
+}
+
+// noteTrial writes down that the free trial is used up, and when it ends.
+func noteTrial(update *bun.UpdateQuery, row models.OrganizationPlan, subscription Subscription, now time.Time) {
+	if subscription.Live() && row.TrialStartedAt.IsZero() {
+		// The first subscription uses up the free trial, also one that was
+		// paid from the start.
+		update.Set("trial_started_at = ?", now)
+	}
+	if ends := subscription.trialEnd(row.CardTrialEndsAt, now); !ends.Equal(row.CardTrialEndsAt) {
+		update.Set("card_trial_ends_at = ?", bun.NullTime{Time: ends})
+	}
 }
 
 // forgetEnd drops the note that an earlier plan ended, and with it the day its
@@ -196,12 +217,13 @@ func (s Subscription) follows(stored Subscription, read time.Time) (bool, error)
 }
 
 // ReleaseSubscription puts the organization on Free because its phone store
-// subscription now pays for another organization.
+// subscription now pays for another organization. The free trial goes with it:
+// here it neither led to a payment nor failed to.
 func (s *Service) ReleaseSubscription(ctx context.Context, organizationID string, store Store, subscriptionID string) error {
 	released, err := s.db.NewUpdate().Model((*models.OrganizationPlan)(nil)).
 		Set("plan = ?, channels = 0", string(Free)).
 		Set("subscription_store = '', store_subscription_id = '', subscription_status = ''").
-		Set("subscription_updated_at = NULL, renews_at = NULL, ends_at = NULL, updated_at = ?", s.now()).
+		Set("subscription_updated_at = NULL, renews_at = NULL, ends_at = NULL, card_trial_ends_at = NULL, updated_at = ?", s.now()).
 		Where("organization_id = ? AND subscription_store = ? AND store_subscription_id = ?", organizationID, string(store), subscriptionID).
 		Exec(ctx)
 	if err != nil {
