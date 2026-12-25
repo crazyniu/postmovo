@@ -14,9 +14,19 @@ export interface InboxFilters {
 
 /** Filters and paging for `inbox.list`. Follow `next_cursor` from the result via `cursor`. */
 export interface InboxListQuery extends InboxFilters {
+  /** Comma-separated channel IDs, as expected by the GET query. */
+  account_ids?: string;
+  include_own?: boolean;
+  order?: "newest" | "oldest";
   unread_only?: boolean;
   limit?: number;
   cursor?: string;
+}
+
+/** Filters for marking matching items read across all pages. */
+export interface InboxMarkReadInput extends InboxFilters {
+  /** An array of channel IDs, as expected by the POST JSON body. */
+  account_ids?: string[];
 }
 
 /**
@@ -69,7 +79,7 @@ export class Inbox {
    * Marks all items matching the filters as read.
    * @returns The number of items updated.
    */
-  async markRead(filters: InboxFilters): Promise<{ updated_count: number }> {
+  async markRead(filters: InboxMarkReadInput): Promise<{ updated_count: number }> {
     return (await this.http.post("/api/v1/engagement/read", filters)) as { updated_count: number };
   }
 

@@ -170,7 +170,12 @@ export type {
 
 export type { PrepareMediaImageInput, PreparedMediaImage } from "./types.js";
 
-export type { InboxFilters, InboxListQuery, InboxActionInput } from "./resources/inbox.js";
+export type {
+  InboxFilters,
+  InboxListQuery,
+  InboxMarkReadInput,
+  InboxActionInput,
+} from "./resources/inbox.js";
 export type {
   EngagementItem,
   EngagementAttachment,
