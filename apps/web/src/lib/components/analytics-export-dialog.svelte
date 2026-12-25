@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	import { downloadBlob } from '#lib/download-blob.ts';
 	import AsyncActionButton from '#lib/components/async-action-button.svelte';
 	import AccountPickerList from '#lib/components/account-picker/list.svelte';
@@ -256,8 +257,8 @@
 			{/if}
 
 			{#if accounts.length > 0}
-				<fieldset class="min-w-0 space-y-2">
-					<legend class="text-sm font-medium">{m.postmovo_sidebar_channels()}</legend>
+				<Field.Set class="min-w-0 gap-2">
+					<Field.Legend variant="label">{m.postmovo_sidebar_channels()}</Field.Legend>
 					<label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
 						<Checkbox
 							checked={selectedAccounts.length === 0}
@@ -282,12 +283,12 @@
 							/>
 						{/snippet}
 					</AccountPickerList>
-				</fieldset>
+				</Field.Set>
 			{/if}
 
 			{#if metrics.length > 0 && (format === 'xlsx' || dataset === 'report' || dataset === 'posts')}
-				<fieldset class="min-w-0 space-y-2">
-					<legend class="text-sm font-medium">{m.analytics_export_metrics()}</legend>
+				<Field.Set class="min-w-0 gap-2">
+					<Field.Legend variant="label">{m.analytics_export_metrics()}</Field.Legend>
 					<p class="text-xs text-muted-foreground">{m.analytics_export_all_if_empty()}</p>
 					<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
 						{#each metrics as metric (metric)}
@@ -304,7 +305,7 @@
 							</div>
 						{/each}
 					</div>
-				</fieldset>
+				</Field.Set>
 			{/if}
 
 			{#if error}

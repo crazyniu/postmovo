@@ -29,7 +29,7 @@ it('deletes the endpoint it asked about', async () => {
 		.click();
 	await page.getByRole('menuitem', { name: 'Delete' }).click();
 	await expect.element(page.getByText(/https:\/\/two\.example\.com\/hook stops/)).toBeVisible();
-	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 	await expect.poll(() => remove.mock.calls.length).toBe(1);
 	expect(remove.mock.calls[0]?.[0]).toBe('/webhooks/{id}');
 	expect(remove.mock.calls[0]?.[1]).toMatchObject({ params: { path: { id: 'two' } } });

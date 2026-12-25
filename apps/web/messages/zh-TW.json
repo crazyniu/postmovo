@@ -2117,6 +2117,7 @@
 	"postmovo_logs_period": "時間範圍",
 	"postmovo_logs_last_hour": "最近 1 小時",
 	"postmovo_logs_last_week": "最近 7 天",
+	"postmovo_logs_live": "即時",
 	"postmovo_logs_events": "{count} 筆記錄",
 	"postmovo_logs_events_one": "1 筆記錄",
 	"postmovo_logs_errors": "{count} 個錯誤",

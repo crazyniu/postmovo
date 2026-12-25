@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Kbd } from '@openpost/ui/components/kbd';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import * as Command from '@openpost/ui/components/command';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -53,10 +54,7 @@
 </script>
 
 {#snippet key(text: string)}
-	<kbd
-		class="inline-grid h-5 min-w-5 place-items-center border px-1 font-sans text-xs text-muted-foreground"
-		>{text}</kbd
-	>
+	<Kbd>{text}</Kbd>
 {/snippet}
 
 {#snippet row(item: CommandPaletteItem, valuePrefix: string, context: string | undefined)}

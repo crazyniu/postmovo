@@ -2117,6 +2117,7 @@
 	"postmovo_logs_period": "Period",
 	"postmovo_logs_last_hour": "Last hour",
 	"postmovo_logs_last_week": "Last 7 days",
+	"postmovo_logs_live": "Live",
 	"postmovo_logs_events": "{count} events",
 	"postmovo_logs_events_one": "1 event",
 	"postmovo_logs_errors": "{count} errors",

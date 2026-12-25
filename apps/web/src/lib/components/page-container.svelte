@@ -10,6 +10,8 @@
 
 	interface Props {
 		title: string;
+		/** How many things the page lists; the top bar shows it beside the title. */
+		count?: number;
 		themeIconRole?: ThemeIconRole;
 		description?: string;
 		/** Replaces the title icon, such as a channel's avatar. */
@@ -37,6 +39,7 @@
 
 	let {
 		title,
+		count,
 		themeIconRole,
 		description,
 		leading,
@@ -92,6 +95,7 @@
 >
 	<PageHeader
 		{title}
+		{count}
 		{themeIconRole}
 		{description}
 		{leading}

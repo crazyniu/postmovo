@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	// One app client: a form while it is made, then its secret, later its details.
 	import { untrack } from 'svelte';
 	import { Badge } from '@openpost/ui/components/badge';
@@ -169,8 +170,8 @@
 						<Label for={`${uid}-name`}>{m.settings_configuration_app_name()}</Label>
 						<Input id={`${uid}-name`} bind:value={name} maxlength={80} required />
 					</div>
-					<fieldset class="grid gap-1.5">
-						<legend class="mb-1.5 font-medium">{m.settings_external_app_type()}</legend>
+					<Field.Set class="grid gap-1.5">
+						<Field.Legend variant="label">{m.settings_external_app_type()}</Field.Legend>
 						<RadioGroup.Root
 							value={clientType}
 							onValueChange={(next) => (clientType = next)}
@@ -184,7 +185,7 @@
 								</label>
 							{/each}
 						</RadioGroup.Root>
-					</fieldset>
+					</Field.Set>
 					<div class="grid gap-1.5">
 						<Label for={`${uid}-redirects`}>{m.settings_external_app_redirects()}</Label>
 						<Textarea
@@ -200,8 +201,8 @@
 							{m.postmovo_api_client_redirects_hint()}
 						</p>
 					</div>
-					<fieldset class="grid gap-1.5">
-						<legend class="mb-1.5 font-medium">{m.postmovo_api_client_scopes()}</legend>
+					<Field.Set class="grid gap-1.5">
+						<Field.Legend variant="label">{m.postmovo_api_client_scopes()}</Field.Legend>
 						<div class="grid grid-cols-2 gap-2">
 							{#each scopes as scope (scope)}
 								<label class="flex min-w-0 items-center gap-2">
@@ -213,7 +214,7 @@
 								</label>
 							{/each}
 						</div>
-					</fieldset>
+					</Field.Set>
 					{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 				</Drawer.Body>
 				<Drawer.Footer>

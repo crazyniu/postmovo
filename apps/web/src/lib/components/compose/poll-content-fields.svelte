@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import type { PollDestination } from './polls';
@@ -75,8 +76,8 @@
 				>{/if}
 		</div>
 	{/if}
-	<fieldset class="grid gap-2">
-		<legend class="mb-2 text-sm font-medium">{m.compose_poll_options()}</legend>
+	<Field.Set class="grid gap-2">
+		<Field.Legend variant="label" class="mb-2">{m.compose_poll_options()}</Field.Legend>
 		{#each value.options as option, index (option.id)}
 			<div class="flex min-w-0 items-center gap-2">
 				<label class="sr-only" for="{uid}-{option.id}"
@@ -111,7 +112,7 @@
 				onChange({ ...value, options: [...value.options, { id: crypto.randomUUID(), text: '' }] })}
 			><ThemeIcon role="add" class="size-4" />{m.compose_poll_add_option()}</Button
 		>
-	</fieldset>
+	</Field.Set>
 	{#if !fields || durationField}
 		<div class="grid gap-1.5">
 			<label for="{uid}-duration" class="text-sm font-medium">{m.compose_poll_duration()}</label>

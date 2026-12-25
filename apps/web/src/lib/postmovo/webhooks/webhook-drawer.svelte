@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	// Adds an endpoint or changes one: where events go and which ones. A new
 	// endpoint's signing secret is shown here once.
 	import { untrack } from 'svelte';
@@ -122,8 +123,8 @@
 							required
 						/>
 					</div>
-					<fieldset class="grid gap-3">
-						<legend class="mb-1.5 font-medium">{m.postmovo_webhooks_events()}</legend>
+					<Field.Set class="grid gap-3">
+						<Field.Legend variant="label">{m.postmovo_webhooks_events()}</Field.Legend>
 						<div class="flex items-center gap-2">
 							<span class="min-w-0 flex-1 text-muted-foreground" aria-live="polite"
 								>{m.postmovo_webhooks_events_selected({
@@ -173,7 +174,7 @@
 								</div>
 							</div>
 						{/each}
-					</fieldset>
+					</Field.Set>
 					{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 				</Drawer.Body>
 				<Drawer.Footer>

@@ -78,9 +78,17 @@ export function periodStart(period: LogPeriod, now: number): number {
 	return now - periods[period].reach;
 }
 
+/** A stretch of time, such as one bar opened for a closer look. */
+export interface LogWindow {
+	from: number;
+	to: number;
+}
+
 export interface LogFilter {
 	search: string;
 	period: LogPeriod;
+	/** Narrows the period further. */
+	zoom?: LogWindow;
 	/** Tones and kinds; none means all. */
 	tones: readonly string[];
 	kinds: readonly string[];
@@ -90,9 +98,11 @@ export interface LogFilter {
 export function filterLogs(entries: readonly LogEntry[], filter: LogFilter, now: number) {
 	const wanted = filter.search.trim().toLocaleLowerCase();
 	const start = periodStart(filter.period, now);
+	const { zoom } = filter;
+	const inside = (at: number) => (zoom ? at >= zoom.from && at < zoom.to : at >= start);
 	return entries.filter(
 		(entry) =>
-			Date.parse(entry.at) >= start &&
+			inside(Date.parse(entry.at)) &&
 			(!filter.tones.length || filter.tones.includes(entry.tone)) &&
 			(!filter.kinds.length || filter.kinds.includes(entry.kind)) &&
 			[entry.activity, entry.source, entry.status, entry.error].some((value) =>
@@ -101,18 +111,20 @@ export function filterLogs(entries: readonly LogEntry[], filter: LogFilter, now:
 	);
 }
 
-export interface LogBar {
-	from: number;
-	to: number;
+export interface LogBar extends LogWindow {
 	total: number;
 	errors: number;
 }
 
-/** The period cut into equal steps, oldest first, with what happened in each. */
-export function logBars(entries: readonly LogEntry[], period: LogPeriod, now: number): LogBar[] {
-	const { reach, bars } = periods[period];
-	const step = reach / bars;
-	const start = now - reach;
+/** The period, or the part zoomed into, cut into equal steps with what happened in each. */
+export function logBars(
+	entries: readonly LogEntry[],
+	{ period, zoom }: Pick<LogFilter, 'period' | 'zoom'>,
+	now: number
+): LogBar[] {
+	const { bars } = periods[period];
+	const start = zoom?.from ?? periodStart(period, now);
+	const step = ((zoom?.to ?? now) - start) / bars;
 	const result = Array.from({ length: bars }, (_, index) => ({
 		from: start + index * step,
 		to: start + (index + 1) * step,

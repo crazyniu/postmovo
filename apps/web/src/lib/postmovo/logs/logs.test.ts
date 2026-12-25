@@ -78,11 +78,21 @@ describe('the logs', () => {
 	});
 
 	it('counts every entry of the period in exactly one bar', () => {
-		const bars = logBars(entries, 'week', now);
+		const bars = logBars(entries, all, now);
 		expect(bars).toHaveLength(28);
 		expect(bars[0]!.from).toBe(periodStart('week', now));
 		expect(bars.at(-1)).toMatchObject({ to: now, total: 2, errors: 1 });
 		expect(bars.reduce((sum, bar) => sum + bar.total, 0)).toBe(3);
+	});
+
+	it('cuts one bar into bars of its own when it is zoomed into', () => {
+		const zoom = logBars(entries, all, now).at(-1)!;
+		const inside = filterLogs(entries, { ...all, zoom }, now);
+		expect(inside.map((entry) => entry.id)).toEqual(['webhook:d2', 'webhook:d1']);
+		const bars = logBars(inside, { period: 'week', zoom }, now);
+		expect(bars[0]!.from).toBe(zoom.from);
+		expect(bars.at(-1)!.to).toBeCloseTo(zoom.to);
+		expect(bars.map((bar) => bar.total).filter(Boolean)).toEqual([1, 1]);
 	});
 
 	it('says when the server left older records out', () => {

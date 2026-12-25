@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import { m } from '#lib/paraglide/messages.js';
@@ -49,8 +50,8 @@
 </script>
 
 {#if active}
-	<fieldset class="space-y-2">
-		<legend class="sr-only">{m.compose_poll_options()}</legend>
+	<Field.Set class="gap-2">
+		<Field.Legend variant="label" class="sr-only">{m.compose_poll_options()}</Field.Legend>
 		{#each options as option, index (`${id}-${index}`)}
 			<div class="flex items-center gap-2">
 				<div class="min-w-0 flex-1">
@@ -113,7 +114,7 @@
 				{m.compose_poll_option_required({ number: emptyOption + 1 })}
 			</p>
 		{/if}
-	</fieldset>
+	</Field.Set>
 {:else}
 	<Button
 		{id}

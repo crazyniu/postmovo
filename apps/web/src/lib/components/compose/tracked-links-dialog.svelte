@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	import { tick } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
@@ -258,8 +259,9 @@
 				{#if accounts.length === 0 && !tracking.hasSeparateCaptions}
 					<p class="text-sm text-muted-foreground">{m.compose_links_select_accounts()}</p>
 				{:else if accounts.length && chosenRows.length}
-					<fieldset class="grid gap-1">
-						<legend class="mb-1 text-sm font-medium">{m.postmovo_sidebar_channels()}</legend>
+					<Field.Set class="grid gap-1">
+						<Field.Legend variant="label" class="mb-1">{m.postmovo_sidebar_channels()}</Field.Legend
+						>
 						{#each accounts as account (account.id)}
 							<label class="flex min-h-11 items-center gap-3 text-sm md:min-h-8">
 								<Checkbox
@@ -279,7 +281,7 @@
 								</span>
 							</label>
 						{/each}
-					</fieldset>
+					</Field.Set>
 					{#if chosenAccounts.length > 1}
 						<label class="flex min-h-11 items-start gap-3 text-sm md:min-h-0">
 							<Checkbox class="mt-0.5" bind:checked={shared} disabled={disabled || tracking.busy} />

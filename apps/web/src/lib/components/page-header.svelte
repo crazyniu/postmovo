@@ -8,6 +8,8 @@
 
 	interface Props {
 		title: string;
+		/** How many things the page lists; the top bar shows it beside the title. */
+		count?: number;
 		/** Semantic icon role resolved from the active theme */
 		themeIconRole?: ThemeIconRole;
 		description?: string;
@@ -23,6 +25,7 @@
 
 	let {
 		title,
+		count,
 		themeIconRole,
 		description,
 		meta,
@@ -39,7 +42,7 @@
 	// Elsewhere what follows the title on phones stands before the actions.
 	const wide = new MediaQuery('min-width: 48rem', true);
 	const titleOwner = Symbol('page-title');
-	$effect.pre(() => pageTitle.set(titleOwner, title));
+	$effect.pre(() => pageTitle.set(titleOwner, title, count));
 	onDestroy(() => pageTitle.clear(titleOwner));
 	const titleOnly = $derived(!leading && !trailing && !description && !meta && !actions);
 </script>

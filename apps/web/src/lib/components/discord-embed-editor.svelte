@@ -1,4 +1,5 @@
 <script lang="ts">
+	import * as Field from '@openpost/ui/components/field';
 	import { Button } from '@openpost/ui/components/button';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import { Input } from '@openpost/ui/components/input';
@@ -282,9 +283,9 @@
 			</div>
 			<div class="space-y-3 pt-3">
 				{#each parsed.fields ?? [] as field, index (index)}
-					<fieldset class="grid gap-3 rounded-md border p-3 sm:grid-cols-2">
-						<legend class="px-1 text-xs font-medium"
-							>{m.compose_embed_field({ number: String(index + 1) })}</legend
+					<Field.Set class="grid gap-3 rounded-md border p-3 sm:grid-cols-2">
+						<Field.Legend variant="label" class="px-1"
+							>{m.compose_embed_field({ number: String(index + 1) })}</Field.Legend
 						>
 						<div>
 							<label class="text-xs font-medium" for={`${id}-field-name-${index}`}
@@ -324,7 +325,7 @@
 									fields: parsed.fields?.filter((_, fieldIndex) => fieldIndex !== index)
 								})}>{m.compose_embed_remove_field()}</Button
 						>
-					</fieldset>
+					</Field.Set>
 				{/each}
 				{#if (parsed.fields?.length ?? 0) < 25}<Button
 						type="button"
