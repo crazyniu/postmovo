@@ -13,19 +13,24 @@ export function followLinkWorkspace() {
 	const wanted = $derived(page.url.searchParams.get('workspace_id') ?? '');
 	const arrived = $derived(!wanted || workspaceCtx.currentWorkspace?.id === wanted);
 	let followed = '';
+	let generation = 0;
 	let settled = $state('');
 	$effect(() => {
 		const { workspaces, loading } = workspaceCtx;
 		if (followed === wanted || loading || workspaces.length === 0) return;
 		followed = wanted;
+		const request = ++generation;
 		untrack(() => {
 			const link = wanted;
 			const target = workspaces.find(({ id }) => id === link);
 			if (!target || arrived) settled = link;
-			else
-				void workspaceCtx
-					.setWorkspace(target, () => wanted === link)
-					.finally(() => (settled = link));
+			else {
+				settled = '';
+				const current = () => generation === request && wanted === link;
+				void workspaceCtx.setWorkspace(target, current).finally(() => {
+					if (current()) settled = link;
+				});
+			}
 		});
 	});
 	return {
