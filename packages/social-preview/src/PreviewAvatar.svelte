@@ -18,15 +18,15 @@
   }: Props = $props();
   let failedUrl = $state<string | undefined>();
   let loadedUrl = $state<string | undefined>();
-  // Letters and numbers only: an emoji or a bracket before a word is no initial.
-  const initials = $derived(
-    identity.displayName
+  // The letters the channel's own avatar has: `monogramFor` in @openpost/ui.
+  const initials = $derived.by(() => {
+    const words = identity.displayName
       .split(/\s+/u)
-      .flatMap((word) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? [])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "?",
-  );
+      .map((word) => word.match(/[\p{L}\p{N}]/gu) ?? [])
+      .filter((letters) => letters.length > 0);
+    const letters = words.length > 1 ? [words[0]![0], words.at(-1)![0]] : words[0]?.slice(0, 2);
+    return letters?.join("").toUpperCase() || Array.from(identity.displayName.trim())[0] || "?";
+  });
   const showImage = $derived(
     Boolean(identity.avatarUrl) && failedUrl !== identity.avatarUrl,
   );

@@ -7,6 +7,7 @@
 	import { mode, setMode } from 'mode-watcher';
 	import { get } from 'svelte/store';
 	import * as Avatar from '@openpost/ui/components/avatar';
+	import { monogramFor } from '@openpost/ui/components/avatar/monogram.js';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
@@ -21,7 +22,6 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import { createPlanStanding, planName } from '../billing/plan-standing.svelte.ts';
-	import { workspaceInitials } from './workspace-initials.ts';
 
 	interface Props {
 		onNavigate: () => void;
@@ -73,7 +73,7 @@
 	<Avatar.Root class="size-6 rounded-[6px] after:rounded-[6px]">
 		{#if avatar}<Avatar.Image src={avatar} alt="" class="rounded-[6px]" />{/if}
 		<Avatar.Fallback class="rounded-[6px] bg-foreground text-[10px] font-semibold text-background"
-			>{workspaceInitials(user?.display_name || user?.email)}</Avatar.Fallback
+			>{monogramFor(user?.display_name || user?.email || '')}</Avatar.Fallback
 		>
 	</Avatar.Root>
 	<span class="min-w-0 truncate text-sm">{user?.email}</span>

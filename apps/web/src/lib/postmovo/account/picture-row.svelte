@@ -2,6 +2,7 @@
 	// The person's picture, and a way to change or remove it.
 	import { get } from 'svelte/store';
 	import * as Avatar from '@openpost/ui/components/avatar';
+	import { monogramFor } from '@openpost/ui/components/avatar/monogram.js';
 	import { Button } from '@openpost/ui/components/button';
 	import { client } from '#lib/api/client.ts';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -13,7 +14,6 @@
 	import SettingRow from '../kit/setting-row.svelte';
 	import { reloadPerson } from './reload-person.ts';
 	import type { SamePerson } from './security.svelte.ts';
-	import { workspaceInitials } from './workspace-initials.ts';
 
 	const picture = $derived($auth.user?.avatar_url ?? '');
 	const name = $derived($auth.user?.display_name || $auth.user?.email || '');
@@ -60,7 +60,7 @@
 	{#snippet lead()}
 		<Avatar.Root class="size-10">
 			{#if picture}<Avatar.Image src={picture} alt="" class="object-cover" />{/if}
-			<Avatar.Fallback>{workspaceInitials(name)}</Avatar.Fallback>
+			<Avatar.Fallback>{monogramFor(name)}</Avatar.Fallback>
 		</Avatar.Root>
 	{/snippet}
 	{#if picture}
