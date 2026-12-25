@@ -20,7 +20,7 @@ func TestResentTestEventDoesNotChangeEndpointHealthOrRetry(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := t.Context()
 			service, db, server, got := newTestService(t, tc.code)
-			webhook, _, err := service.Create(ctx, "ws-1", "user-1", server.URL, []string{"post.published"})
+			webhook, _, err := service.Create(ctx, "ws-1", "user-1", Endpoint{URL: server.URL, Events: []string{"post.published"}})
 			require.NoError(t, err)
 			_, err = db.NewUpdate().Model(&webhook).Set("consecutive_failures = ?", FailingAfter-1).WherePK().Exec(ctx)
 			require.NoError(t, err)

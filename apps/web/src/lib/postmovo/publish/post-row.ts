@@ -98,6 +98,9 @@ export function postRow(
 		return { ...row, status: m.postmovo_publish_by_you(), tone: postTone(state), warning };
 	// Deleted from its network: the post stays on the list, marked so.
 	const off = state === 'published' ? offNetworkStatus([...renditions]) : '';
+	// It is out, but its network left out the cover, the captions or the playlist.
+	if (state === 'published' && !off)
+		warning = serverWords(renditions.find((item) => item.error_message)?.error_message ?? '');
 	return {
 		...row,
 		status: off || publicationStatusLabel(state),

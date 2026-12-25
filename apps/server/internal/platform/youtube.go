@@ -402,7 +402,11 @@ type youtubeResumableUploadState struct {
 	ThumbnailApplied bool   `json:"thumbnail_applied,omitempty"`
 	PlaylistApplied  bool   `json:"playlist_applied,omitempty"`
 	CaptionApplied   bool   `json:"caption_applied,omitempty"`
+	// Refused names what YouTube did not take; the step counts as applied.
+	Refused []string `json:"refused,omitempty"`
 }
+
+const youtubeThumbnailNeedsVerification = "youtube:thumbnail_channel_verification_required"
 
 func (y *YouTubeAdapter) UploadMediaResumable(
 	ctx context.Context,
@@ -623,7 +627,7 @@ func (y *YouTubeAdapter) finalizeYouTubeUpload(
 				return err
 			}
 		}
-		if err := y.setYouTubeThumbnail(ctx, accessToken, videoID, req); err != nil {
+		if err := settleExtra(y.setYouTubeThumbnail(ctx, accessToken, videoID, req), "youtube:thumbnail_refused", &providerState.Refused); err != nil {
 			return err
 		}
 		providerState.ThumbnailApplied = true
@@ -655,24 +659,25 @@ func (y *YouTubeAdapter) finalizeYouTubePlaylist(
 	if playlistID == "" || providerState.PlaylistApplied {
 		return nil
 	}
+	if err := settleExtra(y.addToYouTubePlaylist(ctx, accessToken, videoID, playlistID, req, resuming), "youtube:playlist_refused", &providerState.Refused); err != nil {
+		return err
+	}
+	providerState.PlaylistApplied = true
+	return checkpointYouTubeProviderState(state, *providerState, checkpoint)
+}
+
+// addToYouTubePlaylist looks first when it resumes: the answer to an accepted
+// entry may have been lost.
+func (y *YouTubeAdapter) addToYouTubePlaylist(ctx context.Context, accessToken, videoID, playlistID string, req UploadMediaRequest, resuming bool) error {
 	if resuming {
-		exists, err := y.youtubePlaylistItemExists(ctx, accessToken, playlistID, videoID)
-		if err != nil {
+		if exists, err := y.youtubePlaylistItemExists(ctx, accessToken, playlistID, videoID); err != nil || exists {
 			return err
-		}
-		if exists {
-			providerState.PlaylistApplied = true
-			return checkpointYouTubeProviderState(state, *providerState, checkpoint)
 		}
 	}
 	if err := checkUploadWrite(ctx, req); err != nil {
 		return err
 	}
-	if err := y.insertYouTubePlaylistItem(ctx, accessToken, playlistID, videoID); err != nil {
-		return err
-	}
-	providerState.PlaylistApplied = true
-	return checkpointYouTubeProviderState(state, *providerState, checkpoint)
+	return y.insertYouTubePlaylistItem(ctx, accessToken, playlistID, videoID)
 }
 
 func (y *YouTubeAdapter) finalizeYouTubeCaption(
@@ -687,21 +692,20 @@ func (y *YouTubeAdapter) finalizeYouTubeCaption(
 	if req.CaptionReader == nil || providerState.CaptionApplied {
 		return nil
 	}
-	if resuming {
-		exists, err := y.youtubeCaptionExists(ctx, accessToken, videoID, req)
-		if err != nil {
-			return err
-		}
-		if exists {
-			providerState.CaptionApplied = true
-			return checkpointYouTubeProviderState(state, *providerState, checkpoint)
-		}
-	}
-	if err := y.insertYouTubeCaption(ctx, accessToken, videoID, req); err != nil {
+	if err := settleExtra(y.addYouTubeCaption(ctx, accessToken, videoID, req, resuming), "youtube:caption_refused", &providerState.Refused); err != nil {
 		return err
 	}
 	providerState.CaptionApplied = true
 	return checkpointYouTubeProviderState(state, *providerState, checkpoint)
+}
+
+func (y *YouTubeAdapter) addYouTubeCaption(ctx context.Context, accessToken, videoID string, req UploadMediaRequest, resuming bool) error {
+	if resuming {
+		if exists, err := y.youtubeCaptionExists(ctx, accessToken, videoID, req); err != nil || exists {
+			return err
+		}
+	}
+	return y.insertYouTubeCaption(ctx, accessToken, videoID, req)
 }
 
 func decodeYouTubeResumableState(raw string) (youtubeResumableUploadState, error) {
@@ -729,6 +733,7 @@ func checkpointYouTubeProviderState(state *ResumableMediaUploadState, providerSt
 		return err
 	}
 	state.OpaqueState = encoded
+	state.Refused = providerState.Refused
 	state.LastCheckedAt = time.Now().UTC()
 	if err := checkpoint(*state); err != nil {
 		return fmt.Errorf("checkpointing youtube upload state: %w", err)
@@ -898,7 +903,7 @@ func (y *YouTubeAdapter) setYouTubeThumbnail(ctx context.Context, accessToken, v
 	if resp.statusCode < 200 || resp.statusCode >= 300 {
 		_, domain := youtubeErrorDetail(resp.body)
 		if domain == "youtube.thumbnail" {
-			return &HTTPError{StatusCode: resp.statusCode, Code: "youtube:thumbnail_channel_verification_required"}
+			return &HTTPError{StatusCode: resp.statusCode, Code: youtubeThumbnailNeedsVerification}
 		}
 	}
 	return youtubeAPIError(resp)

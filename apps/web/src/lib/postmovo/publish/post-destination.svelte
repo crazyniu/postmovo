@@ -165,8 +165,15 @@
 	</div>
 	<div class="grid gap-2 ps-19 pe-3 pb-3 not-has-[*]:hidden">
 		{#if help}<p class="text-muted-foreground">{help}</p>{/if}
-		{#if rendition.status === 'failed' && rendition.error_message}
-			<p class={again ? 'text-muted-foreground' : 'text-destructive'}>
+		{#if (rendition.status === 'failed' || rendition.status === 'published') && rendition.error_message}
+			<!-- A published post can lack its cover, captions or playlist. -->
+			<p
+				class={again
+					? 'text-muted-foreground'
+					: rendition.status === 'published'
+						? 'text-warning-foreground'
+						: 'text-destructive'}
+			>
 				{serverWords(rendition.error_message)}
 			</p>
 		{/if}

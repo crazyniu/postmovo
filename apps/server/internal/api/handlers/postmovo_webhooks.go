@@ -36,7 +36,9 @@ func NewWebhooksHandler(db *bun.DB, auth middleware.Authenticator, encryptor *se
 type Webhook struct {
 	ID                  string     `json:"id"`
 	WorkspaceID         string     `json:"workspace_id"`
+	Name                string     `json:"name" doc:"What the workspace calls it; empty when it has no name"`
 	URL                 string     `json:"url"`
+	HeaderNames         []string   `json:"header_names" doc:"The headers added to every request. Their values are not returned"`
 	Events              []string   `json:"events" doc:"Subscribed event types"`
 	Enabled             bool       `json:"enabled"`
 	Failing             bool       `json:"failing" doc:"Recent deliveries keep failing"`
@@ -45,16 +47,20 @@ type Webhook struct {
 	CreatedAt           time.Time  `json:"created_at"`
 }
 
-func webhookResponse(webhook models.WorkspaceWebhook) Webhook {
+func (h *WebhooksHandler) response(webhook models.WorkspaceWebhook) (Webhook, error) {
+	headers, err := h.webhooks.HeaderNames(webhook)
+	if err != nil {
+		return Webhook{}, webhookError(err)
+	}
 	out := Webhook{
-		ID: webhook.ID, WorkspaceID: webhook.WorkspaceID, URL: webhook.URL, Events: workspacewebhooks.EventTypes(webhook),
+		ID: webhook.ID, WorkspaceID: webhook.WorkspaceID, Name: webhook.Name, URL: webhook.URL, HeaderNames: append([]string{}, headers...), Events: workspacewebhooks.EventTypes(webhook),
 		Enabled: webhook.Enabled, Failing: workspacewebhooks.Failing(webhook), ConsecutiveFailures: webhook.ConsecutiveFailures,
 		CreatedAt: webhook.CreatedAt,
 	}
 	if !webhook.LastDeliveryAt.IsZero() {
 		out.LastDeliveryAt = &webhook.LastDeliveryAt
 	}
-	return out
+	return out, nil
 }
 
 type WebhookListOutput struct {
@@ -68,6 +74,7 @@ type WebhookOutput struct {
 	Body Webhook
 }
 
+// CreatedWebhookOutput is an endpoint with a secret that was just made.
 type CreatedWebhookOutput struct {
 	Body struct {
 		Webhook
@@ -81,19 +88,23 @@ type WebhookWorkspaceInput struct {
 
 type CreateWebhookInput struct {
 	Body struct {
-		WorkspaceID string   `json:"workspace_id" minLength:"1"`
-		URL         string   `json:"url" minLength:"1" maxLength:"2048" doc:"A public https URL"`
-		Events      []string `json:"events" minItems:"1" doc:"Event types to send"`
+		WorkspaceID string                            `json:"workspace_id" minLength:"1"`
+		Name        string                            `json:"name,omitempty" maxLength:"60" doc:"What to call it"`
+		URL         string                            `json:"url" minLength:"1" maxLength:"2048" doc:"A public https URL"`
+		Events      []string                          `json:"events" minItems:"1" doc:"Event types to send"`
+		Headers     []workspacewebhooks.WebhookHeader `json:"headers,omitempty" maxItems:"10" doc:"Headers to add to every request, such as a key your server asks for"`
 	}
 }
 
 type UpdateWebhookInput struct {
 	ID   string `path:"id"`
 	Body struct {
-		WorkspaceID string   `json:"workspace_id" minLength:"1"`
-		URL         *string  `json:"url,omitempty" maxLength:"2048"`
-		Events      []string `json:"events,omitempty"`
-		Enabled     *bool    `json:"enabled,omitempty"`
+		WorkspaceID string                            `json:"workspace_id" minLength:"1"`
+		Name        *string                           `json:"name,omitempty" maxLength:"60"`
+		URL         *string                           `json:"url,omitempty" maxLength:"2048"`
+		Events      []string                          `json:"events,omitempty"`
+		Enabled     *bool                             `json:"enabled,omitempty"`
+		Headers     []workspacewebhooks.WebhookHeader `json:"headers,omitempty" maxItems:"10" doc:"Replaces all of them; an empty list takes them away"`
 	}
 }
 
@@ -147,7 +158,8 @@ type ResendWebhookDeliveryInput struct {
 	}
 }
 
-type TestWebhookInput struct {
+// WebhookActionInput names an endpoint to do something with.
+type WebhookActionInput struct {
 	ID   string `path:"id"`
 	Body struct {
 		WorkspaceID string `json:"workspace_id" minLength:"1"`
@@ -169,7 +181,9 @@ func (h *WebhooksHandler) RegisterRoutes(api huma.API) {
 	huma.Register(api, op("create-webhook", http.MethodPost, "/webhooks", "Add a webhook",
 		"Adds an https endpoint that receives signed events. The signing secret is returned only in this response. Each request carries X-PostMovo-Signature: v1= followed by the hex HMAC-SHA256 of timestamp + \".\" + body, keyed with the secret, with the timestamp in X-PostMovo-Timestamp.", 400, 409), h.create)
 	huma.Register(api, op("update-webhook", http.MethodPatch, "/webhooks/{id}", "Change a webhook",
-		"Changes an endpoint's URL, events, or whether it is on. Turning it back on clears its failure count.", 400, 404), h.update)
+		"Changes an endpoint's name, URL, events, headers, or whether it is on. Turning it back on clears its failure count.", 400, 404), h.update)
+	huma.Register(api, op("renew-webhook-secret", http.MethodPost, "/webhooks/{id}/secret", "Make a new signing secret",
+		"Gives an endpoint another signing secret and returns it only in this response. The old one stops at once: every later request, a retry included, is signed with the new one.", 404), h.renewSecret)
 	huma.Register(api, op("delete-webhook", http.MethodDelete, "/webhooks/{id}", "Delete a webhook",
 		"Deletes an endpoint and its delivery history.", 404), h.delete)
 	huma.Register(api, op("list-webhook-deliveries", http.MethodGet, "/webhooks/deliveries", "List webhook deliveries",
@@ -210,7 +224,11 @@ func (h *WebhooksHandler) list(ctx context.Context, input *WebhookWorkspaceInput
 	out.Body.Events = workspacewebhooks.Events
 	out.Body.Webhooks = make([]Webhook, 0, len(webhooks))
 	for _, webhook := range webhooks {
-		out.Body.Webhooks = append(out.Body.Webhooks, webhookResponse(webhook))
+		shown, err := h.response(webhook)
+		if err != nil {
+			return nil, err
+		}
+		out.Body.Webhooks = append(out.Body.Webhooks, shown)
 	}
 	return out, nil
 }
@@ -219,13 +237,34 @@ func (h *WebhooksHandler) create(ctx context.Context, input *CreateWebhookInput)
 	if err := h.authorize(ctx, input.Body.WorkspaceID); err != nil {
 		return nil, err
 	}
-	webhook, secret, err := h.webhooks.Create(ctx, input.Body.WorkspaceID, middleware.GetUserID(ctx), input.Body.URL, input.Body.Events)
+	webhook, secret, err := h.webhooks.Create(ctx, input.Body.WorkspaceID, middleware.GetUserID(ctx), workspacewebhooks.Endpoint{
+		Name: input.Body.Name, URL: input.Body.URL, Events: input.Body.Events, Headers: input.Body.Headers,
+	})
 	if err != nil {
 		return nil, webhookError(err)
 	}
+	return h.withSecret(webhook, secret)
+}
+
+func (h *WebhooksHandler) withSecret(webhook models.WorkspaceWebhook, secret string) (*CreatedWebhookOutput, error) {
+	shown, err := h.response(webhook)
+	if err != nil {
+		return nil, err
+	}
 	out := &CreatedWebhookOutput{}
-	out.Body.Webhook, out.Body.Secret = webhookResponse(webhook), secret
+	out.Body.Webhook, out.Body.Secret = shown, secret
 	return out, nil
+}
+
+func (h *WebhooksHandler) renewSecret(ctx context.Context, input *WebhookActionInput) (*CreatedWebhookOutput, error) {
+	if err := h.authorize(ctx, input.Body.WorkspaceID); err != nil {
+		return nil, err
+	}
+	webhook, secret, err := h.webhooks.RenewSecret(ctx, input.Body.WorkspaceID, input.ID)
+	if err != nil {
+		return nil, webhookError(err)
+	}
+	return h.withSecret(webhook, secret)
 }
 
 func (h *WebhooksHandler) update(ctx context.Context, input *UpdateWebhookInput) (*WebhookOutput, error) {
@@ -233,12 +272,16 @@ func (h *WebhooksHandler) update(ctx context.Context, input *UpdateWebhookInput)
 		return nil, err
 	}
 	webhook, err := h.webhooks.Update(ctx, input.Body.WorkspaceID, input.ID, workspacewebhooks.Update{
-		URL: input.Body.URL, Events: input.Body.Events, Enabled: input.Body.Enabled,
+		Name: input.Body.Name, URL: input.Body.URL, Events: input.Body.Events, Enabled: input.Body.Enabled, Headers: input.Body.Headers,
 	})
 	if err != nil {
 		return nil, webhookError(err)
 	}
-	return &WebhookOutput{Body: webhookResponse(webhook)}, nil
+	shown, err := h.response(webhook)
+	if err != nil {
+		return nil, err
+	}
+	return &WebhookOutput{Body: shown}, nil
 }
 
 func (h *WebhooksHandler) delete(ctx context.Context, input *WebhookIDInput) (*struct{}, error) {
@@ -278,7 +321,7 @@ func (h *WebhooksHandler) resend(ctx context.Context, input *ResendWebhookDelive
 	return &WebhookDeliveryOutput{Body: deliveryResponse(delivery)}, nil
 }
 
-func (h *WebhooksHandler) test(ctx context.Context, input *TestWebhookInput) (*WebhookDeliveryOutput, error) {
+func (h *WebhooksHandler) test(ctx context.Context, input *WebhookActionInput) (*WebhookDeliveryOutput, error) {
 	if err := h.authorize(ctx, input.Body.WorkspaceID); err != nil {
 		return nil, err
 	}

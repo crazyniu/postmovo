@@ -7,7 +7,10 @@ import '../../../routes/layout.css';
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const answers = {
-	'/webhooks': { webhooks: [{ id: 'hook', url: 'https://hooks.example.com/in' }], events: [] },
+	'/webhooks': {
+		webhooks: [{ id: 'hook', name: '', url: 'https://hooks.example.com/in' }],
+		events: []
+	},
 	'/webhooks/deliveries': {
 		deliveries: [
 			{

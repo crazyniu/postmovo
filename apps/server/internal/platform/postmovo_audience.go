@@ -60,7 +60,8 @@ func fetchMetaAudience(ctx context.Context, endpoint, accessToken, scope string,
 	for _, by := range []string{"age", "gender", "country", "city"} {
 		query.Set("breakdown", by)
 		body, err := DoRequest(ctx, http.MethodGet, endpoint+"?"+query.Encode(), nil, nil)
-		if isMetaInsightParameterError(err) {
+		var answer *HTTPError
+		if isMetaInsightParameterError(err) || errors.As(err, &answer) && answer.Code == "3006" {
 			continue // Meta refuses the metric of an account with too few followers.
 		}
 		if err != nil {

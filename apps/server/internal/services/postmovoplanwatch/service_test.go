@@ -137,7 +137,7 @@ func TestAMailComesTheDayBeforeATrialCostsMoney(t *testing.T) {
 		language, cycle, title, body string
 	}{
 		"a month": {"", "monthly", "Your free trial ends on January 21, 2027", "The Team plan then costs $40.95 a month, tax included."},
-		"a year":  {"zh-TW", "yearly", "你的免費試用將於 2027-01-21 結束", "之後 Team 方案每年收費 $40.95（含稅）。"},
+		"a year":  {"zh-TW", "yearly", "你的免費試用將於 2027年1月21日結束", "之後 Team 方案每年收費 $40.95（含稅）。"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

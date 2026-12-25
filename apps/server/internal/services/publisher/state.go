@@ -13,6 +13,7 @@ import (
 	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/deliveryfailure"
 	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/platform"
 	"github.com/openpost/backend/internal/services/lifecycle"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/notifications"
@@ -150,6 +151,15 @@ func (s *Service) completeRendition(ctx context.Context, publication *models.Pub
 			Where("id = ?", rendition.ID).
 			Exec(ctx); err != nil {
 			return fmt.Errorf("updating rendition status: %w", err)
+		}
+		// The network took the post but not its cover, captions or playlist.
+		if _, err := tx.NewRaw(`
+			UPDATE renditions SET error_message = delivery.error_message
+			FROM rendition_media_deliveries AS delivery
+			WHERE renditions.id = ? AND delivery.rendition_id = renditions.id
+				AND delivery.status = ? AND delivery.error_message <> ''`,
+			rendition.ID, string(platform.MediaUploadReady)).Exec(ctx); err != nil {
+			return fmt.Errorf("noting what the network left out: %w", err)
 		}
 		_, err := lifecycle.NewService(tx).Record(ctx, lifecycle.EventInput{WorkspaceID: publication.WorkspaceID, PublicationID: publication.ID, RenditionID: rendition.ID, Type: lifecycle.EventPublished, Status: lifecycle.StatusSucceeded, Message: "rendition published", CreatedAt: publishedAt, Metadata: map[string]any{"platform": rendition.Platform, "external_id": externalID, "external_url": externalURL}})
 		return err

@@ -2,7 +2,7 @@
 // webhooks, and calls AI tools made for the signed-in person.
 import type { MCPActivity } from '@openpost/query-catalog';
 import { m } from '#lib/paraglide/messages.js';
-import type { WebhookDelivery } from '../webhooks/api.ts';
+import type { Webhook, WebhookDelivery } from '../webhooks/api.ts';
 import { deliveryLabel, deliveryTone, endpointHost } from '../webhooks/delivery.ts';
 
 export type LogKind = 'webhook' | 'tool';
@@ -27,11 +27,12 @@ export type LogEntry =
 export function logEntries(
 	deliveries: readonly WebhookDelivery[],
 	calls: readonly MCPActivity[],
-	endpoints: ReadonlyMap<string, string>
+	endpoints: ReadonlyMap<string, Pick<Webhook, 'name' | 'url'>>
 ): LogEntry[] {
 	return [
 		...deliveries.map((delivery): LogEntry => {
-			const endpoint = endpoints.get(delivery.webhook_id) ?? '';
+			const webhook = endpoints.get(delivery.webhook_id);
+			const endpoint = webhook?.url ?? '';
 			return {
 				kind: 'webhook',
 				record: delivery,
@@ -41,7 +42,7 @@ export function logEntries(
 				status: deliveryLabel(delivery),
 				tone: deliveryTone(delivery),
 				activity: delivery.event_type,
-				source: endpointHost(endpoint) || m.postmovo_settings_webhooks(),
+				source: webhook?.name || endpointHost(endpoint) || m.postmovo_settings_webhooks(),
 				error: delivery.last_error ?? ''
 			};
 		}),
@@ -105,9 +106,13 @@ export function filterLogs(entries: readonly LogEntry[], filter: LogFilter, now:
 			inside(Date.parse(entry.at)) &&
 			(!filter.tones.length || filter.tones.includes(entry.tone)) &&
 			(!filter.kinds.length || filter.kinds.includes(entry.kind)) &&
-			[entry.activity, entry.source, entry.status, entry.error].some((value) =>
-				value.toLocaleLowerCase().includes(wanted)
-			)
+			[
+				entry.activity,
+				entry.source,
+				entry.status,
+				entry.error,
+				entry.kind === 'webhook' ? entry.endpoint : ''
+			].some((value) => value.toLocaleLowerCase().includes(wanted))
 	);
 }
 

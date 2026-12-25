@@ -229,7 +229,8 @@ func (s *Service) resumablePlatformMediaID(
 		state.SessionExpiresAt = time.Time{}
 	}
 	state.LastCheckedAt = time.Now().UTC()
-	if err := checkpoint(state); err != nil {
+	// completeRendition shows the message with the published channel.
+	if err := s.saveRenditionMediaDelivery(ctx, target, media.ID, state, deliveryfailure.MissingExtras(state.Refused)); err != nil {
 		return "", fmt.Errorf("persisting completed rendition media delivery: %w", err)
 	}
 	return providerMediaID, nil

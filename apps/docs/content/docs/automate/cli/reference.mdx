@@ -1883,6 +1883,7 @@ postmovo webhook create <url> [flags]
 | Flag                 | Description                                 |
 | -------------------- | ------------------------------------------- |
 | `--events <strings>` | Comma-separated events from 'webhook list'. |
+| `--name <string>`    | What to call it.                            |
 
 ### postmovo webhook delete
 
@@ -1911,6 +1912,14 @@ List webhooks and the events they can receive.
 
 ```sh
 postmovo webhook list
+```
+
+### postmovo webhook new-secret
+
+Replace the signing secret and show the new one once.
+
+```sh
+postmovo webhook new-secret <webhook-id>
 ```
 
 ### postmovo webhook resend
@@ -1942,6 +1951,7 @@ postmovo webhook update <webhook-id> [flags]
 | `--disable`          | Stop sending events.                               |
 | `--enable`           | Send events again.                                 |
 | `--events <strings>` | Comma-separated events; replaces the present ones. |
+| `--name <string>`    | New name.                                          |
 | `--url <string>`     | New address.                                       |
 
 ## postmovo workspace

@@ -27,7 +27,15 @@
 	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 	import { createSettingsAccess } from '../settings-access.svelte.ts';
-	import { deleteWebhook, updateWebhook, webhooksQueryOptions, type Webhook } from './api.ts';
+	import {
+		deleteWebhook,
+		renewWebhookSecret,
+		testWebhook,
+		updateWebhook,
+		webhooksQueryOptions,
+		type IssuedSecret,
+		type Webhook
+	} from './api.ts';
 	import { endpointHost } from './delivery.ts';
 	import WebhookDrawer from './webhook-drawer.svelte';
 	import WebhookStatus from './webhook-status.svelte';
@@ -47,14 +55,18 @@
 	let search = $state('');
 	const shown = $derived(
 		webhooks.filter((webhook) =>
-			webhook.url.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())
+			`${webhook.name} ${webhook.url}`
+				.toLocaleLowerCase()
+				.includes(search.trim().toLocaleLowerCase())
 		)
 	);
 
 	let drawerOpen = $state(false);
 	let openId = $state('');
 	const opened = $derived(webhooks.find((webhook) => webhook.id === openId));
+	let issued = $state.raw<IssuedSecret>();
 	function show(webhook?: Webhook) {
+		issued = undefined;
 		openId = webhook?.id ?? '';
 		drawerOpen = true;
 	}
@@ -80,14 +92,78 @@
 		}
 	}
 
+	function viewLogs(webhook: Webhook) {
+		const named = webhook.name || endpointHost(webhook.url);
+		void goto(resolveAppPath(`/logs?search=${encodeURIComponent(named)}`));
+	}
+
+	// The endpoint has fifteen seconds to answer; one test at a time.
+	let testing = $state(false);
+	async function sendTest(webhook: Webhook) {
+		if (testing) return;
+		testing = true;
+		const id = `webhook-test-${webhook.id}`;
+		const logs = {
+			actionLabel: m.postmovo_webhooks_view_logs(),
+			onAction: () => viewLogs(webhook)
+		};
+		showToast(m.postmovo_webhooks_testing(), 'neutral', { id, duration: Infinity });
+		try {
+			const answer = await testWebhook(workspaceId, webhook.id);
+			const status = answer?.response_status;
+			if (answer?.status === 'delivered' && status)
+				showToast(m.postmovo_webhooks_test_arrived({ status }), 'success', { id, duration: 6000 });
+			else
+				showToast(
+					status
+						? m.postmovo_webhooks_test_refused({ status })
+						: m.postmovo_webhooks_test_unanswered(),
+					'error',
+					{ id, duration: 10_000, ...logs }
+				);
+		} catch (cause) {
+			showToast(toUserMessage(cause, m.postmovo_webhooks_test_failed()), 'error', {
+				id,
+				duration: 10_000
+			});
+		} finally {
+			testing = false;
+		}
+	}
+
+	let renewing = $state.raw<Webhook>();
+	let renewOpen = $state(false);
+	async function confirmRenew(): Promise<DestructiveActionOutcome> {
+		if (!renewing) return { ok: false };
+		const made = await renewWebhookSecret(workspaceId, renewing.id);
+		show(renewing);
+		issued = made;
+		return { ok: true };
+	}
+
 	function webhookActions(webhook: Webhook): MoreAction[] {
 		return [
+			{
+				id: 'test',
+				label: m.postmovo_webhooks_test(),
+				icon: 'send',
+				reason: webhook.enabled ? undefined : m.postmovo_webhooks_test_paused(),
+				run: () => void sendTest(webhook)
+			},
 			{
 				id: 'logs',
 				label: m.postmovo_webhooks_view_logs(),
 				icon: 'history',
-				run: () =>
-					void goto(resolveAppPath(`/logs?search=${encodeURIComponent(endpointHost(webhook.url))}`))
+				run: () => viewLogs(webhook)
+			},
+			{
+				id: 'secret',
+				label: m.postmovo_webhooks_secret_new(),
+				icon: 'key',
+				run: () => {
+					renewing = webhook;
+					renewOpen = true;
+				}
 			},
 			webhook.enabled
 				? {
@@ -118,10 +194,10 @@
 	const columns: TableColumn<Webhook>[] = [
 		{
 			id: 'url',
-			label: m.postmovo_webhooks_url(),
+			label: m.postmovo_webhooks_endpoint(),
 			cell: urlCell,
 			fill: true,
-			by: (webhook) => webhook.url
+			by: (webhook) => webhook.name || webhook.url
 		},
 		{
 			id: 'events',
@@ -144,7 +220,12 @@
 </script>
 
 {#snippet urlCell(webhook: Webhook)}
-	<CellButton title={webhook.url} onclick={() => show(webhook)}>{webhook.url}</CellButton>
+	<CellButton title={webhook.url} onclick={() => show(webhook)}
+		>{webhook.name || webhook.url}</CellButton
+	>
+	{#if webhook.name}
+		<span class="block truncate text-muted-foreground">{webhook.url}</span>
+	{/if}
 {/snippet}
 {#snippet eventsCell(webhook: Webhook)}
 	<span class="tabular-nums" title={(webhook.events ?? []).join(', ')}>{eventCount(webhook)}</span>
@@ -211,7 +292,7 @@
 					rows={shown}
 					{columns}
 					rowId={(webhook) => webhook.id}
-					rowName={(webhook) => webhook.url}
+					rowName={(webhook) => webhook.name || webhook.url}
 					onopen={(webhook) => show(webhook)}
 					actions={webhookActions}
 					empty={m.stock_media_empty()}
@@ -229,6 +310,15 @@
 	webhook={opened}
 	{events}
 	actions={opened ? webhookActions(opened) : []}
+	bind:issued
+	ontest={(webhook) => void sendTest(webhook)}
+/>
+<DestructiveConfirmDialog
+	bind:open={renewOpen}
+	title={m.postmovo_webhooks_secret_new_title()}
+	description={m.postmovo_webhooks_secret_new_body()}
+	confirmLabel={m.postmovo_webhooks_secret_new()}
+	onConfirm={confirmRenew}
 />
 <DestructiveConfirmDialog
 	bind:open={deleteOpen}

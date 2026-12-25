@@ -13,8 +13,10 @@ type WorkspaceWebhook struct {
 
 	ID                  string    `bun:",pk" json:"id"`
 	WorkspaceID         string    `bun:"workspace_id,notnull" json:"workspace_id"`
+	Name                string    `bun:"name,notnull" json:"name"`
 	URL                 string    `bun:"url,notnull" json:"url"`
 	SecretEncrypted     []byte    `bun:"secret_encrypted,notnull" json:"-"`
+	HeadersEncrypted    []byte    `bun:"headers_encrypted,nullzero" json:"-"`
 	EventTypes          string    `bun:"event_types,notnull" json:"-"`
 	Enabled             bool      `bun:"enabled,notnull" json:"enabled"`
 	ConsecutiveFailures int       `bun:"consecutive_failures,notnull" json:"consecutive_failures"`

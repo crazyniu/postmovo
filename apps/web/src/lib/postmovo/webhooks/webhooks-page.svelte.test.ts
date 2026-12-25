@@ -1,5 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
+import { render } from 'vitest-browser-svelte';
+import { Toaster } from '@openpost/ui/components/sonner';
 import { client } from '#lib/api/client.ts';
 import { accepted, clearPage, renderPage } from '../kit/page.test-support.ts';
 import WebhooksPage from './webhooks-page.svelte';
@@ -9,6 +11,8 @@ const events = ['post.published', 'post.failed', 'comment.received'];
 const webhook = (id: string, more = {}) => ({
 	id,
 	workspace_id: 'workspace-1',
+	name: '',
+	header_names: [],
 	url: `https://${id}.example.com/hook`,
 	enabled: true,
 	failing: false,
@@ -38,7 +42,7 @@ it('deletes the endpoint it asked about', async () => {
 it('keeps the signing secret on screen until the drawer is closed', async () => {
 	const create = vi
 		.spyOn(client, 'POST')
-		.mockResolvedValue(accepted({ webhook: webhook('new'), secret: 'whsec_once' }));
+		.mockResolvedValue(accepted({ ...webhook('new'), secret: 'whsec_once' }));
 	renderPage(WebhooksPage, { '/webhooks': { webhooks: [], events } });
 	await page.getByTestId('webhooks-add').click();
 	const drawer = page.getByRole('dialog');
@@ -50,8 +54,59 @@ it('keeps the signing secret on screen until the drawer is closed', async () => 
 	expect(create).toHaveBeenCalledWith('/webhooks', {
 		body: {
 			workspace_id: 'workspace-1',
+			name: '',
 			url: 'https://new.example.com/hook',
-			events: ['post.failed']
+			events: ['post.failed'],
+			headers: []
 		}
+	});
+});
+
+const menuOf = async (name: RegExp, action: string) => {
+	await page.getByRole('row', { name }).getByRole('button', { name: 'More actions' }).click();
+	await page.getByRole('menuitem', { name: action }).click();
+};
+
+it('says what the server answered to a test event', async () => {
+	const send = vi
+		.spyOn(client, 'POST')
+		.mockResolvedValueOnce(accepted({ status: 'failed', response_status: 401 }))
+		.mockResolvedValueOnce(accepted({ status: 'failed' }));
+	render(Toaster);
+	renderPage(WebhooksPage, { '/webhooks': { webhooks: [webhook('one')], events } });
+	await menuOf(/one\.example\.com/, 'Send test event');
+	await expect.element(page.getByText(/refused the test event with status 401/)).toBeVisible();
+	expect(send.mock.calls[0]?.[0]).toBe('/webhooks/{id}/test');
+	await menuOf(/one\.example\.com/, 'Send test event');
+	await expect.element(page.getByText(/didn’t answer the test event/)).toBeVisible();
+});
+
+it('replaces the signing secret only after a yes, and shows the new one', async () => {
+	const renew = vi
+		.spyOn(client, 'POST')
+		.mockResolvedValue(accepted({ ...webhook('one'), secret: 'whsec_second' }));
+	renderPage(WebhooksPage, { '/webhooks': { webhooks: [webhook('one')], events } });
+	await menuOf(/one\.example\.com/, 'New signing secret');
+	expect(renew).not.toHaveBeenCalled();
+	await page
+		.getByRole('alertdialog')
+		.getByRole('button', { name: 'New signing secret' })
+		.click();
+	await expect.element(page.getByTestId('webhook-secret-value')).toHaveTextContent('whsec_second');
+	expect(renew.mock.calls[0]?.[0]).toBe('/webhooks/{id}/secret');
+});
+
+it('keeps a header it cannot show when something else is changed', async () => {
+	const change = vi.spyOn(client, 'PATCH').mockResolvedValue(accepted(webhook('one')));
+	renderPage(WebhooksPage, {
+		'/webhooks': { webhooks: [webhook('one', { header_names: ['Authorization'] })], events }
+	});
+	await page.getByRole('button', { name: 'https://one.example.com/hook' }).click();
+	const drawer = page.getByRole('dialog');
+	await drawer.getByRole('textbox', { name: /^Name/ }).fill('Shop');
+	await drawer.getByRole('button', { name: 'Save' }).click();
+	await expect.poll(() => change.mock.calls.length).toBe(1);
+	expect(change.mock.calls[0]?.[1]).toMatchObject({
+		body: { name: 'Shop', headers: [{ name: 'Authorization' }] }
 	});
 });

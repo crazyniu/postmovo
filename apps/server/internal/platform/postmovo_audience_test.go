@@ -16,6 +16,9 @@ func TestInstagramAndThreadsAudience(t *testing.T) {
 				{"dimension_values":["F"],"value":100},{"dimension_values":["M"],"value":200}]}]}}]}`
 		case "country":
 			return http.StatusOK, `{"data":[{"name":"follower_demographics","total_value":{"breakdowns":[{"dimension_keys":["country"]}]}}]}`
+		case "city":
+			// Code 3006 in the error table of Meta's insights reference.
+			return http.StatusBadRequest, `{"error":{"message":"Not enough users","type":"OAuthException","code":3006}}`
 		default:
 			return http.StatusBadRequest, `{"error":{"message":"(#100) Not enough followers","type":"OAuthException","code":100}}`
 		}

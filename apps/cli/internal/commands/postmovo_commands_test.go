@@ -375,11 +375,12 @@ func TestImportStopsAtTheRequestLimit(t *testing.T) {
 
 func TestWebhookUsageAndKeyCommands(t *testing.T) {
 	server := newCommandServer(t, map[string]string{
-		"POST /webhooks":            `{"id":"wh-1","secret":"whsec_once"}`,
-		"PATCH /webhooks/wh-1":      `{"id":"wh-1","enabled":false,"events":["post.published"],"url":"https://example.com"}`,
-		"GET /api-usage":            `{"metered":true,"quarter_hour":{"used":3,"limit":100},"day":{"used":9,"limit":1000},"month":{"used":70,"limit":20000}}`,
-		"GET /workspaces/ws-1/plan": `{"enabled":true,"plan":"team","connected_channels":2,"members":1,"limits":{"channels":15}}`,
-		"POST /api-tokens":          `{"item":{"id":"tok-1","scope":"api:read","expires_at":"2030-01-01T00:00:00Z"},"token":"op_once"}`,
+		"POST /webhooks":             `{"id":"wh-1","secret":"whsec_once"}`,
+		"POST /webhooks/wh-1/secret": `{"id":"wh-1","secret":"whsec_second"}`,
+		"PATCH /webhooks/wh-1":       `{"id":"wh-1","enabled":false,"events":["post.published"],"url":"https://example.com"}`,
+		"GET /api-usage":             `{"metered":true,"quarter_hour":{"used":3,"limit":100},"day":{"used":9,"limit":1000},"month":{"used":70,"limit":20000}}`,
+		"GET /workspaces/ws-1/plan":  `{"enabled":true,"plan":"team","connected_channels":2,"members":1,"limits":{"channels":15}}`,
+		"POST /api-tokens":           `{"item":{"id":"tok-1","scope":"api:read","expires_at":"2030-01-01T00:00:00Z"},"token":"op_once"}`,
 	})
 	for _, test := range []struct {
 		args  []string
@@ -389,6 +390,7 @@ func TestWebhookUsageAndKeyCommands(t *testing.T) {
 		{[]string{"webhook", "update", "wh-1", "--disable"}, []string{"post.published"}},
 		{[]string{"usage"}, []string{"Plan: team", "20000", "channels                       2     15", "members                        1     no limit"}},
 		{[]string{"auth", "token", "create", "CI"}, []string{"op_once", "api:read"}},
+		{[]string{"webhook", "new-secret", "wh-1"}, []string{"whsec_second"}},
 	} {
 		output, err := server.run(t, test.args...)
 		if err != nil {

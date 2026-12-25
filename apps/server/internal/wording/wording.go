@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
-	"time"
 )
 
 // English is used where a language is unknown or a translation is missing.
@@ -73,25 +72,21 @@ func (w Words) Say(key Key, pairs ...string) string {
 	}
 	for index := 0; index+1 < len(pairs); index += 2 {
 		pairs[index] = "{" + pairs[index] + "}"
+		if w.RightToLeft() {
+			pairs[index+1] = isolated(pairs[index+1])
+		}
 	}
 	return strings.NewReplacer(pairs...).Replace(message)
 }
 
-// Time writes a moment so that no reader takes the day for the month.
-func (w Words) Time(moment time.Time) string {
-	if w.language == English {
-		return moment.UTC().Format("January 2, 2006 at 15:04 UTC")
+// isolated keeps the order inside a handle, an amount or a name that stands in
+// right-to-left text: @mia and $39.00 would read mia@ and 39.00$. A plain number
+// has no order to lose.
+func isolated(value string) string {
+	if strings.Trim(value, "0123456789") == "" {
+		return value
 	}
-	return moment.UTC().Format("2006-01-02 15:04 UTC")
-}
-
-// Date writes the moment's day, in the time zone it carries, so that no reader
-// takes the day for the month.
-func (w Words) Date(moment time.Time) string {
-	if w.language == English {
-		return moment.Format("January 2, 2006")
-	}
-	return moment.Format(time.DateOnly)
+	return "\u2068" + value + "\u2069"
 }
 
 // List joins names the way the language separates them.
