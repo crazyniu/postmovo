@@ -73,6 +73,25 @@ func markAnsweredByOwn(ctx context.Context, tx bun.Tx, account models.SocialAcco
 	return err
 }
 
+// markAlreadyAnswered finds a stored, still-present answer when the parent
+// is collected later than the answer. Only the earliest surviving reply dates it.
+func markAlreadyAnswered(ctx context.Context, tx bun.Tx, account models.SocialAccount, parentID string, now time.Time) error {
+	var answer models.EngagementItem
+	err := tx.NewSelect().Model(&answer).Column("body", "remote_created_at", "created_at").
+		Where("social_account_id = ? AND parent_remote_id = ? AND is_ours AND deleted_at IS NULL", account.ID, parentID).
+		OrderExpr("COALESCE(remote_created_at, created_at) ASC, id ASC").Limit(1).Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return markAnsweredByOwn(ctx, tx, account, platform.Comment{
+		ParentID: parentID, Text: answer.Body,
+		CreatedAt: firstNonZeroTime(answer.RemoteCreatedAt, answer.CreatedAt).Format(time.RFC3339Nano),
+	}, now)
+}
+
 // keepSentComment stores what the network just accepted, so that it is there
 // before the next collection.
 func (s *Service) keepSentComment(ctx context.Context, tx bun.Tx, account models.SocialAccount, item models.EngagementItem, input engagementActionJob, externalID string) error {

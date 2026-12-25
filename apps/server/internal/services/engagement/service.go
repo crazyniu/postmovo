@@ -716,8 +716,17 @@ func (s *Service) persistEngagementComment(
 		return models.EngagementItem{}, false, existingErr
 	}
 	item := engagementItemFromComment(rendition, account, existing, comment, now)
-	err := s.saveEngagementItem(ctx, tx, item)
-	return item, !exists || existing.Kind != item.Kind, err
+	if err := s.saveEngagementItem(ctx, tx, item); err != nil {
+		return item, false, err
+	}
+	if !exists && !comment.Deleted {
+		// The network can return an answer before its parent, even in an
+		// earlier collection. Reconcile it after the new parent exists.
+		if err := markAlreadyAnswered(ctx, tx, account, item.RemoteID, now); err != nil {
+			return item, false, err
+		}
+	}
+	return item, !exists || existing.Kind != item.Kind, nil
 }
 
 func engagementItemFromComment(
