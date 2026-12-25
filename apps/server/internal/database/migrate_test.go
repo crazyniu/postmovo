@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/openpost/backend/internal/database"
+	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
@@ -179,6 +180,13 @@ func TestMigrateStartsOnANewerDatabaseThatKeepsItWorking(t *testing.T) {
 	}))
 	require.NoError(t, database.Migrate(t.Context(), db), "the version before starts")
 	require.NoError(t, database.RequireCurrentSchema(t.Context(), db))
+	_, err := db.ExecContext(t.Context(), "ALTER TABLE jobs ADD COLUMN rollback_probe text")
+	require.NoError(t, err)
+	_, err = db.ExecContext(t.Context(), "INSERT INTO jobs (id, type, payload, status, run_at) VALUES ('job-1', 'probe', '{}', 'pending', now())")
+	require.NoError(t, err)
+	var job models.Job
+	require.NoError(t, db.NewSelect().Model(&job).ColumnExpr("job.*").Scan(t.Context()), "it reads rows with a column it does not know")
+	require.Equal(t, "job-1", job.ID)
 
 	require.NoError(t, database.MigrateWithExtraFiles(t.Context(), db, map[string]string{
 		formatName(next, "adds"):      "-- rollback: safe\nCREATE TABLE rollback_probe (id integer);",
