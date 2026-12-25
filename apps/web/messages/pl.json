@@ -1749,7 +1749,6 @@
 	"settings_invite_email_required": "Wpisz adres e-mail.",
 	"settings_invite_email_invalid": "Wpisz adres e-mail, np. name@example.com.",
 	"settings_member_last_admin": "Przestrzeń robocza musi mieć co najmniej jednego aktywnego administratora. Nadaj komuś innemu rolę administratora, zanim zmienisz lub usuniesz ostatniego.",
-	"settings_member_remove_self_body": "Natychmiast stracisz dostęp do tej przestrzeni roboczej. Administrator może później ponownie Cię zaprosić.",
 	"settings_member_deactivate_self_body": "Stracisz dostęp do tej przestrzeni roboczej, dopóki inny administrator ponownie Cię nie aktywuje. Twoja praca zostanie zachowana.",
 	"accounts_field_required": "Wypełnij to pole, aby połączyć konto.",
 	"sidebar_profile_settings": "Ustawienia profilu",

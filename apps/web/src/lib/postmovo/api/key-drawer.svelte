@@ -26,12 +26,15 @@
 	let {
 		open = $bindable(false),
 		workspaceId,
-		like
+		like,
+		onreplace
 	}: {
 		open?: boolean;
 		workspaceId: string;
 		/** A key whose name and rights the new one starts with; its expiry is chosen anew. */
 		like?: APITokenSummary;
+		/** Asks whether the key it was made after should end now. */
+		onreplace?: (old: APITokenSummary) => void;
 	} = $props();
 
 	const uid = $props.id();
@@ -109,6 +112,16 @@
 			/>
 			<Drawer.Body>
 				<CopyLine value={created} label={m.postmovo_api_key_new()} testId="api-key-value" />
+				{#if like && onreplace && like.status === 'active'}
+					{@const old = like}
+					<InlineNotice tone="info" message={m.postmovo_api_revoke_old({ name: old.name })}>
+						{#snippet actions()}
+							<Button variant="outline" onclick={() => onreplace(old)}
+								>{m.postmovo_api_revoke_old_action()}</Button
+							>
+						{/snippet}
+					</InlineNotice>
+				{/if}
 			</Drawer.Body>
 			<Drawer.Footer>
 				<Button onclick={() => (open = false)}>{m.common_done()}</Button>

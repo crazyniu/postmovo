@@ -1749,7 +1749,6 @@
 	"settings_invite_email_required": "メールアドレスを入力してください。",
 	"settings_invite_email_invalid": "name@example.com のようなメールアドレスを入力してください。",
 	"settings_member_last_admin": "ワークスペースには有効な管理者が少なくとも1人必要です。最後の管理者を変更または削除する前に、別のメンバーを管理者にしてください。",
-	"settings_member_remove_self_body": "このワークスペースへのアクセスはすぐに失われます。後で管理者が再度招待できます。",
 	"settings_member_deactivate_self_body": "別の管理者が再有効化するまで、このワークスペースにアクセスできなくなります。作業内容は残ります。",
 	"accounts_field_required": "接続するにはこの項目を入力してください。",
 	"sidebar_profile_settings": "プロフィール設定",

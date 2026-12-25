@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { client } from '#lib/api/client.ts';
 import { accepted, clearPage, renderPage } from '../kit/page.test-support.ts';
 import ApiKeysPage from './api-keys-page.svelte';
@@ -58,5 +58,47 @@ it('shows a new key once and makes it for this workspace', async () => {
 			scope: 'api:read',
 			workspace_id: 'workspace-1'
 		})
+	});
+});
+
+it('offers to end the old key once its copy is made', async () => {
+	vi.spyOn(client, 'POST').mockResolvedValue(accepted({ item: key('new', 'x'), token: 'op_new' }));
+	const remove = vi.spyOn(client, 'DELETE').mockResolvedValue(accepted());
+	renderPage(ApiKeysPage, answers);
+	await row('Launch script').getByRole('button', { name: 'Launch script' }).click();
+	const details = page.getByTestId('api-key-details');
+	await expect.element(details.getByText('op_script…')).toBeVisible();
+	await details.getByRole('button', { name: 'Duplicate' }).click();
+	const drawer = page.getByTestId('api-key-drawer');
+	await drawer.getByRole('button', { name: 'Create key' }).click();
+	await drawer.getByRole('button', { name: 'Revoke old key' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Revoke' }).click();
+	await expect.poll(() => remove.mock.calls.length).toBe(1);
+	expect(remove).toHaveBeenCalledWith('/api-tokens/{id}', { params: { path: { id: 'script' } } });
+});
+
+it('lets an admin end a member’s key for this workspace, not one for all of theirs', async () => {
+	const theirs = { user_id: 'ben', owner_name: 'Ben Ode', owner_email: 'ben@example.com' };
+	const remove = vi.spyOn(client, 'DELETE').mockResolvedValue(accepted());
+	renderPage(ApiKeysPage, {
+		...answers,
+		'/workspaces/{id}/api-keys': [
+			key('here', 'Reports', { ...theirs, workspace_id: 'workspace-1' }),
+			key('everywhere', 'Laptop', theirs)
+		]
+	});
+	await page.getByTestId('api-keys-whose').click();
+	await page.getByText('Team’s keys').click();
+	await row('Laptop').getByRole('button', { name: 'Laptop' }).click();
+	const details = page.getByTestId('api-key-details');
+	await expect.element(details.getByRole('button', { name: 'Revoke' })).toBeDisabled();
+	await expect.element(details.getByText(/only they can revoke it/)).toBeVisible();
+	await userEvent.keyboard('{Escape}');
+	await row('Reports').getByRole('button', { name: 'More actions' }).click();
+	await page.getByRole('menuitem', { name: 'Revoke' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Revoke' }).click();
+	await expect.poll(() => remove.mock.calls.length).toBe(1);
+	expect(remove).toHaveBeenCalledWith('/workspaces/{id}/api-keys/{key_id}', {
+		params: { path: { id: 'workspace-1', key_id: 'here' } }
 	});
 });

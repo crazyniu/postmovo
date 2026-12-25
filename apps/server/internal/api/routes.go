@@ -296,6 +296,7 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	workspaceHandler.RevokeWorkspaceInvitation(api)
 	workspaceHandler.UpdateWorkspaceMember(api)
 	workspaceHandler.RemoveWorkspaceMember(api)
+	workspaceHandler.RegisterTeamAdminRoutes(api)
 	workspaceHandler.AcceptWorkspaceInvitation(api)
 	workspaceHandler.GetWorkspaceSettings(api)
 	workspaceHandler.UpdateWorkspaceSettings(api)
