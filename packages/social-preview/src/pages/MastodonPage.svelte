@@ -24,7 +24,7 @@
     <aside class="mastodon-compose" aria-hidden="true">
       {@render brand(model.platform)}{@render search(t().search)}
       {@render profile(model.identity, 40)}
-      <div class="compose-text">What's on your mind?</div>
+      <p class="compose-text">What's on your mind?</p>
       <div class="compose-tools"><Plus /><span>Publish!</span></div>
     </aside>
     <section class="mastodon-feed">
@@ -103,6 +103,7 @@
 
   .compose-text {
     min-height: 140px;
+    margin: 0;
     background: var(--native-panel);
     color: var(--native-muted);
     border-radius: 4px 4px 0 0;
