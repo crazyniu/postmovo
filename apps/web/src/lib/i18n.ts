@@ -46,6 +46,11 @@ export function isolated(text: string): string {
 	return getTextDirection() === 'rtl' ? `\u2068${text}\u2069` : text;
 }
 
+/** "+3" for what is there but not shown. */
+export function andMore(count: number): string {
+	return isolated(`+${count}`);
+}
+
 export function getLocaleTag(locale: Locale = getCurrentLocale()): string {
 	switch (locale) {
 		case 'es':

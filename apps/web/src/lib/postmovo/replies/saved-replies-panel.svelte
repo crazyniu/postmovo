@@ -30,7 +30,7 @@
 	<span class="block max-w-60 truncate font-medium">{reply.title}</span>
 {/snippet}
 {#snippet replyCell(reply: SavedReply)}
-	<span class="block truncate text-muted-foreground">{reply.body}</span>
+	<span class="block truncate text-muted-foreground"><bdi>{reply.body}</bdi></span>
 {/snippet}
 
 <ListPanel

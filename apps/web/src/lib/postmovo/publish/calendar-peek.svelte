@@ -4,6 +4,7 @@
 	// card's label tells a screen reader and what a click opens, so touch and
 	// keyboard miss nothing.
 	import { Portal } from 'bits-ui';
+	import { andMore } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import PlatformTile from '../platform-tile.svelte';
 	import { calendarGroupText, type CalendarGroup } from './calendar.ts';
@@ -81,7 +82,7 @@
 			{/each}
 			{#if item.renditions.length > channelsShown}
 				<li class="ps-6 text-xs text-muted-foreground">
-					+{item.renditions.length - channelsShown}
+					{andMore(item.renditions.length - channelsShown)}
 				</li>
 			{/if}
 		</ul>

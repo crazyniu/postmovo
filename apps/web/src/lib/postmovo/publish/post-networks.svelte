@@ -1,5 +1,6 @@
 <script lang="ts">
 	// The networks a post goes to, as a row of small marks in a table.
+	import { andMore } from '#lib/i18n.ts';
 	import PlatformTile from '../platform-tile.svelte';
 
 	let { channels }: { channels: readonly { id: string; platform: string; name: string }[] } =
@@ -15,7 +16,7 @@
 		>
 	{:else}–{/each}
 	{#if channels.length > shown}
-		<span class="text-muted-foreground tabular-nums">+{channels.length - shown}</span>
+		<span class="text-muted-foreground tabular-nums">{andMore(channels.length - shown)}</span>
 	{/if}
 	<span class="sr-only">{channels.map((channel) => channel.name).join(', ')}</span>
 </span>

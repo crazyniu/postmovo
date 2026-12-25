@@ -8,7 +8,7 @@
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { dotted } from '#lib/i18n.ts';
+	import { andMore, dotted } from '#lib/i18n.ts';
 	import TagChip from '../tags/tag-chip.svelte';
 	import type { Tag } from '../tags/tags.ts';
 	import PostIdChip from './post-id-chip.svelte';
@@ -64,7 +64,7 @@
 		{/each}
 		{#if row.channels.length > shown}
 			<span class="self-center text-muted-foreground tabular-nums"
-				>+{row.channels.length - shown}</span
+				>{andMore(row.channels.length - shown)}</span
 			>
 		{/if}
 		<span class="sr-only">{row.channels.map((channel) => channel.name).join(', ')}</span>
@@ -113,7 +113,8 @@
 	<div data-above class="flex min-w-0 items-center gap-1.5 overflow-hidden">
 		<PostIdChip id={publication.id} />
 		{#each tags.slice(0, 2) as tag (tag.id)}<TagChip name={tag.name} color={tag.color} />{/each}
-		{#if tags.length > 2}<span class="text-muted-foreground tabular-nums">+{tags.length - 2}</span
+		{#if tags.length > 2}<span class="text-muted-foreground tabular-nums"
+				>{andMore(tags.length - 2)}</span
 			>{/if}
 	</div>
 </CardGrid.Item>

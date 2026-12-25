@@ -4,6 +4,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import * as Card from '@openpost/ui/components/card';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { andMore } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import PlatformTile from '../platform-tile.svelte';
 	import type { CalendarMoves } from './calendar-moves.svelte.ts';
@@ -102,7 +103,7 @@
 						{/each}
 						{#if networks.length > shown}
 							<span class="text-xs text-muted-foreground tabular-nums"
-								>+{networks.length - shown}</span
+								>{andMore(networks.length - shown)}</span
 							>
 						{/if}
 						{#if canEdit}

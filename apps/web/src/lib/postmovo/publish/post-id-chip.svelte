@@ -2,12 +2,13 @@
 	// A post's id as a chip that copies it, for the API, AI apps and support.
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { isolated } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { showToast } from '#lib/toast.ts';
 
 	let { id }: { id: string } = $props();
 
-	const short = $derived(id.length > 8 ? `${id.slice(0, 7)}…` : id);
+	const short = $derived(isolated(`ID ${id.length > 8 ? `${id.slice(0, 7)}…` : id}`));
 
 	async function copy() {
 		try {
@@ -28,5 +29,5 @@
 	title={m.postmovo_posts_copy_id()}
 	data-testid="post-id-chip"
 >
-	<ThemeIcon role="copy" class="size-3" />ID {short}
+	<ThemeIcon role="copy" class="size-3" />{short}
 </Button>

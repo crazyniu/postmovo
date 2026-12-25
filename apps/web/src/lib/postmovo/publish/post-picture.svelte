@@ -3,6 +3,7 @@
 	// many more it has. A post of words alone has none. With a name it is a
 	// button that shows the pictures and videos at full size.
 	import { tick } from 'svelte';
+	import { andMore } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import MediaViewer from '../media-viewer.svelte';
 	import PlayMark from '../play-mark.svelte';
@@ -59,7 +60,7 @@
 		{#if count > 1 && !small}
 			<span
 				class="absolute end-0.5 bottom-0.5 rounded-sm bg-black/65 px-1 text-xs leading-4 text-white tabular-nums"
-				aria-hidden="true">+{count - 1}</span
+				aria-hidden="true">{andMore(count - 1)}</span
 			>
 		{/if}
 	</span>
