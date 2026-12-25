@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "Не удалось сохранить черновик.",
 	"compose_delete_post_failed": "Не удалось удалить пост",
 	"compose_save_changes_failed": "Не удалось сохранить изменения",
-	"compose_no_free_slot": "Свободное время публикации не найдено.",
+	"compose_no_free_slot": "Нет свободного времени публикации для {channels}. Сначала добавьте время публикаций.",
 	"compose_next_free_slot_failed": "Не удалось найти ближайшее свободное время. Выберите время самостоятельно или попробуйте ещё раз.",
 	"compose_character_limits": "Ограничения символов",
 	"compose_load_workspace_settings_failed": "Не удалось загрузить настройки планирования рабочего пространства.",

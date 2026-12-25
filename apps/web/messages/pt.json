@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "O rascunho não foi guardado.",
 	"compose_delete_post_failed": "Falha ao eliminar o post",
 	"compose_save_changes_failed": "Falha ao guardar as alterações",
-	"compose_no_free_slot": "Não foi encontrada uma hora livre para publicar.",
+	"compose_no_free_slot": "Não há nenhum horário de publicação livre para {channels}. Adiciona primeiro horários.",
 	"compose_next_free_slot_failed": "Não foi possível encontrar o próximo horário livre. Escolhe uma hora ou tenta novamente.",
 	"compose_character_limits": "Limites de caracteres",
 	"compose_load_workspace_settings_failed": "Não foi possível carregar as definições de agendamento deste workspace.",

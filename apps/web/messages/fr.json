@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "Le brouillon n’a pas été enregistré.",
 	"compose_delete_post_failed": "Le post n’a pas pu être supprimé",
 	"compose_save_changes_failed": "Les modifications n’ont pas pu être enregistrées",
-	"compose_no_free_slot": "Aucune heure de publication libre trouvée.",
+	"compose_no_free_slot": "Aucun horaire de publication libre pour {channels}. Ajoutez d’abord des horaires.",
 	"compose_next_free_slot_failed": "Impossible de trouver le prochain créneau libre. Choisissez une heure ou réessayez.",
 	"compose_character_limits": "Limites de caractères",
 	"compose_load_workspace_settings_failed": "Les réglages de programmation de cet espace de travail n’ont pas pu être chargés.",

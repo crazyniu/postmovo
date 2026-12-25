@@ -23897,6 +23897,12 @@ export interface operations {
                 from: string;
                 /** @description End of the range (ISO 8601), at most six weeks after the start */
                 to: string;
+                /** @description Comma-separated channel IDs; every channel without it */
+                account_ids?: string;
+                /** @description Only this many slots of each channel, the earliest ones */
+                per_channel?: number;
+                /** @description A post that looks for a new time: its own times count as free */
+                publication_id?: string;
             };
             header?: never;
             path?: never;

@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "下書きを保存できませんでした。",
 	"compose_delete_post_failed": "投稿を削除できませんでした",
 	"compose_save_changes_failed": "変更を保存できませんでした",
-	"compose_no_free_slot": "空いている投稿時間が見つかりませんでした。",
+	"compose_no_free_slot": "{channels} に空いている投稿時間がありません。先に投稿時間を追加してください。",
 	"compose_next_free_slot_failed": "次の空き時間を見つけられませんでした。時間を指定するか、もう一度お試しください。",
 	"compose_character_limits": "文字数制限",
 	"compose_load_workspace_settings_failed": "このワークスペースの予約設定を読み込めませんでした。",

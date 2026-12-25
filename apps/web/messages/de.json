@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "Der Entwurf wurde nicht gespeichert.",
 	"compose_delete_post_failed": "Beitrag konnte nicht gelöscht werden",
 	"compose_save_changes_failed": "Änderungen konnten nicht gespeichert werden",
-	"compose_no_free_slot": "Keine offene Veröffentlichungs­zeit gefunden.",
+	"compose_no_free_slot": "Keine freie Posting-Zeit für {channels}. Füge zuerst Posting-Zeiten hinzu.",
 	"compose_next_free_slot_failed": "Der nächste freie Termin konnte nicht gefunden werden. Wähle selbst eine Zeit oder versuche es erneut.",
 	"compose_character_limits": "Zeichen­limits",
 	"compose_load_workspace_settings_failed": "Planungs­einstellungen dieses Workspaces konnten nicht geladen werden.",

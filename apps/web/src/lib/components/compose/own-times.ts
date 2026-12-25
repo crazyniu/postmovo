@@ -8,6 +8,35 @@ import {
 /** Accounts that get the post at a time of their own: account ID to API instant. */
 export type OwnTimes = Record<string, string>;
 
+/** Where the queue takes a post. */
+export interface QueueTimes {
+	/** The post's time: the first free one. */
+	first: string;
+	/** The accounts whose own queue is free later. */
+	own: OwnTimes;
+	/** The accounts without a free time. */
+	without: string[];
+}
+
+/** Every account at the next free time of its own queue. */
+export function queueTimes(
+	slots: readonly { social_account_id: string; at: string }[],
+	accountIds: readonly string[]
+): QueueTimes {
+	const next = new Map(slots.map((slot) => [slot.social_account_id, slot.at]));
+	const first = accountIds.flatMap((id) => next.get(id) ?? []).sort()[0] ?? '';
+	return {
+		first,
+		own: Object.fromEntries(
+			accountIds.flatMap((id) => {
+				const at = next.get(id);
+				return at && at !== first ? [[id, at]] : [];
+			})
+		),
+		without: accountIds.filter((id) => !next.has(id))
+	};
+}
+
 /** The own times the server accepts: it refuses the whole save for one that is over. */
 export function ownTimesAhead(times: OwnTimes, now = Date.now()): OwnTimes {
 	return Object.fromEntries(

@@ -1291,7 +1291,7 @@
 	"compose_save_draft_failed": "Taslak kaydedilemedi.",
 	"compose_delete_post_failed": "Gönderi silinemedi",
 	"compose_save_changes_failed": "Değişiklikler kaydedilemedi",
-	"compose_no_free_slot": "Uygun gönderi saati bulunamadı.",
+	"compose_no_free_slot": "{channels} için boş yayın saati yok. Önce yayın saati ekle.",
 	"compose_next_free_slot_failed": "Sonraki boş slot bulunamadı. Kendin bir zaman seç veya tekrar dene.",
 	"compose_character_limits": "Karakter sınırları",
 	"compose_load_workspace_settings_failed": "Bu çalışma alanının planlama ayarları yüklenemedi.",

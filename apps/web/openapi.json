@@ -32224,6 +32224,38 @@
 							"description": "End of the range (ISO 8601), at most six weeks after the start",
 							"type": "string"
 						}
+					},
+					{
+						"description": "Comma-separated channel IDs; every channel without it",
+						"explode": false,
+						"in": "query",
+						"name": "account_ids",
+						"schema": {
+							"description": "Comma-separated channel IDs; every channel without it",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Only this many slots of each channel, the earliest ones",
+						"explode": false,
+						"in": "query",
+						"name": "per_channel",
+						"schema": {
+							"description": "Only this many slots of each channel, the earliest ones",
+							"format": "int64",
+							"minimum": 1,
+							"type": "integer"
+						}
+					},
+					{
+						"description": "A post that looks for a new time: its own times count as free",
+						"explode": false,
+						"in": "query",
+						"name": "publication_id",
+						"schema": {
+							"description": "A post that looks for a new time: its own times count as free",
+							"type": "string"
+						}
 					}
 				],
 				"responses": {

@@ -26,9 +26,20 @@ type ChannelFreeSlot struct {
 }
 
 type ListChannelFreeSlotsInput struct {
-	WorkspaceID string `query:"workspace_id" required:"true" doc:"Workspace ID"`
-	From        string `query:"from" required:"true" doc:"Start of the range (ISO 8601); past slots are never free"`
-	To          string `query:"to" required:"true" doc:"End of the range (ISO 8601), at most six weeks after the start"`
+	WorkspaceID   string `query:"workspace_id" required:"true" doc:"Workspace ID"`
+	From          string `query:"from" required:"true" doc:"Start of the range (ISO 8601); past slots are never free"`
+	To            string `query:"to" required:"true" doc:"End of the range (ISO 8601), at most six weeks after the start"`
+	AccountIDs    string `query:"account_ids" doc:"Comma-separated channel IDs; every channel without it"`
+	PerChannel    int    `query:"per_channel" minimum:"1" doc:"Only this many slots of each channel, the earliest ones"`
+	PublicationID string `query:"publication_id" doc:"A post that looks for a new time: its own times count as free"`
+}
+
+// freeSlotSearch says which free slots to list.
+type freeSlotSearch struct {
+	from, to   time.Time
+	accountIDs []string // every channel when empty
+	perChannel int      // every slot when zero
+	exceptPost string   // its times count as free
 }
 
 type ListChannelFreeSlotsOutput struct {
@@ -57,7 +68,9 @@ func (h *PostingScheduleHandler) RegisterChannelFreeSlots(api huma.API) {
 		if err != nil {
 			return nil, err
 		}
-		items, err := h.channelFreeSlots(ctx, input.WorkspaceID, from, to, time.Now())
+		items, err := h.channelFreeSlots(ctx, input.WorkspaceID, freeSlotSearch{
+			from: from, to: to, accountIDs: splitList(input.AccountIDs), perChannel: input.PerChannel, exceptPost: input.PublicationID,
+		}, time.Now())
 		if err != nil {
 			return nil, err
 		}
@@ -82,7 +95,7 @@ func freeSlotRange(fromText, toText string) (time.Time, time.Time, error) {
 	return from, to, nil
 }
 
-func (h *PostingScheduleHandler) channelFreeSlots(ctx context.Context, workspaceID string, from, to, now time.Time) ([]ChannelFreeSlot, error) {
+func (h *PostingScheduleHandler) channelFreeSlots(ctx context.Context, workspaceID string, search freeSlotSearch, now time.Time) ([]ChannelFreeSlot, error) {
 	var workspace models.Workspace
 	if err := h.db.NewSelect().Model(&workspace).Where("id = ?", workspaceID).Scan(ctx); err != nil {
 		return nil, err
@@ -92,18 +105,21 @@ func (h *PostingScheduleHandler) channelFreeSlots(ctx context.Context, workspace
 		workspaceLoc = time.UTC
 	}
 	var channels []models.SocialAccount
-	if err := h.db.NewSelect().Model(&channels).
+	query := h.db.NewSelect().Model(&channels).
 		Where("workspace_id = ?", workspaceID).
-		Where("is_active = ?", true).
-		Scan(ctx); err != nil {
+		Where("is_active = ?", true)
+	if len(search.accountIDs) > 0 {
+		query = query.Where("id IN (?)", bun.List(search.accountIDs))
+	}
+	if err := query.Scan(ctx); err != nil {
 		return nil, err
 	}
-	if from.Before(now) {
-		from = now
+	if search.from.Before(now) {
+		search.from = now
 	}
 	items := []ChannelFreeSlot{}
 	for _, channel := range channels {
-		slots, err := freeSlotsForChannel(ctx, h, workspaceID, channel.ID, from, to, workspaceLoc)
+		slots, err := freeSlotsForChannel(ctx, h, workspaceID, channel.ID, search, workspaceLoc)
 		if err != nil {
 			return nil, err
 		}
@@ -115,9 +131,9 @@ func (h *PostingScheduleHandler) channelFreeSlots(ctx context.Context, workspace
 	return items, nil
 }
 
-// freeSlotsForChannel lists the channel's slots after from and up to to
-// that no queued post of the channel has taken.
-func freeSlotsForChannel(ctx context.Context, h *PostingScheduleHandler, workspaceID, socialAccountID string, from, to time.Time, fallback *time.Location) ([]time.Time, error) {
+// freeSlotsForChannel lists the channel's slots after the start of the search
+// and up to its end that no queued post of the channel has taken.
+func freeSlotsForChannel(ctx context.Context, h *PostingScheduleHandler, workspaceID, socialAccountID string, search freeSlotSearch, fallback *time.Location) ([]time.Time, error) {
 	schedules, _, err := channelPostingSchedules(ctx, h.db, workspaceID, socialAccountID)
 	if err != nil {
 		return nil, err
@@ -126,26 +142,29 @@ func freeSlotsForChannel(ctx context.Context, h *PostingScheduleHandler, workspa
 	if err != nil {
 		return nil, err
 	}
-	taken, err := channelQueuedTimes(ctx, h.db, workspaceID, socialAccountID, "", from)
+	taken, err := channelQueuedTimes(ctx, h.db, workspaceID, socialAccountID, search.exceptPost, search.from)
 	if err != nil {
 		return nil, err
 	}
 	var free []time.Time
-	start := from.In(loc)
+	start := search.from.In(loc)
 	day := time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, loc)
-	for ; !day.After(to); day = day.AddDate(0, 0, 1) {
+	for ; !day.After(search.to); day = day.AddDate(0, 0, 1) {
 		for _, schedule := range schedules {
 			if schedule.DayOfWeek != int(day.Weekday()) {
 				continue
 			}
 			at := time.Date(day.Year(), day.Month(), day.Day(), schedule.UTCHour, schedule.UTCMinute, 0, 0, loc)
-			if !at.After(from) || at.After(to) || isSlotOccupied(taken, at, 0) {
+			if !at.After(search.from) || at.After(search.to) || isSlotOccupied(taken, at, 0) {
 				continue
 			}
 			free = append(free, at)
 		}
 	}
 	sort.Slice(free, func(i, j int) bool { return free[i].Before(free[j]) })
+	if search.perChannel > 0 && len(free) > search.perChannel {
+		free = free[:search.perChannel]
+	}
 	return free, nil
 }
 
@@ -154,7 +173,7 @@ func freeSlotsForChannel(ctx context.Context, h *PostingScheduleHandler, workspa
 func FreeSlotCounter(db *bun.DB) func(ctx context.Context, workspaceID string, from, to time.Time) (int, error) {
 	schedules := &PostingScheduleHandler{db: db}
 	return func(ctx context.Context, workspaceID string, from, to time.Time) (int, error) {
-		slots, err := schedules.channelFreeSlots(ctx, workspaceID, from, to, from)
+		slots, err := schedules.channelFreeSlots(ctx, workspaceID, freeSlotSearch{from: from, to: to}, from)
 		return len(slots), err
 	}
 }

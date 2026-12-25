@@ -4,7 +4,7 @@
 </script>
 
 <script lang="ts">
-	// When the post goes out: at a time, at once, in the next free slot, or not yet.
+	// When the post goes out: at a time, at once, in the channels' queues, or not yet.
 	import type { Snippet } from 'svelte';
 	import type { CalendarDate } from '@internationalized/date';
 	import * as Field from '@openpost/ui/components/field';
@@ -20,8 +20,8 @@
 		time: string | null;
 		timeZone: string;
 		weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-		/** The next free slot of the queue, already formatted. */
-		nextSlot?: string;
+		/** When the queue would send the post. */
+		queueNote?: string;
 		error?: string;
 		disabled?: boolean;
 		pickerOpen?: boolean;
@@ -38,7 +38,7 @@
 		time,
 		timeZone,
 		weekStartsOn,
-		nextSlot = '',
+		queueNote = '',
 		error = '',
 		disabled = false,
 		pickerOpen = $bindable(false),
@@ -69,8 +69,8 @@
 			onpick={onTiming}
 			testId="composer-when-choice"
 		/>
-		{#if timing === 'queue' && nextSlot}
-			<p class="text-muted-foreground">{m.postmovo_when_next_slot({ time: nextSlot })}</p>
+		{#if timing === 'queue' && queueNote}
+			<p class="text-muted-foreground">{queueNote}</p>
 		{/if}
 	</FormSection>
 	{#if timing === 'schedule' || timing === 'draft'}

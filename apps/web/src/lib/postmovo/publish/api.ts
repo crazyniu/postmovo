@@ -10,23 +10,52 @@ import { ui } from '#lib/stores/ui.svelte.ts';
 import { scorecardQueryKey } from '#lib/postmovo/scorecard/scorecard.ts';
 import type { Publication } from './queue.ts';
 
-export function channelFreeSlotsQueryOptions(workspaceId: string, from: string, to: string) {
+/** The time the server looks ahead for a free slot, at most. */
+const freeSlotRange = 42 * 24 * 3_600_000;
+
+/** The next free posting time of every channel, or of the named ones. */
+export function nextFreeSlotsQueryOptions(
+	workspaceId: string,
+	search: {
+		accountIds?: readonly string[];
+		/** A post that looks for a new time: its own count as free. */
+		publicationId?: string;
+		/** A random delay can move a post ahead of its time, so the time lies further ahead. */
+		delayMinutes?: number;
+	} = {}
+) {
+	const { accountIds = [], publicationId, delayMinutes = 0 } = search;
 	return {
 		staleTime: 30_000,
 		refetchOnWindowFocus: true,
 		enabled: Boolean(workspaceId),
-		queryKey: ['postmovo', 'channel-free-slots', workspaceId, from, to] as const,
+		queryKey: [
+			'postmovo',
+			'channel-free-slots',
+			workspaceId,
+			{ accountIds: [...accountIds].sort(), publicationId, delayMinutes }
+		] as const,
 		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const from = Date.now() + delayMinutes * 60_000;
 			const { data } = await queryGET({
 				signal,
-				fallback: m.postmovo_load_failed_queue(),
+				fallback: m.compose_next_free_slot_failed(),
 				request: (requestSignal) =>
 					client.GET('/posting-schedules/channel-free-slots', {
-						params: { query: { workspace_id: workspaceId, from, to } },
+						params: {
+							query: {
+								workspace_id: workspaceId,
+								from: new Date(from).toISOString(),
+								to: new Date(from + freeSlotRange).toISOString(),
+								per_channel: 1,
+								account_ids: accountIds.join(',') || undefined,
+								publication_id: publicationId || undefined
+							}
+						},
 						signal: requestSignal
 					})
 			});
-			return data.items;
+			return data.items ?? [];
 		}
 	};
 }
