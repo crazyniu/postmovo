@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Glob } from "bun";
-import { missesArabicMark } from "./translation-coverage.mjs";
+import { arabicFault } from "./translation-coverage.mjs";
 
 // The app shows the server's refusals and the reasons a post failed through
 // these word lists, keyed by the English sentence. A reworded sentence must get
@@ -60,7 +60,7 @@ describe("the server's sentences", () => {
     const mine = Object.keys(words);
     if (file.startsWith("zh")) expect(mine).toEqual(every);
     expect(mine.filter((sentence) => !every.includes(sentence))).toEqual([]);
-    expect(Object.values(words).filter(missesArabicMark)).toEqual([]);
+    expect(Object.values(words).map(arabicFault).filter(Boolean)).toEqual([]);
     for (const [sentence, translated] of Object.entries(words)) {
       const holes = sentence.match(/%[ds]/g)?.length ?? 0;
       const used = [...translated.matchAll(/\$(\d)/g)].map((match) => Number(match[1]));

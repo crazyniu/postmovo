@@ -115,7 +115,7 @@ Go paths in this file are under `apps/server/internal/` when they start with `se
 - New text goes into `apps/web/messages/en.json` once; reuse `common_*`. Other languages fall back to English until translated. Remove a message from every language: `check-i18n` rejects unused ones.
 - Arabic sets `dir="rtl"`: use logical classes (`ms`, `pe`, `start`, `text-start`). Pixel surfaces stay `dir="ltr"`.
 - Join names with `commaList`, the parts of a line with `dotted` and a sign with `withSign` from `#lib/i18n.ts`; joined by hand they run the wrong way in Arabic.
-- A `truncate` line and a field run the way their own words do (`style.css` in `packages/ui`), so names, addresses and codes need nothing more there; elsewhere put them in `<bdi>`. An Arabic text that begins with a Latin word or a value starts with U+200F.
+- A `truncate` line and a field run the way their own words do (`style.css` in `packages/ui`), so names, addresses and codes need nothing more there; elsewhere put them in `<bdi>`. An Arabic text that begins with a Latin word or a value starts with U+200F, and a value in it stands between U+2068 and U+2069; `check-i18n` says where one is missing.
 - Format shortcuts with `formatShortcut` from `#lib/shortcuts.ts`.
 - `app.html` sets the colour scheme before anything loads. Keep its storage key equal to ModeWatcher's.
 - The service worker caches public app files only, never API answers, signed-in pages or media. Test it on the production build.

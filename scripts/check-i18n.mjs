@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { serverMessageKeys } from "./generate-server-wording.mjs";
 import { referencedMessageKeys } from "./i18n-source-usage.mjs";
-import { missesArabicMark, readCatalogs, translationCoverage } from "./translation-coverage.mjs";
+import { arabicFault, readCatalogs, translationCoverage } from "./translation-coverage.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { baseLocale, catalogs } = await readCatalogs(root);
@@ -131,11 +131,7 @@ for (const locale of locales.filter((locale) => locale !== referenceLocale)) {
       if (typeof message !== "string" || message.trim().length === 0) {
         return [[key, "empty or non-string message"]];
       }
-      const artifact =
-        translationArtifact(message) ??
-        (missesArabicMark(message)
-          ? "begins with a Latin word or a value: put \\u200f before it"
-          : "");
+      const artifact = translationArtifact(message) ?? arabicFault(message);
       return artifact ? [[key, artifact]] : [];
     });
   if (invalidMessages.length > 0) {

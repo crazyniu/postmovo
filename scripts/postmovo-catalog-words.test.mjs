@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { missesArabicMark } from "./translation-coverage.mjs";
+import { arabicFault } from "./translation-coverage.mjs";
 
 // The composer shows the server's setting texts through these word lists, keyed
 // by the English text. A reworded setting must get its new words too.
@@ -49,7 +49,7 @@ describe.each(readdirSync(lists))("%s", (file) => {
   });
 
   it("uses only the values its text has", () => {
-    expect(Object.values(words).filter(missesArabicMark)).toEqual([]);
+    expect(Object.values(words).map(arabicFault).filter(Boolean)).toEqual([]);
     for (const [key, value] of Object.entries(words)) {
       const holes = key.match(/%(?:\.\d+)?[dsfv]/g)?.length ?? 0;
       const used = [...value.matchAll(/\$(\d)/g)].map((match) => Number(match[1]));
