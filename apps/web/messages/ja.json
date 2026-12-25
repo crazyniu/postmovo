@@ -1451,7 +1451,6 @@
 	"video_editor_queue_resume": "キューを再開",
 	"common_cancelled": "キャンセル",
 	"video_editor_shortcuts_unassigned": "未割り当て",
-	"video_editor_media_clear_selection": "選択を解除",
 	"video_editor_no_results": "一致するストックアイテムはありませんでした。",
 	"video_editor_shape_primitive_star": "星",
 	"video_editor_export_failed": "書き出しを完了できませんでした。",

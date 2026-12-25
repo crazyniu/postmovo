@@ -29,7 +29,7 @@ const row: PostRow<Publication> = {
 it('chooses a post by its box without opening it', async () => {
 	const onopen = vi.fn();
 	const onselect = vi.fn();
-	render(PostGridCard, { row, when: 'Today', onopen, onselect, selecting: true }, wrapper);
+	render(PostGridCard, { row, when: 'Today', onopen, onselect }, wrapper);
 
 	await page.getByRole('checkbox', { name: 'The timer that starts itself' }).click();
 	expect(onselect).toHaveBeenCalledExactlyOnceWith(true);

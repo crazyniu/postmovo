@@ -1451,7 +1451,6 @@
 	"video_editor_queue_resume": "استئناف قائمة الانتظار",
 	"common_cancelled": "ملغى",
 	"video_editor_shortcuts_unassigned": "غير معيّن",
-	"video_editor_media_clear_selection": "مسح التحديد",
 	"video_editor_no_results": "لا توجد عناصر مخزون مطابقة لهذا البحث.",
 	"video_editor_shape_primitive_star": "نجمة",
 	"video_editor_export_failed": "تعذّر إكمال التصدير.",

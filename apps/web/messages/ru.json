@@ -1451,7 +1451,6 @@
 	"video_editor_queue_resume": "Возобновить очередь",
 	"common_cancelled": "Отменён",
 	"video_editor_shortcuts_unassigned": "Не назначено",
-	"video_editor_media_clear_selection": "Снять выделение",
 	"video_editor_no_results": "По этому запросу стоковые материалы не найдены.",
 	"video_editor_shape_primitive_star": "Звезда",
 	"video_editor_export_failed": "Не удалось завершить экспорт.",

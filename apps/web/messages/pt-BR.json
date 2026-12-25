@@ -1451,7 +1451,6 @@
 	"video_editor_queue_resume": "Retomar fila",
 	"common_cancelled": "Cancelada",
 	"video_editor_shortcuts_unassigned": "Sem atalho",
-	"video_editor_media_clear_selection": "Limpar seleção",
 	"video_editor_no_results": "Nenhum item do banco de mídia corresponde a esta pesquisa.",
 	"video_editor_shape_primitive_star": "Estrela",
 	"video_editor_export_failed": "Não foi possível concluir a exportação.",

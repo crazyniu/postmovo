@@ -249,13 +249,12 @@
 	let selected = $state<string[]>([]);
 	const chosenIds = $derived(new Set(selected));
 	const chosen = $derived(listed.filter((post) => chosenIds.has(post.id)));
-	const moreToChoose = $derived(chosen.length < listed.length || moreToRead);
 	function choose(id: string, on: boolean) {
 		selected = on ? [...selected, id] : selected.filter((other) => other !== id);
 	}
-	// All matching posts are chosen once the older ones are read too.
+	// First the posts on the page, then all that match, once the older ones are read.
 	function chooseAll() {
-		wanted = Infinity;
+		if (chosen.length === listed.length) wanted = Infinity;
 		choosingAll = true;
 	}
 	$effect(() => {
@@ -349,7 +348,6 @@
 		tags={tagsOf(post)}
 		{onopen}
 		selected={chosenIds.has(post.id)}
-		selecting={chosen.length > 0}
 		onselect={canEdit && view === 'list' ? (on) => choose(post.id, on) : undefined}
 	>
 		{#snippet menu()}{@render menuOf(post)}{/snippet}
@@ -367,13 +365,15 @@
 	{#snippet navigation()}
 		{#if chosen.length && view === 'list'}
 			<SelectionBar count={chosen.length} onclear={clearChosen}>
-				{#if moreToChoose}
-					<Button variant="outline" disabled={choosingAll} onclick={chooseAll}>
-						{#if choosingAll}<Spinner />{/if}{moreToRead
-							? m.postmovo_posts_select_matching()
-							: m.postmovo_posts_select_matching_count({ count: listed.length })}
-					</Button>
-				{/if}
+				{#snippet more()}
+					{#if choosingAll || chosen.length < listed.length || moreToRead}
+						<Button variant="outline" disabled={choosingAll} onclick={chooseAll}>
+							{#if choosingAll}<Spinner />{/if}{choosingAll || chosen.length === listed.length
+								? m.postmovo_posts_select_matching()
+								: m.common_select_all()}
+						</Button>
+					{/if}
+				{/snippet}
 				<Button
 					variant="outline"
 					class="text-destructive"

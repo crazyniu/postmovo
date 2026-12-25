@@ -23,7 +23,6 @@
 		tags = [],
 		onopen,
 		selected = false,
-		selecting = false,
 		onselect,
 		menu
 	}: {
@@ -35,8 +34,6 @@
 		tags?: readonly Tag[];
 		onopen: () => void;
 		selected?: boolean;
-		/** Some post is chosen, so every card shows its box. */
-		selecting?: boolean;
 		/** Chooses the post for what is done with several; no box without it. */
 		onselect?: (on: boolean) => void;
 		menu?: Snippet;
@@ -75,7 +72,7 @@
 				<span
 					class={[
 						'flex size-8 items-center justify-center',
-						!selecting &&
+						!selected &&
 							'opacity-0 group-focus-within/card:opacity-100 group-hover/card:opacity-100 [@media(pointer:coarse)]:opacity-100'
 					]}
 				>

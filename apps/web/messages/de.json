@@ -1451,7 +1451,6 @@
 	"video_editor_queue_resume": "Warteschlange fortsetzen",
 	"common_cancelled": "Abgebrochen",
 	"video_editor_shortcuts_unassigned": "Nicht zugewiesen",
-	"video_editor_media_clear_selection": "Auswahl aufheben",
 	"video_editor_no_results": "Keine Stock-Elemente entsprechen dieser Suche.",
 	"video_editor_shape_primitive_star": "Stern",
 	"video_editor_export_failed": "Der Export konnte nicht abgeschlossen werden.",

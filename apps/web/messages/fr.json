@@ -1451,7 +1451,6 @@
 	"video_editor_queue_resume": "Reprendre la file",
 	"common_cancelled": "Annulé",
 	"video_editor_shortcuts_unassigned": "Non attribué",
-	"video_editor_media_clear_selection": "Effacer la sélection",
 	"video_editor_no_results": "Aucun média libre de droits ne correspond à cette recherche.",
 	"video_editor_shape_primitive_star": "Étoile",
 	"video_editor_export_failed": "L'export n'a pas pu aboutir.",
