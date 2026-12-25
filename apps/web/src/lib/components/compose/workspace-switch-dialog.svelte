@@ -17,11 +17,9 @@
 	let { state, editMode, onStay, onDiscard, onSave }: Props = $props();
 </script>
 
+<!-- While it saves, the question stays: it says so when that failed. -->
 <AlertDialog.Root
-	open={state !== null}
-	onOpenChange={(open) => {
-		if (!open && state && !state.intent) onStay();
-	}}
+	bind:open={() => state !== null, (open) => !open && state && !state.intent && onStay()}
 >
 	<AlertDialog.Content
 		class="data-[size=default]:sm:max-w-lg"

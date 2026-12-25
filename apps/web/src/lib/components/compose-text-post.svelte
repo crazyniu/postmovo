@@ -757,7 +757,9 @@
 	);
 	const textComposerMode = $derived<ComposerModeKey>(isThread ? 'thread' : 'post');
 	const autoSavesDraft = $derived(!isEditMode || initialPublication?.status === 'draft');
-	const savingEdits = $derived(isSaving && !autoSavesDraft);
+	// PostMovo fork: changes to a planned post are stored first and planned after that.
+	let savingChanges = $state(false);
+	const savingEdits = $derived(savingChanges || (isSaving && !autoSavesDraft));
 	const composerWorkspaceStateDirty = $derived(
 		hasPendingPasteMediaUploads ||
 			((hasContent || Boolean(lastSavedSnapshot)) && getSaveSnapshot() !== lastSavedSnapshot) ||
@@ -767,7 +769,7 @@
 	$effect(() => {
 		unsavedChanges?.set(
 			unsavedChangesKey,
-			!loadingWorkspaces && !autoSavesDraft && composerWorkspaceStateDirty,
+			!loadingWorkspaces && !autoSavesDraft && !savingChanges && composerWorkspaceStateDirty,
 			m.compose_leave_without_saving(),
 			// Workspace changes already have a save/discard/stay flow.
 			{ guardWorkspaceSwitch: false }
@@ -2603,6 +2605,10 @@
 	beforeNavigate((navigation) => {
 		if (navigation.shallow && navigation.type === 'goto') return;
 
+		// PostMovo fork: left halfway, a post would be stored and not go out, and nobody
+		// would read why. The window closes by itself once it is done.
+		if (isSubmitting || savingChanges) return navigation.cancel();
+
 		// The app's unsaved-changes dialog asks about running uploads and then navigates.
 		if (hasPendingPasteMediaUploads) return navigation.cancel();
 		if (allowNavigationOnce) {
@@ -2621,10 +2627,13 @@
 			return;
 		}
 		const target = `${navigation.to.url.pathname}${navigation.to.url.search}${navigation.to.url.hash}`;
+		const closesWindow = navigation.to.url.href === page.url.href;
 		navigation.cancel();
 		void flushPendingTextDraft().then((saved) => {
 			if (!saved) return;
 			allowNavigationOnce = true;
+			// PostMovo fork: the page behind a window stays as it was, and Back does not open the window again.
+			if (composerWindow && closesWindow) return composerWindow.close();
 			return goto(resolveAppPath(target));
 		});
 	});
@@ -3529,12 +3538,12 @@
 		error = '';
 		success = '';
 		const affectedDateKeys = publicationDateKeys(lastSavedScheduleAt);
+		savingChanges = true;
 		try {
 			if (getSaveSnapshot() !== lastSavedSnapshot) {
 				const savedID = await saveDraft({ scheduledAt: lastSavedScheduleAt || null });
 				if (!savedID) throw new UserFacingError(m.compose_save_changes_failed());
 			}
-			isSaving = true;
 			await (await sessionFor(selectedWorkspaceId, publicationId)).cancel();
 			lastSavedSnapshot = getSaveSnapshot();
 			confirmDone(m.compose_moved_to_drafts(), Boolean(onSuccess));
@@ -3549,12 +3558,13 @@
 					{ immediate: true }
 				);
 			}
+			savingChanges = false;
 			if (!composerDestroyed) onSuccess?.();
 		} catch (cause) {
 			error = toUserMessage(cause, m.compose_move_to_drafts_failed());
 			soundPreferences.play('error');
 		} finally {
-			isSaving = false;
+			savingChanges = false;
 		}
 	}
 
@@ -3601,7 +3611,7 @@
 			error = m.compose_invalid_timezone_time();
 			return false;
 		}
-		isSaving = true;
+		savingChanges = true;
 		try {
 			const targetPublicationID = await saveDraft({ scheduledAt: scheduledAt ?? null });
 			if (!targetPublicationID) {
@@ -3645,6 +3655,7 @@
 					{ immediate: true }
 				);
 			}
+			savingChanges = false;
 			if (closes && !composerDestroyed) onSuccess?.();
 			return true;
 		} catch (cause) {
@@ -3653,7 +3664,7 @@
 			soundPreferences.play('error');
 			return false;
 		} finally {
-			isSaving = false;
+			savingChanges = false;
 		}
 	}
 
@@ -3795,6 +3806,7 @@
 						onAction: () => void openPost(postHref)
 					}
 				);
+				isSubmitting = false;
 				leaveDeliveryFeedback();
 			}
 			soundPreferences.play('success');
