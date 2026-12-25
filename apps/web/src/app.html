@@ -25,6 +25,29 @@
 			document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
 			document.querySelector('meta[name="theme-color"]').content = dark ? '#0a0a0a' : '#ffffff';
 		</script>
+		<script>
+			// Without its first files nothing of the app runs and the page would stay blank: load it
+			// once more, then offer that. hooks.client.ts takes over as soon as it is here.
+			window.onunhandledrejection = ({ reason }) => {
+				if (!/module/i.test(reason?.message)) return;
+				const key = 'openpost:first-files';
+				try {
+					if (Date.now() - Number(sessionStorage.getItem(key)) > 60000) {
+						sessionStorage.setItem(key, String(Date.now()));
+						setTimeout(() => location.reload(), 1000);
+						return;
+					}
+				} catch {}
+				const again = document.createElement('button');
+				again.type = 'button';
+				again.textContent = '↻';
+				again.setAttribute('aria-label', 'Reload');
+				again.style.cssText =
+					'position:fixed;inset:0;margin:auto;width:3rem;height:3rem;border:1px solid;border-radius:0.5rem;background:none;color:inherit;font:1.5rem/1 system-ui,sans-serif;cursor:pointer';
+				again.onclick = () => location.reload();
+				document.body.append(again);
+			};
+		</script>
 		<style>
 			/* Paint the canvas even while the app stylesheet is still downloading. */
 			@layer base {

@@ -43,10 +43,11 @@
 		<Field.Content data-slot="setting-text">
 			<div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
 				{#if controlId}
-					<Field.Label id={labelId} for={controlId} class="min-w-0 break-words">{label}</Field.Label
+					<Field.Label id={labelId} for={controlId} class="min-w-0 break-words"
+						><bdi>{label}</bdi></Field.Label
 					>
 				{:else}
-					<Field.Title id={labelId} class="min-w-0 break-words">{label}</Field.Title>
+					<Field.Title id={labelId} class="min-w-0 break-words"><bdi>{label}</bdi></Field.Title>
 				{/if}
 				{@render badge?.()}
 			</div>

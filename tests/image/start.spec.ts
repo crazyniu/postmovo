@@ -103,3 +103,29 @@ test("the main pages open in another language and load no third one", async ({
   expect(all).toContain(chinese.common_retry);
   expect(all).not.toContain(german.app_error_title);
 });
+
+test.describe("when the first file does not arrive", () => {
+  // The service worker would answer from its own copy.
+  test.use({ serviceWorkers: "block" });
+
+  test("the page loads once more by itself, then offers to", async ({ page }) => {
+    let loads = 0;
+    let refused = 1;
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) loads += 1;
+    });
+    await page.route("**/_app/immutable/entry/start.*.js", (route) =>
+      loads === refused ? route.abort() : route.continue(),
+    );
+    const email = page.locator('input[type="email"]');
+    await page.goto("/login");
+    await expect(email).toBeVisible({ timeout: 30_000 });
+    expect(loads).toBe(2);
+
+    refused = 3;
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Reload" }).click();
+    await expect(email).toBeVisible({ timeout: 30_000 });
+    expect(loads).toBe(4);
+  });
+});
