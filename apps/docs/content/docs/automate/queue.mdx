@@ -46,7 +46,7 @@ To give a channel its own time zone, send an IANA name such as `America/New_York
 | See free times in a range          | `GET /posting-schedules/channel-free-slots?from=...&to=...` |
 | Count queued posts per channel     | `GET /posting-schedules/channel-queue-counts`               |
 
-`channel-free-slots` covers at most six weeks. Past times are never free.
+`channel-free-slots` covers at most six weeks. Past times are never free. With a random delay, neither are times it could move into the past or onto another queued post.
 
 A queued YouTube video gets its time like any other post, and goes out once you [approve it in PostMovo](/automate/data-model#youtube-needs-your-approval).
 

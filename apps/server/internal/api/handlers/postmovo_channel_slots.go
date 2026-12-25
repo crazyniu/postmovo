@@ -36,10 +36,12 @@ type ListChannelFreeSlotsInput struct {
 
 // freeSlotSearch says which free slots to list.
 type freeSlotSearch struct {
-	from, to   time.Time
-	accountIDs []string // every channel when empty
-	perChannel int      // every slot when zero
-	exceptPost string   // its times count as free
+	from, to           time.Time
+	accountIDs         []string // every channel when empty
+	perChannel         int      // every slot when zero
+	exceptPost         string   // its times count as free
+	now                time.Time
+	randomDelayMinutes int // how far the post may move from its slot, either way
 }
 
 type ListChannelFreeSlotsOutput struct {
@@ -100,6 +102,20 @@ func (h *PostingScheduleHandler) channelFreeSlots(ctx context.Context, workspace
 	if err := h.db.NewSelect().Model(&workspace).Where("id = ?", workspaceID).Scan(ctx); err != nil {
 		return nil, err
 	}
+	search.now = now
+	search.randomDelayMinutes = workspace.RandomDelayMinutes
+	if search.exceptPost != "" {
+		// A saved post may choose a delay of its own, including zero. Do not
+		// read another workspace's post while selecting these free times.
+		var posts []models.Publication
+		if err := h.db.NewSelect().Model(&posts).Column("random_delay_minutes", "random_delay_explicit").
+			Where("id = ? AND workspace_id = ?", search.exceptPost, workspaceID).Limit(1).Scan(ctx); err != nil {
+			return nil, err
+		}
+		if len(posts) > 0 && posts[0].RandomDelayExplicit {
+			search.randomDelayMinutes = posts[0].RandomDelayMinutes
+		}
+	}
 	workspaceLoc, err := time.LoadLocation(workspace.Timezone)
 	if err != nil {
 		workspaceLoc = time.UTC
@@ -155,7 +171,9 @@ func freeSlotsForChannel(ctx context.Context, h *PostingScheduleHandler, workspa
 				continue
 			}
 			at := time.Date(day.Year(), day.Month(), day.Day(), schedule.UTCHour, schedule.UTCMinute, 0, 0, loc)
-			if !at.After(search.from) || at.After(search.to) || isSlotOccupied(taken, at, 0) {
+			if !at.After(search.from) || at.After(search.to) ||
+				!at.Add(-time.Duration(max(search.randomDelayMinutes, 0))*time.Minute).After(search.now) ||
+				isSlotOccupied(taken, at, search.randomDelayMinutes) {
 				continue
 			}
 			free = append(free, at)
@@ -173,7 +191,7 @@ func freeSlotsForChannel(ctx context.Context, h *PostingScheduleHandler, workspa
 func FreeSlotCounter(db *bun.DB) func(ctx context.Context, workspaceID string, from, to time.Time) (int, error) {
 	schedules := &PostingScheduleHandler{db: db}
 	return func(ctx context.Context, workspaceID string, from, to time.Time) (int, error) {
-		slots, err := schedules.channelFreeSlots(ctx, workspaceID, freeSlotSearch{from: from, to: to}, from)
+		slots, err := schedules.channelFreeSlots(ctx, workspaceID, freeSlotSearch{from: from, to: to}, time.Now())
 		return len(slots), err
 	}
 }
