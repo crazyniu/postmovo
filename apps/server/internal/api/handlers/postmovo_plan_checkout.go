@@ -249,7 +249,8 @@ func (h *PlansHandler) confirmCheckout(ctx context.Context, input *ConfirmPlanCh
 	if err != nil {
 		return nil, err
 	}
-	return h.planAfter(ctx, input.ID, organizationID, h.billing.ConfirmCheckout(ctx, organizationID, input.Body.TransactionID))
+	added, err := h.billing.ConfirmCheckout(ctx, organizationID, input.Body.TransactionID)
+	return h.planAfterXLinks(ctx, input.ID, organizationID, added, err)
 }
 
 func (h *PlansHandler) previewChange(ctx context.Context, input *PlanOrderInput) (*PlanChangePreviewOutput, error) {

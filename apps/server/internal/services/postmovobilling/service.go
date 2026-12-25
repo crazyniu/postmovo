@@ -248,19 +248,21 @@ func (s *Service) newTransaction(ctx context.Context, organizationID, price stri
 }
 
 // ConfirmCheckout reads the paid transaction from Paddle, so the plan starts, or
-// the pack of X posts with a link is there, without waiting for the webhook. A payment still in progress changes nothing.
-func (s *Service) ConfirmCheckout(ctx context.Context, organizationID, transactionID string) error {
+// the pack of X posts with a link is there, without waiting for the webhook. A
+// payment still in progress changes nothing. linksAdded is true once the pack
+// this payment bought is there, whoever added it.
+func (s *Service) ConfirmCheckout(ctx context.Context, organizationID, transactionID string) (linksAdded bool, err error) {
 	transaction, err := s.transaction(ctx, transactionID)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if text(transaction.CustomData, organizationField) != organizationID {
-		return refuse(http.StatusNotFound, "This payment belongs to another organization.")
+		return false, refuse(http.StatusNotFound, "This payment belongs to another organization.")
 	}
 	if transaction.SubscriptionID == nil || *transaction.SubscriptionID == "" {
 		return s.addXLinks(ctx, organizationID, transaction)
 	}
-	return s.Sync(ctx, *transaction.SubscriptionID)
+	return false, s.Sync(ctx, *transaction.SubscriptionID)
 }
 
 func (s *Service) transaction(ctx context.Context, id string) (*paddle.Transaction, error) {

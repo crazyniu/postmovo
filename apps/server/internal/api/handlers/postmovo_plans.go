@@ -94,6 +94,7 @@ type PlanBody struct {
 	Trial             PlanTrial   `json:"trial"`
 	Limits            PlanLimits  `json:"limits"`
 	XPosts            *PlanXPosts `json:"x_posts,omitempty" doc:"Posts on X, across the organization. Absent on a plan without them."`
+	XLinksAdded       bool        `json:"x_links_added,omitempty" doc:"Only in the answer to a payment: the posts with a link it bought are there"`
 	ConnectedChannels int         `json:"connected_channels" doc:"Channels connected across the organization"`
 	LockedAccountIDs  []string    `json:"locked_account_ids" doc:"Channels the plan locks: nothing publishes to them until the plan covers them"`
 	CanManage         bool        `json:"can_manage" doc:"Whether the caller may change the plan"`

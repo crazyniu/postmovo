@@ -20,7 +20,6 @@
 	} from './checkout.ts';
 	import CostLine from './cost-line.svelte';
 	import { planDialog } from './plan-dialog-state.svelte.ts';
-	import { xLinksLeft } from './plan-standing.svelte.ts';
 	import { X_LINK_PACK } from './plans.ts';
 
 	interface Props {
@@ -42,7 +41,6 @@
 	let failure = $state('');
 	let amount = $state('');
 	let transactionId = '';
-	let before = 0;
 	let paddle: Paddle | null = null;
 	let active = true;
 	onDestroy(() => {
@@ -69,7 +67,6 @@
 		step = 'loading';
 		failure = '';
 		const dark = mode.current === 'dark';
-		before = xLinksLeft(workspaceId);
 		try {
 			paddle ??= await loadPaddle(FRAME, dark, onPaddleEvent);
 			const checkout = await startXLinksCheckout(workspaceId);
@@ -97,7 +94,7 @@
 	async function linksAdded(): Promise<boolean> {
 		for (let attempt = 0; attempt < CONFIRM_ATTEMPTS; attempt++) {
 			try {
-				if (await confirmXLinksCheckout(workspaceId, transactionId, before)) return true;
+				if (await confirmXLinksCheckout(workspaceId, transactionId)) return true;
 			} catch {
 				// Paid is paid: keep asking, the posts come by themselves in any case.
 			}

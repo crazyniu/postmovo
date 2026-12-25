@@ -9542,6 +9542,8 @@ export interface components {
             /** @description The subscription that pays for the plan, also during its free trial. Absent without one and on a plan set by an instance admin. */
             subscription?: components["schemas"]["PlanSubscription"];
             trial: components["schemas"]["PlanTrial"];
+            /** @description Only in the answer to a payment: the posts with a link it bought are there */
+            x_links_added?: boolean;
             /** @description Posts on X, across the organization. Absent on a plan without them. */
             x_posts?: components["schemas"]["PlanXPosts"];
         };

@@ -35,6 +35,8 @@ type fakePaddle struct {
 	// charges are the one-time payments, newest first.
 	charges  []any
 	declined bool
+	// charged runs when a charge was taken, before anybody can ask for it.
+	charged func(id string)
 	// silent leaves a charge without an answer.
 	silent  bool
 	changes int
@@ -113,6 +115,9 @@ func (f *fakePaddle) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		charge["payments"] = []any{map[string]any{"status": "captured"}}
 		f.transactions[charge["id"].(string)] = charge
 		f.charges = append([]any{charge}, f.charges...)
+		if f.charged != nil {
+			f.charged(charge["id"].(string))
+		}
 		reply(http.StatusCreated, map[string]any{"data": subscription})
 	case "GET /transactions/{id}":
 		reply(http.StatusOK, map[string]any{"data": f.transactions[r.PathValue("id")]})
@@ -274,8 +279,11 @@ func TestCheckoutSellsOneSubscription(t *testing.T) {
 	fake.subscriptions["sub_1"] = subscription("sub_1", "trialing", "2026-12-23T10:00:00Z", item("essentials:monthly:trial"))
 	fake.transactions["txn_new"] = map[string]any{"id": "txn_new", "subscription_id": "sub_1", "custom_data": map[string]any{"organization_id": "org-1"}}
 	refusal := (*CustomerError)(nil)
-	require.ErrorAs(t, service.ConfirmCheckout(ctx, "org-2", "txn_new"), &refusal, "another organization's payment")
-	require.NoError(t, service.ConfirmCheckout(ctx, "org-1", "txn_new"))
+	_, err = service.ConfirmCheckout(ctx, "org-2", "txn_new")
+	require.ErrorAs(t, err, &refusal, "another organization's payment")
+	links, err := service.ConfirmCheckout(ctx, "org-1", "txn_new")
+	require.NoError(t, err)
+	require.False(t, links, "it paid for a plan")
 	standing, err := plans.Standing(ctx, "org-1")
 	require.NoError(t, err)
 	require.Equal(t, postmovoplans.Essentials, standing.Plan)
@@ -503,8 +511,12 @@ func TestAPackOfXPostsWithALinkIsPaidAndAddedOnce(t *testing.T) {
 		event := `{"event_type":"transaction.completed","data":{"id":"` + id + `"}}`
 		require.NoError(t, service.HandleWebhook(ctx, []byte(event), signed(event)))
 	}
+	buy := func() error {
+		_, err := service.BuyXLinks(ctx, "org-1")
+		return err
+	}
 	refusal := (*CustomerError)(nil)
-	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal, "there is no card to charge")
+	require.ErrorAs(t, buy(), &refusal, "there is no card to charge")
 
 	fake.subscriptions["sub_1"] = subscription("sub_1", "trialing", "2026-12-23T10:00:00Z", item("essentials:monthly:trial"))
 	require.NoError(t, service.Sync(ctx, "sub_1"))
@@ -513,22 +525,32 @@ func TestAPackOfXPostsWithALinkIsPaidAndAddedOnce(t *testing.T) {
 	require.Equal(t, Cost{Currency: "USD", Total: 1050}, cost)
 
 	fake.declined = true
-	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal)
+	require.ErrorAs(t, buy(), &refusal)
 	require.Equal(t, http.StatusPaymentRequired, refusal.Status)
 	require.Zero(t, bought())
 	fake.declined = false
 
 	fake.silent = true
-	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal)
+	require.ErrorAs(t, buy(), &refusal)
 	require.Equal(t, http.StatusBadGateway, refusal.Status)
 	require.Contains(t, refusal.Message, "Check your invoices")
 	fake.silent = false
 
-	require.NoError(t, service.BuyXLinks(ctx, "org-1"))
+	added, err := service.BuyXLinks(ctx, "org-1")
+	require.NoError(t, err)
+	require.True(t, added)
 	require.EqualValues(t, 40, bought())
 	completed("txn_charge1")
 	require.EqualValues(t, 40, bought(), "the webhook of the same payment adds nothing")
-	require.NoError(t, service.BuyXLinks(ctx, "org-1"))
+
+	// The webhook is faster than the answer to the charge.
+	fake.charged = func(id string) {
+		_, err := plans.AddXLinks(ctx, "org-1", id, 40)
+		require.NoError(t, err)
+	}
+	added, err = service.BuyXLinks(ctx, "org-1")
+	require.NoError(t, err)
+	require.True(t, added, "the pack is there, whoever added it")
 	require.EqualValues(t, 80, bought())
 
 	// The webhook alone adds a pack whose charge nobody waited for. A renewal
@@ -543,7 +565,7 @@ func TestAPackOfXPostsWithALinkIsPaidAndAddedOnce(t *testing.T) {
 	require.EqualValues(t, 120, bought())
 
 	require.NoError(t, service.Cancel(ctx, "org-1"))
-	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal, "a plan that ends gets no more")
+	require.ErrorAs(t, buy(), &refusal, "a plan that ends gets no more")
 	require.Len(t, fake.charges, 2)
 }
 
@@ -562,7 +584,8 @@ func TestAPlanOfThePhoneAppPaysForAPackOnTheWeb(t *testing.T) {
 		UpdatedAt: time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC), RenewsAt: time.Date(2027, 1, 24, 10, 0, 0, 0, time.UTC),
 	}
 	require.NoError(t, plans.ApplySubscription(ctx, "org-1", store, postmovoplans.Essentials, "monthly"))
-	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal, "there is no card to charge")
+	_, err = service.BuyXLinks(ctx, "org-1")
+	require.ErrorAs(t, err, &refusal, "there is no card to charge")
 	checkout, err := service.CheckoutXLinks(ctx, "org-1")
 	require.NoError(t, err)
 	require.Equal(t, Checkout{TransactionID: "txn_new"}, checkout)
@@ -583,15 +606,26 @@ func TestAPlanOfThePhoneAppPaysForAPackOnTheWeb(t *testing.T) {
 	payment := transaction("txn_new", "ready", "x_links")
 	payment["subscription_id"] = nil
 	fake.transactions["txn_new"] = payment
-	require.NoError(t, service.ConfirmCheckout(ctx, "org-1", "txn_new"))
-	require.Zero(t, links(), "nothing is paid yet")
+	confirm := func() bool {
+		t.Helper()
+		added, err := service.ConfirmCheckout(ctx, "org-1", "txn_new")
+		require.NoError(t, err)
+		return added
+	}
+	require.False(t, confirm(), "nothing is paid yet")
+	require.Zero(t, links())
+	_, err = plans.AddXLinks(ctx, "org-1", "txn_other", 40)
+	require.NoError(t, err)
+	require.False(t, confirm(), "another pack says nothing about this payment")
 	payment["status"] = "paid"
-	require.ErrorAs(t, service.ConfirmCheckout(ctx, "org-2", "txn_new"), &refusal, "another organization's payment")
-	require.NoError(t, service.ConfirmCheckout(ctx, "org-1", "txn_new"))
-	require.EqualValues(t, 40, links())
+	_, err = service.ConfirmCheckout(ctx, "org-2", "txn_new")
+	require.ErrorAs(t, err, &refusal, "another organization's payment")
+	require.True(t, confirm())
+	require.EqualValues(t, 80, links())
+	require.True(t, confirm(), "it is still there when asked again")
 	event := `{"event_type":"transaction.completed","data":{"id":"txn_new"}}`
 	require.NoError(t, service.HandleWebhook(ctx, []byte(event), signed(event)))
-	require.EqualValues(t, 40, links(), "the webhook of the same payment adds nothing")
+	require.EqualValues(t, 80, links(), "the webhook of the same payment adds nothing")
 
 	store.EndsAt, store.UpdatedAt = store.RenewsAt, store.UpdatedAt.Add(time.Hour)
 	require.NoError(t, plans.ApplySubscription(ctx, "org-1", store, postmovoplans.Essentials, "monthly"))

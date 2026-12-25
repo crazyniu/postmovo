@@ -9640,6 +9640,10 @@
 					"trial": {
 						"$ref": "#/components/schemas/PlanTrial"
 					},
+					"x_links_added": {
+						"description": "Only in the answer to a payment: the posts with a link it bought are there",
+						"type": "boolean"
+					},
 					"x_posts": {
 						"$ref": "#/components/schemas/PlanXPosts",
 						"description": "Posts on X, across the organization. Absent on a plan without them."
