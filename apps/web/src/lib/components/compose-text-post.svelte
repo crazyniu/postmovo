@@ -207,6 +207,7 @@
 	import {
 		composerIssues,
 		isAccountSpecificIssue,
+		isTextLimitIssue,
 		issueMatchesProvider,
 		uniqueIssueMessages,
 		type ComposerIssue,
@@ -881,9 +882,24 @@
 	);
 	/** A channel's problems without those of a picture that is being made smaller for it. */
 	function openIssues(account: SocialAccount): ValidationIssue[] {
-		return (capabilityResolver.resolvedCapabilities[account.id]?.issues ?? []).filter(
+		const resolved = capabilityResolver.resolvedCapabilities[account.id];
+		const issues = (resolved?.issues ?? []).filter(
 			(issue) => !composerMedia.fitsItself(account, issue.media_id)
 		);
+		// The server measures the parts one by one. Here they go out as one post.
+		const joined = isThread && resolved?.segment_strategy === 'join' && textUsage(account);
+		if (!joined || joined.count <= joined.limit || issues.some(isTextLimitIssue)) return issues;
+		const message = `Text is over the ${joined.limit} character limit`;
+		return [
+			...issues,
+			{
+				severity: 'error',
+				code: 'text_too_long',
+				field: 'body',
+				message,
+				fallback_message: message
+			}
+		];
 	}
 	const openValidationIssues = $derived(
 		validationIssues.filter(
@@ -4675,6 +4691,7 @@
 			...settingsForAccount(account),
 			...segmentSettingsByPost[post.key]?.[account.id]
 		};
+		if (values.unfurl_links === false) return '';
 		const provider = getPlatformKey(account.platform);
 		const hasNativeOrCustomPoll = Boolean(
 			post.poll && ['native', 'custom'].includes(post.poll.destinations[account.id]?.mode ?? '')

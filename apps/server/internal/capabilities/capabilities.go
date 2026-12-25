@@ -3276,7 +3276,7 @@ func discordSettings() []SettingDefinition {
 	return []SettingDefinition{
 		{Key: "channel_id", Label: "Channel", Type: "select", Control: "remote_picker", OptionsSource: "discord_channels"},
 		{Key: "tts", Label: "Read aloud", Type: "boolean", Help: "Discord speaks the message to everyone who has the channel open."},
-		{Key: "crosspost", Label: "Send to followers", Type: "boolean", Help: "Also publishes the message in every server that follows this channel.", UnavailableReason: "Only announcement channels have followers."},
+		{Key: "crosspost", Label: "Send to followers", Type: "boolean", Help: "Also publishes the message in every server that follows this channel."},
 		{Key: "embed", Label: "Embed", Type: "json", Control: "structured_editor", Help: "Add a title, description, image, or other details alongside your message."},
 		{Key: "mention_policy", Label: "Mentions", Legacy: true, Type: "select", Default: "none", Options: []string{"none", "selected", "everyone"}, Dependencies: []SettingCondition{{Key: "channel_id", Operator: "present"}}},
 		{Key: "mention_user_ids", Label: "Mention person", Legacy: true, Type: "select", Control: "remote_picker", OptionsSource: "discord_members", Dependencies: []SettingCondition{{Key: "mention_policy", Operator: "equals", Value: "selected"}, {Key: "channel_id", Operator: "present"}}},
