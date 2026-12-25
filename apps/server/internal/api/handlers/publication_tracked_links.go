@@ -50,7 +50,7 @@ func mergeTrackingChoices(ctx context.Context, tx bun.IDB, inputs []PublicationS
 			}
 			retained, err := publicationsource.ReadTrackedLinks(inherited)
 			if err != nil || len(retained) != len(links) {
-				return huma.Error409Conflict("The edit changes a tracked URL. Reload the post and choose which links to track.")
+				return huma.Error409Conflict("Your change touches a tracked link. Reload the post and choose which links to track.")
 			}
 		}
 		if input.Settings == nil {

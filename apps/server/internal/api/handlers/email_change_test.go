@@ -88,7 +88,7 @@ func TestEmailChangeHandlerUsesGenericConflictAndRequiresRecentReauth(t *testing
 		"new_email": "taken@example.com", "reauth_grant": "reauth-grant",
 	}, "web-token")
 	require.Equal(t, 409, conflict.Code, conflict.Body.String())
-	require.Contains(t, conflict.Body.String(), "that address cannot be used")
+	require.Contains(t, conflict.Body.String(), "This address cannot be used.")
 	require.NotContains(t, conflict.Body.String(), "user-2")
 	require.Empty(t, sender.notifications)
 }

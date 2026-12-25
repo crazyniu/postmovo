@@ -91,7 +91,7 @@ func (h *AuthHandler) ResendEmailVerification(api huma.API) {
 			return nil, huma.Error429TooManyRequests("wait a minute before requesting another code")
 		}
 		if errors.Is(err, emailverification.ErrChallengeNotFound) || errors.Is(err, emailverification.ErrAlreadyVerified) {
-			return nil, huma.Error400BadRequest("verification request is invalid or expired")
+			return nil, huma.Error400BadRequest("This code has expired. Start again to get a new one.")
 		}
 		if err != nil {
 			return nil, huma.Error500InternalServerError("failed to request another verification code")

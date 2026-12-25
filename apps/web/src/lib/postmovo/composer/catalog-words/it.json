@@ -455,5 +455,21 @@
 	"Feed": "Feed",
 	"Story": "Storia",
 	"Shot": "Shot",
-	"Video post": "Post video"
+	"Video post": "Post video",
+	"Instagram supports at most 3 collaborators.": "Instagram consente al massimo 3 collaboratori.",
+	"Instagram Trial Reels require the Reel format.": "I reel di prova di Instagram richiedono il formato Reel.",
+	"Instagram Trial Reels cannot include collaborators.": "I reel di prova di Instagram non possono avere collaboratori.",
+	"YouTube titles cannot contain <> characters": "I titoli di YouTube non possono contenere < o >",
+	"YouTube descriptions cannot contain < or >": "Le descrizioni di YouTube non possono contenere < o >",
+	"YouTube descriptions are limited to %d bytes": "Le descrizioni di YouTube possono avere al massimo $1 byte",
+	"Turn on Server Members Intent for this bot in the Discord Developer Portal (Bot, Privileged Gateway Intents).": "Attiva «Server Members Intent» per questo bot nel portale per sviluppatori di Discord (Bot, Privileged Gateway Intents).",
+	"Make a role mentionable in Discord, or give the bot Mention @everyone, @here, and All Roles in this channel.": "Rendi menzionabile un ruolo in Discord o dai al bot il permesso «Menziona @everyone, @here e tutti i ruoli» in questo canale.",
+	"The bot cannot currently view and send to any text or announcement channel.": "Al momento il bot non può vedere alcun canale testuale o di annunci né scriverci.",
+	"Account limits could not be refreshed; standard X limits were applied.": "Impossibile aggiornare i limiti dell'account; valgono i limiti standard di X.",
+	"Video file is too large for this account.": "Il file video è troppo grande per questo account.",
+	"That Discord mention setting is not allowed by the bot's permissions in this channel.": "I permessi del bot in questo canale non consentono questa impostazione delle menzioni di Discord.",
+	"Upload to TikTok inbox is turned off for this PostMovo installation. Choose Direct Post.": "Il caricamento nella posta in arrivo di TikTok qui è disattivato. Scegli la pubblicazione diretta.",
+	"Direct Post to TikTok is turned off for this PostMovo installation. Choose Upload to inbox.": "La pubblicazione diretta su TikTok qui è disattivata. Scegli il caricamento nella posta in arrivo.",
+	"Attach the required image before publishing.": "Allega l'immagine richiesta prima di pubblicare.",
+	"Attach the required video before publishing.": "Allega il video richiesto prima di pubblicare."
 }

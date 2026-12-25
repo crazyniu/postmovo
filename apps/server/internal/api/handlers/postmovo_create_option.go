@@ -84,7 +84,7 @@ func (h *DestinationOptionsHandler) createPublishingOption(ctx context.Context, 
 	log.Printf("failed to create publishing option account=%s provider=%s source=%s: %v", account.ID, account.Platform, input.Source, err)
 	var refused *platform.HTTPError
 	if errors.As(err, &refused) && refused.StatusCode >= 400 && refused.StatusCode < 500 && refused.StatusCode != http.StatusRequestTimeout {
-		return nil, huma.Error400BadRequest(fmt.Sprintf("The network refused the new value (status %d). Check that the name is not used yet", refused.StatusCode))
+		return nil, huma.Error400BadRequest(fmt.Sprintf("The network refused the new value (status %d). Check that the name is not used yet.", refused.StatusCode))
 	}
 	return nil, huma.Error502BadGateway("The network did not confirm the new value. Read the list before you try again")
 }

@@ -65,7 +65,8 @@ export function networkDeleteMenuEntry(
 			icon: 'delete',
 			disabled: true,
 			reason:
-				deletion.unsupported_reason || m.postmovo_delete_from_network_unsupported({ network }),
+				serverWords(deletion.unsupported_reason ?? '') ||
+				m.postmovo_delete_from_network_unsupported({ network }),
 			run
 		};
 	}

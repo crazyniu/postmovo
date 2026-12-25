@@ -9,6 +9,7 @@
 	import { Button } from '@openpost/ui/components/button';
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import { m } from '#lib/paraglide/messages.js';
+	import { serverWords } from '#lib/postmovo/server-words.ts';
 	import { openPreviewWindow, type PreviewWindowSession } from '#lib/preview-window.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	let {
@@ -123,8 +124,9 @@
 					>{/each}
 			</div>{/if}
 	{:else}<p class="text-sm text-muted-foreground">
-			{option.skipped?.find((destination) => destination.account_id === account?.id)?.reason ??
-				m.ideate_destination_skipped()}
+			{serverWords(
+				option.skipped?.find((destination) => destination.account_id === account?.id)?.reason ?? ''
+			) || m.ideate_destination_skipped()}
 		</p>{/if}
 	{#if (option.skipped ?? []).length > 0}<p class="text-xs text-muted-foreground">
 			{m.ideate_skipped_count({ count: option.skipped!.length })}

@@ -170,7 +170,8 @@ func TestTOTPRecoveryCodeLifecycle(t *testing.T) {
 		"challenge_id":         initialCodes.Body.ChallengeID,
 		"recovery_codes_saved": true,
 	}, authToken)
-	require.Equal(t, http.StatusUnauthorized, repeatedEnable.Code, repeatedEnable.Body.String())
+	require.Equal(t, http.StatusConflict, repeatedEnable.Code, repeatedEnable.Body.String())
+	require.Contains(t, repeatedEnable.Body.String(), setupExpired)
 	var enabled models.User
 	require.NoError(t, db.NewSelect().Model(&enabled).Where("id = ?", user.ID).Scan(ctx))
 	require.NotEmpty(t, enabled.TOTPSecretEnc)
