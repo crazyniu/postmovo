@@ -11954,6 +11954,10 @@
 							"$ref": "#/components/schemas/PublicationReviewResponse"
 						},
 						"type": ["array", "null"]
+					},
+					"next_cursor": {
+						"description": "Pass as cursor to continue reading assigned reviews",
+						"type": "string"
 					}
 				},
 				"required": ["items", "has_more"],
@@ -34906,6 +34910,16 @@
 						"required": true,
 						"schema": {
 							"minLength": 1,
+							"type": "string"
+						}
+					},
+					{
+						"description": "Continue with next_cursor from the previous page",
+						"explode": false,
+						"in": "query",
+						"name": "cursor",
+						"schema": {
+							"description": "Continue with next_cursor from the previous page",
 							"type": "string"
 						}
 					}

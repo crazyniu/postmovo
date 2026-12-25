@@ -10565,6 +10565,8 @@ export interface components {
             has_more: boolean;
             /** @description Reviews assigned to the caller that still await a decision, oldest first */
             items: components["schemas"]["PublicationReviewResponse"][] | null;
+            /** @description Pass as cursor to continue reading assigned reviews */
+            next_cursor?: string;
         };
         PublicationReviewInputBody: {
             /**
@@ -26054,6 +26056,8 @@ export interface operations {
         parameters: {
             query: {
                 workspace_id: string;
+                /** @description Continue with next_cursor from the previous page */
+                cursor?: string;
             };
             header?: never;
             path?: never;

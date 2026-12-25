@@ -35,7 +35,7 @@ func newApprovalCmd() *cobra.Command {
 }
 
 func newApprovalListCmd() *cobra.Command {
-	var postID string
+	var postID, cursor string
 	cmd := &cobra.Command{
 		Use: "list", Short: "List posts that wait for approval", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -46,6 +46,7 @@ func newApprovalListCmd() *cobra.Command {
 			var raw any
 			var reviews []approval
 			more := false
+			var nextCursor string
 			if postID != "" {
 				answer, list, err := api.Call[[]approval](cmd.Context(), client, http.MethodGet, "/publications/"+url.PathEscape(postID)+"/reviews", nil, nil)
 				if err != nil {
@@ -53,14 +54,19 @@ func newApprovalListCmd() *cobra.Command {
 				}
 				raw, reviews = answer, *list
 			} else {
+				query := url.Values{"workspace_id": {workspaceID}}
+				if cursor != "" {
+					query.Set("cursor", cursor)
+				}
 				answer, page, err := api.Call[struct {
-					Items   []approval `json:"items"`
-					HasMore bool       `json:"has_more"`
-				}](cmd.Context(), client, http.MethodGet, "/publication-reviews", url.Values{"workspace_id": {workspaceID}}, nil)
+					Items      []approval `json:"items"`
+					HasMore    bool       `json:"has_more"`
+					NextCursor string     `json:"next_cursor"`
+				}](cmd.Context(), client, http.MethodGet, "/publication-reviews", query, nil)
 				if err != nil {
 					return err
 				}
-				raw, reviews, more = answer, page.Items, page.HasMore
+				raw, reviews, more, nextCursor = answer, page.Items, page.HasMore, page.NextCursor
 			}
 			rows := make([][]string, len(reviews))
 			for i, review := range reviews {
@@ -71,11 +77,16 @@ func newApprovalListCmd() *cobra.Command {
 			}
 			if more && !cfg.AsJSON {
 				printerFrom(cfg).Printf("More posts wait for approval than are shown.")
+				if nextCursor != "" {
+					printerFrom(cfg).Printf("Next page: --cursor %s", nextCursor)
+				}
 			}
 			return nil
 		},
 	}
 	cmd.Flags().StringVar(&postID, "post", "", "show every request of this post with its decision")
+	cmd.Flags().StringVar(&cursor, "cursor", "", "next_cursor from the previous inbox page")
+	cmd.MarkFlagsMutuallyExclusive("post", "cursor")
 	return cmd
 }
 
