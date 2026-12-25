@@ -37,6 +37,29 @@ export function queueTimes(
 	};
 }
 
+/** What the queue's times are read for. */
+interface QueueRequest {
+	workspaceId: string;
+	accountIds: readonly string[];
+	publicationId: string;
+	delayMinutes: number;
+	timing: string;
+	timeZone: string;
+}
+/** Whether times read for one request still fit the post as it is now. A new post that saved
+ *  itself meanwhile only got its ID, so they do. */
+export function sameQueueRequest(read: QueueRequest, now: QueueRequest): boolean {
+	return (
+		read.workspaceId === now.workspaceId &&
+		read.accountIds.length === now.accountIds.length &&
+		read.accountIds.every((id) => now.accountIds.includes(id)) &&
+		(read.publicationId === now.publicationId || !read.publicationId) &&
+		read.delayMinutes === now.delayMinutes &&
+		read.timing === now.timing &&
+		read.timeZone === now.timeZone
+	);
+}
+
 /** The own times the server accepts: it refuses the whole save for one that is over. */
 export function ownTimesAhead(times: OwnTimes, now = Date.now()): OwnTimes {
 	return Object.fromEntries(

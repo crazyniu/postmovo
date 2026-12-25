@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ownTimesAhead, ownTimesInZone, ownTimesTooSoon, queueTimes } from './own-times.ts';
+import {
+	ownTimesAhead,
+	ownTimesInZone,
+	ownTimesTooSoon,
+	queueTimes,
+	sameQueueRequest
+} from './own-times.ts';
 
 const now = Date.parse('2027-01-10T12:00:00Z');
 const times = {
@@ -55,5 +61,39 @@ describe('own times of accounts', () => {
 		// 02:30 is skipped in New York on 14 March 2027.
 		const skipped = { a: '2027-03-14T02:30:00.000Z' };
 		expect(ownTimesInZone(skipped, 'UTC', 'America/New_York')).toEqual(skipped);
+	});
+});
+
+describe('times read for a post that changed meanwhile', () => {
+	const read = {
+		workspaceId: 'w',
+		accountIds: ['a', 'b'],
+		publicationId: '',
+		delayMinutes: 10,
+		timing: 'queue',
+		timeZone: 'UTC'
+	};
+
+	it('fit while the choices stand, also when a new post got its ID', () => {
+		expect(sameQueueRequest(read, { ...read, accountIds: ['b', 'a'] })).toBe(true);
+		expect(sameQueueRequest(read, { ...read, publicationId: 'saved' })).toBe(true);
+	});
+
+	it.each([
+		{ workspaceId: 'other' },
+		{ accountIds: ['a'] },
+		{ accountIds: ['a', 'c'] },
+		{ accountIds: ['a', 'b', 'c'] },
+		{ delayMinutes: 0 },
+		{ timing: 'schedule' },
+		{ timeZone: 'Asia/Taipei' }
+	])('are dropped after a change to %o', (change) => {
+		expect(sameQueueRequest(read, { ...read, ...change })).toBe(false);
+	});
+
+	it('are dropped when another post is open', () => {
+		expect(
+			sameQueueRequest({ ...read, publicationId: 'one' }, { ...read, publicationId: 'two' })
+		).toBe(false);
 	});
 });

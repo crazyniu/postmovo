@@ -228,6 +228,7 @@
 		ownTimesInZone,
 		ownTimesTooSoon,
 		queueTimes,
+		sameQueueRequest,
 		type OwnTimes
 	} from './compose/own-times';
 	import {
@@ -4292,13 +4293,16 @@
 		scheduleAutoSave();
 	}
 
+	const queueRequest = () => ({
+		workspaceId: selectedWorkspaceId,
+		accountIds: [...selectedAccountIds],
+		publicationId,
+		delayMinutes: effectiveRandomDelayMinutes,
+		timing,
+		timeZone: workspaceCtx.settings.timezone
+	});
 	/** Every chosen account's next free time in its own queue. */
-	const queueSlots = () =>
-		nextFreeSlotsQueryOptions(selectedWorkspaceId, {
-			accountIds: selectedAccountIds,
-			publicationId,
-			delayMinutes: effectiveRandomDelayMinutes
-		});
+	const queueSlots = () => nextFreeSlotsQueryOptions(selectedWorkspaceId, queueRequest());
 
 	/** Takes those times for the post. They are read again: someone else may have taken the
 	 *  ones on screen. */
@@ -4310,12 +4314,18 @@
 			return false;
 		}
 		const requestSequence = ++nextSlotRequestSequence;
-		const accountIds = [...selectedAccountIds];
+		const request = queueRequest();
+		const session = captureQueryMutationSession();
+		// The author can change the post while the times are read: then they are not for it.
+		const current = () =>
+			requestSequence === nextSlotRequestSequence &&
+			queryMutationSessionIsCurrent(session) &&
+			sameQueueRequest(request, queueRequest());
 		suggestingSlot = true;
 		try {
 			const slots = await queryClient.fetchQuery({ ...queueSlots(), staleTime: 0 });
-			if (requestSequence !== nextSlotRequestSequence) return false;
-			const next = queueTimes(slots, accountIds);
+			if (!current()) return false;
+			const next = queueTimes(slots, request.accountIds);
 			const first = workspaceScheduleFromISO(next.first, workspaceCtx.settings.timezone);
 			if (!first || next.without.length) {
 				error = noFreeTime(next.without);
@@ -4329,8 +4339,7 @@
 			scheduleInputError = '';
 			return true;
 		} catch (cause) {
-			if (requestSequence === nextSlotRequestSequence)
-				error = toUserMessage(cause, m.compose_next_free_slot_failed());
+			if (current()) error = toUserMessage(cause, m.compose_next_free_slot_failed());
 			return false;
 		} finally {
 			if (requestSequence === nextSlotRequestSequence) suggestingSlot = false;
