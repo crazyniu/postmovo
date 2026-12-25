@@ -67,7 +67,7 @@
     />{/if}
   {#if primary.poll ?? model.poll}
     <div class="poll-wrap">
-      <PreviewPoll segment={primary} poll={(primary.poll ?? model.poll)!} platform="linkedin" />
+      <PreviewPoll poll={(primary.poll ?? model.poll)!} platform="linkedin" />
     </div>
   {/if}
 
@@ -114,7 +114,7 @@
                   card={reply.card}
                   platform="linkedin"
                 />{/if}
-              {#if reply.poll}<PreviewPoll segment={reply}
+              {#if reply.poll}<PreviewPoll
                   poll={reply.poll}
                   platform="linkedin"
                 />{/if}

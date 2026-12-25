@@ -97,7 +97,7 @@
               card={model.card}
               {platform}
             />{/if}
-          {#if platform === "pixelfed" && model.poll}<PreviewPoll segment={primary}
+          {#if platform === "pixelfed" && model.poll}<PreviewPoll
               poll={model.poll}
               {platform}
             />{/if}
