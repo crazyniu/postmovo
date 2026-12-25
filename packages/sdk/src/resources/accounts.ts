@@ -1,5 +1,6 @@
 import type { HttpClient } from "../client.js";
 import type {
+  DestinationOption,
   DestinationOptionGroups,
   MentionLookup,
   ProviderInfo,
@@ -55,7 +56,9 @@ export class Accounts {
       {
         query: { region_code: query.region_code, language: query.language },
       },
-    )) as { options?: DestinationOptionGroups };
-    return page.options ?? {};
+    )) as { options?: Record<string, DestinationOption[] | null> };
+    return Object.fromEntries(
+      Object.entries(page.options ?? {}).map(([group, options]) => [group, options ?? []]),
+    );
   }
 }

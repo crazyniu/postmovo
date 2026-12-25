@@ -47,6 +47,7 @@ const SDK_TYPES = [
   { sdk: "MentionCandidate", schema: "MentionCandidate" },
   { sdk: "PrepareMediaImageInput", schema: "PrepareMediaImageBody" },
 
+  { sdk: "DestinationOption", schema: "DestinationOption" },
   { sdk: "SocialAccount", schema: "AccountResponse" },
   { sdk: "Post", schema: "PublicationResponse" },
   { sdk: "PostVariant", schema: "RenditionResponse" },
