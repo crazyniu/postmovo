@@ -149,6 +149,7 @@ func (h *PublicationHandler) markPostedByPersonTx(ctx context.Context, tx bun.Tx
 		if _, err := tx.NewUpdate().Model((*models.Rendition)(nil)).
 			Set("status = ?", models.RenditionStatusPublished).
 			Set("published_at = ?", now).Set("external_url = ?", link).
+			Set("error_message = ''").
 			Set("remind_at = NULL").Set("updated_at = ?", now).
 			Where("id = ?", rendition.ID).Exec(ctx); err != nil {
 			return err

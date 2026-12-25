@@ -51,14 +51,6 @@ func (r appReadModel) user(ctx context.Context, userID string) (*models.User, er
 	return user, nil
 }
 
-func (r appReadModel) userProfile(ctx context.Context, userID string) (*UserProfile, error) {
-	user, err := r.user(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	return r.profileForUser(ctx, user), nil
-}
-
 func (r appReadModel) userProfileFromModel(user *models.User) *UserProfile {
 	hasPassword := strings.TrimSpace(user.PasswordHash) != ""
 	return &UserProfile{

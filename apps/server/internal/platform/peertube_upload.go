@@ -25,6 +25,8 @@ type peertubeUploadSession struct {
 	UploadURL        string `json:"upload_url"`
 	ThumbnailApplied bool   `json:"thumbnail_applied,omitempty"`
 	CaptionApplied   bool   `json:"caption_applied,omitempty"`
+	// Refused names what the server did not take; the step counts as applied.
+	Refused []string `json:"refused,omitempty"`
 }
 
 type peertubeRawResponse struct {
@@ -586,7 +588,7 @@ func (p *PeerTubeAdapter) finalizePeerTubeThumbnail(ctx context.Context, accessT
 		if err := checkUploadWrite(ctx, req); err != nil {
 			return err
 		}
-		if err := p.uploadPeerTubeThumbnail(ctx, accessToken, uuid, thumbnail, req); err != nil {
+		if err := settleExtra(p.uploadPeerTubeThumbnail(ctx, accessToken, uuid, thumbnail, req), "peertube:thumbnail_refused", &session.Refused); err != nil {
 			return err
 		}
 	}
@@ -607,7 +609,7 @@ func (p *PeerTubeAdapter) finalizePeerTubeCaption(ctx context.Context, accessTok
 			return err
 		}
 		language := textutil.FirstNonEmpty(settingString(req.Settings, "caption_language"), settingString(req.Settings, "language"), "en")
-		if err := p.uploadPeerTubeCaption(ctx, accessToken, uuid, language, caption, req); err != nil {
+		if err := settleExtra(p.uploadPeerTubeCaption(ctx, accessToken, uuid, language, caption, req), "peertube:caption_refused", &session.Refused); err != nil {
 			return err
 		}
 	}
@@ -621,6 +623,7 @@ func checkpointPeerTubeFinalization(session peertubeUploadSession, state *Resuma
 		return err
 	}
 	state.OpaqueState = encoded
+	state.Refused = session.Refused
 	state.LastCheckedAt = time.Now().UTC()
 	return checkpoint(*state)
 }

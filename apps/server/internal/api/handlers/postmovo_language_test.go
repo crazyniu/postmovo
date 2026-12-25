@@ -34,6 +34,7 @@ func TestTheServerWritesInTheLanguageOfTheVisit(t *testing.T) {
 	api.UseMiddleware(middleware.ReaderLanguageMiddleware)
 	handler.Register(api)
 	handler.Me(api)
+	NewAppBootstrapHandler(db, middleware.NewJWTAuthenticator(authService), AccountPolicy{}, nil).RegisterRoutes(api)
 	request := func(method, path, body string, headers ...string) {
 		call := httptest.NewRequestWithContext(t.Context(), method, path, strings.NewReader(body))
 		call.Header.Set("Content-Type", "application/json")
@@ -58,14 +59,19 @@ func TestTheServerWritesInTheLanguageOfTheVisit(t *testing.T) {
 	reload()
 	browser, err := authService.GenerateTokenWithSession(user.ID, user.Email, "session-1", time.Now().Add(time.Hour))
 	require.NoError(t, err)
-	request(http.MethodGet, "/api/v1/auth/me", "", "Authorization", "Bearer "+browser, "Accept-Language", "de-AT,de;q=0.9")
-	reload()
-	require.Equal(t, "de", user.Language)
-	// A program asks in no language, or without a visit of its own.
-	request(http.MethodGet, "/api/v1/auth/me", "", "Authorization", "Bearer "+browser)
 	program, err := authService.GenerateToken(user.ID, user.Email)
 	require.NoError(t, err)
-	request(http.MethodGet, "/api/v1/auth/me", "", "Authorization", "Bearer "+program, "Accept-Language", "fr")
-	reload()
-	require.Equal(t, "de", user.Language)
+	for _, visit := range []struct{ opens, asks, language string }{
+		{opens: "/api/v1/app/bootstrap", asks: "de-AT,de;q=0.9", language: "de"},
+		{opens: "/api/v1/auth/me", asks: "pl", language: "pl"},
+	} {
+		request(http.MethodGet, visit.opens, "", "Authorization", "Bearer "+browser, "Accept-Language", visit.asks)
+		reload()
+		require.Equal(t, visit.language, user.Language, visit.opens)
+		// A program asks in no language, or without a visit of its own.
+		request(http.MethodGet, visit.opens, "", "Authorization", "Bearer "+browser)
+		request(http.MethodGet, visit.opens, "", "Authorization", "Bearer "+program, "Accept-Language", "fr")
+		reload()
+		require.Equal(t, visit.language, user.Language, visit.opens)
+	}
 }

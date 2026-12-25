@@ -35,6 +35,18 @@ describe('the state of a post in the lists', () => {
 		expect([none.status, none.tone]).toEqual(['Failed', 'destructive']);
 	});
 
+	it('says what a network left out of a published post', () => {
+		const sent = post('published', 'published');
+		const [first] = sent.renditions ?? [];
+		if (first) first.error_message = 'The network left the captions out.';
+		const row = postRow({ ...sent, status: 'published' }, context);
+		expect([row.status, row.error, row.warning]).toEqual([
+			'Published',
+			'',
+			'The network left the captions out.'
+		]);
+	});
+
 	it('speaks only of the accounts a calendar entry stands for', () => {
 		const whole = post('published', 'failed');
 		const [out] = whole.renditions ?? [];

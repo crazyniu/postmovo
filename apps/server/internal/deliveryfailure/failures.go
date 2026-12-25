@@ -232,6 +232,26 @@ var providerFailureOverrides = map[string]providerFailureOverride{
 		message: "YouTube published the video without your thumbnail: it takes one only from channels with a verified phone number. Verify yours at youtube.com/verify, then set the thumbnail on YouTube.",
 		action:  ActionProvider,
 	},
+	"youtube:thumbnail_refused": {
+		message: "YouTube published the video without your thumbnail. Set it in YouTube Studio.",
+		action:  ActionProvider,
+	},
+	"youtube:caption_refused": {
+		message: "YouTube published the video without your caption file. Add captions in YouTube Studio.",
+		action:  ActionProvider,
+	},
+	"youtube:playlist_refused": {
+		message: "YouTube published the video but did not add it to the playlist. Add it in YouTube Studio.",
+		action:  ActionProvider,
+	},
+	"peertube:thumbnail_refused": {
+		message: "PeerTube published the video without your thumbnail. Set it on PeerTube.",
+		action:  ActionProvider,
+	},
+	"peertube:caption_refused": {
+		message: "PeerTube published the video without your caption file. Add captions on PeerTube.",
+		action:  ActionProvider,
+	},
 	"discord_attach_files_permission_lost": {
 		message: "Allow Attach Files for the bot in this Discord channel, or remove the attachments.",
 		kind:    KindPermission,
@@ -249,6 +269,17 @@ var providerFailureOverrides = map[string]providerFailureOverride{
 	"slack:restricted_action":                     {message: slackChannelRestrictedMessage},
 	"slack:restricted_action_read_only_channel":   {message: slackChannelRestrictedMessage},
 	"slack:restricted_action_thread_only_channel": {message: slackChannelRestrictedMessage},
+}
+
+// MissingExtras says what a network left out of a post it published.
+func MissingExtras(codes []string) string {
+	messages := make([]string, 0, len(codes))
+	for _, code := range codes {
+		if message := providerFailureOverrides[code].message; message != "" {
+			messages = append(messages, message)
+		}
+	}
+	return strings.Join(messages, " ")
 }
 
 const (

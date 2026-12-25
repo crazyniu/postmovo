@@ -1,11 +1,13 @@
 package main
 
 import (
+	"log"
 	"strings"
 	"time"
 
 	"github.com/openpost/backend/internal/ai"
 	"github.com/openpost/backend/internal/config"
+	"github.com/openpost/backend/internal/services/imagecaption"
 )
 
 const (
@@ -15,25 +17,63 @@ const (
 	// critique, one rewrite in sequence. Each request may take the full request
 	// timeout, and the build must still finish inside its 10-minute job.
 	publicationBuilderTimeout = 8 * time.Minute
+
+	openAIBaseURL = "https://api.openai.com/v1"
 )
 
-func openRouterConfigs(cfg *config.Config) (ai.OpenRouterConfig, ai.OpenRouterConfig) {
-	base := ai.OpenRouterConfig{
+func openRouterConfig(cfg *config.Config) ai.OpenRouterConfig {
+	return ai.OpenRouterConfig{
 		APIKey:             cfg.AIAPIKey,
 		BaseURL:            cfg.AIBaseURL,
 		CompatibleEndpoint: strings.TrimSpace(cfg.AIBaseURL) != "",
 		HTTPReferer:        cfg.PublicURL,
 		XTitle:             "PostMovo",
 	}
-	imageConfig := base
-	imageConfig.Provider = cfg.ImageCaptionProvider
-	imageConfig.RequireZDR = cfg.ImageCaptionRequireZDR
-	contentConfig := base
-	contentConfig.Timeout = contentAIRequestTimeout
-	contentConfig.MaxRetries = contentAIMaxRetries
-	contentConfig.Provider = cfg.ContentAIProvider
-	contentConfig.RequireZDR = cfg.ContentAIRequireZDR
-	return imageConfig, contentConfig
+}
+
+// imageCaptionConfig returns the client and the model that describe images. A
+// key of OpenAI itself comes first and works without the general AI key. It
+// returns ok=false when there is neither.
+func imageCaptionConfig(cfg *config.Config) (client ai.OpenRouterConfig, model string, ok bool) {
+	if cfg.PostmovoOpenAIAPIKey != "" {
+		return ai.OpenRouterConfig{
+			APIKey: cfg.PostmovoOpenAIAPIKey, BaseURL: openAIBaseURL, CompatibleEndpoint: true,
+		}, strings.TrimPrefix(cfg.ImageCaptionModel, "openai/"), true
+	}
+	client = openRouterConfig(cfg)
+	client.Provider = cfg.ImageCaptionProvider
+	client.RequireZDR = cfg.ImageCaptionRequireZDR
+	return client, cfg.ImageCaptionModel, cfg.AIAPIKey != ""
+}
+
+// newImageCaptioner returns nil when no key is configured.
+func newImageCaptioner(cfg *config.Config) (imagecaption.Captioner, error) {
+	clientConfig, model, ok := imageCaptionConfig(cfg)
+	if !ok {
+		return nil, nil
+	}
+	generator, err := ai.NewOpenRouter(clientConfig)
+	if err != nil {
+		return nil, err
+	}
+	captioner, err := imagecaption.New(generator, model)
+	if err != nil {
+		return nil, err
+	}
+	log.Printf(
+		"Automatic image captioning enabled with model %s provider %s zero_data_retention=%t",
+		model, clientConfig.Provider, clientConfig.RequireZDR,
+	)
+	return captioner, nil
+}
+
+func contentAIConfig(cfg *config.Config) ai.OpenRouterConfig {
+	client := openRouterConfig(cfg)
+	client.Timeout = contentAIRequestTimeout
+	client.MaxRetries = contentAIMaxRetries
+	client.Provider = cfg.ContentAIProvider
+	client.RequireZDR = cfg.ContentAIRequireZDR
+	return client
 }
 
 // openRouterDecisionConfig builds the dedicated decision-model client config.
@@ -43,14 +83,9 @@ func openRouterDecisionConfig(cfg *config.Config) (ai.OpenRouterConfig, bool) {
 	if strings.TrimSpace(cfg.AIAPIKey) == "" || !cfg.DecisionAIEnabled || cfg.DecisionModel == "" {
 		return ai.OpenRouterConfig{}, false
 	}
-	return ai.OpenRouterConfig{
-		APIKey:             cfg.AIAPIKey,
-		BaseURL:            cfg.AIBaseURL,
-		CompatibleEndpoint: strings.TrimSpace(cfg.AIBaseURL) != "",
-		HTTPReferer:        cfg.PublicURL,
-		XTitle:             "PostMovo",
-		Timeout:            contentAIRequestTimeout,
-		Provider:           cfg.EffectiveDecisionProvider(),
-		RequireZDR:         cfg.EffectiveDecisionRequireZDR(),
-	}, true
+	client := openRouterConfig(cfg)
+	client.Timeout = contentAIRequestTimeout
+	client.Provider = cfg.EffectiveDecisionProvider()
+	client.RequireZDR = cfg.EffectiveDecisionRequireZDR()
+	return client, true
 }
