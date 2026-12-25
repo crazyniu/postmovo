@@ -30,6 +30,11 @@ const (
 	DefaultScope      = ScopeCLI
 	DefaultExpiration = 90 * 24 * time.Hour
 	MaximumExpiration = 365 * 24 * time.Hour
+	// RenewalPrefix marks the refresh token of a sign-in. RenewalLifetime is
+	// how long it can be used after the sign-in or its last renewal: a tool
+	// that rested longer has to be connected again.
+	RenewalPrefix   = "op_renew_"
+	RenewalLifetime = 180 * 24 * time.Hour
 	// expiryClockSkewLeeway tolerates client/server clock differences when a
 	// caller requests the maximum lifetime computed against its own clock
 	// (the settings UI's "1 year" preset is exactly 365 days). The stored
@@ -69,7 +74,9 @@ type Principal struct {
 
 type GeneratedToken struct {
 	Token string
-	Model *models.APIToken
+	// RefreshToken is set for a renewable sign-in only.
+	RefreshToken string
+	Model        *models.APIToken
 }
 
 type GenerateOptions struct {
@@ -85,6 +92,8 @@ type GenerateOptions struct {
 	Audience           string
 	ClientID           string
 	InstallationID     string
+	// Renewable adds a refresh token, see Renew.
+	Renewable bool
 }
 
 func NewService(db *bun.DB) *Service {
@@ -117,17 +126,9 @@ func (s *Service) generateTokenWithOptions(
 	userID, name, scope string,
 	options GenerateOptions,
 ) (*GeneratedToken, error) {
-	scope, err := NormalizeScope(scope)
+	scope, err := scopeFor(scope, options)
 	if err != nil {
 		return nil, err
-	}
-	if scope == ScopeExternalApp && (strings.TrimSpace(options.InstallationID) == "" || strings.TrimSpace(options.Audience) == "") {
-		return nil, ErrInvalidScope
-	}
-	// An MCP token tied to an installation is how an OAuth-registered MCP
-	// client connects; it must name its resource so audience checks apply.
-	if strings.TrimSpace(options.InstallationID) != "" && (strings.TrimSpace(options.Audience) == "" || scope == ScopeCLI || scope == ScopeAPIRead || scope == ScopeAPIWrite) {
-		return nil, ErrInvalidScope
 	}
 	name, err = NormalizeName(name)
 	if err != nil {
@@ -165,11 +166,92 @@ func (s *Service) generateTokenWithOptions(
 		CreatedAt:          now,
 	}
 
+	refreshToken := ""
+	if options.Renewable {
+		if refreshToken, model.RefreshHash, err = generateRefreshToken(); err != nil {
+			return nil, err
+		}
+		model.RefreshExpiresAt = now.Add(RenewalLifetime)
+	}
+
 	if _, err := db.NewInsert().Model(model).Exec(ctx); err != nil {
 		return nil, err
 	}
 
-	return &GeneratedToken{Token: rawToken, Model: model}, nil
+	return &GeneratedToken{Token: rawToken, RefreshToken: refreshToken, Model: model}, nil
+}
+
+// scopeFor reads the scope and refuses one that does not fit where the token
+// comes from.
+func scopeFor(scope string, options GenerateOptions) (string, error) {
+	scope, err := NormalizeScope(scope)
+	if err != nil {
+		return "", err
+	}
+	if scope == ScopeExternalApp && (strings.TrimSpace(options.InstallationID) == "" || strings.TrimSpace(options.Audience) == "") {
+		return "", ErrInvalidScope
+	}
+	// An MCP token tied to an installation is how an OAuth-registered MCP
+	// client connects; it must name its resource so audience checks apply.
+	if strings.TrimSpace(options.InstallationID) != "" && (strings.TrimSpace(options.Audience) == "" || scope == ScopeCLI || scope == ScopeAPIRead || scope == ScopeAPIWrite) {
+		return "", ErrInvalidScope
+	}
+	return scope, nil
+}
+
+func generateRefreshToken() (token, hash string, err error) {
+	secret, err := generateSecret()
+	if err != nil {
+		return "", "", err
+	}
+	token = RenewalPrefix + secret
+	_, hash = HashToken(token)
+	return token, hash, nil
+}
+
+// Renew exchanges a refresh token for a new access token and a new refresh
+// token. The sign-in stays the same row, so the person still sees one entry and
+// ending it ends every token. The tokens it replaces stop working. An access
+// token that ran out can be renewed; one that was revoked can't.
+func (s *Service) Renew(ctx context.Context, refreshToken, clientID, audience string) (*GeneratedToken, error) {
+	refreshToken = strings.TrimSpace(refreshToken)
+	if !strings.HasPrefix(refreshToken, RenewalPrefix) {
+		return nil, ErrInvalidToken
+	}
+	_, presented := HashToken(refreshToken)
+	secret, err := generateSecret()
+	if err != nil {
+		return nil, err
+	}
+	tokenPrefix, tokenHash := HashToken(secret)
+	nextRefresh, nextHash, err := generateRefreshToken()
+	if err != nil {
+		return nil, err
+	}
+	now := time.Now().UTC()
+	model := new(models.APIToken)
+	query := s.db.NewUpdate().Model(model).
+		Set("token_prefix = ?", tokenPrefix).
+		Set("token_hash = ?", tokenHash).
+		Set("expires_at = ?", now.Add(DefaultExpiration)).
+		Set("refresh_hash = ?", nextHash).
+		Set("refresh_expires_at = ?", now.Add(RenewalLifetime)).
+		Where("refresh_hash = ? AND refresh_expires_at > ?", presented, now).
+		Where("client_id = ? AND revoked_at IS NULL", strings.TrimSpace(clientID))
+	if audience != "" {
+		query = query.Where("audience = ?", audience)
+	}
+	if err := query.Returning("*").Scan(ctx); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrInvalidToken
+		}
+		return nil, err
+	}
+	return &GeneratedToken{
+		Token:        strings.Join([]string{TokenPrefix, tokenPrefix, secret}, "_"),
+		RefreshToken: nextRefresh,
+		Model:        model,
+	}, nil
 }
 
 // tokenExpiry resolves the stored expiry. A zero result means the token
@@ -358,6 +440,14 @@ func (s *Service) validateMatchedToken(ctx context.Context, token *models.APITok
 // RevokePresentedToken implements the non-enumerating access-token half of
 // RFC 7009. Unknown and already-revoked values are intentionally successful.
 func (s *Service) RevokePresentedToken(ctx context.Context, rawToken string) error {
+	if refreshToken := strings.TrimSpace(rawToken); strings.HasPrefix(refreshToken, RenewalPrefix) {
+		_, hash := HashToken(refreshToken)
+		_, err := s.db.NewUpdate().Model((*models.APIToken)(nil)).
+			Set("revoked_at = ?", time.Now().UTC()).
+			Where("refresh_hash = ? AND revoked_at IS NULL", hash).
+			Exec(ctx)
+		return err
+	}
 	prefix, secret, err := parseToken(rawToken)
 	if err != nil {
 		return nil

@@ -254,6 +254,8 @@ type APIToken struct {
 	InstallationID     string    `bun:"installation_id,notnull,default:''" json:"installation_id,omitempty"`
 	TokenHash          string    `bun:",unique,notnull" json:"-"`
 	TokenPrefix        string    `bun:",notnull" json:"token_prefix"`
+	RefreshHash        string    `bun:"refresh_hash,nullzero" json:"-"`
+	RefreshExpiresAt   time.Time `bun:"refresh_expires_at,nullzero" json:"-"`
 	Scope              string    `bun:",notnull,default:'cli:full'" json:"scope"`
 	WorkspaceID        string    `bun:"workspace_id,nullzero" json:"workspace_id"`
 	OrganizationID     string    `bun:"organization_id,nullzero" json:"organization_id,omitempty"`

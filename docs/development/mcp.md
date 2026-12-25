@@ -46,6 +46,7 @@ POST /oauth/register
 ```
 
 - The flow is OAuth with PKCE (`S256`). A request without a scope gets `mcp:full`. The approval page can bind the token to one workspace; every tool then refuses another `workspace_id`.
+- An access token lasts 90 days and comes with a refresh token (`op_renew_…`) that lasts 180 days. Renewing replaces both tokens in the same `api_tokens` row, so a person sees one entry per tool, and revoking it ends every token. A sign-in that an organization's identity provider vouched for has no refresh token.
 - `mcp:read` lists and runs read-only operations and the `review_schedule` prompt. It never gets `execute_operation` or the upload ticket, and a cached call to a changing tool is refused.
 - Any client that follows the standard can start the flow: with a client-metadata URL, by registering itself, or with any typed name when it returns to an app on the person's computer or to ChatGPT. The client's name is shown on the approval page and in Settings, never used to decide access.
 - `/oauth/register` (RFC 7591) answers with a client ID that holds the tool's name and return addresses, signed with a key derived from the JWT secret. Nothing is stored, so tools that register again on every start leave nothing behind; a changed JWT secret makes them register once more. Every registered tool is a public client that may ask for both MCP scopes.

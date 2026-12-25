@@ -95,7 +95,7 @@ func (h *MCPOAuthHandler) registerMCPClient(c echo.Context, request dynamicClien
 		"client_id": clientID, "client_id_issued_at": time.Now().Unix(),
 		"client_name": request.ClientName, "redirect_uris": request.RedirectURIs,
 		"token_endpoint_auth_method": authMethodNone,
-		"grant_types":                []string{grantAuthorizationCode}, "response_types": []string{responseTypeCode},
+		"grant_types":                []string{grantAuthorizationCode, grantRefreshToken}, "response_types": []string{responseTypeCode},
 		"scope": externalapps.ScopeMCPRead + " " + externalapps.ScopeMCPFull,
 	})
 }
