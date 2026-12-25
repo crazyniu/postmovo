@@ -111,7 +111,7 @@ func newDiscordEventSaveCmd(update bool) *cobra.Command {
 			}
 		}
 		for flag, field := range map[string]struct{ key, value string }{"start": {"starts_at", start}, "end": {"ends_at", end}} {
-			moment, label, err := parseScheduleFlag(cmd, client, workspaceID, field.value, settings.Timezone)
+			moment, label, err := parseScheduleFlag(cmd, field.value, settings.Timezone)
 			if err != nil {
 				return fmt.Errorf("--%s: %w", flag, err)
 			}

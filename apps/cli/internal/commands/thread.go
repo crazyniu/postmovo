@@ -6,7 +6,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/spf13/cobra"
 
@@ -70,12 +69,12 @@ func newThreadCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			scheduledAt, label, err := parseScheduleFlag(cmd, client, workspaceID, scheduleRaw, settings.Timezone)
+			when, err := readPostTime(cmd, cfg, scheduleRaw, settings.Timezone)
 			if err != nil {
 				return err
 			}
-			if err := confirmNaturalSchedule(cfg.Yes, scheduledAt, label); err != nil {
-				return err
+			if when.queue && len(accountIDs) == 0 {
+				return errQueueNeedsAccount
 			}
 			publicationSegments := make([]api.PublicationSegmentInput, 0, len(segments))
 			for index, segment := range segments {
@@ -89,7 +88,7 @@ func newThreadCreateCmd() *cobra.Command {
 				CreationPreset:     "thread",
 				ContentProfile:     "thread",
 				SourceText:         strings.Join(segments, "\n\n"),
-				ScheduledAt:        scheduledAt,
+				ScheduledAt:        when.at,
 				RandomDelayMinutes: randomDelay,
 				SocialAccountIDs:   accountIDs,
 				Segments:           publicationSegments,
@@ -97,15 +96,13 @@ func newThreadCreateCmd() *cobra.Command {
 			if err != nil {
 				return createError(flags.requestID, err)
 			}
-			if scheduledAt != nil {
-				if _, err := client.SchedulePublication(createCtx, publication.ID, publication.Revision); err != nil {
-					return err
-				}
+			if publication, err = when.plan(createCtx, cmd, client, publication); err != nil {
+				return err
 			}
 			return printerFrom(cfg).ResultTable(publication, []string{"SEGMENTS", "POST_ID", "SCHEDULED"}, [][]string{{
 				strconv.Itoa(len(publicationSegments)),
 				publication.ID,
-				scheduleTimeLabel(scheduledAt),
+				scheduleLabel(publication.ScheduledAt),
 			}})
 		},
 	}
@@ -184,11 +181,4 @@ func parseFrontMatter(raw string) threadFrontMatter {
 
 func isRuleLine(line string) bool {
 	return strings.TrimSpace(line) == "---"
-}
-
-func scheduleTimeLabel(t *time.Time) string {
-	if t == nil || t.IsZero() {
-		return "draft"
-	}
-	return t.Format(time.RFC3339)
 }
