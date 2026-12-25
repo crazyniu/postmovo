@@ -297,12 +297,13 @@ func (*SlackAdapter) PublishWithMedia(ctx context.Context, token, channel string
 	if content != "" {
 		blocks = append(blocks, slackTextBlock(content))
 	}
+	previews := len(media) == 0 && settingBoolDefault(req.Settings, "unfurl_links", true)
 	payload := map[string]any{
 		"channel": channel,
 		"blocks":  append(blocks, images...),
 		// Notifications show this text; the blocks hold the message.
 		"text":         slackEscape.Replace(cmp.Or(content, slackImageAltText)),
-		"unfurl_links": len(media) == 0, "unfurl_media": len(media) == 0,
+		"unfurl_links": previews, "unfurl_media": previews,
 	}
 	prepared := PublishResult{SubmissionState: PublishSubmissionUnknown, RetrySafety: PublishRetryNever, ProviderState: slackMessageState}
 	result, err := executePreparedPublishWrite(req, prepared, func() (string, error) {

@@ -27,6 +27,7 @@ const (
 	discordPermissionManageGuild        = uint64(1 << 5)
 	discordPermissionViewChannel        = uint64(1 << 10)
 	discordPermissionSendMessages       = uint64(1 << 11)
+	discordPermissionSendTTSMessages    = uint64(1 << 12)
 	discordPermissionEmbedLinks         = uint64(1 << 14)
 	discordPermissionAttachFiles        = uint64(1 << 15)
 	discordPermissionReadMessageHistory = uint64(1 << 16)
@@ -329,7 +330,8 @@ func (d *DiscordBotAdapter) ResolveAccountPublishingCapabilities(ctx context.Con
 		return AccountCapabilityResult{}, err
 	}
 	groups := map[string][]DestinationOption{"discord_channels": discordDestinationOptions(permissionContext.permittedChannels())}
-	channelPermissions, channelPermitted := permissionContext.channelPermissions(strings.TrimSpace(stringSetting(input.Settings, "channel_id")))
+	channelID := strings.TrimSpace(stringSetting(input.Settings, "channel_id"))
+	channelPermissions, channelPermitted := permissionContext.channelPermissions(channelID)
 	memberSearchApproved := false
 	if channelPermitted {
 		memberSearchApproved, err = d.memberSearchApproved(ctx)
@@ -341,15 +343,19 @@ func (d *DiscordBotAdapter) ResolveAccountPublishingCapabilities(ctx context.Con
 		permissionContext, channelPermissions, channelPermitted, memberSearchApproved,
 	)
 	result := AccountCapabilityResult{
-		Revision: "discord-bot-v5", Options: groups, CompleteOptionSources: []string{"discord_channels"},
+		Revision: "discord-bot-v6", Options: groups, CompleteOptionSources: []string{"discord_channels"},
 		Constraints: map[string]interface{}{"text_limit": providerlimits.DiscordMessageMaxRunes, "media_max_count": providerlimits.DiscordAttachmentMaxCount},
 		AvailableFeatures: map[string]bool{
 			"channel_id":       len(groups["discord_channels"]) > 0,
+			"tts":              channelPermitted && channelPermissions&discordPermissionSendTTSMessages != 0,
+			"crosspost":        channelPermitted && permissionContext.announces(channelID),
 			"mention_policy":   len(allowedMentionPolicies) > 1,
 			"mention_user_ids": memberSearchApproved,
 			"mention_role_ids": roleMentionsApproved,
 		},
 		FeatureUnavailableReasons: map[string]string{
+			"tts":              "The bot may not send text-to-speech messages in this channel.",
+			"crosspost":        "Only announcement channels have followers.",
 			"mention_user_ids": "Turn on Server Members Intent for this bot in the Discord Developer Portal (Bot, Privileged Gateway Intents).",
 			"mention_role_ids": "Make a role mentionable in Discord, or give the bot Mention @everyone, @here, and All Roles in this channel.",
 		},
@@ -587,6 +593,9 @@ func discordBotMessagePayload(req *PublishRequest, content string, media []Uploa
 	payload := map[string]any{
 		"content":          strings.TrimSpace(content),
 		"allowed_mentions": discordAllowedMentions(mentions),
+	}
+	if settingBool(req.Settings, "tts") {
+		payload["tts"] = true
 	}
 	if len(embeds) > 0 {
 		payload["embeds"] = embeds

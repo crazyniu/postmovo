@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "Все пользователи из этого списка получат эл. письмо.",
 	"Google accepts What's New, Event, and Offer local posts.": "Google принимает локальные посты типов «Новости», «Событие» и «Предложение».",
 	"Keeps the shot out of your followers' feeds.": "Не показывать публикацию в лентах подписчиков.",
-	"Offer posts carry no button because Google ignores it on that type.": "В публикациях типа «Предложение» нет кнопки — Google её игнорирует.",
 	"Optional link for link and image posts.": "Необязательная ссылка для публикаций со ссылкой или изображением.",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "Время в формате RFC 3339 с часовым поясом, например 2030-10-12T12:00:00Z. YouTube откроет видео для всех в это время. Если указать прошедшее время, видео станет общедоступным сразу. Время начала загрузки задаётся расписанием PostMovo.",
 	"Search, or paste a community address such as !name@host.": "Найдите или вставьте адрес сообщества, например !name@host.",
@@ -424,5 +423,13 @@
 	"%s is too short": "«$1» слишком короткое",
 	"%s is required": "Укажите «$1»",
 	"%s is too long": "«$1» слишком длинное",
-	"%s requires %s": "Для «$1» нужно указать «$2»"
+	"%s requires %s": "Для «$1» нужно указать «$2»",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "В публикациях типа «Предложение» нет кнопки — Google её игнорирует. «Позвонить» набирает номер телефона из вашего профиля компании.",
+	"Read aloud": "Читать вслух",
+	"Discord speaks the message to everyone who has the channel open.": "Discord зачитывает сообщение всем, у кого открыт канал.",
+	"Send to followers": "Отправить подписчикам",
+	"Also publishes the message in every server that follows this channel.": "Также публикует сообщение на каждом сервере, который подписан на этот канал.",
+	"Only announcement channels have followers.": "Подписчики есть только у каналов объявлений.",
+	"The bot may not send text-to-speech messages in this channel.": "Бот не может отправлять сообщения с озвучиванием в этом канале.",
+	"Show link previews": "Показывать предпросмотр ссылок"
 }

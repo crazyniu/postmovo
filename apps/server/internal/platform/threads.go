@@ -522,11 +522,18 @@ func (t *ThreadsAdapter) createContainer(ctx context.Context, accessToken, userI
 	return containerID, nil
 }
 
+// threadsTopicTag leaves out what Threads refuses in a topic: periods and
+// ampersands, and the "#" people write before one.
+// https://developers.facebook.com/docs/threads/posts (checked 2026-12-25)
+func threadsTopicTag(settings map[string]any) string {
+	return strings.TrimLeft(strings.TrimSpace(strings.NewReplacer(".", "", "&", "").Replace(settingString(settings, "topic_tag"))), "# ")
+}
+
 func applyThreadsSettings(payload map[string]string, req *PublishRequest) error {
 	if err := applyThreadsReplyControl(payload, req.Settings); err != nil {
 		return err
 	}
-	if topicTag := settingString(req.Settings, "topic_tag"); topicTag != "" {
+	if topicTag := threadsTopicTag(req.Settings); topicTag != "" {
 		payload["topic_tag"] = topicTag
 	}
 	if locationID := settingString(req.Settings, "location_id"); locationID != "" {

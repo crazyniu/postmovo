@@ -18,6 +18,17 @@ const known = new Map<string, () => string>([
 	['license:creativeCommon', m.compose_setting_license_creative_commons]
 ]);
 
+const details = new Map<string, () => string>([
+	['privacy:public', m.postmovo_privacy_public_about],
+	['privacy:unlisted', m.postmovo_privacy_unlisted_about],
+	['privacy:private', m.postmovo_privacy_private_about]
+]);
+
+/** A few words about a choice, for beside its name. */
+export function choiceDetail(key: string, option: string): string | undefined {
+	return details.get(`${key}:${option}`)?.();
+}
+
 // "DIRECT_POST" and "content_posting_method" as plain words.
 export function plainWords(token: string): string {
 	const words = token.replaceAll(/[_-]+/g, ' ').trim();

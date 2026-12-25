@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "清單上的每個人都會收到這封電子郵件。",
 	"Google accepts What's New, Event, and Offer local posts.": "Google 支援「最新消息」、「活動」和「優惠」三種在地貼文。",
 	"Keeps the shot out of your followers' feeds.": "不會顯示在追蹤者的動態消息中。",
-	"Offer posts carry no button because Google ignores it on that type.": "優惠貼文不含按鈕，因為 Google 會忽略這類貼文的按鈕。",
 	"Optional link for link and image posts.": "連結貼文和圖片貼文可選填連結。",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "含時區的 RFC 3339 時間，例如 2030-10-12T12:00:00Z。YouTube 會在這個時間將影片設為公開。過去的時間會立即發佈。PostMovo 的排程會控制開始上傳的時間。",
 	"Search, or paste a community address such as !name@host.": "搜尋，或貼上社群地址，例如 !name@host。",
@@ -425,5 +424,13 @@
 	"%s is too short": "$1 太短",
 	"%s is required": "必須填寫 $1",
 	"%s is too long": "$1 太長",
-	"%s requires %s": "$1 需要 $2"
+	"%s requires %s": "$1 需要 $2",
+	"Read aloud": "朗讀訊息",
+	"Discord speaks the message to everyone who has the channel open.": "Discord 會把這則訊息唸給正在看該頻道的人聽。",
+	"Send to followers": "同步給追蹤者",
+	"Also publishes the message in every server that follows this channel.": "同時發佈到追蹤此頻道的每個伺服器。",
+	"Only announcement channels have followers.": "只有公告頻道才有追蹤者。",
+	"The bot may not send text-to-speech messages in this channel.": "機器人無權在此頻道傳送朗讀訊息。",
+	"Show link previews": "顯示連結預覽",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "優惠貼文沒有按鈕，Google 會忽略它。「致電」會撥打商家檔案裡的電話。"
 }

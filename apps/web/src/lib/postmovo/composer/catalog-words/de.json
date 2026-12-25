@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "Alle Personen auf dieser Liste erhalten die E-Mail.",
 	"Google accepts What's New, Event, and Offer local posts.": "Google akzeptiert lokale Beiträge der Typen Neuigkeiten, Veranstaltung und Angebot.",
 	"Keeps the shot out of your followers' feeds.": "Hält den Beitrag aus den Feeds deiner Follower heraus.",
-	"Offer posts carry no button because Google ignores it on that type.": "Angebotsbeiträge haben keine Schaltfläche, weil Google sie für diesen Beitragstyp ignoriert.",
 	"Optional link for link and image posts.": "Optionaler Link für Link- und Bildbeiträge.",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "RFC-3339-Zeit mit Zeitzone, zum Beispiel 2030-10-12T12:00:00Z. YouTube veröffentlicht das Video zu diesem Zeitpunkt. Eine vergangene Zeit veröffentlicht es sofort. Die Posting-Zeit in PostMovo bestimmt, wann der Upload startet.",
 	"Search, or paste a community address such as !name@host.": "Suchen oder eine Community-Adresse wie !name@host einfügen.",
@@ -424,5 +423,13 @@
 	"%s is too short": "$1 ist zu kurz",
 	"%s is required": "$1 ist erforderlich",
 	"%s is too long": "$1 ist zu lang",
-	"%s requires %s": "Für $1 ist $2 erforderlich"
+	"%s requires %s": "Für $1 ist $2 erforderlich",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "Angebotsbeiträge haben keine Schaltfläche, weil Google sie für diesen Beitragstyp ignoriert. „Anrufen“ wählt die Telefonnummer aus deinem Unternehmensprofil.",
+	"Read aloud": "Vorlesen",
+	"Discord speaks the message to everyone who has the channel open.": "Discord liest die Nachricht allen vor, die den Kanal geöffnet haben.",
+	"Send to followers": "An Follower senden",
+	"Also publishes the message in every server that follows this channel.": "Veröffentlicht die Nachricht auch auf jedem Server, der diesem Kanal folgt.",
+	"Only announcement channels have followers.": "Nur Ankündigungskanäle haben Follower.",
+	"The bot may not send text-to-speech messages in this channel.": "Der Bot darf in diesem Kanal keine Text-to-Speech-Nachrichten senden.",
+	"Show link previews": "Linkvorschau anzeigen"
 }

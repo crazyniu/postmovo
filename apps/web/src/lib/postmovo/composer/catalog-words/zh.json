@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "此列表中的所有人都会收到邮件。",
 	"Google accepts What's New, Event, and Offer local posts.": "Google 支持最新动态、活动和优惠三种帖子。",
 	"Keeps the shot out of your followers' feeds.": "不在关注者的动态中显示。",
-	"Offer posts carry no button because Google ignores it on that type.": "优惠帖子没有按钮，因为 Google 会忽略它。",
 	"Optional link for link and image posts.": "链接帖和图片帖可选填链接。",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "带时区的 RFC 3339 时间，例如 2030-10-12T12:00:00Z。YouTube 会在此时公开视频；过去的时间会立即公开。上传开始时间由 PostMovo 的排期决定。",
 	"Search, or paste a community address such as !name@host.": "搜索，或粘贴社区地址，例如 !name@host。",
@@ -425,5 +424,13 @@
 	"%s is too short": "$1过短",
 	"%s is required": "请填写$1",
 	"%s is too long": "$1过长",
-	"%s requires %s": "$1需要先设置 $2"
+	"%s requires %s": "$1需要先设置 $2",
+	"Read aloud": "朗读消息",
+	"Discord speaks the message to everyone who has the channel open.": "Discord 会把这条消息念给正在看该频道的人听。",
+	"Send to followers": "同步给关注者",
+	"Also publishes the message in every server that follows this channel.": "同时发布到关注此频道的每个服务器。",
+	"Only announcement channels have followers.": "只有公告频道才有关注者。",
+	"The bot may not send text-to-speech messages in this channel.": "机器人无权在此频道发送朗读消息。",
+	"Show link previews": "显示链接预览",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "优惠帖没有按钮，Google 会忽略它。“致电”会拨打商家资料里的电话。"
 }

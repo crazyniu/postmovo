@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "E-mail dostanú všetci ľudia v tomto zozname.",
 	"Google accepts What's New, Event, and Offer local posts.": "Google prijíma miestne príspevky typu Novinky, Udalosť a Ponuka.",
 	"Keeps the shot out of your followers' feeds.": "Udrží video mimo zdrojov vašich sledovateľov.",
-	"Offer posts carry no button because Google ignores it on that type.": "Príspevky typu Ponuka nemajú tlačidlo, pretože Google ho pri tomto type ignoruje.",
 	"Optional link for link and image posts.": "Voliteľný odkaz pre odkazové a obrázkové príspevky.",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "Čas vo formáte RFC 3339 s časovým pásmom, napríklad 2030-10-12T12:00:00Z. YouTube v tomto čase video zverejní. Čas v minulosti ho zverejní okamžite. Čas začatia nahrávania určuje plánovanie v PostMovo.",
 	"Search, or paste a community address such as !name@host.": "Vyhľadajte alebo vložte adresu komunity, napríklad !name@host.",
@@ -424,5 +423,13 @@
 	"%s is too short": "$1 je príliš krátke",
 	"%s is required": "$1 je povinné",
 	"%s is too long": "$1 je príliš dlhé",
-	"%s requires %s": "$1 vyžaduje $2"
+	"%s requires %s": "$1 vyžaduje $2",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "Príspevky typu Ponuka nemajú tlačidlo, pretože Google ho pri tomto type ignoruje. „Zavolať“ vytočí telefónne číslo z vášho profilu firmy.",
+	"Read aloud": "Čítať nahlas",
+	"Discord speaks the message to everyone who has the channel open.": "Discord prečíta správu všetkým, ktorí majú kanál otvorený.",
+	"Send to followers": "Poslať sledujúcim",
+	"Also publishes the message in every server that follows this channel.": "Zverejní správu aj na každom serveri, ktorý sleduje tento kanál.",
+	"Only announcement channels have followers.": "Sledujúcich majú len kanály s oznámeniami.",
+	"The bot may not send text-to-speech messages in this channel.": "Bot nemôže v tomto kanáli posielať správy s prevodom textu na reč.",
+	"Show link previews": "Zobraziť náhľady odkazov"
 }

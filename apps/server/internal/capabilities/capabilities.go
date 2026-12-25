@@ -592,7 +592,7 @@ func buildCatalog() []Capability {
 		defaultQueued(Capability{Provider: ProviderTelegram, Profile: models.ContentProfileImagePost, Label: "Telegram media", TextLimit: 1024, Media: telegramMedia, Settings: telegramSettings()}),
 		defaultQueued(Capability{Provider: ProviderTelegram, Profile: models.ContentProfileShortVideo, Label: "Telegram video", TextLimit: 1024, Media: telegramMedia, Settings: telegramSettings()}),
 
-		defaultQueued(Capability{Provider: ProviderSlack, Profile: models.ContentProfileShortText, Label: "Slack channel message", TextLimit: providerlimits.SlackTextLimit, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}}),
+		defaultQueued(Capability{Provider: ProviderSlack, Profile: models.ContentProfileShortText, Label: "Slack channel message", TextLimit: providerlimits.SlackTextLimit, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: slackSettings()}),
 		defaultQueued(Capability{Provider: ProviderSlack, Profile: models.ContentProfileImagePost, Label: "Slack message with pictures", TextLimit: providerlimits.SlackTextLimit, Media: MediaConstraint{MinCount: 1, MaxCount: providerlimits.SlackMaxImages, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/gif"}, MaxSizeBytes: providerlimits.SlackImageMaxBytes}}),
 		defaultQueued(Capability{Provider: ProviderDiscord, Profile: models.ContentProfileShortText, Label: "Discord message", TextLimit: providerlimits.DiscordMessageMaxRunes, Media: text, MediaShapes: []string{MediaShapeText, MediaShapeLink}, Settings: discordSettings()}),
 		defaultQueued(Capability{Provider: ProviderDiscord, Profile: models.ContentProfileImagePost, Label: "Discord attachment", TextLimit: providerlimits.DiscordMessageMaxRunes, Media: MediaConstraint{MinCount: 1, MaxCount: providerlimits.DiscordAttachmentMaxCount, AllowedMIMEs: []string{"image/jpeg", "image/png", "image/webp", "image/gif"}, MaxSizeBytes: providerlimits.DiscordAttachmentMaxBytes}, Settings: discordSettings()}),
@@ -3217,7 +3217,7 @@ func threadsSettings() []SettingDefinition {
 		{Key: "text_attachment_link_url", Label: "Text attachment link", Type: "url", Control: "quote_url", MediaShapes: []string{MediaShapeText}, Dependencies: []SettingCondition{{Key: "text_attachment_plaintext", Operator: "present"}}, Conflicts: []SettingCondition{{Key: "url", Operator: "present"}}},
 		{Key: "gif_id", Label: "GIF", Type: "select", Control: "gif_picker", MediaShapes: []string{MediaShapeText}, Conflicts: []SettingCondition{{Key: "poll_options", Operator: "present"}, {Key: "url", Operator: "present"}, {Key: "text_attachment_plaintext", Operator: "present"}}, Capability: "gif_search", UnavailableReason: "GIF attachments require a configured GIPHY search provider."},
 		{Key: "reply_control", Label: "Who can reply", Type: "select", Options: []string{"everyone", "accounts_you_follow", "mentioned_only", "parent_post_author_only", "followers_only"}},
-		{Key: "topic_tag", Label: "Topic", Type: "text"},
+		{Key: "topic_tag", Label: "Topic", Type: "text", Constraints: SettingConstraint{MaxLength: providerlimits.ThreadsTopicTagMaxCharacters}},
 		{Key: "location_id", Label: "Location", Type: "select", Control: "remote_picker", OptionsSource: "threads_locations"},
 		{Key: "spoiler", Label: "Mark media as a spoiler", Type: "boolean", MediaShapes: []string{MediaShapeSingleImage, MediaShapeMultipleImage, MediaShapeVideo, MediaShapeMixedMedia}},
 		{Key: "ghost_post", Label: "Ghost post", Type: "boolean", Capability: "ghost_posts", UnavailableReason: "Ghost posts are not available for this connected account."},
@@ -3243,8 +3243,9 @@ func googlebusinessSettings() []SettingDefinition {
 		{Key: "location_id", Label: "Location", Type: "select", Control: "remote_picker", Required: true, OptionsSource: "googlebusiness_locations"},
 		{Key: "topic_type", Label: "Post type", Type: "select", Default: "standard", Options: []string{"standard", "event", "offer"}, Help: "Google accepts What's New, Event, and Offer local posts."},
 		{Key: "language_code", Label: "Language", Type: "text", Control: "language", Default: "en-US"},
-		{Key: "call_to_action", Label: "Button", Type: "select", Default: "none", Options: []string{"none", "book", "order", "shop", "learn_more", "sign_up", "call"}, Help: "Offer posts carry no button because Google ignores it on that type."},
-		{Key: "action_url", Label: "Button link", Type: "url", Dependencies: []SettingCondition{{Key: "call_to_action", Operator: "present"}, {Key: "call_to_action", Operator: "not_equals", Value: "none"}}},
+		{Key: "call_to_action", Label: "Button", Type: "select", Default: "none", Options: []string{"none", "book", "order", "shop", "learn_more", "sign_up", "call"}, Help: "Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing."},
+		// Google dials the number of the listing, so a call button has no link.
+		{Key: "action_url", Label: "Button link", Type: "url", Required: true, Dependencies: []SettingCondition{{Key: "call_to_action", Operator: "present"}, {Key: "call_to_action", Operator: "not_equals", Value: "none"}, {Key: "call_to_action", Operator: "not_equals", Value: "call"}}},
 		{Key: "event_title", Label: "Event name", Type: "text", Constraints: SettingConstraint{MaxLength: 58}, Dependencies: eventOrOffer},
 		{Key: "event_start_date", Label: "Start date", Type: "date", Dependencies: eventOrOffer},
 		{Key: "event_start_time", Label: "Start time", Type: "time", Dependencies: eventOrOffer},
@@ -3265,9 +3266,17 @@ func telegramSettings() []SettingDefinition {
 	}
 }
 
+func slackSettings() []SettingDefinition {
+	return []SettingDefinition{
+		{Key: "unfurl_links", Label: "Show link previews", Type: "boolean", Default: true, MediaShapes: []string{MediaShapeText, MediaShapeLink}},
+	}
+}
+
 func discordSettings() []SettingDefinition {
 	return []SettingDefinition{
 		{Key: "channel_id", Label: "Channel", Type: "select", Control: "remote_picker", OptionsSource: "discord_channels"},
+		{Key: "tts", Label: "Read aloud", Type: "boolean", Help: "Discord speaks the message to everyone who has the channel open."},
+		{Key: "crosspost", Label: "Send to followers", Type: "boolean", Help: "Also publishes the message in every server that follows this channel.", UnavailableReason: "Only announcement channels have followers."},
 		{Key: "embed", Label: "Embed", Type: "json", Control: "structured_editor", Help: "Add a title, description, image, or other details alongside your message."},
 		{Key: "mention_policy", Label: "Mentions", Legacy: true, Type: "select", Default: "none", Options: []string{"none", "selected", "everyone"}, Dependencies: []SettingCondition{{Key: "channel_id", Operator: "present"}}},
 		{Key: "mention_user_ids", Label: "Mention person", Legacy: true, Type: "select", Control: "remote_picker", OptionsSource: "discord_members", Dependencies: []SettingCondition{{Key: "mention_policy", Operator: "equals", Value: "selected"}, {Key: "channel_id", Operator: "present"}}},

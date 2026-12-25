@@ -134,6 +134,8 @@
 	import MediaProblems from '#lib/postmovo/composer/media-problems.svelte';
 	import { mediaProblems } from '#lib/postmovo/composer/media-problems.ts';
 	import { VideoCover } from '#lib/postmovo/composer/video-cover.svelte.ts';
+	import { leadingSettings } from '#lib/postmovo/composer/leading-settings.ts';
+	import { linksInPart, splitText } from '#lib/postmovo/composer/split-text.ts';
 	import { titleFromText, youtubeTitle } from '#lib/postmovo/composer/title-from-text.ts';
 	import SaveIndicator from './save-indicator.svelte';
 	import AccountStrip from '#lib/postmovo/composer/account-strip.svelte';
@@ -812,58 +814,6 @@
 	// multi-image profile. Destination-specific limits are resolved and block
 	// validation/publishing without discarding the user's media selection.
 	const composerMediaLimit = MAX_COMPOSER_DRAFT_MEDIA;
-	/** What most YouTube videos need; the network's other fields wait below these. */
-	const firstSettings = new Map<string, readonly string[]>([
-		[
-			'instagram',
-			[
-				'is_trial_reel',
-				'collaborators',
-				'user_tags',
-				'first_comment',
-				'cover_media_id',
-				'is_ai_generated'
-			]
-		],
-		['facebook', ['video_title', 'first_comment']],
-		[
-			'tiktok',
-			[
-				'content_posting_method',
-				'privacy_level',
-				'photo_title',
-				'comment',
-				'duet',
-				'stitch',
-				'commercial_content',
-				'brand_organic_toggle',
-				'brand_content_toggle',
-				'is_aigc',
-				'auto_add_music'
-			]
-		],
-		['linkedin', ['first_comment', 'visibility']],
-		['x', ['reply_settings', 'made_with_ai', 'paid_partnership']],
-		['threads', ['topic_tag', 'reply_control', 'spoiler', 'ghost_post']],
-		['mastodon', ['visibility', 'sensitive', 'spoiler_text']],
-		['bluesky', ['reply_gate', 'languages', 'self_labels']],
-		[
-			'youtube',
-			[
-				'title',
-				'category_id',
-				'privacy',
-				'license',
-				'playlist_id',
-				'tags',
-				'notify_subscribers',
-				'embeddable',
-				'self_declared_made_for_kids',
-				'contains_synthetic_media',
-				'first_comment'
-			]
-		]
-	]);
 	/** The fields of an account's row. A description is the post's text, a shared poll its own part. */
 	function settingsFieldsFor(account: SocialAccount): SettingDefinition[] {
 		const description = nativeDescriptionKey(account);
@@ -3948,6 +3898,156 @@
 		});
 	}
 
+	// Networks that take the parts of a post one after the other. Each account
+	// chooses between a thread and one post; the others always join the parts.
+	const threadNetworks = new Set(['x', 'threads', 'bluesky', 'mastodon', 'pixelfed']);
+	const isThreadFormat = (profile: string) => profile.endsWith('.thread');
+	function takesThreads(account: SocialAccount): boolean {
+		return threadNetworks.has(getPlatformKey(account.platform));
+	}
+	function postsAsThread(account: SocialAccount): boolean {
+		const chosen = requestedOutputProfiles[account.id];
+		return isThread && (!chosen || isThreadFormat(chosen));
+	}
+	function overLimit(account: SocialAccount): boolean {
+		const usage = textUsage(account);
+		return Boolean(usage && usage.count > usage.limit);
+	}
+	/** How the account posts the same files and text in one piece. */
+	function onePostFormat(account: SocialAccount): string | undefined {
+		return capabilityResolver.resolvedCapabilities[account.id]?.available_formats?.find(
+			(format) => format.compatible && !isThreadFormat(format.output_profile)
+		)?.output_profile;
+	}
+	// One post keeps the form its files ask for while they change.
+	$effect(() => {
+		if (!isThread) return;
+		for (const account of selectedAccounts) {
+			const chosen = requestedOutputProfiles[account.id];
+			if (!takesThreads(account) || !chosen || isThreadFormat(chosen)) continue;
+			if (ai.aiAttachmentRequirements[account.id]) continue;
+			const fitting = onePostFormat(account);
+			if (fitting && fitting !== chosen) untrack(() => selectDestinationFormat(account, fitting));
+		}
+	});
+
+	// The post before it was cut, so switching back returns it as it was.
+	let beforeSplit: { source: PostItem; made: string; oneCut: string[] } | undefined;
+	const partsKey = (items: readonly PostItem[]) =>
+		JSON.stringify(items.map(({ key, content, mediaIds, poll }) => [key, content, mediaIds, poll]));
+
+	function setThread(account: SocialAccount, on: boolean) {
+		if (!on) leaveThread(account);
+		else if (isThread) selectDestinationFormat(account, '');
+		else splitPost(account);
+	}
+
+	/** Cuts the post for every account it is too long for. Where it fits, it stays whole. */
+	function splitPost(account: SocialAccount) {
+		const [source] = posts;
+		const shares = (item: SocialAccount) => !nativeHasCustomText(item);
+		const long = selectedAccounts.filter(
+			(item) => takesThreads(item) && shares(item) && overLimit(item)
+		);
+		const cutFor = long.some(({ id }) => id === account.id) ? long : [account];
+		const limits = uniquePlatformLimits(cutFor, capabilityResolver.resolvedCapabilities);
+		const parts = splitText({ body: source.content, mentions: source.mentions?.spans }, 1, (text) =>
+			Math.max(...limits.map(({ key, limit }) => platformTextLength(key, text) / limit))
+		);
+		const whole = selectedAccounts.filter((item) => takesThreads(item) && !cutFor.includes(item));
+		const formats = Object.fromEntries(
+			whole.flatMap((item) => {
+				const format = formatValue(item);
+				return format && !isThreadFormat(format) ? [[item.id, format]] : [];
+			})
+		);
+		const { [account.id]: _, ...others } = requestedOutputProfiles;
+		requestedOutputProfiles = { ...others, ...formats };
+		formatLockedByAccount = {
+			...formatLockedByAccount,
+			...Object.fromEntries(Object.keys(formats).map((id) => [id, true])),
+			[account.id]: false
+		};
+		if (parts.length < 2) {
+			activePostIndex = 0;
+			addPost();
+		} else {
+			const follows = (id: string) => getVariantContent(id, source.key) === null;
+			const mentions = (part: (typeof parts)[number]): MentionMetadata | undefined =>
+				part.mentions && { version: 1, spans: part.mentions };
+			const rest = parts.slice(1).map((part): PostItem => {
+				const post = makeEmptyPost();
+				return {
+					...post,
+					content: part.body,
+					mentions: mentions(part),
+					trackedLinks: linksInPart(part, source.trackedLinks, follows),
+					link: firstComposerURL(part.body) ? initialLinkDraft(post) : undefined
+				};
+			});
+			const own = source.trackedLinks?.filter((link) => !follows(link.account_id)) ?? [];
+			const kept = [...own, ...(linksInPart(parts[0], source.trackedLinks, follows) ?? [])];
+			posts = [
+				{
+					...source,
+					content: parts[0].body,
+					mentions: mentions(parts[0]),
+					trackedLinks: kept.length ? kept : undefined
+				},
+				...rest
+			];
+			// An account with its own text has said all of it in the first part.
+			const next = normalizeVariantsMap(variants, posts);
+			for (const record of next.values()) {
+				if (record[source.key].contentInherited) continue;
+				for (const { key } of rest)
+					record[key] = {
+						...record[key],
+						content: '',
+						mentions: undefined,
+						contentInherited: false
+					};
+			}
+			variants = next;
+			linkTracking.textChanged(source.key, null, source.content, parts[0].body);
+			linkUrl = firstComposerURL(parts[0].body);
+			activePostIndex = 0;
+			scheduleAutoSave();
+		}
+		beforeSplit = { source, made: partsKey(posts), oneCut: Object.keys(formats) };
+		validationIssues = [];
+		capabilityResolver.scheduleCapabilityResolve();
+	}
+
+	function leaveThread(account: SocialAccount) {
+		const others = selectedAccounts.some(
+			(item) => item.id !== account.id && takesThreads(item) && postsAsThread(item)
+		);
+		if (others || !beforeSplit || beforeSplit.made !== partsKey(posts)) {
+			selectDestinationFormat(
+				account,
+				onePostFormat(account) ?? `${getPlatformKey(account.platform)}.post`
+			);
+			return;
+		}
+		const { source, oneCut } = beforeSplit;
+		beforeSplit = undefined;
+		posts = [source];
+		variants = normalizeVariantsMap(variants, posts);
+		linkUrl = firstComposerURL(source.content);
+		activePostIndex = 0;
+		const back = new Set([account.id, ...oneCut]);
+		requestedOutputProfiles = Object.fromEntries(
+			Object.entries(requestedOutputProfiles).filter(([id]) => !back.has(id))
+		);
+		formatLockedByAccount = Object.fromEntries(
+			Object.entries(formatLockedByAccount).filter(([id]) => !back.has(id))
+		);
+		validationIssues = [];
+		scheduleAutoSave();
+		capabilityResolver.scheduleCapabilityResolve();
+	}
+
 	function removePost(index: number) {
 		if (posts.length <= 1) return;
 		const removedPostKey = posts[index]?.key;
@@ -3961,6 +4061,11 @@
 		if (activePostIndex >= posts.length) {
 			activePostIndex = posts.length - 1;
 		}
+		// One part left is one post everywhere, so no choice between the two is kept.
+		if (posts.length === 1)
+			for (const account of selectedAccounts)
+				if (takesThreads(account) && requestedOutputProfiles[account.id])
+					selectDestinationFormat(account, '');
 		scheduleAutoSave();
 	}
 
@@ -5431,11 +5536,13 @@
 	{/if}
 	{#if formatValue(account) === 'facebook.reel'}
 		<p class="text-xs text-muted-foreground">{m.postmovo_format_facebook_reel()}</p>
+	{:else if formatValue(account) === 'youtube.short'}
+		<p class="text-xs text-muted-foreground">{m.postmovo_format_youtube_short()}</p>
 	{/if}
 	<DestinationSettings
 		{account}
 		settings={settingsFieldsFor(account)}
-		first={firstSettings.get(getPlatformKey(account.platform))}
+		first={leadingSettings(getPlatformKey(account.platform))}
 		values={dialogSettingsForAccount(account)}
 		mediaItems={mediaForSettings(account)}
 		mediaValues={Object.fromEntries(
@@ -5490,6 +5597,20 @@
 			/>
 		{/if}
 	{/each}
+	{#if takesThreads(account)}
+		{@const alone = !isThread && nativeHasCustomText(account)}
+		<SwitchRow
+			label={!isThread && !alone && overLimit(account)
+				? m.postmovo_thread_split()
+				: m.postmovo_thread_post()}
+			description={alone ? m.postmovo_thread_own_text() : ''}
+			icon="layout"
+			checked={postsAsThread(account)}
+			disabled={isSubmitting || ai.buildingPost || alone}
+			onchange={(on) => setThread(account, on)}
+			testId="composer-thread-switch"
+		/>
+	{/if}
 	{#if !isTextlessStory(account)}
 		<SwitchRow
 			label={m.postmovo_composer_own_text()}
