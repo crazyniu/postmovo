@@ -2439,7 +2439,6 @@
 	"postmovo_connect_returning": "{site} adresine dönülüyor…",
 	"postmovo_connect_return_now": "Şimdi dön",
 	"postmovo_connect_expired_title": "Bu bağlantının süresi doldu",
-	"postmovo_connect_expired": "Bağlantılar yalnızca bir kez ve 30 dakika boyunca çalışır. {site} adresine dönüp yeniden başla.",
 	"postmovo_connect_back": "{site} adresine dön",
 	"postmovo_connect_invalid_title": "Bu bağlantı geçerli değil",
 	"postmovo_connect_invalid": "Bağlantının tamamını kopyaladığından emin ol veya yeni bir bağlantı iste.",

@@ -32,6 +32,8 @@
 	import { channelGroupsQueryOptions } from '../channel-groups/api.ts';
 	import GroupDrawer from '../channel-groups/group-drawer.svelte';
 	import { groupAccountIds } from '../channel-groups/groups.ts';
+	import ConnectLinksDrawer from '../connect-link/connect-links-drawer.svelte';
+	import { connectLinksQueryOptions, createConnectLink } from '../connect-link/links.ts';
 	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
 	import ConnectHere from '../channels/connect-here.svelte';
 	import ConnectionReturn from '../channels/connection-return.svelte';
@@ -222,6 +224,18 @@
 	}
 
 	const statusOf = (account: SocialAccount) => connectionStatus(account, paused);
+	let linksOpen = $state(false);
+	// Whoever owns a signed-out account can sign it in from a link, where its
+	// network signs in on its own page.
+	const links = createQuery(() => ({
+		...connectLinksQueryOptions(workspaceId),
+		enabled:
+			canConnect && Boolean(workspaceId) && accounts.some((item) => statusOf(item) === 'reconnect')
+	}));
+	const reconnectsByLink = (account: SocialAccount) =>
+		canConnect &&
+		statusOf(account) === 'reconnect' &&
+		links.data?.platforms?.includes(account.platform) === true;
 	function rowActions(account: SocialAccount): MoreAction[] {
 		const actions: MoreAction[] = [];
 		if (canConnect)
@@ -233,6 +247,13 @@
 						: m.postmovo_channel_refresh(),
 				icon: 'refresh',
 				run: () => connectDialog.reconnect(account)
+			});
+		if (reconnectsByLink(account))
+			actions.push({
+				id: 'reconnect-link',
+				label: m.postmovo_connect_link_reconnect(),
+				icon: 'copy',
+				run: () => void createConnectLink(workspaceId, [account.platform])
 			});
 		if (canEdit)
 			actions.push(
@@ -448,6 +469,9 @@
 						</Button>
 					{/if}
 					{#if canConnect}
+						<Button variant="outline" onclick={() => (linksOpen = true)}>
+							<ThemeIcon role="link" class="size-4" />{m.postmovo_connect_links()}
+						</Button>
 						<Button onclick={() => connectDialog.show()}>
 							<ThemeIcon role="add" class="size-4" />{m.postmovo_connections_new()}
 						</Button>
@@ -489,6 +513,7 @@
 		actions={rowActions(opened)}
 	/>
 {/if}
+{#if canConnect}<ConnectLinksDrawer bind:open={linksOpen} {workspaceId} />{/if}
 <GroupDrawer bind:open={groupOpen} {workspaceId} {accounts} startWith={groupStart} />
 <AddToGroupDrawer
 	bind:open={addOpen}

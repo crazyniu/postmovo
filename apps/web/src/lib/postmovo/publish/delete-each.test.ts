@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { deleteEach } from './delete-each.ts';
 
-it('deletes the others when some are refused and returns those with the first reason', async () => {
+it('deletes the others when some are refused and returns those with their reasons', async () => {
 	const posts = ['a', 'b', 'c', 'd', 'e', 'f'];
 	const deleted: string[] = [];
 	const outcome = await deleteEach(posts, async (post) => {
@@ -10,7 +10,10 @@ it('deletes the others when some are refused and returns those with the first re
 		deleted.push(post);
 	});
 	expect(deleted.sort()).toEqual(['a', 'c', 'd', 'f']);
-	expect(outcome).toEqual({ kept: ['b', 'e'], cause: new Error('b is being published') });
+	expect(outcome).toEqual({
+		kept: ['b', 'e'],
+		causes: [new Error('b is being published'), new Error('e is being published')]
+	});
 });
 
 it('keeps nothing when every post is deleted', async () => {

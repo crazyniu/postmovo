@@ -1,12 +1,15 @@
 <script lang="ts">
 	// The questions a post's commands ask before they act.
 	import PlanDraftDialog from '#lib/calendar/plan-draft-dialog.svelte';
+	import * as RadioGroup from '@openpost/ui/components/radio-group';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
+	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { publicationDeleteKind, publicationPartlyOut } from '#lib/publications/post-menu.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import type { Tag } from '../tags/tags.ts';
 	import { refreshPublishViews } from './api.ts';
+	import { networksWithPosts } from './network-deletion.ts';
 	import NetworkDeleteDialog from './network-delete-dialog.svelte';
 	import type { PostCommands } from './post-commands.svelte.ts';
 	import { renditionSentTime, type Rendition } from './queue.ts';
@@ -35,26 +38,68 @@
 
 	const one = $derived(commands.deleting.length === 1 ? commands.deleting[0] : undefined);
 	const removes = $derived(Boolean(one && publicationDeleteKind(one, true) === 'remove'));
+	// Posts that are out can go from their networks in the same step.
+	const networks = $derived(networksWithPosts(commands.deleting));
+	const choice = $derived(networks.deleting.length > 0);
+	const everywhere = $derived(choice && commands.deleteScope === 'everywhere');
 	const target = $derived(commands.offNetwork);
 </script>
 
+{#snippet scope(value: PostCommands['deleteScope'], label: string, hint: string)}
+	<label data-slot="choice">
+		<RadioGroup.Item {value} aria-label={label} />
+		<span class="grid min-w-0">
+			<span class="font-medium">{label}</span>
+			<span class="text-muted-foreground">{hint}</span>
+		</span>
+	</label>
+{/snippet}
+
 <DestructiveConfirmDialog
 	bind:open={commands.deleteOpen}
-	title={removes
+	title={removes && !choice
 		? m.common_remove_from_openpost()
 		: one
 			? m.day_posts_delete_confirm()
 			: m.postmovo_posts_delete_selected({ count: commands.deleting.length })}
-	description={removes
-		? m.publication_remove_description()
-		: one
-			? publicationPartlyOut(one)
-				? m.postmovo_posts_delete_partly_out()
-				: m.day_posts_delete_body()
-			: m.postmovo_posts_delete_selected_body()}
-	confirmLabel={removes ? m.common_remove_from_openpost() : undefined}
+	description={choice
+		? m.postmovo_delete_where()
+		: removes
+			? m.publication_remove_description()
+			: one
+				? publicationPartlyOut(one)
+					? m.postmovo_posts_delete_partly_out()
+					: m.day_posts_delete_body()
+				: m.postmovo_posts_delete_selected_body()}
+	confirmLabel={everywhere
+		? m.postmovo_delete_everywhere_confirm()
+		: removes && !choice
+			? m.common_remove_from_openpost()
+			: undefined}
 	onConfirm={() => commands.confirmDelete()}
-/>
+>
+	{#if choice}
+		<RadioGroup.Root
+			bind:value={commands.deleteScope}
+			data-slot="choice-list"
+			class="gap-0"
+			aria-label={m.postmovo_delete_where()}
+		>
+			{@render scope('here', m.postmovo_delete_here(), m.postmovo_delete_here_hint())}
+			{@render scope(
+				'everywhere',
+				m.postmovo_delete_everywhere({ networks: networks.deleting.join(', ') }),
+				m.postmovo_delete_everywhere_hint()
+			)}
+		</RadioGroup.Root>
+		{#if everywhere && networks.keeping.length}
+			<InlineNotice
+				tone="warning"
+				message={m.postmovo_delete_everywhere_not({ networks: networks.keeping.join(', ') })}
+			/>
+		{/if}
+	{/if}
+</DestructiveConfirmDialog>
 <PostTagsDialog
 	bind:open={commands.tagsOpen}
 	{workspaceId}

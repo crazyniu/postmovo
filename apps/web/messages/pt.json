@@ -2439,7 +2439,6 @@
 	"postmovo_connect_returning": "A voltar para {site}…",
 	"postmovo_connect_return_now": "Voltar agora",
 	"postmovo_connect_expired_title": "Este link expirou",
-	"postmovo_connect_expired": "Os links para ligar canais só funcionam uma vez e durante 30 minutos. Volta a {site} e começa de novo.",
 	"postmovo_connect_back": "Voltar a {site}",
 	"postmovo_connect_invalid_title": "Este link não é válido",
 	"postmovo_connect_invalid": "Verifica se copiaste o link completo ou pede um novo.",

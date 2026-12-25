@@ -2439,7 +2439,6 @@
 	"postmovo_connect_returning": "Powrót do {site}…",
 	"postmovo_connect_return_now": "Wróć teraz",
 	"postmovo_connect_expired_title": "Ten link wygasł",
-	"postmovo_connect_expired": "Linki do połączenia działają tylko raz i przez 30 minut. Wróć do {site} i zacznij od nowa.",
 	"postmovo_connect_back": "Wróć do {site}",
 	"postmovo_connect_invalid_title": "Ten link jest nieprawidłowy",
 	"postmovo_connect_invalid": "Sprawdź, czy skopiowano cały link, albo poproś o nowy.",

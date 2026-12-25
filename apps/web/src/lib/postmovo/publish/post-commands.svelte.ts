@@ -22,7 +22,12 @@ import { reconnectAction } from '../channels/reconnect.ts';
 import { openComposerDialog } from '../composer/composer-modal.ts';
 import { addToQueue, refreshPublishViews } from './api.ts';
 import { deleteEach } from './delete-each.ts';
-import { networkDeleteMenuEntry, withNetworkDeleteEntry } from './network-deletion.ts';
+import {
+	deleteFromEveryNetwork,
+	networkDeleteMenuEntry,
+	networksWithPosts,
+	withNetworkDeleteEntry
+} from './network-deletion.ts';
 import { remedyFor, settlesItself } from './post-remedy.ts';
 import { postName } from './post-title.ts';
 import { awaitsVideoApproval } from './post-views.ts';
@@ -73,6 +78,8 @@ export class PostCommands {
 
 	deleting = $state.raw<readonly Publication[]>([]);
 	deleteOpen = $state(false);
+	/** Only here, or from the networks too. */
+	deleteScope = $state<'here' | 'everywhere'>('here');
 	planning = $state.raw<PlannableDraft | null>(null);
 	planOpen = $state(false);
 	taggingId = $state('');
@@ -275,6 +282,7 @@ export class PostCommands {
 	/** Asks first; a draft goes at once with the Shift key held. */
 	delete(event: MouseEvent, post: Publication) {
 		this.deleting = [post];
+		this.deleteScope = 'here';
 		void requestDestructiveAction(
 			{ shiftKey: event.shiftKey && post.status === 'draft' },
 			() => (this.deleteOpen = true),
@@ -283,19 +291,24 @@ export class PostCommands {
 	}
 	deleteMany(posts: readonly Publication[]) {
 		this.deleting = posts.filter((post) => this.deletable(post));
+		this.deleteScope = 'here';
 		if (this.deleting.length) this.deleteOpen = true;
 	}
 	async confirmDelete(): Promise<DestructiveActionOutcome> {
 		const posts = this.deleting;
 		const [first] = posts;
 		if (!first) return { ok: false };
-		const { kept, cause } = await deleteEach(posts, async (post) => {
+		const everywhere = this.deleteScope === 'everywhere';
+		const { accountName } = this.#context();
+		const { kept, causes } = await deleteEach(posts, async (post) => {
+			if (everywhere) await deleteFromEveryNetwork(post, accountName);
 			await createComposerPublicationClient(post.workspace_id).delete(post.id, post.revision);
 			await this.#context().close(post.id);
 		});
 		refreshPublishViews(first.workspace_id);
 		if (kept.length) {
-			const refused = toUserMessage(cause, m.day_posts_delete_failed());
+			const reasons = causes.map((cause) => toUserMessage(cause, m.day_posts_delete_failed()));
+			const refused = [...new Set(reasons)].slice(0, 3).join(' ');
 			// Another try is only about the posts that are still there.
 			this.deleting = kept;
 			const count =
@@ -307,7 +320,7 @@ export class PostCommands {
 		this.deleting = [];
 		if (posts.length > 1)
 			return { ok: true, successMessage: m.postmovo_posts_deleted({ count: posts.length }) };
-		const removed = publicationDeleteKind(first, true) === 'remove';
+		const removed = !everywhere && publicationDeleteKind(first, true) === 'remove';
 		return {
 			ok: true,
 			successMessage: removed ? m.publication_remove_success() : m.common_post_deleted()
@@ -347,6 +360,13 @@ export class PostCommands {
 			onDelete: (event) => this.delete(event, post),
 			extra
 		});
+		// The question it asks offers the networks too, so it is not only about PostMovo.
+		if (networksWithPosts([post]).deleting.length)
+			entries = entries.map((entry) =>
+				entry.id === 'delete' && entry.kind === 'item'
+					? { ...entry, label: m.common_delete() }
+					: entry
+			);
 		const step = this.next(post);
 		if (step) entries = [{ kind: 'item', ...step }, ...entries];
 		if (!canEdit) return entries;

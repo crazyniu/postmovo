@@ -341,3 +341,66 @@ func TestConnectLinkIgnoresASignInReplacedWhileItFinishes(t *testing.T) {
 	require.NotEmpty(t, newCookie)
 	require.Equal(t, "open", c.pageIn(token, newCookie).Status)
 }
+
+func TestConnectLinkMadeInTheApp(t *testing.T) {
+	t.Parallel()
+	c := newConnectLinkTest(t, "threads", &directOAuthTestAdapter{})
+	body := map[string]any{"workspace_id": "ws-1", "platforms": []string{"threads"}, "expires_in_days": 7}
+	create := func() (ConnectLink, string) {
+		rec := c.request(http.MethodPost, "/api/v1/connect-links", body, true, "")
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		var link ConnectLink
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &link))
+		return link, strings.TrimPrefix(link.URL, "https://app.openpost.test/connect/")
+	}
+	list := func() (links []ConnectLink, platforms []string) {
+		rec := c.request(http.MethodGet, "/api/v1/connect-links?workspace_id=ws-1", nil, true, "")
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		var out ConnectLinksOutput
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &out.Body))
+		return out.Body.Items, out.Body.Platforms
+	}
+
+	used, token := create()
+	require.WithinDuration(t, time.Now().Add(7*24*time.Hour), used.ExpiresAt, time.Minute)
+	state, cookie := c.start(token, "threads")
+	c.callback("threads", state, cookie)
+	page := c.page(token)
+	require.Equal(t, "connected", page.Status, page.Error)
+	require.Empty(t, page.ReturnURL, "there is no site to go back to")
+	require.Empty(t, page.ReturnHost)
+
+	open, openToken := create()
+	links, platforms := list()
+	require.Equal(t, []string{"threads"}, platforms, "only networks that can be connected now")
+	require.Len(t, links, 2)
+	require.Equal(t, []string{open.ID, open.URL, "open"}, []string{links[0].ID, links[0].URL, links[0].Status}, "an open link can be copied again")
+	require.Equal(t, []string{used.ID, "", "connected"}, []string{links[1].ID, links[1].URL, links[1].Status})
+
+	revoke := func(id string, authenticated bool) int {
+		return c.request(http.MethodDelete, "/api/v1/connect-links/"+id+"?workspace_id=ws-1", nil, authenticated, "").Code
+	}
+	require.Equal(t, http.StatusUnauthorized, revoke(open.ID, false))
+	require.Equal(t, http.StatusConflict, revoke(used.ID, true))
+	require.Equal(t, http.StatusNotFound, revoke("no-such-link", true))
+
+	// Somebody already signing in does not get through once the link is revoked.
+	state, cookie = c.start(openToken, "threads")
+	require.Equal(t, http.StatusNoContent, revoke(open.ID, true))
+	c.callback("threads", state, cookie)
+	require.Equal(t, "expired", c.page(openToken).Status)
+	require.Equal(t, http.StatusConflict, c.request(http.MethodPost, "/api/v1/connect/"+openToken+"/start", map[string]any{"platform": "threads"}, false, "").Code)
+	links, _ = list()
+	require.Equal(t, []string{"expired", ""}, []string{links[0].Status, links[0].URL})
+}
+
+func TestConnectLinksNeedTheRightToConnect(t *testing.T) {
+	t.Parallel()
+	c := newConnectLinkTest(t, "threads", &directOAuthTestAdapter{})
+	link, _ := c.createLink("threads")
+	_, err := c.db.NewUpdate().Model((*models.WorkspaceMember)(nil)).Set("role = ?", models.WorkspaceRoleViewer).
+		Where("workspace_id = 'ws-1' AND user_id = 'user-1'").Exec(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, http.StatusForbidden, c.request(http.MethodGet, "/api/v1/connect-links?workspace_id=ws-1", nil, true, "").Code)
+	require.Equal(t, http.StatusForbidden, c.request(http.MethodDelete, "/api/v1/connect-links/"+link.ID+"?workspace_id=ws-1", nil, true, "").Code)
+}

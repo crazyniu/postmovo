@@ -1,9 +1,9 @@
 package handlers
 
 // PostMovo fork: hosted connect links. An API customer creates a link for
-// their end user, who connects a social account to the customer's workspace
+// their end user, or somebody in the app for a client or colleague, who connects a social account to the customer's workspace
 // on PostMovo's page without a PostMovo login, then returns to the
-// customer's site. The link stands in for the customer's user during the
+// customer's site, if the link names one. The link stands in for the customer's user during the
 // OAuth flow; a cookie set when the end user starts binds the provider
 // callback to the browser that started it.
 
@@ -38,14 +38,16 @@ import (
 
 const (
 	tagConnectLinks = "Connect links"
-	// connectLinkTTL is how long an end user has to finish.
+	// connectLinkTTL is how long an end user has to finish, unless the link says otherwise.
 	connectLinkTTL    = 30 * time.Minute
 	connectLinkCookie = "postmovo_connect"
+	connectLinksShown = 50
 
 	connectLinkOpen      = "open"
 	connectLinkSelecting = "selecting"
 	connectLinkConnected = "connected"
 	connectLinkFailed    = "failed"
+	connectLinkExpired   = "expired"
 )
 
 // connectLinkPlatforms are the networks an end user can connect from a hosted
@@ -70,8 +72,8 @@ func NewConnectLinksHandler(db *bun.DB, auth middleware.Authenticator, oauth *OA
 type ConnectLink struct {
 	ID          string     `json:"id"`
 	WorkspaceID string     `json:"workspace_id"`
-	URL         string     `json:"url,omitempty" doc:"The page to send the end user to; returned only when the link is created"`
-	ReturnURL   string     `json:"return_url"`
+	URL         string     `json:"url,omitempty" doc:"The page to send the end user to; returned when the link is created, and in the list while it still works"`
+	ReturnURL   string     `json:"return_url" doc:"Empty when the link has no site to go back to"`
 	Platforms   []string   `json:"platforms" doc:"Networks the end user can choose from"`
 	Status      string     `json:"status" enum:"open,selecting,connected,failed,expired" doc:"failed means the last attempt failed; the end user can try again until the link expires"`
 	Platform    string     `json:"platform,omitempty" doc:"The network the end user chose"`
@@ -84,9 +86,10 @@ type ConnectLink struct {
 
 type CreateConnectLinkInput struct {
 	Body struct {
-		WorkspaceID string   `json:"workspace_id" minLength:"1"`
-		ReturnURL   string   `json:"return_url" minLength:"1" maxLength:"2048" doc:"Where the end user goes when they finish or cancel: an https URL (http only on a private network). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids."`
-		Platforms   []string `json:"platforms,omitempty" doc:"Limit the networks offered; omit to offer every network available"`
+		WorkspaceID   string   `json:"workspace_id" minLength:"1"`
+		ReturnURL     string   `json:"return_url,omitempty" maxLength:"2048" doc:"Where the end user goes when they finish or cancel: an https URL (http only on a private network). PostMovo adds connect_link_id, status (connected or cancelled) and account_ids. Without it the page ends by saying that it can be closed."`
+		Platforms     []string `json:"platforms,omitempty" doc:"Limit the networks offered; omit to offer every network available"`
+		ExpiresInDays int      `json:"expires_in_days,omitempty" minimum:"1" maximum:"30" doc:"How long the link works; omit for 30 minutes"`
 	}
 }
 
@@ -99,6 +102,17 @@ type GetConnectLinkInput struct {
 	WorkspaceID string `query:"workspace_id" required:"true" doc:"Workspace ID"`
 }
 
+type ListConnectLinksInput struct {
+	WorkspaceID string `query:"workspace_id" required:"true" doc:"Workspace ID"`
+}
+
+type ConnectLinksOutput struct {
+	Body struct {
+		Items     []ConnectLink `json:"items" doc:"The newest 50 links"`
+		Platforms []string      `json:"platforms" doc:"Networks a new link can offer now"`
+	}
+}
+
 // ConnectPage is what the hosted page shows. It never carries tokens.
 type ConnectPage struct {
 	WorkspaceName string                            `json:"workspace_name"`
@@ -108,7 +122,7 @@ type ConnectPage struct {
 	Options       []platform.AccountSelectionOption `json:"options,omitempty" doc:"Pages, channels or profiles to choose from when status is selecting"`
 	Accounts      []ConnectPageAccount              `json:"accounts,omitempty"`
 	Error         string                            `json:"error,omitempty"`
-	ReturnURL     string                            `json:"return_url" doc:"Where Done or Cancel goes, with the result added"`
+	ReturnURL     string                            `json:"return_url" doc:"Where Done or Cancel goes, with the result added; empty when the link has no site"`
 	ReturnHost    string                            `json:"return_host" doc:"The customer's site, to name it on the page"`
 	ExpiresAt     time.Time                         `json:"expires_at"`
 }
@@ -156,7 +170,7 @@ func (h *ConnectLinksHandler) RegisterRoutes(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "create-connect-link", Method: http.MethodPost, Path: "/connect-links", Tags: []string{tagConnectLinks},
 		Summary:     "Create a connect link",
-		Description: "Creates a page where your end user connects a social account to this workspace without a PostMovo login. The link works for 30 minutes and connects one account (or several pages from one sign-in). Send the end user to url; they come back to return_url.",
+		Description: "Creates a page where your end user connects a social account to this workspace without a PostMovo login. The link works once, for 30 minutes unless expires_in_days says longer, and connects one account (or several pages from one sign-in). Send the end user to url; they come back to return_url.",
 		Middlewares: authenticated, Errors: []int{400, 403},
 	}, h.create)
 	huma.Register(api, huma.Operation{
@@ -164,6 +178,16 @@ func (h *ConnectLinksHandler) RegisterRoutes(api huma.API) {
 		Summary: "Get a connect link", Description: "Shows whether the end user has connected, and which accounts.",
 		Middlewares: authenticated, Errors: []int{403, 404},
 	}, h.get)
+	huma.Register(api, huma.Operation{
+		OperationID: "list-connect-links", Method: http.MethodGet, Path: "/connect-links", Tags: []string{tagConnectLinks},
+		Summary: "List connect links", Description: "The workspace's newest links with their state, and the networks a new link can offer.",
+		Middlewares: authenticated, Errors: []int{403},
+	}, h.list)
+	huma.Register(api, huma.Operation{
+		OperationID: "revoke-connect-link", Method: http.MethodDelete, Path: "/connect-links/{id}", Tags: []string{tagConnectLinks},
+		Summary: "Revoke a connect link", Description: "Ends a link that has not been used. It then reads as expired. Accounts connected through a used link are disconnected on their own.",
+		Middlewares: authenticated, DefaultStatus: http.StatusNoContent, Errors: []int{403, 404, 409},
+	}, h.revoke)
 	huma.Register(api, huma.Operation{
 		OperationID: "get-connect-page", Method: http.MethodGet, Path: "/connect/{token}", Tags: []string{tagConnectLinks},
 		Summary: "Read a hosted connect page", Hidden: true, Errors: []int{404},
@@ -191,8 +215,13 @@ func randomSecret() (string, error) {
 	return base64.RawURLEncoding.EncodeToString(value), nil
 }
 
+// checkReturnURL accepts an empty address: such a link ends on its own page.
 func checkReturnURL(raw string) (string, error) {
-	parsed, err := url.Parse(strings.TrimSpace(raw))
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", nil
+	}
+	parsed, err := url.Parse(raw)
 	if err != nil || parsed.Host == "" || parsed.User != nil {
 		return "", huma.Error400BadRequest("return_url must be an absolute URL")
 	}
@@ -260,10 +289,14 @@ func (h *ConnectLinksHandler) create(ctx context.Context, input *CreateConnectLi
 		return nil, huma.Error500InternalServerError("failed to create connect link")
 	}
 	now := h.now()
+	lifetime := connectLinkTTL
+	if days := input.Body.ExpiresInDays; days > 0 {
+		lifetime = time.Duration(days) * 24 * time.Hour
+	}
 	link := models.ConnectLink{
 		ID: uuid.NewString(), WorkspaceID: input.Body.WorkspaceID, CreatedByID: userID, TokenHash: hashSecret(token),
 		TokenEncrypted: encrypted, ReturnURL: returnURL, Platforms: strings.Join(platforms, " "), Status: connectLinkOpen,
-		ExpiresAt: now.Add(connectLinkTTL), CreatedAt: now, UpdatedAt: now,
+		ExpiresAt: now.Add(lifetime), CreatedAt: now, UpdatedAt: now,
 	}
 	if _, err := h.db.NewInsert().Model(&link).Exec(ctx); err != nil {
 		return nil, huma.Error500InternalServerError("failed to create connect link")
@@ -274,23 +307,88 @@ func (h *ConnectLinksHandler) create(ctx context.Context, input *CreateConnectLi
 }
 
 func (h *ConnectLinksHandler) get(ctx context.Context, input *GetConnectLinkInput) (*ConnectLinkOutput, error) {
-	if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelConnect); err != nil {
-		return nil, err
-	}
-	var link models.ConnectLink
-	err := h.db.NewSelect().Model(&link).Where("id = ? AND workspace_id = ?", input.ID, input.WorkspaceID).Scan(ctx)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, huma.Error404NotFound("Connect link not found.")
-	}
+	link, err := h.workspaceLink(ctx, input)
 	if err != nil {
-		return nil, huma.Error500InternalServerError("failed to load connect link")
+		return nil, err
 	}
 	return &ConnectLinkOutput{Body: connectLinkResponse(link, h.now())}, nil
 }
 
+func (h *ConnectLinksHandler) workspaceLink(ctx context.Context, input *GetConnectLinkInput) (models.ConnectLink, error) {
+	var link models.ConnectLink
+	if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelConnect); err != nil {
+		return link, err
+	}
+	err := h.db.NewSelect().Model(&link).Where("id = ? AND workspace_id = ?", input.ID, input.WorkspaceID).Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return link, huma.Error404NotFound("Connect link not found.")
+	}
+	if err != nil {
+		return link, huma.Error500InternalServerError("failed to load connect link")
+	}
+	return link, nil
+}
+
+// list shows the addresses of links that still work: whoever may read them may
+// also make new ones.
+func (h *ConnectLinksHandler) list(ctx context.Context, input *ListConnectLinksInput) (*ConnectLinksOutput, error) {
+	if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelConnect); err != nil {
+		return nil, err
+	}
+	var links []models.ConnectLink
+	if err := h.db.NewSelect().Model(&links).Where("workspace_id = ?", input.WorkspaceID).
+		Order("created_at DESC", "id").Limit(connectLinksShown).Scan(ctx); err != nil {
+		return nil, huma.Error500InternalServerError("failed to load connect links")
+	}
+	now := h.now()
+	out := &ConnectLinksOutput{}
+	out.Body.Items = make([]ConnectLink, 0, len(links))
+	for _, link := range links {
+		item := connectLinkResponse(link, now)
+		if item.Status != connectLinkExpired && item.Status != connectLinkConnected {
+			token, err := h.oauth.crypto.Decrypt(link.TokenEncrypted)
+			if err != nil {
+				return nil, huma.Error500InternalServerError("failed to load connect links")
+			}
+			item.URL = h.oauth.connectPageURL(token)
+		}
+		out.Body.Items = append(out.Body.Items, item)
+	}
+	out.Body.Platforms = []string{}
+	for _, name := range connectLinkPlatforms {
+		if h.platformAvailable(ctx, input.WorkspaceID, name) {
+			out.Body.Platforms = append(out.Body.Platforms, name)
+		}
+	}
+	return out, nil
+}
+
+// revoke lets a link expire now, so everything that asks whether it still works
+// answers as for any other expired link.
+func (h *ConnectLinksHandler) revoke(ctx context.Context, input *GetConnectLinkInput) (*struct{}, error) {
+	link, err := h.workspaceLink(ctx, input)
+	if err != nil {
+		return nil, err
+	}
+	now := h.now()
+	if _, err := h.db.NewUpdate().Model((*models.ConnectLink)(nil)).
+		Set("expires_at = ?", now).Set("updated_at = ?", now).
+		Where("id = ? AND status <> ? AND expires_at > ?", link.ID, connectLinkConnected, now).Exec(ctx); err != nil {
+		return nil, huma.Error500InternalServerError("failed to revoke connect link")
+	}
+	link, err = h.workspaceLink(ctx, input)
+	if err != nil {
+		return nil, err
+	}
+	if link.Status == connectLinkConnected {
+		return nil, huma.Error409Conflict("This link has already been used.")
+	}
+	return nil, nil
+}
+
 func connectLinkStatus(link models.ConnectLink, now time.Time) string {
 	if link.Status != connectLinkConnected && !now.Before(link.ExpiresAt) {
-		return "expired"
+		return connectLinkExpired
 	}
 	return link.Status
 }
@@ -327,7 +425,7 @@ func (h *ConnectLinksHandler) openLink(ctx context.Context, token string) (model
 		return link, err
 	}
 	switch connectLinkStatus(link, h.now()) {
-	case "expired":
+	case connectLinkExpired:
 		return link, huma.Error409Conflict("This link has expired. Ask for a new one.")
 	case connectLinkConnected:
 		return link, huma.Error409Conflict("This link has already been used.")
@@ -362,7 +460,7 @@ func (h *ConnectLinksHandler) page(ctx context.Context, input *ConnectPageInput)
 	if parsed, err := url.Parse(link.ReturnURL); err == nil {
 		out.ReturnHost = parsed.Host
 	}
-	if status == "expired" || status == connectLinkConnected {
+	if status == connectLinkExpired || status == connectLinkConnected {
 		out.Accounts = h.pageAccounts(ctx, link)
 		return &ConnectPageOutput{Body: out}, nil
 	}
@@ -482,8 +580,12 @@ func (h *ConnectLinksHandler) selectAccounts(ctx context.Context, input *SelectC
 	return h.page(ctx, &ConnectPageInput{Token: input.Token, ConnectCookie: input.ConnectCookie})
 }
 
-// connectReturnURL is the customer's return URL with the result added.
+// connectReturnURL is the customer's return URL with the result added; empty
+// for a link without one.
 func connectReturnURL(link models.ConnectLink) string {
+	if link.ReturnURL == "" {
+		return ""
+	}
 	parsed, err := url.Parse(link.ReturnURL)
 	if err != nil {
 		return link.ReturnURL
