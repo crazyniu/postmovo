@@ -708,6 +708,8 @@ export interface EngagementItem {
   liked: boolean;
   parent_remote_id: string;
   platform: string;
+  prepared_reply?: string;
+  prepared_reply_by?: string;
   provider_post_url?: string;
   publication_excerpt?: string;
   publication_id?: string;
@@ -716,6 +718,8 @@ export interface EngagementItem {
   remote_created_at?: string;
   remote_id: string;
   rendition_id?: string;
+  replied_at?: string;
+  reply_body?: string;
   reply_job_id?: string;
   reply_operation_state?: string;
   social_account_id: string;
