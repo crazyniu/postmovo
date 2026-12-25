@@ -77,7 +77,7 @@
 	const called = $derived(calls.data ?? []);
 
 	const filter = $state<LogFilter>({
-		// A webhook's "View logs" names its host in the address.
+		// A webhook's "View logs" names it in the address.
 		search: page.url.searchParams.get('search') ?? '',
 		period: 'week',
 		tones: [],
@@ -87,7 +87,7 @@
 		logEntries(
 			sent,
 			called,
-			new Map((webhooks.data?.webhooks ?? []).map((webhook) => [webhook.id, webhook.url]))
+			new Map((webhooks.data?.webhooks ?? []).map((webhook) => [webhook.id, webhook]))
 		)
 	);
 	// The period ends when the answers came in, not at every redraw.

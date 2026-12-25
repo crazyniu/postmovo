@@ -7,6 +7,7 @@ import { queryClient } from '#lib/query/client.ts';
 import { queryGET } from '#lib/query/transport.ts';
 
 export type Webhook = components['schemas']['Webhook'];
+export type WebhookHeader = components['schemas']['WebhookHeader'];
 export type WebhookDelivery = components['schemas']['WebhookDelivery'];
 
 const webhooksKey = (workspaceId: string) => ['postmovo', 'webhooks', workspaceId] as const;
@@ -63,13 +64,60 @@ function refresh(workspaceId: string) {
 	void queryClient.invalidateQueries({ queryKey: webhooksKey(workspaceId) });
 }
 
-/** Adds an endpoint and returns its signing secret, which is shown only now. */
-export async function createWebhook(workspaceId: string, url: string, events: string[]) {
+export interface WebhookDraft {
+	name: string;
+	url: string;
+	events: string[];
+	headers: WebhookHeader[];
+}
+
+/** An endpoint with its signing secret, which the server says only once. */
+export interface IssuedSecret {
+	webhook: Webhook;
+	secret: string;
+}
+
+export async function createWebhook(
+	workspaceId: string,
+	draft: WebhookDraft
+): Promise<IssuedSecret | undefined> {
 	try {
 		const { data } = await ensure(
-			client.POST('/webhooks', { body: { workspace_id: workspaceId, url, events } })
+			client.POST('/webhooks', { body: { workspace_id: workspaceId, ...draft } })
 		);
-		return data?.secret ?? '';
+		return data && { webhook: data, secret: data.secret };
+	} finally {
+		refresh(workspaceId);
+	}
+}
+
+/** Replaces the signing secret; the old one stops at once. */
+export async function renewWebhookSecret(
+	workspaceId: string,
+	id: string
+): Promise<IssuedSecret | undefined> {
+	const { data } = await ensure(
+		client.POST('/webhooks/{id}/secret', {
+			params: { path: { id } },
+			body: { workspace_id: workspaceId }
+		})
+	);
+	return data && { webhook: data, secret: data.secret };
+}
+
+/** Sends one test event now and returns what the endpoint answered. */
+export async function testWebhook(
+	workspaceId: string,
+	id: string
+): Promise<WebhookDelivery | undefined> {
+	try {
+		const { data } = await ensure(
+			client.POST('/webhooks/{id}/test', {
+				params: { path: { id } },
+				body: { workspace_id: workspaceId }
+			})
+		);
+		return data;
 	} finally {
 		refresh(workspaceId);
 	}
@@ -78,7 +126,7 @@ export async function createWebhook(workspaceId: string, url: string, events: st
 export async function updateWebhook(
 	workspaceId: string,
 	id: string,
-	change: { url?: string; events?: string[]; enabled?: boolean }
+	change: Partial<WebhookDraft> & { enabled?: boolean }
 ) {
 	try {
 		await ensure(

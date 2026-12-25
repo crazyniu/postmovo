@@ -561,7 +561,8 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 	if !webhook.Enabled {
 		return s.recordOutcome(ctx, webhook.ID, delivery, StatusCancelled, 0, "the webhook is turned off")
 	}
-	if delivery, err = s.claim(ctx, delivery.ID); err != nil {
+	delivery, err := s.claim(ctx, delivery.ID)
+	if err != nil {
 		return err
 	}
 	status, sendErr := s.send(ctx, webhook, delivery)

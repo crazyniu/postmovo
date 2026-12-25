@@ -14,8 +14,15 @@
 	import ActionButtons from '../kit/action-buttons.svelte';
 	import type { MoreAction } from '../kit/actions.ts';
 	import CopyLine from '../kit/copy-line.svelte';
-	import { createWebhook, updateWebhook, type Webhook } from './api.ts';
+	import { createWebhook, updateWebhook, type IssuedSecret, type Webhook } from './api.ts';
 	import { eventDescription, eventGroups } from './events.ts';
+	import {
+		headerDrafts,
+		headersComplete,
+		headersToSend,
+		type HeaderDraft
+	} from './header-drafts.ts';
+	import HeaderFields from './header-fields.svelte';
 	import WebhookStatus from './webhook-status.svelte';
 
 	let {
@@ -23,7 +30,9 @@
 		workspaceId,
 		webhook,
 		events,
-		actions
+		actions,
+		issued = $bindable(),
+		ontest
 	}: {
 		open?: boolean;
 		workspaceId: string;
@@ -32,22 +41,27 @@
 		/** The events the server offers. */
 		events: readonly string[];
 		actions: readonly MoreAction[];
+		/** A secret that was just made: the drawer shows it instead of the form. */
+		issued?: IssuedSecret;
+		ontest: (webhook: Webhook) => void;
 	} = $props();
 
 	const uid = $props.id();
 	const groups = $derived(eventGroups(events));
+	let name = $state('');
 	let url = $state('');
+	let headers = $state<HeaderDraft[]>([]);
 	let chosen = $state<string[]>([]);
 	let busy = $state(false);
 	let failure = $state('');
-	let secret = $state('');
 
 	const id = $derived(webhook?.id ?? '');
 	$effect(() => {
 		void id;
 		if (!open) return;
 		untrack(() => {
-			secret = '';
+			name = webhook?.name ?? '';
+			headers = headerDrafts(webhook?.header_names);
 			url = webhook?.url ?? '';
 			chosen = webhook
 				? [...(webhook.events ?? [])]
@@ -56,6 +70,7 @@
 		});
 	});
 
+	const complete = $derived(Boolean(url.trim()) && chosen.length > 0 && headersComplete(headers));
 	const isChosen = (event: string) => chosen.includes(event);
 	function choose(some: readonly string[], on: boolean) {
 		chosen = events.filter((event) => (some.includes(event) ? on : isChosen(event)));
@@ -63,17 +78,19 @@
 
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
-		if (busy || !url.trim() || !chosen.length) return;
+		if (busy || !complete) return;
 		busy = true;
 		failure = '';
 		try {
-			if (webhook) {
-				await updateWebhook(workspaceId, webhook.id, { url: url.trim(), events: chosen });
-				open = false;
-			} else {
-				secret = await createWebhook(workspaceId, url.trim(), chosen);
-				if (!secret) open = false;
-			}
+			const draft = {
+				name: name.trim(),
+				url: url.trim(),
+				events: chosen,
+				headers: headersToSend(headers)
+			};
+			if (webhook) await updateWebhook(workspaceId, webhook.id, draft);
+			else issued = await createWebhook(workspaceId, draft);
+			if (!issued) open = false;
 		} catch (cause) {
 			failure = toUserMessage(cause, m.postmovo_webhooks_save_failed());
 		} finally {
@@ -87,9 +104,10 @@
 
 <Drawer.Root bind:open>
 	<Drawer.Content data-testid="webhook-drawer">
-		{#if secret}
+		{#if issued}
+			{@const { webhook: made, secret } = issued}
 			<Drawer.Header
-				title={m.postmovo_webhooks_added()}
+				title={webhook ? m.postmovo_webhooks_secret_new() : m.postmovo_webhooks_added()}
 				description={m.postmovo_webhooks_secret_hint()}
 			/>
 			<Drawer.Body>
@@ -100,6 +118,11 @@
 				/>
 			</Drawer.Body>
 			<Drawer.Footer>
+				{#if made.enabled}
+					<Button variant="outline" onclick={() => ontest(made)}
+						>{m.postmovo_webhooks_test()}</Button
+					>
+				{/if}
 				<Button onclick={() => (open = false)}>{m.common_done()}</Button>
 			</Drawer.Footer>
 		{:else}
@@ -111,6 +134,13 @@
 			/>
 			<form class="contents" onsubmit={save}>
 				<Drawer.Body>
+					<div class="grid gap-1.5">
+						<Label for={`${uid}-name`}>
+							{m.media_sort_name()}
+							<span class="font-normal text-muted-foreground">({m.common_optional()})</span>
+						</Label>
+						<Input id={`${uid}-name`} bind:value={name} maxlength={60} autocomplete="off" />
+					</div>
 					<div class="grid gap-1.5">
 						<Label for={`${uid}-url`}>{m.postmovo_webhooks_url()}</Label>
 						<Input
@@ -175,13 +205,14 @@
 							</div>
 						{/each}
 					</Field.Set>
+					<HeaderFields bind:headers />
 					{#if failure}<InlineNotice tone="error" message={failure} />{/if}
 				</Drawer.Body>
 				<Drawer.Footer>
 					<Button type="button" variant="outline" onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
-					<Button type="submit" disabled={busy || !url.trim() || !chosen.length}
+					<Button type="submit" disabled={busy || !complete}
 						>{webhook ? m.common_save() : m.postmovo_webhooks_add()}</Button
 					>
 				</Drawer.Footer>

@@ -45,7 +45,11 @@ const calls = [
 		created_at: '2026-12-20T11:00:00Z'
 	}
 ];
-const entries = logEntries(deliveries, calls, new Map([['w1', 'https://hooks.example.com/in']]));
+const entries = logEntries(
+	deliveries,
+	calls,
+	new Map([['w1', { name: '', url: 'https://hooks.example.com/in' }]])
+);
 const all: LogFilter = { search: '', period: 'week', tones: [], kinds: [] };
 
 describe('the logs', () => {

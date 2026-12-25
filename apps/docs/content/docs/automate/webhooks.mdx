@@ -20,7 +20,8 @@ A webhook tells your server about an event when it happens, so you do not poll t
     In PostMovo, choose **Webhooks** in the sidebar, then **Add endpoint**.
   </Step>
   <Step title="Enter the address and choose events.">
-    Enter your **Endpoint URL**. Choose the events to receive, or **All events**.
+    Enter your **Endpoint URL** and choose the events to receive. A **Name** tells several endpoints
+    apart. If your server asks for a key, add it under **Headers**.
   </Step>
   <Step title="Copy the signing secret.">
     The secret starts with `whsec_` and is shown once. Store it where your server can read it.
@@ -84,6 +85,10 @@ A post event looks like this:
 | `channel.disconnected` | `account_id`, `platform`, `username`, `reason`, for example `auth_expired`                                          |
 | `connection.completed` | `connect_link_id`, `account_ids`                                                                                    |
 | `comment.received`     | `comment_id`, `account_id`, `platform`, `remote_id`, `parent_remote_id`, `author_name`, `author_handle`, `text`     |
+
+## Add your own headers
+
+An endpoint can send up to 10 headers of yours with every request, for example an `Authorization` header that your server or automation tool checks. PostMovo stores the values encrypted and never shows them again. To change one, enter a new value. When your address redirects to another host, PostMovo leaves these headers out.
 
 ## Verify the signature
 
@@ -158,6 +163,8 @@ def postmovo_webhook():
 
 Reject a request whose signature does not match or whose timestamp is older than a few minutes.
 
+If the secret is lost or someone else has seen it, choose **New signing secret** in the endpoint's menu. The old one stops at once, and every later request is signed with the new one.
+
 ## Respond and retry
 
 - Answer with any `2xx` status within 15 seconds. Do slow work after you answer.
@@ -167,7 +174,9 @@ Reject a request whose signature does not match or whose timestamp is older than
 
 ## Send a test event
 
-`POST /webhooks/{id}/test` sends one signed `webhook.test` event at once and returns your server's answer in `status`, `response_status` and `last_error`:
+Choose **Send test event** in the endpoint's menu. PostMovo sends it at once and says what your server answered.
+
+From the API, `POST /webhooks/{id}/test` sends one signed `webhook.test` event at once and returns your server's answer in `status`, `response_status` and `last_error`:
 
 ```sh
 curl https://api.postmovo.com/v1/webhooks/$WEBHOOK_ID/test \
