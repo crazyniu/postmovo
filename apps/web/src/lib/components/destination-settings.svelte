@@ -288,6 +288,12 @@
 		return (valueAsString(setting.key) || defaultSelectOption(setting)) === 'UPLOAD';
 	}
 
+	function inboxNote(setting: SettingDefinition): string {
+		const ways = setting.options ?? [];
+		if (!ways.includes('UPLOAD')) return ways.map((way) => optionLabel(setting, way)).join();
+		return ways.length > 1 ? m.postmovo_tiktok_inbox_about() : m.postmovo_tiktok_only_way();
+	}
+
 	function changeText(setting: SettingDefinition, value: string): void {
 		// Threads refuses these two in a topic.
 		onChange(setting.key, setting.key === 'topic_tag' ? value.replaceAll(/[.&]/g, '') : value);
@@ -539,13 +545,13 @@
 						</code>
 					{/if}
 				{:else if setting.key === 'content_posting_method'}
-					{@const onlyWay = (setting.options ?? []).length < 2}
+					{@const otherWay = sendsToInbox(setting) ? 'DIRECT_POST' : 'UPLOAD'}
 					<SwitchRow
 						label={m.postmovo_tiktok_inbox()}
-						description={onlyWay ? m.postmovo_tiktok_only_way() : m.postmovo_tiktok_inbox_about()}
+						description={inboxNote(setting)}
 						checked={sendsToInbox(setting)}
-						disabled={onlyWay}
-						onchange={(on) => onChange(setting.key, on ? 'UPLOAD' : 'DIRECT_POST')}
+						disabled={!setting.options?.includes(otherWay)}
+						onchange={() => onChange(setting.key, otherWay)}
 					/>
 				{:else if control === 'optional_boolean'}
 					<Label for={fieldId(setting.key)}>{settingLabel(setting)}</Label>

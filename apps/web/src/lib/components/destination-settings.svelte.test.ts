@@ -716,6 +716,36 @@ describe('PostMovo settings of single networks', () => {
 		await expect.element(screen.getByRole('switch')).toBeChecked();
 	});
 
+	// A saved draft can hold a way TikTok no longer opens to the account. It
+	// stays as written until its author takes the one that is left.
+	it.each([
+		{ saved: 'DIRECT_POST', open: ['UPLOAD'], next: 'UPLOAD' },
+		{ saved: 'UPLOAD', open: ['DIRECT_POST'], next: 'DIRECT_POST' },
+		{ saved: 'DIRECT_POST', open: ['DIRECT_POST'], next: undefined },
+		{ saved: 'UPLOAD', open: ['UPLOAD'], next: undefined },
+		{ saved: 'UPLOAD', open: [], next: undefined }
+	])('moves a TikTok draft from $saved to $next when $open is open', async (state) => {
+		const onChange = vi.fn();
+		const screen = await render(DestinationSettings, {
+			props: {
+				account: { ...xAccount, platform: 'tiktok' },
+				settings: [setting('content_posting_method', 'Posting', { ...video, options: state.open })],
+				values: { content_posting_method: state.saved },
+				onChange
+			}
+		});
+		const inbox = screen.getByRole('switch');
+		if (state.saved === 'UPLOAD') await expect.element(inbox).toBeChecked();
+		else await expect.element(inbox).not.toBeChecked();
+		expect(onChange).not.toHaveBeenCalled();
+		if (!state.next) {
+			await expect.element(inbox).toBeDisabled();
+			return;
+		}
+		await inbox.click();
+		expect(onChange).toHaveBeenCalledExactlyOnceWith('content_posting_method', state.next);
+	});
+
 	it('completes a web address when the field is left', async () => {
 		const onChange = vi.fn();
 		const screen = await render(DestinationSettings, {
