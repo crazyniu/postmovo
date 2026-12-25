@@ -130,6 +130,9 @@ type Services struct {
 	AccountDeletions   *accountdeletion.Service
 	PhoneStores        *postmovostores.Service
 	PlanWatch          *postmovoplanwatch.Service
+	// ReconnectSweep lets posts go on, or fail, that wait for their channel to
+	// be reconnected.
+	ReconnectSweep func(context.Context) error
 }
 
 type jobTypeHandler interface {
@@ -198,6 +201,9 @@ func (w *BackgroundWorker) registerExecutors() {
 		return s.PhoneStores.Check(ctx)
 	})
 	add(jobregistry.ExecutePostmovoPlans, true, byType(s.PlanWatch))
+	add(jobregistry.ExecutePostmovoReconnects, s.ReconnectSweep != nil, func(ctx context.Context, _ *models.Job) error {
+		return s.ReconnectSweep(ctx)
+	})
 	// Builds and suggestions always have an executor: without their runtime
 	// they fail with a retryable unavailable error instead of stalling the lane.
 	add(jobregistry.ExecutePublicationBuild, true, func(ctx context.Context, job *models.Job) error {

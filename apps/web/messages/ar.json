@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "تعذّرت إضافة المنشور إلى قائمة الانتظار.",
 	"postmovo_publish_created_with": "أُنشئ باستخدام {app}",
 	"postmovo_publish_reconnect_banner": "فقد PostMovo إمكانية الوصول إلى {channel}. لا يمكن نشر منشوراته حتى تحدّث الاتصال.",
-	"postmovo_publish_reconnect_warning": "أعد ربط القناة وإلا سيفشل نشر هذا المنشور",
 	"postmovo_publish_reconnect_channel": "إعادة ربط القناة",
 	"postmovo_publish_checking": "جارٍ التحقق مع {platform}",
 	"postmovo_publish_checking_hint": "لم تؤكد {platform} النتيجة. نتحقق قبل إعادة المحاولة حتى لا يُنشر المنشور مرتين.",

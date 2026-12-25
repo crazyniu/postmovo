@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "Не удалось добавить пост в очередь.",
 	"postmovo_publish_created_with": "Создано с помощью {app}",
 	"postmovo_publish_reconnect_banner": "PostMovo потерял доступ к {channel}. Посты не будут публиковаться, пока вы не обновите подключение.",
-	"postmovo_publish_reconnect_warning": "Подключите канал заново, иначе этот пост не опубликуется",
 	"postmovo_publish_reconnect_channel": "Подключить канал заново",
 	"postmovo_publish_checking": "Проверяем в {platform}",
 	"postmovo_publish_checking_hint": "{platform} не подтвердил результат. Перед повторной попыткой мы проверим его, чтобы не опубликовать пост дважды.",

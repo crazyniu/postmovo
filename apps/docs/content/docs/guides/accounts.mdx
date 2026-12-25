@@ -100,7 +100,7 @@ Select a channel in **Connections** to see whether its sign-in works, when it ex
 
 A network can end PostMovo's access, for example after a password change. The channel then reads **Needs reconnection** in **Connections**, and a red line above every page says that its posts can't go out.
 
-Choose **Reconnect** and sign in with the same account. The channel keeps its queue and its posting times. A post that failed while the channel was disconnected can be sent again with **Retry**.
+Choose **Reconnect** and sign in with the same account. The channel keeps its queue and its posting times. Scheduled posts wait for the channel: when it works again, those whose time has passed get its next free posting times. A post still waiting 7 days after its time fails, and you can send it again with **Retry**. So does a post you publish right away on a channel that needs reconnecting.
 
 ## Pause or disconnect a channel
 

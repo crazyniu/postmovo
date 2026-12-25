@@ -30,6 +30,8 @@ func TestAccountsSayWhenAnActiveChannelNeedsReconnecting(t *testing.T) {
 	_, err = db.NewInsert().Model(&[]models.SocialAccount{
 		{ID: "healthy", WorkspaceID: "workspace-1", Platform: "youtube", AccountID: "a", AccessTokenEnc: []byte{}, IsActive: true},
 		{ID: "expired", WorkspaceID: "workspace-1", Platform: "youtube", AccountID: "b", AccessTokenEnc: []byte{}, IsActive: true, PreflightFailure: "auth_expired"},
+		// What the regular check of a channel stores.
+		{ID: "refused", WorkspaceID: "workspace-1", Platform: "youtube", AccountID: "d", AccessTokenEnc: []byte{}, IsActive: true, PreflightFailure: "authentication"},
 		// A check that could not decide says nothing about the sign-in.
 		{ID: "unsure", WorkspaceID: "workspace-1", Platform: "youtube", AccountID: "c", AccessTokenEnc: []byte{}, IsActive: true, PreflightFailure: "unknown"},
 	}).Exec(ctx)
@@ -42,10 +44,10 @@ func TestAccountsSayWhenAnActiveChannelNeedsReconnecting(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	var listed []AccountResponse
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &listed))
-	require.Len(t, listed, 3)
+	require.Len(t, listed, 4)
 	got := map[string]bool{}
 	for _, account := range listed {
 		got[account.ID] = account.NeedsReconnect
 	}
-	require.Equal(t, map[string]bool{"healthy": false, "expired": true, "unsure": false}, got)
+	require.Equal(t, map[string]bool{"healthy": false, "expired": true, "refused": true, "unsure": false}, got)
 }

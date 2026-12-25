@@ -1943,7 +1943,7 @@
 	"postmovo_publish_queue_failed": "无法将帖子加入队列。",
 	"postmovo_publish_created_with": "由 {app} 创建",
 	"postmovo_publish_reconnect_banner": "PostMovo 失去了对 {channel} 的访问权限。刷新连接前，它的帖子无法发出。",
-	"postmovo_publish_reconnect_warning": "请重新连接该渠道，否则这篇帖子会发布失败",
+	"postmovo_publish_reconnect_waits": "等你重新连接渠道后发布",
 	"postmovo_publish_reconnect_channel": "重新连接渠道",
 	"postmovo_publish_checking": "正在向 {platform} 确认",
 	"postmovo_publish_checking_hint": "{platform} 没有确认结果。我们会先核实再重试，避免重复发布。",

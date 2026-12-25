@@ -11,7 +11,8 @@ import (
 
 // waitsForPerson reports whether a due destination is not sent now: its channel
 // is paused, a person posts it themselves and is reminded here, nothing pays
-// for the channel, or a YouTube video waits for their approval (PostMovo).
+// for the channel, a YouTube video waits for their approval, or the channel has
+// to be reconnected first (PostMovo).
 func (s *Service) waitsForPerson(ctx context.Context, publication *models.Publication, rendition *models.Rendition, receipt *models.PublicationAuthorization) (bool, error) {
 	held, err := s.heldByPausedQueue(ctx, rendition, receipt)
 	if err != nil || held {
@@ -25,7 +26,11 @@ func (s *Service) waitsForPerson(ctx context.Context, publication *models.Public
 	if err != nil || held {
 		return held, err
 	}
-	return s.waitsForApproval(ctx, publication, rendition, receipt)
+	held, err = s.waitsForApproval(ctx, publication, rendition, receipt)
+	if err != nil || held {
+		return held, err
+	}
+	return s.waitsForReconnect(ctx, rendition, receipt)
 }
 
 // remindPerson tells the author that a destination they post themselves is due

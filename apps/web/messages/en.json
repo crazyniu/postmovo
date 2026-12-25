@@ -2234,7 +2234,7 @@
 	"postmovo_publish_queue_failed": "Could not add the post to the queue.",
 	"postmovo_publish_created_with": "Created with {app}",
 	"postmovo_publish_reconnect_banner": "PostMovo lost access to {channel}. Its posts can’t go out until you refresh the connection.",
-	"postmovo_publish_reconnect_warning": "Reconnect the channel or this post will fail",
+	"postmovo_publish_reconnect_waits": "Waits until you reconnect the channel",
 	"postmovo_publish_reconnect_channel": "Reconnect channel",
 	"postmovo_publish_checking": "Checking with {platform}",
 	"postmovo_publish_checking_hint": "{platform} didn’t confirm the result. We check before retrying so it isn’t posted twice.",

@@ -89,7 +89,7 @@ export function postRow(
 				return account !== undefined && channelNeedsReconnect(account);
 			})
 		)
-			warning = m.postmovo_publish_reconnect_warning();
+			warning = m.postmovo_publish_reconnect_waits();
 		else if (has((id) => paused.has(id))) warning = m.postmovo_queue_paused_chip();
 	}
 	if (renditions.some(awaitsVideoApproval))

@@ -48,6 +48,9 @@ const (
 	// hour for all of them and at once for one whose plan changed.
 	TypePostmovoPlanSweep   = "postmovo_plan_sweep"
 	TypePostmovoPlanChanged = "postmovo_plan_changed"
+	// PostMovo fork: posts that wait for their channel to be reconnected go on
+	// once it works again, and fail when that takes too long.
+	TypePostmovoReconnectSweep = "postmovo_reconnect_sweep"
 	// PostMovo fork: one notification sent to one phone.
 	TypePostmovoPush = "postmovo_push"
 	// PostMovo fork: a later reminder of a post the person posts themselves.
@@ -83,6 +86,7 @@ const (
 	ExecutePostmovoAccounts      ExecutionKind = "postmovo_account_deletion"
 	ExecutePostmovoStoreCheck    ExecutionKind = "postmovo_store_check"
 	ExecutePostmovoPlans         ExecutionKind = "postmovo_plans"
+	ExecutePostmovoReconnects    ExecutionKind = "postmovo_reconnects"
 )
 
 // FailurePolicy describes how the runtime interprets an execution error.
@@ -232,6 +236,10 @@ var definitions = withRuntimePolicy(map[string]Definition{
 	TypePostmovoPlanSweep: {
 		Type: TypePostmovoPlanSweep, DefaultMaxAttempts: 3, Recurrence: time.Hour,
 		Execution: ExecutePostmovoPlans, Failure: FailureDefault, Recovery: RecoveryRequeue,
+	},
+	TypePostmovoReconnectSweep: {
+		Type: TypePostmovoReconnectSweep, DefaultMaxAttempts: 3, Recurrence: 2 * time.Minute,
+		Execution: ExecutePostmovoReconnects, Failure: FailureDefault, Recovery: RecoveryRequeue,
 	},
 	TypePostmovoPlanChanged:  definition(TypePostmovoPlanChanged, 5, ExecutePostmovoPlans, FailureDefault, RecoveryRequeue),
 	TypePostmovoPush:         definition(TypePostmovoPush, 5, ExecuteNotification, FailureDefault, RecoveryRequeue),
