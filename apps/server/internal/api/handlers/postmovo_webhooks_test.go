@@ -72,6 +72,29 @@ func TestWorkspaceWebhooks(t *testing.T) {
 	require.False(t, changed.Enabled)
 	require.Equal(t, []string{"post.scheduled"}, changed.Events)
 
+	// A name and headers of its own: the answer never repeats a header's value.
+	rec = srv.patchJSON(t, "/api/v1/webhooks/"+id, map[string]any{
+		"workspace_id": "ws-1", "name": "Shop", "headers": []map[string]string{{"name": "X-Key", "value": "hidden-value"}},
+	}, "web-token")
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	require.NotContains(t, rec.Body.String(), "hidden-value")
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &changed))
+	require.Equal(t, "Shop", changed.Name)
+	require.Equal(t, []string{"X-Key"}, changed.HeaderNames)
+
+	renew := func(token string) (int, map[string]any) {
+		rec := srv.postJSON(t, "/api/v1/webhooks/"+id+"/secret", map[string]any{"workspace_id": "ws-1"}, token)
+		var out map[string]any
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		return rec.Code, out
+	}
+	code, _ = renew("viewer-token")
+	require.Equal(t, http.StatusForbidden, code)
+	code, renewed := renew("web-token")
+	require.Equal(t, http.StatusOK, code, renewed)
+	require.Regexp(t, `^whsec_`, renewed["secret"])
+	require.NotEqual(t, created["secret"], renewed["secret"])
+
 	rec = srv.getJSON(t, "/api/v1/webhooks/deliveries?workspace_id=ws-1", "web-token")
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	var deliveries struct{ Deliveries []WebhookDelivery }
