@@ -38,12 +38,12 @@ describe('the state of a post in the lists', () => {
 	it('says what a network left out of a published post', () => {
 		const sent = post('published', 'published');
 		const [first] = sent.renditions ?? [];
-		if (first) first.error_message = 'YouTube published the video without your caption file.';
+		if (first) first.error_message = 'The network left the captions out.';
 		const row = postRow({ ...sent, status: 'published' }, context);
 		expect([row.status, row.error, row.warning]).toEqual([
 			'Published',
 			'',
-			'YouTube published the video without your caption file.'
+			'The network left the captions out.'
 		]);
 	});
 
