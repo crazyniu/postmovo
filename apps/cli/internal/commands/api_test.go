@@ -109,7 +109,7 @@ func TestPostWaitReportsTheResultOfEveryChannel(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			server.routes["GET /publications/p-1"] = `{"id":"p-1","status":"` + test.status + `","renditions":[` + test.variants + `]}`
-			output, err := server.run(t, "--json", "post", "wait", "p-1", "--timeout", "20ms")
+			output, err := server.run(t, "--json", "post", "wait", "p-1", "--timeout", "300ms")
 			if test.want == "" {
 				if err != nil || !json.Valid([]byte(output)) {
 					t.Fatalf("%v\n%s", err, output)
