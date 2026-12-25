@@ -13,6 +13,7 @@ import (
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/lifecycle"
+	"github.com/openpost/backend/internal/services/publishrecovery"
 )
 
 // reconnectWait is how long after its time a planned post waits for its channel
@@ -86,8 +87,35 @@ func (s *Service) failNotReconnected(ctx context.Context, postID string, receipt
 	failure := deliveryfailure.NotReconnected()
 	var failed []string
 	if err := s.fencedTx(ctx, func(ctx context.Context, tx bun.Tx) error {
+		// The snapshot can be stale after a concurrent reschedule or queue
+		// release. Re-read the current wait and due time under the post lock.
+		if err := publishrecovery.LockPublicationRow(ctx, tx, postID); err != nil {
+			return err
+		}
+		ids := make([]string, 0, len(receipts))
+		for _, receipt := range receipts {
+			ids = append(ids, receipt.RenditionID)
+		}
+		var current []models.Rendition
+		if err := tx.NewSelect().Model(&current).Column("rendition.id").
+			Join("JOIN publications AS post ON post.id = rendition.publication_id").
+			Join("JOIN social_accounts AS account ON account.id = rendition.social_account_id").
+			Where("rendition.publication_id = ? AND rendition.id IN (?)", postID, bun.List(ids)).
+			Where("rendition.status = ? AND rendition.reconnect_wait_at IS NOT NULL", models.RenditionStatusScheduled).
+			Where("COALESCE(rendition.schedule_override, post.scheduled_at) <= ?", time.Now().UTC().Add(-reconnectWait)).
+			Where("NOT (account.is_active = ? AND COALESCE(account.preflight_failure, '') NOT IN (?))", true, bun.List(deliveryfailure.ReconnectKinds)).
+			Scan(ctx); err != nil {
+			return err
+		}
+		eligible := make([]models.PublicationAuthorization, 0, len(current))
+		for _, rendition := range current {
+			eligible = append(eligible, models.PublicationAuthorization{RenditionID: rendition.ID})
+		}
+		if len(eligible) == 0 {
+			return nil
+		}
 		var err error
-		failed, _, err = s.failScheduledRenditionsTx(ctx, tx, &publication, receipts, failure)
+		failed, _, err = s.failScheduledRenditionsTx(ctx, tx, &publication, eligible, failure)
 		return err
 	}); err != nil {
 		return err
