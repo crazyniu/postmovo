@@ -111,16 +111,22 @@ func newDiscordEventSaveCmd(update bool) *cobra.Command {
 			}
 		}
 		for flag, field := range map[string]struct{ key, value string }{"start": {"starts_at", start}, "end": {"ends_at", end}} {
+			if !cmd.Flags().Changed(flag) {
+				continue
+			}
 			moment, label, err := parseScheduleFlag(cmd, client, workspaceID, field.value, settings.Timezone)
 			if err != nil {
 				return fmt.Errorf("--%s: %w", flag, err)
 			}
+			// Unlike a post, an event cannot use the draft alias or clear
+			// a time by omitting it from an update that explicitly names it.
+			if moment == nil {
+				return fmt.Errorf("--%s must name an event time", flag)
+			}
 			if err := confirmNaturalSchedule(cfg.Yes, moment, label); err != nil {
 				return err
 			}
-			if moment != nil {
-				body[field.key] = moment.Format(time.RFC3339)
-			}
+			body[field.key] = moment.Format(time.RFC3339)
 		}
 		if len(body) == 0 {
 			return errors.New("name something to change, for example --start")
