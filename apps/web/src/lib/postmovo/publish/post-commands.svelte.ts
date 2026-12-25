@@ -114,7 +114,7 @@ export class PostCommands {
 		if (approval) return { id: 'review', label: m.nav_review(), icon: 'check', run: approval };
 		if (!canEdit || post.failure_dismissed_at) return undefined;
 		const renditions = post.renditions ?? [];
-		// Nothing goes out on a channel that is signed out, and nothing planned will.
+		// Nothing goes out on a channel that is signed out; a planned post waits for it.
 		const stopped = renditions.filter(
 			(item) =>
 				(item.status === 'failed' && !settlesItself(item)) ||
