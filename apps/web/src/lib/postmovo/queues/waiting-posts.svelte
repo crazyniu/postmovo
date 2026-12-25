@@ -49,14 +49,18 @@
 
 	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
 	const shownIds = $derived(new Set(shown.map((account) => account.id)));
+	// Each post as these channels' queues hold it: only what waits there, so its
+	// time, marks and place in the list are theirs. The post itself can have
+	// failed on another channel.
 	const posts = $derived.by(() => {
 		const all = (waiting.data?.pages ?? []).flatMap((page) => page.items);
 		return sortPosts(
-			all.filter((post) =>
-				(post.renditions ?? []).some(
+			all.flatMap((post) => {
+				const renditions = (post.renditions ?? []).filter(
 					(item) => item.status === 'scheduled' && shownIds.has(item.social_account_id)
-				)
-			),
+				);
+				return renditions.length ? [{ ...post, status: 'scheduled', renditions }] : [];
+			}),
 			'oldest'
 		);
 	});
