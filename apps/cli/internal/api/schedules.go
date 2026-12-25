@@ -9,6 +9,7 @@ import (
 type PostingSchedule struct {
 	ID             string `json:"id"`
 	WorkspaceID    string `json:"workspace_id"`
+	AccountID      string `json:"social_account_id,omitempty"`
 	UTCHour        int    `json:"utc_hour"`
 	UTCMinute      int    `json:"utc_minute"`
 	DayOfWeek      int    `json:"day_of_week"`
@@ -22,6 +23,7 @@ type PostingSchedule struct {
 
 type NextAvailableSlotInput struct {
 	WorkspaceID string
+	AccountID   string
 }
 
 type NextAvailableSlotOutput struct {
@@ -39,6 +41,7 @@ type CreatePostingScheduleInput struct {
 	LocalMinute    *int   `json:"local_minute,omitempty"`
 	LocalDayOfWeek *int   `json:"local_day_of_week,omitempty"`
 	Label          string `json:"label,omitempty"`
+	AccountID      string `json:"social_account_id,omitempty"`
 }
 
 type UpdatePostingScheduleInput struct {
@@ -54,8 +57,12 @@ type SuggestPostingScheduleOutput struct {
 	Message   string            `json:"message"`
 }
 
-func (c *Client) ListPostingSchedules(ctx context.Context, workspaceID string) ([]PostingSchedule, error) {
-	return getList[PostingSchedule](ctx, c, "/api/v1/posting-schedules", url.Values{"workspace_id": {workspaceID}})
+func (c *Client) ListPostingSchedules(ctx context.Context, workspaceID, accountID string) ([]PostingSchedule, error) {
+	query := url.Values{"workspace_id": {workspaceID}}
+	if accountID != "" {
+		query.Set("social_account_id", accountID)
+	}
+	return getList[PostingSchedule](ctx, c, "/api/v1/posting-schedules", query)
 }
 
 func (c *Client) CreatePostingSchedule(ctx context.Context, in CreatePostingScheduleInput) (*PostingSchedule, error) {
@@ -78,5 +85,9 @@ func (c *Client) SuggestPostingSchedule(ctx context.Context, workspaceID string,
 }
 
 func (c *Client) NextAvailableSlot(ctx context.Context, in NextAvailableSlotInput) (*NextAvailableSlotOutput, error) {
-	return doJSON[NextAvailableSlotOutput](ctx, c, http.MethodGet, "/api/v1/posting-schedules/next-slot?workspace_id="+url.QueryEscape(in.WorkspaceID), nil)
+	query := url.Values{"workspace_id": {in.WorkspaceID}}
+	if in.AccountID != "" {
+		query.Set("social_account_id", in.AccountID)
+	}
+	return doJSON[NextAvailableSlotOutput](ctx, c, http.MethodGet, "/api/v1/posting-schedules/next-slot?"+query.Encode(), nil)
 }

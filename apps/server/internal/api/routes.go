@@ -239,6 +239,9 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 		destinationOptionsHandler.SetTelegramChatOptions(deps.TelegramService)
 	}
 	destinationOptionsHandler.RegisterRoutes(api)
+	if deps.MCPHandler != nil {
+		deps.MCPHandler.SetChannelSettings(capabilityResolverHandler, destinationOptionsHandler)
+	}
 	publications.publication.RegisterRoutes(api)
 	publications.publication.RegisterScratchpadRoutes(api)
 	publications.publication.RegisterChannelQueueRoutes(api)
@@ -334,7 +337,11 @@ func RegisterHumaRoutes(api huma.API, deps RouteDeps) {
 	handlers.NewFeedbackHandler(deps.Authenticator, handlers.FeedbackAuthorFrom(deps.DB), deps.IdentityEmailSender,
 		ratelimit.NewShared(deps.DB), deps.AccountPolicy.SupportEmail, deps.PublicURL).RegisterRoutes(api)
 	handlers.NewPostTemplatesHandler(deps.DB, deps.Authenticator).RegisterRoutes(api)
-	handlers.NewFeedsHandler(deps.DB, deps.Authenticator, postmovofeeds.NewHTTPReader()).RegisterRoutes(api)
+	feedsHandler := handlers.NewFeedsHandler(deps.DB, deps.Authenticator, postmovofeeds.NewHTTPReader())
+	feedsHandler.RegisterRoutes(api)
+	if deps.MCPHandler != nil {
+		deps.MCPHandler.SetFeeds(feedsHandler)
+	}
 	handlers.NewWebhooksHandler(deps.DB, deps.Authenticator, deps.TokenEncryptor).RegisterRoutes(api)
 
 	handlers.RegisterSavedMentionRoutes(api, deps.DB, deps.Authenticator)

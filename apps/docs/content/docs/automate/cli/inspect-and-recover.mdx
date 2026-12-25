@@ -19,6 +19,12 @@ postmovo post events <post-id> --json
 postmovo jobs list --json
 ```
 
+To find a post, filter the list by its words, network or dates:
+
+```sh
+postmovo post list --search launch --platform youtube --from 2026-12-01 --before 2027-01-01
+```
+
 `scheduled`, `publishing` and a queued job are not final results. Check the variant for every channel. A failed one includes the network's error.
 
 ## Retry one channel

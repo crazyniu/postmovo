@@ -85,6 +85,13 @@ postmovo account disconnect <account-id> --yes
 in at the network; provider credentials stay on the server. Add `--wait` to wait
 for the result. Running it again for the same channel reconnects it.
 
+See what a network accepts, and look up its boards, playlists or channels:
+
+```sh
+postmovo account settings x
+postmovo account options youtube youtube_playlists --search launch
+```
+
 Upload and list workspace media:
 
 ```sh

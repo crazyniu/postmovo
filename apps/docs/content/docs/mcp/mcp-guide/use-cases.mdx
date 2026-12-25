@@ -13,18 +13,20 @@ icon: ListChecks
 
 Name the workspace in every prompt, say whether the assistant may change anything, and say where it must stop. You do not need to name tools; the table lists the likely ones.
 
-| Task                                                      | Access          | Main tools                                          |
-| --------------------------------------------------------- | --------------- | --------------------------------------------------- |
-| [Review a queue](#review-a-queue)                         | Read            | `list_posts`, the `review_schedule` prompt          |
-| [Check a channel is ready](#check-a-channel-is-ready)     | Read            | `list_accounts`, `get_provider_readiness`           |
-| [Save and use ideas](#save-and-use-ideas)                 | Read, then full | `list_scratchpad`, `create_scratchpad_item`         |
-| [Prepare a draft](#prepare-a-draft)                       | Full            | `list_media`, `create_post`                         |
-| [Add a post to the queue](#add-a-post-to-the-queue)       | Full            | `validate_post`, `add_post_to_queue`                |
-| [Schedule for an exact time](#schedule-for-an-exact-time) | Full            | `validate_post`, `update_post`, `schedule_post`     |
-| [Investigate a failed post](#investigate-a-failed-post)   | Read            | `list_posts`, `get_post`, `list_post_events`        |
-| [See what worked](#see-what-worked)                       | Read            | `get_analytics`, `get_post_metrics`                 |
-| [Connect a channel](#connect-a-channel)                   | Full            | `create_connect_link`, `get_connect_link`           |
-| [Work through comments](#work-through-comments)           | Read, then full | `list_inbox`, `get_inbox_item`, `act_on_inbox_item` |
+| Task                                                         | Access          | Main tools                                          |
+| ------------------------------------------------------------ | --------------- | --------------------------------------------------- |
+| [Review a queue](#review-a-queue)                            | Read            | `list_posts`, the `review_schedule` prompt          |
+| [Check a channel is ready](#check-a-channel-is-ready)        | Read            | `list_accounts`, `get_provider_readiness`           |
+| [Save and use ideas](#save-and-use-ideas)                    | Read, then full | `list_scratchpad`, `create_scratchpad_item`         |
+| [Prepare a draft](#prepare-a-draft)                          | Full            | `list_media`, `create_post`                         |
+| [Use a network's own settings](#use-a-networks-own-settings) | Full            | `get_channel_settings`, `list_channel_options`      |
+| [Ask for approval](#ask-for-approval)                        | Full            | `list_approvals`, `request_approval`                |
+| [Add a post to the queue](#add-a-post-to-the-queue)          | Full            | `validate_post`, `add_post_to_queue`                |
+| [Schedule for an exact time](#schedule-for-an-exact-time)    | Full            | `validate_post`, `update_post`, `schedule_post`     |
+| [Investigate a failed post](#investigate-a-failed-post)      | Read            | `list_posts`, `get_post`, `list_post_events`        |
+| [See what worked](#see-what-worked)                          | Read            | `get_analytics`, `get_post_metrics`                 |
+| [Connect a channel](#connect-a-channel)                      | Full            | `create_connect_link`, `get_connect_link`           |
+| [Work through comments](#work-through-comments)              | Read, then full | `list_inbox`, `get_inbox_item`, `act_on_inbox_item` |
 
 ## Review a queue
 
@@ -69,13 +71,29 @@ Open the draft in **Publish → Drafts** and check each channel's version before
   mention, but it never schedules or publishes.
 </Callout>
 
+## Use a network's own settings
+
+```text
+Prepare the Acme workspace's YouTube video draft: put it into the "Launches" playlist and the Science & Technology category. Stop after creating the draft.
+```
+
+`get_channel_settings` tells the assistant which settings the channel takes and which values they allow. `list_channel_options` finds what only the network knows, such as playlists, boards or Discord channels.
+
+## Ask for approval
+
+```text
+Send post post_123 to Ada for approval, with the note "Ready for Monday?".
+```
+
+`list_approvals` names the members who can approve and shows what waits and what a reviewer wants changed. The assistant cannot approve a post; the reviewer decides in PostMovo.
+
 ## Add a post to the queue
 
 ```text
 Validate post post_123. If it passes, add it to the queue. Tell me when each channel will publish it.
 ```
 
-`add_post_to_queue` gives every channel on the post that channel's next free posting time. It needs the post's current `expected_revision`, which the assistant reads with `get_post`.
+`add_post_to_queue` gives every channel on the post that channel's next free posting time. `list_posting_times` shows those times, and `save_posting_times` changes them. It needs the post's current `expected_revision`, which the assistant reads with `get_post`.
 
 ## Schedule for an exact time
 
@@ -83,7 +101,7 @@ Validate post post_123. If it passes, add it to the queue. Tell me when each cha
 Validate post post_123. If it passes, schedule it for Friday at 10:00 in my time zone. Report the saved time and the job state.
 ```
 
-The assistant validates with `validate_post`, saves the time with `update_post` (`scheduled_at`), then calls `schedule_post` with the current `expected_revision`. `suggest_next_slot` finds a free time when you do not give one. A YouTube video goes out at that time once you have [approved it in PostMovo](/guides/approvals#youtube-needs-your-approval).
+The assistant validates with `validate_post`, saves the time with `update_post` (`scheduled_at`), then calls `schedule_post` with the current `expected_revision`. `suggest_next_slot` finds a free time when you do not give one. To move a post on some channels only, the assistant uses `reschedule_variants`. A YouTube video goes out at that time once you have [approved it in PostMovo](/guides/approvals#youtube-needs-your-approval).
 
 If a write answers with `post.committed: true` and `post.details_unavailable: true`, PostMovo saved the change. The assistant should keep `post.id` and any `job_id`, and read the post with `get_post` before it tries another write.
 

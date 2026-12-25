@@ -77,13 +77,7 @@ func (h *PostingScheduleHandler) RegisterChannelQueueSettings(api huma.API) {
 		Tags:        []string{tagPostingSchedules},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403},
-	}, func(ctx context.Context, input *GetChannelQueueSettingsInput) (*ChannelQueueSettingsOutput, error) {
-		userID := middleware.GetUserID(ctx)
-		if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, userID, workspaceaccess.LevelRead); err != nil {
-			return nil, err
-		}
-		return h.channelQueueSettings(ctx, input.WorkspaceID, input.SocialAccountID)
-	})
+	}, h.getChannelQueueSettings)
 
 	huma.Register(api, huma.Operation{
 		OperationID: "update-channel-queue-settings",
@@ -109,6 +103,14 @@ func (h *PostingScheduleHandler) RegisterChannelQueueSettings(api huma.API) {
 		}
 		return h.channelQueueSettings(ctx, body.WorkspaceID, body.SocialAccountID)
 	})
+}
+
+func (h *PostingScheduleHandler) getChannelQueueSettings(ctx context.Context, input *GetChannelQueueSettingsInput) (*ChannelQueueSettingsOutput, error) {
+	userID := middleware.GetUserID(ctx)
+	if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, userID, workspaceaccess.LevelRead); err != nil {
+		return nil, err
+	}
+	return h.channelQueueSettings(ctx, input.WorkspaceID, input.SocialAccountID)
 }
 
 func requireQueueChannel(ctx context.Context, db bun.IDB, workspaceID, socialAccountID string) error {

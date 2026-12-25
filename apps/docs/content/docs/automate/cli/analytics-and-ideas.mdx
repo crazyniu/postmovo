@@ -51,7 +51,7 @@ postmovo idea move <idea-id> --column "In progress"
 postmovo idea draft <idea-id>
 ```
 
-`idea draft` makes a draft post from the text in `--content`. `postmovo idea column list` shows the columns of your board.
+`idea view` and `idea update` read and change one idea. `idea draft` makes a draft post from its draft text. `postmovo idea column list` shows the columns of your board.
 
 ## Tags and templates
 
@@ -63,6 +63,24 @@ postmovo template view <template-id>
 ```
 
 `tag set` replaces every tag on a post or an idea. Tags you leave out come off.
+
+## Reuse texts
+
+```sh
+postmovo snippet create --title "Hashtags" --content "#buildinpublic #saas"
+postmovo saved-reply create --title "Thanks" --content "Thank you for trying it!"
+```
+
+A snippet goes into posts, and `--in-new-posts` puts it into every new one. A saved reply answers comments. Both have `list`, `update` and `delete`.
+
+## Follow feeds
+
+```sh
+postmovo feed add https://example.com/blog
+postmovo feed items
+```
+
+`feed items` lists the newest articles of all feeds, or of one when you add its ID.
 
 ## Send events to your server
 

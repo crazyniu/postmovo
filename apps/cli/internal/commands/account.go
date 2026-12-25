@@ -24,6 +24,8 @@ func newAccountCmd() *cobra.Command {
 	cmd.AddCommand(newAccountListCmd())
 	cmd.AddCommand(newAccountConnectCmd())
 	cmd.AddCommand(newAccountConnectionCmd())
+	cmd.AddCommand(newAccountSettingsCmd())
+	cmd.AddCommand(newAccountOptionsCmd())
 	cmd.AddCommand(newAccountMentionsCmd())
 	cmd.AddCommand(newAccountRenameCmd())
 	cmd.AddCommand(newAccountDisconnectCmd())

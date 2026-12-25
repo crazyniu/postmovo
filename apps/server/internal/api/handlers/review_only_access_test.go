@@ -160,6 +160,14 @@ func TestReviewOnlyClientReadsOnlyTheirReviewScope(t *testing.T) {
 	require.NoError(t, oauth.ensureCanStartAccountConnection(t.Context(), "ws-2", "client-1"))
 }
 
+// A confined client works in the app; an assistant of theirs reads nothing.
+func TestReviewOnlyClientReadsNoApprovalsByMCP(t *testing.T) {
+	f := newReviewOnlyFixture(t, true)
+	f.srv.handler.auth = mcpScopeAuthenticator{"full": {UserID: "client-1", WorkspaceID: "ws-1", Scope: "mcp:full"}}
+	c := mcpToolCaller{t: t, srv: f.srv}
+	c.failed("list_approvals", map[string]any{}, "do not have access")
+}
+
 func TestReviewOnlyClientStillApproves(t *testing.T) {
 	f := newReviewOnlyFixture(t, true)
 	reviews, err := f.reviewsFor(t, f.sentToClient.ID)

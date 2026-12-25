@@ -25,30 +25,34 @@ Every command accepts these flags. Values you leave out come from the active pro
 
 ## Commands
 
-| Command                                       | What it does                                                     |
-| --------------------------------------------- | ---------------------------------------------------------------- |
-| [`postmovo account`](#postmovo-account)       | Manage connected social accounts                                 |
-| [`postmovo analytics`](#postmovo-analytics)   | Read post and channel numbers, and export them                   |
-| [`postmovo auth`](#postmovo-auth)             | Sign in, sign out and manage API keys                            |
-| [`postmovo completion`](#postmovo-completion) | Generate shell completion script                                 |
-| [`postmovo doctor`](#postmovo-doctor)         | Check local CLI configuration without contacting an instance     |
-| [`postmovo idea`](#postmovo-idea)             | Collect ideas, move them on the board and turn them into drafts  |
-| [`postmovo inbox`](#postmovo-inbox)           | Read and act on comments, incoming mentions and business reviews |
-| [`postmovo instance`](#postmovo-instance)     | Manage PostMovo instance profiles                                |
-| [`postmovo jobs`](#postmovo-jobs)             | List background jobs                                             |
-| [`postmovo link`](#postmovo-link)             | Create tracked links, QR codes and click reports                 |
-| [`postmovo media`](#postmovo-media)           | Upload and list media attachments                                |
-| [`postmovo post`](#postmovo-post)             | Create, list, view, update, schedule, and publish posts          |
-| [`postmovo provider`](#postmovo-provider)     | Inspect provider availability and publishing support             |
-| [`postmovo queue`](#postmovo-queue)           | See, pause and resume each channel's queue                       |
-| [`postmovo schedule`](#postmovo-schedule)     | Manage reusable posting schedule slots                           |
-| [`postmovo tag`](#postmovo-tag)               | Manage tags and put them on posts and ideas                      |
-| [`postmovo template`](#postmovo-template)     | Manage saved post templates                                      |
-| [`postmovo thread`](#postmovo-thread)         | Create multi-post threads                                        |
-| [`postmovo usage`](#postmovo-usage)           | Show API requests, channels and members against the plan         |
-| [`postmovo version`](#postmovo-version)       | Print the postmovo CLI version                                   |
-| [`postmovo webhook`](#postmovo-webhook)       | Send events to your own server                                   |
-| [`postmovo workspace`](#postmovo-workspace)   | Manage the active PostMovo workspace                             |
+| Command                                         | What it does                                                     |
+| ----------------------------------------------- | ---------------------------------------------------------------- |
+| [`postmovo account`](#postmovo-account)         | Manage connected social accounts                                 |
+| [`postmovo analytics`](#postmovo-analytics)     | Read post and channel numbers, and export them                   |
+| [`postmovo approval`](#postmovo-approval)       | Ask for a post's approval and read the answer                    |
+| [`postmovo auth`](#postmovo-auth)               | Sign in, sign out and manage API keys                            |
+| [`postmovo completion`](#postmovo-completion)   | Generate shell completion script                                 |
+| [`postmovo doctor`](#postmovo-doctor)           | Check local CLI configuration without contacting an instance     |
+| [`postmovo feed`](#postmovo-feed)               | Follow websites and read their articles for post ideas           |
+| [`postmovo idea`](#postmovo-idea)               | Collect ideas, move them on the board and turn them into drafts  |
+| [`postmovo inbox`](#postmovo-inbox)             | Read and act on comments, incoming mentions and business reviews |
+| [`postmovo instance`](#postmovo-instance)       | Manage PostMovo instance profiles                                |
+| [`postmovo jobs`](#postmovo-jobs)               | List background jobs                                             |
+| [`postmovo link`](#postmovo-link)               | Create tracked links, QR codes and click reports                 |
+| [`postmovo media`](#postmovo-media)             | Upload and list media attachments                                |
+| [`postmovo post`](#postmovo-post)               | Create, list, view, update, schedule, and publish posts          |
+| [`postmovo provider`](#postmovo-provider)       | Inspect provider availability and publishing support             |
+| [`postmovo queue`](#postmovo-queue)             | See, pause and resume each channel's queue                       |
+| [`postmovo saved-reply`](#postmovo-saved-reply) | Manage answers to reuse on comments                              |
+| [`postmovo schedule`](#postmovo-schedule)       | Manage reusable posting schedule slots                           |
+| [`postmovo snippet`](#postmovo-snippet)         | Manage texts to insert into posts, such as hashtags              |
+| [`postmovo tag`](#postmovo-tag)                 | Manage tags and put them on posts and ideas                      |
+| [`postmovo template`](#postmovo-template)       | Manage saved post templates                                      |
+| [`postmovo thread`](#postmovo-thread)           | Create multi-post threads                                        |
+| [`postmovo usage`](#postmovo-usage)             | Show API requests, channels and members against the plan         |
+| [`postmovo version`](#postmovo-version)         | Print the postmovo CLI version                                   |
+| [`postmovo webhook`](#postmovo-webhook)         | Send events to your own server                                   |
+| [`postmovo workspace`](#postmovo-workspace)     | Manage the active PostMovo workspace                             |
 
 ## postmovo account
 
@@ -116,6 +120,29 @@ postmovo account mentions <account> [flags]
 | ------------------ | ---------------------------------------------------------------------------------------------------------- |
 | `--query <string>` | Account search or exact LinkedIn company vanity name. Omit for Discord bot role and broadcast suggestions. |
 
+### postmovo account options
+
+Find boards, playlists, categories and other values from a network.
+
+Find the values of a setting that only the network knows. The sources are in `account settings &lt;account&gt;`.
+
+```sh
+postmovo account options <account> <source> [flags]
+```
+
+```sh
+postmovo account options my-pinterest pinterest_boards --search recipes
+```
+
+| Flag                  | Default | Description                                                               |
+| --------------------- | ------- | ------------------------------------------------------------------------- |
+| `--context <string>`  |         | Value of the setting this one depends on, such as the board of a section. |
+| `--cursor <string>`   |         | Continue after the previous page.                                         |
+| `--language <string>` |         | Language of the labels; en when omitted.                                  |
+| `--limit <int>`       | `25`    | Values to return, from 1 to 100.                                          |
+| `--region <string>`   |         | Two-letter country code; US when omitted.                                 |
+| `--search <string>`   |         | Words the label contains.                                                 |
+
 ### postmovo account rename
 
 Rename a social account slug.
@@ -129,6 +156,25 @@ postmovo account rename <selector> --slug <new-slug> [flags]
 | Flag              | Description       |
 | ----------------- | ----------------- |
 | `--slug <string>` | New account slug. |
+
+### postmovo account settings
+
+Show the formats, limits and settings an account accepts.
+
+Show what one account accepts: its formats, its text limit and every key that `settings` of a variant may hold. VALUES lists the only values allowed; where it names a source, find the value with `account options &lt;account&gt; &lt;source&gt;`. SCOPE says where the key belongs: destination is the variant, segment is one part of its text, media_item is one file.
+
+```sh
+postmovo account settings <account> [flags]
+```
+
+```sh
+postmovo account settings my-pinterest --format pinterest.image_pin
+```
+
+| Flag                | Description                                                                       |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `--format <string>` | Format to show, for example instagram.reel; the account's usual one when omitted. |
+| `--media <string>`  | Comma-separated media IDs the post will carry, to pick the format that fits them. |
 
 ## postmovo analytics
 
@@ -212,6 +258,39 @@ postmovo analytics replies [flags]
 | `--days <int>`        | `30`    | Period in days: 7, 30, 90, 365, or 0 for all time.            |
 | `--from <string>`     |         | First day as YYYY-MM-DD, together with --to; replaces --days. |
 | `--to <string>`       |         | Last day as YYYY-MM-DD.                                       |
+
+## postmovo approval
+
+Ask for a post's approval and read the answer.
+
+Ask for a post's approval and read the answer. The reviewer decides in PostMovo.
+
+### postmovo approval list
+
+List posts that wait for approval.
+
+```sh
+postmovo approval list [flags]
+```
+
+| Flag              | Description                                        |
+| ----------------- | -------------------------------------------------- |
+| `--post <string>` | Show every request of this post with its decision. |
+
+### postmovo approval request
+
+Send a draft to a member for approval.
+
+Send a draft to a member for approval. Give the draft its date first: once approved, PostMovo schedules it at that time or in the next free queue slot.
+
+```sh
+postmovo approval request <post-id> [flags]
+```
+
+| Flag                  | Description                                      |
+| --------------------- | ------------------------------------------------ |
+| `--note <string>`     | Message to the reviewer.                         |
+| `--reviewer <string>` | Member who decides, by email address or user ID. |
 
 ## postmovo auth
 
@@ -336,6 +415,54 @@ Check local CLI configuration without contacting an instance.
 postmovo doctor
 ```
 
+## postmovo feed
+
+Follow websites and read their articles for post ideas.
+
+### postmovo feed add
+
+Follow a website or feed address.
+
+```sh
+postmovo feed add <url>
+```
+
+### postmovo feed delete
+
+Stop following a feed.
+
+```sh
+postmovo feed delete <feed-id>
+```
+
+### postmovo feed items
+
+List the newest articles of one feed or of all.
+
+```sh
+postmovo feed items [feed-id] [flags]
+```
+
+| Flag             | Default | Description       |
+| ---------------- | ------- | ----------------- |
+| `--offset <int>` | `0`     | Articles to skip. |
+
+### postmovo feed list
+
+List followed feeds.
+
+```sh
+postmovo feed list
+```
+
+### postmovo feed refresh
+
+Look for new articles now.
+
+```sh
+postmovo feed refresh <feed-id>
+```
+
 ## postmovo idea
 
 Collect ideas, move them on the board and turn them into drafts.
@@ -429,6 +556,28 @@ postmovo idea move <idea-id>... [flags]
 | Flag                | Description                                             |
 | ------------------- | ------------------------------------------------------- |
 | `--column <string>` | Column name or ID; Unassigned takes them off the board. |
+
+### postmovo idea update
+
+Change an idea's title or draft text.
+
+```sh
+postmovo idea update <idea-id> [flags]
+```
+
+| Flag                 | Description                                  |
+| -------------------- | -------------------------------------------- |
+| `--content <string>` | New text a draft post starts with.           |
+| `--file <string>`    | Read that text from a file or '-' for stdin. |
+| `--title <string>`   | New title.                                   |
+
+### postmovo idea view
+
+Show an idea with its draft text.
+
+```sh
+postmovo idea view <idea-id>
+```
 
 ## postmovo inbox
 
@@ -743,9 +892,12 @@ List media attachments.
 postmovo media list [flags]
 ```
 
-| Flag            | Default | Description                              |
-| --------------- | ------- | ---------------------------------------- |
-| `--limit <int>` | `0`     | Maximum number of media items to return. |
+| Flag                | Default | Description                              |
+| ------------------- | ------- | ---------------------------------------- |
+| `--limit <int>`     | `0`     | Maximum number of media items to return. |
+| `--search <string>` |         | Match the file name, alt text or tag.    |
+| `--trash`           |         | Show the trash, see `media restore`.     |
+| `--unused`          |         | Only media no post uses.                 |
 
 ### postmovo media prepare-image
 
@@ -761,6 +913,14 @@ postmovo media prepare-image <media-id> [flags]
 | `--alt <string>`            | Alt text for the fitted copy; pass an empty value to clear. |
 | `--output-profile <string>` | Explicit destination format from capabilities.              |
 | `--settings-file <string>`  | Destination settings JSON file, or - for stdin.             |
+
+### postmovo media restore
+
+Take media back out of the trash.
+
+```sh
+postmovo media restore <media-id>
+```
 
 ### postmovo media storage
 
@@ -937,12 +1097,16 @@ List posts.
 postmovo post list [flags]
 ```
 
-| Flag                         | Default | Description                                            |
-| ---------------------------- | ------- | ------------------------------------------------------ |
-| `--content-profile <string>` |         | Filter by content profile.                             |
-| `--limit <int>`              | `0`     | Maximum number of posts to return.                     |
-| `--offset <int>`             | `0`     | Number of posts to skip.                               |
-| `--status <string>`          |         | Filter by status: draft, scheduled, published, failed. |
+| Flag                         | Default | Description                                                        |
+| ---------------------------- | ------- | ------------------------------------------------------------------ |
+| `--before <string>`          |         | Only posts dated before this day or time.                          |
+| `--content-profile <string>` |         | Filter by content profile.                                         |
+| `--from <string>`            |         | Only posts dated from this day or time on (YYYY-MM-DD or RFC 3339) |
+| `--limit <int>`              | `0`     | Maximum number of posts to return.                                 |
+| `--offset <int>`             | `0`     | Number of posts to skip.                                           |
+| `--platform <string>`        |         | Only posts for this network, for example instagram.                |
+| `--search <string>`          |         | Match the title or text.                                           |
+| `--status <string>`          |         | Filter by status: draft, scheduled, published, failed.             |
 
 ### postmovo post publish-now
 
@@ -987,6 +1151,20 @@ postmovo post reply-comment <comment-id> [flags]
 | ----------------- | ------------------------------------------- |
 | `--body <string>` | Reply text.                                 |
 | `--file <string>` | Read reply text from file or '-' for stdin. |
+
+### postmovo post reschedule
+
+Move a post to another time on some accounts only.
+
+Move a post to another time on the named accounts. Its other accounts keep theirs. To move the whole post, use `post schedule`.
+
+```sh
+postmovo post reschedule <post-id> <account>... [flags]
+```
+
+| Flag            | Description                               |
+| --------------- | ----------------------------------------- |
+| `--at <string>` | New time, natural language, or next-slot. |
 
 ### postmovo post retry
 
@@ -1130,11 +1308,59 @@ List queued posts and pauses per channel.
 postmovo queue status
 ```
 
+## postmovo saved-reply
+
+Manage answers to reuse on comments.
+
+### postmovo saved-reply create
+
+Save a saved reply.
+
+```sh
+postmovo saved-reply create [flags]
+```
+
+| Flag                 | Description                                 |
+| -------------------- | ------------------------------------------- |
+| `--content <string>` | The text.                                   |
+| `--file <string>`    | Read the text from a file or '-' for stdin. |
+| `--title <string>`   | Name to find it by.                         |
+
+### postmovo saved-reply delete
+
+Delete a saved reply.
+
+```sh
+postmovo saved-reply delete <id>
+```
+
+### postmovo saved-reply list
+
+List them.
+
+```sh
+postmovo saved-reply list
+```
+
+### postmovo saved-reply update
+
+Change a saved reply.
+
+```sh
+postmovo saved-reply update <id> [flags]
+```
+
+| Flag                 | Description                                 |
+| -------------------- | ------------------------------------------- |
+| `--content <string>` | The text.                                   |
+| `--file <string>`    | Read the text from a file or '-' for stdin. |
+| `--title <string>`   | Name to find it by.                         |
+
 ## postmovo schedule
 
 Manage reusable posting schedule slots.
 
-Manage the workspace-local weekly slots used by next-slot scheduling.
+Manage the weekly slots queued posts publish at, in the workspace's time zone. An account without its own slots uses the workspace's. Its first own slot replaces them for that account.
 
 ### postmovo schedule create
 
@@ -1144,12 +1370,13 @@ Create a weekly posting schedule slot.
 postmovo schedule create [flags]
 ```
 
-| Flag               | Default | Description                                        |
-| ------------------ | ------- | -------------------------------------------------- |
-| `--day <int>`      | `0`     | Workspace-local day of week (0=Sunday, 6=Saturday) |
-| `--hour <int>`     | `0`     | Workspace-local hour (0-23)                        |
-| `--label <string>` |         | Display label.                                     |
-| `--minute <int>`   | `0`     | Workspace-local minute (0-59)                      |
+| Flag                 | Default | Description                                        |
+| -------------------- | ------- | -------------------------------------------------- |
+| `--account <string>` |         | Add it to this account's own slots, by slug or ID. |
+| `--day <int>`        | `0`     | Workspace-local day of week (0=Sunday, 6=Saturday) |
+| `--hour <int>`       | `0`     | Workspace-local hour (0-23)                        |
+| `--label <string>`   |         | Display label.                                     |
+| `--minute <int>`     | `0`     | Workspace-local minute (0-59)                      |
 
 ### postmovo schedule delete
 
@@ -1159,21 +1386,41 @@ Delete a posting schedule slot.
 postmovo schedule delete <schedule-id>
 ```
 
+### postmovo schedule goal
+
+Show or set how many posts an account should publish each week.
+
+```sh
+postmovo schedule goal [account] [flags]
+```
+
+| Flag               | Default | Description                 |
+| ------------------ | ------- | --------------------------- |
+| `--per-week <int>` | `0`     | Set the goal; 0 removes it. |
+
 ### postmovo schedule list
 
 List posting schedule slots.
 
 ```sh
-postmovo schedule list
+postmovo schedule list [flags]
 ```
+
+| Flag                 | Description                                   |
+| -------------------- | --------------------------------------------- |
+| `--account <string>` | Only this account's own slots, by slug or ID. |
 
 ### postmovo schedule next
 
 Find the next available posting slot.
 
 ```sh
-postmovo schedule next
+postmovo schedule next [flags]
 ```
+
+| Flag                 | Description                                            |
+| -------------------- | ------------------------------------------------------ |
+| `--account <string>` | Next free slot of this account's queue, by slug or ID. |
 
 ### postmovo schedule suggest
 
@@ -1205,6 +1452,56 @@ postmovo schedule update <schedule-id> [flags]
 | `--inactive`       |         | Disable the slot.                                  |
 | `--label <string>` |         | Display label; pass an empty value to clear it.    |
 | `--minute <int>`   | `0`     | Workspace-local minute (0-59)                      |
+
+## postmovo snippet
+
+Manage texts to insert into posts, such as hashtags.
+
+### postmovo snippet create
+
+Save a snippet.
+
+```sh
+postmovo snippet create [flags]
+```
+
+| Flag                 | Description                                 |
+| -------------------- | ------------------------------------------- |
+| `--content <string>` | The text.                                   |
+| `--file <string>`    | Read the text from a file or '-' for stdin. |
+| `--in-new-posts`     | Put it into every new post.                 |
+| `--title <string>`   | Name to find it by.                         |
+
+### postmovo snippet delete
+
+Delete a snippet.
+
+```sh
+postmovo snippet delete <id>
+```
+
+### postmovo snippet list
+
+List them.
+
+```sh
+postmovo snippet list
+```
+
+### postmovo snippet update
+
+Change a snippet.
+
+```sh
+postmovo snippet update <id> [flags]
+```
+
+| Flag                 | Description                                 |
+| -------------------- | ------------------------------------------- |
+| `--content <string>` | The text.                                   |
+| `--file <string>`    | Read the text from a file or '-' for stdin. |
+| `--in-new-posts`     | Put it into every new post.                 |
+| `--title <string>`   | Name to find it by.                         |
 
 ## postmovo tag
 

@@ -3,6 +3,8 @@ package commands
 import (
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -24,6 +26,7 @@ func newMediaCmd() *cobra.Command {
 	cmd.AddCommand(newMediaUsageCmd())
 	cmd.AddCommand(newMediaStorageCmd())
 	cmd.AddCommand(newMediaDeleteCmd())
+	cmd.AddCommand(newMediaRestoreCmd())
 	return cmd
 }
 
@@ -130,6 +133,22 @@ func newMediaDeleteCmd() *cobra.Command {
 	)
 }
 
+func newMediaRestoreCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "restore <media-id>", Short: "Take media back out of the trash", Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, client, err := authenticatedRuntime(cmd)
+			if err != nil {
+				return err
+			}
+			if _, _, err := api.Call[struct{}](cmd.Context(), client, http.MethodPost, workspaceItemPath("media", args[0])+"/restore", nil, nil); err != nil {
+				return err
+			}
+			return printerFrom(cfg).Resultf(map[string]string{"id": args[0], "status": "restored"}, "Restored media %s.", args[0])
+		},
+	}
+}
+
 func newMediaUploadCmd() *cobra.Command {
 	var altText string
 
@@ -167,6 +186,8 @@ func newMediaUploadCmd() *cobra.Command {
 
 func newMediaListCmd() *cobra.Command {
 	var limit int
+	var search string
+	var unused, trash bool
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -177,7 +198,17 @@ func newMediaListCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			media, err := client.ListMedia(cmd.Context(), workspaceID, limit)
+			filters := url.Values{}
+			if search != "" {
+				filters.Set("search", search)
+			}
+			if unused {
+				filters.Set("filter", "unused")
+			}
+			if trash {
+				filters.Set("lifecycle", "trash")
+			}
+			media, err := client.ListMedia(cmd.Context(), workspaceID, limit, filters)
 			if err != nil {
 				return err
 			}
@@ -193,6 +224,9 @@ func newMediaListCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVar(&limit, "limit", 0, "maximum number of media items to return")
+	cmd.Flags().StringVar(&search, "search", "", "match the file name, alt text or tag")
+	cmd.Flags().BoolVar(&unused, "unused", false, "only media no post uses")
+	cmd.Flags().BoolVar(&trash, "trash", false, "show the trash, see `media restore`")
 	return cmd
 }
 

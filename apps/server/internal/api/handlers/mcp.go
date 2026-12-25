@@ -214,6 +214,9 @@ type MCPHandler struct {
 	trackedLinks     *trackedLinkHandler
 	analytics        *AnalyticsHandler
 	connectLinks     *ConnectLinksHandler
+	channelResolver  *CapabilityResolverHandler
+	channelOptions   *DestinationOptionsHandler
+	feeds            *FeedsHandler
 	docs             *mcpDocsCorpus
 	toolMode         mcpToolMode
 }
@@ -733,7 +736,7 @@ func (h *MCPHandler) mcpActiveToolMode() mcpToolMode {
 }
 
 func (h *MCPHandler) mcpInstructions(scope string, mode mcpToolMode) string {
-	const shared = " Use get_content_week for tentative dates, drafts and delivery status, then list_scratchpad to find notes and inspiration. Resolve the author’s voice and examples with get_writing_context. Scratchpad dates are tentative. All delegated operations retain the same authorization, workspace scoping, schema validation, quota, and audit controls." + mcpYouTubeInstructions
+	const shared = " Use get_content_week for tentative dates, drafts and delivery status, then list_scratchpad to find notes and inspiration. Resolve the author’s voice and examples with get_writing_context. Read get_channel_settings before writing a variant for a channel, and list_channel_options for values such as a board or playlist; never guess them. Scratchpad dates are tentative. All delegated operations retain the same authorization, workspace scoping, schema validation, quota, and audit controls." + mcpYouTubeInstructions
 	var base string
 	switch mode {
 	case mcpToolModeSearch:

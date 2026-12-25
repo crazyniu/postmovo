@@ -60,31 +60,33 @@ func (h *PostingScheduleHandler) ListSchedules(api huma.API) {
 		Tags:        []string{tagPostingSchedules},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{403},
-	}, func(ctx context.Context, input *ListPostingSchedulesInput) (*ListPostingSchedulesOutput, error) {
-		userID := middleware.GetUserID(ctx)
+	}, h.listSchedules)
+}
 
-		if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, userID, workspaceaccess.LevelRead); err != nil {
-			return nil, err
-		}
+func (h *PostingScheduleHandler) listSchedules(ctx context.Context, input *ListPostingSchedulesInput) (*ListPostingSchedulesOutput, error) {
+	userID := middleware.GetUserID(ctx)
 
-		var schedules []models.PostingSchedule
-		query := scopePostingSchedules(h.db.NewSelect().
-			Model(&schedules).
-			Where("workspace_id = ?", input.WorkspaceID), input.SocialAccountID)
+	if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, userID, workspaceaccess.LevelRead); err != nil {
+		return nil, err
+	}
 
-		query = query.Order("day_of_week ASC", "utc_hour ASC", "utc_minute ASC")
+	var schedules []models.PostingSchedule
+	query := scopePostingSchedules(h.db.NewSelect().
+		Model(&schedules).
+		Where("workspace_id = ?", input.WorkspaceID), input.SocialAccountID)
 
-		if err := query.Scan(ctx); err != nil {
-			return nil, huma.Error500InternalServerError("failed to fetch schedules")
-		}
+	query = query.Order("day_of_week ASC", "utc_hour ASC", "utc_minute ASC")
 
-		resp := make([]PostingScheduleResponse, len(schedules))
-		for i, s := range schedules {
-			resp[i] = postingScheduleResponseFromModel(s)
-		}
+	if err := query.Scan(ctx); err != nil {
+		return nil, huma.Error500InternalServerError("failed to fetch schedules")
+	}
 
-		return &ListPostingSchedulesOutput{Body: resp}, nil
-	})
+	resp := make([]PostingScheduleResponse, len(schedules))
+	for i, s := range schedules {
+		resp[i] = postingScheduleResponseFromModel(s)
+	}
+
+	return &ListPostingSchedulesOutput{Body: resp}, nil
 }
 
 type CreatePostingScheduleInput struct {
@@ -106,7 +108,6 @@ type CreatePostingScheduleOutput struct {
 	Body PostingScheduleResponse
 }
 
-//nolint:gocyclo
 func (h *PostingScheduleHandler) CreateSchedule(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "create-posting-schedule",
@@ -116,67 +117,70 @@ func (h *PostingScheduleHandler) CreateSchedule(api huma.API) {
 		Tags:        []string{tagPostingSchedules},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403},
-	}, func(ctx context.Context, input *CreatePostingScheduleInput) (*CreatePostingScheduleOutput, error) {
-		userID := middleware.GetUserID(ctx)
+	}, h.createSchedule)
+}
 
-		if input.Body.UTCHour < 0 || input.Body.UTCHour > 23 {
-			return nil, huma.Error400BadRequest("utc_hour must be between 0 and 23")
-		}
-		if input.Body.UTCMinute < 0 || input.Body.UTCMinute > 59 {
-			return nil, huma.Error400BadRequest("utc_minute must be between 0 and 59")
-		}
-		if input.Body.DayOfWeek < 0 || input.Body.DayOfWeek > 6 {
-			return nil, huma.Error400BadRequest("day_of_week must be between 0 (Sunday) and 6 (Saturday)")
-		}
+//nolint:gocyclo
+func (h *PostingScheduleHandler) createSchedule(ctx context.Context, input *CreatePostingScheduleInput) (*CreatePostingScheduleOutput, error) {
+	userID := middleware.GetUserID(ctx)
 
-		if err := requireWorkspaceLevel(ctx, h.db, input.Body.WorkspaceID, userID, workspaceaccess.LevelAdminister); err != nil {
-			return nil, err
-		}
-		if err := requireScheduleChannel(ctx, h.db, input.Body.WorkspaceID, input.Body.SocialAccountID); err != nil {
-			return nil, err
-		}
+	if input.Body.UTCHour < 0 || input.Body.UTCHour > 23 {
+		return nil, huma.Error400BadRequest("utc_hour must be between 0 and 23")
+	}
+	if input.Body.UTCMinute < 0 || input.Body.UTCMinute > 59 {
+		return nil, huma.Error400BadRequest("utc_minute must be between 0 and 59")
+	}
+	if input.Body.DayOfWeek < 0 || input.Body.DayOfWeek > 6 {
+		return nil, huma.Error400BadRequest("day_of_week must be between 0 (Sunday) and 6 (Saturday)")
+	}
 
-		// The column names predate wall-clock schedule semantics; local slot
-		// components are stored directly so DST changes keep the same local time.
-		utcDayOfWeek := input.Body.DayOfWeek
-		utcHour := input.Body.UTCHour
-		utcMinute := input.Body.UTCMinute
-		if input.Body.LocalDayOfWeek != nil || input.Body.LocalHour != nil || input.Body.LocalMinute != nil {
-			if input.Body.LocalDayOfWeek == nil || input.Body.LocalHour == nil || input.Body.LocalMinute == nil {
-				return nil, huma.Error400BadRequest("local_day_of_week, local_hour, and local_minute must be provided together")
-			}
-			if *input.Body.LocalDayOfWeek < 0 || *input.Body.LocalDayOfWeek > 6 {
-				return nil, huma.Error400BadRequest("local_day_of_week must be between 0 (Sunday) and 6 (Saturday)")
-			}
-			if *input.Body.LocalHour < 0 || *input.Body.LocalHour > 23 {
-				return nil, huma.Error400BadRequest("local_hour must be between 0 and 23")
-			}
-			if *input.Body.LocalMinute < 0 || *input.Body.LocalMinute > 59 {
-				return nil, huma.Error400BadRequest("local_minute must be between 0 and 59")
-			}
-			utcDayOfWeek = *input.Body.LocalDayOfWeek
-			utcHour = *input.Body.LocalHour
-			utcMinute = *input.Body.LocalMinute
-		}
+	if err := requireWorkspaceLevel(ctx, h.db, input.Body.WorkspaceID, userID, workspaceaccess.LevelAdminister); err != nil {
+		return nil, err
+	}
+	if err := requireScheduleChannel(ctx, h.db, input.Body.WorkspaceID, input.Body.SocialAccountID); err != nil {
+		return nil, err
+	}
 
-		schedule := &models.PostingSchedule{
-			ID:          uuid.New().String(),
-			WorkspaceID: input.Body.WorkspaceID,
-			UTCHour:     utcHour,
-			UTCMinute:   utcMinute,
-			DayOfWeek:   utcDayOfWeek,
-			Label:       input.Body.Label,
-			IsActive:    true,
-			CreatedAt:   time.Now().UTC(),
+	// The column names predate wall-clock schedule semantics; local slot
+	// components are stored directly so DST changes keep the same local time.
+	utcDayOfWeek := input.Body.DayOfWeek
+	utcHour := input.Body.UTCHour
+	utcMinute := input.Body.UTCMinute
+	if input.Body.LocalDayOfWeek != nil || input.Body.LocalHour != nil || input.Body.LocalMinute != nil {
+		if input.Body.LocalDayOfWeek == nil || input.Body.LocalHour == nil || input.Body.LocalMinute == nil {
+			return nil, huma.Error400BadRequest("local_day_of_week, local_hour, and local_minute must be provided together")
 		}
-		schedule.SocialAccountID = input.Body.SocialAccountID
-
-		if _, err := h.db.NewInsert().Model(schedule).Exec(ctx); err != nil {
-			return nil, huma.Error500InternalServerError("failed to create schedule")
+		if *input.Body.LocalDayOfWeek < 0 || *input.Body.LocalDayOfWeek > 6 {
+			return nil, huma.Error400BadRequest("local_day_of_week must be between 0 (Sunday) and 6 (Saturday)")
 		}
+		if *input.Body.LocalHour < 0 || *input.Body.LocalHour > 23 {
+			return nil, huma.Error400BadRequest("local_hour must be between 0 and 23")
+		}
+		if *input.Body.LocalMinute < 0 || *input.Body.LocalMinute > 59 {
+			return nil, huma.Error400BadRequest("local_minute must be between 0 and 59")
+		}
+		utcDayOfWeek = *input.Body.LocalDayOfWeek
+		utcHour = *input.Body.LocalHour
+		utcMinute = *input.Body.LocalMinute
+	}
 
-		return &CreatePostingScheduleOutput{Body: postingScheduleResponseFromModel(*schedule)}, nil
-	})
+	schedule := &models.PostingSchedule{
+		ID:          uuid.New().String(),
+		WorkspaceID: input.Body.WorkspaceID,
+		UTCHour:     utcHour,
+		UTCMinute:   utcMinute,
+		DayOfWeek:   utcDayOfWeek,
+		Label:       input.Body.Label,
+		IsActive:    true,
+		CreatedAt:   time.Now().UTC(),
+	}
+	schedule.SocialAccountID = input.Body.SocialAccountID
+
+	if _, err := h.db.NewInsert().Model(schedule).Exec(ctx); err != nil {
+		return nil, huma.Error500InternalServerError("failed to create schedule")
+	}
+
+	return &CreatePostingScheduleOutput{Body: postingScheduleResponseFromModel(*schedule)}, nil
 }
 
 type UpdatePostingScheduleInput struct {
@@ -194,7 +198,6 @@ type UpdatePostingScheduleOutput struct {
 	Body PostingScheduleResponse
 }
 
-//nolint:gocyclo
 func (h *PostingScheduleHandler) UpdateSchedule(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "update-posting-schedule",
@@ -204,60 +207,63 @@ func (h *PostingScheduleHandler) UpdateSchedule(api huma.API) {
 		Tags:        []string{tagPostingSchedules},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 404},
-	}, func(ctx context.Context, input *UpdatePostingScheduleInput) (*UpdatePostingScheduleOutput, error) {
-		userID := middleware.GetUserID(ctx)
+	}, h.updateSchedule)
+}
 
-		var schedule models.PostingSchedule
-		err := h.db.NewSelect().
-			Model(&schedule).
-			Where("id = ?", input.PathID).
-			Scan(ctx)
-		if err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				return nil, huma.Error404NotFound("schedule not found")
-			}
-			return nil, huma.Error500InternalServerError("failed to fetch schedule")
-		}
+//nolint:gocyclo
+func (h *PostingScheduleHandler) updateSchedule(ctx context.Context, input *UpdatePostingScheduleInput) (*UpdatePostingScheduleOutput, error) {
+	userID := middleware.GetUserID(ctx)
 
-		if err := requireWorkspaceLevel(ctx, h.db, schedule.WorkspaceID, userID, workspaceaccess.LevelAdminister); err != nil {
-			return nil, err
+	var schedule models.PostingSchedule
+	err := h.db.NewSelect().
+		Model(&schedule).
+		Where("id = ?", input.PathID).
+		Scan(ctx)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, huma.Error404NotFound("schedule not found")
 		}
+		return nil, huma.Error500InternalServerError("failed to fetch schedule")
+	}
 
-		// Validate and update fields
-		if input.Body.UTCHour != nil {
-			if *input.Body.UTCHour < 0 || *input.Body.UTCHour > 23 {
-				return nil, huma.Error400BadRequest("utc_hour must be between 0 and 23")
-			}
-			schedule.UTCHour = *input.Body.UTCHour
-		}
-		if input.Body.UTCMinute != nil {
-			if *input.Body.UTCMinute < 0 || *input.Body.UTCMinute > 59 {
-				return nil, huma.Error400BadRequest("utc_minute must be between 0 and 59")
-			}
-			schedule.UTCMinute = *input.Body.UTCMinute
-		}
-		if input.Body.DayOfWeek != nil {
-			if *input.Body.DayOfWeek < 0 || *input.Body.DayOfWeek > 6 {
-				return nil, huma.Error400BadRequest("day_of_week must be between 0 (Sunday) and 6 (Saturday)")
-			}
-			schedule.DayOfWeek = *input.Body.DayOfWeek
-		}
-		if input.Body.Label != nil {
-			schedule.Label = *input.Body.Label
-		}
-		if input.Body.IsActive != nil {
-			schedule.IsActive = *input.Body.IsActive
-		}
+	if err := requireWorkspaceLevel(ctx, h.db, schedule.WorkspaceID, userID, workspaceaccess.LevelAdminister); err != nil {
+		return nil, err
+	}
 
-		if _, err := h.db.NewUpdate().Model(&schedule).
-			Column("utc_hour", "utc_minute", "day_of_week", "label", "is_active").
-			Where("id = ?", input.PathID).
-			Exec(ctx); err != nil {
-			return nil, huma.Error500InternalServerError("failed to update schedule")
+	// Validate and update fields
+	if input.Body.UTCHour != nil {
+		if *input.Body.UTCHour < 0 || *input.Body.UTCHour > 23 {
+			return nil, huma.Error400BadRequest("utc_hour must be between 0 and 23")
 		}
+		schedule.UTCHour = *input.Body.UTCHour
+	}
+	if input.Body.UTCMinute != nil {
+		if *input.Body.UTCMinute < 0 || *input.Body.UTCMinute > 59 {
+			return nil, huma.Error400BadRequest("utc_minute must be between 0 and 59")
+		}
+		schedule.UTCMinute = *input.Body.UTCMinute
+	}
+	if input.Body.DayOfWeek != nil {
+		if *input.Body.DayOfWeek < 0 || *input.Body.DayOfWeek > 6 {
+			return nil, huma.Error400BadRequest("day_of_week must be between 0 (Sunday) and 6 (Saturday)")
+		}
+		schedule.DayOfWeek = *input.Body.DayOfWeek
+	}
+	if input.Body.Label != nil {
+		schedule.Label = *input.Body.Label
+	}
+	if input.Body.IsActive != nil {
+		schedule.IsActive = *input.Body.IsActive
+	}
 
-		return &UpdatePostingScheduleOutput{Body: postingScheduleResponseFromModel(schedule)}, nil
-	})
+	if _, err := h.db.NewUpdate().Model(&schedule).
+		Column("utc_hour", "utc_minute", "day_of_week", "label", "is_active").
+		Where("id = ?", input.PathID).
+		Exec(ctx); err != nil {
+		return nil, huma.Error500InternalServerError("failed to update schedule")
+	}
+
+	return &UpdatePostingScheduleOutput{Body: postingScheduleResponseFromModel(schedule)}, nil
 }
 
 type DeletePostingScheduleInput struct {
@@ -279,33 +285,35 @@ func (h *PostingScheduleHandler) DeleteSchedule(api huma.API) {
 		Tags:        []string{tagPostingSchedules},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{403, 404},
-	}, func(ctx context.Context, input *DeletePostingScheduleInput) (*DeletePostingScheduleOutput, error) {
-		userID := middleware.GetUserID(ctx)
+	}, h.deleteSchedule)
+}
 
-		var schedule models.PostingSchedule
-		err := h.db.NewSelect().
-			Model(&schedule).
-			Where("id = ?", input.PathID).
-			Scan(ctx)
-		if err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				return nil, huma.Error404NotFound("schedule not found")
-			}
-			return nil, huma.Error500InternalServerError("failed to fetch schedule")
+func (h *PostingScheduleHandler) deleteSchedule(ctx context.Context, input *DeletePostingScheduleInput) (*DeletePostingScheduleOutput, error) {
+	userID := middleware.GetUserID(ctx)
+
+	var schedule models.PostingSchedule
+	err := h.db.NewSelect().
+		Model(&schedule).
+		Where("id = ?", input.PathID).
+		Scan(ctx)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, huma.Error404NotFound("schedule not found")
 		}
+		return nil, huma.Error500InternalServerError("failed to fetch schedule")
+	}
 
-		if err := requireWorkspaceLevel(ctx, h.db, schedule.WorkspaceID, userID, workspaceaccess.LevelAdminister); err != nil {
-			return nil, err
-		}
+	if err := requireWorkspaceLevel(ctx, h.db, schedule.WorkspaceID, userID, workspaceaccess.LevelAdminister); err != nil {
+		return nil, err
+	}
 
-		if _, err := h.db.NewDelete().Model(&schedule).Where("id = ?", input.PathID).Exec(ctx); err != nil {
-			return nil, huma.Error500InternalServerError("failed to delete schedule")
-		}
+	if _, err := h.db.NewDelete().Model(&schedule).Where("id = ?", input.PathID).Exec(ctx); err != nil {
+		return nil, huma.Error500InternalServerError("failed to delete schedule")
+	}
 
-		return &DeletePostingScheduleOutput{Body: struct {
-			Message string `json:"message" doc:"Success message"`
-		}{Message: "schedule deleted successfully"}}, nil
-	})
+	return &DeletePostingScheduleOutput{Body: struct {
+		Message string `json:"message" doc:"Success message"`
+	}{Message: "schedule deleted successfully"}}, nil
 }
 
 type BatchDeletePostingSchedulesInput struct {

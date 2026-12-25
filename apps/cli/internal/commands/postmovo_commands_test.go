@@ -122,7 +122,7 @@ func TestErrorsAreReadableByScripts(t *testing.T) {
 		{"local", fmt.Errorf("--at is required"), errorReport{Message: "--at is required"}},
 	} {
 		var out bytes.Buffer
-		reportError(&out, true, test.err)
+		reportError(&out, true, test.err, false)
 		var got map[string]errorReport
 		if err := json.Unmarshal(out.Bytes(), &got); err != nil {
 			t.Fatalf("%s: %v in %s", test.name, err, out.String())
@@ -132,7 +132,7 @@ func TestErrorsAreReadableByScripts(t *testing.T) {
 		}
 	}
 	var plain bytes.Buffer
-	reportError(&plain, false, refused)
+	reportError(&plain, false, refused, false)
 	if plain.String() != "error: HTTP 422: Check the post.\n" {
 		t.Errorf("plain = %q", plain.String())
 	}
@@ -402,5 +402,34 @@ func TestWebhookUsageAndKeyCommands(t *testing.T) {
 	key := server.writes[2].body
 	if key["workspace_id"] != "ws-1" || key["scope"] != "api:read" || key["expires_at"] == nil {
 		t.Errorf("key = %v", key)
+	}
+}
+
+func TestImportPreservesBlankAltTextSlots(t *testing.T) {
+	dir := t.TempDir()
+	paths := []string{filepath.Join(dir, "first.png"), filepath.Join(dir, "second.png")}
+	for _, path := range paths {
+		if err := os.WriteFile(path, []byte("fixture"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	path := filepath.Join(dir, "posts.csv")
+	if err := os.WriteFile(path, []byte("text,media,alt_text\nPhoto,"+strings.Join(paths, ";")+",;Second photo\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	output, err := newCommandServer(t, nil).run(t, "--json", "post", "import", "--dry-run", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []importRow
+	if err = json.Unmarshal([]byte(output), &rows); err != nil {
+		t.Fatalf("%v; output = %s", err, output)
+	}
+	if len(rows) != 1 || len(rows[0].AltText) != 2 || rows[0].AltText[0] != "" || rows[0].AltText[1] != "Second photo" {
+		t.Fatalf("alt text slots = %+v", rows)
+	}
+	inputs := resolveMediaInputs(rows[0].Media, rows[0].AltText)
+	if len(inputs) != 2 || inputs[0].alt != "" || inputs[1].alt != "Second photo" {
+		t.Fatalf("file alt text = %+v", inputs)
 	}
 }

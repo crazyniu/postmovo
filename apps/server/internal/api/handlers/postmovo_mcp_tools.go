@@ -7,9 +7,10 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 )
 
-// PostMovo's own MCP tools: analytics, channel connection, tags, post
-// templates, the ideas board, direct uploads and deleting from a network. They
-// call the REST handlers, so permissions, limits and validation have one owner.
+// PostMovo's own MCP tools: analytics, channel connection and settings, posting
+// times, approvals, tags, templates, saved texts, feeds, the ideas board,
+// direct uploads and deleting from a network. They call the REST handlers, so
+// permissions, limits and validation have one owner.
 
 // mcpPostMovoTool is one tool with its answer's schema.
 type mcpPostMovoTool struct {
@@ -29,7 +30,13 @@ func mcpPostMovoTools() []mcpPostMovoTool {
 	tools = append(tools, mcpTagTools()...)
 	tools = append(tools, mcpPostTemplateTools()...)
 	tools = append(tools, mcpIdeaBoardTools()...)
-	return append(tools, mcpUploadTools()...)
+	tools = append(tools, mcpUploadTools()...)
+	tools = append(tools, mcpChannelSettingsTools()...)
+	tools = append(tools, mcpPostingTimeTools()...)
+	tools = append(tools, mcpApprovalTools()...)
+	tools = append(tools, mcpSavedTextTools()...)
+	tools = append(tools, mcpFeedTools()...)
+	return append(tools, mcpRefreshTools()...)
 }
 
 // mcpPostMovoToolIndex is read for every tool of every listing, so it is built

@@ -304,6 +304,7 @@ type ListPublicationsInput struct {
 	ActivityBucket string
 	ContentProfile string
 	Platform       string
+	Search         string
 	CalendarFrom   string
 	CalendarBefore string
 	Limit          int
@@ -362,6 +363,7 @@ func (c *Client) ListPublications(ctx context.Context, in ListPublicationsInput)
 		"activity_bucket": in.ActivityBucket,
 		"content_profile": in.ContentProfile,
 		"platform":        in.Platform,
+		"search":          in.Search,
 		"calendar_from":   in.CalendarFrom,
 		"calendar_before": in.CalendarBefore,
 	}))

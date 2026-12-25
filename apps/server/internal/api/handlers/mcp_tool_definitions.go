@@ -164,7 +164,7 @@ func mcpCreatePublicationTool() mcpOperationDefinition {
 				},
 				"variants": map[string]any{
 					"type":        "array",
-					"description": "Explicit account/provider outputs. Use fields by output role: body/caption as body, YouTube title as title, YouTube description as description, provider settings such as privacy.",
+					"description": "Explicit account/provider outputs. Use fields by output role: body/caption as body, YouTube title as title, YouTube description as description, provider settings such as privacy. Read the settings keys a channel takes with get_channel_settings.",
 					"items":       mcpPublicationRenditionSchema(),
 				},
 			},
@@ -277,7 +277,7 @@ func mcpSetPublicationRenditionsTool() mcpOperationDefinition {
 				},
 				"variants": map[string]any{
 					"type": "array", "minItems": 1,
-					"description": "Complete replacement list of destination-specific post outputs.",
+					"description": "Complete replacement list of destination-specific post outputs. Read the settings keys a channel takes with get_channel_settings.",
 					"items":       mcpPublicationRenditionSchema(),
 				},
 			},
