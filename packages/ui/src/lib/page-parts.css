@@ -639,16 +639,22 @@
     cursor: grab;
   }
 
-  /* Panel row: a small name and its value, in the cards of a drawer. */
+  /* Panel row: a small name and its value, in the cards of a drawer. The values of a card stand
+     below each other, after its longest name. */
+  [data-slot="card-content"]:has(> [data-slot="panel-row"]) {
+    display: grid;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr);
+    column-gap: var(--theme-control-gap);
+  }
   [data-slot="panel-row"] {
-    display: flex;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: var(--theme-control-gap);
     min-height: var(--theme-control-height);
   }
   [data-slot="panel-row-label"] {
     display: inline-flex;
-    flex: none;
     align-items: center;
     gap: calc(var(--theme-control-gap) * 0.75);
     min-width: 7rem;

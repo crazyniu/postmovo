@@ -31,7 +31,7 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="sm:max-w-sm" data-testid="own-dates">
+	<Dialog.Content class="sm:max-w-md" data-testid="own-dates">
 		<Dialog.Header><Dialog.Title>{m.postmovo_posts_own_dates()}</Dialog.Title></Dialog.Header>
 		<form class="grid gap-4" onsubmit={apply}>
 			<div class="grid grid-cols-2 gap-3">
