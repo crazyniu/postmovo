@@ -63,7 +63,9 @@ jobs:
         run: |
           echo "::error::Deploy only from dev/postmovo-brand."
           exit 1
+      # A checkout that hangs would hold back every later deployment.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 5
         with:
           persist-credentials: false
           # Page dates come from the Git history.
