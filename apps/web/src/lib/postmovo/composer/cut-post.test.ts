@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { TextMention } from '@openpost/platform-text/mentions';
 import type { PostItem, VariantPost } from '#lib/components/compose/draft-utils.ts';
+import type { ComposerTrackedLink } from '#lib/components/compose/tracked-links.ts';
 import { saysTheSame, writtenIn } from './cut-post.ts';
 
 type Parts = Parameters<typeof writtenIn>[0];
@@ -12,6 +14,20 @@ const inherited = (content: string): VariantPost => ({
 });
 const first: PostItem = { key: 'one', content: 'The first half,', mediaIds: ['photo'] };
 const second: PostItem = { key: 'two', content: 'and the second.', mediaIds: [] };
+const mention: TextMention = {
+	start: 4,
+	end: 7,
+	text: 'the',
+	target: { provider: 'bluesky', kind: 'person', id: 'did:plc:someone' }
+};
+const trackedLink: ComposerTrackedLink = {
+	account_id: 'x',
+	link_id: 'link-1',
+	url: 'https://a.example',
+	short_url: 'https://s.example/1',
+	start: 0,
+	end: 3
+};
 /** One account follows the shared words, the other said all of its own in the first part. */
 const cut: Parts = {
 	posts: [first, second],
@@ -44,6 +60,10 @@ describe('a thread that goes back to one post', () => {
 	it.each<[string, Partial<Parts>]>([
 		['nothing changed', {}],
 		['the saved parts have their identities', { posts: [{ ...first, id: '1' }, second] }],
+		[
+			'the editor hands back empty lists',
+			secondWith({ mentions: { version: 1, spans: [] }, trackedLinks: [] })
+		],
 		['an account left', { variants: new Map([...cut.variants].slice(0, 1)) }],
 		['the copy of the shared words is an old one', forX({ content: 'Before' })],
 		[
@@ -68,7 +88,8 @@ describe('a thread that goes back to one post', () => {
 			forX({}, { mediaIds: ['mine'], mediaInherited: false })
 		],
 		['words', secondWith({ content: 'and the end.' })],
-		['a mention', secondWith({ mentions: { version: 1, spans: [] } })],
+		['a mention', secondWith({ mentions: { version: 1, spans: [mention] } })],
+		['a tracked link', secondWith({ trackedLinks: [trackedLink] })],
 		[
 			'a link choice',
 			secondWith({ link: { destinations: { x: { mode: 'custom', url: 'https://a.example' } } } })

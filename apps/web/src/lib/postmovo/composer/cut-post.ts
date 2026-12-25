@@ -20,13 +20,19 @@ export interface Written {
 	own: ReadonlyMap<string, string>;
 }
 
+/** The editor may hand back an empty list where there was none. */
+const some = <Item>(list: readonly Item[] | undefined) => (list?.length ? list : null);
+
 /** What the author has written in the parts. A copy of the shared words is not an account's own. */
 export function writtenIn({ posts, variants, settings, uploads }: Parts): Written {
 	const own = new Map<string, string>();
 	posts.forEach(({ key }, index) => {
 		for (const [account, { [key]: item }] of variants) {
 			if (item && !item.contentInherited)
-				own.set(`text ${account} ${key}`, JSON.stringify([item.content, item.mentions]));
+				own.set(
+					`text ${account} ${key}`,
+					JSON.stringify([item.content, some(item.mentions?.spans)])
+				);
 			// The first part's files and settings stay with the one post.
 			if (index > 0 && item && !item.mediaInherited)
 				own.set(`files ${account} ${key}`, JSON.stringify(item.mediaIds));
@@ -36,7 +42,12 @@ export function writtenIn({ posts, variants, settings, uploads }: Parts): Writte
 			if (Object.keys(values).length) own.set(`settings ${account} ${key}`, JSON.stringify(values));
 		if (uploads.includes(key)) own.set(`upload ${key}`, '');
 	});
-	return { shared: JSON.stringify(posts.map(({ id: _, ...said }) => said)), own };
+	const shared = posts.map(({ id: _, mentions, trackedLinks, ...said }) => [
+		said,
+		some(mentions?.spans),
+		some(trackedLinks)
+	]);
+	return { shared: JSON.stringify(shared), own };
 }
 
 /** Nothing was written, moved or removed since. An account that left takes nothing with it. */
