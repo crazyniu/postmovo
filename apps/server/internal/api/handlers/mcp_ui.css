@@ -111,6 +111,8 @@
   --theme-drawer-width: 28rem;
   --theme-drawer-wide-width: 42rem;
   --theme-drawer-full-width: 84rem;
+  /* Over the page while a drawer or a dialog is open. */
+  --theme-overlay: rgb(0 0 0 / 0.45);
   --theme-settings-width: 48rem;
   --mobile-bottom-nav-height: 3.5rem;
   --mobile-bottom-nav-clearance: calc(

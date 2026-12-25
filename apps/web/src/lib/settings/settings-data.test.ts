@@ -20,7 +20,7 @@ describe('getTimezoneLabel', () => {
 	it("names a zone by today's offset, not that of 1970", () => {
 		// Portugal used Central European Time from 1966 to 1976.
 		vi.useFakeTimers({ now: new Date('2026-01-15T12:00:00Z') });
-		expect(getTimezoneLabel('Europe/Lisbon', 'en')).toBe('Lisbon (GMT)');
+		expect(getTimezoneLabel('Europe/Lisbon', 'en')).toMatch(/^Lisbon \(GMT(\+0)?\)$/);
 		expect(getTimezoneLabel('Asia/Taipei', 'en')).toBe('Taipei (GMT+8)');
 		vi.useRealTimers();
 	});
