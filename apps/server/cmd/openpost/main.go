@@ -60,7 +60,6 @@ import (
 	"github.com/openpost/backend/internal/services/externalapps"
 	"github.com/openpost/backend/internal/services/externalwebhooks"
 	"github.com/openpost/backend/internal/services/identity"
-	"github.com/openpost/backend/internal/services/imagecaption"
 	"github.com/openpost/backend/internal/services/mastodonapps"
 	"github.com/openpost/backend/internal/services/mcpoauth"
 	"github.com/openpost/backend/internal/services/mediaanalysis"
@@ -595,19 +594,13 @@ func main() {
 	mediaHandler.SetVideoProcessor(videoProcessingService)
 	profileHandler := handlers.NewProfileHandler(db, authenticator, storage)
 
-	var imageGenerator ai.Generator
 	var decisionGenerator interface {
 		ai.Decider
 		ai.Evaluator
 	}
 	var contentGenerator ai.Generator
 	if cfg.AIAPIKey != "" {
-		imageConfig, contentConfig := openRouterConfigs(cfg)
-		imageGenerator, err = ai.NewOpenRouter(imageConfig)
-		if err != nil {
-			fatalf("failed to initialize OpenRouter image generator: %v", err)
-		}
-		contentGenerator, err = ai.NewOpenRouter(contentConfig)
+		contentGenerator, err = ai.NewOpenRouter(contentAIConfig(cfg))
 		if err != nil {
 			fatalf("failed to initialize OpenRouter text generator: %v", err)
 		}
@@ -628,20 +621,11 @@ func main() {
 
 	evaluator, _ := decisionGenerator.(ai.Evaluator)
 	contentChecks := contentreview.Checker{Evaluator: evaluator, Model: cfg.DecisionModel, Usage: aiusage.NewService(db)}
-	var imageCaptioner imagecaption.Captioner
-	var postBuilder postgeneration.Builder
-	if imageGenerator != nil {
-		imageCaptioner, err = imagecaption.New(imageGenerator, cfg.ImageCaptionModel)
-		if err != nil {
-			fatalf("failed to initialize automatic image captioning: %v", err)
-		}
-		log.Printf(
-			"Automatic image captioning enabled with model %s provider %s zero_data_retention=%t",
-			cfg.ImageCaptionModel,
-			cfg.ImageCaptionProvider,
-			cfg.ImageCaptionRequireZDR,
-		)
+	imageCaptioner, err := newImageCaptioner(cfg)
+	if err != nil {
+		fatalf("failed to initialize automatic image captioning: %v", err)
 	}
+	var postBuilder postgeneration.Builder
 	if contentGenerator != nil {
 		posts, err := postgeneration.New(contentGenerator, cfg.TextGenerationModel)
 		if err != nil {

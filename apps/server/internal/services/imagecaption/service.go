@@ -18,8 +18,9 @@ const (
 	maxAltTextCharacters = 300
 	// MaxPostContextCharacters bounds untrusted post text passed alongside an image.
 	MaxPostContextCharacters = 1000
-	maxCaptionOutputTokens   = 96
-	defaultRequestTimeout    = 15 * time.Second
+	// Some languages need about one token per character.
+	maxCaptionOutputTokens = 320
+	defaultRequestTimeout  = 15 * time.Second
 )
 
 var (

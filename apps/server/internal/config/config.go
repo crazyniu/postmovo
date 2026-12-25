@@ -50,6 +50,7 @@ type Config struct {
 	PostmovoNetworkReview                    PostmovoNetworkReview
 	PostmovoStores                           PostmovoStores
 	PostmovoPushServiceAccount               string `json:"-"`
+	PostmovoOpenAIAPIKey                     string `json:"-"`
 	PostmovoAPIKey                           string `json:"-"`
 	PostmovoCloudURL                         string
 	LinkSharedHost, LinkCNAME, LinkCountryDB string
@@ -372,6 +373,7 @@ func finalizeLoadedConfig(cfg *Config, encryptionKeyIDErr error) {
 	cfg.PostmovoNetworkReview = loadPostmovoNetworkReview()
 	cfg.PostmovoStores = loadPostmovoStores()
 	cfg.PostmovoPushServiceAccount = getEnvDefault(PostmovoPushServiceAccountEnv, "")
+	cfg.PostmovoOpenAIAPIKey = strings.TrimSpace(getEnvDefault(PostmovoOpenAIAPIKeyEnv, ""))
 	cfg.loadPostmovoCloud()
 	cfg.TrustedProxyCIDRs = nil
 	for _, cidr := range strings.Split(getEnvDefault("OPENPOST_TRUSTED_PROXY_CIDRS", ""), ",") {

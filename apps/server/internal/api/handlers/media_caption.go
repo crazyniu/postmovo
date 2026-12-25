@@ -103,7 +103,7 @@ func (h *MediaHandler) generateMediaAltText(
 		PostContext: input.Body.PostContext,
 	})
 	if err != nil {
-		log.Printf("automatic image caption failed for media %s (%T)", media.ID, err)
+		log.Printf("automatic image caption failed for media %s: %v", media.ID, err)
 		return nil, imageCaptionError(err)
 	}
 	return h.persistGeneratedAltText(ctx, media, generated)
