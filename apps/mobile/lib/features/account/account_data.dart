@@ -32,7 +32,7 @@ class Plan {
   bool get full => channels != null && used >= channels!;
   bool get hasX => !sold || _limits['x'] == true;
   bool get onTrial => _trial['active'] == true;
-  int get trialDays => _trial['days'] as int? ?? 14;
+  int get trialDays => _trial['days'] as int? ?? 30;
   bool get trialOpen => _trial['available'] == true;
 
   /// Some days of Team without buying anything. Once plans are on sale, a trial starts with one.

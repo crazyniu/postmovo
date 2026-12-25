@@ -951,7 +951,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "guides/billing.mdx",
     "title": "Plans, the free trial and billing",
-    "description": "What the Essentials, Team and Agency plans of PostMovo include, how the 14-day trial works, what happens when it ends and where to change your plan.",
+    "description": "What the Essentials, Team and Agency plans of PostMovo include, how the 30-day trial works, what happens when it ends and where to change your plan.",
     "route": "/guides/billing",
     "agentRepresentation": {
       "membership": "ordinary"

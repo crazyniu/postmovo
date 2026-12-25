@@ -1,6 +1,6 @@
 {
   "yearly_months": 10,
-  "trial_days": 14,
+  "trial_days": 30,
   "trial_x_posts": 10,
   "trial_x_replies": 50,
   "x_link_pack": { "price": 10, "posts": 40 },

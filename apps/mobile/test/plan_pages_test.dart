@@ -130,7 +130,7 @@ void main() {
     'connected_channels': channels,
     'members': people,
     'limits': {'channels': plan == 'free' ? 3 : 15, 'x': x},
-    'trial': {'available': true, 'active': false, 'days': 14},
+    'trial': {'available': true, 'active': false, 'days': 30},
     'checkout_available': true,
   };
 
@@ -146,7 +146,7 @@ void main() {
       findsOneWidget,
     );
 
-    await press(tester, 'Start 14 days free');
+    await press(tester, 'Start 30 days free');
     expect((door.asked?.order, door.asked?.trial), (const Order('team'), true));
     expect((outcome, tries), ('sent', 2));
     expect(find.text('Go'), findsOneWidget, reason: 'back where the post was sent');

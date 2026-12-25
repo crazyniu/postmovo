@@ -102,7 +102,7 @@ Future<bool> startTrial(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// The fourteen days with their first and last day, what they hold, and that no card is needed.
+/// The free days with their first and last one, what they hold, and that no card is needed.
 /// True when the person wants to go on with [network], which they were adding.
 Future<bool> offerTrial(BuildContext context, WidgetRef ref, Plan plan, {String? network}) async {
   final started = await showSheet<bool>(context, (_) => _Trial(plan.trialDays));

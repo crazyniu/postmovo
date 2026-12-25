@@ -50,7 +50,7 @@ Text written for X fits the other short networks almost unchanged. Add [Bluesky]
 
 {{status:x,threads}}
 
-[Try the X queue free for 14 days](https://app.postmovo.com/register)
+[Try the X queue free for {{trial}} days](https://app.postmovo.com/register)
 
 If someone has to read the posts first, or several people write, that is a case for [approvals](/features/collaborate) on the Team plan.
 

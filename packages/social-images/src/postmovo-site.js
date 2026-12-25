@@ -821,7 +821,7 @@ export const postmovoPostPlan = [
     topics: ["tools", "scheduling", "social-media-marketing"],
     summary:
       "Buffer, Hootsuite and PostMovo side by side: prices for 1, 5, 10 and 25 accounts, users, approvals, networks, reports and trials, checked in December 2026.",
-    action: "Plan next week, free for 14 days",
+    action: "Plan next week, free for 30 days",
   },
   {
     slug: "youtube-algorithm",
@@ -872,7 +872,7 @@ export const postmovoPostPlan = [
     topics: ["tools", "scheduling", "instagram"],
     summary:
       "Buffer, Later and PostMovo side by side: channels against social sets, prices for five cases, networks, limits, and what happens to Buffer's bio pages.",
-    action: "Put next week on your calendar, free for 14 days",
+    action: "Put next week on your calendar, free for 30 days",
   },
   {
     slug: "how-to-get-more-views-on-youtube-shorts",
@@ -974,7 +974,7 @@ export const postmovoPostPlan = [
     topics: ["tools", "social-media-marketing", "analytics"],
     summary:
       "Three people and ten accounts cost $897 a month in Sprout Social and $32.50 in PostMovo. What you get, six more tools with prices, and how to switch.",
-    action: "Test approvals with your own team for 14 days",
+    action: "Test approvals with your own team for 30 days",
   },
   {
     slug: "youtube-shorts-ideas",
@@ -1024,7 +1024,7 @@ export const postmovoPostPlan = [
     cover: "blog-87",
     topics: ["tools", "developers", "scheduling"],
     summary:
-      "Postiz alternatives: PostMovo hosted with a 14-day trial, a comment inbox and approvals, and four open source projects for your own server, with costs.",
+      "Postiz alternatives: PostMovo hosted with a 30-day trial, a comment inbox and approvals, and four open source projects for your own server, with costs.",
     action: "Connect your first channel without a server",
   },
   {
@@ -1077,7 +1077,7 @@ export const postmovoPostPlan = [
     topics: ["tools", "scheduling", "social-media-marketing"],
     summary:
       "Statistics, API and AI access are extra in Publer and in every plan of PostMovo. Both side by side, six more tools with prices, and how to move one week.",
-    action: "Rebuild one week of posts, free for 14 days",
+    action: "Rebuild one week of posts, free for 30 days",
   },
   {
     slug: "tiktok-algorithm",
@@ -1329,7 +1329,7 @@ export const postmovoPostPlan = [
     topics: ["tools", "social-media-marketing"],
     summary:
       "PostMovo and seven other Buffer alternatives with prices from December 2026: networks, free plans, limits, and how to move a week of posts in ten minutes.",
-    action: "Move next week's posts over, free for 14 days",
+    action: "Move next week's posts over, free for 30 days",
   },
   {
     slug: "social-media-character-limits",
@@ -1391,7 +1391,7 @@ export const postmovoPostPlan = [
     topics: ["scheduling", "x"],
     summary:
       "Schedule posts on X for free in the browser or the app, and threads and polls with a tool: the steps, where they wait, and why tools charge for X.",
-    action: "Try the X queue free for 14 days",
+    action: "Try the X queue free for 30 days",
   },
   {
     slug: "schedule-social-media-posts-with-claude",
@@ -1657,7 +1657,7 @@ export const postmovoPostPlan = [
     topics: ["social-media-marketing"],
     summary:
       "A three-step approval workflow for teams of two to ten: who approves, what they check, the rules that keep review fast, and how to set it up.",
-    action: "Try approvals with your team for 14 days",
+    action: "Try approvals with your team for 30 days",
   },
   {
     slug: "how-to-schedule-linkedin-posts",

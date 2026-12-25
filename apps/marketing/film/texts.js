@@ -77,7 +77,7 @@ export const texts = {
 		running: 'PostMovo is running',
 		yours: ['Your server', 'Your data', 'Your rules'],
 		end: 'Plan it, publish it, see what worked.',
-		free: 'Free to try for 14 days. Free for good on your own server.',
+		free: 'Free to try for 30 days. Free for good on your own server.',
 		points: ['28 networks', '16 AI assistants', 'iPhone and Android', 'Open source']
 	}
 };

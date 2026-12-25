@@ -68,11 +68,11 @@ const staticMarketingEntries = [
   {
     path: "/",
     key: "home",
-    title: "Social media scheduler and planner, 14 days free - PostMovo",
+    title: "Social media scheduler and planner, 30 days free - PostMovo",
     socialTitle: "Every channel, one queue.",
     // The same words as the home page's own texts (apps/marketing .../i18n/messages/en/home.ts,
     // `meta`); a marketing test keeps the two alike.
-    description: `Schedule posts and videos to ${postmovoChannels.length} social networks from one calendar, by hand or through ChatGPT and Claude. Free for the first 14 days.`,
+    description: `Schedule posts and videos to ${postmovoChannels.length} social networks from one calendar, by hand or through ChatGPT and Claude. Free for the first 30 days.`,
     label: "Social media scheduling for creators and small teams",
     kind: "home",
     agentRepresentation: "static",
@@ -86,7 +86,7 @@ const staticMarketingEntries = [
     title: "PostMovo pricing: from $19 a month for 5 channels",
     socialTitle: "One flat price for all your channels.",
     description:
-      "Essentials is $19 a month for 5 channels, Team $39 for 15 and Agency $99 for 100. The first 14 days are free, and yearly billing saves 2 months.",
+      "Essentials is $19 a month for 5 channels, Team $39 for 15 and Agency $99 for 100. The first 30 days are free, and yearly billing saves 2 months.",
     label: "Pricing",
     kind: "workflow",
     agentRepresentation: "static",
@@ -240,8 +240,8 @@ const postmovoEntries = [
       title: `${channel.name} scheduler: ${channel.formats} - PostMovo`,
       socialTitle: `${channel.name} post scheduler.`,
       description: channel.insights
-        ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. Free for 14 days.`
-        : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them for you. The first 14 days are free.`,
+        ? `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar, let your AI agent draft them and see what worked in Insights. Free for 30 days.`
+        : `Schedule ${channel.name} ${channel.formats.toLowerCase()} from one calendar and let your AI agent draft them for you. The first 30 days are free.`,
       label: `${channel.name} scheduler`,
       subject: channel.name,
       platform: channel.slug,
