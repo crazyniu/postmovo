@@ -22,7 +22,7 @@ A webhook is a private address that lets an outside tool post into one channel. 
 2. Create a webhook, give it your project's name and picture, and copy its URL. Members see that name above every message.
 3. In PostMovo, open **Connections**, choose **New connection**, then **Connect** beside Discord, and paste the URL. The channel appears under **Connections**.
 4. Choose **Create post** and write the announcement. Add images or a short clip with **Add photos** or **Add a video**.
-5. Under **When to post**, choose **Schedule**, set **Date and time**, for example Friday at 5 PM, and choose **Schedule for 1 channel**.
+5. Under **When to post**, choose **Schedule**, set **Date and time**, for example Friday at 5 PM, and choose **Schedule** at the bottom.
 6. Open **Posts → All posts**, view **Calendar**. The announcement stands on its day, and you can drag it when the release moves.
 
 Discord publishes the message under your webhook's name. In PostMovo it reads **Published**, with its result.

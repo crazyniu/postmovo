@@ -112,7 +112,7 @@ n8n's own trigger shows the first case well. Its [source code](https://github.co
 "New blog post:" and a title is the weakest form there is.
 
 1. **Write the social text in your blog.** Many systems let you fill in the excerpt by hand. One sentence there that makes a person curious travels everywhere with the feed.
-2. **Change it per channel.** In the composer that is the channel's row, in PostMovo's n8n node it is Set Variants. [What to change for each network](/blog/cross-post-without-sounding-like-a-robot).
+2. **Change it per channel.** In the composer that is the network's row, in PostMovo's n8n node it is Set Variants. [What to change for each network](/blog/cross-post-without-sounding-like-a-robot).
 3. **Leave space.** Two hours or more between posts on one channel. Set the posting times once and the queue keeps the distance.
 4. **Name the source.** If the feed is not yours, add a sentence of your own, and do not copy the full text or the picture. Both belong to someone else.
 
