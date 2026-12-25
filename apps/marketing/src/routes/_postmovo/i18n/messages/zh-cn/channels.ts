@@ -142,7 +142,7 @@ const channels: typeof en = {
 				images: '每条帖子图片数',
 				video: '视频',
 				comments: '在 PostMovo 管理评论',
-				insights: '“洞察”中的数据',
+				insights: '“数据”页的数字',
 				deletes: '删除已发送的帖子'
 			},
 			yes: '支持',

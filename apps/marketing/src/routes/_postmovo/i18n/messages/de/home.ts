@@ -35,7 +35,7 @@ const home: typeof en = {
 			text: 'Speichere Ideen, sobald sie dir kommen, versieh sie mit Tags und mach Beiträge daraus, wenn du so weit bist.'
 		},
 		community: {
-			label: 'Community',
+			label: 'Inbox',
 			title: 'Beantworte Kommentare an einem Ort',
 			text: 'Lies und beantworte Kommentare aus deinen Kanälen in einer Liste, mit gespeicherten Antworten für die Fragen, die jede Woche kommen.'
 		},

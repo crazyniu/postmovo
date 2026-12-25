@@ -44,8 +44,8 @@ const pricing = {
 				'Unlimited scheduled posts and threads',
 				'{essentialsPosts} posts a month on X',
 				'Unlimited ideas',
-				'Insights',
-				'Community inbox',
+				'Analytics',
+				'Inbox for comments',
 				'API, MCP and CLI with {essentialsKeys} API keys',
 				'{essentialsStorage} of media',
 				'1 user'
@@ -83,7 +83,7 @@ const pricing = {
 	},
 	compare: {
 		title: 'Compare what each plan includes',
-		lede: 'Every network, AI agents, the API, the inbox and Insights are on every plan. The plans differ in channels, people and workspaces.',
+		lede: 'Every network, AI agents, the API, the inbox and analytics are on every plan. The plans differ in channels, people and workspaces.',
 		feature: 'Feature',
 		from: '{price} a month',
 		included: 'Included',
@@ -119,7 +119,7 @@ const pricing = {
 				}
 			},
 			community: {
-				name: 'Community',
+				name: 'Inbox',
 				rows: {
 					inbox: 'Reply to comments in one inbox',
 					xReplies: 'Replies a month read from X',
@@ -128,9 +128,9 @@ const pricing = {
 				}
 			},
 			insights: {
-				name: 'Insights',
+				name: 'Analytics',
 				rows: {
-					insights: 'Channel and post insights',
+					insights: 'Channel and post analytics',
 					reports: 'PDF and Markdown reports',
 					goal: 'Posting goal and streak'
 				}

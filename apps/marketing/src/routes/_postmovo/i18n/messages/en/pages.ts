@@ -5,7 +5,7 @@
 // Words in braces are filled in by the page: `{count}` (how many networks), `{name}` (a channel's
 // name), `{trial}` (how many days are free), `{formats}` (what it publishes, as written under `formats.*.title`) and `{formatsText}`
 // (the same, as written under `formats.*.text`). Keep them as they are in every language.
-// Channel and product names (YouTube, X, PostMovo, Insights) stay as they are.
+// Channel and product names (YouTube, X, PostMovo) stay as they are.
 //
 // Search results cut a title off past 60 characters and a description past 160; a Chinese,
 // Japanese or Korean character counts as two. A filled-in title longer than that is shown without
@@ -61,7 +61,7 @@ const pages = {
 		description:
 			'Schedule {name} {formatsText} from one calendar and let your AI agent draft them for you. The first {trial} days are free.',
 		descriptionWithInsights:
-			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Insights. Free for {trial} days.'
+			'Schedule {name} {formatsText} from one calendar, let your AI agent draft them and see what worked in Analytics. Free for {trial} days.'
 	},
 	// What each channel publishes. `title` stands alone as a label or ends a heading; `text` sits
 	// inside a sentence ("Schedule YouTube videos & shorts in bulk"). Use the words each network

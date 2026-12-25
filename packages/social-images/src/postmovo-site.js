@@ -469,7 +469,7 @@ export const postmovoFeatures = [
   },
   {
     slug: "community",
-    name: "Community",
+    name: "Inbox",
     menu: "Answer comments from your channels in one inbox",
     title: "Unified social media inbox for comments",
     description:
@@ -477,7 +477,7 @@ export const postmovoFeatures = [
   },
   {
     slug: "insights",
-    name: "Insights",
+    name: "Analytics",
     menu: "See which posts and channels work best",
     title: "Social media analytics tool and reports",
     description:
@@ -541,11 +541,11 @@ export const postmovoNewsPlan = [
   {
     slug: "insights-and-community",
     cover: "news-3",
-    title: "Insights, Community and a Home scorecard",
+    title: "Analytics, one Inbox and a Home scorecard",
     date: "2026-12-19",
     updated: "2026-12-21",
     summary:
-      "See what each post did in Insights, answer comments from one Community inbox, and track your posting streak and goal from Home.",
+      "See what each post did in Analytics, answer comments from one Inbox, and track your posting streak and goal from Home.",
   },
   {
     slug: "calendar-drag-and-queues",

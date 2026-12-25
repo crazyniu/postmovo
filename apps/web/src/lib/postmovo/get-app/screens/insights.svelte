@@ -35,7 +35,7 @@
 </script>
 
 <div class="ga-head">
-	<div><p class="ga-title" dir="auto">{m.postmovo_nav_insights()}</p></div>
+	<div><p class="ga-title" dir="auto">{m.common_analytics()}</p></div>
 	<img class="ga-me" src={cups} alt="" width="44" height="44" />
 </div>
 <div class="cards">

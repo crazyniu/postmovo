@@ -144,7 +144,7 @@ const channels: typeof en = {
 				images: 'Imagens por post',
 				video: 'Vídeo',
 				comments: 'Comentários no PostMovo',
-				insights: 'Números em Análises',
+				insights: 'Números em Analytics',
 				deletes: 'Excluir um post enviado'
 			},
 			yes: 'Sim',

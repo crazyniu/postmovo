@@ -29,11 +29,11 @@ const shell: typeof en = {
 				text: 'Reúne ideas en un tablero y conviértelas en publicaciones'
 			},
 			community: {
-				title: 'Comunidad',
+				title: 'Bandeja de entrada',
 				text: 'Responde los comentarios de tus canales desde una sola bandeja'
 			},
 			insights: {
-				title: 'Estadísticas',
+				title: 'Analíticas',
 				text: 'Descubre qué publicaciones y canales funcionan mejor'
 			},
 			collaborate: {

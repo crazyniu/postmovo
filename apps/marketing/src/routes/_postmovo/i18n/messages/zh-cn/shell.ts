@@ -34,7 +34,7 @@ const shell: typeof en = {
 				text: '在一个收件箱里回复各渠道的评论'
 			},
 			insights: {
-				title: '洞察',
+				title: '数据',
 				text: '看清哪些帖子和渠道表现最好'
 			},
 			collaborate: {

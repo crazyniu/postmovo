@@ -121,7 +121,7 @@ const pricing: typeof en = {
 				}
 			},
 			community: {
-				name: '社群',
+				name: '互動',
 				rows: {
 					inbox: '在同一個收件匣回覆留言',
 					xReplies: 'X 每月讀取回覆數',

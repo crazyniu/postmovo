@@ -56,7 +56,7 @@ func (e *UnsupportedError) Error() string { return e.Reason }
 type ReconnectError struct{ Network string }
 
 func (e *ReconnectError) Error() string {
-	return e.Network + " needs one more permission. Reconnect the account to allow PostMovo to delete posts, then try again."
+	return e.Network + " needs one more permission. Reconnect the channel to allow PostMovo to delete posts, then try again."
 }
 
 // Deletion is one destination's network deletion.

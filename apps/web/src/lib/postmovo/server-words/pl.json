@@ -75,7 +75,7 @@
 	"Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app.": "Aplikacje mogą usuwać posty z Instagrama tylko z kont połączonych przez Facebooka. Usuń go w aplikacji Instagram.",
 	"PostMovo can't delete %s posts yet. Delete it in the %s app.": "PostMovo nie może jeszcze usuwać postów z $1. Usuń go w aplikacji $2.",
 	"%s doesn't let this connection delete posts. Delete it in the %s app.": "$1 nie pozwala temu połączeniu usuwać postów. Usuń go w aplikacji $2.",
-	"%s needs one more permission. Reconnect the account to allow PostMovo to delete posts, then try again.": "$1 wymaga jeszcze jednego uprawnienia. Połącz konto ponownie i zezwól PostMovo na usuwanie postów, a następnie spróbuj ponownie.",
+	"%s needs one more permission. Reconnect the channel to allow PostMovo to delete posts, then try again.": "$1 wymaga jeszcze jednego uprawnienia. Połącz kanał ponownie i zezwól PostMovo na usuwanie postów, a następnie spróbuj ponownie.",
 	"%s is limiting requests right now. Try again in a few minutes.": "$1 tymczasowo ogranicza liczbę żądań. Spróbuj ponownie za kilka minut.",
 	"%s didn't delete the post. Try again.": "$1 nie usunęło posta. Spróbuj ponownie.",
 	"PostMovo couldn't confirm that %s deleted the post. Try again.": "PostMovo nie może potwierdzić, że $1 usunęło post. Spróbuj ponownie.",

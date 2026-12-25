@@ -3,7 +3,7 @@ import type en from '../en/features';
 // Feature page texts. `{trial}` (how many days are free), `{price}` (a price with its currency
 // sign, so never type a number or a sign next to it) and `{name}` (the feature's name, a Chinese
 // word from `shell.nav.features`, so it sits in “” without spaces) are filled in by the page.
-// App pages and tabs are quoted the same way: “发布”, “互动”, “洞察”, “首页”, “审核”, “队列”,
+// App pages and tabs are quoted the same way: “帖子”, “互动”, “数据”, “首页”, “审批”, “队列”,
 // “草稿”, “已发送”. Roles: 管理员, 编辑, 审批人, 查看者. A tab is 标签页; 标签 alone is a tag.
 const features: typeof en = {
 	page: {
@@ -89,30 +89,26 @@ const features: typeof en = {
 			},
 			{
 				title: '每条帖子的状态，一目了然',
-				body: '“发布”页面按阶段分标签页，哪些已排期、哪些还在写、哪些等待审批、哪些已发出，随时都清楚。YouTube、Bluesky、Mastodon、WordPress 等允许删除的平台，还可以直接在 PostMovo 里删除已发出的帖子。',
-				points: [
-					'“队列”“草稿”“审批”“已发送”四个标签页',
-					'列表视图和日历视图',
-					'从平台上删除已发出的帖子'
-				],
+				body: '“帖子”页面会标出每条帖子的状态，哪些已排期、哪些还在写、哪些等待审批、哪些已发出，随时都清楚。YouTube、Bluesky、Mastodon、WordPress 等允许删除的平台，还可以直接在 PostMovo 里删除已发出的帖子。',
+				points: ['每条帖子都标出状态', '网格、表格和日历三种视图', '从平台上删除已发出的帖子'],
 				aside: {
-					label: '“发布”的标签页',
+					label: '状态代表什么',
 					rows: [
-						{
-							text: '队列',
-							note: '已排期，等待发出'
-						},
 						{
 							text: '草稿',
 							note: '还在写'
 						},
 						{
-							text: '审批',
-							note: '等待审批'
+							text: '等待审批',
+							note: '在审批人手里'
 						},
 						{
-							text: '已发送',
-							note: '已发布'
+							text: '已排期',
+							note: '到时间自动发出'
+						},
+						{
+							text: '已发布',
+							note: '平台上已能看到'
 						}
 					]
 				}
@@ -263,7 +259,7 @@ const features: typeof en = {
 		sections: [
 			{
 				title: '各渠道的评论，汇成一个列表',
-				body: '“互动”把评论汇集到一个收件箱里，不用逐个平台去看，就能回复大家。',
+				body: '“互动”把各渠道的评论汇集在一起，不用逐个平台去看，就能回复大家。',
 				points: ['一个收件箱收齐评论', '不用在应用之间切换', '不离开 PostMovo 就能回复'],
 				aside: {
 					label: '回复一条评论',
@@ -347,10 +343,10 @@ const features: typeof en = {
 		sections: [
 			{
 				title: '每个渠道最关键的数据',
-				body: '“洞察”会展示各渠道的浏览量、互动量、粉丝数、观看时长和分享数，这一周是涨了、跌了还是持平，一看便知。',
+				body: '“数据”会展示各渠道的浏览量、互动量、粉丝数、观看时长和分享数，这一周是涨了、跌了还是持平，一看便知。',
 				points: ['浏览量和互动量', '粉丝变化', '观看时长和分享数'],
 				aside: {
-					label: '“洞察”展示什么',
+					label: '“数据”展示什么',
 					rows: [
 						{
 							text: '浏览量',
@@ -437,7 +433,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: '“洞察”覆盖哪些平台？',
+				question: '“数据”覆盖哪些平台？',
 				answer: ['本页标为“现已开放”的渠道。随着各平台审核通过 PostMovo 应用，还会有更多渠道加入。']
 			},
 			{
@@ -451,7 +447,7 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: '“洞察”包含在价格里吗？',
+				question: '“数据”包含在价格里吗？',
 				answer: ['包含，每个套餐都有。']
 			}
 		]
@@ -510,8 +506,8 @@ const features: typeof en = {
 			},
 			{
 				title: '发出之前，先审核',
-				body: '编辑把帖子发给审批人，帖子会留在“发布”页面的“审批”标签页，直到获得批准。工作区还可以要求每条帖子都必须审核，很适合为客户做内容的团队。',
-				points: ['把帖子送去审核', '待审内容都在“审批”标签页', '要求每条帖子都审核'],
+				body: '编辑把帖子发给审批人，帖子会留在“审批”页面，直到获得批准。工作区还可以要求每条帖子都必须审核，很适合为客户做内容的团队。',
+				points: ['把帖子送去审核', '待审内容都在“审批”页面', '要求每条帖子都审核'],
 				aside: {
 					label: '一次审批',
 					rows: [
@@ -558,7 +554,7 @@ const features: typeof en = {
 			},
 			{
 				question: '等待审批的帖子在哪里看？',
-				answer: ['在“发布”页面的“审批”标签页，那里列出了所有等待处理的帖子。']
+				answer: ['在“审批”页面，那里列出了所有等待处理的帖子。']
 			},
 			{
 				question: '哪个版本包含审批功能？',

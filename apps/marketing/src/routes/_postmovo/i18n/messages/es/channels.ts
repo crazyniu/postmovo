@@ -148,7 +148,7 @@ const channels: typeof en = {
 				images: 'Imágenes por publicación',
 				video: 'Video',
 				comments: 'Comentarios en PostMovo',
-				insights: 'Datos en Estadísticas',
+				insights: 'Datos en Analíticas',
 				deletes: 'Eliminar una publicación enviada'
 			},
 			yes: 'Sí',

@@ -2,8 +2,8 @@ import type en from '../en/shell';
 
 // Texts every page shares: the header, the language menu, the footer and the closing band.
 // `{price}` (a price with its currency sign), `{trial}` and `{year}` are filled in by the page.
-// Section words used in all three files: Publish 게시, Create 제작, Community 커뮤니티,
-// Insights 인사이트, Collaborate 협업. Pricing as a page name is 요금제, a plan is 플랜.
+// Section words used in all three files: Publish 게시, Create 제작, Inbox 수신함,
+// Analytics 분석, Collaborate 협업. Pricing as a page name is 요금제, a plan is 플랜.
 const shell: typeof en = {
 	skipToContent: '본문으로 건너뛰기',
 	// The button says the current language by its own name; this names the control for screen readers.
@@ -32,11 +32,11 @@ const shell: typeof en = {
 				text: '보드에 아이디어를 모아 게시물로 만들기'
 			},
 			community: {
-				title: '커뮤니티',
+				title: '수신함',
 				text: '여러 채널의 댓글에 수신함 하나에서 답하기'
 			},
 			insights: {
-				title: '인사이트',
+				title: '분석',
 				text: '성과가 가장 좋은 게시물과 채널 확인'
 			},
 			collaborate: {

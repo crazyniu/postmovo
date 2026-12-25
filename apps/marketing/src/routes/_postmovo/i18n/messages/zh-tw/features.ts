@@ -3,7 +3,7 @@ import type en from '../en/features';
 // Feature page texts. `{trial}` (how many days are free), `{price}` (a price with its currency
 // sign: never type a number or a sign next to it) and `{name}` (the feature's name, e.g. 發佈) are
 // filled in by the page; keep them as they are. App pages and tabs are written in 「」 with the
-// words of the menus and the pricing page (發佈, 社群, 數據分析, 首頁, 審核, 佇列, 草稿, 已發佈);
+// words of the menus and the pricing page (貼文, 互動, 數據分析, 首頁, 審核, 佇列);
 // roles are 管理員, 編輯者, 審核者, 檢視者. Channel, product and plan names stay in English.
 const features: typeof en = {
 	page: {
@@ -89,30 +89,26 @@ const features: typeof en = {
 			},
 			{
 				title: '每則貼文的狀態一目了然',
-				body: '「發佈」頁面依階段分頁，哪些已排程、哪些還在撰寫、哪些等待核准、哪些已經發出，隨時都清楚。YouTube、Bluesky、Mastodon、WordPress 等允許刪除的平台，也可以直接在 PostMovo 裡刪除已發佈的貼文。',
-				points: [
-					'佇列、草稿、核准、已發佈四個分頁',
-					'清單檢視與行事曆檢視',
-					'從平台上刪除已發佈的貼文'
-				],
+				body: '「貼文」頁面會標出每則貼文的狀態，哪些已排程、哪些還在撰寫、哪些等待核准、哪些已經發出，隨時都清楚。YouTube、Bluesky、Mastodon、WordPress 等允許刪除的平台，也可以直接在 PostMovo 裡刪除已發佈的貼文。',
+				points: ['每則貼文都標出狀態', '格狀、表格與行事曆檢視', '從平台上刪除已發佈的貼文'],
 				aside: {
-					label: '「發佈」的分頁',
+					label: '狀態代表什麼',
 					rows: [
-						{
-							text: '佇列',
-							note: '已排程，等待發出'
-						},
 						{
 							text: '草稿',
 							note: '還在撰寫'
 						},
 						{
-							text: '核准',
-							note: '等待核准'
+							text: '等待核准',
+							note: '在審核者手上'
+						},
+						{
+							text: '已排程',
+							note: '時間到就發出'
 						},
 						{
 							text: '已發佈',
-							note: '已經發出'
+							note: '平台上已看得到'
 						}
 					]
 				}
@@ -267,13 +263,13 @@ const features: typeof en = {
 		sections: [
 			{
 				title: '各頻道的留言，集中在一份清單',
-				body: '「社群」把留言匯集到同一個收件匣，不必逐一打開每個平台就能回覆大家。',
+				body: '「互動」把各頻道的留言匯集在一起，不必逐一打開每個平台就能回覆大家。',
 				points: ['留言集中在一個收件匣', '不必在應用程式之間切換', '不用離開 PostMovo 就能回覆'],
 				aside: {
 					label: '回覆留言',
 					rows: [
 						{
-							text: '開啟「社群」'
+							text: '開啟「互動」'
 						},
 						{
 							text: '挑一則留言'
@@ -328,7 +324,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: '「社群」支援哪些平台？',
+				question: '「互動」支援哪些平台？',
 				answer: ['本頁標示為「現已開放」的頻道。其他平台會在核准 PostMovo 應用程式後陸續加入。']
 			},
 			{
@@ -340,7 +336,7 @@ const features: typeof en = {
 				answer: ['可以。在收件匣裡，你可以回覆留言、隱藏留言，或標示為已回覆。']
 			},
 			{
-				question: '「社群」有包含在價格裡嗎？',
+				question: '「互動」有包含在價格裡嗎？',
 				answer: ['有。每個方案都包含。']
 			}
 		]
@@ -518,8 +514,8 @@ const features: typeof en = {
 			},
 			{
 				title: '發佈之前，先審核',
-				body: '編輯者把貼文送給審核者，貼文會留在「發佈」頁面的「核准」分頁，直到核准為止。工作區也可以要求每則貼文都必須審核，很適合客戶專案。',
-				points: ['送出貼文審核', '待核准的都在「核准」分頁', '要求每則貼文都要審核'],
+				body: '編輯者把貼文送給審核者，貼文會留在「審核」頁面，直到核准為止。工作區也可以要求每則貼文都必須審核，很適合客戶專案。',
+				points: ['送出貼文審核', '待核准的都在「審核」頁面', '要求每則貼文都要審核'],
 				aside: {
 					label: '一次審核',
 					rows: [
@@ -566,7 +562,7 @@ const features: typeof en = {
 			},
 			{
 				question: '等待審核的貼文會出現在哪裡？',
-				answer: ['在「發佈」頁面的「核准」分頁，那裡會列出所有等待決定的貼文。']
+				answer: ['在「審核」頁面，那裡會列出所有等待決定的貼文。']
 			},
 			{
 				question: '哪個方案包含審核功能？',

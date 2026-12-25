@@ -17,7 +17,7 @@
 
 <div class="ga-head">
 	<div>
-		<p class="ga-title" dir="auto">{m.postmovo_nav_community()}</p>
+		<p class="ga-title" dir="auto">{m.common_inbox()}</p>
 	</div>
 	<span class="count"><b class="five">5</b><b class="four">4</b></span>
 	<span class="ga-round"><Search size={22} /></span>

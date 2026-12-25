@@ -94,7 +94,7 @@
 		{
 			icon: MessagesSquare,
 			title: 'Answer comments',
-			text: 'Read your Community inbox and reply to the comments that need an answer.'
+			text: 'Read the comments in your Inbox and reply to those that need an answer.'
 		},
 		{
 			icon: ChartLine,

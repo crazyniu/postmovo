@@ -75,7 +75,7 @@
 	"Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app.": "Instagram umožňuje aplikáciám odstraňovať príspevky iba pri účtoch pripojených cez Facebook. Odstráňte ho v aplikácii Instagram.",
 	"PostMovo can't delete %s posts yet. Delete it in the %s app.": "PostMovo zatiaľ nemôže odstraňovať príspevky z $1. Odstráňte ho v aplikácii $2.",
 	"%s doesn't let this connection delete posts. Delete it in the %s app.": "$1 nepovoľuje tomuto pripojeniu odstraňovať príspevky. Odstráňte ho v aplikácii $2.",
-	"%s needs one more permission. Reconnect the account to allow PostMovo to delete posts, then try again.": "$1 potrebuje ešte jedno povolenie. Znova pripojte účet a povoľte PostMovo odstraňovať príspevky. Potom to skúste znova.",
+	"%s needs one more permission. Reconnect the channel to allow PostMovo to delete posts, then try again.": "$1 potrebuje ešte jedno povolenie. Znova pripojte kanál a povoľte PostMovo odstraňovať príspevky. Potom to skúste znova.",
 	"%s is limiting requests right now. Try again in a few minutes.": "$1 momentálne obmedzuje počet požiadaviek. Skúste to znova o niekoľko minút.",
 	"%s didn't delete the post. Try again.": "$1 neodstránil príspevok. Skúste to znova.",
 	"PostMovo couldn't confirm that %s deleted the post. Try again.": "PostMovo nemohol potvrdiť, že $1 odstránil príspevok. Skúste to znova.",

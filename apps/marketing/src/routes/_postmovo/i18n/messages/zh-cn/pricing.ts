@@ -46,7 +46,7 @@ const pricing: typeof en = {
 				'定时帖子和帖子串数量不限',
 				'X 每月 {essentialsPosts} 条帖子',
 				'灵感数量不限',
-				'洞察',
+				'数据',
 				'互动收件箱',
 				'API、MCP 和 CLI，含 {essentialsKeys} 个 API 密钥',
 				'{essentialsStorage} 媒体空间',
@@ -85,7 +85,7 @@ const pricing: typeof en = {
 	},
 	compare: {
 		title: '对比各套餐包含的功能',
-		lede: '所有平台、AI 智能体、API、收件箱和洞察，每个套餐都有。区别在于渠道、人数和工作区的数量。',
+		lede: '所有平台、AI 智能体、API、收件箱和数据分析，每个套餐都有。区别在于渠道、人数和工作区的数量。',
 		feature: '功能',
 		from: '每月 {price}',
 		included: '包含',
@@ -130,9 +130,9 @@ const pricing: typeof en = {
 				}
 			},
 			insights: {
-				name: '洞察',
+				name: '数据',
 				rows: {
-					insights: '渠道和帖子洞察',
+					insights: '渠道和帖子数据',
 					reports: 'PDF 和 Markdown 报告',
 					goal: '发布目标和连续发布记录'
 				}

@@ -4,7 +4,7 @@ import type en from '../en/features';
 // price with its currency sign: never type a number or a sign next to it) and `{name}` (the
 // feature's name, e.g. "Analysen") are filled in by the page. `{name}` sits in quotes or before a
 // colon so the sentence needs no verb agreement with it. App pages and tabs: Veröffentlichen,
-// Community, Analysen, Startseite, Prüfung, Warteschlange, Entwürfe, Gesendet. Roles: Admin,
+// Beiträge, Inbox, Analysen, Startseite, Freigaben, Warteschlangen. Roles: Admin,
 // Editor, Freigeber, Betrachter.
 const features: typeof en = {
 	page: {
@@ -103,30 +103,30 @@ const features: typeof en = {
 			},
 			{
 				title: 'Behalte im Blick, wo jeder Beitrag steht',
-				body: 'Die Seite „Veröffentlichen“ hat für jede Phase einen Tab. So weißt du immer, was geplant ist, woran noch geschrieben wird, was auf Freigabe wartet und was schon draußen ist. Einen gesendeten Beitrag kannst du außerdem von YouTube, Bluesky, Mastodon, WordPress und anderen Netzwerken, die es erlauben, löschen, ohne PostMovo zu verlassen.',
+				body: 'Die Seite „Beiträge“ zeigt bei jedem Beitrag den Status. So weißt du immer, was geplant ist, woran noch geschrieben wird, was auf Freigabe wartet und was schon draußen ist. Einen veröffentlichten Beitrag kannst du außerdem von YouTube, Bluesky, Mastodon, WordPress und anderen Netzwerken, die es erlauben, löschen, ohne PostMovo zu verlassen.',
 				points: [
-					'Tabs „Warteschlange“, „Entwürfe“, „Freigaben“ und „Gesendet“',
-					'Listenansicht und Kalenderansicht',
-					'Gesendeten Beitrag im Netzwerk löschen'
+					'Ein Status an jedem Beitrag',
+					'Raster, Tabelle und Kalender',
+					'Veröffentlichten Beitrag im Netzwerk löschen'
 				],
 				aside: {
-					label: 'Tabs in „Veröffentlichen“',
+					label: 'Was der Status sagt',
 					rows: [
 						{
-							text: 'Warteschlange',
-							note: 'Zum Veröffentlichen geplant'
-						},
-						{
-							text: 'Entwürfe',
+							text: 'Entwurf',
 							note: 'Noch in Arbeit'
 						},
 						{
-							text: 'Freigaben',
-							note: 'Wartet auf Freigabe'
+							text: 'Wartet auf Freigabe',
+							note: 'Liegt beim Freigeber'
 						},
 						{
-							text: 'Gesendet',
-							note: 'Veröffentlicht'
+							text: 'Geplant',
+							note: 'Geht zur festgelegten Zeit raus'
+						},
+						{
+							text: 'Veröffentlicht',
+							note: 'Im Netzwerk zu sehen'
 						}
 					]
 				}
@@ -295,7 +295,7 @@ const features: typeof en = {
 		sections: [
 			{
 				title: 'Kommentare aus deinen Kanälen in einer Liste',
-				body: 'Der Bereich „Community“ holt Kommentare in einen Posteingang. So antwortest du, ohne jedes Netzwerk einzeln zu besuchen.',
+				body: 'Die Inbox sammelt die Kommentare aus deinen Kanälen an einem Ort. So antwortest du, ohne jedes Netzwerk einzeln zu besuchen.',
 				points: [
 					'Ein Posteingang für Kommentare',
 					'Kein Wechseln zwischen Apps',
@@ -305,7 +305,7 @@ const features: typeof en = {
 					label: 'Kommentar beantworten',
 					rows: [
 						{
-							text: 'Öffne „Community“'
+							text: 'Öffne die Inbox'
 						},
 						{
 							text: 'Wähl einen Kommentar'
@@ -368,7 +368,7 @@ const features: typeof en = {
 		],
 		faqs: [
 			{
-				question: 'Mit welchen Netzwerken funktioniert Community?',
+				question: 'Mit welchen Netzwerken funktioniert die Inbox?',
 				answer: [
 					'Mit den Kanälen, die auf dieser Seite als verfügbar markiert sind. Weitere kommen dazu, sobald das jeweilige Netzwerk die PostMovo-App freigibt.'
 				]
@@ -386,8 +386,8 @@ const features: typeof en = {
 				]
 			},
 			{
-				question: 'Ist Community im Preis enthalten?',
-				answer: ['Ja. Community gehört zu jedem Tarif.']
+				question: 'Ist die Inbox im Preis enthalten?',
+				answer: ['Ja. Die Inbox gehört zu jedem Tarif.']
 			}
 		]
 	},
@@ -578,10 +578,10 @@ const features: typeof en = {
 			},
 			{
 				title: 'Prüfen, bevor etwas rausgeht',
-				body: 'Ein Editor schickt einen Beitrag an einen Freigeber, und der Beitrag wartet unter „Freigaben“ auf der Seite „Veröffentlichen“, bis er freigegeben ist. Ein Workspace kann die Prüfung auch für jeden Beitrag vorschreiben, was gut zur Arbeit für Kunden passt.',
+				body: 'Ein Editor schickt einen Beitrag an einen Freigeber, und der Beitrag wartet auf der Seite „Freigaben“, bis er freigegeben ist. Ein Workspace kann die Prüfung auch für jeden Beitrag vorschreiben, was gut zur Arbeit für Kunden passt.',
 				points: [
 					'Beitrag zur Prüfung senden',
-					'Ein Tab „Freigaben“ für alles, was wartet',
+					'Eine Seite „Freigaben“ für alles, was wartet',
 					'Prüfung für jeden Beitrag vorschreiben'
 				],
 				aside: {
@@ -639,7 +639,7 @@ const features: typeof en = {
 			{
 				question: 'Wo erscheinen Beiträge, die auf die Freigabe warten?',
 				answer: [
-					'Unter „Freigaben“ auf der Seite „Veröffentlichen“. Dort steht jeder Beitrag, der auf eine Entscheidung wartet.'
+					'Auf der Seite „Freigaben“. Dort steht jeder Beitrag, der auf eine Entscheidung wartet.'
 				]
 			},
 			{

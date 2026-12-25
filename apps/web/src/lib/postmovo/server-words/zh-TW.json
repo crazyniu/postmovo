@@ -75,7 +75,7 @@
 	"Instagram only lets apps delete posts for accounts connected through Facebook. Delete it in the Instagram app.": "只有透過 Facebook 連結的 Instagram 帳號，才能由應用程式刪除貼文。請在 Instagram 應用程式中刪除。",
 	"PostMovo can't delete %s posts yet. Delete it in the %s app.": "PostMovo 尚無法刪除 $1 上的貼文。請在 $2 應用程式中刪除。",
 	"%s doesn't let this connection delete posts. Delete it in the %s app.": "$1 不允許這個連線刪除貼文。請在 $2 應用程式中刪除。",
-	"%s needs one more permission. Reconnect the account to allow PostMovo to delete posts, then try again.": "$1 還需要一項權限。請重新連結帳號，允許 PostMovo 刪除貼文後再試。",
+	"%s needs one more permission. Reconnect the channel to allow PostMovo to delete posts, then try again.": "$1 還需要一項權限。請重新連結頻道，允許 PostMovo 刪除貼文後再試。",
 	"%s is limiting requests right now. Try again in a few minutes.": "$1 目前限制請求。請幾分鐘後再試。",
 	"%s didn't delete the post. Try again.": "$1 沒有刪除這篇貼文。請再試一次。",
 	"PostMovo couldn't confirm that %s deleted the post. Try again.": "PostMovo 無法確認 $1 是否已刪除這篇貼文。請再試一次。",

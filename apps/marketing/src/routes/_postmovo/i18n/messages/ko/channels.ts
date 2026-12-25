@@ -140,7 +140,7 @@ const channels: typeof en = {
 				images: '게시물당 이미지',
 				video: '동영상',
 				comments: 'PostMovo에서 댓글 관리',
-				insights: '인사이트 수치',
+				insights: '분석 수치',
 				deletes: '게시된 글 삭제'
 			},
 			yes: '지원',

@@ -191,7 +191,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.accounts_page_title()}</title>
+	<title>{m.postmovo_nav_connections()} - PostMovo</title>
 </svelte:head>
 
 <StandaloneShell

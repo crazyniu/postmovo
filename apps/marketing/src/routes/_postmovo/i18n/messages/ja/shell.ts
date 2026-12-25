@@ -3,7 +3,7 @@ import type en from '../en/shell';
 // Texts every page shares: the header, the language menu, the footer and the closing band.
 // `{price}` (a price with its currency sign), `{trial}` and `{year}` are filled in by the page.
 // Product, channel and agent names stay in English. Section names used on every page:
-// Publish 公開, Create 作成, Community コミュニティ, Insights インサイト, Collaborate コラボレーション.
+// Publish 公開, Create 作成, Inbox 受信箱, Analytics 分析, Collaborate コラボレーション.
 const shell: typeof en = {
 	skipToContent: '本文へスキップ',
 	// The button says the current language by its own name; this names the control for screen readers.
@@ -31,11 +31,11 @@ const shell: typeof en = {
 				text: 'アイデアをボードに集めて、投稿に仕上げる'
 			},
 			community: {
-				title: 'コミュニティ',
+				title: '受信箱',
 				text: '各チャンネルのコメントに1つの受信トレイで返信'
 			},
 			insights: {
-				title: 'インサイト',
+				title: '分析',
 				text: '効果の高い投稿とチャンネルがわかる'
 			},
 			collaborate: {

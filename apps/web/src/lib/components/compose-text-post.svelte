@@ -4505,7 +4505,7 @@
 		const count = selectedAccounts.length;
 		if (!count)
 			return leadTo(
-				m.postmovo_submit_choose_accounts(),
+				m.postmovo_composer_channels_choose(),
 				'[data-slot="account-pick"]:enabled',
 				!loadingAccounts
 			);
