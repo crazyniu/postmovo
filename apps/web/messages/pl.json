@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "Nie udało się dodać posta do kolejki.",
 	"postmovo_publish_created_with": "Utworzono za pomocą {app}",
 	"postmovo_publish_reconnect_banner": "PostMovo utraciło dostęp do {channel}. Jego posty nie będą publikowane, dopóki nie odświeżysz połączenia.",
-	"postmovo_publish_reconnect_warning": "Połącz kanał ponownie, inaczej ten post się nie opublikuje",
 	"postmovo_publish_reconnect_channel": "Połącz kanał ponownie",
 	"postmovo_publish_checking": "Sprawdzanie w {platform}",
 	"postmovo_publish_checking_hint": "Brak potwierdzenia wyniku od {platform}. Sprawdzimy go przed ponowną próbą, aby nie opublikować posta dwa razy.",

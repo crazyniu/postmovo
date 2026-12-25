@@ -7,7 +7,15 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 )
+
+// mastodonMention is Mastodon's own rule for a mention: dots and hyphens inside a
+// name or a domain belong to it, those after it are punctuation, and an e-mail
+// address or a link names nobody. MENTION_RE and HOST_LABEL_CHAR in
+// https://github.com/mastodon/mastodon/blob/main/app/models/account.rb
+var mastodonMention = regexp.MustCompile(`(?i)(?:^|[^=/\pL\pM\pN_])@([a-z0-9_]+(?:[.-]+[a-z0-9_]+)*` +
+	`(?:@[\pL\pM\pN_\x{6FD}\x{6FE}\x{F0B}]+(?:[.-]+[\pL\pM\pN_\x{6FD}\x{6FE}\x{F0B}]+)*)?)`)
 
 // answerStatus answers a status the way Mastodon's own apps do. It names the
 // author, since Mastodon tells only people who are named about an answer, and
@@ -33,7 +41,12 @@ func (m *MastodonAdapter) answerStatus(ctx context.Context, accessToken, account
 }
 
 // namesHandle reports whether a text names exactly this account: "@maria" is
-// neither "@maria2" nor "@maria@elsewhere.example".
+// neither "@maria2" nor "@maria.b" nor "@maria@elsewhere.example".
 func namesHandle(text, handle string) bool {
-	return regexp.MustCompile(`(?i)(^|[^\w@/])@` + regexp.QuoteMeta(handle) + `($|[^\w@])`).MatchString(text)
+	for _, mention := range mastodonMention.FindAllStringSubmatch(text, -1) {
+		if strings.EqualFold(mention[1], handle) {
+			return true
+		}
+	}
+	return false
 }

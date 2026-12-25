@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "게시물을 대기열에 추가하지 못했습니다.",
 	"postmovo_publish_created_with": "{app}에서 생성",
 	"postmovo_publish_reconnect_banner": "PostMovo에서 {channel}에 액세스할 수 없습니다. 연결을 새로고침할 때까지 해당 채널의 게시물을 게시할 수 없습니다.",
-	"postmovo_publish_reconnect_warning": "채널을 다시 연결하지 않으면 이 게시물이 실패합니다",
 	"postmovo_publish_reconnect_channel": "채널 다시 연결",
 	"postmovo_publish_checking": "{platform}에서 확인 중",
 	"postmovo_publish_checking_hint": "{platform}에서 결과를 확인하지 않았습니다. 중복 게시를 막기 위해 다시 시도하기 전에 확인합니다.",

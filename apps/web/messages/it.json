@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "Non è stato possibile aggiungere il post alla coda.",
 	"postmovo_publish_created_with": "Creato con {app}",
 	"postmovo_publish_reconnect_banner": "PostMovo ha perso l'accesso a {channel}. I suoi post non possono essere pubblicati finché non aggiorni la connessione.",
-	"postmovo_publish_reconnect_warning": "Ricollega il canale o questo post fallirà",
 	"postmovo_publish_reconnect_channel": "Ricollega canale",
 	"postmovo_publish_checking": "Verifica con {platform}",
 	"postmovo_publish_checking_hint": "{platform} non ha confermato il risultato. Verifichiamo prima di riprovare per evitare una pubblicazione doppia.",

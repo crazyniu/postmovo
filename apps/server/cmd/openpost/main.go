@@ -739,6 +739,9 @@ func main() {
 			AccountDeletions:  accountdeletion.NewService(db, storage, tokenEncryptor),
 			PhoneStores:       phoneStores,
 			PlanWatch:         postmovoplanwatch.New(db, sellablePlans, planBilling, notificationService, waitingPosts.ResumeForPlan),
+			ReconnectSweep: func(ctx context.Context) error {
+				return errors.Join(waitingPosts.ReleaseReconnected(ctx), publishSvc.FailNotReconnected(ctx))
+			},
 		}
 		// Each lane claims its registered job kinds one at a time, so scheduled
 		// posts and inbox replies never wait behind builds, probes or sweeps.
@@ -768,6 +771,9 @@ func main() {
 		}
 		if err := postmovoplanwatch.Schedule(context.Background(), db); err != nil {
 			fatalf("failed to schedule the look at plans: %v", err)
+		}
+		if err := publisher.ScheduleReconnectSweep(context.Background(), db); err != nil {
+			fatalf("failed to schedule posts that wait for a channel: %v", err)
 		}
 		if err := trackedlinks.Schedule(context.Background(), db); err != nil {
 			fatalf("failed to schedule link analytics: %v", err)

@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "Não foi possível adicionar a publicação à fila.",
 	"postmovo_publish_created_with": "Criada com {app}",
 	"postmovo_publish_reconnect_banner": "O PostMovo perdeu o acesso a {channel}. As publicações não poderão ser feitas até você atualizar a conexão.",
-	"postmovo_publish_reconnect_warning": "Reconecte o canal ou esta publicação falhará",
 	"postmovo_publish_reconnect_channel": "Reconectar canal",
 	"postmovo_publish_checking": "Verificando com {platform}",
 	"postmovo_publish_checking_hint": "{platform} não confirmou o resultado. Verificamos antes de tentar novamente para evitar uma publicação duplicada.",

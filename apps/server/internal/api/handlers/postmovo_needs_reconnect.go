@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"slices"
+
 	"github.com/openpost/backend/internal/deliveryfailure"
 	"github.com/openpost/backend/internal/models"
 )
@@ -9,12 +11,5 @@ import (
 // be fixed by reconnecting. Without it, a channel whose sign-in expired read
 // as healthy until someone disconnected it.
 func needsReconnect(account models.SocialAccount) bool {
-	if !account.IsActive {
-		return false
-	}
-	switch account.PreflightFailure {
-	case deliveryfailure.KindAuthExpired, deliveryfailure.KindReconnectRequired, deliveryfailure.KindPermission:
-		return true
-	}
-	return false
+	return account.IsActive && slices.Contains(deliveryfailure.ReconnectKinds, account.PreflightFailure)
 }

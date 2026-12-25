@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "Gönderi kuyruğa eklenemedi.",
 	"postmovo_publish_created_with": "{app} ile oluşturuldu",
 	"postmovo_publish_reconnect_banner": "PostMovo'nun {channel} kanalına erişimi kesildi. Bağlantıyı yenileyene kadar gönderileri yayınlanamaz.",
-	"postmovo_publish_reconnect_warning": "Kanalı yeniden bağla, yoksa bu gönderi başarısız olur",
 	"postmovo_publish_reconnect_channel": "Kanalı yeniden bağla",
 	"postmovo_publish_checking": "{platform} ile kontrol ediliyor",
 	"postmovo_publish_checking_hint": "{platform} sonucu doğrulamadı. İki kez yayınlanmasını önlemek için yeniden denemeden önce kontrol ediyoruz.",

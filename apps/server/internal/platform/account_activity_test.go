@@ -93,7 +93,22 @@ func TestMastodonAnswersNameThePersonAndKeepTheAudience(t *testing.T) {
 
 	for message, want := range map[string]string{
 		"Thank you, @Alice@remote.example.": "Thank you, @Alice@remote.example.",
+		"@bob @alice@remote.example agreed": "@bob @alice@remote.example agreed",
 		"@alice@remote.example2 knows":      "@alice@remote.example @alice@remote.example2 knows",
+		"@alice@remote.example.org knows":   "@alice@remote.example @alice@remote.example.org knows",
+	} {
+		_, err = adapter.ReplyToComment(t.Context(), "credential", "founder", "80", message)
+		require.NoError(t, err)
+		require.Equal(t, want, sent.Get("status"))
+	}
+
+	status = `{"id":"80","visibility":"public","account":{"id":"alice","acct":"alice"}}`
+	for message, want := range map[string]string{
+		"Right, @alice-":            "Right, @alice-",
+		"@alice-team knows":         "@alice @alice-team knows",
+		"@alice.team knows":         "@alice @alice.team knows",
+		"Write to desk@alice":       "@alice Write to desk@alice",
+		"See https://x.test/@alice": "@alice See https://x.test/@alice",
 	} {
 		_, err = adapter.ReplyToComment(t.Context(), "credential", "founder", "80", message)
 		require.NoError(t, err)
