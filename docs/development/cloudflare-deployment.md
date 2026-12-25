@@ -13,6 +13,7 @@ PostMovo runs only on Cloudflare and Supabase. Do not run it as a service on the
 Merging into `dev/postmovo-brand` deploys. When CI passes on the trunk, it compares the live revisions with the new commit and runs `Deploy app`, `Deploy site`, both or neither. Changes to Markdown, `docs/`, `tests/` or `.github/` alone deploy nothing. Never deploy from a development machine.
 
 - The live revisions are at `https://app.postmovo.com/api/v1/version` and `https://postmovo.com/revision.txt`. Each deploy waits until its new revision answers and fails otherwise; the site's waits for `https://postmovo.com/build.txt`, which also names the workflow run.
+- The server is away for a few seconds while the new version starts. The Worker holds requests for up to 25 seconds in that time. It repeats a read in any case, and a change only when the answer proves that no server saw it.
 - The site deploys once more on a day a blog or news article is due: see [Blog and news articles](postmovo-articles.md).
 - The zone's Email Address Obfuscation is off (2026-12-23). It rewrote every address on the site into a link that answers 404 to search engines.
 - To deploy by hand, run either workflow on `dev/postmovo-brand` in GitHub Actions.
