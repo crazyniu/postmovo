@@ -91,9 +91,7 @@
 
 {#snippet content(row: Row)}
 	<span class="flex items-center gap-2">
-		<CellButton class="min-w-0 flex-1 truncate" onclick={() => open(row)}>
-			<span dir="auto">{textOf(row)}</span>
-		</CellButton>
+		<CellButton class="flex-1" onclick={() => open(row)}>{textOf(row)}</CellButton>
 		{#if row.warning}<Badge variant="warning">{row.warning}</Badge>{/if}
 	</span>
 {/snippet}

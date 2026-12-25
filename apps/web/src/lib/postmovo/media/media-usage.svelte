@@ -44,7 +44,7 @@
 {#snippet row(usage: MediaUsage)}
 	<span class="min-w-0 flex-1">
 		<span class="block truncate font-medium"
-			><bdi>{usage.label || usage.content || m.common_untitled_post()}</bdi></span
+			>{usage.label || usage.content || m.common_untitled_post()}</span
 		>
 		<span class="block text-muted-foreground first-letter:uppercase">{about(usage)}</span>
 	</span>

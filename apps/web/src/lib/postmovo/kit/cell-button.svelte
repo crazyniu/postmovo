@@ -9,7 +9,7 @@
 	type="button"
 	{...rest}
 	class={[
-		'max-w-full min-w-0 truncate rounded-md text-start font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+		'max-w-full min-w-0 truncate rounded-md font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
 		extra
 	]}
 >

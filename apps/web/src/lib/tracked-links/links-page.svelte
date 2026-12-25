@@ -243,11 +243,9 @@
 {#snippet linkCell(link: TrackedLink)}
 	<div class="flex min-w-0 items-center gap-2">
 		<div class="min-w-0" data-quiet>
-			<CellButton onclick={() => openDrawer(link.id)}
-				><bdi>{link.title || shortLabel(link)}</bdi></CellButton
-			>
+			<CellButton onclick={() => openDrawer(link.id)}>{link.title || shortLabel(link)}</CellButton>
 			<p class="truncate text-muted-foreground" title={link.destination}>
-				<bdi>{link.title ? shortLabel(link) : destinationLabel(link.destination)}</bdi>
+				{link.title ? shortLabel(link) : destinationLabel(link.destination)}
 			</p>
 		</div>
 		<Button
@@ -263,7 +261,7 @@
 {/snippet}
 {#snippet tagsCell(link: TrackedLink)}
 	<span class="block max-w-48 truncate" title={commaList(link.tags)}
-		><bdi>{commaList(link.tags) || '–'}</bdi></span
+		>{commaList(link.tags) || '–'}</span
 	>
 {/snippet}
 {#snippet statusCell(link: TrackedLink)}<LinkStatus {link} />{/snippet}

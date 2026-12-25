@@ -143,7 +143,7 @@
 						<li>
 							<div data-slot="choice">
 								<ThemeIcon role="tag" class="size-4 text-muted-foreground" />
-								<span class="min-w-0 flex-1 truncate font-medium"><bdi>{tag.name}</bdi></span>
+								<span class="min-w-0 flex-1 truncate font-medium">{tag.name}</span>
 								<span
 									class="text-muted-foreground tabular-nums"
 									title={m.media_tag_assets({ count: tag.item_count })}>{tag.item_count}</span

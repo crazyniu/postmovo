@@ -98,11 +98,11 @@
 		<button
 			type="button"
 			data-cover
-			class="min-w-0 flex-1 truncate text-start font-medium"
+			class="min-w-0 flex-1 truncate font-medium"
 			title={name}
 			aria-label={m.media_open_details({ name })}
 			onclick={click}
-			data-testid="media-open"><bdi>{name}</bdi></button
+			data-testid="media-open">{name}</button
 		>
 		{#if actions.length && !trashed}
 			<!-- Hidden, not gone, while files are chosen: the cards keep their height. -->
@@ -132,7 +132,7 @@
 	{#if tagNames.length && !trashed}
 		<p class="flex min-w-0 items-center gap-1.5 text-muted-foreground">
 			<ThemeIcon role="tag" class="size-3.5 shrink-0" />
-			<span class="truncate" title={commaList(tagNames)}><bdi>{commaList(tagNames)}</bdi></span>
+			<span class="truncate" title={commaList(tagNames)}>{commaList(tagNames)}</span>
 		</p>
 	{/if}
 	{#if trashed && actions.length}

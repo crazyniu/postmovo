@@ -85,10 +85,10 @@
 						<CellButton
 							class="relative flex-1 underline-offset-4 hover:underline"
 							title={label}
-							onclick={() => onlink(link.id)}><bdi>{link.title || label}</bdi></CellButton
+							onclick={() => onlink(link.id)}>{link.title || label}</CellButton
 						>
 					{:else}
-						<span class="relative min-w-0 flex-1 truncate" title={label}><bdi>{label}</bdi></span>
+						<span class="relative min-w-0 flex-1 truncate" title={label}>{label}</span>
 					{/if}
 					<span class="relative font-semibold tabular-nums">{formatClicks(row.clicks)}</span>
 					<span class="relative min-w-[6ch] text-end text-xs text-muted-foreground tabular-nums"

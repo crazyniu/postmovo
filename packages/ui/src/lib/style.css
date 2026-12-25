@@ -95,6 +95,32 @@ svg[data-mirror-rtl]:dir(rtl) {
 }
 
 @layer components {
+  /*
+   * A line that is cut where it does not fit runs the way its own words do: a Latin name on an
+   * Arabic page keeps its beginning, and an Arabic name on an English one. It stays on the side
+   * its page is read from. Names, addresses and codes need no more than `truncate` for this.
+   */
+  .truncate,
+  [data-slot="sheet-title"],
+  [data-slot="copy-line"] code {
+    unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+
+  /* So does what is typed into a field. */
+  [data-slot="input"],
+  [data-slot="input-group-control"] {
+    unicode-bidi: plaintext;
+
+    &:dir(ltr) {
+      text-align: left;
+    }
+    &:dir(rtl) {
+      text-align: right;
+    }
+  }
+
   [data-app-title] {
     font-size: 1.25rem;
     font-weight: 600;

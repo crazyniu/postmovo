@@ -217,7 +217,7 @@
 	<span class="block max-w-40 truncate">{key.owner_name}</span>
 {/snippet}
 {#snippet keyCell(key: ListedKey)}
-	<span class="font-mono text-muted-foreground">{key.token_prefix}…</span>
+	<bdi class="font-mono text-muted-foreground">{key.token_prefix}…</bdi>
 {/snippet}
 {#snippet workspaceCell(key: ListedKey)}
 	<span class="block max-w-40 truncate">{workspaceName(key.workspace_id)}</span>

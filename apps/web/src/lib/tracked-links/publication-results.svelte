@@ -80,8 +80,7 @@
 								<PlatformIcon platform={placement.platform} class="size-5 shrink-0" />
 								<span class="min-w-0 flex-1">
 									<span class="block truncate font-medium">{destination(placement)}</span>
-									<span class="block truncate text-muted-foreground"
-										><bdi>{placementURL(placement)}</bdi></span
+									<span class="block truncate text-muted-foreground">{placementURL(placement)}</span
 									>
 								</span>
 								{#if placement.shared}
