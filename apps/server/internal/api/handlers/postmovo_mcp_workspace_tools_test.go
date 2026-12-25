@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/platform"
 	analyticsservice "github.com/openpost/backend/internal/services/analytics"
@@ -220,4 +221,40 @@ func TestMCPRefreshesNumbersAndReadsReplies(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, true, c.ok("restore_media", map[string]any{"media_id": "trashed"})["restored"])
 	c.failed("restore_media", map[string]any{"media_id": "missing"}, "no such media")
+}
+
+func TestMCPChannelSettingsPreservesConditionalRules(t *testing.T) {
+	t.Parallel()
+	capability, found := capabilities.Find(capabilities.ProviderTikTok, models.ContentProfileShortVideo)
+	require.True(t, found)
+	resolved := ResolvedAccountCapability{
+		AccountID: "account-tiktok",
+		ResolvedCapability: capabilities.ResolvedCapability{
+			Capability:    capability,
+			SettingGroups: []capabilities.ResolvedSettingGroup{{Key: "fixture", Settings: capability.Settings}},
+		},
+	}
+	out := mcpSettingsFromCapability(resolved)
+	expected := map[string]capabilities.SettingDefinition{}
+	for _, setting := range capability.Settings {
+		if !setting.Legacy {
+			expected[setting.Key] = setting
+		}
+	}
+	require.NotEmpty(t, out.Settings)
+	for _, setting := range out.Settings {
+		definition, exists := expected[setting.Key]
+		require.True(t, exists)
+		require.Equal(t, definition.RequiredPolicy, setting.RequiredPolicy)
+		require.Equal(t, definition.Conflicts, setting.Conflicts)
+		require.Equal(t, definition.DisabledWhen, setting.DisabledWhen)
+		require.Equal(t, definition.DisabledReason, setting.DisabledReason)
+		require.Equal(t, definition.OptionRules, setting.OptionRules)
+		require.Equal(t, definition.RequiresAnyOf, setting.RequiresAnyOf)
+		require.Equal(t, definition.RequiresAnyOfMessage, setting.RequiresAnyOfMessage)
+		require.Equal(t, definition.Parent, setting.Parent)
+	}
+	require.NotEmpty(t, out.Notices)
+	require.Equal(t, capability.Notices, out.Notices)
+	require.Nil(t, validateMCPToolOutput(mcpToolChannelSettings, map[string]any{"structuredContent": out}))
 }
