@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "留言未更新",
   "postmovo_notification_comment_delete_failed_body": "網路平台沒有刪除這則留言，請在互動中重試。",
   "postmovo_notification_comment_delete_failed_title": "留言未刪除",
+  "postmovo_notification_comment_send_failed_body": "無法傳送你的留言，請在互動中重試。",
+  "postmovo_notification_comment_send_failed_title": "留言未傳送",
   "postmovo_notification_comment_title": "新留言",
   "postmovo_notification_failed_body": "有一或多個頻道無法發佈貼文。",
   "postmovo_notification_failed_on": "無法發佈到 {channels}。",

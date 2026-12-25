@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "Commentaire non mis à jour",
   "postmovo_notification_comment_delete_failed_body": "Le réseau n’a pas supprimé ce commentaire. Réessayez dans la boîte de réception.",
   "postmovo_notification_comment_delete_failed_title": "Commentaire non supprimé",
+  "postmovo_notification_comment_send_failed_body": "Votre commentaire n’a pas pu être envoyé. Réessayez dans la boîte de réception.",
+  "postmovo_notification_comment_send_failed_title": "Commentaire non envoyé",
   "postmovo_notification_comment_title": "Nouveau commentaire",
   "postmovo_notification_failed_body": "Un ou plusieurs canaux n’ont pas pu le publier.",
   "postmovo_notification_failed_on": "Impossible de le publier sur {channels}.",

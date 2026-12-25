@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "Комментарий не обновлён",
   "postmovo_notification_comment_delete_failed_body": "Сеть не удалила этот комментарий. Повторите попытку в разделе «Входящие».",
   "postmovo_notification_comment_delete_failed_title": "Комментарий не удалён",
+  "postmovo_notification_comment_send_failed_body": "Не удалось отправить ваш комментарий. Повторите попытку в разделе «Входящие».",
+  "postmovo_notification_comment_send_failed_title": "Комментарий не отправлен",
   "postmovo_notification_comment_title": "Новый комментарий",
   "postmovo_notification_failed_body": "Не удалось опубликовать пост в одном или нескольких каналах.",
   "postmovo_notification_failed_on": "Не удалось опубликовать его в {channels}.",

@@ -2126,6 +2126,8 @@
 	"postmovo_notification_open_community": "開啟互動",
 	"postmovo_notification_reply_failed_title": "回覆未傳送",
 	"postmovo_notification_reply_failed_body": "無法傳送你的回覆，請在互動中重試。",
+	"postmovo_notification_comment_send_failed_title": "留言未傳送",
+	"postmovo_notification_comment_send_failed_body": "無法傳送你的留言，請在互動中重試。",
 	"postmovo_notification_comment_delete_failed_title": "留言未刪除",
 	"postmovo_notification_comment_delete_failed_body": "網路平台沒有刪除這則留言，請在互動中重試。",
 	"postmovo_notification_comment_change_failed_title": "留言未更新",

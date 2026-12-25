@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "Comentário não atualizado",
   "postmovo_notification_comment_delete_failed_body": "A rede não excluiu este comentário. Tente novamente na caixa de entrada.",
   "postmovo_notification_comment_delete_failed_title": "Comentário não excluído",
+  "postmovo_notification_comment_send_failed_body": "Não foi possível enviar seu comentário. Tente novamente na caixa de entrada.",
+  "postmovo_notification_comment_send_failed_title": "Comentário não enviado",
   "postmovo_notification_comment_title": "Novo comentário",
   "postmovo_notification_failed_body": "Não foi possível publicá-la em um ou mais canais.",
   "postmovo_notification_failed_on": "Não foi possível publicá-la em {channels}.",
