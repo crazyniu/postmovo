@@ -123,13 +123,16 @@ it('names a network that still reviews the app as coming soon and offers nothing
 		if (path !== '/accounts/providers') throw new Error('Unexpected request');
 		return {
 			response,
-			data: ['instagram', 'x'].map((platform) => ({
-				platform,
-				auth_mode: 'oauth',
-				status: 'planned',
-				configured: false,
-				readiness: { state: 'degraded', connectable: false }
-			}))
+			data: ['tiktok', 'instagram', 'x'].map((platform) => {
+				const open = platform === 'tiktok';
+				return {
+					platform,
+					auth_mode: 'oauth',
+					status: open ? 'available' : 'planned',
+					configured: open,
+					readiness: { state: open ? 'healthy' : 'degraded', connectable: open }
+				};
+			})
 		};
 	});
 	render(
@@ -138,6 +141,7 @@ it('names a network that still reviews the app as coming soon and offers nothing
 		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
 	);
 
+	await expect.element(page.getByTestId('provider-card-tiktok')).toBeEnabled();
 	for (const platform of ['instagram', 'x']) {
 		const network = page.getByTestId(`provider-card-${platform}`);
 		await expect.element(network).toHaveTextContent('Coming soon');
