@@ -189,6 +189,14 @@ func TestPublicationValidationFlagsUnavailableDiscordMentionPolicy(t *testing.T)
 	require.Empty(t, dynamicSettingIssues(rendition, "segment-1", map[string]any{"mention_policy": "selected"}, result))
 	require.Empty(t, dynamicSettingIssues(rendition, "segment-1", map[string]any{"mention_policy": "none"}, result))
 	require.Empty(t, dynamicSettingIssues(rendition, "segment-1", map[string]any{}, result))
+
+	// A server that lets the bot mention nobody still takes "nobody".
+	nobody := platform.AccountCapabilityResult{
+		AvailableFeatures: map[string]bool{"mention_policy": false},
+		SettingOptions:    map[string][]string{"mention_policy": {"none"}},
+	}
+	require.Empty(t, dynamicSettingIssues(rendition, "segment-1", map[string]any{"mention_policy": "none"}, nobody))
+	require.NotEmpty(t, dynamicSettingIssues(rendition, "segment-1", map[string]any{"mention_policy": "everyone"}, nobody))
 }
 
 func TestDiscordUnavailableMentionSettingsExplainWhatTheBotNeeds(t *testing.T) {

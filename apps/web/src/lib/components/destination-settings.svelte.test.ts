@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { SocialAccount } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
@@ -671,4 +672,76 @@ it('says that a caption file is there and removes it together with its language'
 	const picker = screen.getByLabelText('Upload: Caption file', { exact: true });
 	await expect.element(picker).toHaveAttribute('accept', '.srt,.vtt');
 	expect(screen.getByRole('combobox', { name: 'Caption language' }).elements()).toHaveLength(0);
+});
+
+describe('PostMovo settings of single networks', () => {
+	const video = { media_shapes: ['video'], control: 'select', type: 'select' };
+
+	it('shows who sees a YouTube video side by side', async () => {
+		const onChange = vi.fn();
+		const screen = await render(DestinationSettings, {
+			props: {
+				account: youtubeAccount,
+				settings: [
+					setting('privacy', 'Visibility', {
+						...video,
+						default: 'public',
+						options: ['public', 'unlisted', 'private']
+					})
+				],
+				values: {},
+				onChange
+			}
+		});
+		await expect.element(screen.getByRole('radio', { name: /Public/ })).toBeChecked();
+		await screen.getByRole('radio', { name: /Unlisted/ }).click();
+		expect(onChange).toHaveBeenCalledWith('privacy', 'unlisted');
+	});
+
+	it('sends a TikTok post to the inbox and says when that is the only way', async () => {
+		const onChange = vi.fn();
+		const props = (options: string[]) => ({
+			account: { ...xAccount, platform: 'tiktok' },
+			settings: [setting('content_posting_method', 'Posting', { ...video, options })],
+			values: { content_posting_method: options[0] ?? '' },
+			onChange
+		});
+		const screen = await render(DestinationSettings, {
+			props: props(['DIRECT_POST', 'UPLOAD'])
+		});
+		await screen.getByRole('switch').click();
+		expect(onChange).toHaveBeenCalledWith('content_posting_method', 'UPLOAD');
+		await screen.rerender(props(['UPLOAD']));
+		await expect.element(screen.getByRole('switch')).toBeDisabled();
+		await expect.element(screen.getByRole('switch')).toBeChecked();
+	});
+
+	it('completes a web address when the field is left', async () => {
+		const onChange = vi.fn();
+		const screen = await render(DestinationSettings, {
+			props: {
+				account: { ...xAccount, platform: 'pinterest' },
+				settings: [setting('destination_link', 'Link', { type: 'url' })],
+				values: { destination_link: 'example.com/a' },
+				onChange
+			}
+		});
+		await screen.getByLabelText('Link').click();
+		await userEvent.tab();
+		expect(onChange).toHaveBeenCalledWith('destination_link', 'https://example.com/a');
+	});
+
+	it('leaves out what Threads refuses in a topic', async () => {
+		const onChange = vi.fn();
+		const screen = await render(DestinationSettings, {
+			props: {
+				account: { ...xAccount, platform: 'threads' },
+				settings: [setting('topic_tag', 'Topic')],
+				values: {},
+				onChange
+			}
+		});
+		await screen.getByLabelText('Topic').fill('R&D v1.2');
+		expect(onChange).toHaveBeenLastCalledWith('topic_tag', 'RD v12');
+	});
 });

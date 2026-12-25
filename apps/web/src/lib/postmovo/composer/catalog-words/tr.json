@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "Bu listedeki herkes e-postayı alır.",
 	"Google accepts What's New, Event, and Offer local posts.": "Google, Yeni olanlar, Etkinlik ve Teklif yerel gönderilerini kabul eder.",
 	"Keeps the shot out of your followers' feeds.": "Gönderinin takipçilerinin akışında görünmesini engeller.",
-	"Offer posts carry no button because Google ignores it on that type.": "Google bu tür gönderilerde düğmeyi yok saydığı için Teklif gönderilerinde düğme bulunmaz.",
 	"Optional link for link and image posts.": "Bağlantı ve görsel gönderileri için isteğe bağlı bağlantı.",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "Saat dilimi içeren RFC 3339 zamanı; örneğin 2030-10-12T12:00:00Z. YouTube videoyu bu zamanda herkese açık hâle getirir. Geçmiş bir zaman videoyu hemen yayınlar. Yüklemenin ne zaman başlayacağını PostMovo'nun zamanlaması belirler.",
 	"Search, or paste a community address such as !name@host.": "Ara veya !name@host gibi bir topluluk adresi yapıştır.",
@@ -424,5 +423,13 @@
 	"%s is too short": "$1 çok kısa",
 	"%s is required": "$1 gerekli",
 	"%s is too long": "$1 çok uzun",
-	"%s requires %s": "$1 için önce $2 gerekli"
+	"%s requires %s": "$1 için önce $2 gerekli",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "Google bu tür gönderilerde düğmeyi yok saydığı için Teklif gönderilerinde düğme bulunmaz. “Ara” düğmesi, kaydınızdaki telefon numarasını arar.",
+	"Read aloud": "Sesli oku",
+	"Discord speaks the message to everyone who has the channel open.": "Discord, mesajı kanalı açık olan herkese okur.",
+	"Send to followers": "Takipçilere gönder",
+	"Also publishes the message in every server that follows this channel.": "Mesajı bu kanalı takip eden her sunucuda da yayınlar.",
+	"Only announcement channels have followers.": "Yalnızca duyuru kanallarının takipçileri olur.",
+	"The bot may not send text-to-speech messages in this channel.": "Bot bu kanalda metin okuma mesajı gönderemez.",
+	"Show link previews": "Bağlantı önizlemelerini göster"
 }

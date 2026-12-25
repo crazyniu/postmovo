@@ -16,3 +16,8 @@ const (
 	ThreadsVideoMaxDurationSeconds = 5 * 60
 	ThreadsVideoMaxBytes           = 1024 * 1024 * 1024
 )
+
+// ThreadsTopicTagMaxCharacters: "Topic tags must be at least 1 character and no
+// more than 50 characters long." Periods and ampersands are not allowed.
+// Verified 2026-12-25: https://developers.facebook.com/docs/threads/posts
+const ThreadsTopicTagMaxCharacters = 50

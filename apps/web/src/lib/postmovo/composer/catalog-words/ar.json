@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "يتلقى جميع الأشخاص في هذه القائمة البريد الإلكتروني.",
 	"Google accepts What's New, Event, and Offer local posts.": "يقبل Google المنشورات المحلية من أنواع: آخر الأخبار والفعالية والعرض.",
 	"Keeps the shot out of your followers' feeds.": "يُبقي المقطع خارج خلاصات متابعيك.",
-	"Offer posts carry no button because Google ignores it on that type.": "لا تحتوي منشورات العروض على زر، لأن Google يتجاهله في هذا النوع.",
 	"Optional link for link and image posts.": "رابط اختياري لمنشورات الروابط والصور.",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "وقت بصيغة RFC 3339 مع منطقة زمنية، مثل 2030-10-12T12:00:00Z. يجعل YouTube الفيديو متاحًا للعامة في هذا الوقت. ينشر الوقت الماضي الفيديو فورًا. تحدد جدولة PostMovo موعد بدء الرفع.",
 	"Search, or paste a community address such as !name@host.": "ابحث أو الصق عنوان المجتمع، مثل !name@host.",
@@ -424,5 +423,13 @@
 	"%s is too short": "$1 قصير جدًا",
 	"%s is required": "$1 مطلوب",
 	"%s is too long": "$1 طويل جدًا",
-	"%s requires %s": "يتطلب $1 ضبط $2 أولًا"
+	"%s requires %s": "يتطلب $1 ضبط $2 أولًا",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "لا تحتوي منشورات العروض على زر، لأن Google يتجاهله في هذا النوع. يتصل زر الاتصال برقم الهاتف في ملف نشاطك التجاري.",
+	"Read aloud": "القراءة بصوت عالٍ",
+	"Discord speaks the message to everyone who has the channel open.": "يقرأ Discord الرسالة لكل من يفتح القناة.",
+	"Send to followers": "الإرسال إلى المتابعين",
+	"Also publishes the message in every server that follows this channel.": "ينشر الرسالة أيضًا في كل خادم يتابع هذه القناة.",
+	"Only announcement channels have followers.": "قنوات الإعلانات وحدها لها متابعون.",
+	"The bot may not send text-to-speech messages in this channel.": "لا يمكن للبوت إرسال رسائل تحويل النص إلى كلام في هذه القناة.",
+	"Show link previews": "عرض معاينات الروابط"
 }

@@ -25,12 +25,14 @@
 	import type { ComposerSettingValue } from '#lib/components/compose/modes.ts';
 	import { coverSettingKeys } from '#lib/postmovo/composer/cover.ts';
 	import LanguagePicker from '#lib/postmovo/composer/language-picker.svelte';
-	import { choiceLabel } from '#lib/postmovo/composer/option-labels.ts';
+	import { choiceDetail, choiceLabel } from '#lib/postmovo/composer/option-labels.ts';
 	import PeopleInput from '#lib/postmovo/composer/people-input.svelte';
 	import SettingFile from '#lib/postmovo/composer/setting-file.svelte';
 	import TagPeople from '#lib/postmovo/composer/tag-people.svelte';
 	import TrialReel from '#lib/postmovo/composer/trial-reel.svelte';
+	import { webAddress } from '#lib/postmovo/composer/web-address.ts';
 	import { settingLabel, staticAudienceLabel } from '#lib/setting-label.ts';
+	import ChoiceBar from '#lib/postmovo/kit/choice-bar.svelte';
 	import SwitchRow from '#lib/postmovo/kit/switch-row.svelte';
 	import DiscordEmbedEditor from './discord-embed-editor.svelte';
 	import type { TextCardResult } from '#lib/text-cards.ts';
@@ -276,6 +278,28 @@
 		if (setting.control === 'captions_file') onChange('caption_language', '');
 	}
 
+	/** Who sees a video: few enough choices to stand side by side. */
+	function isPrivacyBar(setting: SettingDefinition): boolean {
+		return setting.key === 'privacy' && setting.type === 'select' && !setting.options_source;
+	}
+
+	/** TikTok takes a post straight to the profile or as a draft to finish in its app. */
+	function sendsToInbox(setting: SettingDefinition): boolean {
+		return (valueAsString(setting.key) || defaultSelectOption(setting)) === 'UPLOAD';
+	}
+
+	function changeText(setting: SettingDefinition, value: string): void {
+		// Threads refuses these two in a topic.
+		onChange(setting.key, setting.key === 'topic_tag' ? value.replaceAll(/[.&]/g, '') : value);
+	}
+
+	function completeAddress(setting: SettingDefinition): void {
+		if (inputType(setting) !== 'url') return;
+		const typed = valueAsString(setting.key);
+		const address = webAddress(typed);
+		if (address !== typed) onChange(setting.key, address);
+	}
+
 	/** A title is read as one line, so it gets the whole row. */
 	function isLongLine(setting: SettingDefinition): boolean {
 		return (
@@ -411,6 +435,9 @@
 	}
 
 	function changeRemotePicker(setting: SettingDefinition, value: string): void {
+		// What one Discord channel allows says nothing about the next.
+		if (setting.key === 'channel_id')
+			for (const key of ['tts', 'crosspost']) if (values[key]) onChange(key, false);
 		if (!isMultipleRemotePicker(setting)) {
 			onChange(setting.key, value === '__none__' ? '' : value);
 			return;
@@ -456,6 +483,8 @@
 				setting.type === 'tags' ||
 				setting.type === 'boolean' ||
 				tagsPeople(setting) ||
+				isPrivacyBar(setting) ||
+				setting.key === 'content_posting_method' ||
 				isLongLine(setting) ||
 				control === 'structured_editor' ||
 				control === 'chips' ||
@@ -509,6 +538,15 @@
 							{valueAsString(setting.key)}
 						</code>
 					{/if}
+				{:else if setting.key === 'content_posting_method'}
+					{@const onlyWay = (setting.options ?? []).length < 2}
+					<SwitchRow
+						label={m.postmovo_tiktok_inbox()}
+						description={onlyWay ? m.postmovo_tiktok_only_way() : m.postmovo_tiktok_inbox_about()}
+						checked={sendsToInbox(setting)}
+						disabled={onlyWay}
+						onchange={(on) => onChange(setting.key, on ? 'UPLOAD' : 'DIRECT_POST')}
+					/>
 				{:else if control === 'optional_boolean'}
 					<Label for={fieldId(setting.key)}>{settingLabel(setting)}</Label>
 					<AppSelect
@@ -661,6 +699,19 @@
 						<p class="mt-1 text-xs text-muted-foreground">
 							{m.compose_no_provider_options({ setting: settingLabel(setting) })}
 						</p>
+					{:else if isPrivacyBar(setting)}
+						<div class="mt-1">
+							<ChoiceBar
+								value={valueAsString(setting.key) || defaultSelectOption(setting)}
+								options={(setting.options ?? []).map((option) => ({
+									value: option,
+									label: optionLabel(setting, option),
+									detail: choiceDetail(setting.key, option)
+								}))}
+								label={settingLabel(setting)}
+								onpick={(value) => onChange(setting.key, value)}
+							/>
+						</div>
 					{:else if setting.type === 'select'}
 						{@const authoredSelectValue = valueAsString(setting.key)}
 						{@const defaultOption = defaultSelectOption(setting)}
@@ -779,7 +830,8 @@
 							max={setting.constraints?.maximum}
 							maxlength={setting.constraints?.max_length}
 							disabled={Boolean(setting.unavailable_reason)}
-							oninput={(event) => onChange(setting.key, event.currentTarget.value)}
+							oninput={(event) => changeText(setting, event.currentTarget.value)}
+							onblur={() => completeAddress(setting)}
 						/>
 					{/if}
 				{/if}

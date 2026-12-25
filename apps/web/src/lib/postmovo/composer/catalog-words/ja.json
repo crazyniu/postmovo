@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "このリストの全員にメールが届きます。",
 	"Google accepts What's New, Event, and Offer local posts.": "Googleでは「最新情報」「イベント」「オファー」のローカル投稿を利用できます。",
 	"Keeps the shot out of your followers' feeds.": "フォロワーのフィードに表示されません。",
-	"Offer posts carry no button because Google ignores it on that type.": "Googleがこの種類の投稿ではボタンを無視するため、オファー投稿にはボタンがありません。",
 	"Optional link for link and image posts.": "リンク投稿や画像投稿に追加できるリンクです。",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "タイムゾーン付きのRFC 3339形式の時刻です（例：2030-10-12T12:00:00Z）。YouTubeはこの時刻に動画を公開します。過去の時刻を指定すると、すぐに公開されます。アップロードの開始時間はPostMovoの予約で管理します。",
 	"Search, or paste a community address such as !name@host.": "検索するか、!name@hostなどのコミュニティアドレスを貼り付けます。",
@@ -424,5 +423,13 @@
 	"%s is too short": "$1が短すぎます",
 	"%s is required": "$1を入力してください",
 	"%s is too long": "$1が長すぎます",
-	"%s requires %s": "$1には$2が必要です"
+	"%s requires %s": "$1には$2が必要です",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "Googleがこの種類の投稿ではボタンを無視するため、オファー投稿にはボタンがありません。「電話」はビジネス情報の電話番号に発信します。",
+	"Read aloud": "読み上げる",
+	"Discord speaks the message to everyone who has the channel open.": "チャンネルを開いている全員に、Discordがメッセージを読み上げます。",
+	"Send to followers": "フォロワーに送信",
+	"Also publishes the message in every server that follows this channel.": "このチャンネルをフォローしているすべてのサーバーにもメッセージを公開します。",
+	"Only announcement channels have followers.": "フォロワーがいるのはアナウンスチャンネルだけです。",
+	"The bot may not send text-to-speech messages in this channel.": "ボットはこのチャンネルで読み上げメッセージを送信できません。",
+	"Show link previews": "リンクのプレビューを表示"
 }

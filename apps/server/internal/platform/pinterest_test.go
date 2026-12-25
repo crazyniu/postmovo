@@ -212,8 +212,6 @@ func pinterestVideoUploadRequest() UploadMediaRequest {
 	body := []byte("video-body")
 	return UploadMediaRequest{
 		MimeType: "video/mp4", Filename: "launch.mp4", Size: int64(len(body)),
-		ThumbnailMimeType: "image/jpeg", ThumbnailFilename: "cover.jpg", ThumbnailSize: 5,
-		ThumbnailReader: bytes.NewReader([]byte("cover")),
 		OpenReaderAt: func(offset int64) (io.ReadCloser, error) {
 			return io.NopCloser(bytes.NewReader(body[offset:])), nil
 		},

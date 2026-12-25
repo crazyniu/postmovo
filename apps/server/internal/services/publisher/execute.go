@@ -154,6 +154,7 @@ func (s *Service) finishRendition(ctx context.Context, plan *deliveryPlan, rootE
 		s.recordPublishedPost(ctx, publication.WorkspaceID)
 	}
 	s.publishFirstCommentBestEffort(ctx, plan.deliveryTarget, rootExternalID, firstCommentSettingsForSegments(plan.baseSettings, plan.segments))
+	s.crosspostBestEffort(ctx, plan.deliveryTarget, rootExternalID, plan.baseSettings)
 	return nil
 }
 

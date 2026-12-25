@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "이 목록에 있는 모든 사람이 이메일을 받습니다.",
 	"Google accepts What's New, Event, and Offer local posts.": "Google은 새 소식, 이벤트, 혜택 유형의 로컬 게시물을 지원합니다.",
 	"Keeps the shot out of your followers' feeds.": "팔로워의 피드에 게시되지 않습니다.",
-	"Offer posts carry no button because Google ignores it on that type.": "Google이 이 유형의 게시물에서 버튼을 무시하므로 Offer 게시물에는 버튼이 없습니다.",
 	"Optional link for link and image posts.": "링크 및 이미지 게시물에 사용할 선택적 링크입니다.",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "시간대가 포함된 RFC 3339 시간입니다. 예: 2030-10-12T12:00:00Z. YouTube는 이 시간에 동영상을 공개합니다. 지난 시간을 입력하면 즉시 게시됩니다. 업로드 시작 시간은 PostMovo의 예약 설정에 따라 결정됩니다.",
 	"Search, or paste a community address such as !name@host.": "검색하거나 !name@host와 같은 커뮤니티 주소를 붙여 넣으세요.",
@@ -424,5 +423,13 @@
 	"%s is too short": "$1이(가) 너무 짧습니다",
 	"%s is required": "$1을(를) 입력하세요",
 	"%s is too long": "$1이(가) 너무 깁니다",
-	"%s requires %s": "$1을(를) 사용하려면 $2이(가) 필요합니다"
+	"%s requires %s": "$1을(를) 사용하려면 $2이(가) 필요합니다",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "Google이 이 유형의 게시물에서 버튼을 무시하므로 Offer 게시물에는 버튼이 없습니다. 전화 버튼은 비즈니스 정보의 전화번호로 연결됩니다.",
+	"Read aloud": "소리 내어 읽기",
+	"Discord speaks the message to everyone who has the channel open.": "채널을 열어 둔 모든 사람에게 Discord가 메시지를 읽어 줍니다.",
+	"Send to followers": "팔로워에게 보내기",
+	"Also publishes the message in every server that follows this channel.": "이 채널을 팔로우하는 모든 서버에도 메시지를 게시합니다.",
+	"Only announcement channels have followers.": "공지 채널에만 팔로워가 있습니다.",
+	"The bot may not send text-to-speech messages in this channel.": "봇이 이 채널에서 텍스트 음성 변환 메시지를 보낼 수 없습니다.",
+	"Show link previews": "링크 미리보기 표시"
 }

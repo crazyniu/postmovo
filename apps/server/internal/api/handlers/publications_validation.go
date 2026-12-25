@@ -164,7 +164,9 @@ func dynamicSettingIssues(rendition models.Rendition, segmentID string, settings
 		issues = append(issues, dynamicSegmentIssue(rendition, segmentID, code, message, key))
 	}
 	for key, available := range result.AvailableFeatures {
-		if !available && publicationSettingEnabled(settings[key]) {
+		// A choice the account still offers, such as "none", needs nothing more.
+		offered := slices.Contains(result.SettingOptions[key], settingx.String(settings, key))
+		if !available && !offered && publicationSettingEnabled(settings[key]) {
 			removed("account_capability_removed", key)
 		}
 	}

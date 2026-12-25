@@ -136,7 +136,6 @@
 	"Everyone on this list receives the email.": "Toutes les personnes de cette liste reçoivent l’e-mail.",
 	"Google accepts What's New, Event, and Offer local posts.": "Google accepte les posts locaux de type Actualité, Événement et Offre.",
 	"Keeps the shot out of your followers' feeds.": "Garde la vidéo hors du fil de vos abonnés.",
-	"Offer posts carry no button because Google ignores it on that type.": "Les publications d’offre n’ont pas de bouton, car Google l’ignore pour ce type de publication.",
 	"Optional link for link and image posts.": "Lien facultatif pour les publications avec lien ou image.",
 	"RFC 3339 time with a timezone, for example 2030-10-12T12:00:00Z. YouTube makes the video public at this time. A past time publishes immediately. PostMovo's schedule controls when the upload starts.": "Heure RFC 3339 avec fuseau horaire, par exemple 2030-10-12T12:00:00Z. YouTube rend la vidéo publique à cette heure. Une heure passée entraîne une publication immédiate. La programmation de PostMovo détermine le début de l’importation.",
 	"Search, or paste a community address such as !name@host.": "Rechercher ou coller une adresse de communauté, par exemple !name@host.",
@@ -424,5 +423,13 @@
 	"%s is too short": "$1 est trop court",
 	"%s is required": "$1 est obligatoire",
 	"%s is too long": "$1 est trop long",
-	"%s requires %s": "$1 nécessite $2"
+	"%s requires %s": "$1 nécessite $2",
+	"Offer posts carry no button because Google ignores it on that type. Call dials the phone number of your listing.": "Les publications d’offre n’ont pas de bouton, car Google l’ignore pour ce type de publication. « Appeler » compose le numéro de téléphone de votre fiche.",
+	"Read aloud": "Lire à voix haute",
+	"Discord speaks the message to everyone who has the channel open.": "Discord lit le message à toutes les personnes qui ont le salon ouvert.",
+	"Send to followers": "Envoyer aux abonnés",
+	"Also publishes the message in every server that follows this channel.": "Publie aussi le message sur chaque serveur qui suit ce salon.",
+	"Only announcement channels have followers.": "Seuls les salons d’annonces ont des abonnés.",
+	"The bot may not send text-to-speech messages in this channel.": "Le bot ne peut pas envoyer de messages en synthèse vocale dans ce salon.",
+	"Show link previews": "Afficher les aperçus de liens"
 }

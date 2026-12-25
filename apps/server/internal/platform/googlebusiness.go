@@ -757,19 +757,18 @@ func googleBusinessCallToActionPayload(settings map[string]interface{}) (*google
 	if !googleBusinessCallToActions[action] {
 		return nil, fmt.Errorf("google business call-to-action %q is not supported", action)
 	}
+	// "This field should be left unset for Call CTA."
+	// https://developers.google.com/my-business/reference/rest/v4/accounts.locations.localPosts (checked 2026-12-25)
+	if action == "CALL" {
+		return &googleBusinessCallToAction{ActionType: action}, nil
+	}
 	target := strings.TrimSpace(settingString(settings, "action_url"))
 	if target == "" {
 		return nil, fmt.Errorf("google business call-to-action requires an action_url")
 	}
 	parsed, err := url.Parse(target)
-	if err != nil || (parsed.Hostname() == "" && parsed.Scheme != "tel") || parsed.User != nil {
-		return nil, fmt.Errorf("google business action_url must be an absolute HTTP, HTTPS, or tel URL")
-	}
-	if action == "CALL" {
-		if !strings.EqualFold(parsed.Scheme, "tel") {
-			return nil, fmt.Errorf("google business CALL actions require a tel: URL")
-		}
-	} else if !strings.EqualFold(parsed.Scheme, "http") && !strings.EqualFold(parsed.Scheme, "https") {
+	if err != nil || parsed.Hostname() == "" || parsed.User != nil ||
+		!strings.EqualFold(parsed.Scheme, "http") && !strings.EqualFold(parsed.Scheme, "https") {
 		return nil, fmt.Errorf("google business action_url must be an absolute HTTP or HTTPS URL")
 	}
 	return &googleBusinessCallToAction{ActionType: action, URL: target}, nil
