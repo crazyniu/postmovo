@@ -2591,7 +2591,7 @@ func legacySettingSupported(provider, profile, key string) bool {
 		return key == "quote_tweet_id"
 	case ProviderFacebook:
 		// Saved by earlier versions; Facebook's Reels API has no such field.
-		return key == "share_to_feed" || providerlimits.StoryOmitsFirstComment(provider, profile) && key == "first_comment"
+		return key == "share_to_feed" || profile == models.ContentProfileStory && slices.Contains([]string{"first_comment", "video_title", "video_description"}, key)
 	case ProviderBluesky:
 		return key == "quote_uri" || key == "quote_cid" || key == "mention_dids"
 	case ProviderInstagram:
@@ -3166,9 +3166,14 @@ func facebookSettings(profile string) []SettingDefinition {
 	settings := []SettingDefinition{
 		{Key: "url", Label: "URL", Type: "url"},
 		{Key: "text_format_preset_id", Label: "Text background", Type: "select", Control: "remote_picker", OptionsSource: "facebook_text_presets", MediaShapes: []string{MediaShapeText}, UnavailableReason: "The connected Page has not returned text background presets."},
-		{Key: "video_title", Label: "Video title", Type: "text", MediaShapes: []string{MediaShapeVideo}},
-		{Key: "video_description", Label: "Video description", Type: "textarea", MediaShapes: []string{MediaShapeVideo}},
-		{Key: "thumbnail_media_id", Label: "Thumbnail", Type: "media", Control: "media_picker", MediaShapes: []string{MediaShapeVideo}, UnavailableReason: "Facebook does not accept a thumbnail URL for this video publishing flow."},
+	}
+	// A Story goes out as the bare video.
+	if profile != models.ContentProfileStory {
+		settings = append(settings,
+			SettingDefinition{Key: "video_title", Label: "Video title", Type: "text", MediaShapes: []string{MediaShapeVideo}},
+			SettingDefinition{Key: "video_description", Label: "Video description", Type: "textarea", MediaShapes: []string{MediaShapeVideo}},
+			SettingDefinition{Key: "thumbnail_media_id", Label: "Thumbnail", Type: "media", Control: "media_picker", MediaShapes: []string{MediaShapeVideo}, UnavailableReason: "Facebook does not accept a thumbnail URL for this video publishing flow."},
+		)
 	}
 	return withFirstComment(settings, ProviderFacebook, profile)
 }

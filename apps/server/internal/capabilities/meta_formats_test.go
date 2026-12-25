@@ -28,6 +28,22 @@ func TestMetaStoriesOfferNoFirstComment(t *testing.T) {
 	}
 }
 
+func TestFacebookStoryTakesNoVideoTitle(t *testing.T) {
+	t.Parallel()
+	for profile, wanted := range map[string]bool{"facebook.reel": true, "facebook.story": false} {
+		resolved := capabilities.Resolve(capabilities.ProviderFacebook, capabilities.ResolveInput{
+			Intent: capabilities.IntentPost, RequestedOutputProfile: profile,
+			Settings: map[string]any{"video_title": "Morning steam"},
+			Segments: []capabilities.ResolveSegment{{ID: "post", Media: []capabilities.MediaItem{{ID: "clip", MimeType: "video/mp4", URL: "https://example.test/clip.mp4", PublicURLReady: true, AnalysisStatus: "ready", DurationMS: 20_000}}}},
+		})
+		require.Equal(t, profile, resolved.OutputProfile)
+		require.Equal(t, wanted, slices.Contains(settingKeys(resolved.Settings), "video_title"), profile)
+		for _, issue := range resolved.Issues {
+			require.NotEqual(t, "video_title", issue.Field, issue.Message)
+		}
+	}
+}
+
 func TestInstagramTagsPeopleAndLabelsAIInEveryFormat(t *testing.T) {
 	t.Parallel()
 	video := []capabilities.MediaItem{{ID: "clip", MimeType: "video/mp4", URL: "https://example.test/clip.mp4", PublicURLReady: true, AnalysisStatus: "ready", DurationMS: 20_000}}
