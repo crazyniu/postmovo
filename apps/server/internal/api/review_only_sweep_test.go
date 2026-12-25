@@ -438,7 +438,7 @@ activate-regenerated-totp-recovery-codes authorize-external-application
 begin-email-change begin-login-passkey begin-passkey-reauthentication
 begin-passkey-registration begin-totp-recovery-code-regeneration begin-totp-setup
 cancel-publication-angle-plan cancel-publication-build cancel-publication-discovery-run
-change-password commit-publication-build commit-publication-option complete-account-selection
+change-password commit-publication-option complete-account-selection
 confirm-email-change confirm-email-verification confirm-totp-setup
 create-mcp-oauth-authorization create-notification-mute create-publication-build delete-account
 delete-comment delete-notifications disable-totp discover-publication-opportunities
