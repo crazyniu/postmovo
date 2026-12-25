@@ -59,7 +59,7 @@
   </aside>
   <section class="facebook-feed">
     <div class="facebook-stories" aria-hidden="true">
-      {#each ["Create story", "Maya", "Ari", "OpenPost Image Editor"] as story, index (story)}
+      {#each ["Create story", "Maya", "Ari", "Open Design"] as story, index (story)}
         <div
           style={`--story-tone: ${["var(--openpost-preview-accent-facebook)", "#7c3aed", "#db2777", "#0f766e"][index]}`}
         >
@@ -76,7 +76,7 @@
     </div>
     <SocialPreview {model} {scheme} />
     {@render nativeContextPost(
-      "OpenPost Community",
+      "Studio Notes",
       "This week’s community round-up is ready. Thanks to everyone who shared feedback.",
       "var(--openpost-preview-accent-facebook)",
     )}
@@ -88,7 +88,7 @@
     </div>
     {@render contactRow("Maya Chen", "#7c3aed")}
     {@render contactRow("Ari Santos", "#db2777")}
-    {@render contactRow("OpenPost Image Editor Notes", "#2563eb")}
+    {@render contactRow("Studio Notes", "#2563eb")}
     {@render contactRow("Open Design", "#0f766e")}
   </aside>
   {@render mobileNav(model)}

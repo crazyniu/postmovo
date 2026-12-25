@@ -104,6 +104,32 @@ describe("SocialPreview destination presentations", () => {
     },
   );
 
+  it.each(["threads", "instagram", "linkedin", "discord", "telegram", "youtube"] as const)(
+    "keeps a name in its own order in %s on a page that runs from right to left",
+    async (platform) => {
+      const name = "25_cups";
+      const host = document.createElement("div");
+      host.dir = "rtl";
+      document.body.append(host);
+      const model = createPreviewModel({
+        platform,
+        identity: { displayName: name, handle: name },
+        segments: [{ id: "primary", text: "Open again" }],
+      });
+      await render(SocialPreview, { target: host, props: { model } });
+      const words = [...host.querySelectorAll("strong")].find((item) => item.textContent === name)!
+        .firstChild!;
+      const left = (index: number) => {
+        const character = document.createRange();
+        character.setStart(words, index);
+        character.setEnd(words, index + 1);
+        return character.getBoundingClientRect().left;
+      };
+      expect(left(0)).toBeLessThan(left(name.length - 1));
+      host.remove();
+    },
+  );
+
   it.each([
     ["tumblr", "post"],
     ["kick", "chat"],

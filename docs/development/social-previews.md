@@ -1,6 +1,6 @@
 # Social previews
 
-`packages/social-preview` owns post cards and page shells for the composer and public preview tools. The composer maps a rendition into `PreviewModel`; marketing creates the same model from local inputs. Keep provider-specific rendering in this package so both surfaces show the same post.
+`packages/social-preview` owns post cards and page shells. The composer and the AI post ideas map their text and media into `PreviewModel`. Keep provider-specific rendering in this package so every page shows the same post.
 
 Preview support is separate from publishing readiness. Reddit is a preview-only platform. Pinterest and Google Business Profile previews do not enable their gated publishing integrations. Server capabilities remain authoritative for account-specific publishing limits.
 
@@ -8,16 +8,16 @@ Preview support is separate from publishing readiness. Reddit is a preview-only 
 
 - Page navigation responds to the preview container width, not the host viewport. Keep mobile navigation inside that container.
 - `scheme` accepts `system`, `light`, or `dark`. Explicit schemes override the host application's appearance.
-- Authored text detects direction with `dir="auto"`; multiline post bodies use `unicode-bidi: plaintext` and `text-align: start` for independent paragraph direction. Isolate inline author names with `bdi`. Keep card controls in the interface direction and preserve the original text without inserting directional characters.
+- Authored text detects direction with `dir="auto"`; multiline post bodies use `unicode-bidi: plaintext` and `text-align: start` for independent paragraph direction. Names and labels follow their own words through one rule in `SocialPreview.svelte`; a name that shares a line with other text needs `bdi`. Keep card controls in the interface direction and preserve the original text without inserting directional characters.
 - Preserve the selected output format, the destination's segment strategy, per-segment settings, and explicitly empty media arrays. Joined destinations use the same trimmed text and combined attachments as publication delivery.
 - Use supplied image dimensions when available and intrinsic dimensions otherwise. Selected feed, carousel, multi-image, Story, Reel, and video profiles take precedence over attachment inference. Project supported covers, cover frames and focal points from effective account settings, and deduplicate joined attachments in source order, retaining the first item metadata. A missing ratio must not permanently force portrait media into a landscape crop.
-- Shared capability counts describe verified preview limits. Unspecified limits can vary by instance or client; public tools must label their own input limits and never silently discard uploads.
+- Shared capability counts describe verified preview limits. Unspecified limits can vary by instance or client.
 - Navigation and neighboring content illustrate a platform. Only real preview interactions, such as carousel navigation and content-warning disclosure, should look operable.
 - Every preview video plays on request. Nothing plays or loads more than metadata until the reader presses the centred play button; the press starts the video from the beginning with sound. Feed layouts then hand over to the browser's own controls, so the reader can pause, seek, mute and go full screen. Reels, Stories and Shorts keep the platform's tap-to-pause surface and drive their progress line from the video. One video plays at a time across previews, and playback stops when the preview is destroyed or hidden, or moves to another slide or item. A failed play shows a short message over the tile and the next press retries. The package has no catalogue: hosts pass `videoLabels` to `SocialPreview` or `SocialPreviewPage`, and omitted labels fall back to English. Media URLs must answer byte-range requests, which Safari requires for video.
 
 The Threads preview limit is 20 mixed images or videos, matching [Meta's published carousel contract](https://www.postman.com/meta/threads/documentation/dht3nzz/threads-api). Unverified limits remain labeled as preview-tool limits, rather than publishing guarantees.
 
-PDF pages load PDF.js on demand. Both application Vite configs enable `pdfPreviewAssets()` from `packages/social-preview/pdf-assets.ts`, which ships the installed PDF.js character maps, fonts, decoders, and licenses under `/pdfjs/<version>/`. Keep those files on the same origin and match the renderer version; documents fetch them only when needed.
+PDF pages load PDF.js on demand. The web app's Vite config enables `pdfPreviewAssets()` from `packages/social-preview/pdf-assets.ts`, which ships the installed PDF.js character maps, fonts, decoders, and licenses under `/pdfjs/<version>/`. Keep those files on the same origin and match the renderer version; documents fetch them only when needed.
 
 ## Composer editing
 

@@ -114,10 +114,10 @@
   </div>
 {/snippet}
 
-{#snippet followRow(name: string, account: string, tone: string)}
+{#snippet followRow(name: string, detail: string, tone: string)}
   <div class="follow-row" aria-hidden="true">
     <i style={`--avatar-tone: ${tone}`}>{name.slice(0, 1)}</i>
-    <span><strong>{name}</strong><small><bdi>@{account}</bdi></small></span>
+    <span><strong>{name}</strong><small>{detail}</small></span>
     <b>Follow</b>
   </div>
 {/snippet}

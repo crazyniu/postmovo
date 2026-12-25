@@ -155,9 +155,9 @@
     </section>
     <section class="side-card follow-card">
       <h2>Who to follow</h2>
-      {@render followRow("OpenPost Image Editor Notes", "studionotes", "#2563eb")}
-      {@render followRow("Ari Santos", "arisantos", "#db2777")}
-      {@render followRow("The Web", "theweb", "#ca8a04")}
+      {@render followRow("Studio Notes", "@studionotes", "#2563eb")}
+      {@render followRow("Ari Santos", "@arisantos", "#db2777")}
+      {@render followRow("The Web", "@theweb", "#ca8a04")}
     </section>
     <p class="native-footer" aria-hidden="true">Terms · Privacy · Accessibility · Help · © 2026</p>
   </aside>

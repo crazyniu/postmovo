@@ -50,7 +50,7 @@
       {#if model.business.couponCode}<span class="coupon"
           >{t().code} <strong>{model.business.couponCode}</strong></span
         >{/if}
-      {#if model.business.terms}<small>{model.business.terms}</small>{/if}
+      {#if model.business.terms}<small dir="auto">{model.business.terms}</small>{/if}
       <span class="link-label">{t().viewOffer}</span>
     {:else if model.business?.action}<span class="link-label"
         >{actionLabels[model.business.action]}</span

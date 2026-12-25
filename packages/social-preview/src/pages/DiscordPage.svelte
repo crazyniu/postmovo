@@ -26,10 +26,10 @@
     <div class="discord-home">
       <PlatformGlyph platform="discord" label="Discord" />
     </div>
-    {#each ["PM", "DS", "UI", "+"] as server (server)}<span>{server}</span>{/each}
+    {#each ["ST", "DS", "UI", "+"] as server (server)}<span>{server}</span>{/each}
   </aside>
   <aside class="channel-rail">
-    <header><strong>OpenPost</strong><ChevronDown /></header>
+    <header><strong>Studio</strong><ChevronDown /></header>
     <span>TEXT CHANNELS</span>
     {@render navItem("hash", "general", true)}
     {@render navItem("hash", "content")}
@@ -51,7 +51,7 @@
   </aside>
   <section class="discord-chat">
     <header>
-      <Hash /><strong>general</strong><span>OpenPost community chat</span>
+      <Hash /><strong>general</strong><span>Community chat</span>
       <div><Bell /><Users /><Search /></div>
     </header>
     <div class="chat-history">
@@ -68,10 +68,10 @@
   </section>
   <aside class="member-rail">
     <span>MEMBERS</span>
-    {@render followRow("OpenPost", "Creator", "var(--openpost-preview-accent-discord)")}
+    {@render followRow("Theo", "Online", "var(--openpost-preview-accent-discord)")}
     {@render followRow("Maya", "Online", "#7c3aed")}
     {@render followRow("Ari", "Online", "#db2777")}
-    {@render followRow("OpenPost Image Editor Bot", "BOT", "#0f766e")}
+    {@render followRow("Helper", "Bot", "#0f766e")}
   </aside>
 </div>
 

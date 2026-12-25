@@ -59,7 +59,7 @@
           <strong class="community-name">{communityLabel}</strong>
         {/if}
         <span class="author-line">
-          {authorLabel} · {model.createdAtLabel ?? t().now}
+          <bdi>{authorLabel}</bdi> · {model.createdAtLabel ?? t().now}
         </span>
       </div>
       <span class="header-more" aria-hidden="true"

@@ -60,7 +60,7 @@
                 "Behind the scenes: launch day",
                 "Weekly product and design notes",
               ][index]}</strong
-            ><small>OpenPost Image Editor</small><small
+            ><small>Studio Notes</small><small
               >{index + 3}K views · {index + 1} days ago</small
             >
           </div>

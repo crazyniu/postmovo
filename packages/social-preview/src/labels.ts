@@ -185,11 +185,13 @@ export function previewLabels(): () => ResolvedPreviewLabels {
   };
 }
 
-/** Replaces each `{name}` token in a label. */
+/** Replaces each `{name}` token in a label. In right-to-left text a value keeps its own order. */
 export function fillLabel(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/gu, (token, name: string) =>
-    name in values ? String(values[name]) : token,
-  );
+  const isolate = /\p{Script=Arabic}/u.test(template);
+  return template.replace(/\{(\w+)\}/gu, (token, name: string) => {
+    if (!(name in values)) return token;
+    return isolate ? `\u2068${values[name]}\u2069` : String(values[name]);
+  });
 }
 
 const formatKeys = {

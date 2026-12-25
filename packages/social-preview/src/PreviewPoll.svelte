@@ -13,7 +13,7 @@
 </script>
 
 <div class={["preview-poll", `platform-${platform}`]} aria-label={t().pollPreview}>
-  {#if poll.question}<p class="poll-question">{poll.question}</p>{/if}
+  {#if poll.question}<p class="poll-question" dir="auto">{poll.question}</p>{/if}
   {#each poll.options as option, index (`${option}-${index}`)}
     <div class="poll-option">
       <span>{option || fillLabel(t().option, { number: index + 1 })}</span>
