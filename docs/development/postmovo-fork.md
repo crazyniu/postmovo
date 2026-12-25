@@ -23,6 +23,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 ## Database
 
 - PostMovo's schema files start at 9001. Applied files are never edited.
+- From 9053 on, a schema file says in a line of its own whether the version before it keeps working on the changed database: `-- rollback: safe` for a file that only adds, `-- rollback: unsafe` for the rest. Prefer safe files: add in one deployment, remove in a later one. The loader refuses a file that calls itself safe and drops, renames or tightens something.
 - A schema file runs on filled tables when the server starts, and the app stays down while one fails. `TestMigrateRunsOnADatabaseInUse` runs every new file on a database with a row in each table: give it the rows your file changes. Publication receipts and provider records refuse `UPDATE` or `DELETE` by trigger.
 - Deleting a feature does not drop its tables: no migration removes data. Tables without code are left alone.
 

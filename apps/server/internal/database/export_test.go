@@ -25,6 +25,9 @@ func MigrateWithExtraFiles(ctx context.Context, db *bun.DB, extra map[string]str
 		source[entry.Name()] = &fstest.MapFile{Data: body}
 	}
 	for name, body := range extra {
+		if !rollbackMark.MatchString(body) {
+			body = "-- rollback: unsafe\n" + body
+		}
 		source[name] = &fstest.MapFile{Data: []byte(body)}
 	}
 	files, err := loadSchemaFiles(source)
@@ -41,6 +44,11 @@ func MigrateUpTo(ctx context.Context, db *bun.DB, version int64) error {
 		return err
 	}
 	return migrate(ctx, db, slices.DeleteFunc(files, func(file schemaFile) bool { return file.Version > version }))
+}
+
+// RollbackSafe reads a schema file the way the loader does.
+func RollbackSafe(version int64, body string) (bool, error) {
+	return rollbackSafe(version, "file.sql", body)
 }
 
 // ShippedSchemaVersions lists the versions of the embedded schema files in order.

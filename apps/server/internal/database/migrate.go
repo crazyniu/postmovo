@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -30,11 +31,62 @@ const (
 
 var schemaFileName = regexp.MustCompile(`^(\d{4})_[a-z0-9_]+\.sql$`)
 
+// firstMarkedVersion is the first schema file that has to say whether the
+// version before it keeps working on the changed database.
+const firstMarkedVersion = 9053
+
+var (
+	rollbackMark = regexp.MustCompile(`(?m)^-- rollback: (safe|unsafe)\b`)
+	sqlComment   = regexp.MustCompile(`--[^\n]*`)
+	createdTable = regexp.MustCompile(`(?i)\bCREATE TABLE (?:IF NOT EXISTS )?([a-z0-9_]+)`)
+	uniqueIndex  = regexp.MustCompile(`(?i)\bCREATE UNIQUE INDEX (?:IF NOT EXISTS )?\S+ ON ([a-z0-9_]+)`)
+	addedColumn  = regexp.MustCompile(`(?i)\bADD COLUMN [^,;]*`)
+	// What an older server still reads, or writes in a way that is refused now.
+	breakingChange = regexp.MustCompile(`(?i)\b(DROP (?:TABLE|COLUMN|VIEW|TYPE)|RENAME|SET NOT NULL|ALTER COLUMN \S+ (?:SET DATA )?TYPE|ADD (?:CONSTRAINT|CHECK|UNIQUE|PRIMARY KEY|FOREIGN KEY)|CREATE (?:CONSTRAINT )?TRIGGER)\b`)
+)
+
 // schemaFile is one ordered migration. Each runs in its own transaction.
 type schemaFile struct {
 	Version int64
 	Name    string
 	SQL     string
+	// RollbackSafe means the servers before this file keep working after it ran.
+	RollbackSafe bool
+}
+
+// rollbackSafe reads the mark of a schema file. A file that calls itself safe
+// must not contain a change that an older server trips over.
+func rollbackSafe(version int64, name, body string) (bool, error) {
+	mark := rollbackMark.FindStringSubmatch(body)
+	if mark == nil {
+		if version >= firstMarkedVersion {
+			return false, fmt.Errorf("schema file %q must say whether the version before it keeps working: add the line \"-- rollback: safe\" or \"-- rollback: unsafe\"", name)
+		}
+		return false, nil
+	}
+	if mark[1] != "safe" {
+		return false, nil
+	}
+	statements := sqlComment.ReplaceAllString(body, "")
+	if found := breakingChange.FindString(statements); found != "" {
+		return false, fmt.Errorf("schema file %q is marked as safe for a rollback but contains %q", name, found)
+	}
+	for _, column := range addedColumn.FindAllString(statements, -1) {
+		upper := strings.ToUpper(column)
+		if strings.Contains(upper, "NOT NULL") && !strings.Contains(upper, "DEFAULT") {
+			return false, fmt.Errorf("schema file %q is marked as safe for a rollback but adds a required column without a default", name)
+		}
+	}
+	created := map[string]bool{}
+	for _, table := range createdTable.FindAllStringSubmatch(statements, -1) {
+		created[strings.ToLower(table[1])] = true
+	}
+	for _, index := range uniqueIndex.FindAllStringSubmatch(statements, -1) {
+		if !created[strings.ToLower(index[1])] {
+			return false, fmt.Errorf("schema file %q is marked as safe for a rollback but makes values of the older table %q unique", name, index[1])
+		}
+	}
+	return true, nil
 }
 
 // Migrate brings the database to the schema shipped in this binary.
@@ -119,7 +171,11 @@ func loadSchemaFiles(fsys fs.FS) ([]schemaFile, error) {
 		if err != nil {
 			return nil, fmt.Errorf("read schema file %q: %w", entry.Name(), err)
 		}
-		files = append(files, schemaFile{Version: version, Name: entry.Name(), SQL: string(body)})
+		safe, err := rollbackSafe(version, entry.Name(), string(body))
+		if err != nil {
+			return nil, err
+		}
+		files = append(files, schemaFile{Version: version, Name: entry.Name(), SQL: string(body), RollbackSafe: safe})
 	}
 	if len(files) == 0 {
 		return nil, errors.New("no schema files")
@@ -161,6 +217,9 @@ func migrate(ctx context.Context, db *bun.DB, files []schemaFile) (err error) {
 	)`); err != nil {
 		return fmt.Errorf("create schema_versions: %w", err)
 	}
+	if _, err := conn.ExecContext(ctx, "ALTER TABLE schema_versions ADD COLUMN IF NOT EXISTS rollback_safe BOOLEAN NOT NULL DEFAULT false"); err != nil {
+		return fmt.Errorf("extend schema_versions: %w", err)
+	}
 	applied, err := appliedVersions(ctx, conn)
 	if err != nil {
 		return err
@@ -169,14 +228,18 @@ func migrate(ctx context.Context, db *bun.DB, files []schemaFile) (err error) {
 	for _, file := range files {
 		known[file.Version] = true
 	}
-	for version := range applied {
-		if !known[version] {
+	for version, safe := range applied {
+		if known[version] {
+			continue
+		}
+		if !safe {
 			return fmt.Errorf("database has schema version %d, which this OpenPost binary does not know; it was migrated by a newer or different build", version)
 		}
+		log.Printf("The database has schema version %d of a newer build, which keeps this one working", version)
 	}
 
 	for _, file := range files {
-		if applied[file.Version] {
+		if _, done := applied[file.Version]; done {
 			continue
 		}
 		started := time.Now()
@@ -188,8 +251,10 @@ func migrate(ctx context.Context, db *bun.DB, files []schemaFile) (err error) {
 	return nil
 }
 
+// appliedVersions maps every version in the database to whether the servers
+// before it keep working.
 func appliedVersions(ctx context.Context, conn *sql.Conn) (map[int64]bool, error) {
-	rows, err := conn.QueryContext(ctx, "SELECT version FROM schema_versions")
+	rows, err := conn.QueryContext(ctx, "SELECT version, rollback_safe FROM schema_versions")
 	if err != nil {
 		return nil, fmt.Errorf("read schema_versions: %w", err)
 	}
@@ -197,10 +262,11 @@ func appliedVersions(ctx context.Context, conn *sql.Conn) (map[int64]bool, error
 	applied := map[int64]bool{}
 	for rows.Next() {
 		var version int64
-		if err := rows.Scan(&version); err != nil {
+		var safe bool
+		if err := rows.Scan(&version, &safe); err != nil {
 			return nil, fmt.Errorf("read schema_versions: %w", err)
 		}
-		applied[version] = true
+		applied[version] = safe
 	}
 	return applied, rows.Err()
 }
@@ -221,8 +287,8 @@ func applySchemaFile(ctx context.Context, conn *sql.Conn, file schemaFile) (err 
 		return fmt.Errorf("apply schema %s: %w", file.Name, err)
 	}
 	if _, err := tx.ExecContext(ctx,
-		"INSERT INTO schema_versions (version, name) VALUES ($1, $2)",
-		file.Version, file.Name,
+		"INSERT INTO schema_versions (version, name, rollback_safe) VALUES ($1, $2, $3)",
+		file.Version, file.Name, file.RollbackSafe,
 	); err != nil {
 		return fmt.Errorf("record schema %s: %w", file.Name, err)
 	}
