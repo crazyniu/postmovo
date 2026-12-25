@@ -4587,6 +4587,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{id}/access-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List changes to the team
+         * @description Invitations, roles, access and revoked API keys, newest first. Administrators only.
+         */
+        get: operations["list-workspace-access-events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{id}/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the members' API keys
+         * @description Every key that works in this workspace, without its secret. Administrators only.
+         */
+        get: operations["list-workspace-api-keys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{id}/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke a member's API key
+         * @description Only for keys limited to this workspace. Administrators only.
+         */
+        delete: operations["revoke-workspace-api-key"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{id}/deletion-preview": {
         parameters: {
             query?: never;
@@ -4675,6 +4735,26 @@ export interface paths {
          * @description Rotates the invitation secret and returns the new invitation URL once.
          */
         post: operations["resend-workspace-invitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave a workspace
+         * @description Ends your own access. The owner and the last active administrator cannot leave.
+         */
+        post: operations["leave-workspace"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8656,6 +8736,15 @@ export interface components {
             status: string;
             /** @description Job type */
             type: string;
+        };
+        LeaveWorkspaceOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/LeaveWorkspaceOutputBody.json
+             */
+            readonly $schema?: string;
+            left: boolean;
         };
         LinkBreakdown: {
             /** Format: int64 */
@@ -13416,6 +13505,65 @@ export interface components {
             events: string[] | null;
             webhooks: components["schemas"]["Webhook"][] | null;
         };
+        WorkspaceAPIKey: {
+            /** @description Client the token was issued to; empty for a key the person created */
+            client_id?: string;
+            /** @description Creation time */
+            created_at: string;
+            /** @description Token expiry time. Omitted when the token never expires. */
+            expires_at?: string;
+            /** @description API token ID */
+            id: string;
+            /** @description Identity provider assurance bound to this token */
+            identity_provider_id?: string;
+            /** @description Last successful authentication time */
+            last_used_at?: string;
+            /** @description User-visible token name */
+            name: string;
+            /** @description Organization this token is bound to by SSO policy */
+            organization_id?: string;
+            owner_email: string;
+            /** @description The member's name, or their email address */
+            owner_name: string;
+            /** @description Revocation time */
+            revoked_at?: string;
+            /** @description Token scope */
+            scope: string;
+            /**
+             * @description Current token status
+             * @enum {string}
+             */
+            status: "active" | "expired" | "revoked";
+            /** @description First 8 hex characters of the token secret hash */
+            token_prefix: string;
+            /** @description The member the key belongs to */
+            user_id: string;
+            /** @description Optional workspace ID this token is limited to */
+            workspace_id?: string;
+        };
+        WorkspaceAccessEvent: {
+            /** @enum {string} */
+            action: "invitation.created" | "invitation.resent" | "invitation.revoked" | "invitation.accepted" | "member.role_changed" | "member.deactivated" | "member.reactivated" | "member.removed" | "member.left" | "api_key.revoked";
+            /** @description Who did it; empty when the plan did or the account is gone */
+            actor_name: string;
+            created_at: string;
+            id: string;
+            previous_role?: string;
+            role?: string;
+            /** @description The person it is about: their name, or the address the change was stored with */
+            subject_name: string;
+        };
+        WorkspaceAccessEventsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/WorkspaceAccessEventsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Newest first */
+            events: components["schemas"]["WorkspaceAccessEvent"][] | null;
+            has_more: boolean;
+        };
         WorkspaceDeletionBlocker: {
             code: string;
             message: string;
@@ -13533,6 +13681,8 @@ export interface components {
             display_name: string;
             /** @description User email */
             email: string;
+            /** @description The workspace belongs to this person. They can't leave it. */
+            owner?: boolean;
             /** @description The plan has no seat for the person. Their access returns by itself with a larger one. */
             paused_by_plan?: boolean;
             /**
@@ -32726,6 +32876,190 @@ export interface operations {
             };
         };
     };
+    "list-workspace-access-events": {
+        parameters: {
+            query?: {
+                /** @description ID of the last event already read; the answer goes on after it */
+                before?: string;
+                /** @description Number of events */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceAccessEventsOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-workspace-api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceAPIKey"][] | null;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "revoke-workspace-api-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+                /** @description API key ID */
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeAPITokenOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "get-workspace-deletion-preview": {
         parameters: {
             query?: never;
@@ -33096,6 +33430,74 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "leave-workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveWorkspaceOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

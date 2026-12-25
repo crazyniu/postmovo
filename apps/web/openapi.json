@@ -7654,6 +7654,23 @@
 				"required": ["id", "type", "status", "run_at", "attempts", "max_attempts", "created_at"],
 				"type": "object"
 			},
+			"LeaveWorkspaceOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/LeaveWorkspaceOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"left": {
+						"type": "boolean"
+					}
+				},
+				"required": ["left"],
+				"type": "object"
+			},
 			"LinkBreakdown": {
 				"additionalProperties": false,
 				"properties": {
@@ -18324,6 +18341,153 @@
 				"required": ["webhooks", "events"],
 				"type": "object"
 			},
+			"WorkspaceAPIKey": {
+				"additionalProperties": false,
+				"properties": {
+					"client_id": {
+						"description": "Client the token was issued to; empty for a key the person created",
+						"type": "string"
+					},
+					"created_at": {
+						"description": "Creation time",
+						"type": "string"
+					},
+					"expires_at": {
+						"description": "Token expiry time. Omitted when the token never expires.",
+						"type": "string"
+					},
+					"id": {
+						"description": "API token ID",
+						"type": "string"
+					},
+					"identity_provider_id": {
+						"description": "Identity provider assurance bound to this token",
+						"type": "string"
+					},
+					"last_used_at": {
+						"description": "Last successful authentication time",
+						"type": "string"
+					},
+					"name": {
+						"description": "User-visible token name",
+						"type": "string"
+					},
+					"organization_id": {
+						"description": "Organization this token is bound to by SSO policy",
+						"type": "string"
+					},
+					"owner_email": {
+						"type": "string"
+					},
+					"owner_name": {
+						"description": "The member's name, or their email address",
+						"type": "string"
+					},
+					"revoked_at": {
+						"description": "Revocation time",
+						"type": "string"
+					},
+					"scope": {
+						"description": "Token scope",
+						"type": "string"
+					},
+					"status": {
+						"description": "Current token status",
+						"enum": ["active", "expired", "revoked"],
+						"type": "string"
+					},
+					"token_prefix": {
+						"description": "First 8 hex characters of the token secret hash",
+						"type": "string"
+					},
+					"user_id": {
+						"description": "The member the key belongs to",
+						"type": "string"
+					},
+					"workspace_id": {
+						"description": "Optional workspace ID this token is limited to",
+						"type": "string"
+					}
+				},
+				"required": [
+					"user_id",
+					"owner_name",
+					"owner_email",
+					"id",
+					"name",
+					"token_prefix",
+					"scope",
+					"created_at",
+					"status"
+				],
+				"type": "object"
+			},
+			"WorkspaceAccessEvent": {
+				"additionalProperties": false,
+				"properties": {
+					"action": {
+						"enum": [
+							"invitation.created",
+							"invitation.resent",
+							"invitation.revoked",
+							"invitation.accepted",
+							"member.role_changed",
+							"member.deactivated",
+							"member.reactivated",
+							"member.removed",
+							"member.left",
+							"api_key.revoked"
+						],
+						"type": "string"
+					},
+					"actor_name": {
+						"description": "Who did it; empty when the plan did or the account is gone",
+						"type": "string"
+					},
+					"created_at": {
+						"type": "string"
+					},
+					"id": {
+						"type": "string"
+					},
+					"previous_role": {
+						"type": "string"
+					},
+					"role": {
+						"type": "string"
+					},
+					"subject_name": {
+						"description": "The person it is about: their name, or the address the change was stored with",
+						"type": "string"
+					}
+				},
+				"required": ["id", "action", "actor_name", "subject_name", "created_at"],
+				"type": "object"
+			},
+			"WorkspaceAccessEventsOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/WorkspaceAccessEventsOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"events": {
+						"description": "Newest first",
+						"items": {
+							"$ref": "#/components/schemas/WorkspaceAccessEvent"
+						},
+						"type": ["array", "null"]
+					},
+					"has_more": {
+						"type": "boolean"
+					}
+				},
+				"required": ["events", "has_more"],
+				"type": "object"
+			},
 			"WorkspaceDeletionBlocker": {
 				"additionalProperties": false,
 				"properties": {
@@ -18593,6 +18757,10 @@
 					"email": {
 						"description": "User email",
 						"type": "string"
+					},
+					"owner": {
+						"description": "The workspace belongs to this person. They can't leave it.",
+						"type": "boolean"
 					},
 					"paused_by_plan": {
 						"description": "The plan has no seat for the person. Their access returns by itself with a larger one.",
@@ -43931,6 +44099,260 @@
 				"tags": ["Workspaces"]
 			}
 		},
+		"/workspaces/{id}/access-events": {
+			"get": {
+				"description": "Invitations, roles, access and revoked API keys, newest first. Administrators only.",
+				"operationId": "list-workspace-access-events",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "ID of the last event already read; the answer goes on after it",
+						"explode": false,
+						"in": "query",
+						"name": "before",
+						"schema": {
+							"description": "ID of the last event already read; the answer goes on after it",
+							"maxLength": 100,
+							"type": "string"
+						}
+					},
+					{
+						"description": "Number of events",
+						"explode": false,
+						"in": "query",
+						"name": "limit",
+						"schema": {
+							"default": 30,
+							"description": "Number of events",
+							"format": "int64",
+							"maximum": 100,
+							"minimum": 1,
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/WorkspaceAccessEventsOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "List changes to the team",
+				"tags": ["Workspaces"]
+			}
+		},
+		"/workspaces/{id}/api-keys": {
+			"get": {
+				"description": "Every key that works in this workspace, without its secret. Administrators only.",
+				"operationId": "list-workspace-api-keys",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/WorkspaceAPIKey"
+									},
+									"type": ["array", "null"]
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "List the members' API keys",
+				"tags": ["Workspaces"]
+			}
+		},
+		"/workspaces/{id}/api-keys/{key_id}": {
+			"delete": {
+				"description": "Only for keys limited to this workspace. Administrators only.",
+				"operationId": "revoke-workspace-api-key",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "API key ID",
+						"in": "path",
+						"name": "key_id",
+						"required": true,
+						"schema": {
+							"description": "API key ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/RevokeAPITokenOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Revoke a member's API key",
+				"tags": ["Workspaces"]
+			}
+		},
 		"/workspaces/{id}/deletion-preview": {
 			"get": {
 				"description": "Explains permanent data loss, retained records, recovery, and current lifecycle blockers. Only the Organization Owner can inspect this preview.",
@@ -44416,6 +44838,88 @@
 					}
 				},
 				"summary": "Resend a pending or expired workspace invitation",
+				"tags": ["Workspaces"]
+			}
+		},
+		"/workspaces/{id}/leave": {
+			"post": {
+				"description": "Ends your own access. The owner and the last active administrator cannot leave.",
+				"operationId": "leave-workspace",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LeaveWorkspaceOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"409": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Conflict"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Leave a workspace",
 				"tags": ["Workspaces"]
 			}
 		},
