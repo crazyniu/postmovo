@@ -132,6 +132,8 @@ func renderPage(pages []Page, index int, style Style, identity Identity, avatar 
 func drawLabel(canvas *image.RGBA, text *lineBuffer, value string, faces fontMap, size, x, y, width int, ink color.NRGBA) {
 	lines := wrapText(ellipsizeLabel(value, faces, size, width), faces, size, width)
 	if len(lines) > 0 {
+		// A label starts at x in every language: an Arabic name stays beside its picture.
+		lines[0].rtl = false
 		drawLine(canvas, text, lines[0], x, y, width, ink)
 	}
 }
@@ -386,8 +388,22 @@ func paintAvatar(canvas *image.RGBA, text *lineBuffer, avatar image.Image, name 
 		if runes := []rune(strings.TrimSpace(name)); len(runes) > 0 {
 			letter = strings.ToUpper(string(runes[0]))
 		}
-		drawLabel(canvas, text, letter, faces, 36, 154, top+108, 70, initialInk)
+		drawInitial(canvas, text, letter, faces, avatarRect, initialInk)
 	}
+}
+
+// drawInitial puts a letter in the middle of the disc by what is seen of it: an "I" is narrow, and
+// an Arabic "م" hangs below its line.
+func drawInitial(canvas *image.RGBA, text *lineBuffer, letter string, faces fontMap, disc image.Rectangle, ink color.NRGBA) {
+	const size = 36
+	lines := wrapText(ellipsizeLabel(letter, faces, size, disc.Dx()), faces, size, disc.Dx())
+	if len(lines) == 0 || len(lines[0].runs) == 0 {
+		return
+	}
+	seen := lines[0].runs[0].GlyphBounds
+	x := disc.Min.X + (disc.Dx()-lines[0].width)/2
+	y := disc.Min.Y + (disc.Dy()+(seen.Ascent+seen.Descent).Round())/2
+	drawLine(canvas, text, lines[0], x, y, lines[0].width, ink)
 }
 
 // avatarPlaceholderColors owns the text-card avatar placeholder palette.

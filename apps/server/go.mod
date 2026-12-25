@@ -23,7 +23,7 @@ require (
 	github.com/gen2brain/avif v0.6.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/go-text/render v0.2.1
-	github.com/go-text/typesetting v0.3.5
+	github.com/go-text/typesetting v0.3.6-0.20261216161946-8e486eb17925
 	github.com/go-webauthn/webauthn v0.17.2
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/google/uuid v1.6.0
