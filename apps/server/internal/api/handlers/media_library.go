@@ -597,6 +597,9 @@ func (h *MediaHandler) retryMediaAnalysis(ctx context.Context, input *RetryMedia
 	if !strings.HasPrefix(media.MimeType, "video/") {
 		return nil, huma.Error400BadRequest("only video media can be analyzed")
 	}
+	if media.FileDeleted() {
+		return nil, huma.Error409Conflict(models.MediaFileDeletedMessage)
+	}
 	if h.video == nil {
 		return nil, huma.Error500InternalServerError("video processing is not configured")
 	}

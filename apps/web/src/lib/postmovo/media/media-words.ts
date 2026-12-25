@@ -35,8 +35,12 @@ export function progressOf(media: MediaItem): number | null {
 	return working ? Math.min(100, Math.max(0, media.processing_progress ?? 0)) : null;
 }
 
+/** Nothing is left of the file; a draft or a planned post still names it. */
+export const isGone = (media: MediaItem) => media.analysis_status === 'deleted';
+
 /** Why the server could not read a file, or nothing. */
 export function problemOf(media: MediaItem): string {
+	if (isGone(media)) return m.media_file_deleted();
 	const video = isVideo(media.mime_type);
 	if (media.processing_status !== 'failed' && !(video && media.analysis_status === 'failed'))
 		return '';

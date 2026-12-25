@@ -425,6 +425,9 @@ func capabilityMedia(attachments []models.MediaAttachment) []capabilities.MediaI
 // validatePreparedSegment runs every remaining check that can reject an
 // output before the first provider write of the rendition.
 func (s *Service) validatePreparedSegment(ctx context.Context, plan *deliveryPlan, segment *preparedSegment) error {
+	if err := s.requireFiles(ctx, segment); err != nil {
+		return err
+	}
 	account := plan.account
 	if validator, ok := plan.provider.(platform.MentionTargetValidator); ok && !plan.legacy {
 		request := &platform.PublishRequest{Content: segment.body, Settings: segment.settings}

@@ -35,6 +35,9 @@ func (h *MediaHandler) mediaFileHandler(allowTrashPreview bool, serve func(echo.
 		if !media.TrashedAt.IsZero() && (!allowTrashPreview || c.QueryParam("trash") != "1") {
 			return c.JSON(http.StatusGone, map[string]string{fieldError: "media was deleted"})
 		}
+		if media.FileDeleted() {
+			return c.JSON(http.StatusGone, map[string]string{fieldError: models.MediaFileDeletedMessage})
+		}
 		return serve(c, &media)
 	}
 }

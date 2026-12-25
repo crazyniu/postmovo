@@ -303,14 +303,8 @@ func (s *Service) Sweep(ctx context.Context, workspaceID string, now time.Time) 
 	if workspaceID == "" {
 		return errors.New("workspace_id is required for media cleanup")
 	}
-	pending, err := WorkspaceEditorRevisionMediaBackfillPending(ctx, s.db, workspaceID)
-	if err != nil {
-		return fmt.Errorf("check editor revision media indexing: %w", err)
-	}
-	if pending {
-		if err := AdvanceWorkspaceEditorRevisionMediaBackfill(ctx, s.db, workspaceID); err != nil {
-			return fmt.Errorf("advance editor revision media indexing: %w", err)
-		}
+	if err := s.indexEditorRevisions(ctx, workspaceID); err != nil {
+		return err
 	}
 	now = now.UTC()
 	cursor := ""
@@ -329,6 +323,33 @@ func (s *Service) Sweep(ctx context.Context, workspaceID string, now time.Time) 
 		}
 		cursor = batch.lastID
 	}
+}
+
+func (s *Service) indexEditorRevisions(ctx context.Context, workspaceID string) error {
+	pending, err := WorkspaceEditorRevisionMediaBackfillPending(ctx, s.db, workspaceID)
+	if err != nil {
+		return fmt.Errorf("check editor revision media indexing: %w", err)
+	}
+	if !pending {
+		return nil
+	}
+	if err := AdvanceWorkspaceEditorRevisionMediaBackfill(ctx, s.db, workspaceID); err != nil {
+		return fmt.Errorf("advance editor revision media indexing: %w", err)
+	}
+	return nil
+}
+
+// requireEditorRevisionIndex refuses to delete anything while old revisions may
+// still name media nobody knows about.
+func requireEditorRevisionIndex(ctx context.Context, tx bun.Tx, workspaceID string) error {
+	pending, err := WorkspaceEditorRevisionMediaBackfillPending(ctx, tx, workspaceID)
+	if err != nil {
+		return fmt.Errorf("check editor revision media indexing: %w", err)
+	}
+	if pending {
+		return errors.New("editor revision media indexing is still in progress")
+	}
+	return nil
 }
 
 // serializableAttempts bounds retries of a lifecycle transaction that
@@ -376,16 +397,8 @@ func sweepLifecycleBatch(
 	if err := pruneExpiredEditorRevisions(ctx, tx, workspaceID, now); err != nil {
 		return lifecycleBatchResult{}, fmt.Errorf("prune expired editor revisions: %w", err)
 	}
-	pending, err := WorkspaceEditorRevisionMediaBackfillPending(
-		ctx,
-		tx,
-		workspaceID,
-	)
-	if err != nil {
-		return lifecycleBatchResult{}, fmt.Errorf("check editor revision media indexing: %w", err)
-	}
-	if pending {
-		return lifecycleBatchResult{}, errors.New("editor revision media indexing is still in progress")
+	if err := requireEditorRevisionIndex(ctx, tx, workspaceID); err != nil {
+		return lifecycleBatchResult{}, err
 	}
 	var media []models.MediaAttachment
 	query := tx.NewSelect().Model(&media).
@@ -426,13 +439,21 @@ func sweepLifecycleBatch(
 	if len(toPurge) == 0 {
 		return result, nil
 	}
-	if _, err := jobregistry.EnqueueStorageCleanup(ctx, tx, purgedObjectKeys(toPurge), purgedMultipartUploads(toPurge)); err != nil {
-		return lifecycleBatchResult{}, fmt.Errorf("enqueue purged media storage deletion: %w", err)
+	if err := deleteStoredFiles(ctx, tx, toPurge); err != nil {
+		return lifecycleBatchResult{}, err
 	}
 	if err := purgeMediaBatch(ctx, tx, snapshot, toPurge); err != nil {
 		return lifecycleBatchResult{}, err
 	}
 	return result, nil
+}
+
+// deleteStoredFiles queues the deletion of everything the storage holds for media.
+func deleteStoredFiles(ctx context.Context, tx bun.Tx, media []models.MediaAttachment) error {
+	if _, err := jobregistry.EnqueueStorageCleanup(ctx, tx, purgedObjectKeys(media), purgedMultipartUploads(media)); err != nil {
+		return fmt.Errorf("enqueue purged media storage deletion: %w", err)
+	}
+	return nil
 }
 
 func pruneExpiredVideoProjectState(ctx context.Context, tx bun.Tx, workspaceID string, now time.Time) error {

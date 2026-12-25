@@ -278,5 +278,6 @@
 	"Your account still belongs to an old workspace. Contact support to remove it, then delete your account.": "你的账号仍属于一个旧工作区。请联系客服移除，再删除账号。",
 	"Cancel your subscription under Settings › Plans and billing before deleting this account.": "请先在“设置 › 套餐与账单”中取消订阅，再删除账号。",
 	"This is the only administrator. Make another account an administrator before deleting this one.": "这是唯一的管理员账号。请先将另一个账号设为管理员，再删除。",
-	"Your account needs a repair before it can be deleted. Contact support.": "你的账号需要先修复才能删除。请联系客服。"
+	"Your account needs a repair before it can be deleted. Contact support.": "你的账号需要先修复才能删除。请联系客服。",
+	"This file was deleted 90 days after your plan ended. Choose another one.": "套餐结束 90 天后，此文件已删除。请选择其他文件。"
 }

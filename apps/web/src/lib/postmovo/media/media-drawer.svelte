@@ -26,7 +26,7 @@
 	import type { MediaActions } from './media-actions.svelte.ts';
 	import MediaPicture from './media-picture.svelte';
 	import MediaUsage from './media-usage.svelte';
-	import { fileName, length, pixels, problemOf, progressOf } from './media-words.ts';
+	import { fileName, isGone, length, pixels, problemOf, progressOf } from './media-words.ts';
 
 	let {
 		media,
@@ -178,7 +178,7 @@
 					{#if problem}
 						<InlineNotice tone="error" message={problem}>
 							{#snippet actions()}
-								{#if changeable && isVideo(file.mime_type)}
+								{#if changeable && isVideo(file.mime_type) && !isGone(file)}
 									<Button variant="outline" onclick={() => void commands.retryAnalysis(file)}
 										>{m.common_retry()}</Button
 									>
@@ -187,13 +187,13 @@
 						</InlineNotice>
 					{/if}
 					<div data-slot="media-stage">
-						{#if !trashed && isVideo(file.mime_type)}
+						{#if trashed || isGone(file)}
+							<MediaPicture media={file} class="" />
+						{:else if isVideo(file.mime_type)}
 							<!-- svelte-ignore a11y_media_has_caption -->
 							<video src={getAuthenticatedMediaURL(file.url)} controls playsinline></video>
-						{:else if !trashed && isAudio(file.mime_type)}
+						{:else if isAudio(file.mime_type)}
 							<audio src={getAuthenticatedMediaURL(file.url)} controls></audio>
-						{:else if trashed}
-							<MediaPicture media={file} class="" />
 						{:else}
 							<img src={getAuthenticatedMediaURL(file.url)} alt={file.alt_text || fileName(file)} />
 						{/if}
