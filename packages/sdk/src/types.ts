@@ -470,8 +470,10 @@ export interface ProviderInfo {
 
 /** One choice for an account's provider-specific setting. */
 export interface DestinationOption {
-  key?: string;
-  label?: string;
+  value: string;
+  label: string;
+  /** @deprecated The wire format sends `value`, never `key`. */
+  key?: never;
   [key: string]: unknown;
 }
 
