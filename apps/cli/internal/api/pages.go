@@ -41,6 +41,9 @@ func (c *Client) getAllPages(ctx context.Context, path string, out any) (*respon
 	}
 	query := address.Query()
 	offset, _ := strconv.Atoi(query.Get("offset"))
+	// Feed items use a fixed-size offset page without a total or cursor. The
+	// generic API command may omit offset, whose server default is zero.
+	offsetWithoutTotal := query.Has("offset") || address.Path == "/api/v1/feeds/items"
 	var object map[string]json.RawMessage
 	field, meta := "", (*responseMeta)(nil)
 	items, seen := []json.RawMessage{}, map[string]bool{}
@@ -94,7 +97,7 @@ func (c *Client) getAllPages(ctx context.Context, path string, out any) (*respon
 		}
 		// Lists without a cursor count from an offset, with or without a total.
 		offset += len(found)
-		byOffset := query.Get("cursor") == "" && (total >= 0 || query.Has("offset"))
+		byOffset := query.Get("cursor") == "" && (total >= 0 || offsetWithoutTotal)
 		if !byOffset || added == 0 || total >= 0 && offset >= total {
 			break
 		}
