@@ -18,7 +18,8 @@ export function workspaceScheduleToISO(
 	date: DateValue,
 	time: string,
 	timeZone: string,
-	previousInstant?: string
+	previousInstant?: string,
+	now = Date.now()
 ): string | undefined {
 	if (!TIME_PATTERN.test(time)) return undefined;
 
@@ -32,7 +33,9 @@ export function workspaceScheduleToISO(
 				return new Date(previousInstant).toISOString();
 			}
 		}
-		const instant = dateTime.toDate(timeZone, 'earlier');
+		// A repeated wall time means its first occurrence, unless that has passed.
+		const first = dateTime.toDate(timeZone, 'earlier');
+		const instant = first.getTime() > now ? first : dateTime.toDate(timeZone, 'later');
 		const resolved = fromDate(instant, timeZone);
 		if (
 			resolved.year !== date.year ||

@@ -650,7 +650,6 @@
 	let savedIndicatorVisible = $state(false);
 	let lastSavedSnapshot = $state('');
 	let lastSavedScheduleAt = $state('');
-	let caughtUpScheduleAt = $state('');
 	let appliedInitialContextKey = $state('');
 	const accountControlLoading = $derived(loadingWorkspaces || loadingAccounts);
 	const canConnectAccounts = $derived(
@@ -1325,7 +1324,7 @@
 			selectedDate,
 			selectedTime,
 			scheduleTimezoneLabel,
-			caughtUpScheduleAt || lastSavedScheduleAt
+			lastSavedScheduleAt
 		);
 	}
 
@@ -2351,7 +2350,6 @@
 		activePostIndex = 0;
 		lastSavedSnapshot = '';
 		lastSavedScheduleAt = '';
-		caughtUpScheduleAt = '';
 		variants = new Map();
 		activeVariantAccountId = null;
 		selectedAccountIds = [];
@@ -2450,7 +2448,6 @@
 			selectedDate = undefined;
 			selectedTime = null;
 		}
-		caughtUpScheduleAt = '';
 		lastSavedScheduleAt =
 			publication.scheduled_at && publication.scheduled_at !== '0001-01-01T00:00:00Z'
 				? publication.scheduled_at
@@ -2905,7 +2902,6 @@
 		scheduleOverridesByAccount = {};
 		lastSavedSnapshot = '';
 		lastSavedScheduleAt = '';
-		caughtUpScheduleAt = '';
 		isSaving = false;
 		showDeleteConfirm = false;
 		selectedDate = undefined;
@@ -3328,7 +3324,6 @@
 			showSavedIndicator();
 			const previousScheduleAt = lastSavedScheduleAt;
 			lastSavedScheduleAt = proposedSchedule ?? '';
-			caughtUpScheduleAt = '';
 			const scheduleChanged =
 				previousScheduleAt !== lastSavedScheduleAt ||
 				previousOwnTimes.join() !== savedOwnTimes.join();
@@ -3576,7 +3571,6 @@
 			publicationId = '';
 			lastSavedSnapshot = '';
 			lastSavedScheduleAt = '';
-			caughtUpScheduleAt = '';
 			variants = new Map();
 			activeVariantAccountId = null;
 			selectedDate = undefined;
@@ -4529,10 +4523,9 @@
 		const instant = getScheduledAt();
 		const next = instant && justMissed(instant, effectiveRandomDelayMinutes);
 		const moved = next && workspaceScheduleFromISO(next, scheduleTimezoneLabel);
-		if (!next || !moved) return;
+		if (!moved) return;
 		selectedDate = moved.date;
 		selectedTime = moved.time;
-		caughtUpScheduleAt = next;
 	}
 
 	/** Chosen accounts whose own time is too soon. */
@@ -4564,7 +4557,6 @@
 		scheduleAutoSave();
 	}
 	function chooseDate(date: CalendarDate | undefined, time: string | null) {
-		caughtUpScheduleAt = '';
 		selectedDate = date;
 		selectedTime = time;
 		scheduleInputError = '';
@@ -4592,7 +4584,6 @@
 			scheduleTimezoneLabel,
 			timeZone
 		);
-		caughtUpScheduleAt = '';
 		scheduleZone = timeZone === workspaceCtx.settings.timezone ? '' : timeZone;
 		scheduleInputError = '';
 		scheduleAutoSave();
@@ -5355,7 +5346,6 @@
 		publicationId = '';
 		lastSavedSnapshot = '';
 		lastSavedScheduleAt = '';
-		caughtUpScheduleAt = '';
 		variants = new Map();
 		activeVariantAccountId = null;
 		linkUrl = '';
