@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -45,17 +46,18 @@ func Main(version string) int {
 	args := os.Args[1:]
 	root := NewRoot(version)
 	root.SetArgs(args)
-	err := root.Execute()
+	ctx, wrote := api.TrackCommandWrites(context.Background())
+	err := root.ExecuteContext(ctx)
 	if err == nil {
 		return 0
 	}
 	asJSON, _ := root.PersistentFlags().GetBool("json")
 	// A flag error stops parsing, possibly before --json is read.
-	reportError(os.Stderr, asJSON || slices.Contains(args, "--json"), err)
+	reportError(os.Stderr, asJSON || slices.Contains(args, "--json"), err, wrote())
 	return 1
 }
 
-func reportError(w io.Writer, asJSON bool, err error) {
+func reportError(w io.Writer, asJSON bool, err error, wrote bool) {
 	if !asJSON {
 		_, _ = fmt.Fprintln(w, "error:", err)
 		return
@@ -69,6 +71,10 @@ func reportError(w io.Writer, asJSON bool, err error) {
 	var interrupted *interruptedCreate
 	if errors.As(err, &interrupted) {
 		report.RequestID = interrupted.requestID
+	} else if wrote {
+		// Retrying the whole command is not safe after a write unless
+		// the command tells the caller exactly how to reuse its key.
+		report.Retryable = false
 	}
 	encoder := json.NewEncoder(w)
 	encoder.SetIndent("", "  ")
