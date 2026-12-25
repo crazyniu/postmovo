@@ -36,7 +36,10 @@ test('stands above a drawer and lets clicks through', async () => {
 	await expect.element(hint).toBeVisible();
 	const layer = (element: Element | null) => Number(getComputedStyle(element!).zIndex);
 	const wrapper = hint.element().parentElement!;
-	expect(layer(wrapper)).toBeGreaterThan(layer(page.getByRole('dialog').element()));
+	// The library gives the wrapper its layer a moment after the hint shows.
+	await expect
+		.poll(() => layer(wrapper))
+		.toBeGreaterThan(layer(page.getByRole('dialog').element()));
 	for (const part of [wrapper, hint.element()])
 		expect(getComputedStyle(part).pointerEvents).toBe('none');
 });

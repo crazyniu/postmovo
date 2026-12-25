@@ -2,8 +2,8 @@ name: CI
 
 # PostMovo fork: a lean replacement for upstream's release-qualification CI.
 # It keeps the checks that show whether a change builds and works: backend lint
-# and tests, web lint and types, unit tests, the production web build, and the
-# phone app's analysis and unit tests.
+# and tests, web lint and types, unit tests, component tests in a browser, the
+# production web build, and the phone app's analysis and unit tests.
 # Upstream's public-site contracts, browser suites, package, mobile, image and
 # release jobs are not used here.
 #
@@ -35,6 +35,7 @@ jobs:
     outputs:
       code: ${{ steps.filter.outputs.code }}
       mobile: ${{ steps.filter.outputs.mobile }}
+      components: ${{ steps.filter.outputs.components }}
       app: ${{ steps.live.outputs.app }}
       site: ${{ steps.live.outputs.site }}
     steps:
@@ -72,7 +73,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           DEPLOYS: ${{ steps.live.outputs.app }} ${{ steps.live.outputs.site }}
         run: |
-          code=true mobile=true
+          code=true mobile=true components=true
           if [ "$EVENT" != workflow_dispatch ] && [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             if ! git diff --name-only "$BASE" HEAD | grep -qvE '(\.md$|^docs/|^apps/mobile/)'; then
               code=false
@@ -80,11 +81,15 @@ jobs:
             if ! git diff --name-only "$BASE" HEAD | grep -qE '^(apps/mobile/|\.github/workflows/ci\.yml$)'; then
               mobile=false
             fi
+            # The trunk deploys the same change a moment later, so the pull request is enough.
+            if [ "$EVENT" != pull_request ] || ! git diff --name-only "$BASE" HEAD | grep -qE '^(apps/web/|packages/|bun\.lock$|\.github/workflows/ci\.yml$)'; then
+              components=false
+            fi
           fi
           # Never deploy a revision whose checks were skipped.
           case "$DEPLOYS" in *true*) code=true ;; esac
-          printf 'code=%s\nmobile=%s\n' "$code" "$mobile" >> "$GITHUB_OUTPUT"
-          echo "Code changed: $code, phone app changed: $mobile"
+          printf 'code=%s\nmobile=%s\ncomponents=%s\n' "$code" "$mobile" "$components" >> "$GITHUB_OUTPUT"
+          echo "Code changed: $code, phone app changed: $mobile, web components changed: $components"
 
   backend:
     name: Backend (${{ matrix.shard }})
@@ -172,6 +177,30 @@ jobs:
       - name: Files a page needs before it starts
         run: node scripts/postmovo-first-load.mjs apps/web/build login=140 register calendar home
 
+  components:
+    name: Components (${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.components == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/2", "2/2"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          node: "true"
+          chromium: full
+      - name: Prepare SvelteKit and translations
+        run: |
+          bun run --cwd apps/web sync
+          bun run --filter @openpost/web generate:i18n
+      - name: Component tests in a browser
+        working-directory: apps/web
+        run: node scripts/component-browser-tests.mjs ${{ matrix.shard }}
+
   mobile:
     name: Phone app
     needs: changes
@@ -227,7 +256,7 @@ jobs:
   result:
     name: CI result
     if: always()
-    needs: [changes, backend, web, mobile, repository]
+    needs: [changes, backend, web, components, mobile, repository]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

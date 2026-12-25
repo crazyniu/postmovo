@@ -50,6 +50,8 @@ const mocks = (() => {
 
 	return {
 		goto: vi.fn(),
+		// Opening an editor's link for real leaves the browser deaf to later clicks.
+		leave: vi.fn(),
 		get: vi.fn(),
 		post: vi.fn(),
 		pageValue,
@@ -74,7 +76,8 @@ function renderAuthorizePage() {
 			get: mocks.get,
 			post: mocks.post,
 			cache: new QueryClient({ defaultOptions: { queries: { retry: false } } }),
-			navigate: mocks.goto
+			navigate: mocks.goto,
+			leave: mocks.leave
 		}
 	});
 }
@@ -276,6 +279,7 @@ describe('OAuth authorization request validation', () => {
 		await expect
 			.element(screen.getByRole('link', { name: 'Open Cursor' }))
 			.toHaveAttribute('href', back);
+		expect(mocks.leave).toHaveBeenCalledWith(back);
 	});
 
 	it('authorizes every eligible current workspace when selected', async () => {
