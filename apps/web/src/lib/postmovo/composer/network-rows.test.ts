@@ -55,6 +55,18 @@ describe('networkRows', () => {
 describe('divideSettings', () => {
 	const settings = [setting('pin_title'), setting('board_id', { options_source: 'boards' })];
 
+	it('names what none of them can use only once', () => {
+		const place = setting('location_id', {
+			options_source: 'locations',
+			unavailable_reason: 'Not offered yet'
+		});
+		const divided = divideSettings(
+			['a', 'b'].map((id) => ({ id, settings: [place], values: {}, files: [] }))
+		);
+		expect(keys(divided.shared)).toEqual(['location_id']);
+		expect(divided.own.map(keys)).toEqual([[], []]);
+	});
+
 	it('shares what is the same and leaves an account its own lists', () => {
 		const divided = divideSettings([
 			{ id: 'a', settings, values: { pin_title: 'Spring', board_id: '1' }, files: [] },

@@ -67,9 +67,12 @@ function familyOf(setting: SettingDefinition): string {
 	return key;
 }
 
-/** A choice from an account's own list, such as a board, never fits another account. */
+/**
+ * A choice from an account's own list, such as a board, never fits another account.
+ * One that none can make is only named, once for all of them.
+ */
 function isAccountsOwn(setting: SettingDefinition): boolean {
-	return Boolean(setting.options_source);
+	return Boolean(setting.options_source) && !setting.unavailable_reason;
 }
 
 function sameFor(setting: SettingDefinition, form: AccountForm, other: AccountForm): boolean {
