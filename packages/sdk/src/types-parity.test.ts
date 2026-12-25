@@ -66,6 +66,14 @@ const SDK_TYPES = [
 // Stable optional contract fields the acceptance criteria require even though
 // the schema does not mark them required.
 const REQUIRED_OPTIONALS: Record<string, string[]> = {
+  EngagementItem: [
+    "can_comment_on_post",
+    "can_unhide",
+    "like_count",
+    "prepared_reply",
+    "replied_at",
+    "reply_body",
+  ],
   PostVariantSegmentInput: ["source_overrides", "settings", "media_inherited", "media"],
   PostVariantSourceOverride: ["mentions", "body_override"],
   Post: ["segments", "media", "social_set_id", "creation_preset"],

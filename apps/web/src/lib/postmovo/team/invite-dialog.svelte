@@ -1,37 +1,37 @@
 <script lang="ts">
-	// Invites a person to the workspace. The server answers with a link that is
-	// shown once, so the dialog stays open on it.
+	// Invites people to the workspace. The server answers each with a link that
+	// is shown once, so the dialog stays open on them.
 	import { untrack } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Dialog from '@openpost/ui/components/dialog';
-	import { Input } from '@openpost/ui/components/input';
+	import { Textarea } from '@openpost/ui/components/textarea';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import FormField from '#lib/components/form-field.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import CopyLine from '../kit/copy-line.svelte';
+	import { addressProblem, inviteLimit, typedAddresses, type InviteResult } from './invitations.ts';
 	import { isTeamRole, roleDescription, roleLabel, teamRoles, type TeamRole } from './members.ts';
 
 	let {
 		open = $bindable(false),
 		workspaceName,
 		reviewOnly,
-		link,
+		results = $bindable([]),
 		oninvite
 	}: {
 		open?: boolean;
 		workspaceName: string;
 		/** Approvers here see only what they review. */
 		reviewOnly: boolean;
-		/** The link of an invitation just made, and what to do with it. */
-		link?: { url: string; note: string };
-		/** Sends the invitation; answers with what went wrong, or nothing. */
-		oninvite: (email: string, role: TeamRole) => Promise<string>;
+		/** What became of the invitations just made; none shows the form. */
+		results?: InviteResult[];
+		oninvite: (addresses: string[], role: TeamRole) => Promise<InviteResult[]>;
 	} = $props();
 
 	const uid = $props.id();
-	let email = $state('');
+	let text = $state('');
 	let touched = $state(false);
 	let role = $state<TeamRole>('editor');
 	let busy = $state(false);
@@ -40,20 +40,16 @@
 	$effect(() => {
 		if (!open) return;
 		untrack(() => {
-			email = '';
+			text = '';
 			touched = false;
 			role = 'editor';
 			failure = '';
 		});
 	});
 
-	const problem = $derived(
-		!email.trim()
-			? m.settings_invite_email_required()
-			: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-				? ''
-				: m.settings_invite_email_invalid()
-	);
+	const addresses = $derived(typedAddresses(text));
+	const problem = $derived(addressProblem(addresses));
+	const refused = $derived(results.filter((result) => result.failure));
 
 	async function send(event: SubmitEvent) {
 		event.preventDefault();
@@ -62,10 +58,17 @@
 		busy = true;
 		failure = '';
 		try {
-			failure = await oninvite(email.trim(), role);
+			const sent = await oninvite(addresses, role);
+			// One address that failed is corrected where it was typed.
+			if (sent.length === 1 && sent[0]?.failure) failure = sent[0].failure;
+			else results = sent;
 		} finally {
 			busy = false;
 		}
+	}
+	function correct() {
+		text = refused.map((result) => result.email).join('\n');
+		results = [];
 	}
 </script>
 
@@ -73,32 +76,64 @@
 	<Dialog.Content class="sm:max-w-md" data-testid="team-invite">
 		<Dialog.Header>
 			<Dialog.Title>
-				{link
+				{results.length === 1
 					? m.settings_invite_created()
-					: m.postmovo_team_invite_title({ workspace: workspaceName })}
+					: results.length
+						? m.postmovo_team_invite_results({
+								sent: results.length - refused.length,
+								total: results.length
+							})
+						: m.postmovo_team_invite_title({ workspace: workspaceName })}
 			</Dialog.Title>
-			{#if link}<Dialog.Description>{link.note}</Dialog.Description>{/if}
+			{#if results.length === 1 && results[0]?.link}
+				<Dialog.Description>{results[0].link.note}</Dialog.Description>
+			{/if}
 		</Dialog.Header>
-		{#if link}
-			<div data-testid="team-invite-link" data-feedback-redact>
-				<CopyLine value={link.url} label={m.postmovo_team_invite_link()} />
-			</div>
+		{#if results.length}
+			<ul class="grid max-h-96 gap-4 overflow-y-auto" data-testid="team-invite-results">
+				{#each results as result (result.email)}
+					<li class="grid min-w-0 gap-1.5">
+						{#if results.length > 1}<span class="truncate font-medium">{result.email}</span>{/if}
+						{#if result.failure}
+							<InlineNotice tone="error" message={result.failure} />
+						{:else if result.link}
+							{#if results.length > 1}
+								<span class="text-muted-foreground">{result.link.note}</span>
+							{/if}
+							<div data-testid="team-invite-link" data-feedback-redact>
+								<CopyLine value={result.link.url} label={m.postmovo_team_invite_link()} />
+							</div>
+						{/if}
+					</li>
+				{/each}
+			</ul>
 			<Dialog.Footer>
+				{#if refused.length}
+					<Button variant="outline" onclick={correct}>{m.postmovo_team_invite_correct()}</Button>
+				{/if}
 				<Button onclick={() => (open = false)}>{m.common_done()}</Button>
 			</Dialog.Footer>
 		{:else}
 			<form class="grid gap-4" novalidate onsubmit={send}>
-				<FormField id={`${uid}-email`} label={m.common_email()} error={problem} {touched}>
+				<FormField
+					id={`${uid}-email`}
+					label={m.common_email()}
+					description={m.postmovo_team_invite_hint({ count: inviteLimit })}
+					error={problem}
+					{touched}
+				>
 					{#snippet children({ id, describedBy, invalid })}
-						<Input
+						<Textarea
 							{id}
-							type="email"
+							rows={2}
+							inputmode="email"
 							autocomplete="off"
+							spellcheck={false}
 							placeholder="name@company.com"
 							aria-describedby={describedBy}
 							aria-invalid={invalid}
-							bind:value={email}
-							onblur={() => (touched = Boolean(email.trim()))}
+							bind:value={text}
+							onblur={() => (touched = Boolean(text.trim()))}
 							data-testid="team-invite-email"
 						/>
 					{/snippet}
@@ -126,7 +161,7 @@
 					<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
-					<Button type="submit" disabled={busy || !email.trim()}>
+					<Button type="submit" disabled={busy || !text.trim()}>
 						<ThemeIcon role="send" class="size-4" />{m.settings_send_invite()}
 					</Button>
 				</Dialog.Footer>

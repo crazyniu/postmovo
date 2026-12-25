@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "Comment not updated",
   "postmovo_notification_comment_delete_failed_body": "The network did not delete this comment. Try again in the Inbox.",
   "postmovo_notification_comment_delete_failed_title": "Comment not deleted",
+  "postmovo_notification_comment_send_failed_body": "Your comment could not be sent. Try again in the Inbox.",
+  "postmovo_notification_comment_send_failed_title": "Comment not sent",
   "postmovo_notification_comment_title": "New comment",
   "postmovo_notification_failed_body": "One or more channels could not publish it.",
   "postmovo_notification_failed_on": "It could not be published to {channels}.",

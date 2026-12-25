@@ -13,6 +13,7 @@ import (
 	"github.com/openpost/backend/internal/jobregistry"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/lifecycle"
+	"github.com/openpost/backend/internal/services/publishrecovery"
 )
 
 // reconnectWait is how long after its time a planned post waits for its channel
@@ -52,33 +53,37 @@ func (s *Service) waitsForReconnect(ctx context.Context, rendition *models.Rendi
 	})
 }
 
-// FailNotReconnected ends the wait of the posts whose channel nobody
-// reconnected in time. One that cannot be ended holds up no other.
-func (s *Service) FailNotReconnected(ctx context.Context) error {
-	var late []models.Rendition
-	if err := s.db.NewSelect().Model(&late).Column("rendition.id", "rendition.publication_id").
+// lateWaits selects the destinations whose channel nobody reconnected in time.
+// Once the channel works again, a post goes on with its queue, however long that
+// stays paused (PublicationHandler.ReleaseReconnected).
+func lateWaits(db bun.IDB) *bun.SelectQuery {
+	return db.NewSelect().Model((*models.Rendition)(nil)).
 		Join("JOIN publications AS post ON post.id = rendition.publication_id").
 		Where("rendition.status = ? AND rendition.reconnect_wait_at IS NOT NULL", models.RenditionStatusScheduled).
 		Where("COALESCE(rendition.schedule_override, post.scheduled_at) <= ?", time.Now().UTC().Add(-reconnectWait)).
-		Order("rendition.publication_id ASC", "rendition.id ASC").Scan(ctx); err != nil {
+		Where("NOT EXISTS (?)", db.NewSelect().TableExpr("social_accounts AS account").ColumnExpr("1").
+			Where("account.id = rendition.social_account_id AND account.is_active = ?", true).
+			Where("COALESCE(account.preflight_failure, '') NOT IN (?)", bun.List(deliveryfailure.ReconnectKinds)))
+}
+
+// FailNotReconnected ends the wait of the posts whose channel nobody
+// reconnected in time. One that cannot be ended holds up no other.
+func (s *Service) FailNotReconnected(ctx context.Context) error {
+	var postIDs []string
+	if err := lateWaits(s.db).ColumnExpr("DISTINCT rendition.publication_id").
+		OrderExpr("rendition.publication_id ASC").Scan(ctx, &postIDs); err != nil {
 		return fmt.Errorf("loading posts that waited too long for a channel: %w", err)
 	}
 	var failed error
-	for len(late) > 0 {
-		postID := late[0].PublicationID
-		var receipts []models.PublicationAuthorization
-		for len(late) > 0 && late[0].PublicationID == postID {
-			receipts = append(receipts, models.PublicationAuthorization{RenditionID: late[0].ID})
-			late = late[1:]
-		}
-		if err := s.failNotReconnected(ctx, postID, receipts); err != nil {
+	for _, postID := range postIDs {
+		if err := s.failNotReconnected(ctx, postID); err != nil {
 			failed = errors.Join(failed, fmt.Errorf("post %s: %w", postID, err))
 		}
 	}
 	return failed
 }
 
-func (s *Service) failNotReconnected(ctx context.Context, postID string, receipts []models.PublicationAuthorization) error {
+func (s *Service) failNotReconnected(ctx context.Context, postID string) error {
 	var publication models.Publication
 	if err := s.db.NewSelect().Model(&publication).Where("id = ?", postID).Scan(ctx); err != nil {
 		return err
@@ -86,6 +91,19 @@ func (s *Service) failNotReconnected(ctx context.Context, postID string, receipt
 	failure := deliveryfailure.NotReconnected()
 	var failed []string
 	if err := s.fencedTx(ctx, func(ctx context.Context, tx bun.Tx) error {
+		// Somebody may have moved the post while this waited for it.
+		if err := publishrecovery.LockPublicationRow(ctx, tx, postID); err != nil {
+			return err
+		}
+		var late []string
+		if err := lateWaits(tx).ColumnExpr("rendition.id").Where("rendition.publication_id = ?", postID).
+			OrderExpr("rendition.id ASC").Scan(ctx, &late); err != nil {
+			return err
+		}
+		receipts := make([]models.PublicationAuthorization, 0, len(late))
+		for _, renditionID := range late {
+			receipts = append(receipts, models.PublicationAuthorization{RenditionID: renditionID})
+		}
 		var err error
 		failed, _, err = s.failScheduledRenditionsTx(ctx, tx, &publication, receipts, failure)
 		return err

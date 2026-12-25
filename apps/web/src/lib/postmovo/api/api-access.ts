@@ -13,6 +13,8 @@ export type AppClient = components['schemas']['AppClientResponse'];
 export type APIKeyScope = 'api:read' | 'api:write' | 'cli:full';
 
 const usageKey = ['postmovo', 'api-usage'] as const;
+const memberKeysKey = (workspaceId: string) =>
+	['postmovo', 'member-api-keys', workspaceId] as const;
 const clientsKey = ['postmovo', 'app-clients'] as const;
 
 export function apiUsageQueryOptions() {
@@ -43,6 +45,26 @@ export function appClientsQueryOptions() {
 	};
 }
 
+/** The keys the workspace's members made that work in it; admins only. */
+export function memberKeysQueryOptions(workspaceId: string, enabled: boolean) {
+	return {
+		enabled: enabled && Boolean(workspaceId),
+		queryKey: memberKeysKey(workspaceId),
+		queryFn: async ({ signal }: { signal: AbortSignal }) => {
+			const { data } = await queryGET({
+				signal,
+				fallback: m.settings_tokens_load_failed(),
+				request: (requestSignal) =>
+					client.GET('/workspaces/{id}/api-keys', {
+						params: { path: { id: workspaceId } },
+						signal: requestSignal
+					})
+			});
+			return data ?? [];
+		}
+	};
+}
+
 type KeyExpiry = { never_expires: true } | { expires_at: string };
 
 /** Creates a key and returns it; this is the only time the server gives it out. */
@@ -69,6 +91,15 @@ export async function revokeAPIToken(id: string): Promise<void> {
 	const result = await client.DELETE('/api-tokens/{id}', { params: { path: { id } } });
 	if (result.error !== undefined) throw apiProblem(result);
 	await queryClient.invalidateQueries({ queryKey: developerQueryKeys.apiTokens() });
+}
+
+/** Ends a key another member made for this workspace. */
+export async function revokeMemberKey(workspaceId: string, id: string): Promise<void> {
+	const result = await client.DELETE('/workspaces/{id}/api-keys/{key_id}', {
+		params: { path: { id: workspaceId, key_id: id } }
+	});
+	if (result.error !== undefined) throw apiProblem(result);
+	await queryClient.invalidateQueries({ queryKey: memberKeysKey(workspaceId) });
 }
 
 /** Creates an app client; a confidential one comes back with its secret, once. */

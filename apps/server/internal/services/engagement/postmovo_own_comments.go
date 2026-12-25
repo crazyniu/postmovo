@@ -73,6 +73,26 @@ func markAnsweredByOwn(ctx context.Context, tx bun.Tx, account models.SocialAcco
 	return err
 }
 
+// markAlreadyAnswered takes a new comment off the waiting list when our answer to
+// it was stored first: X lists the newest replies first, and only once.
+func markAlreadyAnswered(ctx context.Context, tx bun.Tx, account models.SocialAccount, item models.EngagementItem, now time.Time) error {
+	var answer models.EngagementItem
+	err := tx.NewSelect().Model(&answer).Column("body", "remote_created_at", "created_at").
+		Where("rendition_id = ? AND social_account_id = ? AND parent_remote_id = ?", item.RenditionID, account.ID, item.RemoteID).
+		Where("is_ours AND deleted_at IS NULL").
+		OrderExpr("COALESCE(remote_created_at, created_at) ASC, id ASC").Limit(1).Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return markAnsweredByOwn(ctx, tx, account, platform.Comment{
+		ParentID: item.RemoteID, Text: answer.Body,
+		CreatedAt: firstNonZeroTime(answer.RemoteCreatedAt, answer.CreatedAt).Format(time.RFC3339Nano),
+	}, now)
+}
+
 // keepSentComment stores what the network just accepted, so that it is there
 // before the next collection.
 func (s *Service) keepSentComment(ctx context.Context, tx bun.Tx, account models.SocialAccount, item models.EngagementItem, input engagementActionJob, externalID string) error {

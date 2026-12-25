@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "No se actualizó el comentario",
   "postmovo_notification_comment_delete_failed_body": "La red no eliminó este comentario. Inténtalo de nuevo en la bandeja de entrada.",
   "postmovo_notification_comment_delete_failed_title": "No se eliminó el comentario",
+  "postmovo_notification_comment_send_failed_body": "No se pudo enviar tu comentario. Inténtalo de nuevo en la bandeja de entrada.",
+  "postmovo_notification_comment_send_failed_title": "No se envió el comentario",
   "postmovo_notification_comment_title": "Nuevo comentario",
   "postmovo_notification_failed_body": "No se pudo publicar en uno o más canales.",
   "postmovo_notification_failed_on": "No se pudo publicar en {channels}.",

@@ -92,6 +92,8 @@
   "postmovo_notification_comment_change_failed_title": "コメントを更新できませんでした",
   "postmovo_notification_comment_delete_failed_body": "ネットワーク側でこのコメントを削除できませんでした。受信箱でもう一度お試しください。",
   "postmovo_notification_comment_delete_failed_title": "コメントを削除できませんでした",
+  "postmovo_notification_comment_send_failed_body": "コメントを送信できませんでした。受信箱でもう一度お試しください。",
+  "postmovo_notification_comment_send_failed_title": "コメントを送信できませんでした",
   "postmovo_notification_comment_title": "新しいコメント",
   "postmovo_notification_failed_body": "1つ以上のチャンネルで公開できませんでした。",
   "postmovo_notification_failed_on": "{channels}で公開できませんでした。",

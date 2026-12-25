@@ -51,6 +51,10 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 			TypeReplyFailed, facts{"rendition_id": "r", "publication_id": "p"},
 			notice{"Reply not sent", "Your reply could not be sent. Try again in the Inbox.", "Open Inbox", "/community?post=r&publication=p"},
 		},
+		"comment of our own": {
+			TypeReplyFailed, facts{"action": "comment", "rendition_id": "r", "publication_id": "p"},
+			notice{"Comment not sent", "Your comment could not be sent. Try again in the Inbox.", "Open Inbox", "/community?post=r&publication=p"},
+		},
 		"posts to review": {
 			TypePostReview, facts{"state": "pending", "review_ids": []string{"a", "b"}},
 			notice{"2 posts ready for your review", "Approve them or ask for changes.", "Review now", ""},

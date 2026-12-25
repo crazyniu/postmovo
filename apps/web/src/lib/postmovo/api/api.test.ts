@@ -11,14 +11,15 @@ describe('API keys', () => {
 			{ id: 'app', scope: 'api:read', status: 'active', client_id: 'op_app_1' },
 			{ id: 'left', scope: 'mcp:read', status: 'revoked' }
 		];
-		expect(personalKeys(tokens).map((token) => token.id)).toEqual(['key', 'old']);
+		expect(personalKeys(tokens).map((token) => token.id)).toEqual(['key', 'old', 'gone']);
 		expect(integrationTokens(tokens).map((token) => token.id)).toEqual(['claude', 'app']);
 	});
 
 	it('leaves the keys that match the search, the state and the permission', () => {
 		const keys = [
 			{ name: 'Promo scheduler', token_prefix: 'op_4f92', scope: 'api:write', status: 'active' },
-			{ name: 'Reports', token_prefix: 'op_f911', scope: 'api:read', status: 'expired' }
+			{ name: 'Reports', token_prefix: 'op_f911', scope: 'api:read', status: 'expired' },
+			{ name: 'Old laptop', token_prefix: 'op_01aa', scope: 'cli:full', status: 'revoked' }
 		];
 		const found = (filter: Partial<Parameters<typeof filterKeys>[1]>) =>
 			filterKeys(keys, { search: '', status: '', scope: '', ...filter }).map((key) => key.name);
@@ -26,6 +27,7 @@ describe('API keys', () => {
 		expect(found({ search: ' PROMO ' })).toEqual(['Promo scheduler']);
 		expect(found({ search: 'f911' })).toEqual(['Reports']);
 		expect(found({ status: 'expired' })).toEqual(['Reports']);
+		expect(found({ status: 'revoked' })).toEqual(['Old laptop']);
 		expect(found({ scope: 'api:write' })).toEqual(['Promo scheduler']);
 		expect(found({ scope: 'api:write', status: 'expired' })).toEqual([]);
 	});
