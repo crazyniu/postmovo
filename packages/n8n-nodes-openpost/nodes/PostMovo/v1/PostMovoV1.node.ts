@@ -8,6 +8,7 @@ import type {
 import { NodeConnectionTypes, NodeOperationError } from "n8n-workflow";
 
 import { generatedDescriptionProperties } from "./descriptions/generated/descriptions";
+import { parameterValue } from "./actions/dateTime";
 import { runName } from "./actions/idempotency";
 import {
   buildPostMovoRequest,
@@ -18,6 +19,7 @@ import {
   resultTotal,
   retrySafety,
 } from "./actions/mapper";
+import { withLatestRevision } from "./actions/revision";
 import { toPostMovoNodeError } from "./errors";
 import { uploadBinaryMedia } from "./media/uploadBinary";
 import { listSearch } from "./methods/listSearch";
@@ -104,6 +106,19 @@ export class PostMovoV1 implements INodeType {
         }
 
         const mapper = findRequestMapper(resource, operation);
+        const parameters = await withLatestRevision(this, mapper, {
+          baseUrl,
+          itemIndex,
+          run,
+          parameters: {
+            get: (name: string, fallback?: unknown) =>
+              parameterValue(
+                name,
+                this.getNodeParameter(name, itemIndex, fallback),
+                this.getTimezone(),
+              ),
+          },
+        });
         let cursor = "";
         let offset = 0;
         let hasNextPage = true;
@@ -117,10 +132,7 @@ export class PostMovoV1 implements INodeType {
             run,
             cursor,
             offset,
-            parameters: {
-              get: (name: string, fallback?: unknown) =>
-                this.getNodeParameter(name, itemIndex, fallback),
-            },
+            parameters,
           });
           const response = await postMovoApiRequest(this, request.options, {
             idempotency: retrySafety(mapper),

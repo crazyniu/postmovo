@@ -55,7 +55,7 @@ export const generatedDescriptionProperties = [
     },
     options: [
       {
-        action: "Get destination options account",
+        action: "Get the destination options of an account",
         name: "Get Destination Options",
         value: "getDestinationOptions",
       },
@@ -65,12 +65,12 @@ export const generatedDescriptionProperties = [
         value: "getMany",
       },
       {
-        action: "Get provider readiness account",
+        action: "Get the provider readiness of an account",
         name: "Get Provider Readiness",
         value: "getProviderReadiness",
       },
       {
-        action: "Lookup mentions account",
+        action: "Look up mentions for an account",
         name: "Lookup Mentions",
         value: "lookupMentions",
       },
@@ -137,7 +137,7 @@ export const generatedDescriptionProperties = [
         value: "getMany",
       },
       {
-        action: "Upload binary media",
+        action: "Upload a media file",
         name: "Upload Binary",
         value: "uploadBinary",
       },
@@ -156,12 +156,12 @@ export const generatedDescriptionProperties = [
     },
     options: [
       {
-        action: "Cancel post",
+        action: "Cancel a post",
         name: "Cancel",
         value: "cancel",
       },
       {
-        action: "Create post",
+        action: "Create a post",
         name: "Create",
         value: "create",
       },
@@ -171,7 +171,7 @@ export const generatedDescriptionProperties = [
         value: "get",
       },
       {
-        action: "Get events post",
+        action: "Get the events of a post",
         name: "Get Events",
         value: "getEvents",
       },
@@ -181,32 +181,32 @@ export const generatedDescriptionProperties = [
         value: "getMany",
       },
       {
-        action: "Publish now post",
+        action: "Publish a post now",
         name: "Publish Now",
         value: "publishNow",
       },
       {
-        action: "Retry failed variants post",
+        action: "Retry the failed variants of a post",
         name: "Retry Failed Variants",
         value: "retryFailedVariants",
       },
       {
-        action: "Schedule post",
+        action: "Schedule a post",
         name: "Schedule",
         value: "schedule",
       },
       {
-        action: "Set variants post",
+        action: "Set the variants of a post",
         name: "Set Variants",
         value: "setVariants",
       },
       {
-        action: "Update post",
+        action: "Update a post",
         name: "Update",
         value: "update",
       },
       {
-        action: "Validate post",
+        action: "Validate a post",
         name: "Validate",
         value: "validate",
       },
@@ -225,7 +225,7 @@ export const generatedDescriptionProperties = [
     },
     options: [
       {
-        action: "Get next available slot posting schedule",
+        action: "Get the next available slot",
         name: "Get Next Available Slot",
         value: "getNextAvailableSlot",
       },
@@ -244,7 +244,7 @@ export const generatedDescriptionProperties = [
     },
     options: [
       {
-        action: "Create tracked link",
+        action: "Create a tracked link",
         name: "Create",
         value: "create",
       },
@@ -264,7 +264,7 @@ export const generatedDescriptionProperties = [
         value: "getReport",
       },
       {
-        action: "Update tracked link",
+        action: "Update a tracked link",
         name: "Update",
         value: "update",
       },
@@ -1302,7 +1302,7 @@ export const generatedDescriptionProperties = [
         operation: ["update"],
       },
     },
-    description: "Revision loaded before updating",
+    description: "Revision the change is based on. Leave 0 to use the latest.",
     required: true,
   },
   {
@@ -1450,7 +1450,7 @@ export const generatedDescriptionProperties = [
         operation: ["setVariants"],
       },
     },
-    description: "Revision loaded before replacing variants",
+    description: "Revision the change is based on. Leave 0 to use the latest.",
     required: true,
   },
   {
@@ -1620,7 +1620,7 @@ export const generatedDescriptionProperties = [
         operation: ["schedule"],
       },
     },
-    description: "Revision saved before scheduling",
+    description: "Revision the change is based on. Leave 0 to use the latest.",
     required: true,
   },
   {
@@ -1712,7 +1712,7 @@ export const generatedDescriptionProperties = [
         operation: ["cancel"],
       },
     },
-    description: "Revision saved before canceling",
+    description: "Revision the change is based on. Leave 0 to use the latest.",
     required: true,
   },
   {
@@ -1804,7 +1804,7 @@ export const generatedDescriptionProperties = [
         operation: ["publishNow"],
       },
     },
-    description: "Revision saved before publishing",
+    description: "Revision the change is based on. Leave 0 to use the latest.",
     required: true,
   },
   {
