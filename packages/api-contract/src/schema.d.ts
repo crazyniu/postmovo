@@ -4399,6 +4399,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/webhooks/deliveries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a webhook delivery
+         * @description One delivery with what was sent and what the endpoint answered.
+         */
+        get: operations["get-webhook-delivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/webhooks/deliveries/{id}/resend": {
         parameters: {
             query?: never;
@@ -4595,6 +4615,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspaces/{id}/access-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List changes to the team
+         * @description Invitations, roles, access and revoked API keys, newest first. Administrators only.
+         */
+        get: operations["list-workspace-access-events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{id}/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the members' API keys
+         * @description Every key that works in this workspace, without its secret. Administrators only.
+         */
+        get: operations["list-workspace-api-keys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{id}/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke a member's API key
+         * @description Only for keys limited to this workspace. Administrators only.
+         */
+        delete: operations["revoke-workspace-api-key"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspaces/{id}/deletion-preview": {
         parameters: {
             query?: never;
@@ -4683,6 +4763,66 @@ export interface paths {
          * @description Rotates the invitation secret and returns the new invitation URL once.
          */
         post: operations["resend-workspace-invitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave a workspace
+         * @description Ends your own access. The owner and the last active administrator cannot leave.
+         */
+        post: operations["leave-workspace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List what happened in a workspace
+         * @description Deliveries to webhooks, attempts to publish, connected channels and your own AI tool calls. Without the right to edit the workspace only the tool calls.
+         */
+        get: operations["list-workspace-logs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workspaces/{id}/logs/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count what happened in a workspace
+         * @description Deliveries to webhooks, attempts to publish, connected channels and your own AI tool calls. Without the right to edit the workspace only the tool calls.
+         */
+        get: operations["summarize-workspace-logs"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7384,6 +7524,11 @@ export interface components {
             last_delivery_at?: string;
             /** @description What the workspace calls it; empty when it has no name */
             name: string;
+            /**
+             * Format: date-time
+             * @description Set while PostMovo keeps the endpoint off because it failed for a day. Turning it on again clears it
+             */
+            paused_at?: string;
             /** @description Signing secret; returned only now */
             secret: string;
             url: string;
@@ -8683,6 +8828,15 @@ export interface components {
             /** @description Job type */
             type: string;
         };
+        LeaveWorkspaceOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/LeaveWorkspaceOutputBody.json
+             */
+            readonly $schema?: string;
+            left: boolean;
+        };
         LinkBreakdown: {
             /** Format: int64 */
             clicks: number;
@@ -8880,6 +9034,52 @@ export interface components {
             readonly $schema?: string;
             enabled: boolean;
             providers: components["schemas"]["StockProviderResponse"][] | null;
+        };
+        ListWorkspaceLogsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/ListWorkspaceLogsOutputBody.json
+             */
+            readonly $schema?: string;
+            entries: components["schemas"]["WorkspaceLogEntry"][] | null;
+            /** @description Empty at the end */
+            next_cursor?: string;
+        };
+        ListedWebhook: {
+            /** Format: int64 */
+            consecutive_failures: number;
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: int64
+             * @description Deliveries of the last 7 days that arrived
+             */
+            delivered_7d: number;
+            enabled: boolean;
+            /** @description Subscribed event types */
+            events: string[] | null;
+            /**
+             * Format: int64
+             * @description Deliveries of the last 7 days that failed
+             */
+            failed_7d: number;
+            /** @description Recent deliveries keep failing */
+            failing: boolean;
+            /** @description The headers added to every request. Their values are not returned */
+            header_names: string[] | null;
+            id: string;
+            /** Format: date-time */
+            last_delivery_at?: string;
+            /** @description What the workspace calls it; empty when it has no name */
+            name: string;
+            /**
+             * Format: date-time
+             * @description Set while PostMovo keeps the endpoint off because it failed for a day. Turning it on again clears it
+             */
+            paused_at?: string;
+            url: string;
+            workspace_id: string;
         };
         LoginInputBody: {
             /**
@@ -12634,6 +12834,20 @@ export interface components {
             /** @description Created schedule slots */
             schedules: components["schemas"]["PostingScheduleResponse"][] | null;
         };
+        SummarizeWorkspaceLogsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/SummarizeWorkspaceLogsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Steps without an entry are left out */
+            bars: components["schemas"]["WorkspaceLogBar"][] | null;
+            /** Format: int64 */
+            failed: number;
+            /** Format: int64 */
+            total: number;
+        };
         Summary: {
             engagement: components["schemas"]["MetricSummary"];
             /** @enum {string} */
@@ -13378,6 +13592,11 @@ export interface components {
             last_delivery_at?: string;
             /** @description What the workspace calls it; empty when it has no name */
             name: string;
+            /**
+             * Format: date-time
+             * @description Set while PostMovo keeps the endpoint off because it failed for a day. Turning it on again clears it
+             */
+            paused_at?: string;
             url: string;
             workspace_id: string;
         };
@@ -13425,6 +13644,40 @@ export interface components {
             status: "pending" | "delivered" | "failed" | "cancelled";
             webhook_id: string;
         };
+        WebhookDeliveryDetailOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/WebhookDeliveryDetailOutputBody.json
+             */
+            readonly $schema?: string;
+            /** Format: int64 */
+            attempt_count: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            delivered_at?: string;
+            event_id: string;
+            event_type: string;
+            /** @description The headers the endpoint adds. Their values are not returned */
+            header_names: string[] | null;
+            id: string;
+            last_error?: string;
+            /** @description The JSON body as it is sent */
+            payload: string;
+            /** @description The start of the endpoint's last answer, up to 4096 bytes */
+            response_body?: string;
+            /**
+             * Format: int64
+             * @description The endpoint's last HTTP status
+             */
+            response_status?: number;
+            /** @enum {string} */
+            status: "pending" | "delivered" | "failed" | "cancelled";
+            /** @description Where it goes */
+            url: string;
+            webhook_id: string;
+        };
         WebhookHeader: {
             /** @description Header name, such as Authorization */
             name: string;
@@ -13440,7 +13693,66 @@ export interface components {
             readonly $schema?: string;
             /** @description Event types an endpoint can subscribe to */
             events: string[] | null;
-            webhooks: components["schemas"]["Webhook"][] | null;
+            webhooks: components["schemas"]["ListedWebhook"][] | null;
+        };
+        WorkspaceAPIKey: {
+            /** @description Client the token was issued to; empty for a key the person created */
+            client_id?: string;
+            /** @description Creation time */
+            created_at: string;
+            /** @description Token expiry time. Omitted when the token never expires. */
+            expires_at?: string;
+            /** @description API token ID */
+            id: string;
+            /** @description Identity provider assurance bound to this token */
+            identity_provider_id?: string;
+            /** @description Last successful authentication time */
+            last_used_at?: string;
+            /** @description User-visible token name */
+            name: string;
+            /** @description Organization this token is bound to by SSO policy */
+            organization_id?: string;
+            owner_email: string;
+            /** @description The member's name, or their email address */
+            owner_name: string;
+            /** @description Revocation time */
+            revoked_at?: string;
+            /** @description Token scope */
+            scope: string;
+            /**
+             * @description Current token status
+             * @enum {string}
+             */
+            status: "active" | "expired" | "revoked";
+            /** @description First 8 hex characters of the token secret hash */
+            token_prefix: string;
+            /** @description The member the key belongs to */
+            user_id: string;
+            /** @description Optional workspace ID this token is limited to */
+            workspace_id?: string;
+        };
+        WorkspaceAccessEvent: {
+            /** @enum {string} */
+            action: "invitation.created" | "invitation.resent" | "invitation.revoked" | "invitation.accepted" | "member.role_changed" | "member.deactivated" | "member.reactivated" | "member.removed" | "member.left" | "api_key.revoked";
+            /** @description Who did it; empty when the plan did or the account is gone */
+            actor_name: string;
+            created_at: string;
+            id: string;
+            previous_role?: string;
+            role?: string;
+            /** @description The person it is about: their name, or the address the change was stored with */
+            subject_name: string;
+        };
+        WorkspaceAccessEventsOutputBody: {
+            /**
+             * Format: uri
+             * @description A URL to the JSON Schema for this object.
+             * @example https://example.com/api/v1/schemas/WorkspaceAccessEventsOutputBody.json
+             */
+            readonly $schema?: string;
+            /** @description Newest first */
+            events: components["schemas"]["WorkspaceAccessEvent"][] | null;
+            has_more: boolean;
         };
         WorkspaceDeletionBlocker: {
             code: string;
@@ -13542,6 +13854,56 @@ export interface components {
             /** @description Workspace ID */
             workspace_id: string;
         };
+        WorkspaceLogBar: {
+            /** Format: int64 */
+            failed: number;
+            /**
+             * Format: int64
+             * @description Which step of the period, from 0
+             */
+            step: number;
+            /** Format: int64 */
+            total: number;
+        };
+        WorkspaceLogEntry: {
+            /** @description The channel */
+            account_id?: string;
+            /** @description The event type or the tool */
+            activity: string;
+            /** Format: int64 */
+            attempts?: number;
+            /** Format: date-time */
+            created_at: string;
+            /** @enum {string} */
+            delivery_status?: "pending" | "delivered" | "failed" | "cancelled";
+            /**
+             * Format: int64
+             * @description Measured for tool calls
+             */
+            duration_ms?: number;
+            error?: string;
+            event_id?: string;
+            /** @description ID of the record, unique among its kind */
+            id: string;
+            /** @enum {string} */
+            kind: "webhook" | "publishing" | "connection" | "tool";
+            platform?: string;
+            post_id?: string;
+            /**
+             * Format: int64
+             * @description The endpoint's last HTTP status
+             */
+            response_status?: number;
+            /** @description What the calling app may do */
+            scope?: string;
+            /** @description The endpoint, the channel, or the app that called */
+            source: string;
+            /** @enum {string} */
+            state: "ok" | "failed" | "pending";
+            /** @description The webhook's address */
+            url?: string;
+            webhook_id?: string;
+        };
         WorkspaceMemberResponse: {
             /**
              * Format: uri
@@ -13559,6 +13921,8 @@ export interface components {
             display_name: string;
             /** @description User email */
             email: string;
+            /** @description The workspace belongs to this person. They can't leave it. */
+            owner?: boolean;
             /** @description The plan has no seat for the person. Their access returns by itself with a larger one. */
             paused_by_plan?: boolean;
             /**
@@ -32102,6 +32466,67 @@ export interface operations {
             };
         };
     };
+    "get-webhook-delivery": {
+        parameters: {
+            query: {
+                /** @description Workspace ID */
+                workspace_id: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookDeliveryDetailOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "resend-webhook-delivery": {
         parameters: {
             query?: never;
@@ -32870,6 +33295,190 @@ export interface operations {
             };
         };
     };
+    "list-workspace-access-events": {
+        parameters: {
+            query?: {
+                /** @description ID of the last event already read; the answer goes on after it */
+                before?: string;
+                /** @description Number of events */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceAccessEventsOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-workspace-api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceAPIKey"][] | null;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "revoke-workspace-api-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+                /** @description API key ID */
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeAPITokenOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "get-workspace-deletion-preview": {
         parameters: {
             query?: never;
@@ -33240,6 +33849,242 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "leave-workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveWorkspaceOutputBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-workspace-logs": {
+        parameters: {
+            query: {
+                /** @description Start of the period */
+                from: string;
+                /** @description End of the period, not included. At most 90 days after its start */
+                to: string;
+                /** @description Comma-separated: webhook, publishing, connection, tool. Empty reads all */
+                kinds?: string;
+                /** @description Comma-separated: ok, failed, pending. Empty reads all */
+                states?: string;
+                /** @description Only what was sent to this endpoint */
+                webhook_id?: string;
+                /** @description Finds the activity, where it went, the error, or the endpoint's HTTP status */
+                search?: string;
+                order?: "newest" | "oldest";
+                /** @description next_cursor of the page before */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListWorkspaceLogsOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "summarize-workspace-logs": {
+        parameters: {
+            query: {
+                /** @description Start of the period */
+                from: string;
+                /** @description End of the period, not included. At most 90 days after its start */
+                to: string;
+                /** @description Comma-separated: webhook, publishing, connection, tool. Empty reads all */
+                kinds?: string;
+                /** @description Comma-separated: ok, failed, pending. Empty reads all */
+                states?: string;
+                /** @description Only what was sent to this endpoint */
+                webhook_id?: string;
+                /** @description Finds the activity, where it went, the error, or the endpoint's HTTP status */
+                search?: string;
+                /** @description Equal steps the period is cut into */
+                bars?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Workspace ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummarizeWorkspaceLogsOutputBody"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -57,7 +57,7 @@
 
 	const sorted = $derived(sortRows(rows, columns, order, getLocaleTag()));
 	const directionOf = (column: TableColumn<Row>) => {
-		if (column.sort?.on) return 'descending';
+		if (column.sort?.on) return column.sort.up ? 'ascending' : 'descending';
 		if (order?.id !== column.id) return undefined;
 		return order.down ? 'descending' : 'ascending';
 	};

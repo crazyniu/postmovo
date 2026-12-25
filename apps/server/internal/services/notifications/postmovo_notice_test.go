@@ -121,6 +121,18 @@ func TestNoticeSaysWhatHappenedInEveryLanguage(t *testing.T) {
 	require.Empty(t, noticeOf(wording.In("en"), TypeWorkspaceInvite, facts{}), "the invitation mail has its own words")
 }
 
+func TestAPausedWebhookIsToldApartFromAFailingOne(t *testing.T) {
+	address := "https://hooks.example.com/in?key=1"
+	said := noticeOf(wording.In("en"), TypeWebhookFailing, facts{"url": address, "state": webhookPaused})
+	require.Equal(t, "Webhook paused", said.title)
+	require.Equal(t, "hooks.example.com took no event for a day, so PostMovo stopped sending to it. Repair it, then switch it on again.", said.body)
+	failing, err := NewWebhookFailingOutcome(WebhookFailingFacts{RecipientUserID: "user-1", WorkspaceID: "ws-1", WebhookID: "hook", URL: address, Streak: "1"})
+	require.NoError(t, err)
+	paused, err := NewWebhookFailingOutcome(WebhookFailingFacts{RecipientUserID: "user-1", WorkspaceID: "ws-1", WebhookID: "hook", URL: address, Streak: "1", Paused: true})
+	require.NoError(t, err)
+	require.NotEqual(t, failing, paused, "the notice of the pause is not taken for the one already sent")
+}
+
 func setLanguage(t *testing.T, db *bun.DB, language string) {
 	t.Helper()
 	_, err := db.NewUpdate().Model((*models.User)(nil)).Set("language = ?", language).Where("id = 'user-1'").Exec(t.Context())

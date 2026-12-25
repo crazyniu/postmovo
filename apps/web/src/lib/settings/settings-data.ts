@@ -175,20 +175,6 @@ export interface APITokenSummary {
 	status: 'active' | 'expired' | 'revoked';
 }
 
-export interface MCPActivityItem {
-	id: string;
-	workspace_id?: string;
-	client_id?: string;
-	client_name?: string;
-	client_scope?: string;
-	client_token_prefix?: string;
-	tool_name: string;
-	status: string;
-	error_message?: string;
-	duration_ms: number;
-	created_at: string;
-}
-
 export interface TeamMember {
 	user_id: string;
 	email: string;
@@ -198,6 +184,8 @@ export interface TeamMember {
 	status: 'active' | 'inactive';
 	/** The plan has no seat for the person: access returns with a larger one. */
 	paused_by_plan?: boolean;
+	/** Owns the workspace, so they cannot leave it. */
+	owner?: boolean;
 	created_at: string;
 	updated_at: string;
 	deactivated_at?: string;

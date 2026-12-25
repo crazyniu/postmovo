@@ -15,6 +15,7 @@
 	import PageContainer from '#lib/components/page-container.svelte';
 	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
+	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { formatActivityTime } from '#lib/relative-time.ts';
 	import { canOpenSettings } from '#lib/settings-navigation.ts';
@@ -33,6 +34,7 @@
 		updateWebhook,
 		webhooksQueryOptions,
 		type IssuedSecret,
+		type ListedWebhook,
 		type Webhook
 	} from './api.ts';
 	import { endpointHost } from './delivery.ts';
@@ -92,8 +94,7 @@
 	}
 
 	function viewLogs(webhook: Webhook) {
-		const named = webhook.name || endpointHost(webhook.url);
-		void goto(resolveAppPath(`/logs?search=${encodeURIComponent(named)}`));
+		void goto(resolveAppPath(`/logs?webhook=${encodeURIComponent(webhook.id)}`));
 	}
 
 	// The endpoint has fifteen seconds to answer; one test at a time.
@@ -190,7 +191,17 @@
 		];
 	}
 
-	const columns: TableColumn<Webhook>[] = [
+	const stopped = $derived(webhooks.filter((webhook) => webhook.paused_at));
+
+	const percent = new Intl.NumberFormat(getLocaleTag(), {
+		style: 'percent',
+		maximumFractionDigits: 1
+	});
+	const sentLately = (webhook: ListedWebhook) => webhook.delivered_7d + webhook.failed_7d;
+	const arrivedPart = (webhook: ListedWebhook) =>
+		sentLately(webhook) ? webhook.delivered_7d / sentLately(webhook) : undefined;
+
+	const columns: TableColumn<ListedWebhook>[] = [
 		{
 			id: 'url',
 			label: m.postmovo_webhooks_endpoint(),
@@ -209,6 +220,13 @@
 			label: m.postmovo_webhooks_last(),
 			cell: lastCell,
 			by: (webhook) => timeOf(webhook.last_delivery_at)
+		},
+		{
+			id: 'health',
+			label: m.postmovo_logs_last_week(),
+			cell: healthCell,
+			end: true,
+			by: arrivedPart
 		},
 		{ id: 'status', label: m.common_status(), cell: statusCell }
 	];
@@ -230,6 +248,18 @@
 	<span class="tabular-nums" title={(webhook.events ?? []).join(', ')}>{eventCount(webhook)}</span>
 {/snippet}
 {#snippet lastCell(webhook: Webhook)}{formatActivityTime(webhook.last_delivery_at) || '–'}{/snippet}
+{#snippet healthCell(webhook: ListedWebhook)}
+	{@const part = arrivedPart(webhook)}
+	{#if part === undefined}–{:else}
+		<span
+			class={webhook.failed_7d ? 'text-destructive' : undefined}
+			title={m.postmovo_webhooks_health({
+				delivered: webhook.delivered_7d,
+				failed: webhook.failed_7d
+			})}>{percent.format(part)}</span
+		>
+	{/if}
+{/snippet}
 {#snippet statusCell(webhook: Webhook)}<WebhookStatus {webhook} />{/snippet}
 
 <svelte:head>
@@ -268,6 +298,23 @@
 			/>
 		{:else}
 			<div data-slot="page-stack">
+				{#each stopped as webhook (webhook.id)}
+					<InlineNotice
+						tone="error"
+						message={m.postmovo_notice_webhook_paused_body({
+							host: webhook.name || endpointHost(webhook.url)
+						})}
+					>
+						{#snippet actions()}
+							<Button variant="outline" onclick={() => viewLogs(webhook)}
+								>{m.postmovo_webhooks_view_logs()}</Button
+							>
+							<Button variant="outline" onclick={() => void setEnabled(webhook, true)}
+								>{m.ideate_resume()}</Button
+							>
+						{/snippet}
+					</InlineNotice>
+				{/each}
 				<Toolbar.Root>
 					<Toolbar.Fill>
 						<ListSearch

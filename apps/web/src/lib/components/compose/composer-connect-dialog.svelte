@@ -18,12 +18,15 @@
 		open = $bindable(false),
 		onConnected,
 		reconnecting,
+		starting = '',
 		draftId = ''
 	}: {
 		open?: boolean;
 		onConnected: (accountIDs: string[]) => void;
 		/** Signs this account in again at once instead of connecting another one. */
 		reconnecting?: SocialAccount;
+		/** The network whose sign-in opens at once, over the others. */
+		starting?: string;
 		draftId?: string;
 	} = $props();
 
@@ -69,9 +72,10 @@
 					{/snippet}
 				</FormField>
 			{/if}
-			{#if focused || !reconnecting}
+			{#if focused || !(reconnecting || starting)}
 				<ConnectNetworks
 					{reconnecting}
+					{starting}
 					{draftId}
 					{groupId}
 					onCancel={() => (open = false)}

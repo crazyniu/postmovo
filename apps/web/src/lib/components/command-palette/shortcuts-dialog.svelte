@@ -25,7 +25,7 @@
 		<dl class="grid gap-3">
 			<div class="flex items-center justify-between gap-4">
 				<dt>{m.common_search()}</dt>
-				<dd class="flex"><Kbd>{formatShortcut('mod+k')}</Kbd></dd>
+				<dd class="flex gap-1"><Kbd>{formatShortcut('mod+k')}</Kbd><Kbd>/</Kbd></dd>
 			</div>
 			{#each rows as row (row.id)}
 				<div class="flex items-center justify-between gap-4">

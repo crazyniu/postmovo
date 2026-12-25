@@ -1,15 +1,13 @@
 <script lang="ts">
-	// The last webhook deliveries and AI tool calls in one table. Members without
-	// edit rights have no webhooks, so they see the calls.
+	// What the workspace's webhooks, posts, channels and AI tools did, in one
+	// table. Members without edit rights see their own tool calls only.
 	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
-	import { createQuery } from '@tanstack/svelte-query';
-	import { mcpActivityQueryOptions } from '@openpost/query-catalog';
+	import { createInfiniteQuery, createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
-	import { page } from '$app/state';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import ListSearch from '#lib/components/list-search.svelte';
@@ -18,7 +16,6 @@
 	import { toUserMessage } from '#lib/errors.ts';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { developerQueryAPI } from '#lib/query/developer.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { showToast } from '#lib/toast.ts';
 	import ActivityBars from '../kit/activity-bars.svelte';
@@ -26,87 +23,74 @@
 	import { copyText } from '../kit/copy.ts';
 	import FilterMenu from '../kit/filter-menu.svelte';
 	import type { FilterGroup, PickOption } from '../kit/options.ts';
-	import PageNote from '../kit/page-note.svelte';
+	import LoadMore from '../kit/load-more.svelte';
 	import PickMenu from '../kit/pick-menu.svelte';
-	import { timeOf, type TableColumn } from '../kit/table.ts';
+	import type { TableColumn } from '../kit/table.ts';
+	import { resendDelivery, webhooksQueryOptions } from '../webhooks/api.ts';
+	import { endpointHost } from '../webhooks/delivery.ts';
 	import {
-		resendDelivery,
-		webhookDeliveriesQueryOptions,
-		webhooksQueryOptions
-	} from '../webhooks/api.ts';
+		allLogs,
+		exportLimit,
+		logsQueryOptions,
+		logSummaryQueryOptions,
+		refreshLogs
+	} from './api.ts';
 	import LogDrawer from './log-drawer.svelte';
+	import { createLogsFilter } from './logs-filter.svelte.ts';
 	import {
-		filterLogs,
-		logBars,
 		logDetails,
-		logEntries,
+		logEntry,
 		logKindLabel,
 		logRecord,
+		logStateLabel,
 		logTable,
-		logsCutOff,
-		periodStart,
 		type LogBar,
 		type LogEntry,
-		type LogFilter,
 		type LogPeriod
 	} from './logs.ts';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 
 	followLinkWorkspace();
 
-	/** The most the server gives in one answer. */
-	const limit = 100;
-
 	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
 	const canEdit = $derived(workspaceCtx.currentWorkspace?.can_edit === true);
-	const webhookWorkspaceId = $derived(canEdit ? workspaceId : '');
-	const webhooks = createQuery(() => webhooksQueryOptions(webhookWorkspaceId));
-	/** Asks again by itself every few seconds while the page is in front. */
+	const filter = createLogsFilter();
+	const webhooksQuery = createQuery(() => webhooksQueryOptions(canEdit ? workspaceId : ''));
+	const webhooks = $derived(
+		(webhooksQuery.data?.webhooks ?? []).map(({ id, name, url }) => ({
+			value: id,
+			label: name || endpointHost(url)
+		}))
+	);
+
+	let openId = $state('');
+	let drawerOpen = $state(false);
+	/** Asks again by itself every few seconds while the page is in front and nothing is being read. */
 	let live = $state(false);
-	const refetchInterval = $derived(live ? 5000 : false);
-	const deliveries = createQuery(() => ({
-		...webhookDeliveriesQueryOptions(webhookWorkspaceId, limit),
+	const refetchInterval = $derived(live && !drawerOpen ? 5000 : false);
+	const logs = createInfiniteQuery(() => ({
+		...logsQueryOptions(workspaceId, filter.value),
+		placeholderData: keepPreviousData,
 		refetchInterval
 	}));
-	const calls = createQuery(() => ({
-		...mcpActivityQueryOptions(developerQueryAPI, limit),
+	const summary = createQuery(() => ({
+		...logSummaryQueryOptions(workspaceId, filter.value),
+		placeholderData: keepPreviousData,
 		refetchInterval
 	}));
-	const sent = $derived(webhookWorkspaceId ? (deliveries.data ?? []) : []);
-	const called = $derived(calls.data ?? []);
-
-	const filter = $state<LogFilter>({
-		// A webhook's "View logs" names it in the address.
-		search: page.url.searchParams.get('search') ?? '',
-		period: 'week',
-		tones: [],
-		kinds: []
-	});
 	const entries = $derived(
-		logEntries(
-			sent,
-			called,
-			new Map((webhooks.data?.webhooks ?? []).map((webhook) => [webhook.id, webhook]))
-		)
+		(logs.data?.pages ?? []).flatMap((page) => (page.entries ?? []).map(logEntry))
 	);
-	// The period ends when the answers came in, not at every redraw.
-	const now = $derived(Math.max(calls.dataUpdatedAt, deliveries.dataUpdatedAt) || Date.now());
-	const shown = $derived(filterLogs(entries, filter, now));
-	const bars = $derived(logBars(shown, filter, now));
+	const total = $derived(summary.data?.total ?? 0);
+	const errors = $derived(summary.data?.failed ?? 0);
+	const bars = $derived(summary.data?.bars ?? []);
 	/** Below a minute a step has nothing left to look into. */
-	const zoomable = $derived(bars[0]!.to - bars[0]!.from > 60_000);
-	const errors = $derived(shown.filter((entry) => entry.tone === 'destructive').length);
-	const cutOff = $derived(
-		[sent, called].some((records) => logsCutOff(records, limit, periodStart(filter.period, now)))
-	);
+	const zoomable = $derived(bars[0] !== undefined && bars[0].to - bars[0].from > 60_000);
 
-	const loading = $derived(calls.isPending || (webhookWorkspaceId !== '' && deliveries.isPending));
-	const failure = $derived(calls.error ?? deliveries.error);
-	const refreshing = $derived(calls.isFetching || deliveries.isFetching);
-	function refresh() {
-		void calls.refetch();
-		if (webhookWorkspaceId) void deliveries.refetch();
-	}
+	const loading = $derived(logs.isPending || summary.isPending);
+	const failure = $derived(logs.error ?? summary.error);
+	const refreshing = $derived(logs.isFetching || summary.isFetching);
+	const refresh = () => void refreshLogs(workspaceId);
 
 	const locale = getLocaleTag();
 	const dayFormat = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' });
@@ -129,7 +113,7 @@
 		milliseconds < 1000 ? unit(milliseconds, 'millisecond') : unit(milliseconds / 1000, 'second');
 	const share = $derived(
 		new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(
-			shown.length ? errors / shown.length : 0
+			total ? errors / total : 0
 		)
 	);
 	const eventText = (count: number) =>
@@ -151,95 +135,152 @@
 		{
 			id: 'status',
 			label: m.common_status(),
-			options: [
-				{ value: 'success', label: m.postmovo_logs_ok() },
-				{ value: 'destructive', label: m.activity_status_failed() },
-				...(webhookWorkspaceId ? [{ value: 'secondary', label: m.common_pending() }] : [])
-			],
-			chosen: filter.tones,
-			onchange: (next) => (filter.tones = next)
+			options: (canEdit ? (['ok', 'failed', 'pending'] as const) : (['ok', 'failed'] as const)).map(
+				(state) => ({ value: state, label: logStateLabel(state) })
+			),
+			chosen: filter.value.states,
+			onchange: filter.setStates
 		},
 		{
 			id: 'type',
 			label: m.media_type(),
-			options: webhookWorkspaceId
-				? [
-						{ value: 'webhook', label: logKindLabel('webhook') },
-						{ value: 'tool', label: logKindLabel('tool') }
-					]
+			options: canEdit
+				? (['webhook', 'publishing', 'connection', 'tool'] as const).map((kind) => ({
+						value: kind,
+						label: logKindLabel(kind)
+					}))
 				: [],
-			chosen: filter.kinds,
-			onchange: (next) => (filter.kinds = next)
+			chosen: filter.value.kinds,
+			onchange: filter.setKinds
+		},
+		{
+			id: 'webhook',
+			label: m.postmovo_webhooks_endpoint(),
+			options: webhooks,
+			chosen: filter.value.webhookId ? [filter.value.webhookId] : [],
+			single: true,
+			onchange: (next) => filter.setWebhook(next[0] ?? '')
 		}
 	]);
+	const webhookName = $derived(
+		webhooks.find(({ value }) => value === filter.value.webhookId)?.label ?? filter.value.webhookId
+	);
 
-	const workspaceName = (id: string) =>
-		workspaceCtx.workspaces.find((workspace) => workspace.id === id)?.name ?? id;
+	/** Lists only what stands as this entry does, or everything again. */
+	const byState = ({ state }: LogEntry) =>
+		filter.setStates(filter.value.states.join() === state ? [] : [state]);
+
 	const details = (entry: LogEntry) =>
-		logDetails(entry, {
-			time: (value) => fullFormat.format(new Date(value)),
-			duration,
-			workspace: workspaceName
-		});
+		logDetails(entry, { time: (value) => fullFormat.format(new Date(value)), duration });
 
-	let openId = $state('');
-	let drawerOpen = $state(false);
-	const opened = $derived(entries.find((entry) => entry.id === openId));
+	// Stays open when the entry leaves the list, as a resent one may.
+	let kept = $state.raw<LogEntry>();
+	const opened = $derived(entries.find((entry) => entry.id === openId) ?? kept);
 	function show(entry: LogEntry) {
 		openId = entry.id;
+		kept = entry;
 		drawerOpen = true;
 	}
-	function resendable(entry: LogEntry): (() => Promise<void>) | undefined {
-		if (!canEdit || entry.kind !== 'webhook') return undefined;
-		const { id, status } = entry.record;
-		if (status !== 'failed' && status !== 'cancelled') return undefined;
+	function resendable({ kind, record }: LogEntry): (() => Promise<void>) | undefined {
+		if (!canEdit || kind !== 'webhook') return undefined;
+		if (record.delivery_status !== 'failed' && record.delivery_status !== 'cancelled')
+			return undefined;
 		return async () => {
 			try {
-				await resendDelivery(workspaceId, id);
-				showToast(m.postmovo_webhooks_resent(), 'success');
+				const delivery = await resendDelivery(workspaceId, record.id);
+				const status = delivery.response_status;
+				if (delivery.status === 'delivered' && status)
+					showToast(m.postmovo_webhooks_test_arrived({ status }), 'success');
+				else if (delivery.status === 'cancelled')
+					showToast(m.postmovo_webhooks_test_paused(), 'error');
+				else if (status) showToast(m.postmovo_webhooks_resent_refused({ status }), 'error');
+				else if (delivery.last_error) showToast(m.postmovo_webhooks_resent_unanswered(), 'error');
+				else showToast(m.postmovo_webhooks_resent(), 'neutral');
 			} catch (cause) {
 				showToast(toUserMessage(cause, m.postmovo_webhooks_resend_failed()), 'error');
+			} finally {
+				refresh();
 			}
 		};
 	}
 
+	let exporting = $state(false);
+	/** Hands every match to `write`, not only the pages on screen. */
+	async function exportAll(write: (all: LogEntry[]) => void | Promise<void>) {
+		if (exporting) return;
+		exporting = true;
+		try {
+			const all = await allLogs(workspaceId, filter.value);
+			await write(all.map(logEntry));
+			if (all.length >= exportLimit)
+				showToast(m.postmovo_logs_export_cut({ limit: exportLimit }), 'neutral');
+		} catch (cause) {
+			showToast(toUserMessage(cause, m.postmovo_logs_load_failed()), 'error');
+		} finally {
+			exporting = false;
+		}
+	}
 	const file = (content: string, type: string, ending: string) =>
 		downloadBlob(new Blob([content], { type: `${type};charset=utf-8` }), `postmovo-logs.${ending}`);
-	async function exportCSV() {
-		const { writeCSV } = await import('#lib/tracked-links/csv.ts');
-		file(writeCSV(logTable(shown)), 'text/csv', 'csv');
-	}
+	const exportCSV = () =>
+		exportAll(async (all) => {
+			const { writeCSV } = await import('#lib/tracked-links/csv.ts');
+			file(writeCSV(logTable(all)), 'text/csv', 'csv');
+		});
 	const exportJSON = () =>
-		file(JSON.stringify(shown.map(logRecord), null, 2), 'application/json', 'json');
-	const copyShown = () =>
-		void copyText(
-			logTable(shown)
-				.map((row) => row.join('\t'))
-				.join('\n')
+		exportAll((all) =>
+			file(JSON.stringify(all.map(logRecord), null, 2), 'application/json', 'json')
+		);
+	const copyAll = () =>
+		exportAll((all) =>
+			copyText(
+				logTable(all)
+					.map((row) => row.join('\t'))
+					.join('\n')
+			)
 		);
 
-	const columns: TableColumn<LogEntry>[] = [
-		{ id: 'time', label: m.batch_time(), cell: timeCell, by: (entry) => timeOf(entry.at) },
-		{ id: 'status', label: m.common_status(), cell: statusCell, by: (entry) => entry.status },
+	/** Why the list is empty, and what would fill it. */
+	const nothing = $derived.by(() => {
+		if (filter.active)
+			return {
+				title: m.postmovo_logs_empty_filters(),
+				actionLabel: m.common_clear_filters(),
+				onAction: filter.clear
+			};
+		if (filter.value.period !== 'month')
+			return {
+				title: m.postmovo_logs_empty_period(),
+				description: m.postmovo_logs_empty_what(),
+				actionLabel: m.postmovo_logs_empty_longer(),
+				onAction: () => filter.setPeriod('month')
+			};
+		return { title: m.postmovo_logs_empty(), description: m.postmovo_logs_empty_what() };
+	});
+
+	const columns = $derived<TableColumn<LogEntry>[]>([
 		{
-			id: 'activity',
-			label: m.postmovo_post_record_activity(),
-			cell: activityCell,
-			fill: true,
-			by: (entry) => entry.activity
+			id: 'time',
+			label: m.batch_time(),
+			cell: timeCell,
+			sort: { on: true, up: filter.value.oldest, run: filter.turn }
 		},
-		{ id: 'type', label: m.media_type(), cell: typeCell, by: (entry) => logKindLabel(entry.kind) },
-		{ id: 'source', label: m.media_source(), cell: sourceCell, by: (entry) => entry.source },
-		{
-			id: 'duration',
-			label: m.common_duration(),
-			cell: durationCell,
-			end: true,
-			by: (entry) => entry.duration
-		}
-	];
+		{ id: 'status', label: m.common_status(), cell: statusCell },
+		{ id: 'activity', label: m.postmovo_post_record_activity(), cell: activityCell, fill: true },
+		{ id: 'type', label: m.media_type(), cell: typeCell },
+		{ id: 'source', label: m.media_source(), cell: sourceCell },
+		{ id: 'duration', label: m.common_duration(), cell: durationCell, end: true }
+	]);
 </script>
 
+{#snippet chosen(text: string, clear: () => void, testId: string)}
+	<p class="flex items-center gap-2" data-testid={testId}>
+		<span class="text-muted-foreground">{text}</span>
+		<Button variant="outline" size="sm" onclick={clear}>
+			<ThemeIcon role="close" class="size-3.5" />{m.compose_clear()}
+		</Button>
+	</p>
+{/snippet}
 {#snippet timeCell(entry: LogEntry)}
 	{@const at = new Date(entry.at)}
 	<span class="font-mono whitespace-nowrap">
@@ -247,7 +288,15 @@
 		{clockFormat.format(at)}
 	</span>
 {/snippet}
-{#snippet statusCell(entry: LogEntry)}<Badge variant={entry.tone}>{entry.status}</Badge>{/snippet}
+{#snippet statusCell(entry: LogEntry)}
+	<CellButton
+		title={m.postmovo_logs_only({ status: logStateLabel(entry.state) })}
+		aria-pressed={filter.value.states.join() === entry.state}
+		onclick={() => byState(entry)}
+	>
+		<Badge variant={entry.tone}>{entry.status}</Badge>
+	</CellButton>
+{/snippet}
 {#snippet activityCell(entry: LogEntry)}
 	<CellButton class="flex gap-3 font-mono" onclick={() => show(entry)}>
 		<span class="shrink-0">{entry.activity}</span>
@@ -286,12 +335,9 @@
 			</Toolbar.Fill>
 			<PickMenu
 				label={m.postmovo_logs_period()}
-				value={filter.period}
+				value={filter.value.period}
 				options={periodOptions}
-				onpick={(value) => {
-					filter.period = value;
-					filter.zoom = undefined;
-				}}
+				onpick={filter.setPeriod}
 				testId="logs-period"
 			/>
 			<FilterMenu groups={filterGroups} testId="logs-filter" />
@@ -321,50 +367,60 @@
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger>
 					{#snippet child({ props })}
-						<Button {...props} variant="outline" disabled={!shown.length} data-testid="logs-export">
+						<Button
+							{...props}
+							variant="outline"
+							disabled={!total || exporting}
+							data-testid="logs-export"
+						>
 							<ThemeIcon role="download" class="size-4" />{m.common_export()}
 						</Button>
 					{/snippet}
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content align="end">
-					<DropdownMenu.Item onSelect={copyShown}>
+					<DropdownMenu.Item onSelect={() => void copyAll()}>
 						<ThemeIcon role="copy" class="size-4" />{m.postmovo_logs_copy_shown()}
 					</DropdownMenu.Item>
 					<DropdownMenu.Item onSelect={() => void exportCSV()}>
 						<ThemeIcon role="file" class="size-4" />{m.analytics_export_format_csv()}
 					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={exportJSON}>
+					<DropdownMenu.Item onSelect={() => void exportJSON()}>
 						<ThemeIcon role="code" class="size-4" />{m.common_json()}
 					</DropdownMenu.Item>
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
 		</Toolbar.Root>
-		{#if entries.length > 0}
-			<div class="grid gap-2">
-				{#if filter.zoom}
-					<p class="flex items-center gap-2" data-testid="logs-zoom">
-						<span class="text-muted-foreground"
-							>{barFormat.formatRange(filter.zoom.from, filter.zoom.to)}</span
-						>
-						<Button variant="outline" size="sm" onclick={() => (filter.zoom = undefined)}>
-							<ThemeIcon role="close" class="size-3.5" />{m.compose_clear()}
-						</Button>
-					</p>
+		{#if filter.value.zoom || filter.value.webhookId}
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+				{#if filter.value.webhookId}
+					{@render chosen(
+						`${m.postmovo_webhooks_endpoint()}: ${webhookName}`,
+						() => filter.setWebhook(''),
+						'logs-webhook'
+					)}
 				{/if}
+				{#if filter.value.zoom}
+					{@const { from, to } = filter.value.zoom}
+					{@render chosen(barFormat.formatRange(from, to), () => filter.setZoom(), 'logs-zoom')}
+				{/if}
+			</div>
+		{/if}
+		{#if total > 0}
+			<div class="grid gap-2">
 				<p class="flex gap-4" data-testid="logs-summary">
-					<span>{eventText(shown.length)}</span>
+					<span>{eventText(total)}</span>
 					{#if errors}<span class="text-destructive">{errorText(errors)} ({share})</span>{/if}
 				</p>
 				<ActivityBars
 					{bars}
-					label={`${eventText(shown.length)}, ${errorText(errors)}`}
+					label={`${eventText(total)}, ${errorText(errors)}`}
 					{barLabel}
-					onpick={zoomable ? ({ from, to }) => (filter.zoom = { from, to }) : undefined}
+					onpick={zoomable ? ({ from, to }) => filter.setZoom({ from, to }) : undefined}
 				/>
 			</div>
 			<DataTable
 				label={m.postmovo_nav_logs()}
-				rows={shown}
+				rows={entries}
 				{columns}
 				rowId={(entry) => entry.id}
 				rowName={(entry) => entry.activity}
@@ -374,13 +430,15 @@
 				testId="logs-table"
 				rowTestId="log"
 			/>
-			{#if cutOff}<PageNote testId="logs-cut-off">{m.postmovo_logs_cut_off({ limit })}</PageNote
-				>{/if}
+			<LoadMore
+				more={logs.hasNextPage}
+				loading={logs.isFetchingNextPage}
+				onmore={() => void logs.fetchNextPage()}
+			/>
 		{:else if !failure}
 			<EmptyState
+				{...nothing}
 				themeIconRole="history"
-				title={m.postmovo_logs_empty()}
-				description={m.postmovo_logs_empty_body()}
 				variant="muted"
 				size="lg"
 				testid="logs-empty"
@@ -394,6 +452,7 @@
 		bind:open={drawerOpen}
 		entry={opened}
 		details={details(opened)}
+		{workspaceId}
 		onresend={resendable(opened)}
 	/>
 {/if}

@@ -37,6 +37,8 @@ const (
 	ActionMemberDeactivated  = "member.deactivated"
 	ActionMemberReactivated  = "member.reactivated"
 	ActionMemberRemoved      = "member.removed"
+	ActionMemberLeft         = "member.left"
+	ActionAPIKeyRevoked      = "api_key.revoked"
 )
 
 type ErrorKind string
@@ -104,6 +106,8 @@ type Member struct {
 	Email       string `bun:"email" json:"email"`
 	DisplayName string `bun:"display_name" json:"display_name"`
 	AvatarURL   string `bun:"avatar_url" json:"avatar_url"`
+	// Owner is the person the workspace's organization belongs to.
+	Owner bool `bun:"owner" json:"owner"`
 }
 
 type Invitation struct {
@@ -261,6 +265,7 @@ func (s *Service) listMembers(ctx context.Context, workspaceID string, filters F
 		ModelTableExpr("workspace_members AS workspace_member").
 		ColumnExpr("workspace_member.*").
 		ColumnExpr("u.email, u.display_name, u.avatar_url").
+		ColumnExpr(ownsWorkspaceSQL+" AS owner").
 		Join("JOIN users AS u ON u.id = workspace_member.user_id").
 		Where("workspace_member.workspace_id = ?", workspaceID)
 	if filters.Status == models.WorkspaceMemberStatusActive || filters.Status == models.WorkspaceMemberStatusInactive {
@@ -1063,7 +1068,6 @@ func (s *Service) RemoveMember(ctx context.Context, workspaceID, subjectUserID, 
 	workspaceID = strings.TrimSpace(workspaceID)
 	subjectUserID = strings.TrimSpace(subjectUserID)
 	actorUserID = strings.TrimSpace(actorUserID)
-	now := s.now()
 	return s.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
 		if err := s.lockWorkspaceAndRequireAdmin(txCtx, tx, workspaceID, actorUserID); err != nil {
 			return err
@@ -1075,40 +1079,7 @@ func (s *Service) RemoveMember(ctx context.Context, workspaceID, subjectUserID, 
 			}
 			return err
 		}
-		if member.Role == models.WorkspaceRoleAdmin && member.Status == models.WorkspaceMemberStatusActive {
-			if err := s.requireAnotherActiveAdmin(txCtx, tx, workspaceID, subjectUserID); err != nil {
-				return err
-			}
-		}
-		var user models.User
-		if err := tx.NewSelect().Model(&user).Column("id", "email").Where("id = ?", subjectUserID).Scan(txCtx); err != nil {
-			return err
-		}
-		result, err := tx.NewDelete().Model((*models.WorkspaceMember)(nil)).
-			Where("workspace_id = ? AND user_id = ?", workspaceID, subjectUserID).Exec(txCtx)
-		if err != nil {
-			return err
-		}
-		affected, err := result.RowsAffected()
-		if err != nil {
-			return err
-		}
-		if affected == 0 {
-			return lifecycleError(ErrorNotFound, "workspace member not found")
-		}
-		// PostMovo fork: someone in none of its workspaces is no user of the organization.
-		if err := leaveOrganization(txCtx, tx, workspaceID, subjectUserID); err != nil {
-			return err
-		}
-		if err := publicationauth.ReturnRequests(txCtx, tx, workspaceID, subjectUserID); err != nil {
-			return err
-		}
-		return insertAudit(txCtx, tx, models.WorkspaceAccessAuditEvent{
-			WorkspaceID: workspaceID, ActorUserID: actorUserID, SubjectUserID: subjectUserID,
-			SubjectEmail: user.Email, Action: ActionMemberRemoved,
-			PreviousRole: member.Role, Role: member.Role,
-			PreviousStatus: member.Status, Status: "removed", CreatedAt: now,
-		})
+		return s.endMembership(txCtx, tx, member, actorUserID, ActionMemberRemoved)
 	})
 }
 

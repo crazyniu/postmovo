@@ -5,6 +5,7 @@
 	import { apiTokensQueryOptions } from '@openpost/query-catalog';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
+	import { Skeleton } from '@openpost/ui/components/skeleton';
 	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
@@ -18,8 +19,11 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { developerQueryAPI } from '#lib/query/developer.ts';
 	import type { APITokenSummary } from '#lib/settings/settings-data.ts';
+	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { planDialog } from '../billing/plan-dialog-state.svelte.ts';
+	import type { MoreAction } from '../kit/actions.ts';
+	import CellButton from '../kit/cell-button.svelte';
 	import DataTable from '../kit/data-table.svelte';
 	import PageNote from '../kit/page-note.svelte';
 	import PickMenu from '../kit/pick-menu.svelte';
@@ -27,10 +31,23 @@
 	import type { PickOption } from '../kit/options.ts';
 	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
-	import { apiUsageQueryOptions, revokeAPIToken } from './api-access.ts';
+	import {
+		apiUsageQueryOptions,
+		memberKeysQueryOptions,
+		revokeAPIToken,
+		revokeMemberKey
+	} from './api-access.ts';
 	import AccessPanels from './access-panels.svelte';
 	import AppClients from './app-clients.svelte';
-	import { filterKeys, hasRoom, personalKeys, type KeyFilter } from './api.ts';
+	import {
+		filterKeys,
+		hasRoom,
+		keyState,
+		personalKeys,
+		type KeyFilter,
+		type ListedKey
+	} from './api.ts';
+	import KeyDetails from './key-details.svelte';
 	import KeyDrawer from './key-drawer.svelte';
 	import { keyScopes, scopeLabel } from './scopes.ts';
 
@@ -38,9 +55,18 @@
 
 	const tokensQuery = createQuery(() => apiTokensQueryOptions(developerQueryAPI));
 	const usageQuery = createQuery(() => apiUsageQueryOptions());
-	const keys = $derived(personalKeys(tokensQuery.data ?? []));
+	const mine = $derived(personalKeys(tokensQuery.data ?? []));
+	const workspaceId = $derived(workspaceCtx.currentWorkspace?.id ?? '');
+	const isAdmin = $derived(workspaceCtx.currentWorkspace?.role === 'admin');
+	const userId = $derived($auth.user?.id ?? '');
+	/** An admin also sees which keys of other people reach this workspace. */
+	let whose = $state<'mine' | 'team'>('mine');
+	const team = $derived(isAdmin && whose === 'team');
+	const teamQuery = createQuery(() => memberKeysQueryOptions(workspaceId, team));
+	const listQuery = $derived(team ? teamQuery : tokensQuery);
+	const keys = $derived<ListedKey[]>(team ? (teamQuery.data ?? []) : mine);
 	const limit = $derived(usageQuery.data?.api_keys);
-	const working = $derived(keys.filter((key) => key.status === 'active').length);
+	const working = $derived(mine.filter((key) => key.status === 'active').length);
 	const room = $derived(hasRoom(working, limit));
 
 	const filter = $state<KeyFilter>({ search: '', status: '', scope: '' });
@@ -48,7 +74,12 @@
 	const statusOptions: PickOption<KeyFilter['status']>[] = [
 		{ value: '', label: m.postmovo_api_active_and_expired() },
 		{ value: 'active', label: m.workflows_active() },
-		{ value: 'expired', label: m.settings_token_status_expired() }
+		{ value: 'expired', label: m.settings_token_status_expired() },
+		{ value: 'revoked', label: m.postmovo_api_revoked() }
+	];
+	const whoseOptions: PickOption<typeof whose>[] = [
+		{ value: 'mine', label: m.postmovo_api_mine() },
+		{ value: 'team', label: m.postmovo_api_team() }
 	];
 	const scopeOptions: PickOption[] = [
 		{ value: '', label: m.postmovo_api_all_permissions() },
@@ -67,12 +98,21 @@
 			if (room) makeKey();
 		}
 	);
-	let pending = $state.raw<APITokenSummary>();
+	let pending = $state.raw<ListedKey>();
 	let confirmOpen = $state(false);
+	function askToRevoke(key: ListedKey) {
+		pending = key;
+		confirmOpen = true;
+	}
+	const isMine = (key: ListedKey) => !key.user_id || key.user_id === userId;
 	async function revoke(): Promise<DestructiveActionOutcome> {
 		if (!pending) return { ok: false };
 		try {
-			await revokeAPIToken(pending.id);
+			if (isMine(pending)) await revokeAPIToken(pending.id);
+			else await revokeMemberKey(workspaceId, pending.id);
+			if (team) void teamQuery.refetch();
+			// The drawer of its successor has nothing left to ask.
+			if (keyLike?.id === pending.id) keyLike = undefined;
 			return { ok: true };
 		} catch (cause) {
 			return { ok: false, message: toUserMessage(cause, m.postmovo_api_revoke_failed()) };
@@ -86,8 +126,55 @@
 		return workspaceCtx.workspaces.find((workspace) => workspace.id === id)?.name ?? id;
 	}
 
-	const columns: TableColumn<APITokenSummary>[] = [
+	let opened = $state.raw<ListedKey>();
+	let detailsOpen = $state(false);
+	function show(key: ListedKey) {
+		opened = key;
+		detailsOpen = true;
+	}
+	function keyActions(key: ListedKey): MoreAction[] {
+		const actions: MoreAction[] = [];
+		if (isMine(key))
+			actions.push({
+				id: 'duplicate',
+				label: m.common_duplicate(),
+				icon: 'copy',
+				reason: room ? undefined : m.postmovo_api_limit_reached(),
+				run: () => {
+					detailsOpen = false;
+					makeKey(key);
+				}
+			});
+		if (key.status !== 'revoked')
+			actions.push({
+				id: 'revoke',
+				label: m.postmovo_api_revoke(),
+				icon: 'delete',
+				destructive: true,
+				reason:
+					isMine(key) || key.workspace_id
+						? undefined
+						: m.postmovo_api_theirs_everywhere({ name: key.owner_name ?? '' }),
+				run: () => {
+					detailsOpen = false;
+					askToRevoke(key);
+				}
+			});
+		return actions;
+	}
+
+	const columns = $derived<TableColumn<ListedKey>[]>([
 		{ id: 'name', label: m.media_sort_name(), cell: nameCell, fill: true, by: (key) => key.name },
+		...(team
+			? [
+					{
+						id: 'member',
+						label: m.postmovo_api_member(),
+						cell: memberCell,
+						by: (key: ListedKey) => key.owner_name ?? ''
+					}
+				]
+			: []),
 		{ id: 'key', label: m.postmovo_api_key(), cell: keyCell },
 		{
 			id: 'workspace',
@@ -120,29 +207,28 @@
 			by: (key) => scopeLabel(key.scope)
 		},
 		{ id: 'status', label: m.common_status(), cell: statusCell, by: (key) => key.status }
-	];
+	]);
 </script>
 
-{#snippet nameCell(key: APITokenSummary)}
-	<span class="block truncate font-medium">{key.name}</span>
+{#snippet nameCell(key: ListedKey)}
+	<CellButton onclick={() => show(key)}>{key.name}</CellButton>
 {/snippet}
-{#snippet keyCell(key: APITokenSummary)}
+{#snippet memberCell(key: ListedKey)}
+	<span class="block max-w-40 truncate">{key.owner_name}</span>
+{/snippet}
+{#snippet keyCell(key: ListedKey)}
 	<span class="font-mono text-muted-foreground">{key.token_prefix}…</span>
 {/snippet}
-{#snippet workspaceCell(key: APITokenSummary)}
+{#snippet workspaceCell(key: ListedKey)}
 	<span class="block max-w-40 truncate">{workspaceName(key.workspace_id)}</span>
 {/snippet}
-{#snippet createdCell(key: APITokenSummary)}{date(key.created_at)}{/snippet}
-{#snippet usedCell(key: APITokenSummary)}{date(key.last_used_at) ||
-		m.postmovo_api_never_used()}{/snippet}
-{#snippet expiresCell(key: APITokenSummary)}{date(key.expires_at) || m.settings_never()}{/snippet}
-{#snippet permissionCell(key: APITokenSummary)}{scopeLabel(key.scope)}{/snippet}
-{#snippet statusCell(key: APITokenSummary)}
-	{#if key.status === 'active'}
-		<Badge variant="success">{m.workflows_active()}</Badge>
-	{:else}
-		<Badge variant="warning">{m.settings_token_status_expired()}</Badge>
-	{/if}
+{#snippet createdCell(key: ListedKey)}{date(key.created_at)}{/snippet}
+{#snippet usedCell(key: ListedKey)}{date(key.last_used_at) || m.postmovo_api_never_used()}{/snippet}
+{#snippet expiresCell(key: ListedKey)}{date(key.expires_at) || m.settings_never()}{/snippet}
+{#snippet permissionCell(key: ListedKey)}{scopeLabel(key.scope)}{/snippet}
+{#snippet statusCell(key: ListedKey)}
+	{@const state = keyState(key.status)}
+	<Badge variant={state.tone}>{state.label}</Badge>
 {/snippet}
 
 <svelte:head>
@@ -151,15 +237,15 @@
 
 <PageContainer
 	title={m.postmovo_apps_api()}
-	count={tokensQuery.data && keys.length}
+	count={tokensQuery.data && mine.filter((key) => key.status !== 'revoked').length}
 	themeIconRole="key"
 	loading={tokensQuery.isPending}
 	loadingLayout="list"
 >
 	<div data-slot="page-stack" data-testid="api-keys">
 		<PageNote>
-			{m.postmovo_api_key_note()}
-			{#if limit !== undefined}
+			{team ? m.postmovo_api_team_note() : m.postmovo_api_key_note()}
+			{#if limit !== undefined && !team}
 				<span data-testid="api-keys-count"
 					>{m.postmovo_api_keys_limit({ used: working, limit })}</span
 				>
@@ -183,6 +269,15 @@
 					onclear={() => (filter.search = '')}
 				/>
 			</Toolbar.Fill>
+			{#if isAdmin}
+				<PickMenu
+					label={m.postmovo_api_whose()}
+					value={whose}
+					options={whoseOptions}
+					onpick={(value) => (whose = value)}
+					testId="api-keys-whose"
+				/>
+			{/if}
 			<PickMenu
 				label={m.common_status()}
 				value={filter.status}
@@ -201,21 +296,22 @@
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_home_create_key()}
 			</Button>
 		</Toolbar.Root>
-		{#if tokensQuery.error && !tokensQuery.data}
+		{#if listQuery.error && !listQuery.data}
 			<InlineNotice
 				tone="error"
-				message={toUserMessage(tokensQuery.error, m.settings_tokens_load_failed())}
+				message={toUserMessage(listQuery.error, m.settings_tokens_load_failed())}
 			>
 				{#snippet actions()}
-					<Button variant="outline" onclick={() => tokensQuery.refetch()}>{m.common_retry()}</Button
-					>
+					<Button variant="outline" onclick={() => listQuery.refetch()}>{m.common_retry()}</Button>
 				{/snippet}
 			</InlineNotice>
+		{:else if listQuery.isPending}
+			<Skeleton class="h-40 w-full" />
 		{:else if !keys.length}
 			<EmptyState
 				themeIconRole="key"
-				title={m.postmovo_api_keys_none()}
-				description={m.postmovo_api_keys_empty()}
+				title={team ? m.postmovo_api_team_none() : m.postmovo_api_keys_none()}
+				description={team ? undefined : m.postmovo_api_keys_empty()}
 				variant="muted"
 				testid="api-keys-empty"
 			/>
@@ -226,25 +322,8 @@
 				{columns}
 				rowId={(key) => key.id}
 				rowName={(key) => key.name}
-				actions={(key) => [
-					{
-						id: 'duplicate',
-						label: m.common_duplicate(),
-						icon: 'copy',
-						reason: room ? undefined : m.postmovo_api_limit_reached(),
-						run: () => makeKey(key)
-					},
-					{
-						id: 'revoke',
-						label: m.postmovo_api_revoke(),
-						icon: 'delete',
-						destructive: true,
-						run: () => {
-							pending = key;
-							confirmOpen = true;
-						}
-					}
-				]}
+				onopen={show}
+				actions={keyActions}
 				empty={m.stock_media_empty()}
 				rowTestId="api-key"
 			/>
@@ -254,11 +333,16 @@
 	</div>
 </PageContainer>
 
-<KeyDrawer
-	bind:open={keyOpen}
-	like={keyLike}
-	workspaceId={workspaceCtx.currentWorkspace?.id ?? ''}
-/>
+<KeyDrawer bind:open={keyOpen} like={keyLike} {workspaceId} onreplace={askToRevoke} />
+{#if opened}
+	<KeyDetails
+		bind:open={detailsOpen}
+		key={opened}
+		workspace={workspaceName(opened.workspace_id)}
+		time={date}
+		choices={keyActions(opened)}
+	/>
+{/if}
 <DestructiveConfirmDialog
 	bind:open={confirmOpen}
 	title={m.postmovo_api_revoke_title({ name: pending?.name ?? '' })}

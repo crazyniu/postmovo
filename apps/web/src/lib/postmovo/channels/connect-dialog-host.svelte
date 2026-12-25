@@ -11,6 +11,7 @@
 	type DialogProps = {
 		open?: boolean;
 		reconnecting?: SocialAccount;
+		starting?: string;
 		onConnected: (accountIDs: string[]) => void;
 	};
 	let ConnectDialog = $state.raw<Component<DialogProps, object, 'open'>>();
@@ -31,6 +32,7 @@
 	<ConnectDialog
 		bind:open={connectDialog.open}
 		reconnecting={connectDialog.account}
+		starting={connectDialog.network}
 		onConnected={(accountIDs) =>
 			void announceConnected(accountIDs, workspaceCtx.currentWorkspace?.id ?? '')}
 	/>

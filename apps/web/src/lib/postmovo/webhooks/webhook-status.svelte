@@ -7,7 +7,7 @@
 </script>
 
 {#if !webhook.enabled}
-	<Badge variant="secondary">{m.workflows_paused()}</Badge>
+	<Badge variant={webhook.paused_at ? 'destructive' : 'secondary'}>{m.workflows_paused()}</Badge>
 {:else if webhook.failing}
 	<Badge
 		variant="destructive"

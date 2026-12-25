@@ -21,8 +21,9 @@ it('runs a command by its keys, but leaves the letters typed into a field alone'
 	document.body.append(field);
 
 	field.focus();
-	await userEvent.keyboard('cu?');
-	expect(field.value).toBe('cu?');
+	await userEvent.keyboard('cu?/');
+	expect(field.value).toBe('cu?/');
+	expect(commandPalette.isOpen).toBe(false);
 	field.blur();
 	await userEvent.keyboard('cu');
 	await expect.poll(() => copied.mock.calls.length).toBe(1);
@@ -32,4 +33,27 @@ it('runs a command by its keys, but leaves the letters typed into a field alone'
 	const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
 	await expect.element(shortcuts.getByText('Copy link to this page')).toBeVisible();
 	await expect.element(shortcuts.getByText('Connections')).toBeVisible();
+});
+
+it('opens on a slash and offers what can be done with the channel somebody names', async () => {
+	const copied = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+	const channel = (id: string, name: string) => ({
+		id,
+		platform: 'bluesky',
+		display_name: name,
+		account_username: `${id}.example`,
+		is_active: true
+	});
+	serve({ '/accounts': [channel('ana', 'Ana Lima'), channel('ben', 'Ben Roth')] });
+	render(CommandPaletteHost, {}, inApp);
+	await userEvent.keyboard('/');
+	const search = page.getByTestId('command-palette-input');
+	await expect.element(search).toHaveValue('');
+	await search.fill('ana');
+	const items = page.getByTestId('command-palette-item');
+	await expect.element(items.filter({ hasText: 'Copy channel ID' })).toHaveTextContent('Ana Lima');
+	await expect.element(items.filter({ hasText: 'Reconnect' })).toBeVisible();
+	await expect.element(page.getByText('Ben Roth')).not.toBeInTheDocument();
+	await items.filter({ hasText: 'Copy channel ID' }).click();
+	await expect.poll(() => copied.mock.calls[0]?.[0]).toBe('ana');
 });

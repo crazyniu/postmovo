@@ -7,6 +7,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
 	import { createAppCommandProvider } from './app-commands';
+	import { registerChannelCommands } from './channel-commands.svelte';
 	import { registerPostCommands } from './recent-posts-commands.svelte';
 	import { commandKeys } from './command-keys';
 	import { paletteScore } from './palette-score';
@@ -23,6 +24,7 @@
 	});
 	$effect(() => registerCommandProvider('app', appCommands));
 	registerPostCommands();
+	registerChannelCommands();
 
 	// bits points aria-controls at a Viewport this palette does not render.
 	const listId = 'command-palette-list';
