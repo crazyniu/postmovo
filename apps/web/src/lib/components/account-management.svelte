@@ -55,6 +55,7 @@
 		firstChannel = false,
 		factsOf,
 		reconnecting,
+		starting = '',
 		onCancel
 	}: AccountManagementProps = $props();
 
@@ -280,6 +281,16 @@
 		if (!provider) return;
 		started = account.id;
 		untrack(() => connectProvider(provider));
+	});
+	// A network chosen elsewhere starts as if it were clicked here.
+	let chosen = '';
+	$effect(() => {
+		if (!starting) chosen = '';
+		if (!starting || chosen === starting) return;
+		const provider = directProviders.find((entry) => entry.platform === starting);
+		if (!provider) return;
+		chosen = starting;
+		untrack(() => handleProviderAction(provider));
 	});
 	const reconnectTitle = $derived(
 		reconnecting && m.postmovo_reconnect_network({ network: destinationAccountLabel(reconnecting) })

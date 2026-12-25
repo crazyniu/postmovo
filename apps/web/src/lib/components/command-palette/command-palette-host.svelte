@@ -42,7 +42,14 @@
 			sequence.reset();
 			return;
 		}
-		const command = sequence.press(pressedKey(event), event.timeStamp);
+		const key = pressedKey(event);
+		if (key === '/') {
+			event.preventDefault();
+			sequence.reset();
+			commandPalette.open();
+			return;
+		}
+		const command = sequence.press(key, event.timeStamp);
 		if (!command) return;
 		event.preventDefault();
 		void runCommand(command);

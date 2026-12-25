@@ -48,6 +48,12 @@ const (
 	// FailingAfter is the number of failed deliveries in a row that marks an
 	// endpoint as failing.
 	FailingAfter = 5
+	// PauseAfter failed attempts in a row turn an endpoint off once they reach
+	// back further than PauseAfterTime, so a short outage never does.
+	PauseAfter     = 20
+	PauseAfterTime = 24 * time.Hour
+	// MaxAnswer is how much of an endpoint's answer is kept, in bytes.
+	MaxAnswer = 4096
 	// sendTimeout bounds one request to an endpoint.
 	sendTimeout = 15 * time.Second
 	// sendingLease is how long an attempt keeps its message to itself: the
@@ -252,7 +258,7 @@ func (s *Service) Update(ctx context.Context, workspaceID, id string, change Upd
 		if err := s.apply(&webhook, change); err != nil {
 			return err
 		}
-		_, err = tx.NewUpdate().Model(&webhook).Column("name", "url", "headers_encrypted", "event_types", "enabled", "consecutive_failures").WherePK().Exec(ctx)
+		_, err = tx.NewUpdate().Model(&webhook).Column("name", "url", "headers_encrypted", "event_types", "enabled", "consecutive_failures", "failing_since", "paused_at").WherePK().Exec(ctx)
 		return err
 	})
 	return webhook, err
@@ -279,8 +285,9 @@ func (s *Service) apply(webhook *models.WorkspaceWebhook, change Update) error {
 	}
 	if change.Enabled != nil {
 		if *change.Enabled && !webhook.Enabled {
-			webhook.ConsecutiveFailures = 0
+			webhook.ConsecutiveFailures, webhook.FailingSince = 0, time.Time{}
 		}
+		webhook.PausedAt = time.Time{}
 		webhook.Enabled = *change.Enabled
 	}
 	return nil
@@ -315,6 +322,51 @@ func (s *Service) List(ctx context.Context, workspaceID string) ([]models.Worksp
 	webhooks := []models.WorkspaceWebhook{}
 	err := s.db.NewSelect().Model(&webhooks).Where("workspace_id = ?", workspaceID).Order("created_at ASC", "id ASC").Scan(ctx)
 	return webhooks, err
+}
+
+// Health counts what an endpoint took and refused lately. Tests don't count.
+type Health struct {
+	WebhookID string `bun:"webhook_id"`
+	Delivered int    `bun:"delivered"`
+	Failed    int    `bun:"failed"`
+}
+
+// HealthPeriod is how far Health looks back.
+const HealthPeriod = 7 * 24 * time.Hour
+
+// Healths returns the counts of a workspace's endpoints by endpoint ID; one
+// without deliveries is not in it.
+func (s *Service) Healths(ctx context.Context, workspaceID string) (map[string]Health, error) {
+	var rows []Health
+	err := s.db.NewSelect().TableExpr("workspace_webhook_deliveries AS delivery").
+		ColumnExpr("delivery.webhook_id").
+		ColumnExpr("COUNT(*) FILTER (WHERE delivery.status = ?) AS delivered", StatusDelivered).
+		ColumnExpr("COUNT(*) FILTER (WHERE delivery.status = ?) AS failed", StatusFailed).
+		Join("JOIN workspace_webhooks AS webhook ON webhook.id = delivery.webhook_id").
+		Where("webhook.workspace_id = ? AND delivery.created_at >= ? AND delivery.event_type <> ?", workspaceID, s.now().Add(-HealthPeriod), TestEvent).
+		GroupExpr("delivery.webhook_id").Scan(ctx, &rows)
+	if err != nil {
+		return nil, fmt.Errorf("count webhook deliveries: %w", err)
+	}
+	out := make(map[string]Health, len(rows))
+	for _, row := range rows {
+		out[row.WebhookID] = row
+	}
+	return out, nil
+}
+
+// Delivery returns one delivery of the workspace with the endpoint it goes to.
+func (s *Service) Delivery(ctx context.Context, workspaceID, id string) (models.WorkspaceWebhookDelivery, models.WorkspaceWebhook, error) {
+	var delivery models.WorkspaceWebhookDelivery
+	err := s.db.NewSelect().Model(&delivery).Where("id = ?", id).Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return delivery, models.WorkspaceWebhook{}, ErrNotFound
+	}
+	if err != nil {
+		return delivery, models.WorkspaceWebhook{}, err
+	}
+	webhook, err := s.Get(ctx, workspaceID, delivery.WebhookID)
+	return delivery, webhook, err
 }
 
 func (s *Service) Delete(ctx context.Context, workspaceID, id string) error {
@@ -377,9 +429,9 @@ func (s *Service) Resend(ctx context.Context, workspaceID, deliveryID string) (m
 		// for the result, then stops or sends the message again.
 		if !sending {
 			delivery.Status, delivery.UpdatedAt = StatusPending, now
-			delivery.ResponseStatus, delivery.LastError, delivery.DeliveredAt = 0, "", time.Time{}
+			delivery.ResponseStatus, delivery.ResponseBody, delivery.LastError, delivery.DeliveredAt = 0, "", "", time.Time{}
 			if _, err := tx.NewUpdate().Model(&delivery).
-				Column("status", "updated_at", "response_status", "last_error", "delivered_at").WherePK().Exec(ctx); err != nil {
+				Column("status", "updated_at", "response_status", "response_body", "last_error", "delivered_at").WherePK().Exec(ctx); err != nil {
 				return err
 			}
 		}
@@ -424,8 +476,8 @@ func (s *Service) Test(ctx context.Context, workspaceID, id string) (models.Work
 	if _, err := s.db.NewInsert().Model(&delivery).Exec(ctx); err != nil {
 		return delivery, err
 	}
-	status, sendErr := s.send(ctx, webhook, delivery)
-	delivery.Status, delivery.ResponseStatus, delivery.AttemptCount = StatusDelivered, status, 1
+	given, sendErr := s.send(ctx, webhook, delivery)
+	delivery.Status, delivery.ResponseStatus, delivery.ResponseBody, delivery.AttemptCount = StatusDelivered, given.status, given.body, 1
 	delivery.UpdatedAt, delivery.SendingUntil = s.now(), time.Time{}
 	if sendErr != nil {
 		delivery.Status, delivery.LastError = StatusFailed, sendErr.Error()
@@ -434,7 +486,7 @@ func (s *Service) Test(ctx context.Context, workspaceID, id string) (models.Work
 	}
 	// The endpoint has the message, so its result is kept even when the caller left.
 	_, err = s.db.NewUpdate().Model(&delivery).
-		Column("status", "response_status", "attempt_count", "updated_at", "sending_until", "last_error", "delivered_at").
+		Column("status", "response_status", "response_body", "attempt_count", "updated_at", "sending_until", "last_error", "delivered_at").
 		WherePK().Exec(context.WithoutCancel(ctx))
 	return delivery, err
 }
@@ -571,15 +623,15 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 		return err
 	}
 	if !webhook.Enabled {
-		return s.recordOutcome(ctx, webhook.ID, delivery, StatusCancelled, 0, "the webhook is turned off")
+		return s.recordOutcome(ctx, webhook.ID, delivery, StatusCancelled, answer{}, "the webhook is turned off")
 	}
 	delivery, err := s.claim(ctx, delivery.ID)
 	if err != nil {
 		return err
 	}
-	status, sendErr := s.send(ctx, webhook, delivery)
+	answered, sendErr := s.send(ctx, webhook, delivery)
 	if sendErr != nil {
-		if err := s.recordOutcome(ctx, webhook.ID, delivery, StatusFailed, status, sendErr.Error()); err != nil {
+		if err := s.recordOutcome(ctx, webhook.ID, delivery, StatusFailed, answered, sendErr.Error()); err != nil {
 			return err
 		}
 		// An explicit test resend gets its answer, but a failed test is not
@@ -589,7 +641,7 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 		}
 		return sendErr
 	}
-	return s.recordOutcome(ctx, webhook.ID, delivery, StatusDelivered, status, "")
+	return s.recordOutcome(ctx, webhook.ID, delivery, StatusDelivered, answered, "")
 }
 
 // claim keeps a message to one attempt until its result is written, so that a
@@ -609,19 +661,25 @@ func (s *Service) claim(ctx context.Context, deliveryID string) (models.Workspac
 	return delivery, err
 }
 
-func (s *Service) send(ctx context.Context, webhook models.WorkspaceWebhook, delivery models.WorkspaceWebhookDelivery) (int, error) {
+// answer is what an endpoint said to one attempt.
+type answer struct {
+	status int
+	body   string
+}
+
+func (s *Service) send(ctx context.Context, webhook models.WorkspaceWebhook, delivery models.WorkspaceWebhookDelivery) (answer, error) {
 	secret, err := s.encryptor.Decrypt(webhook.SecretEncrypted)
 	if err != nil {
-		return 0, err
+		return answer{}, err
 	}
 	headers, err := s.headers(webhook)
 	if err != nil {
-		return 0, err
+		return answer{}, err
 	}
 	timestamp := s.now().Format(time.RFC3339Nano)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, webhook.URL, bytes.NewBufferString(delivery.PayloadJSON))
 	if err != nil {
-		return 0, err
+		return answer{}, err
 	}
 	for name, value := range headers {
 		req.Header.Set(name, value)
@@ -634,26 +692,37 @@ func (s *Service) send(ctx context.Context, webhook models.WorkspaceWebhook, del
 	req.Header.Set("X-PostMovo-Signature", "v1="+externalwebhooks.Signature(secret, timestamp, delivery.PayloadJSON))
 	response, err := s.httpClient.Do(req)
 	if err != nil {
-		return 0, err
+		return answer{}, err
 	}
 	defer response.Body.Close()
-	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 64*1024))
-	if response.StatusCode < 200 || response.StatusCode >= 300 {
-		return response.StatusCode, fmt.Errorf("webhook returned HTTP %d", response.StatusCode)
+	given := answer{status: response.StatusCode, body: readAnswer(response.Body)}
+	if given.status < 200 || given.status >= 300 {
+		return given, fmt.Errorf("webhook returned HTTP %d", given.status)
 	}
-	return response.StatusCode, nil
+	return given, nil
+}
+
+// readAnswer keeps the start of an answer as text the database can store. The
+// rest is read up to a bound so the connection can serve again; an answer that
+// breaks off counts as far as it came, because its status has arrived.
+func readAnswer(body io.Reader) string {
+	start, err := io.ReadAll(io.LimitReader(body, MaxAnswer))
+	if err == nil {
+		_, _ = io.Copy(io.Discard, io.LimitReader(body, 64*1024))
+	}
+	return strings.ReplaceAll(strings.ToValidUTF8(string(start), ""), "\x00", "")
 }
 
 // recordOutcome writes the delivery and the endpoint's counters together. A
 // failure counts only while the delivery is as its attempt claimed it: one that
 // comes back after its lease leaves the message to the attempt that followed.
 // A message that arrived counts whatever else happened.
-func (s *Service) recordOutcome(ctx context.Context, webhookID string, delivery models.WorkspaceWebhookDelivery, status string, responseStatus int, message string) error {
+func (s *Service) recordOutcome(ctx context.Context, webhookID string, delivery models.WorkspaceWebhookDelivery, status string, given answer, message string) error {
 	var webhook models.WorkspaceWebhook
 	err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
 		now := s.now()
 		query := tx.NewUpdate().Model((*models.WorkspaceWebhookDelivery)(nil)).
-			Set("status = ?", status).Set("response_status = ?", responseStatus).
+			Set("status = ?", status).Set("response_status = ?", given.status).Set("response_body = ?", given.body).
 			Set("last_error = ?", message).Set("updated_at = ?", now).Set("sending_until = NULL").
 			Where("id = ?", delivery.ID)
 		if status == StatusDelivered {
@@ -680,19 +749,36 @@ func (s *Service) recordOutcome(ctx context.Context, webhookID string, delivery 
 		}
 		switch status {
 		case StatusFailed:
-			return tx.NewUpdate().Model(&webhook).Set("consecutive_failures = consecutive_failures + 1").
-				Where("id = ?", webhookID).Returning("*").Scan(ctx)
+			return s.countFailure(ctx, tx, &webhook, webhookID, now)
 		case StatusDelivered:
 			_, err := tx.NewUpdate().Model((*models.WorkspaceWebhook)(nil)).
-				Set("consecutive_failures = 0").Set("last_delivery_at = ?", now).Where("id = ?", webhookID).Exec(ctx)
+				Set("consecutive_failures = 0").Set("failing_since = NULL").Set("last_delivery_at = ?", now).Where("id = ?", webhookID).Exec(ctx)
 			return err
 		default:
 			return nil
 		}
 	})
-	if err == nil && webhook.ConsecutiveFailures == FailingAfter {
+	pausedNow := !webhook.PausedAt.IsZero()
+	if err == nil && (pausedNow || webhook.ConsecutiveFailures == FailingAfter) {
 		s.alertFailing(ctx, webhook, delivery.ID)
 	}
+	return err
+}
+
+// countFailure adds a failed attempt to the endpoint and turns it off when it
+// has failed for long enough. An endpoint that is off already stays as it is.
+func (s *Service) countFailure(ctx context.Context, tx bun.Tx, webhook *models.WorkspaceWebhook, webhookID string, now time.Time) error {
+	if err := tx.NewUpdate().Model(webhook).Set("consecutive_failures = consecutive_failures + 1").
+		Set("failing_since = COALESCE(failing_since, ?)", now).
+		Where("id = ?", webhookID).Returning("*").Scan(ctx); err != nil {
+		return err
+	}
+	if !webhook.Enabled || webhook.ConsecutiveFailures < PauseAfter || now.Sub(webhook.FailingSince) < PauseAfterTime {
+		webhook.PausedAt = time.Time{}
+		return nil
+	}
+	webhook.Enabled, webhook.PausedAt = false, now
+	_, err := tx.NewUpdate().Model(webhook).Column("enabled", "paused_at").WherePK().Exec(ctx)
 	return err
 }
 
@@ -708,7 +794,7 @@ func (s *Service) alertFailing(ctx context.Context, webhook models.WorkspaceWebh
 	for _, recipientID := range recipients {
 		outcome, err := notifications.NewWebhookFailingOutcome(notifications.WebhookFailingFacts{
 			RecipientUserID: recipientID, WorkspaceID: webhook.WorkspaceID, WebhookID: webhook.ID,
-			URL: webhook.URL, Streak: deliveryID, Failures: webhook.ConsecutiveFailures,
+			URL: webhook.URL, Streak: deliveryID, Failures: webhook.ConsecutiveFailures, Paused: !webhook.PausedAt.IsZero(),
 		})
 		if err == nil {
 			err = s.notifications.Record(ctx, outcome)

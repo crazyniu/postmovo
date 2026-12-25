@@ -301,11 +301,17 @@ const wordsByType = new Map<string, (facts: Facts) => Words | undefined>([
 	],
 	[
 		'webhook_failing',
-		({ url }) =>
+		({ url, state }) =>
 			url && URL.canParse(url)
 				? {
-						title: m.notifications_event_webhook_failing(),
-						body: m.postmovo_notice_webhook_body({ host: new URL(url).host }),
+						title:
+							state === 'paused'
+								? m.postmovo_notice_webhook_paused()
+								: m.notifications_event_webhook_failing(),
+						body:
+							state === 'paused'
+								? m.postmovo_notice_webhook_paused_body({ host: new URL(url).host })
+								: m.postmovo_notice_webhook_body({ host: new URL(url).host }),
 						action: m.postmovo_notice_webhook_open()
 					}
 				: undefined

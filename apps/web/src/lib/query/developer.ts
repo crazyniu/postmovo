@@ -14,18 +14,6 @@ export function createDeveloperQueryAPI(transport: QueryTransport): DeveloperQue
 				request: (requestSignal) => transport.GET('/api-tokens', { signal: requestSignal })
 			});
 			return data;
-		},
-		async listMCPActivity(limit, signal) {
-			const { data } = await queryGET({
-				signal,
-				fallback: m.load_failed_mcp_activity(),
-				request: (requestSignal) =>
-					transport.GET('/mcp/activity', {
-						params: { query: { limit } },
-						signal: requestSignal
-					})
-			});
-			return data;
 		}
 	};
 }

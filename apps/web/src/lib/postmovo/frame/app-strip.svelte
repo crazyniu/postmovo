@@ -6,8 +6,8 @@
 <script lang="ts">
 	// PostMovo fork: one line above the whole app that says why posts do not go
 	// out, with the button that mends it: a payment failed, the plan has ended or
-	// a channel lost its sign-in. Closing it holds until something else breaks or
-	// the app reloads.
+	// a channel lost its sign-in. Closing it holds until something else breaks: for
+	// channels a week, for the plan until the app reloads.
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { TriangleAlert, X } from '@lucide/svelte';
@@ -25,6 +25,7 @@
 	import { createPlanStanding, planName } from '../billing/plan-standing.svelte.ts';
 	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
 	import { channelNeedsReconnect } from '../shell.ts';
+	import { closeChannels, closedChannels } from './strip-closed.ts';
 
 	interface Trouble {
 		/** What is broken. Closing the strip hides exactly these. */
@@ -32,6 +33,8 @@
 		message: string;
 		action: string;
 		mend: () => void;
+		/** Remembers in this browser that somebody closed it. */
+		remember?: () => void;
 	}
 
 	let {
@@ -51,6 +54,7 @@
 		enabled: canConnect
 	}));
 	const signedOut = $derived(canConnect ? (accounts.data ?? []).filter(channelNeedsReconnect) : []);
+	const signedOutIds = $derived(signedOut.map((channel) => channel.id));
 
 	async function updatePaymentMethod() {
 		try {
@@ -86,7 +90,7 @@
 		}
 		if (signedOut.length > 0) {
 			found.push({
-				about: signedOut.map((channel) => channel.id),
+				about: signedOutIds,
 				message:
 					signedOut.length === 1
 						? m.postmovo_publish_reconnect_banner({
@@ -94,13 +98,24 @@
 							})
 						: m.postmovo_frame_reconnect_many({ count: signedOut.length }),
 				action: m.video_editor_gate_reconnect_cta(),
-				mend: reconnect
+				mend: reconnect,
+				remember: () => closeChannels(workspaceId, signedOutIds)
 			});
 		}
 		return found;
 	});
 	let closed = $state.raw<ReadonlySet<string>>(new Set());
-	const trouble = $derived(troubles.find(({ about }) => about.some((thing) => !closed.has(thing))));
+	// Before the channels are read nothing is known to be mended.
+	const closedBefore = $derived(accounts.data ? closedChannels(workspaceId, signedOutIds) : []);
+	const trouble = $derived(
+		troubles.find(({ about }) =>
+			about.some((thing) => !closed.has(thing) && !closedBefore.includes(thing))
+		)
+	);
+	function close({ about, remember }: Trouble) {
+		closed = new Set([...closed, ...about]);
+		remember?.();
+	}
 	$effect.pre(() => {
 		shown = trouble !== undefined;
 		return () => {
@@ -123,7 +138,7 @@
 			variant="ghost"
 			size="icon"
 			aria-label={m.common_dismiss()}
-			onclick={() => (closed = new Set([...closed, ...trouble.about]))}
+			onclick={() => close(trouble)}
 		>
 			<X class="size-4" aria-hidden="true" />
 		</Button>

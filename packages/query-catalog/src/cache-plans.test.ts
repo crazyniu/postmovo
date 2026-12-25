@@ -4,7 +4,6 @@ import {
   accountMutationCachePlan,
   analyticsQueryKeys,
   authQueryKeys,
-  developerQueryKeys,
   emailChangeCachePlan,
   openPostBootstrapQueryKeys,
   openPostQueryKeys,
@@ -88,7 +87,6 @@ describe("Workspace invitation cache plans", () => {
     expect(plan.invalidate.map((filters) => filters.queryKey)).toEqual([
       openPostBootstrapQueryKeys.appRoot(),
       openPostBootstrapQueryKeys.workspaces(),
-      developerQueryKeys.mcpActivityRoot(),
       authQueryKeys.linkableOIDCProviders(),
       authQueryKeys.security(),
       workspaceSettingsQueryKeys.team("workspace-1"),

@@ -877,6 +877,19 @@
   [data-slot="picture-tile"] > span {
     border-radius: 22%;
   }
+  /* A tile that starts something is the one part of a picture to click. */
+  button[data-slot="picture-tile"] {
+    cursor: pointer;
+    outline: none;
+    pointer-events: auto;
+  }
+  button[data-slot="picture-tile"]:hover {
+    border-color: var(--ring);
+  }
+  button[data-slot="picture-tile"]:focus-visible {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  }
   [data-slot="picture-sheet"] {
     display: block;
     border: 1px solid var(--border);

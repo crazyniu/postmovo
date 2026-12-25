@@ -20,6 +20,8 @@ const webhook = (id: string, more = {}) => ({
 	consecutive_failures: 0,
 	events,
 	created_at: '2026-12-01T00:00:00Z',
+	delivered_7d: 0,
+	failed_7d: 0,
 	...more
 });
 
@@ -149,5 +151,28 @@ it('asks for the header values again when the address changes', async () => {
 			url: 'https://two.example.com/hook',
 			headers: [{ name: 'Authorization', value: 'Bearer second' }]
 		}
+	});
+});
+
+it('says how deliveries went lately, and switches on again what was paused for failing', async () => {
+	const change = vi.spyOn(client, 'PATCH').mockResolvedValue(accepted(webhook('two')));
+	renderPage(WebhooksPage, {
+		'/webhooks': {
+			webhooks: [
+				webhook('one', { delivered_7d: 3, failed_7d: 1 }),
+				webhook('two', { enabled: false, paused_at: '2026-12-24T00:00:00Z' })
+			],
+			events
+		}
+	});
+	await expect
+		.element(page.getByRole('row', { name: /one\.example\.com/ }))
+		.toHaveTextContent('75%');
+	await expect.element(page.getByText(/two\.example\.com took no event for a day/)).toBeVisible();
+	await page.getByRole('button', { name: 'Resume' }).click();
+	await expect.poll(() => change.mock.calls.length).toBe(1);
+	expect(change.mock.calls[0]?.[1]).toMatchObject({
+		params: { path: { id: 'two' } },
+		body: { enabled: true }
 	});
 });

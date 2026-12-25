@@ -4848,6 +4848,11 @@
 						"description": "What the workspace calls it; empty when it has no name",
 						"type": "string"
 					},
+					"paused_at": {
+						"description": "Set while PostMovo keeps the endpoint off because it failed for a day. Turning it on again clears it",
+						"format": "date-time",
+						"type": "string"
+					},
 					"secret": {
 						"description": "Signing secret; returned only now",
 						"type": "string"
@@ -8150,6 +8155,111 @@
 					}
 				},
 				"required": ["enabled", "providers"],
+				"type": "object"
+			},
+			"ListWorkspaceLogsOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/ListWorkspaceLogsOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"entries": {
+						"items": {
+							"$ref": "#/components/schemas/WorkspaceLogEntry"
+						},
+						"type": ["array", "null"]
+					},
+					"next_cursor": {
+						"description": "Empty at the end",
+						"type": "string"
+					}
+				},
+				"required": ["entries"],
+				"type": "object"
+			},
+			"ListedWebhook": {
+				"additionalProperties": false,
+				"properties": {
+					"consecutive_failures": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"created_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"delivered_7d": {
+						"description": "Deliveries of the last 7 days that arrived",
+						"format": "int64",
+						"type": "integer"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"events": {
+						"description": "Subscribed event types",
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					},
+					"failed_7d": {
+						"description": "Deliveries of the last 7 days that failed",
+						"format": "int64",
+						"type": "integer"
+					},
+					"failing": {
+						"description": "Recent deliveries keep failing",
+						"type": "boolean"
+					},
+					"header_names": {
+						"description": "The headers added to every request. Their values are not returned",
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					},
+					"id": {
+						"type": "string"
+					},
+					"last_delivery_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"name": {
+						"description": "What the workspace calls it; empty when it has no name",
+						"type": "string"
+					},
+					"paused_at": {
+						"description": "Set while PostMovo keeps the endpoint off because it failed for a day. Turning it on again clears it",
+						"format": "date-time",
+						"type": "string"
+					},
+					"url": {
+						"type": "string"
+					},
+					"workspace_id": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"delivered_7d",
+					"failed_7d",
+					"id",
+					"workspace_id",
+					"name",
+					"url",
+					"header_names",
+					"events",
+					"enabled",
+					"failing",
+					"consecutive_failures",
+					"created_at"
+				],
 				"type": "object"
 			},
 			"LoginInputBody": {
@@ -16543,6 +16653,37 @@
 				"required": ["schedules", "message"],
 				"type": "object"
 			},
+			"SummarizeWorkspaceLogsOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": [
+							"https://example.com/api/v1/schemas/SummarizeWorkspaceLogsOutputBody.json"
+						],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"bars": {
+						"description": "Steps without an entry are left out",
+						"items": {
+							"$ref": "#/components/schemas/WorkspaceLogBar"
+						},
+						"type": ["array", "null"]
+					},
+					"failed": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"total": {
+						"format": "int64",
+						"type": "integer"
+					}
+				},
+				"required": ["total", "failed", "bars"],
+				"type": "object"
+			},
 			"Summary": {
 				"additionalProperties": false,
 				"properties": {
@@ -18214,6 +18355,11 @@
 						"description": "What the workspace calls it; empty when it has no name",
 						"type": "string"
 					},
+					"paused_at": {
+						"description": "Set while PostMovo keeps the endpoint off because it failed for a day. Turning it on again clears it",
+						"format": "date-time",
+						"type": "string"
+					},
 					"url": {
 						"type": "string"
 					},
@@ -18331,6 +18477,86 @@
 				],
 				"type": "object"
 			},
+			"WebhookDeliveryDetailOutputBody": {
+				"additionalProperties": false,
+				"properties": {
+					"$schema": {
+						"description": "A URL to the JSON Schema for this object.",
+						"examples": ["https://example.com/api/v1/schemas/WebhookDeliveryDetailOutputBody.json"],
+						"format": "uri",
+						"readOnly": true,
+						"type": "string"
+					},
+					"attempt_count": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"created_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"delivered_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"event_id": {
+						"type": "string"
+					},
+					"event_type": {
+						"type": "string"
+					},
+					"header_names": {
+						"description": "The headers the endpoint adds. Their values are not returned",
+						"items": {
+							"type": "string"
+						},
+						"type": ["array", "null"]
+					},
+					"id": {
+						"type": "string"
+					},
+					"last_error": {
+						"type": "string"
+					},
+					"payload": {
+						"description": "The JSON body as it is sent",
+						"type": "string"
+					},
+					"response_body": {
+						"description": "The start of the endpoint's last answer, up to 4096 bytes",
+						"type": "string"
+					},
+					"response_status": {
+						"description": "The endpoint's last HTTP status",
+						"format": "int64",
+						"type": "integer"
+					},
+					"status": {
+						"enum": ["pending", "delivered", "failed", "cancelled"],
+						"type": "string"
+					},
+					"url": {
+						"description": "Where it goes",
+						"type": "string"
+					},
+					"webhook_id": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"url",
+					"header_names",
+					"payload",
+					"id",
+					"webhook_id",
+					"event_id",
+					"event_type",
+					"status",
+					"attempt_count",
+					"created_at"
+				],
+				"type": "object"
+			},
 			"WebhookHeader": {
 				"additionalProperties": false,
 				"properties": {
@@ -18368,7 +18594,7 @@
 					},
 					"webhooks": {
 						"items": {
-							"$ref": "#/components/schemas/Webhook"
+							"$ref": "#/components/schemas/ListedWebhook"
 						},
 						"type": ["array", "null"]
 					}
@@ -18761,6 +18987,102 @@
 					"status",
 					"created_at"
 				],
+				"type": "object"
+			},
+			"WorkspaceLogBar": {
+				"additionalProperties": false,
+				"properties": {
+					"failed": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"step": {
+						"description": "Which step of the period, from 0",
+						"format": "int64",
+						"type": "integer"
+					},
+					"total": {
+						"format": "int64",
+						"type": "integer"
+					}
+				},
+				"required": ["step", "total", "failed"],
+				"type": "object"
+			},
+			"WorkspaceLogEntry": {
+				"additionalProperties": false,
+				"properties": {
+					"account_id": {
+						"description": "The channel",
+						"type": "string"
+					},
+					"activity": {
+						"description": "The event type or the tool",
+						"type": "string"
+					},
+					"attempts": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"created_at": {
+						"format": "date-time",
+						"type": "string"
+					},
+					"delivery_status": {
+						"enum": ["pending", "delivered", "failed", "cancelled"],
+						"type": "string"
+					},
+					"duration_ms": {
+						"description": "Measured for tool calls",
+						"format": "int64",
+						"type": "integer"
+					},
+					"error": {
+						"type": "string"
+					},
+					"event_id": {
+						"type": "string"
+					},
+					"id": {
+						"description": "ID of the record, unique among its kind",
+						"type": "string"
+					},
+					"kind": {
+						"enum": ["webhook", "publishing", "connection", "tool"],
+						"type": "string"
+					},
+					"platform": {
+						"type": "string"
+					},
+					"post_id": {
+						"type": "string"
+					},
+					"response_status": {
+						"description": "The endpoint's last HTTP status",
+						"format": "int64",
+						"type": "integer"
+					},
+					"scope": {
+						"description": "What the calling app may do",
+						"type": "string"
+					},
+					"source": {
+						"description": "The endpoint, the channel, or the app that called",
+						"type": "string"
+					},
+					"state": {
+						"enum": ["ok", "failed", "pending"],
+						"type": "string"
+					},
+					"url": {
+						"description": "The webhook's address",
+						"type": "string"
+					},
+					"webhook_id": {
+						"type": "string"
+					}
+				},
+				"required": ["kind", "id", "created_at", "state", "activity", "source"],
 				"type": "object"
 			},
 			"WorkspaceMemberResponse": {
@@ -43328,6 +43650,87 @@
 				"tags": ["Webhooks"]
 			}
 		},
+		"/webhooks/deliveries/{id}": {
+			"get": {
+				"description": "One delivery with what was sent and what the endpoint answered.",
+				"operationId": "get-webhook-delivery",
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Workspace ID",
+						"explode": false,
+						"in": "query",
+						"name": "workspace_id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/WebhookDeliveryDetailOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Get a webhook delivery",
+				"tags": ["Webhooks"]
+			}
+		},
 		"/webhooks/deliveries/{id}/resend": {
 			"post": {
 				"description": "Sends a delivery again.",
@@ -45098,6 +45501,347 @@
 					}
 				},
 				"summary": "Leave a workspace",
+				"tags": ["Workspaces"]
+			}
+		},
+		"/workspaces/{id}/logs": {
+			"get": {
+				"description": "Deliveries to webhooks, attempts to publish, connected channels and your own AI tool calls. Without the right to edit the workspace only the tool calls.",
+				"operationId": "list-workspace-logs",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Start of the period",
+						"explode": false,
+						"in": "query",
+						"name": "from",
+						"required": true,
+						"schema": {
+							"description": "Start of the period",
+							"format": "date-time",
+							"type": "string"
+						}
+					},
+					{
+						"description": "End of the period, not included. At most 90 days after its start",
+						"explode": false,
+						"in": "query",
+						"name": "to",
+						"required": true,
+						"schema": {
+							"description": "End of the period, not included. At most 90 days after its start",
+							"format": "date-time",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Comma-separated: webhook, publishing, connection, tool. Empty reads all",
+						"explode": false,
+						"in": "query",
+						"name": "kinds",
+						"schema": {
+							"description": "Comma-separated: webhook, publishing, connection, tool. Empty reads all",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Comma-separated: ok, failed, pending. Empty reads all",
+						"explode": false,
+						"in": "query",
+						"name": "states",
+						"schema": {
+							"description": "Comma-separated: ok, failed, pending. Empty reads all",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Only what was sent to this endpoint",
+						"explode": false,
+						"in": "query",
+						"name": "webhook_id",
+						"schema": {
+							"description": "Only what was sent to this endpoint",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Finds the activity, where it went, the error, or the endpoint's HTTP status",
+						"explode": false,
+						"in": "query",
+						"name": "search",
+						"schema": {
+							"description": "Finds the activity, where it went, the error, or the endpoint's HTTP status",
+							"maxLength": 200,
+							"type": "string"
+						}
+					},
+					{
+						"explode": false,
+						"in": "query",
+						"name": "order",
+						"schema": {
+							"default": "newest",
+							"enum": ["newest", "oldest"],
+							"type": "string"
+						}
+					},
+					{
+						"description": "next_cursor of the page before",
+						"explode": false,
+						"in": "query",
+						"name": "cursor",
+						"schema": {
+							"description": "next_cursor of the page before",
+							"maxLength": 200,
+							"type": "string"
+						}
+					},
+					{
+						"explode": false,
+						"in": "query",
+						"name": "limit",
+						"schema": {
+							"default": 50,
+							"format": "int64",
+							"maximum": 200,
+							"minimum": 1,
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListWorkspaceLogsOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "List what happened in a workspace",
+				"tags": ["Workspaces"]
+			}
+		},
+		"/workspaces/{id}/logs/summary": {
+			"get": {
+				"description": "Deliveries to webhooks, attempts to publish, connected channels and your own AI tool calls. Without the right to edit the workspace only the tool calls.",
+				"operationId": "summarize-workspace-logs",
+				"parameters": [
+					{
+						"description": "Workspace ID",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"description": "Workspace ID",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Start of the period",
+						"explode": false,
+						"in": "query",
+						"name": "from",
+						"required": true,
+						"schema": {
+							"description": "Start of the period",
+							"format": "date-time",
+							"type": "string"
+						}
+					},
+					{
+						"description": "End of the period, not included. At most 90 days after its start",
+						"explode": false,
+						"in": "query",
+						"name": "to",
+						"required": true,
+						"schema": {
+							"description": "End of the period, not included. At most 90 days after its start",
+							"format": "date-time",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Comma-separated: webhook, publishing, connection, tool. Empty reads all",
+						"explode": false,
+						"in": "query",
+						"name": "kinds",
+						"schema": {
+							"description": "Comma-separated: webhook, publishing, connection, tool. Empty reads all",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Comma-separated: ok, failed, pending. Empty reads all",
+						"explode": false,
+						"in": "query",
+						"name": "states",
+						"schema": {
+							"description": "Comma-separated: ok, failed, pending. Empty reads all",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Only what was sent to this endpoint",
+						"explode": false,
+						"in": "query",
+						"name": "webhook_id",
+						"schema": {
+							"description": "Only what was sent to this endpoint",
+							"type": "string"
+						}
+					},
+					{
+						"description": "Finds the activity, where it went, the error, or the endpoint's HTTP status",
+						"explode": false,
+						"in": "query",
+						"name": "search",
+						"schema": {
+							"description": "Finds the activity, where it went, the error, or the endpoint's HTTP status",
+							"maxLength": 200,
+							"type": "string"
+						}
+					},
+					{
+						"description": "Equal steps the period is cut into",
+						"explode": false,
+						"in": "query",
+						"name": "bars",
+						"schema": {
+							"default": 30,
+							"description": "Equal steps the period is cut into",
+							"format": "int64",
+							"maximum": 60,
+							"minimum": 1,
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SummarizeWorkspaceLogsOutputBody"
+								}
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Bad Request"
+					},
+					"403": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Forbidden"
+					},
+					"404": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Not Found"
+					},
+					"422": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Unprocessable Entity"
+					},
+					"500": {
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorModel"
+								}
+							}
+						},
+						"description": "Internal Server Error"
+					}
+				},
+				"summary": "Count what happened in a workspace",
 				"tags": ["Workspaces"]
 			}
 		},

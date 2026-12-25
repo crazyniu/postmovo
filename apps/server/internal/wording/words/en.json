@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "Look at the video",
   "postmovo_notice_webhook_body": "PostMovo couldn’t deliver events to {host} several times in a row. Check the endpoint, then resend the failed deliveries.",
   "postmovo_notice_webhook_open": "Open webhooks",
+  "postmovo_notice_webhook_paused": "Webhook paused",
+  "postmovo_notice_webhook_paused_body": "{host} took no event for a day, so PostMovo stopped sending to it. Repair it, then switch it on again.",
   "postmovo_notification_at_risk_body": "Reconnect the channel before its next scheduled post.",
   "postmovo_notification_at_risk_on": "Reconnect {channel} before its next scheduled post.",
   "postmovo_notification_at_risk_title": "Scheduled post at risk",

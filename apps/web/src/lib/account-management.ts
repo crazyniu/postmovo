@@ -39,6 +39,8 @@ export interface AccountManagementProps {
 	factsOf?: (platform: string) => { connected: number; posts: readonly string[] };
 	/** PostMovo fork: signs this account in again; its network is then the only one here. */
 	reconnecting?: SocialAccount;
+	/** PostMovo fork: the network whose sign-in opens at once, over the others. */
+	starting?: string;
 	/** PostMovo fork: that sign-in was closed before it finished. */
 	onCancel?: () => void;
 }

@@ -8,6 +8,7 @@
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { getPlatformName } from '#lib/utils.ts';
 	import { connectDialog } from '../channels/connect-dialog.svelte.ts';
 	import PlatformTile from '../platform-tile.svelte';
 	import HomeCard from './home-card.svelte';
@@ -22,6 +23,9 @@
 		none: boolean;
 		canConnect: boolean;
 	} = $props();
+
+	/** With no channel yet, a network in the picture starts its sign-in. */
+	const startsHere = $derived(none && canConnect);
 
 	const shown = 6;
 	const allHref = resolveAppPath('/connections');
@@ -49,11 +53,17 @@
 	];
 </script>
 
+{#snippet tile(platform: string, side: number)}
+	<span class="block overflow-hidden" style:width="{side}px" style:height="{side}px">
+		<PlatformTile {platform} glyph={side} class="size-full" />
+	</span>
+{/snippet}
 {#snippet networks()}
 	{#each tags as tag (tag.icon)}
 		<span
 			data-slot="picture-piece"
 			data-end={tag.end ? '' : undefined}
+			aria-hidden="true"
 			style:--x="{tag.x}rem"
 			style:--y="{tag.y}rem"
 			style:--turn="{tag.turn}deg"
@@ -63,11 +73,18 @@
 	{/each}
 	{#each tiles as { platform, side, x, y, turn } (platform)}
 		<span data-slot="picture-piece" style:--x="{x}rem" style:--y="{y}rem" style:--turn="{turn}deg">
-			<span data-slot="picture-tile">
-				<span class="block overflow-hidden" style:width="{side}px" style:height="{side}px">
-					<PlatformTile {platform} glyph={side} class="size-full" />
-				</span>
-			</span>
+			{#if startsHere}
+				{@const label = m.postmovo_connect_network({ network: getPlatformName(platform) })}
+				<button
+					type="button"
+					data-slot="picture-tile"
+					title={label}
+					aria-label={label}
+					onclick={() => connectDialog.show(platform)}>{@render tile(platform, side)}</button
+				>
+			{:else}
+				<span data-slot="picture-tile">{@render tile(platform, side)}</span>
+			{/if}
 		</span>
 	{/each}
 {/snippet}
@@ -76,6 +93,7 @@
 	icon="share"
 	name={m.postmovo_sidebar_channels()}
 	picture={networks}
+	pictureActs={startsHere}
 	testId="home-channels"
 >
 	<div class="grid gap-1">

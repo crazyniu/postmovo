@@ -7,6 +7,7 @@
  * its letters.
  */
 import { computeCommandScore } from 'bits-ui';
+import type { CommandPaletteGroup, CommandPaletteItem } from './palette-store.svelte.ts';
 
 function normalize(value: string): string {
 	return value
@@ -32,4 +33,31 @@ export function paletteScore(search: string, terms: readonly string[]): number {
 	if (query.length >= 3 && others.some((term) => term.includes(query))) return 0.5;
 	const loose = computeCommandScore(label, query);
 	return loose * 0.4;
+}
+
+/** Label first, then context and keywords: item ids are not copy. */
+function searchTerms(item: CommandPaletteItem): string[] {
+	return [item.label, item.context ?? '', ...(item.keywords ?? [])].filter(Boolean);
+}
+
+/** What the search finds, best first in each group and among the groups. */
+export function rankGroups(
+	groups: readonly CommandPaletteGroup[],
+	search: string
+): readonly CommandPaletteGroup[] {
+	if (!search.trim()) return groups;
+	return groups
+		.map((group) => {
+			const found = group.items
+				.map((item) => ({ item, score: paletteScore(search, searchTerms(item)) }))
+				.filter(({ score }) => score > 0)
+				.sort((a, b) => b.score - a.score);
+			return {
+				best: found[0]?.score ?? 0,
+				group: { ...group, items: found.map(({ item }) => item) }
+			};
+		})
+		.filter(({ best }) => best > 0)
+		.sort((a, b) => b.best - a.best)
+		.map(({ group }) => group);
 }

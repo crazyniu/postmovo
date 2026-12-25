@@ -178,6 +178,9 @@ describe('localizeNotification', () => {
 		expect(said('webhook_failing', { url: 'https://hooks.example.com/in?key=1' })[1]).toContain(
 			' to hooks.example.com several times'
 		);
+		expect(
+			said('webhook_failing', { url: 'https://hooks.example.com/in', state: 'paused' })[0]
+		).toBe('Webhook paused');
 		expect(said('workspace_invite', { workspace_name: 'Studio' })).toEqual([
 			'Workspace invitation',
 			'You were invited to Studio.',

@@ -18,6 +18,9 @@ import (
 
 const TypeWebhookFailing = "webhook_failing"
 
+// webhookPaused is the state of a notice about an endpoint PostMovo turned off.
+const webhookPaused = "paused"
+
 type WebhookFailingFacts struct {
 	RecipientUserID string
 	WorkspaceID     string
@@ -27,13 +30,20 @@ type WebhookFailingFacts struct {
 	// streak crossed the threshold.
 	Streak   string
 	Failures int
+	// Paused: it failed for so long that PostMovo turned it off.
+	Paused bool
 }
 
 func NewWebhookFailingOutcome(facts WebhookFailingFacts) (Outcome, error) {
+	eventID := facts.WebhookID + ":" + facts.Streak
+	payload := map[string]any{"webhook_id": facts.WebhookID, "url": facts.URL, "failures": strconv.Itoa(facts.Failures)}
+	if facts.Paused {
+		eventID += ":paused"
+		payload["state"] = webhookPaused
+	}
 	return newOutcome(semanticOutcome{
 		recipientID: facts.RecipientUserID, workspaceID: facts.WorkspaceID,
-		topic: TypeWebhookFailing, eventID: facts.WebhookID + ":" + facts.Streak,
-		payload: map[string]any{"webhook_id": facts.WebhookID, "url": facts.URL, "failures": strconv.Itoa(facts.Failures)},
+		topic: TypeWebhookFailing, eventID: eventID, payload: payload,
 	})
 }
 
@@ -45,6 +55,10 @@ func materializeWebhookFailingOutcome(value semanticOutcome) (createInput, error
 	}
 	input.Title = "Webhook keeps failing"
 	input.Body = fmt.Sprintf("PostMovo couldn’t deliver events to %s several times in a row. Check the endpoint, then resend the failed deliveries.", endpoint)
+	if state, _ := value.payload["state"].(string); state == webhookPaused {
+		input.Title = "Webhook paused"
+		input.Body = fmt.Sprintf("%s took no event for a day, so PostMovo stopped sending to it. Repair it, then switch it on again.", endpoint)
+	}
 	input.Href = "/settings?tab=webhooks"
 	input.Actions = []models.NotificationAction{{Label: "Review webhook", Href: input.Href, Kind: "primary"}}
 	return input, nil

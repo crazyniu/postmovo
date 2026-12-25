@@ -4,7 +4,6 @@
 	import { get } from 'svelte/store';
 	import { createQuery } from '@tanstack/svelte-query';
 	import {
-		developerQueryKeys,
 		OpenPostQueryError,
 		workspaceSettingsQueryKeys,
 		workspaceTeamQueryOptions
@@ -114,7 +113,6 @@
 	}
 	async function reload(workspace: string) {
 		await Promise.all([
-			queryClient.invalidateQueries({ queryKey: developerQueryKeys.mcpActivityRoot() }),
 			queryClient.invalidateQueries({ queryKey: workspaceSettingsQueryKeys.team(workspace) }),
 			queryClient.invalidateQueries({ queryKey: accessEventsKey(workspace) })
 		]);
