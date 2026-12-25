@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/openpost/backend/internal/capabilities"
 	"github.com/openpost/backend/internal/settingx"
 )
 
@@ -64,7 +65,7 @@ var postDeleteScopes = map[string][]string{
 // PostDeleteSupportFor resolves delete support from stored account state.
 func PostDeleteSupportFor(provider, capabilityStateJSON, grantedScopes string) PostDeleteSupport {
 	provider = strings.ToLower(strings.TrimSpace(provider))
-	name := providerDisplayName(provider)
+	name := capabilities.ProviderDisplayName(provider)
 	required, ok := postDeleteScopes[provider]
 	if !ok {
 		if provider == providerTikTok {
@@ -90,27 +91,6 @@ func PostDeleteSupportFor(provider, capabilityStateJSON, grantedScopes string) P
 		}
 	}
 	return PostDeleteSupport{Supported: true, ReconnectRequired: true}
-}
-
-func providerDisplayName(provider string) string {
-	switch provider {
-	case providerFacebook:
-		return "Facebook"
-	case providerInstagram:
-		return "Instagram"
-	case providerYouTube:
-		return "YouTube"
-	case providerTikTok:
-		return "TikTok"
-	case providerWordPress:
-		return "WordPress"
-	case providerDevTo:
-		return "DEV"
-	}
-	if provider == "" {
-		return "network's"
-	}
-	return strings.ToUpper(provider[:1]) + provider[1:]
 }
 
 // DeletePublishedPost deletes a Page post, photo, Reel or video. Feed posts
