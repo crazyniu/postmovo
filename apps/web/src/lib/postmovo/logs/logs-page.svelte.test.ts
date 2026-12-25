@@ -188,3 +188,18 @@ it('asks again by itself while it is live, but not over an open entry', async ()
 	await new Promise((resolve) => setTimeout(resolve, 5500));
 	expect(asked(summary)).toHaveLength(paused);
 }, 25_000);
+
+it('follows a new log search supplied by the address without restoring the old search', async () => {
+	address().search = '?search=first';
+	renderPage(LogsPage, answers);
+	const search = page.getByRole('searchbox', { name: 'Search' });
+	await expect.element(search).toHaveValue('first');
+	address().search = '?search=next';
+	await expect.element(search).toHaveValue('next');
+	await expect.poll(() => asked().at(-1)).toContain('"search":"next"');
+	await new Promise((resolve) => setTimeout(resolve, 700));
+	expect(address().searchParams.get('search')).toBe('next');
+	await search.fill('typed');
+	await expect.poll(() => address().searchParams.get('search')).toBe('typed');
+	await expect.poll(() => asked().at(-1)).toContain('"search":"typed"');
+});
