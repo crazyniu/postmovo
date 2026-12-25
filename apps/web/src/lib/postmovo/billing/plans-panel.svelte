@@ -138,7 +138,6 @@
 			</div>
 			{#if plan.canManage}
 				<Button
-					variant="focal"
 					class="[@media(pointer:coarse)]:min-h-11"
 					disabled={claiming}
 					onclick={startTrial}
@@ -194,7 +193,7 @@
 					<!-- A phone's store sold the plan, so nothing is for sale here. -->
 					{#if current || !plan.phoneStore}
 						<Button
-							variant={paid.id === featured ? 'outline' : 'focal'}
+							variant={paid.id === featured ? 'outline' : 'default'}
 							class={[
 								'min-h-10 w-full [@media(pointer:coarse)]:min-h-11',
 								paid.id === featured &&
@@ -222,7 +221,7 @@
 	</p>
 	<div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
 		<a
-			class="font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			class="font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
 			href={PRICING_URL}
 			target="_blank"
 			rel="noreferrer">{m.postmovo_plan_compare()}</a

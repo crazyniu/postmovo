@@ -53,7 +53,7 @@
 				>
 			{/each}
 		</div>
-		<Button type="submit" variant="focal" disabled={!replying.draft.trim() || replying.busy}>
+		<Button type="submit" disabled={!replying.draft.trim() || replying.busy}>
 			<ThemeIcon role="send" class="size-4" />{m.engagement_send_reply()}
 		</Button>
 	</div>

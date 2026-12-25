@@ -1,3 +1,3 @@
-import Root, { type BadgeTone } from "./badge.svelte";
+import Root, { badgeVariants, type BadgeVariant } from "./badge.svelte";
 
-export { Root as Badge, type BadgeTone };
+export { Root as Badge, badgeVariants, type BadgeVariant };

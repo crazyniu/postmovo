@@ -5,7 +5,6 @@
 	import NavigationProgress from '#lib/components/navigation-progress.svelte';
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount } from 'svelte';
-	import { MediaQuery } from 'svelte/reactivity';
 	import { auth, registerAuthQueryAuthorizationBoundary } from '#lib/stores/auth.ts';
 	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
 	import { markHealthyNavigation } from '../hooks.client';
@@ -65,11 +64,6 @@
 		common_sidebar: m.common_sidebar,
 		chart_keyboard_help: m.chart_keyboard_help,
 		chart_category: m.common_category,
-		chart_series: m.chart_series,
-		chart_spotlight: (label) => m.chart_spotlight({ label }),
-		chart_slices: m.chart_slices,
-		chart_value: m.common_value,
-		chart_share: m.chart_share,
 		chart_slice_keyboard_help: m.chart_slice_keyboard_help,
 		chart_axis: m.chart_axis,
 		chart_axis_keyboard_help: m.chart_axis_keyboard_help,
@@ -208,7 +202,6 @@
 	];
 
 	let isStandaloneRoute = $derived(standaloneRoutes.includes(currentPath) || isErrorRoute);
-	const finePointer = new MediaQuery('(pointer: fine)', true);
 	let SessionExpiredDialog = $state<
 		typeof import('#lib/components/session-expired-dialog.svelte').default | null
 	>(null);
@@ -615,9 +608,8 @@
 		{#if !isPreviewRoute}
 			<PwaManager />
 		{/if}
-		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#faf9f8', dark: '#0f0f10' }} />
-		<!-- Touch dismisses toasts with a swipe, so the close button is for fine pointers. -->
-		<Toaster closeButton={finePointer.current} />
+		<ModeWatcher disableHeadScriptInjection themeColors={{ light: '#ffffff', dark: '#0a0a0a' }} />
+		<Toaster />
 		<!-- PostMovo fork: only the way into the app is measured, so only those pages ask. -->
 		{#if measuredAppRoute(page.route.id ?? '') && !offersApp && !isGetAppRoute}
 			<TelemetryConsent
@@ -659,7 +651,6 @@
 							{#snippet actions()}
 								<Button
 									variant="outline"
-									size="sm"
 									onclick={() =>
 										void auth.initialize({
 											optional: isPublicRoute,

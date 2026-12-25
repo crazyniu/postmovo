@@ -98,7 +98,7 @@
 					<div class="min-w-0 flex-1">
 						<p class="flex items-center gap-2 font-medium">
 							{formatName(format.profile)}
-							{#if format.best}<Badge tone="info">{m.postmovo_analytics_best()}</Badge>{/if}
+							{#if format.best}<Badge variant="info">{m.postmovo_analytics_best()}</Badge>{/if}
 						</p>
 						<p class="text-muted-foreground">
 							{count(format.published)}

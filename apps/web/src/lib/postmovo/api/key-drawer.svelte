@@ -97,7 +97,7 @@
 				<CopyLine value={created} label={m.postmovo_api_key_new()} testId="api-key-value" />
 			</Drawer.Body>
 			<Drawer.Footer>
-				<Button variant="focal" onclick={() => (open = false)}>{m.common_done()}</Button>
+				<Button onclick={() => (open = false)}>{m.common_done()}</Button>
 			</Drawer.Footer>
 		{:else}
 			<Drawer.Header title={m.postmovo_api_key_new()} {picture} />
@@ -161,7 +161,7 @@
 					<Button type="button" variant="outline" onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
-					<Button type="submit" variant="focal" disabled={busy} data-testid="api-key-create"
+					<Button type="submit" disabled={busy} data-testid="api-key-create"
 						>{m.postmovo_home_create_key()}</Button
 					>
 				</Drawer.Footer>

@@ -106,7 +106,7 @@
 		{#if canRefresh}
 			<Button
 				variant="ghost"
-				size="icon-sm"
+				size="icon"
 				class={['-me-1.5 text-muted-foreground', !analytics.updatedAt && 'ms-auto']}
 				aria-label={m.common_refresh()}
 				aria-disabled={analytics.refreshing}
@@ -163,7 +163,7 @@
 	{:else if analytics.failed}
 		<InlineNotice tone="error" message={m.analytics_failed_load()}>
 			{#snippet actions()}
-				<Button variant="outline" size="sm" onclick={analytics.retry}>{m.common_retry()}</Button>
+				<Button variant="outline" onclick={analytics.retry}>{m.common_retry()}</Button>
 			{/snippet}
 		</InlineNotice>
 	{:else if analytics.loading}

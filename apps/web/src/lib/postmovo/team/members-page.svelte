@@ -370,7 +370,7 @@
 		–
 	{:else}
 		<Badge
-			tone={twoFactor ? 'success' : 'neutral'}
+			variant={twoFactor ? 'success' : 'secondary'}
 			title={twoFactor ? m.postmovo_team_2fa_on_hint() : m.postmovo_team_2fa_off_hint()}
 			data-testid="team-member-2fa"
 			>{twoFactor ? m.postmovo_team_2fa_on() : m.postmovo_team_2fa_off()}</Badge
@@ -380,13 +380,13 @@
 {#snippet statusCell(row: TeamRow)}
 	{#if row.kind === 'invitation'}
 		{@const state = invitationState(row.invitation.status)}
-		<Badge tone={state.tone} title={state.hint}>{state.label}</Badge>
+		<Badge variant={state.tone} title={state.hint}>{state.label}</Badge>
 	{:else if row.member.paused_by_plan}
-		<Badge tone="warning" title={m.postmovo_team_paused_hint()} data-testid="team-member-paused"
+		<Badge variant="warning" title={m.postmovo_team_paused_hint()} data-testid="team-member-paused"
 			>{m.workflows_paused()}</Badge
 		>
 	{:else}
-		<Badge tone={row.status === 'active' ? 'success' : 'neutral'}
+		<Badge variant={row.status === 'active' ? 'success' : 'secondary'}
 			>{row.status === 'active' ? m.workflows_active() : m.settings_member_status_inactive()}</Badge
 		>
 	{/if}
@@ -459,7 +459,7 @@
 						testId="team-filter"
 					/>
 					{#if canInvite}
-						<Button variant="focal" onclick={invite} data-testid="team-invite-open">
+						<Button onclick={invite} data-testid="team-invite-open">
 							<ThemeIcon role="add" class="size-4" />{m.postmovo_team_invite()}
 						</Button>
 					{/if}

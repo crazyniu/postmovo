@@ -1,8 +1,7 @@
 <script lang="ts">
-	import * as Dialog from '@openpost/ui/components/dialog';
-	import { Button } from '@openpost/ui/components/button';
+	import * as AlertDialog from '@openpost/ui/components/alert-dialog';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { m } from '#lib/paraglide/messages.js';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 
 	interface Props {
 		open?: boolean;
@@ -29,45 +28,39 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content aria-busy={Boolean(pendingAction)} showCloseButton={false} class="sm:max-w-lg">
-		<Dialog.Header>
-			<Dialog.Title>{m.draft_conflict_title()}</Dialog.Title>
-			<Dialog.Description>{m.draft_conflict_body()}</Dialog.Description>
-		</Dialog.Header>
-		<Dialog.Footer class="sm:grid sm:grid-cols-2">
-			<Button
+<AlertDialog.Root bind:open>
+	<AlertDialog.Content aria-busy={Boolean(pendingAction)} class="data-[size=default]:sm:max-w-lg">
+		<AlertDialog.Header>
+			<AlertDialog.Title>{m.draft_conflict_title()}</AlertDialog.Title>
+			<AlertDialog.Description>{m.draft_conflict_body()}</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer class="sm:grid sm:grid-cols-2">
+			<AlertDialog.Action
 				variant="outline"
 				disabled={Boolean(pendingAction)}
 				onclick={() => run('reload', onReload)}
 			>
-				{#if pendingAction === 'reload'}<ProtectedIcon
-						icon="loading"
-						class="size-4 animate-spin motion-reduce:animate-none"
-					/>{/if}
+				{#if pendingAction === 'reload'}<Spinner />{/if}
 				{m.draft_conflict_reload()}
-			</Button>
-			<Button
+			</AlertDialog.Action>
+			<AlertDialog.Action
 				variant="outline"
 				disabled={Boolean(pendingAction)}
 				onclick={() => run('copy', onSaveCopy)}
 			>
-				{#if pendingAction === 'copy'}<ProtectedIcon
-						icon="loading"
-						class="size-4 animate-spin motion-reduce:animate-none"
-					/>{/if}
+				{#if pendingAction === 'copy'}<Spinner />{/if}
 				{m.draft_conflict_copy()}
-			</Button>
-			<Button disabled={Boolean(pendingAction)} onclick={() => run('overwrite', onOverwrite)}>
-				{#if pendingAction === 'overwrite'}<ProtectedIcon
-						icon="loading"
-						class="size-4 animate-spin motion-reduce:animate-none"
-					/>{/if}
+			</AlertDialog.Action>
+			<AlertDialog.Action
+				disabled={Boolean(pendingAction)}
+				onclick={() => run('overwrite', onOverwrite)}
+			>
+				{#if pendingAction === 'overwrite'}<Spinner />{/if}
 				{m.draft_conflict_overwrite()}
-			</Button>
-			<Button variant="ghost" disabled={Boolean(pendingAction)} onclick={() => (open = false)}>
+			</AlertDialog.Action>
+			<AlertDialog.Cancel variant="ghost" disabled={Boolean(pendingAction)}>
 				{m.common_keep_editing()}
-			</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+			</AlertDialog.Cancel>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

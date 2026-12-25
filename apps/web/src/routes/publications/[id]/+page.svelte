@@ -544,7 +544,7 @@
 		loadingMessage={m.publication_edit_loading_title()}
 	>
 		{#snippet actions()}
-			<Button variant="ghost" size="sm" href={resolve('publications')} class="gap-1.5">
+			<Button variant="ghost" href={resolve('publications')} class="gap-1.5">
 				<ThemeIcon role="arrow-left" class="size-4" />
 				{m.common_posts()}
 			</Button>
@@ -561,7 +561,6 @@
 			<InlineNotice tone="error" message={error}>
 				{#snippet actions()}
 					<Button
-						size="sm"
 						onclick={() =>
 							publicationId &&
 							publicationWorkspaceId &&
@@ -569,7 +568,7 @@
 					>
 						{m.common_retry()}
 					</Button>
-					<Button variant="outline" size="sm" onclick={() => goto(resolve('/'))}>
+					<Button variant="outline" onclick={() => goto(resolve('/'))}>
 						{m.common_back()}
 					</Button>
 				{/snippet}

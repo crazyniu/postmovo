@@ -203,7 +203,7 @@
 				<Button variant="outline" disabled={busy} onclick={discard}
 					>{m.settings_discard_recovery_codes()}</Button
 				>
-				<Button variant="focal" disabled={busy || !saved} onclick={activate}
+				<Button disabled={busy || !saved} onclick={activate}
 					>{recovery.for === 'setup'
 						? m.settings_enable_authenticator()
 						: m.settings_replace_recovery_codes()}</Button
@@ -243,7 +243,7 @@
 					<Button type="button" variant="outline" disabled={busy} onclick={leave}
 						>{m.common_cancel()}</Button
 					>
-					<Button type="submit" variant="focal" disabled={busy || !/^\d{6}$/.test(code)}
+					<Button type="submit" disabled={busy || !/^\d{6}$/.test(code)}
 						>{m.compose_ai_continue()}</Button
 					>
 				</Dialog.Footer>

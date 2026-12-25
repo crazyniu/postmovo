@@ -3,6 +3,7 @@
 	// to a day and the rest behind "+N more". A click on the free space of a day
 	// starts a post there, and on a day that is over opens it.
 	import type { Snippet } from 'svelte';
+	import * as Card from '@openpost/ui/components/card';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { CalendarDays } from './calendar-days.ts';
@@ -39,7 +40,7 @@
 	const shown = 3;
 </script>
 
-<div data-slot="calendar" data-view="month" data-testid="calendar-month">
+<Card.Root data-slot="calendar" data-view="month" data-testid="calendar-month">
 	<div data-slot="calendar-head" aria-hidden="true">
 		{#each days.slice(0, 7) as day (day)}<div>{labels.weekday(day)}</div>{/each}
 	</div>
@@ -91,4 +92,4 @@
 			</li>
 		{/each}
 	</ol>
-</div>
+</Card.Root>

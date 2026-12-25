@@ -219,7 +219,7 @@
 	{messages().shell.skipToContent}
 </a>
 
-<div data-theme-button="solid" class="pm-root min-h-screen bg-background text-foreground">
+<div class="pm-root min-h-screen bg-background text-foreground">
 	<SiteNav />
 	<main id="main-content">
 		{@render children()}

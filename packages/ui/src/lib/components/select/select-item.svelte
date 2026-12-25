@@ -19,21 +19,23 @@
 	data-slot="select-item"
 	data-cuelume-toggle="select"
 	class={cn(
-		"relative flex min-h-9 w-full cursor-default items-center gap-2 rounded-lg px-3 py-1.5 pe-9 text-sm/relaxed outline-hidden transition-colors duration-75 select-none focus:bg-primary/10 focus:text-foreground not-data-[variant=destructive]:focus:**:text-foreground data-highlighted:bg-primary/10 data-highlighted:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[state=checked]:font-medium [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+		"focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground gap-1.5 rounded-md py-1 pe-8 ps-1.5 text-sm [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2 relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 data-highlighted:bg-accent data-highlighted:text-accent-foreground",
 		className
 	)}
 	{...restProps}
 >
 	{#snippet children({ selected, highlighted })}
-		<span class="absolute end-3 flex size-4 items-center justify-center text-primary">
+		<span class="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
 			{#if selected}
-				<ThemeIcon role="check" class="cn-select-item-indicator-icon" />
+				<ThemeIcon role="check" class="pointer-events-none" />
 			{/if}
 		</span>
-		{#if childrenProp}
-			{@render childrenProp({ selected, highlighted })}
-		{:else}
-			{label || value}
-		{/if}
+		<span class="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+			{#if childrenProp}
+				{@render childrenProp({ selected, highlighted })}
+			{:else}
+				{label || value}
+			{/if}
+		</span>
 	{/snippet}
 </SelectPrimitive.Item>

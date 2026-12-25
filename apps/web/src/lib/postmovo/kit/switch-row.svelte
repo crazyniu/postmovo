@@ -1,6 +1,7 @@
 <script lang="ts">
 	// One setting that is on or off, with a line about it. What it opens stands below.
 	import type { Snippet } from 'svelte';
+	import * as Card from '@openpost/ui/components/card';
 	import { Switch } from '@openpost/ui/components/switch';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -29,7 +30,7 @@
 	const id = $props.id();
 </script>
 
-<div data-slot="switch-row" data-testid={testId}>
+<Card.Root data-slot="switch-row" data-testid={testId}>
 	<div data-slot="switch-row-head">
 		{#if icon}<ThemeIcon role={icon} class="size-4 shrink-0 text-muted-foreground" />{/if}
 		<label for={id} class="min-w-0 flex-1 cursor-pointer">
@@ -49,4 +50,4 @@
 	{#if checked && children}
 		<div data-slot="switch-row-body">{@render children()}</div>
 	{/if}
-</div>
+</Card.Root>

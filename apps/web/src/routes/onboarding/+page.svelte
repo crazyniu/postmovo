@@ -3,13 +3,14 @@
 	// person and in the browser's time zone, and starts on Home. A form stood here
 	// and people left at it. Settings renames the workspace.
 	import { onDestroy, onMount } from 'svelte';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { get } from 'svelte/store';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { captureTelemetryEvent } from '@openpost/telemetry';
 	import { workspaceCreationCachePlan } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { client } from '#lib/api/client.ts';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { browserTimezone } from '#lib/browser-timezone.ts';
@@ -118,7 +119,7 @@
 <StandaloneShell title={heading} align={working ? 'center' : 'start'}>
 	{#snippet icon()}
 		{#if working}
-			<ProtectedIcon icon="loading" class="size-6 animate-spin motion-reduce:animate-none" />
+			<Spinner class="size-6" />
 		{:else}
 			<ThemeIcon role="launch" class="size-6" />
 		{/if}
@@ -128,9 +129,7 @@
 		<div class="space-y-5">
 			<InlineNotice tone="error" message={failure}>
 				{#snippet actions()}
-					<Button variant="outline" size="sm" onclick={() => void openApp()}
-						>{m.common_retry()}</Button
-					>
+					<Button variant="outline" onclick={() => void openApp()}>{m.common_retry()}</Button>
 				{/snippet}
 			</InlineNotice>
 			<NoWorkspaceAccount />

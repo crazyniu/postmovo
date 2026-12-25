@@ -311,7 +311,7 @@
 {:else if initialError}
 	<InlineNotice tone="error" message={initialError}>
 		{#snippet actions()}
-			<Button variant="outline" size="sm" onclick={() => void preferencesQuery.refetch()}
+			<Button variant="outline" onclick={() => void preferencesQuery.refetch()}
 				>{m.common_retry()}</Button
 			>
 		{/snippet}
@@ -320,7 +320,7 @@
 	{#if staleError}
 		<InlineNotice tone="error" message={staleError}>
 			{#snippet actions()}
-				<Button variant="outline" size="sm" onclick={() => void preferencesQuery.refetch()}
+				<Button variant="outline" onclick={() => void preferencesQuery.refetch()}
 					>{m.common_retry()}</Button
 				>
 			{/snippet}

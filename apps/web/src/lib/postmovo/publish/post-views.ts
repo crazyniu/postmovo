@@ -17,7 +17,7 @@ export type PostRow<P> = {
 	channels: PostChannel[];
 	/** The state chip's words and colour. */
 	status: string;
-	tone: 'neutral' | 'info' | 'success' | 'warning' | 'destructive';
+	tone: 'secondary' | 'info' | 'success' | 'warning' | 'destructive';
 	/** The moment the post is listed under. */
 	at: string;
 	/** Why a destination failed, in the provider's words. */
@@ -43,7 +43,7 @@ export function postTone(status: string): PostTone {
 		case 'ready':
 			return 'info';
 		default:
-			return 'neutral';
+			return 'secondary';
 	}
 }
 

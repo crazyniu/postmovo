@@ -128,7 +128,7 @@
 <Collapsible.Root bind:open data-slot="choice-group">
 	<div data-slot="choice">
 		<Collapsible.Trigger
-			class="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			class="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 			aria-label={`${channel.name}, ${network}`}
 		>
 			<ThemeIcon
@@ -153,13 +153,13 @@
 				href={url}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="shrink-0 rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				class="shrink-0 rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
 				aria-label={label}
 				title={label}><ThemeIcon role="external-link" class="size-4" /></a
 			>
 		{/if}
 		<Badge
-			tone={handed || waits ? 'warning' : postTone(again ? 'retrying' : rendition.status)}
+			variant={handed || waits ? 'warning' : postTone(again ? 'retrying' : rendition.status)}
 			class="shrink-0">{status}</Badge
 		>
 	</div>

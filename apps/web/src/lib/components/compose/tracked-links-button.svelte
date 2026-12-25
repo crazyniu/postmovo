@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { LinkRow } from './link-tracking.svelte';
@@ -17,10 +18,10 @@
 </script>
 
 {#if rows.length > 0}
-	<button
-		type="button"
-		data-slot="content-tool"
-		class={['px-1.5 text-xs whitespace-nowrap', tracked > 0 && 'text-foreground']}
+	<Button
+		variant="ghost"
+		size="sm"
+		class={tracked > 0 ? undefined : 'text-muted-foreground'}
 		{disabled}
 		{onclick}
 		aria-haspopup="dialog"
@@ -34,5 +35,5 @@
 		{:else}
 			{m.compose_links_tracked_count({ count: tracked })}
 		{/if}
-	</button>
+	</Button>
 {/if}

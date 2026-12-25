@@ -18,7 +18,7 @@
 			<button
 				{...props}
 				type="button"
-				class="-ms-2 flex min-h-11 min-w-0 items-center gap-1 rounded-md px-2 text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-muted"
+				class="-ms-2 flex min-h-11 min-w-0 items-center gap-1 rounded-md px-2 text-start outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-muted"
 				aria-label={`${m.sidebar_switch_workspace()}: ${name}`}
 				data-testid="mobile-workspace-trigger"
 			>

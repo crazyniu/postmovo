@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Skeleton } from '@openpost/ui/components/skeleton';
+	import * as Card from '@openpost/ui/components/card';
 	import { createDelayedVisibility } from '#lib/query/presentation.svelte.ts';
 
 	type LoadingLayout =
@@ -171,11 +172,11 @@
 				{#each ['first', 'second'] as section (section)}
 					<div data-slot="setting-section">
 						<Skeleton class="h-5 w-44" />
-						<div data-slot="setting-box">
+						<Card.Root data-slot="setting-box">
 							{#each ['first', 'second'] as row (row)}
 								<div data-slot="setting-row"><Skeleton class="h-8 w-3/5" /></div>
 							{/each}
-						</div>
+						</Card.Root>
 					</div>
 				{/each}
 			</div>

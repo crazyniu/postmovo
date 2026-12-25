@@ -264,9 +264,7 @@
 							class="me-auto text-destructive"
 							onclick={() => ondelete(file)}>{m.common_delete()}</Button
 						>
-						<Button variant="focal" onclick={() => commands.useInPost([file.id])}
-							>{m.media_use_in_post()}</Button
-						>
+						<Button onclick={() => commands.useInPost([file.id])}>{m.media_use_in_post()}</Button>
 					{/if}
 				</Drawer.Footer>
 			{/if}

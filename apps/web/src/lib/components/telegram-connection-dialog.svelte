@@ -2,6 +2,7 @@
 	// PostMovo fork: two steps instead of a chat ID nobody knows. The dialog
 	// watches the command and closes once the channel is connected.
 	import { toUserMessage } from '#lib/errors.ts';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { onMount } from 'svelte';
 	import { client } from '#lib/api/client.ts';
 	import type { components } from '#lib/api/types.js';
@@ -9,7 +10,6 @@
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import CopyButton from '#lib/components/copy-button.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 
@@ -99,7 +99,7 @@
 		{#if error}
 			<InlineNotice tone="error" message={error}>
 				{#snippet actions()}
-					<Button variant="outline" size="sm" onclick={issue}>{m.common_retry()}</Button>
+					<Button variant="outline" onclick={issue}>{m.common_retry()}</Button>
 				{/snippet}
 			</InlineNotice>
 		{:else if command}
@@ -144,12 +144,12 @@
 				</li>
 			</ol>
 			<p class="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-				<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+				<Spinner />
 				{m.accounts_telegram_waiting()}
 			</p>
 		{:else}
 			<p class="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-				<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+				<Spinner />
 				{m.common_loading()}
 			</p>
 		{/if}

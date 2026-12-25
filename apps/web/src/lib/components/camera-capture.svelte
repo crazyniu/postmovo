@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { UserFacingError } from '#lib/errors.ts';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { onMount } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	let {
 		onCapture
@@ -215,7 +216,7 @@
 		{/if}
 		{#if loading}
 			<div class="absolute inset-0 flex items-center justify-center bg-neutral-950/80">
-				<ProtectedIcon icon="loading" class="size-6 animate-spin motion-reduce:animate-none" />
+				<Spinner class="size-6" />
 				<span class="sr-only">{m.camera_opening()}</span>
 			</div>
 		{/if}
@@ -233,7 +234,7 @@
 			class="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
 		>
 			<p>{error}</p>
-			<Button variant="outline" size="sm" class="mt-2" onclick={() => startCamera()}>
+			<Button variant="outline" class="mt-2" onclick={() => startCamera()}>
 				<ThemeIcon role="refresh" />
 				{m.common_retry()}
 			</Button>
@@ -285,10 +286,7 @@
 		{#if capturedURL}
 			<Button variant="outline" onclick={retake}>{m.camera_retake()}</Button>
 			<Button onclick={usePhoto} disabled={usingPhoto}>
-				{#if usingPhoto}<ProtectedIcon
-						icon="loading"
-						class="animate-spin motion-reduce:animate-none"
-					/>{/if}
+				{#if usingPhoto}<Spinner />{/if}
 				{m.camera_use_photo()}
 			</Button>
 		{:else}

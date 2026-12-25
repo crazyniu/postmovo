@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { BarChart } from '@openpost/ui/components/charts';
 	import { Button } from '@openpost/ui/components/button';
 	import { Panel } from '@openpost/ui/components/panel';
@@ -81,11 +82,10 @@
 						<span class="relative" aria-hidden="true">{flag(row.label)}</span>
 					{/if}
 					{#if link && onlink}
-						<button
-							type="button"
-							class="relative min-w-0 flex-1 truncate rounded-sm text-start font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+						<CellButton
+							class="relative flex-1 underline-offset-4 hover:underline"
 							title={label}
-							onclick={() => onlink(link.id)}><bdi>{link.title || label}</bdi></button
+							onclick={() => onlink(link.id)}><bdi>{link.title || label}</bdi></CellButton
 						>
 					{:else}
 						<span class="relative min-w-0 flex-1 truncate" title={label}><bdi>{label}</bdi></span>
@@ -100,7 +100,6 @@
 		{#if rows.length > limit}
 			<Button
 				variant="ghost"
-				size="sm"
 				class="mt-1"
 				aria-expanded={expanded}
 				onclick={() => (expanded = !expanded)}

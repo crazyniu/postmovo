@@ -105,7 +105,7 @@
 				{#if item.id === 'new'}
 					<button
 						type="button"
-						class="flex min-h-[var(--theme-touch-target)] w-full flex-col items-center justify-center gap-0.5 rounded-md text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+						class="flex min-h-[var(--theme-touch-target)] w-full flex-col items-center justify-center gap-0.5 rounded-md text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 						onclick={startNewPost}
 						aria-label={m.common_new_post()}
 					>
@@ -115,11 +115,10 @@
 				{:else}
 					<a
 						href={resolveAppPath(item.id === 'publications' ? publicationView.href : item.href)}
-						data-theme-navigation-item
 						data-active={active}
 						data-cuelume-toggle="select"
 						class={[
-							'flex min-h-[var(--theme-touch-target)] w-full flex-col items-center justify-center gap-0.5 rounded-md px-1 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+							'flex min-h-[var(--theme-touch-target)] w-full flex-col items-center justify-center gap-0.5 rounded-md px-1 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
 							active ? 'text-foreground' : 'text-muted-foreground'
 						]}
 						aria-current={active ? 'page' : undefined}
@@ -139,10 +138,9 @@
 						<button
 							{...props}
 							type="button"
-							data-theme-navigation-item
 							data-active={moreActive}
 							class={[
-								'flex min-h-[var(--theme-touch-target)] w-full flex-col items-center justify-center gap-0.5 rounded-md px-1 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+								'flex min-h-[var(--theme-touch-target)] w-full flex-col items-center justify-center gap-0.5 rounded-md px-1 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
 								moreActive ? 'text-foreground' : 'text-muted-foreground'
 							]}
 							aria-current={moreActive ? 'page' : undefined}

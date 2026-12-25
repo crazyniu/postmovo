@@ -33,11 +33,6 @@ export type UiMessages = {
   common_sidebar: () => string;
   chart_keyboard_help: () => string;
   chart_category: () => string;
-  chart_series: () => string;
-  chart_spotlight: (label: string) => string;
-  chart_slices: () => string;
-  chart_value: () => string;
-  chart_share: () => string;
   chart_slice_keyboard_help: () => string;
   chart_axis: () => string;
   chart_axis_keyboard_help: () => string;
@@ -87,11 +82,6 @@ const english: UiMessages = {
   chart_keyboard_help: () =>
     "Use the arrow keys to move through the data, Home and End to jump to the ends, Escape to clear.",
   chart_category: () => "Category",
-  chart_series: () => "Series",
-  chart_spotlight: (label) => `Spotlight ${label}`,
-  chart_slices: () => "Slices",
-  chart_value: () => "Value",
-  chart_share: () => "Share",
   chart_slice_keyboard_help: () =>
     "Use the arrow keys to move between slices, Enter to keep one lit, Escape to clear.",
   chart_axis: () => "Axis",

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { filterChip } from '#lib/components/filter-chip.ts';
+	import { Toggle } from '@openpost/ui/components/toggle';
 	import type { MediaTag } from '#lib/media-tags.ts';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -26,37 +26,26 @@
 	}
 </script>
 
-<div
-	class="flex min-w-0 flex-wrap items-center gap-1.5"
-	role="group"
-	aria-label={m.media_filter_by_tag()}
->
-	<button
-		type="button"
-		class={['min-h-11 sm:min-h-8', filterChip(selectedIds.length === 0 && !untagged)]}
-		aria-pressed={selectedIds.length === 0 && !untagged}
-		onclick={() => onChange([], false)}
+<div class="flex min-w-0 flex-wrap gap-1.5" role="group" aria-label={m.media_filter_by_tag()}>
+	<Toggle
+		variant="outline"
+		size="sm"
+		bind:pressed={() => selectedIds.length === 0 && !untagged, () => onChange([], false)}
+		>{m.media_all_tags()}</Toggle
 	>
-		{m.media_all_tags()}
-	</button>
-	<button
-		type="button"
-		class={['min-h-11 sm:min-h-8', filterChip(untagged)]}
-		aria-pressed={untagged}
-		onclick={() => onChange([], true)}
+	<Toggle variant="outline" size="sm" bind:pressed={() => untagged, () => onChange([], true)}
+		>{m.media_untagged()}</Toggle
 	>
-		{m.media_untagged()}
-	</button>
 	{#each tags as tag (tag.id)}
-		<button
-			type="button"
-			class={['min-h-11 max-w-48 sm:min-h-8', filterChip(selectedIds.includes(tag.id))]}
-			aria-pressed={selectedIds.includes(tag.id)}
-			onclick={() => toggle(tag.id)}
+		<Toggle
+			variant="outline"
+			size="sm"
+			class="max-w-48"
+			bind:pressed={() => selectedIds.includes(tag.id), () => toggle(tag.id)}
 		>
-			<ThemeIcon role="tag" class="size-3.5 shrink-0" />
+			<ThemeIcon role="tag" />
 			<span class="truncate">{tag.name}</span>
 			<span class="text-xs text-muted-foreground tabular-nums">{tag.item_count}</span>
-		</button>
+		</Toggle>
 	{/each}
 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button } from '@openpost/ui/components/button';
+	import * as Empty from '@openpost/ui/components/empty';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
@@ -52,35 +53,27 @@
 	};
 </script>
 
-<div
+<Empty.Root
 	data-slot="empty-state"
 	data-testid={testid}
-	class={[
-		'flex flex-col items-center gap-3 px-6 text-center',
-		variant !== 'muted' && 'rounded-xl border border-dashed',
-		sizeClasses[size]
-	]}
+	class={['flex-none', variant !== 'muted' && 'border', sizeClasses[size]]}
 >
-	<ThemeIcon role={themeIconRole} class="size-8 text-muted-foreground" />
-	{#if headingLevel === 3}
-		<h3 class="text-base font-medium">{title}</h3>
-	{:else if headingLevel === 4}
-		<h4 class="text-base font-medium">{title}</h4>
-	{:else}
-		<h2 class="text-base font-medium">{title}</h2>
-	{/if}
-	{#if description}
-		<p class="max-w-md text-sm text-muted-foreground">{description}</p>
-	{/if}
+	<Empty.Header>
+		<Empty.Media variant="icon"><ThemeIcon role={themeIconRole} /></Empty.Media>
+		<Empty.Title role="heading" aria-level={headingLevel}>{title}</Empty.Title>
+		{#if description}<Empty.Description>{description}</Empty.Description>{/if}
+	</Empty.Header>
 	{#if actionLabel && (actionHref || onAction)}
-		<Button
-			href={actionHref}
-			onclick={onAction}
-			variant={primary ? 'focal' : 'outline'}
-			disabled={actionDisabled}
-			data-testid={actionTestid}
-		>
-			{#if primary}<ThemeIcon role="add" class="size-4" />{/if}{actionLabel}
-		</Button>
+		<Empty.Content>
+			<Button
+				href={actionHref}
+				onclick={onAction}
+				variant={primary ? 'default' : 'outline'}
+				disabled={actionDisabled}
+				data-testid={actionTestid}
+			>
+				{#if primary}<ThemeIcon role="add" />{/if}{actionLabel}
+			</Button>
+		</Empty.Content>
 	{/if}
-</div>
+</Empty.Root>

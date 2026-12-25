@@ -190,7 +190,7 @@
 					<h2 class="truncate">{column.name}</h2>
 					<span class="me-auto tabular-nums">{column.ideas.length}</span>
 					<Button
-						size="icon-sm"
+						size="icon"
 						variant="ghost"
 						aria-label={m.postmovo_ideas_new_in({ group: column.name })}
 						title={m.postmovo_ideas_new()}

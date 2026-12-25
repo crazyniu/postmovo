@@ -203,7 +203,7 @@
 						x={(row) => getPlatformName(row.platform)}
 						xMark={mark}
 						series={[{ label: m.common_comments(), value: 'received', color }]}
-						labels="all"
+						labels
 						format={compact}
 						height={260}
 						{locale}
@@ -220,7 +220,7 @@
 						data={spans}
 						x={spanName}
 						series={[{ label: m.postmovo_analytics_replied(), value: 'replies', color }]}
-						labels="all"
+						labels
 						format={compact}
 						height={260}
 						{locale}

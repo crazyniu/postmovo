@@ -5,8 +5,8 @@
 	// network's reason when it isn't, and asks to reconnect when the account
 	// lacks the permission.
 	import * as Dialog from '@openpost/ui/components/dialog';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Button } from '@openpost/ui/components/button';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { completeDestructiveAction } from '#lib/destructive-action-outcome.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -130,16 +130,13 @@
 			>
 			{#if reconnect}
 				{#if onReconnect}
-					<Button variant="focal" class="w-full sm:w-auto" onclick={startReconnect}
+					<Button class="w-full sm:w-auto" onclick={startReconnect}
 						>{m.postmovo_reconnect_network({ network })}</Button
 					>
 				{/if}
 			{:else}
 				<Button variant="destructive" class="w-full sm:w-auto" disabled={pending} onclick={confirm}>
-					{#if pending}<ProtectedIcon
-							icon="loading"
-							class="size-4 animate-spin motion-reduce:animate-none"
-						/>{/if}
+					{#if pending}<Spinner />{/if}
 					{m.postmovo_delete_from_network({ network })}
 				</Button>
 			{/if}

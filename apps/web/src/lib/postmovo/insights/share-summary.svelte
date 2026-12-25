@@ -102,12 +102,10 @@
 			</div>
 			<div class="mt-3 flex justify-end gap-2">
 				{#if error}
-					<Button variant="ghost" size="sm" onclick={() => void render()}>{m.common_retry()}</Button
-					>
+					<Button variant="ghost" onclick={() => void render()}>{m.common_retry()}</Button>
 				{/if}
 				<Button
 					variant="ghost"
-					size="sm"
 					href={image?.data_url}
 					download="postmovo-insights.jpg"
 					disabled={!image}
@@ -115,12 +113,7 @@
 					<ThemeIcon role="download" class="size-4" />{m.common_download()}
 				</Button>
 				{#if canEdit}
-					<Button
-						variant="focal"
-						size="sm"
-						disabled={!image || starting}
-						onclick={() => void createPost()}
-					>
+					<Button disabled={!image || starting} onclick={() => void createPost()}>
 						<ThemeIcon role="add" class="size-4" />{m.common_create_post()}
 					</Button>
 				{/if}

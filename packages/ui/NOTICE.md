@@ -1,9 +1,9 @@
-# dithercn source
+# shadcn-svelte source
 
-The chart frame in `src/lib/components/charts/` (scales, axes, readout, legend and
-table) is adapted from dithercn
-([opencoredev/dithercn](https://github.com/opencoredev/dithercn/tree/3b1e85384c9ab05d381612d5520342dc38809adb/registry)),
-MIT, Copyright (c) 2026 Leo and Shadcn Labs.
+The components in `src/lib/components/` and the theme variables in
+`src/lib/tokens.css` are adapted from shadcn-svelte, style `nova`
+([huntabyte/shadcn-svelte](https://github.com/huntabyte/shadcn-svelte)),
+MIT, Copyright (c) 2023 Hunter Johnston, CokaKoala and shadcn.
 
 MIT License: Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation files (the

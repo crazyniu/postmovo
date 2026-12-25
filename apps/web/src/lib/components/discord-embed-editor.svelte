@@ -149,7 +149,6 @@
 					{#if parsed.color !== undefined}<Button
 							type="button"
 							variant="ghost"
-							size="sm"
 							onclick={() => save({ ...parsed, color: undefined })}
 							>{m.compose_embed_clear_color()}</Button
 						>{/if}
@@ -318,7 +317,6 @@
 						<Button
 							type="button"
 							variant="ghost"
-							size="sm"
 							class="justify-self-start"
 							onclick={() =>
 								save({
@@ -331,7 +329,6 @@
 				{#if (parsed.fields?.length ?? 0) < 25}<Button
 						type="button"
 						variant="outline"
-						size="sm"
 						onclick={() =>
 							save({ ...parsed, fields: [...(parsed.fields ?? []), { name: '', value: '' }] })}
 						>{m.compose_embed_add_field()}</Button
@@ -341,7 +338,6 @@
 		<Button
 			type="button"
 			variant="ghost"
-			size="sm"
 			onclick={() => {
 				onChange('');
 				editing = false;

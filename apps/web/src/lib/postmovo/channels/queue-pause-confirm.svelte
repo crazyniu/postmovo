@@ -2,8 +2,7 @@
 	// PostMovo fork: asks before pausing a channel's queue and says how many
 	// queued posts will wait. Shared by channel settings and Settings › Channels.
 	import { createQuery } from '@tanstack/svelte-query';
-	import { Button } from '@openpost/ui/components/button';
-	import * as Dialog from '@openpost/ui/components/dialog';
+	import * as AlertDialog from '@openpost/ui/components/alert-dialog';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import { channelQueueCountsQueryOptions } from '../shell.ts';
@@ -35,27 +34,28 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content class="sm:max-w-md">
-		<Dialog.Header>
-			<Dialog.Title>{m.postmovo_queue_pause_confirm_title({ channel: channelName })}</Dialog.Title>
-			<Dialog.Description>
+<AlertDialog.Root bind:open>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title
+				>{m.postmovo_queue_pause_confirm_title({ channel: channelName })}</AlertDialog.Title
+			>
+			<AlertDialog.Description>
 				{#if queued === 1}{m.postmovo_queue_pause_confirm_one()}{:else if queued > 1}{m.postmovo_queue_pause_confirm_count(
 						{ count: queued }
 					)}{/if}
 				{m.postmovo_queue_pause_confirm_body()}
-			</Dialog.Description>
-		</Dialog.Header>
-		<Dialog.Footer class="gap-2">
-			<Button variant="outline" onclick={() => (open = false)}>{m.common_cancel()}</Button>
-			<Button
-				variant="focal"
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel>{m.common_cancel()}</AlertDialog.Cancel>
+			<AlertDialog.Action
 				disabled={busy}
 				data-testid="channel-queue-pause-confirm"
 				onclick={() => void confirm()}
 			>
 				<ProtectedIcon icon="pause" class="size-4" />{m.video_editor_queue_pause()}
-			</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

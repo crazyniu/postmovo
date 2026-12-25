@@ -46,7 +46,7 @@
 			</Button>
 		{/snippet}
 	</Popover.Trigger>
-	<Popover.Content align="end" class="w-[21.25rem] rounded-none p-2">
+	<Popover.Content align="end" class="w-85 p-2">
 		<form class="grid gap-2" onsubmit={send}>
 			<Textarea
 				bind:value={message}
@@ -66,7 +66,7 @@
 				>
 					{failure || m.postmovo_feedback_note()}
 				</p>
-				<Button type="submit" size="sm" disabled={!text || sending}>{m.messages_send()}</Button>
+				<Button type="submit" disabled={!text || sending}>{m.messages_send()}</Button>
 			</div>
 		</form>
 	</Popover.Content>

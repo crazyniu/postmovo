@@ -302,7 +302,7 @@
 						<span class="inline-flex items-center gap-0.5">
 							<TagChip name={tag.name} color={tag.color} />
 							<Button
-								size="icon-xs"
+								size="icon-sm"
 								variant="ghost"
 								aria-label={m.media_upload_remove({ name: tag.name })}
 								onclick={() => (chosenTags = chosenTags.filter((id) => id !== tag.id))}
@@ -343,7 +343,6 @@
 				>{m.postmovo_ideas_save()}</Button
 			>
 			<Button
-				variant="focal"
 				disabled={busy || uploading || (!body.trim() && mediaIds.length === 0 && !linked)}
 				onclick={createPost}>{linked ? m.common_open_post() : m.common_create_post()}</Button
 			>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// How regularly this workspace posts and answers.
 	import { createQuery } from '@tanstack/svelte-query';
+	import * as Card from '@openpost/ui/components/card';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -32,7 +33,12 @@
 	const change = $derived(score?.comment_score?.delta ?? 0);
 </script>
 
-<section data-slot="home-card" aria-label={m.postmovo_home_score()} data-testid="home-score">
+<Card.Root
+	role="region"
+	data-slot="home-card"
+	aria-label={m.postmovo_home_score()}
+	data-testid="home-score"
+>
 	<div data-slot="score-row">
 		<ScoreCard
 			icon="repeat"
@@ -41,7 +47,7 @@
 			hint={m.postmovo_scorecard_streak_hint()}
 		>
 			{#if score?.streak.on_track}
-				<Badge tone="success">{m.postmovo_scorecard_on_track()}</Badge>
+				<Badge variant="success">{m.postmovo_scorecard_on_track()}</Badge>
 			{/if}
 		</ScoreCard>
 		<ScoreCard
@@ -67,10 +73,10 @@
 			hint={m.postmovo_scorecard_comment_score_hint()}
 		>
 			{#if change !== 0}
-				<Badge tone={change > 0 ? 'success' : 'neutral'}
+				<Badge variant={change > 0 ? 'success' : 'secondary'}
 					>{change > 0 ? `+${change}` : `−${-change}`}</Badge
 				>
 			{/if}
 		</ScoreCard>
 	</div>
-</section>
+</Card.Root>

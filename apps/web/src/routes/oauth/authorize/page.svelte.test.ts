@@ -193,7 +193,7 @@ describe('OAuth authorization request validation', () => {
 		await expect.element(screen.getByText('Change anything in PostMovo')).toBeVisible();
 		await expect.element(screen.getByText(/go back to Claude Code on this computer/)).toBeVisible();
 
-		await screen.getByRole('button', { name: 'Workspace' }).click();
+		await screen.getByRole('combobox', { name: 'Workspace' }).click();
 		await page.getByRole('option', { name: 'All my workspaces' }).click();
 		await screen.getByRole('button', { name: 'Allow access' }).click();
 		expect(mocks.post).toHaveBeenCalledTimes(1);
@@ -312,7 +312,7 @@ describe('OAuth authorization request validation', () => {
 		await expect.element(screen.getByText('account-workspace-2')).toBeVisible();
 		// The consent row shows the caller-supplied photo; the grant payload below stays identical.
 		const photoRow = screen
-			.getByText('account-workspace-1', { exact: true })
+			.getByText('@account-workspace-1', { exact: true })
 			.element()
 			.closest('label');
 		if (!photoRow) throw new Error('Consent account row is unavailable');

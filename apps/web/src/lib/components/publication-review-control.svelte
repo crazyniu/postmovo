@@ -215,7 +215,7 @@
 </script>
 
 {#if trigger && (reviewState || (canEdit && workspaceCtx.currentWorkspace?.client_reviews_enabled && clients.length))}
-	<Button type="button" variant="outline" size="sm" onclick={() => void show()}
+	<Button type="button" variant="outline" onclick={() => void show()}
 		>{reviewState ? stateLabel(reviewState) : m.review_send()}</Button
 	>
 {/if}

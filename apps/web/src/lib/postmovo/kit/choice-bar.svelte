@@ -1,5 +1,6 @@
 <script lang="ts" generics="Value extends string">
 	// A few choices of which one counts, side by side with a radio mark on each.
+	import * as Field from '@openpost/ui/components/field';
 	import * as RadioGroup from '@openpost/ui/components/radio-group';
 
 	interface BarChoice {
@@ -26,6 +27,8 @@
 		testId?: string;
 	} = $props();
 
+	const uid = $props.id();
+
 	function pick(next: string) {
 		const option = options.find((candidate) => candidate.value === next);
 		if (option && option.value !== value) onpick(option.value);
@@ -38,19 +41,20 @@
 	{disabled}
 	orientation="horizontal"
 	aria-label={label}
-	data-slot="choice-bar"
-	class="gap-0"
+	class="flex flex-wrap"
 	data-testid={testId}
 >
 	{#each options as option (option.value)}
-		<label
-			data-slot="choice-bar-option"
-			data-chosen={option.value === value || undefined}
-			data-disabled={disabled || option.disabled || undefined}
+		{@const id = `${uid}-${option.value}`}
+		<Field.Label
+			for={id}
+			class="min-w-26 flex-1 cursor-pointer *:data-[slot=field]:py-1.5"
 			data-value={option.value}
 		>
-			<RadioGroup.Item value={option.value} disabled={option.disabled} />
-			<span class="min-w-0 truncate">{option.label}</span>
-		</label>
+			<Field.Root orientation="horizontal" data-disabled={disabled || option.disabled || undefined}>
+				<RadioGroup.Item {id} value={option.value} disabled={option.disabled} />
+				<Field.Title class="min-w-0 truncate">{option.label}</Field.Title>
+			</Field.Root>
+		</Field.Label>
 	{/each}
 </RadioGroup.Root>

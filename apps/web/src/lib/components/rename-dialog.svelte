@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { toUserMessage } from '#lib/errors.ts';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { untrack } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import FormField from '#lib/components/form-field.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 
 	interface Props {
 		open?: boolean;
@@ -100,10 +100,7 @@
 					class="w-full sm:w-auto"
 					disabled={pending || !value.trim() || value.trim() === initialValue.trim()}
 				>
-					{#if pending}<ProtectedIcon
-							icon="loading"
-							class="size-4 animate-spin motion-reduce:animate-none"
-						/>{/if}
+					{#if pending}<Spinner />{/if}
 					{m.common_save()}
 				</Button>
 			</Dialog.Footer>

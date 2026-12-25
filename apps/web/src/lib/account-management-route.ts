@@ -129,11 +129,10 @@ export function accountManagementReturnHref(
 	workspaceID = ''
 ): string {
 	const params = new URLSearchParams();
-	params.set('tab', 'channels');
 	if (feedback) params.set('oauth_status', feedback);
 	if (workspaceID) params.set('workspace_id', workspaceID);
 	const query = params.toString();
-	return `/settings${query ? `?${query}` : ''}`;
+	return `/connections${query ? `?${query}` : ''}`;
 }
 
 export function clearAccountManagementContinuation() {

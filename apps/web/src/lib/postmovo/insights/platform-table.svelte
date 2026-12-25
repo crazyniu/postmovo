@@ -1,5 +1,6 @@
 <script lang="ts">
 	// How each network did. A row narrows the page to it.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getPlatformName } from '#lib/utils.ts';
 	import DataTable from '../kit/data-table.svelte';
@@ -70,14 +71,10 @@
 </script>
 
 {#snippet platform(row: PlatformTotal)}
-	<button
-		type="button"
-		class="flex items-center gap-2 rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		onclick={() => onpick(row.platform)}
-	>
+	<CellButton class="flex items-center gap-2" onclick={() => onpick(row.platform)}>
 		<PlatformTile platform={row.platform} glyph={12} class="size-4.5 rounded-sm" />
 		{getPlatformName(row.platform)}
-	</button>
+	</CellButton>
 {/snippet}
 
 {#snippet rate({ total }: PlatformTotal)}

@@ -121,12 +121,11 @@
 			</div>
 			{#if !activeDestinationId}
 				<div class="flex shrink-0 items-center gap-1">
-					<Button variant="ghost" size="sm" onclick={() => onOpenChange(true)}
-						>{m.compose_poll_edit()}</Button
+					<Button variant="ghost" onclick={() => onOpenChange(true)}>{m.compose_poll_edit()}</Button
 					>
 					<Button
 						variant="ghost"
-						size="icon-sm"
+						size="icon"
 						aria-label={m.compose_remove_poll()}
 						onclick={() => onChange(undefined)}><ThemeIcon role="close" class="size-4" /></Button
 					>
@@ -156,7 +155,6 @@
 							{#each unresolved as destination (destination.id)}<Button
 									multiline
 									variant="ghost"
-									size="sm"
 									class="max-w-full justify-start whitespace-normal text-current hover:text-current"
 									onclick={() => onOpenDestination(destination.id)}
 									>{destination.label}<ThemeIcon

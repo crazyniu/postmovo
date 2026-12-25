@@ -62,7 +62,6 @@
 			<Button
 				{...props}
 				variant="ghost"
-				size="sm"
 				class="max-w-48 shrink-0 [@media(pointer:coarse)]:min-h-11"
 				data-testid="composer-channel-groups"
 			>

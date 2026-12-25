@@ -2,8 +2,8 @@
 	// The foot of the composer: what stands in the way, and one button that says
 	// what it will do.
 	import type { Snippet } from 'svelte';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Button } from '@openpost/ui/components/button';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 
 	interface Props {
@@ -38,7 +38,7 @@
 	{#if reasons.length}
 		<button
 			type="button"
-			class="line-clamp-2 text-start text-destructive hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+			class="line-clamp-2 text-start text-destructive outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
 			onclick={onReason}
 			data-testid="composer-blocked"
 			>{reasons[0]}{reasons.length > 1
@@ -49,7 +49,6 @@
 	<div class="flex gap-2">
 		{@render beside?.()}
 		<Button
-			variant="focal"
 			class="min-w-0 flex-1"
 			disabled={!enabled || busy}
 			aria-busy={busy}
@@ -57,7 +56,7 @@
 			data-testid="composer-submit"
 		>
 			{#if busy}
-				<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+				<Spinner />
 			{/if}
 			<span class="truncate">{label}</span>
 		</Button>

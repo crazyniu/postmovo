@@ -53,7 +53,6 @@
 	{#if folded}
 		<Button
 			variant="ghost"
-			size="sm"
 			class="min-h-11 justify-self-center text-muted-foreground md:min-h-8"
 			onclick={() => void showAll()}
 			data-testid="first-networks-all"

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Every connected account: searched and filtered above, opened by a click.
 	// Connecting, groups and an account's details open in drawers beside the list.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
@@ -296,13 +297,9 @@
 <svelte:head><title>{m.postmovo_nav_connections()} - PostMovo</title></svelte:head>
 
 {#snippet accountCell(account: SocialAccount)}
-	<button
-		type="button"
-		class="block max-w-full rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		onclick={() => openDetails(account.id)}
-	>
+	<CellButton class="block" onclick={() => openDetails(account.id)}>
 		<AccountLine {account} />
-	</button>
+	</CellButton>
 {/snippet}
 {#snippet groupsCell(account: SocialAccount)}
 	<span class="block max-w-48 truncate"
@@ -316,7 +313,7 @@
 	<span class="flex items-center gap-2">
 		<ConnectionStatus status={statusOf(account)} />
 		{#if canConnect && statusOf(account) === 'reconnect'}
-			<Button variant="outline" size="sm" onclick={() => connectDialog.show(account.platform)}
+			<Button variant="outline" onclick={() => connectDialog.show(account.platform)}
 				>{m.video_editor_gate_reconnect_cta()}</Button
 			>
 		{/if}
@@ -391,7 +388,7 @@
 					{/if}
 					<ApiButton page="connections" />
 					{#if canConnect}
-						<Button variant="focal" onclick={() => connectDialog.show()}>
+						<Button onclick={() => connectDialog.show()}>
 							<ThemeIcon role="add" class="size-4" />{m.postmovo_connections_new()}
 						</Button>
 					{/if}

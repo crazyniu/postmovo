@@ -57,7 +57,6 @@
 >
 	<div class="page-header-text min-w-0">
 		<h1
-			data-theme-type="title"
 			data-app-title
 			class={[
 				'flex min-h-9 items-center gap-2.5 [@media(pointer:coarse)]:min-h-11',
@@ -77,13 +76,10 @@
 			{/if}
 		</h1>
 		{#if description}
-			<p data-theme-type="body" class="max-w-2xl text-muted-foreground">{description}</p>
+			<p class="max-w-2xl text-muted-foreground">{description}</p>
 		{/if}
 		{#if meta}
-			<div
-				data-theme-type="metadata"
-				class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground"
-			>
+			<div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
 				{@render meta()}
 			</div>
 		{/if}

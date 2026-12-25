@@ -11,7 +11,7 @@ interface LogBase {
 	id: string;
 	at: string;
 	status: string;
-	tone: 'success' | 'neutral' | 'destructive';
+	tone: 'success' | 'secondary' | 'destructive';
 	/** The event or the tool, as developers know it. */
 	activity: string;
 	/** Where it went, or who called. */

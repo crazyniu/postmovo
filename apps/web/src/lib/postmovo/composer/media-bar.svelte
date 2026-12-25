@@ -1,5 +1,6 @@
 <script lang="ts">
 	// The ways to add files to a post: photos, a video, or the library.
+	import { Button } from '@openpost/ui/components/button';
 	import { Tip } from '@openpost/ui/components/tooltip';
 	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -22,15 +23,16 @@
 {#snippet way(icon: ThemeIconRole, label: string, reason: string, run: () => void, id: string)}
 	<Tip label={reason || label}>
 		{#snippet trigger(props)}
-			<button
+			<Button
+				variant="outline"
+				size="icon"
 				{...props}
-				type="button"
 				data-slot="media-bar-button"
 				aria-label={label}
 				aria-disabled={reason ? true : undefined}
 				class={reason ? 'opacity-50' : undefined}
 				onclick={() => reason || run()}
-				data-testid="composer-media-{id}"><ThemeIcon role={icon} class="size-4" /></button
+				data-testid="composer-media-{id}"><ThemeIcon role={icon} class="size-4" /></Button
 			>
 		{/snippet}
 	</Tip>

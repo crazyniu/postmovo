@@ -10,7 +10,7 @@
 {#if missing.reconnect}
 	<a
 		href={resolveAppPath(`/connections?account_id=${encodeURIComponent(accountId)}`)}
-		class="rounded-sm font-medium text-foreground underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+		class="rounded-sm font-medium text-foreground underline decoration-muted-foreground/50 underline-offset-4 outline-none hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/50"
 		>{missing.text}</a
 	>
 {:else}{missing.text}{/if}

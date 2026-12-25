@@ -74,7 +74,7 @@ it.each([
 	const remove = renderPage([fields]);
 	await page.getByRole('button', { name: 'More actions' }).click();
 	await page.getByRole('menuitem', { name: 'Disconnect' }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Disconnect' }).click();
 	await expect.poll(() => remove.mock.calls.length).toBe(1);
 	expect(remove).toHaveBeenCalledWith(path, { params: { path: { account_id: 'account-1' } } });
 });
@@ -85,7 +85,7 @@ it('takes a shared sign-in along with the last account chosen', async () => {
 	});
 	await page.getByRole('checkbox', { name: 'Little Joy' }).click();
 	await page.getByRole('toolbar').getByRole('button', { name: 'Disconnect' }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Disconnect' }).click();
 	await expect
 		.poll(() => remove.mock.calls.map((call) => String(call[0])))
 		.toEqual(['/accounts/{account_id}', '/accounts/{account_id}/grant']);

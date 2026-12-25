@@ -1,17 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import * as Alert from '@openpost/ui/components/alert';
 	import { Button } from '@openpost/ui/components/button';
-	import {
-		ProtectedIcon,
-		ThemeIcon,
-		type ProtectedIconRole
-	} from '@openpost/ui/themes/icons/index';
+	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.ts';
 
-	type NoticeTone = 'error' | 'success' | 'warning' | 'info';
-
 	interface Props {
-		tone?: NoticeTone;
+		tone?: 'error' | 'success' | 'warning' | 'info';
 		size?: 'default' | 'compact';
 		label?: string;
 		message?: string;
@@ -30,61 +26,37 @@
 		children,
 		actions,
 		onDismiss,
-		dismissLabel = 'Dismiss',
+		dismissLabel = m.common_dismiss(),
 		class: className
 	}: Props = $props();
-
-	const protectedIcon = $derived<ProtectedIconRole>(
-		tone === 'error'
-			? 'error'
-			: tone === 'success'
-				? 'success'
-				: tone === 'warning'
-					? 'warning'
-					: 'info'
-	);
-	const toneClass = $derived(
-		tone === 'error'
-			? 'border-action-destructive-foreground/20 bg-action-destructive text-action-destructive-foreground'
-			: tone === 'success'
-				? 'border-success-foreground/20 bg-success text-success-foreground'
-				: tone === 'warning'
-					? 'border-warning-foreground/25 bg-warning text-warning-foreground'
-					: 'border-info-foreground/20 bg-info text-info-foreground'
-	);
 </script>
 
-<div
+<!-- The action stands beside the words instead of over them, so long words never run under it. -->
+<Alert.Root
 	data-slot="inline-notice"
+	variant={tone === 'error' ? 'destructive' : tone}
 	class={cn(
-		'flex items-center gap-3 rounded-md border text-sm',
-		size === 'compact' ? 'gap-2 px-2.5 py-1.5 text-xs' : 'px-3 py-2.5',
-		toneClass,
+		'grid-cols-[minmax(0,1fr)_auto] has-data-[slot=alert-action]:pe-2.5 has-[>svg]:grid-cols-[auto_minmax(0,1fr)_auto]',
+		size === 'compact' && 'py-1.5 text-xs',
 		className
 	)}
 	role={tone === 'error' ? 'alert' : 'status'}
 	aria-live={tone === 'error' ? 'assertive' : 'polite'}
 	aria-label={label}
 >
-	<div class="flex min-w-0 flex-1 items-start gap-3">
-		<ProtectedIcon icon={protectedIcon} class="mt-0.5 size-4 shrink-0" />
-		<div class="min-w-0 flex-1 leading-5">
-			{#if message}{message}{/if}
-			{#if children}{@render children()}{/if}
-		</div>
-	</div>
-	{#if actions}
-		<div class="flex shrink-0 flex-wrap items-center gap-2">{@render actions()}</div>
+	<ProtectedIcon icon={tone} />
+	<Alert.Description class={cn('min-w-0 self-center', size === 'compact' && 'text-xs')}>
+		{#if message}{message}{/if}
+		{@render children?.()}
+	</Alert.Description>
+	{#if actions || onDismiss}
+		<Alert.Action class="static -my-0.5 flex flex-wrap items-center gap-2 self-center">
+			{@render actions?.()}
+			{#if onDismiss}
+				<Button variant="ghost" size="icon-xs" onclick={onDismiss} aria-label={dismissLabel}>
+					<ThemeIcon role="close" />
+				</Button>
+			{/if}
+		</Alert.Action>
 	{/if}
-	{#if onDismiss}
-		<Button
-			variant="ghost"
-			size="icon-sm"
-			class="-my-1 -me-1 shrink-0 text-current hover:text-current"
-			onclick={onDismiss}
-			aria-label={dismissLabel}
-		>
-			<ThemeIcon role="close" class="size-4" />
-		</Button>
-	{/if}
-</div>
+</Alert.Root>

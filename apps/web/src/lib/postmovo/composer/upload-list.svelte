@@ -31,7 +31,7 @@
 				</div>
 				<Button
 					variant="ghost"
-					size="icon-sm"
+					size="icon"
 					class="text-muted-foreground"
 					aria-label={m.media_upload_remove({ name: upload.file.name })}
 					onclick={() => queue.remove(upload.id)}><ThemeIcon role="close" class="size-4" /></Button

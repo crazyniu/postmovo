@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import type { AIGenerationPhase, AIGenerationProgressCopy } from './ai-workspace-types';
 
 	interface Props {
@@ -30,10 +31,7 @@
 >
 	<div class="space-y-1 text-center">
 		{#if active}
-			<ProtectedIcon
-				icon="loading"
-				class="mx-auto mb-3 size-5 animate-spin text-primary motion-reduce:animate-none"
-			/>
+			<Spinner class="mx-auto mb-3 size-5 text-primary" />
 		{/if}
 		<h2 id={`${uid}-heading`} class="text-base font-semibold tracking-tight">
 			{copy.heading}

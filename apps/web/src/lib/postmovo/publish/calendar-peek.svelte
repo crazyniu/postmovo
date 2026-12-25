@@ -47,7 +47,7 @@
 <Portal>
 	<div
 		bind:offsetHeight={height}
-		class="pointer-events-none fixed z-50 flex animate-in flex-col gap-2.5 rounded-2xl border bg-popover p-2.5 text-sm text-popover-foreground [box-shadow:var(--theme-shadow-popover)] fade-in-0 motion-reduce:animate-none"
+		class="pointer-events-none fixed z-50 flex animate-in flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 fade-in-0 motion-reduce:animate-none"
 		style:left={`${left}px`}
 		style:top={`${top}px`}
 		style:width={`${width}px`}

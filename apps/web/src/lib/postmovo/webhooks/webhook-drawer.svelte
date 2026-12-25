@@ -99,7 +99,7 @@
 				/>
 			</Drawer.Body>
 			<Drawer.Footer>
-				<Button variant="focal" onclick={() => (open = false)}>{m.common_done()}</Button>
+				<Button onclick={() => (open = false)}>{m.common_done()}</Button>
 			</Drawer.Footer>
 		{:else}
 			<Drawer.Header
@@ -133,13 +133,11 @@
 							>
 							<Button
 								variant="ghost"
-								size="sm"
 								disabled={!chosen.length}
 								onclick={() => choose(events, false)}>{m.compose_clear()}</Button
 							>
 							<Button
 								variant="outline"
-								size="sm"
 								disabled={chosen.length === events.length}
 								onclick={() => choose(events, true)}>{m.common_select_all()}</Button
 							>
@@ -168,9 +166,7 @@
 											/>
 											<span class="grid min-w-0">
 												<span class="break-words">{event}</span>
-												<span data-theme-type="metadata" class="text-muted-foreground"
-													>{eventDescription(event)}</span
-												>
+												<span class="text-muted-foreground">{eventDescription(event)}</span>
 											</span>
 										</label>
 									{/each}
@@ -184,7 +180,7 @@
 					<Button type="button" variant="outline" onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
-					<Button type="submit" variant="focal" disabled={busy || !url.trim() || !chosen.length}
+					<Button type="submit" disabled={busy || !url.trim() || !chosen.length}
 						>{webhook ? m.common_save() : m.postmovo_webhooks_add()}</Button
 					>
 				</Drawer.Footer>

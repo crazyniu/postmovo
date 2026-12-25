@@ -227,7 +227,6 @@
 
 <Button
 	variant="outline"
-	size="sm"
 	onclick={show}
 	disabled={disabled || !publicationIds.length || publicationIds.length > 20}
 	>{m.batch_schedule_selected()}</Button

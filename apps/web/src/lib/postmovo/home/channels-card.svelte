@@ -81,7 +81,7 @@
 	<div class="flex min-h-8 items-center gap-3">
 		{#if canConnect}
 			<Button
-				variant={none ? 'focal' : 'outline'}
+				variant={none ? 'default' : 'outline'}
 				onclick={() => connectDialog.show()}
 				data-testid="home-connect">{m.common_connect()}</Button
 			>

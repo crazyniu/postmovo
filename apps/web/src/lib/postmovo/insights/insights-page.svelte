@@ -124,7 +124,11 @@
 						? {
 								text: signed(followers.delta),
 								tone:
-									followers.delta > 0 ? 'success' : followers.delta < 0 ? 'destructive' : 'neutral'
+									followers.delta > 0
+										? 'success'
+										: followers.delta < 0
+											? 'destructive'
+											: 'secondary'
 							}
 						: undefined,
 				note:

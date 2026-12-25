@@ -1,5 +1,6 @@
 <script lang="ts">
 	// One number of the scorecard with its name and what it means.
+	import { Button } from '@openpost/ui/components/button';
 	import type { Snippet } from 'svelte';
 	import { Tip } from '@openpost/ui/components/tooltip';
 	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -33,14 +34,9 @@
 			{label}
 			<Tip {label} {hint} side="top">
 				{#snippet trigger(tipProps)}
-					<button
-						{...tipProps}
-						type="button"
-						class="grid size-5 place-items-center hover:text-foreground"
-						aria-label={hint}
-					>
+					<Button variant="ghost" size="icon-xs" {...tipProps} class="-my-1" aria-label={hint}>
 						<ProtectedIcon icon="info" class="size-3.5" />
-					</button>
+					</Button>
 				{/snippet}
 			</Tip>
 		</p>

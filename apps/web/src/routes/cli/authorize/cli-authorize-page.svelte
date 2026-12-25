@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { Spinner } from '@openpost/ui/components/spinner';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { page, type ReadonlyURL } from '$app/state';
@@ -255,13 +256,13 @@
 {/snippet}
 
 {#snippet retryLoadAction()}
-	<Button variant="outline" size="sm" disabled={loading} onclick={retryLoadSession}>
+	<Button variant="outline" disabled={loading} onclick={retryLoadSession}>
 		{m.common_retry()}
 	</Button>
 {/snippet}
 
 {#snippet returnHomeAction()}
-	<Button variant="outline" size="sm" href={resolve('/')}>{m.auth_account_deleted_home()}</Button>
+	<Button variant="outline" href={resolve('/')}>{m.auth_account_deleted_home()}</Button>
 {/snippet}
 
 <StandaloneShell
@@ -312,9 +313,11 @@
 				<Label>{m.common_requested_access()}</Label>
 				<div class="flex flex-wrap gap-2">
 					{#each scopes as scope (scope)}
-						<Badge>{scope === 'cli:full' ? m.settings_token_scope_cli() : scope}</Badge>
+						<Badge variant="secondary"
+							>{scope === 'cli:full' ? m.settings_token_scope_cli() : scope}</Badge
+						>
 					{:else}
-						<Badge>{m.settings_token_scope_cli()}</Badge>
+						<Badge variant="secondary">{m.settings_token_scope_cli()}</Badge>
 					{/each}
 				</div>
 			</div>
@@ -358,7 +361,7 @@
 					disabled={submitting || selectedWorkspaceID === null}
 				>
 					{#if pendingDecision === 'approved'}
-						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+						<Spinner />
 					{:else}
 						<ThemeIcon role="security" class="h-4 w-4" />
 					{/if}
@@ -371,7 +374,7 @@
 					disabled={submitting}
 				>
 					{#if pendingDecision === 'denied'}
-						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+						<Spinner />
 					{:else}
 						<ThemeIcon role="close" class="h-4 w-4" />
 					{/if}

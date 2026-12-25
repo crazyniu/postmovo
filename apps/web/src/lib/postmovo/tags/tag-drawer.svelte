@@ -96,7 +96,7 @@
 				<Button type="button" variant="outline" onclick={() => (open = false)}
 					>{m.common_cancel()}</Button
 				>
-				<Button type="submit" variant="focal" disabled={busy || !name.trim()}
+				<Button type="submit" disabled={busy || !name.trim()}
 					>{tag ? m.common_save() : m.media_create_tag()}</Button
 				>
 			</Drawer.Footer>

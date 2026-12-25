@@ -2,8 +2,9 @@
 	// PostMovo fork: the composer's Ideas button writes with AI. It shows only
 	// where the server can write, so a customer never opens a setup notice.
 	import { createQuery } from '@tanstack/svelte-query';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Button } from '@openpost/ui/components/button';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import { publicationBuilderConfigQuery } from '#lib/query/publication-builds.ts';
 
@@ -23,16 +24,16 @@
 	<Button
 		type="button"
 		variant="outline"
-		size="xs"
+		size="sm"
 		disabled={disabled || building}
 		onclick={() => void onclick()}
 		aria-label={label}
 		aria-busy={building}
 	>
-		{#if building}<ProtectedIcon
-				icon="loading"
-				class="size-3.5 animate-spin motion-reduce:animate-none"
-			/>{:else}<ThemeIcon role="sparkles" class="size-3.5" />{/if}
+		{#if building}<Spinner class="size-3.5" />{:else}<ThemeIcon
+				role="sparkles"
+				class="size-3.5"
+			/>{/if}
 		{label}
 	</Button>
 {/if}

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// One attached file as a small square: a click opens it large, the corners
 	// remove it and say whether it is described.
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { formatVideoDuration } from '#lib/media-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Attachment } from '#lib/postmovo/composer/attachment.ts';
@@ -86,7 +87,6 @@
 				class="absolute inset-x-1.5 bottom-1.5 h-1"
 				fraction={upload.status === 'queued' ? 0 : upload.progress}
 				label={name}
-				phase={upload.stage}
 			/>
 		{/if}
 	{:else}
@@ -100,7 +100,7 @@
 			onclick={() => (media.editingAltMediaId = editingAlt ? null : mediaId)}
 		>
 			{#if captioning || media.fittingImageId === mediaId}
-				<ProtectedIcon icon="loading" class="size-3.5 animate-spin motion-reduce:animate-none" />
+				<Spinner class="size-3.5" />
 			{:else}
 				{m.compose_alt_short()}
 			{/if}

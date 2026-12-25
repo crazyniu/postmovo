@@ -75,7 +75,7 @@
 {/snippet}
 
 {#snippet keys()}
-	<Button variant="ghost" size="sm" href={resolveAppPath('/api-keys')} data-testid="home-keys">
+	<Button variant="ghost" href={resolveAppPath('/api-keys')} data-testid="home-keys">
 		<ThemeIcon role="key" class="size-4" />{m.postmovo_home_manage_keys()}
 	</Button>
 {/snippet}
@@ -102,7 +102,6 @@
 				</p>
 				<Button
 					variant="ghost"
-					size="sm"
 					aria-expanded={manual}
 					aria-controls="{uid}-manual"
 					data-testid="home-manual"
@@ -124,11 +123,8 @@
 		{#if canPost}
 			<Step number={3} title={m.postmovo_home_write_title()}>
 				<div class="flex flex-wrap gap-2">
-					<Button
-						variant="focal"
-						href={resolveAppPath('/')}
-						onclick={startPost}
-						data-testid="home-new-post">{m.common_new_post()}</Button
+					<Button href={resolveAppPath('/')} onclick={startPost} data-testid="home-new-post"
+						>{m.common_new_post()}</Button
 					>
 					<Button variant="outline" href={resolveAppPath('/create/templates')}
 						>{m.common_templates()}</Button

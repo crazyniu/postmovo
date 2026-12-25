@@ -7,15 +7,15 @@
 </script>
 
 {#if !webhook.enabled}
-	<Badge>{m.workflows_paused()}</Badge>
+	<Badge variant="secondary">{m.workflows_paused()}</Badge>
 {:else if webhook.failing}
 	<Badge
-		tone="destructive"
+		variant="destructive"
 		title={webhook.consecutive_failures === 1
 			? m.postmovo_webhooks_failures_one()
 			: m.postmovo_webhooks_failures({ count: webhook.consecutive_failures })}
 		>{m.postmovo_webhooks_failing()}</Badge
 	>
 {:else}
-	<Badge tone="success">{m.workflows_active()}</Badge>
+	<Badge variant="success">{m.workflows_active()}</Badge>
 {/if}

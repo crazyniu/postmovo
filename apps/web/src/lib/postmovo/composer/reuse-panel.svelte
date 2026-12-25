@@ -113,7 +113,7 @@
 			<!-- svelte-ignore a11y_autofocus -->
 			<Button
 				variant="ghost"
-				size="icon-xs"
+				size="icon-sm"
 				autofocus
 				aria-label={m.common_back()}
 				onclick={onClose}><ThemeIcon role="chevron-left" class="size-4" /></Button
@@ -171,9 +171,7 @@
 			{#if lists.failed}
 				<InlineNotice tone="error" message={m.activity_failed_posts()}>
 					{#snippet actions()}
-						<Button variant="ghost" size="sm" onclick={() => lists.refetch()}
-							>{m.common_retry()}</Button
-						>
+						<Button variant="ghost" onclick={() => lists.refetch()}>{m.common_retry()}</Button>
 					{/snippet}
 				</InlineNotice>
 			{/if}

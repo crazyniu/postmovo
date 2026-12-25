@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { toUserMessage } from '#lib/errors.ts';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { onDestroy, onMount } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import { Input } from '@openpost/ui/components/input';
+	import * as InputGroup from '@openpost/ui/components/input-group';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import EmptyState from '#lib/components/empty-state.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -293,7 +295,7 @@
 	{#if error}
 		<InlineNotice tone="error" message={error}>
 			{#snippet actions()}
-				<Button variant="outline" size="sm" onclick={retry}>
+				<Button variant="outline" onclick={retry}>
 					{m.common_retry()}
 				</Button>
 			{/snippet}
@@ -305,7 +307,7 @@
 			role="status"
 			aria-live="polite"
 		>
-			<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+			<Spinner />
 			{m.stock_media_downloading({
 				title: selectingAsset.title || selectingAsset.kind
 			})}
@@ -314,7 +316,7 @@
 
 	{#if loading}
 		<div class="flex items-center gap-2 py-6 text-sm text-muted-foreground" role="status">
-			<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+			<Spinner />
 			{m.common_loading()}
 		</div>
 	{:else if providers.length === 0}
@@ -330,18 +332,14 @@
 			}}
 		>
 			<div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_13rem_9rem_auto]">
-				<div class="relative">
-					<ThemeIcon
-						role="search"
-						class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-					/>
-					<Input
+				<InputGroup.Root>
+					<InputGroup.Addon><ThemeIcon role="search" /></InputGroup.Addon>
+					<InputGroup.Input
 						bind:value={query}
-						class="ps-9"
 						placeholder={m.stock_media_query_placeholder()}
 						aria-label={m.common_search_stock_media()}
 					/>
-				</div>
+				</InputGroup.Root>
 				<AppSelect
 					value={provider}
 					onValueChange={changeProvider}
@@ -357,21 +355,13 @@
 					/>
 				{/if}
 				<Button type="submit" disabled={!query.trim() || !provider || searching}>
-					{#if searching}<ProtectedIcon
-							icon="loading"
-							class="size-4 animate-spin motion-reduce:animate-none"
-						/>{:else}<ThemeIcon role="search" class="size-4" />{/if}
+					{#if searching}<Spinner />{:else}<ThemeIcon role="search" class="size-4" />{/if}
 					{m.common_search()}
 				</Button>
 			</div>
 
 			<div class="flex flex-wrap items-center gap-2">
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onclick={() => (filtersOpen = !filtersOpen)}
-				>
+				<Button type="button" variant="outline" onclick={() => (filtersOpen = !filtersOpen)}>
 					<ThemeIcon role="controls" />
 					{m.common_filters()}
 					{#if activeFilterCount > 0}<span class="font-mono text-xs">{activeFilterCount}</span>{/if}
@@ -392,7 +382,7 @@
 					</span>
 				{/if}
 				{#if activeFilterCount > 0}
-					<Button type="button" variant="ghost" size="sm" onclick={resetFilters}
+					<Button type="button" variant="ghost" onclick={resetFilters}
 						>{m.common_clear_filters()}</Button
 					>
 				{/if}
@@ -647,7 +637,7 @@
 									target="_blank"
 									rel="noreferrer"
 									variant="link"
-									size="xs"
+									size="sm"
 									class="h-auto p-0 text-xs text-muted-foreground"
 								>
 									{m.stock_media_by({ creator: asset.creator_name })}
@@ -660,7 +650,6 @@
 											data-stock-preview-toggle
 											onkeydown={handlePreviewKeydown}
 											variant="outline"
-											size="sm"
 											aria-expanded={previewing === `${asset.provider}:${asset.external_id}`}
 											onclick={() => togglePreview(asset)}
 										>
@@ -670,27 +659,19 @@
 										</Button>
 									{/if}
 									{#if asset.source_url}
-										<Button
-											href={asset.source_url}
-											target="_blank"
-											rel="noreferrer"
-											variant="link"
-											size="sm">{m.stock_media_view_source()}</Button
+										<Button href={asset.source_url} target="_blank" rel="noreferrer" variant="link"
+											>{m.stock_media_view_source()}</Button
 										>
 									{/if}
 								</div>
 							{/if}
 							<Button
 								variant="outline"
-								size="sm"
 								class="w-full"
 								disabled={Boolean(selecting)}
 								onclick={() => selectAsset(asset)}
 							>
-								{#if selecting === asset.external_id}<ProtectedIcon
-										icon="loading"
-										class="size-4 animate-spin motion-reduce:animate-none"
-									/>{/if}
+								{#if selecting === asset.external_id}<Spinner />{/if}
 								{selecting === asset.external_id
 									? m.stock_media_downloading({
 											title: asset.title || asset.kind
@@ -704,10 +685,7 @@
 			{#if hasMore}
 				<div class="flex justify-center pt-1">
 					<Button variant="outline" onclick={() => void search(false)} disabled={searching}>
-						{#if searching}<ProtectedIcon
-								icon="loading"
-								class="animate-spin motion-reduce:animate-none"
-							/>{/if}
+						{#if searching}<Spinner />{/if}
 						{m.common_load_more()}
 					</Button>
 				</div>

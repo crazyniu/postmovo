@@ -302,7 +302,6 @@
 					<Button
 						type="button"
 						variant="link"
-						size="sm"
 						class="justify-self-start px-0"
 						disabled={saving}
 						onclick={onmanagedomains}
@@ -447,7 +446,6 @@
 								<Button
 									type="button"
 									variant="outline"
-									size="sm"
 									disabled={splits.length >= 9}
 									onclick={() =>
 										(splits = [...splits, { id: crypto.randomUUID(), url: '', weight: 50 }])}
@@ -467,7 +465,6 @@
 				</Button>
 				<AsyncActionButton
 					type="submit"
-					intent="primary"
 					state={saving ? 'pending' : 'idle'}
 					disabled={!link && choices.length === 0}
 					label={link ? m.common_save() : m.links_create()}

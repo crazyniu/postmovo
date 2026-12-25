@@ -5,11 +5,12 @@
 -->
 <script lang="ts">
 	import { Button } from '@openpost/ui/components/button';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import * as Command from '@openpost/ui/components/command';
 	import * as Popover from '@openpost/ui/components/popover';
 	import type { MediaTag } from '#lib/media-tags.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { cn } from '#lib/utils.ts';
 
 	let {
@@ -124,10 +125,7 @@
 									data-menu-leading
 								>
 									{#if busy === tag.id}
-										<ProtectedIcon
-											icon="loading"
-											class="size-3 animate-spin motion-reduce:animate-none"
-										/>
+										<Spinner class="size-3" />
 									{:else if selected}
 										<ThemeIcon role="check" class="size-3" />
 									{:else if mixed}
@@ -149,10 +147,7 @@
 							onSelect={() => void create()}
 						>
 							{#if busy === 'create'}
-								<ProtectedIcon
-									icon="loading"
-									class="size-4 animate-spin motion-reduce:animate-none"
-								/>
+								<Spinner />
 							{:else}
 								<ThemeIcon role="add" class="size-4" />
 							{/if}

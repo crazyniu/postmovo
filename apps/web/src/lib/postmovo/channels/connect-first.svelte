@@ -23,7 +23,7 @@
 {:catch}
 	<InlineNotice tone="error" message={m.postmovo_channels_load_failed()}>
 		{#snippet actions()}
-			<Button variant="outline" size="sm" onclick={() => (networks = load())}>
+			<Button variant="outline" onclick={() => (networks = load())}>
 				{m.common_retry()}
 			</Button>
 		{/snippet}

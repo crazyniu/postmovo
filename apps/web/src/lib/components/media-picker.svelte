@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { untrack } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import * as Popover from '@openpost/ui/components/popover';
 	import { Button } from '@openpost/ui/components/button';
-	import { Input } from '@openpost/ui/components/input';
+	import * as InputGroup from '@openpost/ui/components/input-group';
 	import { Tabs, TabsList, TabsTrigger } from '@openpost/ui/components/tabs';
 	import AppSelect from '#lib/components/app-select.svelte';
 	import MediaTagFilter from '#lib/components/media-tag-filter.svelte';
@@ -381,27 +382,18 @@
 						void loadMedia();
 					}}
 				>
-					<div class="relative min-w-0 flex-1">
-						{#if loading}
-							<ProtectedIcon
-								icon="loading"
-								class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground motion-reduce:animate-none"
-							/>
-						{:else}
-							<ThemeIcon
-								role="search"
-								class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-							/>
-						{/if}
-						<Input
+					<InputGroup.Root class="min-w-0 flex-1">
+						<InputGroup.Addon>
+							{#if loading}<Spinner />{:else}<ThemeIcon role="search" />{/if}
+						</InputGroup.Addon>
+						<InputGroup.Input
 							bind:value={search}
 							type="search"
 							enterkeyhint="search"
-							class="ps-9"
 							placeholder={m.image_editor_search_media()}
 							aria-label={m.image_editor_search_media()}
 						/>
-					</div>
+					</InputGroup.Root>
 					<Popover.Root>
 						<Popover.Trigger>
 							{#snippet child({ props })}
@@ -429,7 +421,6 @@
 										{#each [{ value: 'all' as const, label: m.media_all_types() }, ...typeFilters] as typeFilter (typeFilter.value)}
 											<Button
 												variant={mediaType === typeFilter.value ? 'secondary' : 'ghost'}
-												size="sm"
 												class="min-w-11 shrink-0 rounded-full"
 												aria-pressed={mediaType === typeFilter.value}
 												onclick={() => {
@@ -488,7 +479,7 @@
 						{#each media as item (item.id)}
 							<button
 								type="button"
-								class="group relative aspect-square overflow-hidden rounded-lg border bg-muted text-start focus-visible:ring-2 focus-visible:ring-ring {selectedIDs.includes(
+								class="group relative aspect-square overflow-hidden rounded-lg border bg-muted text-start outline-none focus-visible:ring-3 focus-visible:ring-ring/50 {selectedIDs.includes(
 									item.id
 								)
 									? 'ring-2 ring-primary'
@@ -509,10 +500,7 @@
 										{#snippet noStill()}
 											<div class="flex size-full items-center justify-center">
 												{#if item.processing_status === 'processing'}
-													<ProtectedIcon
-														icon="loading"
-														class="size-6 animate-spin text-muted-foreground motion-reduce:animate-none"
-													/>
+													<Spinner class="size-6 text-muted-foreground" />
 												{:else}
 													<ThemeIcon role="video" class="size-7 text-muted-foreground" />
 												{/if}
@@ -582,10 +570,7 @@
 			<div class="flex flex-col-reverse gap-2 border-t px-4 py-3 sm:flex-row sm:justify-end">
 				<Button variant="ghost" onclick={() => (open = false)}>{m.common_cancel()}</Button>
 				<Button onclick={confirm} disabled={actionLoading || selectedIDs.length === 0}>
-					{#if actionLoading}<ProtectedIcon
-							icon="loading"
-							class="animate-spin motion-reduce:animate-none"
-						/>{/if}
+					{#if actionLoading}<Spinner />{/if}
 					{m.media_picker_add_media()}
 				</Button>
 			</div>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// One setting: what it is at the start, its control at the end.
 	import type { Snippet } from 'svelte';
+	import * as Field from '@openpost/ui/components/field';
 
 	let {
 		label,
@@ -37,24 +38,24 @@
 </script>
 
 <div data-slot="setting-row" data-testid={testId}>
-	<div data-slot="setting-line">
+	<Field.Root orientation="horizontal" data-slot="setting-line">
 		{@render lead?.()}
-		<div data-slot="setting-text">
+		<Field.Content data-slot="setting-text">
 			<div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
 				{#if controlId}
-					<label id={labelId} for={controlId} class="min-w-0 font-medium break-words">{label}</label
+					<Field.Label id={labelId} for={controlId} class="min-w-0 break-words">{label}</Field.Label
 					>
 				{:else}
-					<p id={labelId} class="min-w-0 font-medium break-words">{label}</p>
+					<Field.Title id={labelId} class="min-w-0 break-words">{label}</Field.Title>
 				{/if}
 				{@render badge?.()}
 			</div>
 			{#if description}
-				<p id={descriptionId} class="break-words text-muted-foreground">{description}</p>
+				<Field.Description id={descriptionId} class="break-words">{description}</Field.Description>
 			{/if}
 			{@render about?.()}
-		</div>
+		</Field.Content>
 		{#if children}<div data-slot="setting-control">{@render children()}</div>{/if}
-	</div>
+	</Field.Root>
 	{@render below?.()}
 </div>

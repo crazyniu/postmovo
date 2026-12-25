@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: the composer's text format menu. Networks show plain
 	// text, so formats are Unicode characters; each item shows how it looks.
+	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { m } from '#lib/paraglide/messages.js';
 	import { formatText, type TextFormat } from './unicode-format.ts';
@@ -35,14 +36,14 @@
 <DropdownMenu.Root onOpenChange={(open) => open && (selected = hasSelection())}>
 	<DropdownMenu.Trigger {disabled}>
 		{#snippet child({ props })}
-			<button
+			<Button
+				variant="ghost"
+				size="icon-sm"
 				{...props}
-				type="button"
-				data-slot="content-tool"
-				class="font-serif font-semibold"
+				class="font-serif font-semibold text-muted-foreground"
 				aria-label={m.postmovo_format_text()}
 				title={m.postmovo_format_text()}
-				data-testid="composer-format">Aa</button
+				data-testid="composer-format">Aa</Button
 			>
 		{/snippet}
 	</DropdownMenu.Trigger>

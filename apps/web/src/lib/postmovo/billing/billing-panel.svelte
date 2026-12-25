@@ -270,7 +270,7 @@
 				>
 					{#snippet actions()}
 						{#if plan.canManage && plan.subscribed}
-							<Button variant="outline" size="sm" disabled={working} onclick={updatePaymentMethod}
+							<Button variant="outline" disabled={working} onclick={updatePaymentMethod}
 								>{m.common_update_payment_method()}</Button
 							>
 						{/if}
@@ -299,7 +299,6 @@
 					{#if plan.endsAt && plan.canManage && plan.subscribed}
 						<Button
 							variant="outline"
-							size="sm"
 							class="[@media(pointer:coarse)]:min-h-11"
 							disabled={working}
 							onclick={keep}
@@ -318,7 +317,6 @@
 						</div>
 						<Button
 							variant="outline"
-							size="sm"
 							class="[@media(pointer:coarse)]:min-h-11"
 							disabled={working}
 							onclick={updatePaymentMethod}
@@ -338,7 +336,6 @@
 						{#if plan.canStart}
 							<Button
 								variant="outline"
-								size="sm"
 								class="[@media(pointer:coarse)]:min-h-11"
 								onclick={() => (starting = true)}
 								data-testid="billing-start">{m.postmovo_plan_pay_now()}</Button
@@ -361,7 +358,6 @@
 						</div>
 						{#if plan.canManage}
 							<Button
-								variant="focal"
 								class="[@media(pointer:coarse)]:min-h-11"
 								disabled={claiming}
 								onclick={plan.trialAtCheckout ? () => planDialog.show() : startTrial}
@@ -389,7 +385,6 @@
 					{#if crowded && plan.canManage}
 						<Button
 							variant="outline"
-							size="sm"
 							class="[@media(pointer:coarse)]:min-h-11"
 							onclick={() => (choosing = true)}
 							data-testid="billing-channels-choose">{m.postmovo_composer_channels_choose()}</Button
@@ -397,7 +392,6 @@
 					{/if}
 					<Button
 						variant="outline"
-						size="sm"
 						class="[@media(pointer:coarse)]:min-h-11"
 						href={resolveAppPath('/connections')}>{m.postmovo_billing_manage_channels()}</Button
 					>
@@ -423,7 +417,6 @@
 						{#if xLinkPack}
 							<Button
 								variant="outline"
-								size="sm"
 								class="[@media(pointer:coarse)]:min-h-11"
 								onclick={() => planDialog.show('x-links')}
 								data-testid="billing-x-links-add"
@@ -442,7 +435,6 @@
 					</div>
 					<Button
 						variant="outline"
-						size="sm"
 						class="[@media(pointer:coarse)]:min-h-11"
 						href={resolveAppPath('/members')}>{m.postmovo_billing_manage_team()}</Button
 					>
@@ -459,7 +451,7 @@
 			<p class="text-sm text-muted-foreground">
 				{m.postmovo_billing_need_help()}
 				<a
-					class="font-medium text-primary underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+					class="font-medium text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 					href={SUPPORT_URL}>{m.postmovo_billing_talk_support()}</a
 				>
 			</p>
@@ -487,7 +479,6 @@
 						/>
 						<Button
 							type="submit"
-							variant="focal"
 							class="[@media(pointer:coarse)]:min-h-11"
 							disabled={!emailDirty || savingEmail}
 							data-testid="billing-email-save">{m.common_save()}</Button

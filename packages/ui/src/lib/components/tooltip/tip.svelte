@@ -11,6 +11,7 @@
 	import Root from './tooltip.svelte';
 	import Trigger from './tooltip-trigger.svelte';
 	import Content from './tooltip-content.svelte';
+	import { Kbd } from '../kbd/index.js';
 
 	type TriggerProps = Parameters<NonNullable<TooltipPrimitive.TriggerProps['child']>>[0]['props'];
 
@@ -38,7 +39,7 @@
 	let open = $state(false);
 
 	// Omitted, not set to undefined: a spread undefined would still erase the control's own
-	// data-slot, which theme recipes select on, and its own data-disabled. The tooltip's
+	// data-slot, which styles select on, and its own data-disabled. The tooltip's
 	// data-disabled describes the tooltip, not the control.
 	function controlProps(props: TriggerProps): TriggerProps {
 		const {
@@ -61,7 +62,7 @@
 	<Content {side} class={hint ? 'max-w-64 flex-col items-start gap-0.5' : undefined}>
 		<span class="flex items-center gap-1.5">
 			<span>{label}</span>
-			{#if shortcut}<span class="text-background/70 tabular-nums">{shortcut}</span>{/if}
+			{#if shortcut}<Kbd>{shortcut}</Kbd>{/if}
 		</span>
 		{#if hint}<span class="text-background/75">{hint}</span>{/if}
 	</Content>

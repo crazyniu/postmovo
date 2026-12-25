@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The posts of the period, the best first. A column's head sorts by it, a row
 	// opens the post's details.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { createInfiniteQuery } from '@tanstack/svelte-query';
 	import { analyticsOverviewQueryOptions, type AnalyticsSort } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
@@ -96,11 +97,7 @@
 </script>
 
 {#snippet post(row: Content)}
-	<button
-		type="button"
-		class="flex w-full min-w-0 items-center gap-2 rounded-sm text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		onclick={() => open(row)}
-	>
+	<CellButton class="flex w-full items-center gap-2" onclick={() => open(row)}>
 		<PlatformTile platform={row.platform} glyph={12} class="size-4.5 shrink-0 rounded-sm" />
 		<span class="min-w-0 flex-1">
 			<span dir="auto" class="block truncate">{nameOf(row)}</span>
@@ -108,7 +105,7 @@
 				>{accountName(row.account_id)} · {formatDay(row.published_at)}</span
 			>
 		</span>
-	</button>
+	</CellButton>
 {/snippet}
 {#snippet arrow()}
 	<ThemeIcon role="chevron-right" class="size-4 text-muted-foreground" />

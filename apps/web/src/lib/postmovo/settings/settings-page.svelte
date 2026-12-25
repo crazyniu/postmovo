@@ -166,7 +166,7 @@
 {#snippet backToMenu()}
 	<Button
 		variant="ghost"
-		size="icon-sm"
+		size="icon"
 		class="-ms-2 -me-1"
 		aria-label={m.common_settings()}
 		href={resolveAppPath('/settings')}
@@ -209,7 +209,7 @@
 				{#if panelError}
 					<InlineNotice tone="error" message={panelError}>
 						{#snippet actions()}
-							<Button variant="outline" size="sm" onclick={() => window.location.reload()}
+							<Button variant="outline" onclick={() => window.location.reload()}
 								>{m.common_refresh()}</Button
 							>
 						{/snippet}
@@ -217,7 +217,7 @@
 				{:else if workspaceSettingsRequired && workspaceCtx.settingsError}
 					<InlineNotice tone="error" message={m.settings_workspace_load_failed()}>
 						{#snippet actions()}
-							<Button variant="outline" size="sm" onclick={() => void workspaceCtx.loadSettings()}>
+							<Button variant="outline" onclick={() => void workspaceCtx.loadSettings()}>
 								{m.common_retry()}</Button
 							>
 						{/snippet}
@@ -226,11 +226,7 @@
 					{#if workspaceSettingsRequired && workspaceCtx.settingsBackgroundError}
 						<InlineNotice tone="warning" message={m.settings_workspace_load_failed()}>
 							{#snippet actions()}
-								<Button
-									variant="outline"
-									size="sm"
-									onclick={() => void workspaceCtx.loadSettings()}
-								>
+								<Button variant="outline" onclick={() => void workspaceCtx.loadSettings()}>
 									{m.common_retry()}
 								</Button>
 							{/snippet}

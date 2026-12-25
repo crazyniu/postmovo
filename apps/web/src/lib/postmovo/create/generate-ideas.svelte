@@ -125,11 +125,11 @@
 				<Button variant="outline" disabled={loading || saving} onclick={generate}
 					>{m.common_retry()}</Button
 				>
-				<Button variant="focal" disabled={saving || kept.length === 0} onclick={add}
+				<Button disabled={saving || kept.length === 0} onclick={add}
 					>{m.postmovo_ideas_add({ count: kept.length })}</Button
 				>
 			{:else}
-				<Button variant="focal" disabled={loading} onclick={generate}>
+				<Button disabled={loading} onclick={generate}>
 					<ThemeIcon role={loading ? 'refresh' : 'sparkles'} class="size-4" />{loading
 						? m.meme_generator_generating()
 						: m.common_generate()}

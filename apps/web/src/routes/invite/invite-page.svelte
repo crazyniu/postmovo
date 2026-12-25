@@ -329,19 +329,17 @@
 	{#if invitationKey}
 		<Button
 			variant="outline"
-			size="sm"
 			onclick={() => acceptInvitation(invitationKey, true)}
 			disabled={loading}>{m.common_retry()}</Button
 		>
 	{:else}
-		<Button variant="outline" size="sm" href={resolve('/')}>{m.auth_account_deleted_home()}</Button>
+		<Button variant="outline" href={resolve('/')}>{m.auth_account_deleted_home()}</Button>
 	{/if}
 {/snippet}
 
 {#snippet retryWorkspaceRefresh()}
 	<Button
 		variant="outline"
-		size="sm"
 		onclick={() =>
 			acceptedWorkspaceRefreshContext &&
 			void refreshAcceptedWorkspace(acceptedWorkspaceRefreshContext)}

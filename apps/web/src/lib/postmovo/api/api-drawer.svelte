@@ -2,6 +2,7 @@
 	// What the API does with the things on a page: a start for an assistant or an
 	// editor, then the page's operations with a request each to copy.
 	import type { Snippet } from 'svelte';
+	import * as Card from '@openpost/ui/components/card';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Drawer from '@openpost/ui/components/drawer';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -54,7 +55,7 @@
 			<AiBox {prompt} server={mcpAddress.current} />
 			{@render children?.()}
 			{#if listed.endpoints.length}
-				<div data-slot="endpoint-list">
+				<Card.Root data-slot="endpoint-list">
 					{#each listed.endpoints as endpoint (endpoint.operation)}
 						<EndpointRow
 							{endpoint}
@@ -63,7 +64,7 @@
 							bind:language
 						/>
 					{/each}
-				</div>
+				</Card.Root>
 			{/if}
 		</Drawer.Body>
 		<Drawer.Footer>

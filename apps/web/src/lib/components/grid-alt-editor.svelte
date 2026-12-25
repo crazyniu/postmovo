@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { Button } from '@openpost/ui/components/button';
+	import { Label } from '@openpost/ui/components/label';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Textarea } from '@openpost/ui/components/textarea';
 	import { m } from '#lib/paraglide/messages.js';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 
 	interface Props {
 		value: string;
@@ -41,11 +42,14 @@
 </script>
 
 <div class="space-y-1.5">
-	<div data-slot="form-section-label">
-		<label for={fieldId}>{m.media_alt_text()}</label>
+	<div class="flex items-center justify-between gap-2">
+		<Label for={fieldId}>{m.media_alt_text()}</Label>
 		{#if maxLength}
-			<span class={['text-xs tabular-nums', exceedsMaxLength && 'text-destructive']}
-				>{charCount}/{maxLength}</span
+			<span
+				class={[
+					'text-xs tabular-nums',
+					exceedsMaxLength ? 'text-destructive' : 'text-muted-foreground'
+				]}>{charCount}/{maxLength}</span
 			>
 		{/if}
 	</div>
@@ -64,18 +68,15 @@
 	{:else if captionFailed && onRetryCaption}
 		<div class="flex flex-wrap items-center gap-2 text-destructive" aria-live="polite">
 			<span>{m.compose_alt_text_generation_failed()}</span>
-			<Button size="sm" variant="link" onclick={onRetryCaption}>{m.common_retry()}</Button>
+			<Button variant="link" onclick={onRetryCaption}>{m.common_retry()}</Button>
 		</div>
 	{/if}
 	{#if onCommit && canEdit && dirty}
-		<Button size="sm" variant="outline" onclick={onCommit} disabled={saving}>
-			{#if saving}<ProtectedIcon
-					icon="loading"
-					class="animate-spin motion-reduce:animate-none"
-				/>{/if}
+		<Button variant="outline" onclick={onCommit} disabled={saving}>
+			{#if saving}<Spinner />{/if}
 			{m.media_save_alt()}
 		</Button>
 	{:else if onDone}
-		<Button size="sm" variant="outline" onclick={onDone}>{m.common_done()}</Button>
+		<Button variant="outline" onclick={onDone}>{m.common_done()}</Button>
 	{/if}
 </div>

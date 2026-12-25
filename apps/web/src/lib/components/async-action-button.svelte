@@ -4,12 +4,12 @@
 
 <script lang="ts">
 	import { Button, type ButtonProps } from '@openpost/ui/components/button';
-	import type { ThemeIconRole } from '@openpost/ui/themes/contracts';
+	import type { ThemeIconRole } from '@openpost/ui/themes/index';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import ActionLabel, { type ActionFace } from './action-label.svelte';
 
 	type Props = Pick<HTMLButtonAttributes, 'class' | 'type' | 'title' | 'disabled' | 'onclick'> &
-		Pick<ButtonProps, 'variant' | 'intent' | 'size'> & {
+		Pick<ButtonProps, 'variant' | 'size'> & {
 			'data-testid'?: string;
 			state?: AsyncActionState;
 			label: string;

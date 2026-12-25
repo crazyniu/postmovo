@@ -87,7 +87,6 @@
 				<Button
 					type="button"
 					variant="outline"
-					size="sm"
 					class="h-11 gap-2 sm:h-9"
 					disabled={options.length >= maximum}
 					onclick={addOption}
@@ -98,7 +97,6 @@
 				<Button
 					type="button"
 					variant="ghost"
-					size="sm"
 					class="h-11 text-muted-foreground hover:text-destructive sm:h-9"
 					onclick={() => onChange('')}
 				>
@@ -121,7 +119,6 @@
 		{id}
 		type="button"
 		variant="outline"
-		size="sm"
 		class="mt-2 h-11 gap-2 sm:h-9"
 		onclick={() => onChange(Array(minimum).fill('').join('\n'))}
 	>

@@ -35,7 +35,7 @@
 				<Button
 					href={resolveAppPath('/publications')}
 					variant="outline"
-					size="icon-xs"
+					size="icon-sm"
 					aria-label={m.common_close()}
 					data-testid="composer-frame-close"
 				>

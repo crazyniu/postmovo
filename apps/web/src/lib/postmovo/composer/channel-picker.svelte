@@ -4,8 +4,9 @@
 	// tick and untick, and to connect another. A dot marks a chosen channel with
 	// something to fix. Upstream's Social Sets appear as Buffer's channel
 	// groups, a menu at the end of the row, for people who can see them.
+	import { Button } from '@openpost/ui/components/button';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
-	import { Input } from '@openpost/ui/components/input';
+	import * as InputGroup from '@openpost/ui/components/input-group';
 	import * as Popover from '@openpost/ui/components/popover';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
@@ -87,7 +88,7 @@
 			title={[name, ...issues, note, m.postmovo_composer_channel_remove()]
 				.filter(Boolean)
 				.join(' · ')}
-			class="group/chosen relative shrink-0 rounded-full transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed [@media(pointer:coarse)]:p-1"
+			class="group/chosen relative shrink-0 rounded-full transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed [@media(pointer:coarse)]:p-1"
 			onclick={() => props.onToggle(account)}
 			data-testid="composer-channel"
 		>
@@ -113,49 +114,44 @@
 	<Popover.Root bind:open onOpenChange={(next) => next || (search = '')}>
 		<Popover.Trigger>
 			{#snippet child({ props: trigger })}
-				<button
+				<Button
+					variant="outline"
+					size={chosen.length > 0 ? 'icon-lg' : 'lg'}
 					{...trigger}
-					type="button"
 					disabled={props.disabled}
-					class={[
-						'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border bg-background text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed data-[state=open]:border-primary/60 data-[state=open]:text-foreground max-md:order-first [@media(pointer:coarse)]:h-11',
-						chosen.length > 0 ? 'w-9 [@media(pointer:coarse)]:w-11' : 'px-3'
-					]}
+					class="text-muted-foreground max-md:order-first"
 					aria-label={m.postmovo_composer_channels_choose()}
 					title={chosen.length > 0 ? m.postmovo_composer_channels_choose() : undefined}
 					data-testid="composer-channels-open"
 				>
 					<ThemeIcon role="add" class="size-4" />
 					{#if chosen.length === 0}<span>{m.postmovo_composer_channels_choose()}</span>{/if}
-				</button>
+				</Button>
 			{/snippet}
 		</Popover.Trigger>
 		<Popover.Content align="start" class="w-80 p-2" data-testid="composer-channels-list">
-			<div class="relative">
-				<ThemeIcon
-					role="search"
-					class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-				/>
-				<Input
+			<InputGroup.Root>
+				<InputGroup.Addon><ThemeIcon role="search" /></InputGroup.Addon>
+				<InputGroup.Input
 					bind:value={search}
-					class="ps-9"
 					aria-label={m.postmovo_composer_channels_search()}
 					placeholder={m.postmovo_composer_channels_search()}
 					data-testid="composer-channels-search"
 				/>
-			</div>
+			</InputGroup.Root>
 			<div class="flex items-center justify-between px-2 pt-3 pb-1">
 				<span class="text-sm text-muted-foreground">{m.postmovo_sidebar_channels()}</span>
 				{#if accounts.length > 1 && !search.trim()}
-					<button
-						type="button"
-						class="rounded-sm text-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+					<Button
+						variant="link"
+						size="sm"
+						class="px-0"
 						disabled={props.disabled}
 						onclick={toggleAll}
 						data-testid="composer-channels-all"
 					>
 						{allChosen ? m.media_deselect_all() : m.common_select_all()}
-					</button>
+					</Button>
 				{/if}
 			</div>
 			<ul class="max-h-72 overflow-y-auto" aria-label={m.postmovo_sidebar_channels()}>
@@ -166,7 +162,7 @@
 					{@const issues = on ? (props.accountIssues?.[account.id] ?? []) : []}
 					<li>
 						<label
-							class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-navigation-hover has-focus-visible:ring-2 has-focus-visible:ring-ring"
+							class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
 						>
 							<SocialAccountAvatar
 								name={socialAccountName(account)}
@@ -204,17 +200,16 @@
 				{/each}
 			</ul>
 			{#if onConnect}
-				<button
-					type="button"
-					class="mt-1 flex w-full items-center gap-3 rounded-lg border-t px-2 py-2.5 text-start text-sm font-medium hover:bg-navigation-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				<Button
+					variant="ghost"
+					size="lg"
+					class="mt-1 w-full justify-start"
 					onclick={connect}
 					data-testid="composer-channels-connect"
 				>
-					<span class="flex size-8 items-center justify-center rounded-lg border">
-						<ThemeIcon role="add" class="size-4" />
-					</span>
+					<ThemeIcon role="add" />
 					{m.postmovo_sidebar_connect_channel()}
-				</button>
+				</Button>
 			{/if}
 		</Popover.Content>
 	</Popover.Root>

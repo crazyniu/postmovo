@@ -75,7 +75,7 @@
 				<Button type="button" variant="outline" onclick={() => (open = false)}
 					>{m.common_cancel()}</Button
 				>
-				<Button type="submit" variant="focal" disabled={adding !== '' || !address.trim()}
+				<Button type="submit" disabled={adding !== '' || !address.trim()}
 					>{m.postmovo_feeds_add()}</Button
 				>
 			</Drawer.Footer>

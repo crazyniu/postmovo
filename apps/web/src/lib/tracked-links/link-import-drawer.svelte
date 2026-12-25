@@ -154,7 +154,6 @@
 				>{m.common_cancel()}</Button
 			>
 			<AsyncActionButton
-				intent="primary"
 				state={busy ? 'pending' : 'idle'}
 				disabled={pending <= 0}
 				label={m.links_import_action()}

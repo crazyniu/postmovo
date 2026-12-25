@@ -1,14 +1,15 @@
 <script lang="ts">
-	// PostMovo fork: a titled box of rows.
+	// PostMovo fork: a titled card of rows.
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
+	import * as Card from '../card/index.js';
 
 	let {
 		title = '',
 		tools,
 		children,
 		...restProps
-	}: Omit<HTMLAttributes<HTMLElement>, 'title'> & {
+	}: Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
 		title?: string;
 		/** At the end of the title's line. */
 		tools?: Snippet;
@@ -16,12 +17,17 @@
 	const titleId = $props.id();
 </script>
 
-<section data-slot="panel" aria-labelledby={title ? titleId : undefined} {...restProps}>
+<Card.Root
+	size="sm"
+	role={title ? 'region' : undefined}
+	aria-labelledby={title ? titleId : undefined}
+	{...restProps}
+>
 	{#if title}
-		<div data-slot="panel-title">
-			<h3 id={titleId}>{title}</h3>
-			{@render tools?.()}
-		</div>
+		<Card.Header>
+			<Card.Title id={titleId} role="heading" aria-level={3}>{title}</Card.Title>
+			{#if tools}<Card.Action>{@render tools()}</Card.Action>{/if}
+		</Card.Header>
 	{/if}
-	<div data-slot="panel-body">{@render children?.()}</div>
-</section>
+	<Card.Content>{@render children?.()}</Card.Content>
+</Card.Root>

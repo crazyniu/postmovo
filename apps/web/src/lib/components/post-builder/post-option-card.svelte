@@ -132,7 +132,7 @@
 	<div class="flex flex-wrap items-center gap-1">
 		{#if plan}<Button
 				variant="ghost"
-				size="xs"
+				size="sm"
 				class="px-1"
 				onclick={() => {
 					if (account) {
@@ -143,7 +143,7 @@
 			>
 		{/if}
 		<Button
-			size="xs"
+			size="sm"
 			variant={prominent ? 'default' : 'outline'}
 			class="ms-auto px-2"
 			onclick={() => onUse(option)}

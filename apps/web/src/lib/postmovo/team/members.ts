@@ -111,7 +111,7 @@ export function isLastAdmin(members: readonly TeamMember[], member: TeamMember):
 
 interface InvitationState {
 	label: string;
-	tone: 'neutral' | 'warning';
+	tone: 'secondary' | 'warning';
 	hint?: string;
 }
 
@@ -132,7 +132,7 @@ export function invitationState(status: WorkspaceInvitation['status']): Invitati
 				hint: m.settings_invitation_delivery_action()
 			};
 		default:
-			return { label: m.common_pending(), tone: 'neutral' };
+			return { label: m.common_pending(), tone: 'secondary' };
 	}
 }
 

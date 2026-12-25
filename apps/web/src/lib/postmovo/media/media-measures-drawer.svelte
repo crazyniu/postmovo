@@ -112,9 +112,7 @@
 					onclick={() => Object.assign(draft, measuresOf(defaultAdvancedFilters()))}
 					>{m.common_reset()}</Button
 				>
-				<Button type="submit" variant="focal" disabled={sizeWrong || dateWrong}
-					>{m.common_apply_filters()}</Button
-				>
+				<Button type="submit" disabled={sizeWrong || dateWrong}>{m.common_apply_filters()}</Button>
 			</Drawer.Footer>
 		</form>
 	</Drawer.Content>

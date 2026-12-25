@@ -688,7 +688,7 @@
 					{#if accounts.error}
 						<InlineNotice tone="error" message={m.postmovo_channels_load_failed()}>
 							{#snippet actions()}
-								<Button variant="outline" size="sm" onclick={() => void accounts.refetch()}>
+								<Button variant="outline" onclick={() => void accounts.refetch()}>
 									{m.common_retry()}
 								</Button>
 							{/snippet}
@@ -721,7 +721,6 @@
 								<Button
 									type="button"
 									variant="outline"
-									size="sm"
 									onclick={openAttachments}
 									disabled={active || using || uploading || assets.length >= 10}
 								>
@@ -733,7 +732,6 @@
 									<Button
 										type="button"
 										variant="ghost"
-										size="sm"
 										disabled={active || using || uploading || assets.length >= 10}
 										onclick={() => {
 											setAssets([...assets, ...missingAssets.slice(0, 10 - assets.length)]);
@@ -756,7 +754,6 @@
 											<Button
 												type="button"
 												variant="ghost"
-												size="sm"
 												class="ms-auto"
 												disabled={active || using || discovering || !selectedAccounts.length}
 												onclick={() => void discover()}
@@ -949,7 +946,6 @@
 							<p class="line-clamp-2 text-sm text-muted-foreground">{idea}</p>
 							{#if !build?.series_origin}<Button
 									variant="ghost"
-									size="sm"
 									onclick={() => (editingIdea = true)}
 									disabled={using}>{m.common_edit()}</Button
 								>{/if}
@@ -957,26 +953,21 @@
 					{#if error}<InlineNotice tone="error" message={error}
 							>{#snippet actions()}{#if handoffAccountRecovery}<Button
 										variant="ghost"
-										size="sm"
 										href={resolveAppPath('/connections')}
 										onclick={() => (ideate.open = false)}>{m.postmovo_sidebar_channels()}</Button
 									>{:else if build?.state === 'failed'}<Button
 										variant="ghost"
-										size="sm"
 										onclick={() => void retry()}>{m.common_retry()}</Button
 									>{:else if restoringBuildId && !build}<Button
 										variant="ghost"
-										size="sm"
 										onclick={() => void retryRestore()}
 										disabled={busy}>{m.common_retry()}</Button
 									>{:else if recovery.length}<Button
 										variant="ghost"
-										size="sm"
 										onclick={() => void recoverEdits().catch(() => undefined)}
 										>{m.common_retry()}</Button
 									>{:else if pendingEdits.size > 0}<Button
 										variant="ghost"
-										size="sm"
 										onclick={() => {
 											error = '';
 											void flushEdits().catch((cause) => {
@@ -985,7 +976,6 @@
 										}}>{m.common_retry()}</Button
 									>{:else if build && active}<Button
 										variant="ghost"
-										size="sm"
 										onclick={() => {
 											error = '';
 											void poll(build!.id, scope());
@@ -996,7 +986,7 @@
 							class="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 rounded-lg border p-4"
 						>
 							<p class="text-sm" role="status">{progress}</p>
-							{#if build}<Button variant="ghost" size="sm" onclick={() => void cancel()}
+							{#if build}<Button variant="ghost" onclick={() => void cancel()}
 									>{m.common_cancel()}</Button
 								>{/if}
 						</div>{/if}

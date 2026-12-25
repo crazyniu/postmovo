@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { Spinner } from '@openpost/ui/components/spinner';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { page, type ReadonlyURL } from '$app/state';
@@ -459,14 +460,14 @@
 				class="-mt-2 mb-5 flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-muted-foreground"
 			>
 				{m.postmovo_consent_signed_in_as({ email: authState.user.email })} ·
-				<button
-					type="button"
-					class="inline-flex min-h-11 items-center font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				<Button
+					variant="link"
+					class="px-0"
 					onclick={switchAccount}
 					disabled={switchingAccount || submitting}
 				>
 					{m.postmovo_consent_switch_account()}
-				</button>
+				</Button>
 			</p>
 		{/if}
 
@@ -527,18 +528,17 @@
 				disabled={submitting}
 			>
 				{#if pendingDecision === false}
-					<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+					<Spinner />
 				{/if}
 				{pendingDecision === false ? m.oauth_authorize_denying() : m.common_cancel()}
 			</Button>
 			<Button
-				variant="focal"
 				class="h-11 w-full gap-2 sm:flex-1"
 				onclick={() => submit(true)}
 				disabled={submitting || !selectedOAuthWorkspaceScope}
 			>
 				{#if pendingDecision === true}
-					<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+					<Spinner />
 				{/if}
 				{pendingDecision === true
 					? m.oauth_authorize_authorizing()
@@ -581,9 +581,9 @@
 				<p class="text-sm font-medium">{m.common_requested_access()}</p>
 				<div class="flex flex-wrap gap-2">
 					{#each scopes as scope (scope)}
-						<Badge>{scope}</Badge>
+						<Badge variant="secondary">{scope}</Badge>
 					{:else}
-						<Badge>mcp:full</Badge>
+						<Badge variant="secondary">mcp:full</Badge>
 					{/each}
 				</div>
 			</div>
@@ -621,10 +621,7 @@
 						{#if selectedWorkspaceIDs.includes(workspace.id)}
 							<div class="mt-3 space-y-2 border-t ps-7 pt-3">
 								{#if accountLoadingByWorkspace[workspace.id]}
-									<ProtectedIcon
-										icon="loading"
-										class="size-4 animate-spin motion-reduce:animate-none"
-									/>
+									<Spinner />
 								{:else if accountErrorByWorkspace[workspace.id]}
 									<InlineNotice tone="error" message={accountErrorByWorkspace[workspace.id]} />
 								{/if}
@@ -672,7 +669,7 @@
 						!externalAccountsReady}
 				>
 					{#if pendingDecision === true}
-						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+						<Spinner />
 					{:else}
 						<ThemeIcon role="security" class="h-4 w-4" />
 					{/if}
@@ -685,7 +682,7 @@
 					disabled={submitting}
 				>
 					{#if pendingDecision === false}
-						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+						<Spinner />
 					{:else}
 						<ThemeIcon role="close" class="h-4 w-4" />
 					{/if}

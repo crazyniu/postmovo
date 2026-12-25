@@ -131,7 +131,6 @@
 		<div class="flex flex-wrap justify-end gap-2">
 			<Button
 				variant="ghost"
-				size="sm"
 				onclick={() => {
 					title = '';
 					description = '';
@@ -139,12 +138,11 @@
 				}}>{m.common_reset()}</Button
 			><Button
 				variant="outline"
-				size="sm"
 				onclick={() => {
 					editing = false;
 					void tick().then(() => editButton?.focus());
 				}}>{m.common_cancel()}</Button
-			><Button size="sm" disabled={disabled || !validURL} onclick={save}>{m.common_save()}</Button>
+			><Button disabled={disabled || !validURL} onclick={save}>{m.common_save()}</Button>
 		</div>
 	</div>
 {:else}
@@ -155,7 +153,6 @@
 		</div>
 		{#if editable}<Button
 				variant="ghost"
-				size="sm"
 				class="shrink-0"
 				bind:ref={editButton}
 				{disabled}

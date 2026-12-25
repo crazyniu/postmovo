@@ -1,6 +1,5 @@
 <script lang="ts">
-	import * as Dialog from '@openpost/ui/components/dialog';
-	import { Button } from '@openpost/ui/components/button';
+	import * as AlertDialog from '@openpost/ui/components/alert-dialog';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { UnsavedChangesContext } from '#lib/unsaved-changes.svelte.ts';
 
@@ -12,34 +11,34 @@
 	const request = $derived(changes.request);
 </script>
 
-<Dialog.Root
+<AlertDialog.Root
 	open={Boolean(request)}
 	onOpenChange={(open) => {
 		if (!open) changes.answer(false);
 	}}
 >
-	<Dialog.Content showCloseButton={false} class="sm:max-w-md" data-testid="unsaved-changes-dialog">
-		<Dialog.Header>
-			<Dialog.Title>
+	<AlertDialog.Content data-testid="unsaved-changes-dialog">
+		<AlertDialog.Header>
+			<AlertDialog.Title>
 				{request?.blocking
 					? m.unsaved_changes_wait_title()
 					: (request?.labels?.title ?? m.unsaved_changes_title())}
-			</Dialog.Title>
-			<Dialog.Description>{request?.message}</Dialog.Description>
-		</Dialog.Header>
-		<Dialog.Footer>
+			</AlertDialog.Title>
+			<AlertDialog.Description>{request?.message}</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
 			{#if request?.blocking}
-				<Button class="w-full sm:w-auto" onclick={() => changes.answer(false)}>
-					{m.common_done()}
-				</Button>
+				<AlertDialog.Action onclick={() => changes.answer(false)}
+					>{m.common_done()}</AlertDialog.Action
+				>
 			{:else}
-				<Button variant="outline" class="w-full sm:w-auto" onclick={() => changes.answer(false)}>
+				<AlertDialog.Cancel>
 					{request?.labels?.keep ?? m.common_keep_editing()}
-				</Button>
-				<Button variant="destructive" class="w-full sm:w-auto" onclick={() => changes.answer(true)}>
+				</AlertDialog.Cancel>
+				<AlertDialog.Action variant="destructive" onclick={() => changes.answer(true)}>
 					{request?.labels?.discard ?? m.unsaved_changes_discard()}
-				</Button>
+				</AlertDialog.Action>
 			{/if}
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

@@ -98,7 +98,7 @@
 		/>
 	</Toolbar.Fill>
 	{#if onnew}
-		<Button variant="focal" onclick={onnew}>
+		<Button onclick={onnew}>
 			<ThemeIcon role="add" class="size-4" />{newLabel}
 		</Button>
 	{/if}

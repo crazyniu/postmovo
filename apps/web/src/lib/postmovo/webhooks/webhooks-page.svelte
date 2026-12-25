@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The workspace's endpoints: signed post events go to each. What was sent to
 	// them is in Logs.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Toolbar from '@openpost/ui/components/toolbar';
@@ -123,12 +124,7 @@
 </script>
 
 {#snippet urlCell(webhook: Webhook)}
-	<button
-		type="button"
-		class="block max-w-full truncate rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		title={webhook.url}
-		onclick={() => show(webhook)}>{webhook.url}</button
-	>
+	<CellButton title={webhook.url} onclick={() => show(webhook)}>{webhook.url}</CellButton>
 {/snippet}
 {#snippet eventsCell(webhook: Webhook)}
 	<span class="tabular-nums" title={(webhook.events ?? []).join(', ')}>{eventCount(webhook)}</span>
@@ -181,7 +177,7 @@
 						/>
 					</Toolbar.Fill>
 					<ApiButton page="webhooks" />
-					<Button variant="focal" onclick={() => show()} data-testid="webhooks-add">
+					<Button onclick={() => show()} data-testid="webhooks-add">
 						<ThemeIcon role="add" class="size-4" />{m.postmovo_webhooks_add()}
 					</Button>
 				</Toolbar.Root>

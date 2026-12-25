@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { resolve } from '$app/paths';
 	import { Button } from '@openpost/ui/components/button';
@@ -106,12 +107,7 @@
 		description={m.auth_reset_success_description()}
 		icon={successIcon}
 	>
-		<a
-			href={resolve('login')}
-			class="inline-flex h-13 w-full items-center justify-center rounded-[10px] bg-primary px-4 text-base font-medium text-primary-foreground hover:bg-primary/90"
-		>
-			{m.auth_reset_sign_in()}
-		</a>
+		<Button href={resolve('login')} class="h-13 w-full text-base">{m.auth_reset_sign_in()}</Button>
 	</AuthShell>
 {:else}
 	<AuthShell title={m.auth_reset_heading()} description={m.auth_reset_description()} logoHref="/">
@@ -161,10 +157,7 @@
 				/>
 			</div>
 			<Button type="submit" class="w-full gap-2" disabled={loading || !token}>
-				{#if loading}<ProtectedIcon
-						icon="loading"
-						class="size-4 animate-spin motion-reduce:animate-none"
-					/>{/if}
+				{#if loading}<Spinner />{/if}
 				{loading ? m.auth_reset_loading() : m.auth_reset_submit()}
 			</Button>
 		</form>

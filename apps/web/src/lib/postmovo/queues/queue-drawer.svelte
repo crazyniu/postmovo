@@ -76,14 +76,14 @@
 			{/snippet}
 			{#snippet badge()}
 				{#if pause}
-					<Badge>{m.postmovo_queue_paused_chip()}</Badge>
+					<Badge variant="secondary">{m.postmovo_queue_paused_chip()}</Badge>
 				{:else if pauses.isSuccess}
-					<Badge tone="success">{m.workflows_active()}</Badge>
+					<Badge variant="success">{m.workflows_active()}</Badge>
 				{/if}
 			{/snippet}
 			{#snippet actions()}
 				{#if canEdit && pause}
-					<Button variant="focal" disabled={resuming} onclick={() => void resume()}
+					<Button disabled={resuming} onclick={() => void resume()}
 						>{m.video_editor_queue_resume()}</Button
 					>
 				{:else if canEdit && pauses.isSuccess}

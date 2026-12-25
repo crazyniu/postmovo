@@ -3,6 +3,7 @@
 	// again here keeps every unsaved edit in memory; pending saves resume once
 	// the same account is back. Leaving for the sign-in page returns here after.
 	import { goto } from '$app/navigation';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { page } from '$app/state';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import * as Dialog from '@openpost/ui/components/dialog';
@@ -11,7 +12,6 @@
 	import { Label } from '@openpost/ui/components/label';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PasswordField from '#lib/components/password-field.svelte';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import { auth } from '#lib/stores/auth.ts';
 
@@ -131,10 +131,7 @@
 						class="w-full gap-2"
 						disabled={busy || code.trim().length < 6}
 					>
-						{#if busy}<ProtectedIcon
-								icon="loading"
-								class="size-4 animate-spin motion-reduce:animate-none"
-							/>{/if}
+						{#if busy}<Spinner />{/if}
 						{m.auth_login_verify_code()}
 					</Button>
 				</form>
@@ -159,10 +156,7 @@
 					autocomplete="current-password"
 				/>
 				<Button type="submit" class="w-full gap-2" disabled={busy || !password}>
-					{#if busy}<ProtectedIcon
-							icon="loading"
-							class="size-4 animate-spin motion-reduce:animate-none"
-						/>{/if}
+					{#if busy}<Spinner />{/if}
 					{busy ? m.auth_login_loading() : m.common_sign_in()}
 				</Button>
 			</form>

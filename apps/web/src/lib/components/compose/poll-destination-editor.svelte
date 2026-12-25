@@ -78,15 +78,11 @@
 			class="items-start"
 		/>
 		<div class="flex flex-wrap gap-2">
-			{#if native}<Button variant="outline" size="sm" onclick={() => setMode('native')}
+			{#if native}<Button variant="outline" onclick={() => setMode('native')}
 					>{m.compose_poll_native()}</Button
 				>{/if}
-			<Button variant="outline" size="sm" onclick={() => setMode('omit')}
-				>{m.compose_poll_omit()}</Button
-			>
-			<Button variant="ghost" size="sm" onclick={() => setMode('text')}
-				>{m.compose_poll_text()}</Button
-			>
+			<Button variant="outline" onclick={() => setMode('omit')}>{m.compose_poll_omit()}</Button>
+			<Button variant="ghost" onclick={() => setMode('text')}>{m.compose_poll_text()}</Button>
 		</div>
 	{:else}
 		<div class="flex flex-wrap items-center justify-between gap-2">
@@ -116,12 +112,9 @@
 		</div>
 		{#if choice.mode === 'native' || choice.mode === 'custom'}
 			<div class="flex flex-wrap items-center gap-2">
-				<Button variant="outline" size="sm" onclick={customize}>{m.compose_poll_customize()}</Button
-				>
-				{#if choice.mode === 'custom'}<Button
-						variant="ghost"
-						size="sm"
-						onclick={() => setMode('native')}>{m.compose_poll_use_shared()}</Button
+				<Button variant="outline" onclick={customize}>{m.compose_poll_customize()}</Button>
+				{#if choice.mode === 'custom'}<Button variant="ghost" onclick={() => setMode('native')}
+						>{m.compose_poll_use_shared()}</Button
 					>{/if}
 			</div>
 			{#each [{ key: 'poll_multiple', label: m.compose_poll_multiple(), checked: content.multiple ?? false, update: (multiple: boolean) => updateContent( { ...content, multiple } ) }, { key: 'poll_hide_totals', label: m.compose_poll_hide_totals(), checked: content.hide_totals ?? false, update: (hide_totals: boolean) => updateContent( { ...content, hide_totals } ) }] as field (field.key)}
@@ -139,7 +132,7 @@
 				{/if}
 			{/each}
 		{:else if choice.mode === 'legacy'}
-			<Button variant="outline" size="sm" class="w-fit" onclick={onLegacySettings}
+			<Button variant="outline" class="w-fit" onclick={onLegacySettings}
 				>{m.compose_poll_customize()}</Button
 			>
 		{:else if choice.mode === 'text'}
@@ -152,7 +145,6 @@
 		{/if}
 		{#if choice.mode === 'text' || choice.mode === 'omit'}<Button
 				variant="ghost"
-				size="sm"
 				class="w-fit"
 				onclick={onCustomizeText}>{m.compose_poll_customize_text()}</Button
 			>{/if}

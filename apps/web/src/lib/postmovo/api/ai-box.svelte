@@ -2,6 +2,7 @@
 	// The quickest way to the API: hand the job to an assistant, or connect
 	// PostMovo to the editor one works in.
 	import { Button } from '@openpost/ui/components/button';
+	import * as Card from '@openpost/ui/components/card';
 	import * as Collapsible from '@openpost/ui/components/collapsible';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -28,7 +29,12 @@
 </script>
 
 <Collapsible.Root bind:open>
-	<section data-slot="ai-box" aria-label={m.postmovo_api_ai_title()} data-testid="api-ai">
+	<Card.Root
+		role="region"
+		data-slot="ai-box"
+		aria-label={m.postmovo_api_ai_title()}
+		data-testid="api-ai"
+	>
 		<Collapsible.Trigger>
 			<ThemeIcon role="sparkles" class="size-4" />
 			<span>{m.postmovo_api_ai_title()}</span>
@@ -54,5 +60,5 @@
 				<ManualInstall {server} />
 			</div>
 		</Collapsible.Content>
-	</section>
+	</Card.Root>
 </Collapsible.Root>

@@ -6,16 +6,16 @@ Shared Svelte 5 controls, the look, local icons and styles for OpenPost and stan
 <script lang="ts">
   import { Button, Input, Textarea } from '@openpost/ui';
 </script>
-<Button intent="focal">Generate</Button>
+<Button>Generate</Button>
 ```
 
-Import `@openpost/ui/style.css` after Tailwind CSS 4. The stylesheet registers the packaged components as Tailwind sources. Consumers bundle the fonts: Inter, Geist Mono and Manrope. Import `@openpost/ui/tokens.css` alone for React or other CSS consumers that need the palette without Svelte controls.
+Import `@openpost/ui/style.css` after Tailwind CSS 4. The stylesheet registers the packaged components as Tailwind sources. Consumers bundle the fonts: Geist and Geist Mono. Import `@openpost/ui/tokens.css` alone for React or other CSS consumers that need the palette without Svelte controls.
 
 Use the `components/<name>` exports for compound controls, such as `@openpost/ui/components/dialog`. Shared controls accept standard Svelte snippets and native event props.
 
 ## Look
 
-There is one look and no theme runtime. `src/lib/themes/look` owns its colours for light and dark; `tokens.css` is generated from it with `bun scripts/generate-default-tokens.ts` in the repository root. The page sets the `dark` class for the dark scheme and puts `LOOK_ATTRIBUTES` on `<html>`, which pick the control recipes in `style.css`. `ThemeIcon` draws the local icon set by role.
+The components are shadcn-svelte's, style `nova`. `src/lib/tokens.css` holds the theme as shadcn themes write it, a `:root` and a `.dark` block; replace these two to change the look everywhere, then run `bun scripts/sync-static-ui.mjs` in the repository root. The page sets the `dark` class for the dark scheme. `page-parts.css` lays out the app's own parts and takes every colour from the theme. `ThemeIcon` draws the icon set by role.
 
 UI labels default to English. Svelte consumers call `provideUiMessages` from `messages` during root initialization to adapt labels to their localization system. Context keeps labels local to each component tree; no app-generated modules or global locale state belong in this package.
 

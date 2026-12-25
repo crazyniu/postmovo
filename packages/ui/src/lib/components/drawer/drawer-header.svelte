@@ -44,8 +44,8 @@
 		{@render tools?.()}
 		<SheetPrimitive.Close data-slot="sheet-close">
 			{#snippet child({ props })}
-				<Button {...props} variant="outline" size="icon-xs" aria-label={m.common_close()}>
-					<ThemeIcon role="close" class="size-4" />
+				<Button {...props} variant="ghost" size="icon-sm" aria-label={m.common_close()}>
+					<ThemeIcon role="close" />
 				</Button>
 			{/snippet}
 		</SheetPrimitive.Close>

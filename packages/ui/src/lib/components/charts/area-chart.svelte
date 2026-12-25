@@ -1,23 +1,23 @@
 <script lang="ts" generics="T">
-	import CartesianChart from './cartesian-chart.svelte';
+	import { curveMonotoneX } from 'd3-shape';
+	import { Area, AreaChart, LinearGradient, LineChart, type ChartState } from 'layerchart';
+	import ChartFrame from './chart-frame.svelte';
+	import ChartReadout from './chart-readout.svelte';
 	import {
-		hasValue,
-		monotonePath,
+		chartRows,
 		niceScale,
-		readValue,
+		plotSeries,
+		shownValues,
 		toFormatter,
 		type Accessor,
-		type ChartContext,
+		type ChartRow,
 		type ChartSeries,
 		type NonEmpty,
 		type Scale,
 		type ValueFormat
-	} from './cartesian.js';
+	} from './plot.js';
 
-	/**
-	 * An area chart: each series is a crisp line over a pale fill of its colour,
-	 * or only the line. A series without its first values starts later.
-	 */
+	/** Numbers over time: a line over its pale area, or several lines. */
 	let {
 		data,
 		x,
@@ -25,7 +25,7 @@
 		series,
 		fill = true,
 		dots = false,
-		legend,
+		legend = true,
 		scale: fixedScale,
 		height = 240,
 		format,
@@ -51,73 +51,71 @@
 		ariaLabel: string;
 	} = $props();
 
+	let context = $state<ChartState<ChartRow>>();
 	const formatValue = $derived(toFormatter(format, locale));
-	const values = $derived(series.map((entry) => data.map((datum) => readValue(datum, entry.value))));
-	const scale = $derived(fixedScale ?? niceScale(values.flat()));
+	const rows = $derived(chartRows(data, x, series, at));
+	const scale = $derived(fixedScale ?? niceScale(shownValues(rows)));
+	const lines = $derived(plotSeries(rows, series));
+	const labels = $derived(new Map(rows.map((row) => [row.x, row.label])));
 
-	const shapesFor = ({ xAt, yAt }: ChartContext) =>
-		series.map((entry, seriesIndex) => {
-			const row = values[seriesIndex] ?? [];
-			const points = data.flatMap((datum, index) =>
-				hasValue(datum, entry.value) ? [{ x: xAt(index), y: yAt(row[index] ?? 0) }] : []
-			);
-			const line = monotonePath(points);
-			const baseline = yAt(0);
-			const [first, last] = [points[0], points.at(-1)];
-			const area = first && last ? `${line}L${last.x} ${baseline}L${first.x} ${baseline}Z` : '';
-			return { area, color: entry.color, key: entry.label, line, points, seriesIndex };
-		});
+	/** One reading makes no line, so it shows as a point. */
+	const alone = $derived(
+		series.some((_, index) => rows.filter((row) => row.values[index] !== undefined).length === 1)
+	);
+
+	const shared = $derived({
+		data: rows.filter((row) => row.values.some((value) => value !== undefined)),
+		x: 'x',
+		xDomain: [rows[0]?.x ?? 0, rows.at(-1)?.x ?? 0],
+		yDomain: [scale.min, scale.max],
+		yNice: false,
+		series: lines,
+		seriesLayout: 'overlap' as const,
+		legend: legend && series.length > 1,
+		points: dots || alone ? { r: 4 } : false,
+		padding: { top: 8, right: 'auto' as const, bottom: 'auto' as const, left: 'auto' as const },
+		props: {
+			spline: { curve: curveMonotoneX, strokeWidth: 2 },
+			highlight: { points: { r: 5, motion: 'none' as const } },
+			xAxis: {
+				ticks: rows.map((row) => row.x),
+				// Clear of the lowest number on the other axis.
+				tickLength: 10,
+				tickOcclusion: { padding: 24 },
+				format: (value: number) => labels.get(value) ?? ''
+			},
+			yAxis: { ticks: [...scale.ticks], format: formatValue }
+		}
+	});
 </script>
 
-{#snippet marks(context: ChartContext)}
-	{#each shapesFor(context) as shape (shape.key)}
-		<g opacity={context.opacityOf(shape.seriesIndex)} class="series">
-			{#if fill}<path d={shape.area} fill={shape.color} opacity="0.2" />{/if}
-			<path
-				d={shape.line}
-				fill="none"
-				stroke={shape.color}
-				stroke-width="1.5"
-				stroke-linejoin="round"
-				stroke-linecap="round"
-			/>
-			{#each shape.points as point, index (index)}
-				{#if dots || shape.points.length === 1}
-					<circle cx={point.x} cy={point.y} r="3" fill={shape.color} />
-				{/if}
-			{/each}
-		</g>
-	{/each}
-{/snippet}
+{#snippet tooltip()}<ChartReadout {rows} {formatValue} />{/snippet}
 
-<CartesianChart
-	{data}
-	{x}
-	{at}
-	{series}
-	{scale}
-	layout="point"
-	{height}
-	{formatValue}
-	pointsAt={(index, { yAt }) =>
-		series.flatMap((entry, seriesIndex) => {
-			const datum = data[index];
-			return datum !== undefined && hasValue(datum, entry.value)
-				? [{ seriesIndex, y: yAt(values[seriesIndex]?.[index] ?? 0) }]
-				: [];
-		})}
-	{marks}
-	{legend}
-	{ariaLabel}
-/>
-
-<style>
-	.series {
-		transition: opacity 200ms ease-out;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.series {
-			transition: none;
-		}
-	}
-</style>
+<ChartFrame {rows} {series} {context} {height} {formatValue} {ariaLabel}>
+	{#if fill}
+		<AreaChart bind:context {...shared} {tooltip}>
+			{#snippet marks({ context })}
+				{#each context.series.visibleSeries as line (line.key)}
+					<LinearGradient
+						stops={[
+							[0.05, `color-mix(in oklab, ${line.color} 40%, transparent)`],
+							[0.95, `color-mix(in oklab, ${line.color} 5%, transparent)`]
+						]}
+						vertical
+					>
+						{#snippet children({ gradient })}
+							<Area
+								seriesKey={line.key}
+								curve={curveMonotoneX}
+								line={{ stroke: line.color, strokeWidth: 2 }}
+								fill={gradient}
+							/>
+						{/snippet}
+					</LinearGradient>
+				{/each}
+			{/snippet}
+		</AreaChart>
+	{:else}
+		<LineChart bind:context {...shared} {tooltip} />
+	{/if}
+</ChartFrame>

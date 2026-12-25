@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { auth } from '#lib/stores/auth.ts';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -247,11 +248,11 @@
 			<InlineNotice tone={authConfiguration ? 'warning' : 'error'} message={error} class="mb-4">
 				{#snippet actions()}
 					{#if !configurationLoading && (!authConfiguration || configurationLoadError || providerLoadError)}
-						<Button variant="outline" size="sm" onclick={() => void loadConfiguration()}>
+						<Button variant="outline" onclick={() => void loadConfiguration()}>
 							{m.common_retry()}
 						</Button>
 					{:else if emailTaken}
-						<Button variant="outline" size="sm" href={resolveAppPath(loginTarget())}>
+						<Button variant="outline" href={resolveAppPath(loginTarget())}>
 							{m.common_sign_in()}
 						</Button>
 					{/if}
@@ -350,11 +351,10 @@
 					!authConfiguration ||
 					!passwordRegistrationAllowed(authConfiguration) ||
 					(Boolean(authConfiguration?.legal_acceptance_required) && !acceptedLegal)}
-				variant="focal"
 				class="mt-2 w-full gap-2"
 			>
 				{#if isLoading}
-					<ProtectedIcon icon="loading" class="h-4 w-4 animate-spin motion-reduce:animate-none" />
+					<Spinner class="h-4 w-4" />
 					{m.auth_register_loading()}
 				{:else}
 					{m.common_create_account()}

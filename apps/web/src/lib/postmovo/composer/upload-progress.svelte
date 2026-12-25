@@ -21,7 +21,7 @@
 	<p class="line-clamp-2 text-xs text-destructive" role="alert">
 		{upload.error || m.compose_upload_failed()}
 	</p>
-	<Button variant="outline" size="sm" class="mt-1.5" onclick={onRetry}>
+	<Button variant="outline" class="mt-1.5" onclick={onRetry}>
 		<ThemeIcon role="refresh" class="size-3.5" />{m.common_retry()}
 	</Button>
 {:else}
@@ -35,6 +35,5 @@
 		class="mt-1.5 h-1"
 		fraction={upload.status === 'queued' ? 0 : upload.progress}
 		label={`${upload.file.name}: ${label}`}
-		phase={upload.stage}
 	/>
 {/if}

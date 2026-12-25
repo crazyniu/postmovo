@@ -83,7 +83,7 @@
 				{#each channels as channel (channel.id)}
 					<li>
 						<label
-							class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-navigation-hover has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:cursor-default has-disabled:hover:bg-transparent"
+							class="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:cursor-default has-disabled:hover:bg-transparent"
 						>
 							<span class="min-w-0 flex-1">
 								<AccountLine
@@ -111,9 +111,7 @@
 				message={toUserMessage(choice.error, m.postmovo_channels_load_failed())}
 			>
 				{#snippet actions()}
-					<Button variant="outline" size="sm" onclick={() => choice.refetch()}
-						>{m.common_retry()}</Button
-					>
+					<Button variant="outline" onclick={() => choice.refetch()}>{m.common_retry()}</Button>
 				{/snippet}
 			</InlineNotice>
 		{:else}
@@ -139,7 +137,6 @@
 				onclick={() => (open = false)}>{m.common_cancel()}</Button
 			>
 			<Button
-				variant="focal"
 				class="w-full sm:w-auto"
 				disabled={saving || chosen.size === 0 || chosen.size !== places}
 				onclick={save}

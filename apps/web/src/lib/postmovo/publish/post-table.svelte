@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The Posts page as a table: one line for each post with its networks, date,
 	// state and numbers. A number no network has reported shows as a dash.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { Badge } from '@openpost/ui/components/badge';
 	import ObjectActionsMenu from '#lib/components/object-actions-menu.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -60,11 +61,7 @@
 </script>
 
 {#snippet content(row: Row)}
-	<button
-		type="button"
-		class="flex w-full min-w-0 items-center gap-2 rounded-sm text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		onclick={() => onopen(row.publication)}
-	>
+	<CellButton class="flex w-full items-center gap-2" onclick={() => onopen(row.publication)}>
 		<PostPicture publication={row.publication} size={24} />
 		<span dir="auto" class="min-w-0 flex-1 truncate">{textOf(row)}</span>
 		{#if row.error || row.warning}
@@ -75,7 +72,7 @@
 				]}>{row.error || row.warning}</span
 			>
 		{/if}
-	</button>
+	</CellButton>
 {/snippet}
 {#snippet platforms(row: Row)}<PostNetworks channels={row.channels} />{/snippet}
 {#snippet date(row: Row)}
@@ -86,7 +83,7 @@
 		>
 	{:else}–{/if}
 {/snippet}
-{#snippet status(row: Row)}<Badge tone={row.tone}>{row.status}</Badge>{/snippet}
+{#snippet status(row: Row)}<Badge variant={row.tone}>{row.status}</Badge>{/snippet}
 {#snippet menu(row: Row)}
 	<ObjectActionsMenu
 		label={m.publication_menu_actions_for({ title: shortName(textOf(row)) })}

@@ -91,7 +91,7 @@
 	testId="two-step"
 >
 	{#snippet badge()}
-		<Badge tone={on ? 'success' : 'neutral'}
+		<Badge variant={on ? 'success' : 'secondary'}
 			>{on ? m.settings_configuration_enabled() : m.settings_configuration_disabled()}</Badge
 		>
 	{/snippet}
@@ -101,9 +101,7 @@
 				>{m.postmovo_settings_turn_off()}</Button
 			>
 		{:else}
-			<Button variant="focal" onclick={() => (setupOpen = true)}
-				>{m.postmovo_settings_set_up()}</Button
-			>
+			<Button onclick={() => (setupOpen = true)}>{m.postmovo_settings_set_up()}</Button>
 		{/if}
 	</SettingRow>
 	{#if on}

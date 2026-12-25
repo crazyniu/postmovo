@@ -9,19 +9,20 @@ export function preserveOpeningFocus(
   onOpenAutoFocus?.(event);
   if (event.defaultPrevented) return;
   event.preventDefault();
-  const content = getContent();
-  if (!content) return;
-  const previousFocus = content.ownerDocument.activeElement;
-  // Bits defers opening focus to a frame. A choice made before that frame
-  // must keep focus instead of being reset to the first control.
-  content.ownerDocument.defaultView?.requestAnimationFrame(() => {
-    if (getContent() !== content || !content.isConnected || content.dataset.state !== "open")
-      return;
+  const previousFocus = document.activeElement;
+  // Bits defers opening focus to a frame, and the content is bound only after
+  // this event. A choice made before that frame must keep focus instead of
+  // being reset to the first control.
+  requestAnimationFrame(() => {
+    const content = getContent();
+    if (!content?.isConnected || content.dataset.state !== "open") return;
     const active = content.ownerDocument.activeElement;
     if (content.contains(active)) return;
     // Closing a menu can restore outside focus while its dialog opens.
     // Trapped surfaces must still move focus inside after that restoration.
-    if (!trapFocus && active !== previousFocus) return;
+    // The press that opens a layer focuses its own trigger last, which is no choice either.
+    const opener = active?.getAttribute("aria-controls") === content.id;
+    if (!trapFocus && !opener && active !== previousFocus) return;
     const first = tabbable(content, { includeContainer: false, getShadowRoot: true })[0];
     (first ?? content).focus();
   });

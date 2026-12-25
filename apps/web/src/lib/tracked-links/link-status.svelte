@@ -10,7 +10,7 @@
 </script>
 
 {#if stopped}
-	<Badge tone={link.status === 'paused' ? 'warning' : 'neutral'}>{stopped}</Badge>
+	<Badge variant={link.status === 'paused' ? 'warning' : 'secondary'}>{stopped}</Badge>
 {:else}
-	<Badge tone="success">{m.workflows_active()}</Badge>
+	<Badge variant="success">{m.workflows_active()}</Badge>
 {/if}

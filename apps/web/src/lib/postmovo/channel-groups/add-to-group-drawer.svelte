@@ -107,9 +107,7 @@
 				<Button type="button" variant="outline" onclick={() => (open = false)}
 					>{m.common_cancel()}</Button
 				>
-				<Button type="submit" variant="focal" disabled={busy || !chosen.length}
-					>{m.common_save()}</Button
-				>
+				<Button type="submit" disabled={busy || !chosen.length}>{m.common_save()}</Button>
 			</Drawer.Footer>
 		</form>
 	</Drawer.Content>

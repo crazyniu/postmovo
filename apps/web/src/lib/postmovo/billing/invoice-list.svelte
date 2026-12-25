@@ -35,9 +35,7 @@
 {:else if invoices.isError && invoices.data === undefined}
 	<InlineNotice tone="error" message={m.postmovo_billing_invoices_failed()}>
 		{#snippet actions()}
-			<Button variant="outline" size="sm" onclick={() => invoices.refetch()}
-				>{m.common_retry()}</Button
-			>
+			<Button variant="outline" onclick={() => invoices.refetch()}>{m.common_retry()}</Button>
 		{/snippet}
 	</InlineNotice>
 {:else if list.length === 0}

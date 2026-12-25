@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The post as each chosen account will show it, one account at a time.
 	import type { PreviewEditing, PreviewModel } from '@openpost/social-preview';
+	import * as Card from '@openpost/ui/components/card';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { destinationAccountLabel } from '#lib/components/account-presentation.ts';
@@ -71,7 +72,7 @@
 			id="{id}-stage"
 			aria-labelledby="{id}-{shown.id}"
 		>
-			<div data-slot="preview-card">
+			<Card.Root data-slot="preview-card">
 				{#key shown.id}<ComposerPreview {model} {editor} />{/key}
 				<p data-slot="preview-status">
 					<span class="min-w-0 truncate">{status}</span>
@@ -84,7 +85,7 @@
 						>
 					{/if}
 				</p>
-			</div>
+			</Card.Root>
 		</div>
 	{:else}
 		<div data-slot="preview-stage">

@@ -80,12 +80,11 @@
 			{m.postmovo_consent_signed_in_as({ email })}
 		</p>
 		<div class="flex flex-wrap justify-center gap-1">
-			<Button variant="ghost" size="sm" disabled={busy} onclick={signOut}>
+			<Button variant="ghost" disabled={busy} onclick={signOut}>
 				{m.common_sign_out()}
 			</Button>
 			<Button
 				variant="ghost"
-				size="sm"
 				class="text-destructive hover:text-destructive"
 				disabled={busy}
 				onclick={reviewDeletion}

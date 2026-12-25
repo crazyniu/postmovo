@@ -85,7 +85,7 @@
 									>
 								</span>
 								{#if placement.shared}
-									<Badge>{m.links_shared()}</Badge>
+									<Badge variant="secondary">{m.links_shared()}</Badge>
 								{:else}
 									<span class="font-medium tabular-nums"
 										>{report?.partial && placement.clicks === 0
@@ -111,7 +111,7 @@
 	<section class="flex flex-wrap items-center justify-between gap-3 border-y py-4">
 		<p class="text-sm">{m.links_untracked()}</p>
 		{#if onreuse}
-			<Button variant="outline" size="sm" disabled={reusing} onclick={onreuse}
+			<Button variant="outline" disabled={reusing} onclick={onreuse}
 				>{m.links_use_in_new_post()}</Button
 			>
 		{/if}

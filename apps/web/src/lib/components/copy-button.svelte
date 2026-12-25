@@ -5,10 +5,7 @@
 	import type { ButtonProps } from '@openpost/ui/components/button';
 	import AsyncActionButton, { type AsyncActionState } from './async-action-button.svelte';
 
-	type Props = Pick<
-		ButtonProps,
-		'class' | 'type' | 'title' | 'disabled' | 'variant' | 'intent' | 'size'
-	> & {
+	type Props = Pick<ButtonProps, 'class' | 'type' | 'title' | 'disabled' | 'variant' | 'size'> & {
 		value: string;
 		scopeKey: string;
 		errorMessage: string;

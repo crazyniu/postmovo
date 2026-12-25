@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The same files as rows, with what people compare: kind, size, dimensions,
 	// tags, uses and day.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { formatSize, type MediaItem } from '#lib/media-presentation.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -81,11 +82,8 @@
 			><MediaPicture {media} tier="sm" /></span
 		>
 		<div class="min-w-0 flex-1">
-			<button
-				type="button"
-				class="block max-w-full truncate rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-				title={fileName(media)}
-				onclick={() => onopen(media)}><bdi>{fileName(media)}</bdi></button
+			<CellButton title={fileName(media)} onclick={() => onopen(media)}
+				><bdi>{fileName(media)}</bdi></CellButton
 			>
 			{#if progress !== null}
 				<p class="truncate text-muted-foreground">

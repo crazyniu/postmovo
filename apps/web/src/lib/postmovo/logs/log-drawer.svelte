@@ -47,7 +47,7 @@
 	<Drawer.Content data-testid="log-drawer">
 		<Drawer.Header title={entry.activity} description={logKindLabel(entry.kind)}>
 			{#snippet picture()}<IconTile icon={entry.kind === 'webhook' ? 'swap' : 'code'} />{/snippet}
-			{#snippet badge()}<Badge tone={entry.tone}>{entry.status}</Badge>{/snippet}
+			{#snippet badge()}<Badge variant={entry.tone}>{entry.status}</Badge>{/snippet}
 			{#snippet actions()}
 				<Button variant="outline" onclick={() => void copyText(everything)}>
 					<ThemeIcon role="copy" class="size-4" />{m.postmovo_logs_copy_all()}
@@ -69,7 +69,7 @@
 								<span class="min-w-0 font-mono break-all">{detail.value}</span>
 								<Button
 									variant="ghost"
-									size="icon-xs"
+									size="icon-sm"
 									aria-label={`${m.common_copy()}: ${detail.label}`}
 									title={m.common_copy()}
 									onclick={() => void copyText(detail.value)}

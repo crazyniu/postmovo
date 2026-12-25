@@ -70,7 +70,6 @@
 			/>
 			{#if body.trim() && !value.question}<Button
 					variant="ghost"
-					size="sm"
 					class="w-fit text-xs"
 					onclick={() => onChange({ ...value, question: body })}>{m.compose_poll_use_body()}</Button
 				>{/if}
@@ -105,7 +104,6 @@
 		{/each}
 		<Button
 			variant="outline"
-			size="sm"
 			class="w-fit"
 			disabled={optionConstraints?.max_items !== undefined &&
 				value.options.length >= optionConstraints.max_items}

@@ -44,7 +44,6 @@
 	role={label ? 'img' : undefined}
 	aria-label={label}
 	aria-hidden={label ? undefined : 'true'}
-	data-theme-icon={role}
 	data-mirror-rtl={MIRRORED_ROLES.has(role) ? '' : undefined}
 	{...restProps}
 >

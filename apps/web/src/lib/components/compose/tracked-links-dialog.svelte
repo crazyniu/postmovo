@@ -152,7 +152,6 @@
 										</div>
 										<Button
 											variant="ghost"
-											size="sm"
 											class="min-h-11 md:min-h-8"
 											disabled={disabled || tracking.busy}
 											onclick={() => void useOriginal(group.links)}
@@ -174,7 +173,6 @@
 						{#if tracking.domains.length && openRows.length > 1 && chosenRows.length < openRows.length}
 							<Button
 								variant="ghost"
-								size="sm"
 								class="min-h-11 md:min-h-8"
 								disabled={disabled || tracking.busy}
 								onclick={() => openRows.forEach((row) => chooseRow(row, true))}
@@ -231,7 +229,7 @@
 			{#if tracking.libraryError}
 				<InlineNotice tone="error" size="compact" message={tracking.libraryError}>
 					{#snippet actions()}
-						<Button variant="ghost" size="sm" onclick={() => void tracking.loadLibrary()}
+						<Button variant="ghost" onclick={() => void tracking.loadLibrary()}
 							>{m.common_retry()}</Button
 						>
 					{/snippet}
@@ -247,7 +245,7 @@
 				>
 					{#snippet actions()}
 						{#if tracking.library?.can_administer}
-							<Button variant="ghost" size="sm" href={resolveAppPath('/analytics/links?domains=1')}
+							<Button variant="ghost" href={resolveAppPath('/analytics/links?domains=1')}
 								>{m.compose_links_set_up_domain()}</Button
 							>
 						{/if}
@@ -313,7 +311,6 @@
 					<div class="grid gap-3">
 						<Button
 							variant="ghost"
-							size="sm"
 							class="-ms-2 min-h-11 justify-self-start md:min-h-8"
 							aria-expanded={options}
 							aria-controls="{uid}-options"

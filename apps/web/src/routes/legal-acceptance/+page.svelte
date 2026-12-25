@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { resolve } from '$app/paths';
 	import { onDestroy } from 'svelte';
 	import { get } from 'svelte/store';
@@ -147,10 +147,7 @@
 			class="w-full gap-2"
 			disabled={loading || configurationLoading || !authConfiguration?.legal_acceptance_required}
 		>
-			{#if loading}<ProtectedIcon
-					icon="loading"
-					class="size-4 animate-spin motion-reduce:animate-none"
-				/>{/if}
+			{#if loading}<Spinner />{/if}
 			{loading ? m.auth_legal_loading() : m.auth_legal_submit()}
 		</Button>
 		<Button type="button" variant="ghost" class="w-full" disabled={loading} onclick={signOut}>

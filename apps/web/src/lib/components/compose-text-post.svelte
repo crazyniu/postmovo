@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Tip } from '@openpost/ui/components/tooltip';
+	import * as Card from '@openpost/ui/components/card';
 	import { formatWallClockTime } from '#lib/relative-time.ts';
 	import {
 		accountMentionMinimumQueryLength,
@@ -94,7 +95,7 @@
 	} from '#lib/media-capabilities.ts';
 	import { workspaceCtx, type WorkspaceSwitchRequest } from '#lib/stores/workspace.svelte.ts';
 	import { getOptionalUnsavedChanges } from '#lib/unsaved-changes.svelte.ts';
-	import { Button } from '@openpost/ui/components/button';
+	import { Button, buttonVariants } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
 	import { postLanguages } from '#lib/postmovo/composer/post-languages.ts';
 	import { createChannelStanding } from '#lib/postmovo/channels/channel-standing.svelte.ts';
@@ -5149,14 +5150,15 @@
 		{#if !account && i === 0}
 			<Tip label={m.postmovo_composer_reuse()}>
 				{#snippet trigger(props)}
-					<button
+					<Button
+						variant="ghost"
+						size="icon-sm"
 						{...props}
-						type="button"
-						data-slot="content-tool"
+						class="text-muted-foreground"
 						disabled={locked}
 						aria-label={m.postmovo_composer_reuse()}
 						onclick={() => (reuseOpen = true)}
-						data-testid="composer-reuse-open"><ThemeIcon role="history" class="size-4" /></button
+						data-testid="composer-reuse-open"><ThemeIcon role="history" class="size-4" /></Button
 					>
 				{/snippet}
 			</Tip>
@@ -5180,31 +5182,32 @@
 					selectedAccounts.some((item) => supportsNativePoll(visibleSettings(item)))}
 				<Tip label={pollsWork ? m.compose_add_poll() : m.compose_poll_account_unsupported()}>
 					{#snippet trigger(props)}
-						<button
+						<Button
+							variant="ghost"
+							size="icon-sm"
 							{...props}
-							type="button"
-							data-slot="content-tool"
-							class={pollsWork ? undefined : 'opacity-50'}
+							class={['text-muted-foreground', !pollsWork && 'opacity-50']}
 							disabled={locked || accountControlLoading}
 							aria-disabled={!pollsWork}
 							aria-label={m.compose_add_poll()}
 							onclick={() => pollsWork && (pollEditorPostKey = post.key)}
-							data-testid="composer-poll"><ThemeIcon role="poll" class="size-4" /></button
+							data-testid="composer-poll"><ThemeIcon role="poll" class="size-4" /></Button
 						>
 					{/snippet}
 				</Tip>
 			{/if}
 			<Tip label={m.compose_add_post()}>
 				{#snippet trigger(props)}
-					<button
+					<Button
+						variant="ghost"
+						size="icon-sm"
 						{...props}
-						type="button"
-						data-slot="content-tool"
+						class="text-muted-foreground"
 						disabled={locked}
 						aria-label={m.compose_add_post()}
 						aria-keyshortcuts="Control+Enter Meta+Enter"
 						onclick={addPost}
-						data-testid="composer-add-post"><ThemeIcon role="add" class="size-4" /></button
+						data-testid="composer-add-post"><ThemeIcon role="add" class="size-4" /></Button
 					>
 				{/snippet}
 			</Tip>
@@ -5383,11 +5386,11 @@
 		onchange={(on) => setOwnText(account, on)}
 		testId="composer-own-text"
 	>
-		<div data-slot="content-box">
+		<Card.Root data-slot="content-box">
 			{#each joinedDescriptionKey(account) ? posts.slice(0, 1) : posts as post, i (post.key)}
 				{@render contentPart(post, i, account, 'text')}
 			{/each}
-		</div>
+		</Card.Root>
 	</SwitchRow>
 	<SwitchRow
 		label={m.postmovo_composer_own_media()}
@@ -5397,11 +5400,11 @@
 		onchange={(on) => setOwnFiles(account, on)}
 		testId="composer-own-media"
 	>
-		<div data-slot="content-box">
+		<Card.Root data-slot="content-box">
 			{#each posts as post, i (post.key)}
 				{@render contentPart(post, i, account, 'files')}
 			{/each}
-		</div>
+		</Card.Root>
 	</SwitchRow>
 {/snippet}
 
@@ -5552,7 +5555,6 @@
 						{#snippet actions()}
 							<Button
 								variant="ghost"
-								size="sm"
 								onclick={() => {
 									ai.requirementReviewId = accountID;
 									ai.requirementReviewText = posts[0]
@@ -5568,7 +5570,7 @@
 				{/if}
 
 				<FormSection label={m.settings_instance_content()} testId="composer-content">
-					<div data-slot="content-box">
+					<Card.Root data-slot="content-box">
 						<ReorderList
 							items={posts}
 							scope={`${selectedWorkspaceId}:${publicationId}`}
@@ -5580,21 +5582,25 @@
 									<div data-slot="content-part-head">
 										<button
 											type="button"
-											data-slot="content-tool"
-											class="cursor-grab active:cursor-grabbing"
+											class={buttonVariants({
+												variant: 'ghost',
+												size: 'icon-sm',
+												class: 'cursor-grab text-muted-foreground active:cursor-grabbing'
+											})}
 											aria-label={`${m.compose_thread_post({ number: i + 1 })}. ${m.common_drag_to_reorder()}`}
 											{...handle}><ThemeIcon role="drag" class="size-4" /></button
 										>
 										<span class="flex-1 text-muted-foreground"
 											>{m.compose_thread_post({ number: i + 1 })}</span
 										>
-										<button
-											type="button"
-											data-slot="content-tool"
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											class="text-muted-foreground"
 											onclick={() => removePost(i)}
 											aria-label={m.compose_remove_post()}
 											title={m.compose_remove_post()}
-											><ThemeIcon role="delete" class="size-4" /></button
+											><ThemeIcon role="delete" class="size-4" /></Button
 										>
 									</div>
 								{/if}
@@ -5602,9 +5608,9 @@
 								<div class="px-2.5 empty:hidden">{@render pollControl(post, i)}</div>
 							{/snippet}
 						</ReorderList>
-					</div>
+					</Card.Root>
 					{#if undoReorderIDs}
-						<Button variant="ghost" size="sm" class="justify-self-start" onclick={undoThreadReorder}
+						<Button variant="ghost" class="justify-self-start" onclick={undoThreadReorder}
 							>{m.interaction_reorder_undo()}</Button
 						>
 					{/if}
@@ -5632,16 +5638,16 @@
 						>
 							{#snippet actions()}
 								{#if isThread}
-									<Button variant="ghost" size="sm" onclick={ai.convertGeneratedThreadToPost}
+									<Button variant="ghost" onclick={ai.convertGeneratedThreadToPost}
 										>{m.compose_ai_convert_to_post()}</Button
 									>
 								{/if}
 								{#if ai.latestGenerationUndo && ai.latestGenerationUndo !== ai.generationUndo}
-									<Button variant="ghost" size="sm" onclick={ai.undoLatestGenerationApply}
+									<Button variant="ghost" onclick={ai.undoLatestGenerationApply}
 										>{m.common_undo()}</Button
 									>
 								{/if}
-								<Button variant="ghost" size="sm" onclick={ai.restoreIdea}
+								<Button variant="ghost" onclick={ai.restoreIdea}
 									>{m.compose_ai_restore_idea()}</Button
 								>
 							{/snippet}
@@ -5657,7 +5663,7 @@
 							onDismiss={() => (textCardNoticeDismissed = true)}
 						>
 							{#snippet actions()}
-								<Button variant="ghost" size="sm" onclick={() => openRow(textCardAccounts[0])}
+								<Button variant="ghost" onclick={() => openRow(textCardAccounts[0])}
 									>{m.text_card_customize()}</Button
 								>
 							{/snippet}
@@ -5691,7 +5697,7 @@
 									{#if accountNeedsReconnect(account)}
 										<Button
 											variant="outline"
-											size="xs"
+											size="sm"
 											href={resolveAppPath(accountRecoveryHref(account.id))}
 											data-testid="composer-account-recovery"
 											>{m.postmovo_publish_reconnect_channel()}</Button
@@ -5699,7 +5705,7 @@
 									{/if}
 									<Button
 										variant="outline"
-										size="xs"
+										size="sm"
 										disabled={isSubmitting || savingEdits}
 										onclick={() => toggleAccount(account.id)}
 										data-testid="composer-leave-out">{m.postmovo_composer_leave_out()}</Button

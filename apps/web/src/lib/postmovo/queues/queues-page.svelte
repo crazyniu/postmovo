@@ -149,13 +149,13 @@
 {/snippet}
 {#snippet status(account: SocialAccount)}
 	{#if paused.has(account.id)}
-		<Badge>{m.postmovo_queue_paused_chip()}</Badge>
+		<Badge variant="secondary">{m.postmovo_queue_paused_chip()}</Badge>
 	{:else}
-		<Badge tone="success">{m.workflows_active()}</Badge>
+		<Badge variant="success">{m.workflows_active()}</Badge>
 	{/if}
 {/snippet}
 {#snippet configure(account: SocialAccount)}
-	<Button variant="outline" size="sm" onclick={() => configureQueue(account.id)}
+	<Button variant="outline" onclick={() => configureQueue(account.id)}
 		>{m.postmovo_queues_configure()}</Button
 	>
 {/snippet}

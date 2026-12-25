@@ -101,9 +101,9 @@
 {#snippet permissionCell(key: APITokenSummary)}{scopeLabel(key.scope)}{/snippet}
 {#snippet statusCell(key: APITokenSummary)}
 	{#if key.status === 'active'}
-		<Badge tone="success">{m.workflows_active()}</Badge>
+		<Badge variant="success">{m.workflows_active()}</Badge>
 	{:else}
-		<Badge tone="warning">{m.settings_token_status_expired()}</Badge>
+		<Badge variant="warning">{m.settings_token_status_expired()}</Badge>
 	{/if}
 {/snippet}
 
@@ -159,12 +159,7 @@
 				testId="api-keys-permission"
 			/>
 			<ApiButton page="keys"><AccessPanels /></ApiButton>
-			<Button
-				variant="focal"
-				disabled={!room}
-				onclick={() => (keyOpen = true)}
-				data-testid="api-new-key"
-			>
+			<Button disabled={!room} onclick={() => (keyOpen = true)} data-testid="api-new-key">
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_home_create_key()}
 			</Button>
 		</Toolbar.Root>

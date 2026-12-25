@@ -31,7 +31,7 @@
 				{...props}
 				type="button"
 				variant="ghost"
-				size="icon-sm"
+				size="icon"
 				aria-label={label}
 				class={className}
 			>

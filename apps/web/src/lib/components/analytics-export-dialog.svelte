@@ -196,7 +196,6 @@
 					{#each formatOptions as option (option.value)}
 						<Button
 							type="button"
-							size="sm"
 							variant="ghost"
 							class={format === option.value
 								? 'h-10 bg-background text-foreground shadow-xs hover:bg-background sm:h-8'

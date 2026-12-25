@@ -21,7 +21,7 @@
 	data-slot={dataSlot}
 	class={cn(
 		!unstyled &&
-			'flex field-sizing-content min-h-16 w-full resize-none rounded-md border border-field-border bg-field px-3 py-2 text-base text-field-foreground transition-colors [transition-duration:var(--theme-duration-fast)] outline-none placeholder:text-muted-foreground hover:bg-field-hover focus-visible:border-primary focus-visible:bg-field-focus focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-field-disabled disabled:text-field-disabled-foreground aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:text-sm/relaxed dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',
+			'border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 disabled:bg-input/50 dark:disabled:bg-input/80 rounded-lg border bg-transparent px-2.5 py-2 text-base transition-colors focus-visible:ring-3 aria-invalid:ring-3 md:text-sm flex field-sizing-content min-h-16 w-full outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
 		className
 	)}
 	bind:value
