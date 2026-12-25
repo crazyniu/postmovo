@@ -17,8 +17,7 @@ vi.mock('$app/state', async () => {
 	return { page: { url: new SvelteURL('https://app.example/connections'), shallow: null } };
 });
 // oxlint-disable-next-line anti-slop/no-module-mocking
-vi.mock('$app/navigation', async (load) => ({
-	...(await load<object>()),
+vi.mock('$app/navigation', () => ({
 	goto: async (url: URL) => {
 		address().search = url.search;
 	}

@@ -20,7 +20,7 @@ const route = vi.hoisted(() => ({
 vi.mock('$app/state', () => ({ page: route }));
 const goto = vi.hoisted(() => vi.fn(async () => {}));
 // oxlint-disable-next-line anti-slop/no-module-mocking
-vi.mock('$app/navigation', async (load) => ({ ...(await load<object>()), goto }));
+vi.mock('$app/navigation', () => ({ goto }));
 
 const workspace = {
 	id: 'workspace-a',
