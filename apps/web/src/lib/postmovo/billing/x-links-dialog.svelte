@@ -1,7 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: a pack of X posts with a link. X takes far more for those
 	// than for others, so they are paid for beside the plan: once, with the
-	// plan's payment method.
+	// plan's payment method, or here when a phone's store holds that.
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Dialog from '@openpost/ui/components/dialog';
@@ -14,12 +14,13 @@
 	import { planDialog } from './plan-dialog-state.svelte.ts';
 	import { createPlanStanding } from './plan-standing.svelte.ts';
 	import { X_LINK_PACK } from './plans.ts';
+	import XLinksCheckout from './x-links-checkout.svelte';
 
 	let { workspaceId }: { workspaceId: string } = $props();
 	const plan = createPlanStanding(() => workspaceId);
 	const cost = createQuery(() => ({
 		...xLinksCostQueryOptions(workspaceId),
-		enabled: plan.canManage
+		enabled: plan.canManage && !plan.phoneStore
 	}));
 	const count = wholeNumber(X_LINK_PACK.posts);
 	const close = () => (planDialog.open = false);
@@ -29,10 +30,11 @@
 	let late = $state(false);
 
 	async function buy() {
-		if (!(await buyXLinks(workspaceId))) {
-			late = true;
-			return;
-		}
+		if (await buyXLinks(workspaceId)) added();
+		else late = true;
+	}
+
+	function added() {
 		planDialog.bought('x-links');
 		showToast(m.postmovo_x_links_added({ count }), 'success');
 		close();
@@ -67,16 +69,26 @@
 			{#if planDialog.waiting}
 				<p class="font-medium" data-testid="x-links-waiting">{m.postmovo_x_links_waiting()}</p>
 			{/if}
-			<PayForm
-				item={m.postmovo_x_links_pack({ count })}
-				note={m.postmovo_x_links_once()}
-				{cost}
-				refused={m.postmovo_x_links_failed()}
-				bind:paying
-				onpay={buy}
-				oncancel={close}
-				testId="x-links"
-			/>
+			{#if plan.phoneStore}
+				<XLinksCheckout
+					{workspaceId}
+					bind:paying
+					onpaid={added}
+					onlate={() => (late = true)}
+					oncancel={close}
+				/>
+			{:else}
+				<PayForm
+					item={m.postmovo_x_links_pack({ count })}
+					note={m.postmovo_x_links_once()}
+					{cost}
+					refused={m.postmovo_x_links_failed()}
+					bind:paying
+					onpay={buy}
+					oncancel={close}
+					testId="x-links"
+				/>
+			{/if}
 		{/if}
 	</Dialog.Content>
 </Dialog.Root>

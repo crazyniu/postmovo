@@ -16,8 +16,9 @@ import (
 )
 
 // A pack of X posts with a link is paid once, by the payment method of the
-// subscription, also during its free trial. What was paid is read from Paddle,
-// so the same payment never adds a pack twice.
+// subscription, also during its free trial. A plan bought in the phone app has
+// none at Paddle, so its pack is paid in a checkout of its own. What was paid is
+// read from Paddle, so the same payment never adds a pack twice.
 
 const (
 	// xLinksKey is the key of the pack's price.
@@ -89,6 +90,27 @@ func (s *Service) BuyXLinks(ctx context.Context, organizationID string) error {
 	}
 }
 
+// CheckoutXLinks prepares the payment of a pack in the browser, for a plan that a
+// phone store collects for.
+func (s *Service) CheckoutXLinks(ctx context.Context, organizationID string) (Checkout, error) {
+	standing, err := s.plans.Standing(ctx, organizationID)
+	if err != nil {
+		return Checkout{}, err
+	}
+	if !standing.Subscription.Live() || !standing.Subscription.SoldByPhoneStore() {
+		return Checkout{}, refuse(http.StatusConflict, "This is for plans bought in the phone app.")
+	}
+	if err := inGoodOrder(standing.Subscription); err != nil {
+		return Checkout{}, err
+	}
+	price, err := s.priceOf(ctx, xLinksKey)
+	if err != nil {
+		return Checkout{}, err
+	}
+	transactionID, err := s.newTransaction(ctx, organizationID, price)
+	return Checkout{TransactionID: transactionID}, err
+}
+
 // chargeError answers a charge that failed. Only a refusal from Paddle means
 // that no money was taken; after anything else, trying again could charge twice.
 func chargeError(ctx context.Context, err error) error {
@@ -142,8 +164,7 @@ func (s *Service) syncXLinks(ctx context.Context, transactionID string) error {
 	if err != nil {
 		return err
 	}
-	packs := paidXLinks(transaction)
-	if packs == 0 {
+	if paidXLinks(transaction) == 0 {
 		return nil
 	}
 	var subscriptionID string
@@ -158,7 +179,16 @@ func (s *Service) syncXLinks(ctx context.Context, transactionID string) error {
 		slog.ErrorContext(ctx, "paid X posts with a link belong to no organization", "transaction", transactionID)
 		return nil
 	}
-	_, err = s.plans.AddXLinks(ctx, organizationID, transactionID, packs*postmovoplans.XLinkPack.Posts)
+	return s.addXLinks(ctx, organizationID, transaction)
+}
+
+// addXLinks adds the packs a transaction paid for, once.
+func (s *Service) addXLinks(ctx context.Context, organizationID string, transaction *paddle.Transaction) error {
+	packs := paidXLinks(transaction)
+	if packs == 0 {
+		return nil
+	}
+	_, err := s.plans.AddXLinks(ctx, organizationID, transaction.ID, packs*postmovoplans.XLinkPack.Posts)
 	return err
 }
 

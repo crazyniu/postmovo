@@ -3301,6 +3301,8 @@
 	"postmovo_x_links_body": "X 對含連結的貼文收費較高。加購一次可發 {count} 篇，不會過期。",
 	"postmovo_x_links_pack": "{count} 篇含連結的貼文",
 	"postmovo_x_links_once": "一次付清，已含稅費，使用方案的付款方式。",
+	"postmovo_x_links_once_here": "一次付清，含稅。",
+	"postmovo_x_links_confirming": "付款成功，正在加入這些貼文。",
 	"postmovo_pay_amount": "支付 {amount}",
 	"postmovo_x_links_waiting": "貼文已準備好，加購後會自動發出。",
 	"postmovo_x_links_admin": "請工作區管理員加購。",

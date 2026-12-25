@@ -546,3 +546,55 @@ func TestAPackOfXPostsWithALinkIsPaidAndAddedOnce(t *testing.T) {
 	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal, "a plan that ends gets no more")
 	require.Len(t, fake.charges, 2)
 }
+
+// A plan bought in the phone app has no card at Paddle: its pack is paid in the
+// browser, by itself.
+func TestAPlanOfThePhoneAppPaysForAPackOnTheWeb(t *testing.T) {
+	t.Parallel()
+	service, plans, fake, _ := newSellingInstance(t)
+	ctx := t.Context()
+	refusal := (*CustomerError)(nil)
+	_, err := service.CheckoutXLinks(ctx, "org-1")
+	require.ErrorAs(t, err, &refusal, "no plan")
+
+	store := postmovoplans.Subscription{
+		Store: postmovoplans.StoreGooglePlay, ID: "GPA.1", Status: "active",
+		UpdatedAt: time.Date(2026, 12, 24, 10, 0, 0, 0, time.UTC), RenewsAt: time.Date(2027, 1, 24, 10, 0, 0, 0, time.UTC),
+	}
+	require.NoError(t, plans.ApplySubscription(ctx, "org-1", store, postmovoplans.Essentials, "monthly"))
+	require.ErrorAs(t, service.BuyXLinks(ctx, "org-1"), &refusal, "there is no card to charge")
+	checkout, err := service.CheckoutXLinks(ctx, "org-1")
+	require.NoError(t, err)
+	require.Equal(t, Checkout{TransactionID: "txn_new"}, checkout)
+	require.Equal(t, map[string]any{
+		"items":       []any{map[string]any{"price_id": "pri_x_links", "quantity": float64(1)}},
+		"custom_data": map[string]any{"organization_id": "org-1"},
+	}, fake.requests["POST /transactions"])
+
+	links := func() int64 {
+		t.Helper()
+		standing, err := plans.Standing(ctx, "org-1")
+		require.NoError(t, err)
+		require.Equal(t, postmovoplans.Essentials, standing.Plan, "the plan stays as it is")
+		posts, err := plans.XPosts(ctx, standing)
+		require.NoError(t, err)
+		return posts.LinksBought
+	}
+	payment := transaction("txn_new", "ready", "x_links")
+	payment["subscription_id"] = nil
+	fake.transactions["txn_new"] = payment
+	require.NoError(t, service.ConfirmCheckout(ctx, "org-1", "txn_new"))
+	require.Zero(t, links(), "nothing is paid yet")
+	payment["status"] = "paid"
+	require.ErrorAs(t, service.ConfirmCheckout(ctx, "org-2", "txn_new"), &refusal, "another organization's payment")
+	require.NoError(t, service.ConfirmCheckout(ctx, "org-1", "txn_new"))
+	require.EqualValues(t, 40, links())
+	event := `{"event_type":"transaction.completed","data":{"id":"txn_new"}}`
+	require.NoError(t, service.HandleWebhook(ctx, []byte(event), signed(event)))
+	require.EqualValues(t, 40, links(), "the webhook of the same payment adds nothing")
+
+	store.EndsAt, store.UpdatedAt = store.RenewsAt, store.UpdatedAt.Add(time.Hour)
+	require.NoError(t, plans.ApplySubscription(ctx, "org-1", store, postmovoplans.Essentials, "monthly"))
+	_, err = service.CheckoutXLinks(ctx, "org-1")
+	require.ErrorAs(t, err, &refusal, "a plan that ends gets no more")
+}

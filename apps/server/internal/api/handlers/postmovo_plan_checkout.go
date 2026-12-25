@@ -111,7 +111,7 @@ func (h *PlansHandler) registerCheckoutRoutes(api huma.API) {
 	huma.Register(api, operation("start-plan-checkout", http.MethodPost, "/workspaces/{id}/plan/checkout",
 		"Start buying a plan", "Prepares the payment of the organization's first subscription, which starts with the free trial when it still has one, and returns the Paddle transaction to open in the browser."), h.startCheckout)
 	huma.Register(api, operation("confirm-plan-checkout", http.MethodPost, "/workspaces/{id}/plan/checkout/confirm",
-		"Confirm a paid checkout", "Reads the transaction from Paddle and starts the plan when it is paid. Returns the plan either way."), h.confirmCheckout)
+		"Confirm a paid checkout", "Reads the transaction from Paddle and starts the plan, or adds the pack, when it is paid. Returns the plan either way."), h.confirmCheckout)
 	huma.Register(api, operation("preview-plan-change", http.MethodPost, "/workspaces/{id}/plan/change/preview",
 		"Preview changing the plan", "What moving the subscription to another plan or billing cycle costs now and at each renewal. In the free trial nothing is due before it ends."), h.previewChange)
 	huma.Register(api, operation("change-plan", http.MethodPost, "/workspaces/{id}/plan/change",
@@ -120,6 +120,8 @@ func (h *PlansHandler) registerCheckoutRoutes(api huma.API) {
 		"Preview more X posts with a link", "What a pack of X posts with a link costs the organization."), h.previewXLinks)
 	huma.Register(api, operation("buy-x-links", http.MethodPost, "/workspaces/{id}/plan/x-links",
 		"Buy more X posts with a link", "Charges a pack once to the subscription's payment method, also in the free trial, and adds it. A declined payment changes nothing."), h.buyXLinks)
+	huma.Register(api, operation("checkout-x-links", http.MethodPost, "/workspaces/{id}/plan/x-links/checkout",
+		"Pay for more X posts with a link in the browser", "Prepares the one-time payment of a pack for a plan bought in the phone app, which has no payment method here, and returns the Paddle transaction to open in the browser. Confirm it like a plan's checkout."), h.checkoutXLinks)
 	huma.Register(api, operation("preview-paid-plan", http.MethodPost, "/workspaces/{id}/plan/start/preview",
 		"Preview ending the free trial now", "What the first month or year costs the organization."), h.previewStart)
 	huma.Register(api, operation("start-paid-plan", http.MethodPost, "/workspaces/{id}/plan/start",
@@ -221,6 +223,11 @@ func (h *PlansHandler) startCheckout(ctx context.Context, input *PlanOrderInput)
 		return nil, err
 	}
 	checkout, err := h.billing.StartCheckout(ctx, organizationID, input.Body.order())
+	return h.openCheckout(ctx, organizationID, checkout, err)
+}
+
+// openCheckout returns a prepared payment with the address it starts with.
+func (h *PlansHandler) openCheckout(ctx context.Context, organizationID string, checkout postmovobilling.Checkout, err error) (*PlanCheckoutOutput, error) {
 	if err != nil {
 		return nil, planBillingError(ctx, err)
 	}
