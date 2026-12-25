@@ -227,7 +227,7 @@ func newMediaListCmd() *cobra.Command {
 	cmd.Flags().IntVar(&limit, "limit", 0, "maximum number of media items to return")
 	cmd.Flags().StringVar(&search, "search", "", "match the file name, alt text or tag")
 	cmd.Flags().BoolVar(&unused, "unused", false, "only media no post uses")
-	cmd.Flags().BoolVar(&trash, "trash", false, "show the trash, see `media restore`")
+	cmd.Flags().BoolVar(&trash, "trash", false, "show the trash, see 'media restore'")
 	addAllPagesFlag(cmd)
 	return cmd
 }

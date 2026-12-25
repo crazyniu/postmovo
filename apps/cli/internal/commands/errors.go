@@ -58,13 +58,20 @@ func Main(version string) int {
 }
 
 func reportError(w io.Writer, asJSON bool, err error, wrote bool) {
+	var answer *api.Error
+	refused := errors.As(err, &answer)
 	if !asJSON {
 		_, _ = fmt.Fprintln(w, "error:", err)
+		// "validation failed" alone does not say which field is wrong.
+		for i := 0; refused && i < len(answer.Issues); i++ {
+			if issue := answer.Issues[i]; issue.Location != "" {
+				_, _ = fmt.Fprintf(w, "  %s: %s\n", issue.Location, issue.Message)
+			}
+		}
 		return
 	}
 	report := errorReport{Message: err.Error(), Retryable: api.Interrupted(err)}
-	var answer *api.Error
-	if errors.As(err, &answer) {
+	if refused {
 		report.Status, report.Code, report.Issues = answer.StatusCode, answer.Code, answer.Issues
 		report.Retryable = report.Retryable || answer.StatusCode == http.StatusTooManyRequests
 	}

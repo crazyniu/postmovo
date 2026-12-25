@@ -133,7 +133,7 @@ func TestErrorsAreReadableByScripts(t *testing.T) {
 	}
 	var plain bytes.Buffer
 	reportError(&plain, false, refused, false)
-	if plain.String() != "error: HTTP 422: Check the post.\n" {
+	if plain.String() != "error: HTTP 422: Check the post.\n  body.source_text: too long\n" {
 		t.Errorf("plain = %q", plain.String())
 	}
 }
