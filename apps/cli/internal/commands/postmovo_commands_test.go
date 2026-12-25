@@ -387,10 +387,10 @@ func TestWebhookUsageAndKeyCommands(t *testing.T) {
 		wants []string
 	}{
 		{[]string{"webhook", "create", "https://example.com", "--events", "post.published,post.failed"}, []string{"wh-1", "whsec_once"}},
-		{[]string{"webhook", "new-secret", "wh-1"}, []string{"whsec_second"}},
 		{[]string{"webhook", "update", "wh-1", "--disable"}, []string{"post.published"}},
 		{[]string{"usage"}, []string{"Plan: team", "20000", "channels                       2     15", "members                        1     no limit"}},
 		{[]string{"auth", "token", "create", "CI"}, []string{"op_once", "api:read"}},
+		{[]string{"webhook", "new-secret", "wh-1"}, []string{"whsec_second"}},
 	} {
 		output, err := server.run(t, test.args...)
 		if err != nil {

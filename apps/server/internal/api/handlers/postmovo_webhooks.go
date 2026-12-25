@@ -88,10 +88,10 @@ type WebhookWorkspaceInput struct {
 
 type CreateWebhookInput struct {
 	Body struct {
-		WorkspaceID string                     `json:"workspace_id" minLength:"1"`
-		Name        string                     `json:"name,omitempty" maxLength:"60" doc:"What to call it"`
-		URL         string                     `json:"url" minLength:"1" maxLength:"2048" doc:"A public https URL"`
-		Events      []string                   `json:"events" minItems:"1" doc:"Event types to send"`
+		WorkspaceID string                            `json:"workspace_id" minLength:"1"`
+		Name        string                            `json:"name,omitempty" maxLength:"60" doc:"What to call it"`
+		URL         string                            `json:"url" minLength:"1" maxLength:"2048" doc:"A public https URL"`
+		Events      []string                          `json:"events" minItems:"1" doc:"Event types to send"`
 		Headers     []workspacewebhooks.WebhookHeader `json:"headers,omitempty" maxItems:"10" doc:"Headers to add to every request, such as a key your server asks for"`
 	}
 }
@@ -99,11 +99,11 @@ type CreateWebhookInput struct {
 type UpdateWebhookInput struct {
 	ID   string `path:"id"`
 	Body struct {
-		WorkspaceID string                     `json:"workspace_id" minLength:"1"`
-		Name        *string                    `json:"name,omitempty" maxLength:"60"`
-		URL         *string                    `json:"url,omitempty" maxLength:"2048"`
-		Events      []string                   `json:"events,omitempty"`
-		Enabled     *bool                      `json:"enabled,omitempty"`
+		WorkspaceID string                            `json:"workspace_id" minLength:"1"`
+		Name        *string                           `json:"name,omitempty" maxLength:"60"`
+		URL         *string                           `json:"url,omitempty" maxLength:"2048"`
+		Events      []string                          `json:"events,omitempty"`
+		Enabled     *bool                             `json:"enabled,omitempty"`
 		Headers     []workspacewebhooks.WebhookHeader `json:"headers,omitempty" maxItems:"10" doc:"Replaces all of them; an empty list takes them away"`
 	}
 }
