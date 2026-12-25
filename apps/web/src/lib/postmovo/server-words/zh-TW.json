@@ -81,7 +81,7 @@
 	"PostMovo couldn't confirm that %s deleted the post. Try again.": "PostMovo 無法確認 $1 是否已刪除這篇貼文。請再試一次。",
 	"PostMovo can't reach %s right now. Try again later.": "PostMovo 目前無法連線到 $1。請稍後再試。",
 	"The Free plan holds %d ideas. Delete some or choose a plan to keep more.": "免費版最多可保留 $1 個點子。請刪除一些，或選擇方案以保留更多。",
-	"The Free plan holds %d scheduled posts per channel, and %s is full. Choose a plan to schedule more.": "免費版每個頻道最多可排程 $1 篇貼文，$2 已額滿。選擇方案即可排程更多。",
+	"The Free plan holds %d scheduled posts per channel, and there is no room left on %s. Choose a plan to schedule more.": "免費版每個頻道最多可排程 $1 篇貼文，$2 已額滿。選擇方案即可排程更多。",
 	"The Free plan holds %d scheduled thread. Choose a plan to schedule more.": "免費版最多可排程 $1 個串文。選擇方案即可排程更多。",
 	"Your plan keeps %d %s. Revoke one or upgrade to create another.": "你的方案最多可保留 $1 個$2。請撤銷一個，或升級方案後再建立。",
 	"You can keep %d %s. Revoke one to create another.": "你最多可保留 $1 個$2。請撤銷一個後再建立。",

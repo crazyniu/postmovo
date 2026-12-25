@@ -569,7 +569,7 @@ func (s *Service) checkScheduledPerChannel(ctx context.Context, db bun.IDB, stan
 		return fmt.Errorf("counting scheduled posts: %w", err)
 	}
 	if len(full) > 0 {
-		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled posts per channel, and %s is full. Choose a plan to schedule more.", perChannel, strings.Join(full, ", "))}
+		return &LimitError{Message: fmt.Sprintf("The Free plan holds %d scheduled posts per channel, and there is no room left on %s. Choose a plan to schedule more.", perChannel, strings.Join(full, ", "))}
 	}
 	return nil
 }
