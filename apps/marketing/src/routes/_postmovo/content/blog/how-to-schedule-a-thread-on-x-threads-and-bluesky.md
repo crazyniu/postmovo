@@ -19,7 +19,7 @@ A thread is one post with several parts. This is how to queue one for [X](/chann
 2. Choose **Create post**, and check at the top that the right channels are chosen.
 3. Write the first part. Choose **Add post** under the text for the second one, and repeat. Each part has its own text and its own pictures.
 4. Drag the handle beside a part to change the order.
-5. Open each channel's row. It says what that network still needs, such as a shorter part. Turn on **Write a different text** to write that channel's version.
+5. Open each network's row. It says what that network still needs, such as a shorter part. Turn on **Write a different text** to write its own version.
 6. Under **When to post**, choose **Queue** for each channel's next free posting time, or **Schedule** for a date and time.
 
 On the calendar the whole thread is one entry, and you drag it to move it. After it went out, replies from all four networks arrive in the [Inbox](/features/community).

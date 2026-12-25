@@ -5,7 +5,7 @@ import { openPostQueryPolicy, queryStaleTime, refetchOldOnWindowFocus } from "./
 
 export type AnalyticsOverview = components["schemas"]["Overview"];
 export type PublicationAnalytics = components["schemas"]["PostNumbers"];
-export type AnalyticsRangeDays = 0 | 7 | 30 | 90 | 365;
+export type AnalyticsRangeDays = 0 | 7 | 30 | 90 | 180 | 365;
 export type AnalyticsSort =
   | "engagement"
   | "views"

@@ -5852,7 +5852,17 @@
 						"type": "string"
 					},
 					"action": {
-						"enum": ["reply", "delete_reply", "hide", "delete", "like", "unlike"],
+						"description": "comment writes a new comment on the post this item belongs to; unhide shows a hidden comment again",
+						"enum": [
+							"reply",
+							"comment",
+							"delete_reply",
+							"hide",
+							"unhide",
+							"delete",
+							"like",
+							"unlike"
+						],
 						"type": "string"
 					},
 					"client_operation_id": {
@@ -5969,6 +5979,10 @@
 					"body": {
 						"type": "string"
 					},
+					"can_comment_on_post": {
+						"description": "The action comment writes a new comment on this item's post",
+						"type": "boolean"
+					},
 					"can_delete": {
 						"type": "boolean"
 					},
@@ -5982,6 +5996,10 @@
 						"type": "boolean"
 					},
 					"can_reply": {
+						"type": "boolean"
+					},
+					"can_unhide": {
+						"description": "The comment is hidden and the network can show it again",
 						"type": "boolean"
 					},
 					"can_unlike": {
@@ -6021,6 +6039,11 @@
 					"last_seen_at": {
 						"format": "date-time",
 						"type": "string"
+					},
+					"like_count": {
+						"description": "Likes of this comment, where the network counts them",
+						"format": "int64",
+						"type": "integer"
 					},
 					"liked": {
 						"type": "boolean"
@@ -7307,10 +7330,24 @@
 						"readOnly": true,
 						"type": "string"
 					},
+					"channels": {
+						"description": "Channels with comments, most comments first",
+						"items": {
+							"$ref": "#/components/schemas/InboxChannel"
+						},
+						"type": ["array", "null"]
+					},
 					"days": {
 						"description": "Days with comments, oldest first",
 						"items": {
 							"$ref": "#/components/schemas/InboxDay"
+						},
+						"type": ["array", "null"]
+					},
+					"hours": {
+						"description": "When in the week the comments came in; hours without any are left out",
+						"items": {
+							"$ref": "#/components/schemas/InboxHour"
 						},
 						"type": ["array", "null"]
 					},
@@ -7343,7 +7380,46 @@
 						"$ref": "#/components/schemas/InboxNumbers"
 					}
 				},
-				"required": ["range_start", "range_end", "total", "days", "platforms", "response_times"],
+				"required": [
+					"range_start",
+					"range_end",
+					"total",
+					"days",
+					"platforms",
+					"channels",
+					"hours",
+					"response_times"
+				],
+				"type": "object"
+			},
+			"InboxChannel": {
+				"additionalProperties": false,
+				"properties": {
+					"account_id": {
+						"type": "string"
+					},
+					"answered": {
+						"description": "Of those, comments replied to or marked answered",
+						"format": "int64",
+						"type": "integer"
+					},
+					"median_response_minutes": {
+						"description": "Median time to a reply; absent while nothing has one",
+						"format": "int64",
+						"type": "integer"
+					},
+					"received": {
+						"description": "Comments other people left",
+						"format": "int64",
+						"type": "integer"
+					},
+					"replied": {
+						"description": "Of those, comments with a reply",
+						"format": "int64",
+						"type": "integer"
+					}
+				},
+				"required": ["account_id", "received", "replied", "answered"],
 				"type": "object"
 			},
 			"InboxDay": {
@@ -7375,6 +7451,31 @@
 					}
 				},
 				"required": ["date", "received", "replied", "answered"],
+				"type": "object"
+			},
+			"InboxHour": {
+				"additionalProperties": false,
+				"properties": {
+					"hour": {
+						"description": "The hour the comments came in, in the Workspace timezone",
+						"format": "int64",
+						"maximum": 23,
+						"minimum": 0,
+						"type": "integer"
+					},
+					"received": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"weekday": {
+						"description": "0 is Sunday",
+						"format": "int64",
+						"maximum": 6,
+						"minimum": 0,
+						"type": "integer"
+					}
+				},
+				"required": ["weekday", "hour", "received"],
 				"type": "object"
 			},
 			"InboxNumbers": {
@@ -8138,6 +8239,14 @@
 					},
 					"account_id": {
 						"type": "string"
+					},
+					"account_ids": {
+						"description": "Limit to these channels, as in list-engagement",
+						"items": {
+							"type": "string"
+						},
+						"maxItems": 200,
+						"type": ["array", "null"]
 					},
 					"archived": {
 						"type": "boolean"
@@ -10467,6 +10576,13 @@
 			"PostBreakdown": {
 				"additionalProperties": false,
 				"properties": {
+					"channels": {
+						"description": "Channels with posts, most posts first",
+						"items": {
+							"$ref": "#/components/schemas/PostChannel"
+						},
+						"type": ["array", "null"]
+					},
 					"days": {
 						"items": {
 							"$ref": "#/components/schemas/PostDay"
@@ -10497,7 +10613,48 @@
 						"type": "integer"
 					}
 				},
-				"required": ["days", "formats", "hours", "pace", "pace_posts"],
+				"required": ["days", "formats", "hours", "channels", "pace", "pace_posts"],
+				"type": "object"
+			},
+			"PostChannel": {
+				"additionalProperties": false,
+				"properties": {
+					"account_id": {
+						"type": "string"
+					},
+					"engagement": {
+						"$ref": "#/components/schemas/MetricSummary"
+					},
+					"metrics": {
+						"additionalProperties": {
+							"$ref": "#/components/schemas/MetricSummary"
+						},
+						"description": "Totals of likes, comments, shares, saves, clicks, views, impressions and reach, for those the networks report",
+						"type": "object"
+					},
+					"published": {
+						"format": "int64",
+						"type": "integer"
+					},
+					"rated_engagement": {
+						"$ref": "#/components/schemas/MetricSummary"
+					},
+					"rated_visibility": {
+						"$ref": "#/components/schemas/MetricSummary"
+					},
+					"visibility": {
+						"$ref": "#/components/schemas/MetricSummary"
+					}
+				},
+				"required": [
+					"account_id",
+					"published",
+					"metrics",
+					"engagement",
+					"rated_engagement",
+					"rated_visibility",
+					"visibility"
+				],
 				"type": "object"
 			},
 			"PostDay": {
@@ -15712,6 +15869,12 @@
 						"examples": ["https://example.com/api/v1/schemas/ShareCardInputBody.json"],
 						"format": "uri",
 						"readOnly": true,
+						"type": "string"
+					},
+					"format": {
+						"default": "portrait",
+						"description": "1080 pixels wide; 1080, 1350 or 1920 high",
+						"enum": ["square", "portrait", "story"],
 						"type": "string"
 					},
 					"social_account_id": {
@@ -21844,13 +22007,13 @@
 						}
 					},
 					{
-						"description": "Reporting window: 7, 30, 90, 365 days, or 0 for all time. Custom dates override days.",
+						"description": "Reporting window: 7, 30, 90, 180, 365 days, or 0 for all time. Custom dates override days.",
 						"explode": false,
 						"in": "query",
 						"name": "days",
 						"schema": {
 							"default": 30,
-							"description": "Reporting window: 7, 30, 90, 365 days, or 0 for all time. Custom dates override days.",
+							"description": "Reporting window: 7, 30, 90, 180, 365 days, or 0 for all time. Custom dates override days.",
 							"format": "int64",
 							"type": "integer"
 						}
@@ -22038,13 +22201,13 @@
 						}
 					},
 					{
-						"description": "Reporting window: 7, 30, 90, 365 days, or 0 for all time. Custom dates override days.",
+						"description": "Reporting window: 7, 30, 90, 180, 365 days, or 0 for all time. Custom dates override days.",
 						"explode": false,
 						"in": "query",
 						"name": "days",
 						"schema": {
 							"default": 30,
-							"description": "Reporting window: 7, 30, 90, 365 days, or 0 for all time. Custom dates override days.",
+							"description": "Reporting window: 7, 30, 90, 180, 365 days, or 0 for all time. Custom dates override days.",
 							"format": "int64",
 							"type": "integer"
 						}
@@ -27584,10 +27747,41 @@
 						}
 					},
 					{
+						"description": "Comma-separated channels; items of any of them",
+						"explode": false,
+						"in": "query",
+						"name": "account_ids",
+						"schema": {
+							"description": "Comma-separated channels; items of any of them",
+							"maxLength": 8000,
+							"type": "string"
+						}
+					},
+					{
 						"explode": false,
 						"in": "query",
 						"name": "publication_id",
 						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Also list what this workspace wrote under its posts (is_ours)",
+						"explode": false,
+						"in": "query",
+						"name": "include_own",
+						"schema": {
+							"description": "Also list what this workspace wrote under its posts (is_ours)",
+							"type": "boolean"
+						}
+					},
+					{
+						"explode": false,
+						"in": "query",
+						"name": "order",
+						"schema": {
+							"default": "newest",
+							"enum": ["newest", "oldest"],
 							"type": "string"
 						}
 					},
@@ -29659,7 +29853,7 @@
 		},
 		"/insights/share-card": {
 			"post": {
-				"description": "Draws the summary text as a square JPEG with the channel's name and photo, for downloading or attaching to a new post. Nothing is saved.",
+				"description": "Draws the summary text as a JPEG with the channel's name and photo, for downloading or attaching to a new post. Nothing is saved.",
 				"operationId": "render-insights-share-card",
 				"requestBody": {
 					"content": {

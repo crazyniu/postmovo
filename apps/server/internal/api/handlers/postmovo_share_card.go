@@ -16,7 +16,7 @@ import (
 	"github.com/openpost/backend/internal/textcards"
 )
 
-// PostMovo: Insights shares its summary as a square image carrying one
+// PostMovo: Insights shares its summary as an image carrying one
 // channel's name and photo. It uses the publishing text-card renderer, but
 // for any network: the image is attached to a new post, not converted for
 // one destination, so upstream's per-format support check does not apply.
@@ -25,6 +25,7 @@ type ShareCardInput struct {
 	Body struct {
 		SocialAccountID string `json:"social_account_id" doc:"Channel whose name and photo appear on the image"`
 		Text            string `json:"text" minLength:"1" maxLength:"2200" doc:"Summary text"`
+		Format          string `json:"format,omitempty" enum:"square,portrait,story" default:"portrait" doc:"1080 pixels wide; 1080, 1350 or 1920 high"`
 	}
 }
 
@@ -40,7 +41,7 @@ func (h *PublicationHandler) RegisterShareCardRoutes(api huma.API) {
 		Method:       http.MethodPost,
 		Path:         "/insights/share-card",
 		Summary:      "Render an Analytics summary as an image",
-		Description:  "Draws the summary text as a square JPEG with the channel's name and photo, for downloading or attaching to a new post. Nothing is saved.",
+		Description:  "Draws the summary text as a JPEG with the channel's name and photo, for downloading or attaching to a new post. Nothing is saved.",
 		Tags:         []string{tagPublications},
 		MaxBodyBytes: 32 * 1024,
 		Middlewares:  huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
@@ -68,7 +69,7 @@ func (h *PublicationHandler) shareCardForUser(ctx context.Context, userID string
 	if err != nil {
 		return nil, err
 	}
-	images, err := h.textCards.Preview(ctx, account, input.Body.Text, "", style, 0)
+	images, err := h.textCards.Preview(ctx, account, input.Body.Text, "summary."+input.Body.Format, style, 0)
 	if errors.Is(err, publicationcards.ErrRenderBusy) {
 		return nil, huma.Error429TooManyRequests("Image rendering is busy; try again shortly")
 	}

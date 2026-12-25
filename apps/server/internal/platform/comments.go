@@ -52,6 +52,9 @@ func mergeCommentPair(existing, candidate Comment) Comment {
 		existing.LikeStateKnown = true
 		existing.Liked = candidate.Liked
 	}
+	if existing.LikeCount == nil {
+		existing.LikeCount = candidate.LikeCount
+	}
 	if len(existing.Attachments) == 0 && len(candidate.Attachments) > 0 {
 		existing.Attachments = candidate.Attachments
 	}

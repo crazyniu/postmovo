@@ -136,10 +136,14 @@ func (style Style) Applies(provider, outputProfile, body string, attachments int
 }
 
 func Height(outputProfile string) int {
-	if strings.HasSuffix(outputProfile, ".story") {
+	switch {
+	case strings.HasSuffix(outputProfile, ".story"):
 		return 1920
+	case strings.HasSuffix(outputProfile, ".square"):
+		return 1080
+	default:
+		return 1350
 	}
-	return 1350
 }
 
 func ValidateText(body string) error {

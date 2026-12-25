@@ -64,6 +64,11 @@ func TestInboxCountsCommentsAndTheirReplies(t *testing.T) {
 		{"instagram", InboxNumbers{Received: 3, Replied: 2, Answered: 3, MedianResponseMinutes: minutes(3615)}},
 		{"youtube", InboxNumbers{Received: 2, Replied: 1, Answered: 1, MedianResponseMinutes: minutes(360)}},
 	}, inbox.Platforms)
+	require.Equal(t, []InboxChannel{
+		{"instagram", InboxNumbers{Received: 3, Replied: 2, Answered: 3, MedianResponseMinutes: minutes(3615)}},
+		{"youtube", InboxNumbers{Received: 2, Replied: 1, Answered: 1, MedianResponseMinutes: minutes(360)}},
+	}, inbox.Channels)
+	require.Equal(t, []InboxHour{{0, 20, 1}, {2, 1, 1}, {2, 2, 1}, {2, 3, 1}, {3, 19, 1}}, inbox.Hours)
 	require.Equal(t, []InboxResponseTime{{1, 1}, {4, 0}, {24, 1}, {72, 0}, {0, 1}}, inbox.ResponseTimes)
 
 	one, err := service.Inbox(t.Context(), "workspace", InboxOptions{Days: 0, AccountIDs: []string{"instagram"}})

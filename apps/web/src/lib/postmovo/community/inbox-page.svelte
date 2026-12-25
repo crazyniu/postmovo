@@ -11,7 +11,6 @@
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import PageContainer from '#lib/components/page-container.svelte';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
-	import type { DestructiveActionOutcome } from '#lib/destructive-action-outcome.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { queryAPI } from '#lib/query/api.ts';
@@ -19,23 +18,26 @@
 	import { formatShortActivityTime } from '#lib/relative-time.ts';
 	import { auth } from '#lib/stores/auth.ts';
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
-	import { getPlatformName, socialAccountName } from '#lib/utils.ts';
+	import { getPlatformKey, getPlatformName, socialAccountName } from '#lib/utils.ts';
 	import { dotted } from '#lib/i18n.ts';
 	import XRepliesNotice from '../billing/x-replies-notice.svelte';
+	import { channelGroupsQueryOptions } from '../channel-groups/api.ts';
 	import { createChannelStanding } from '../channels/channel-standing.svelte.ts';
 	import FirstChannel from '../channels/first-channel.svelte';
 	import FilterMenu from '../kit/filter-menu.svelte';
 	import LoadMore from '../kit/load-more.svelte';
 	import type { FilterGroup, PickOption } from '../kit/options.ts';
 	import PickMenu from '../kit/pick-menu.svelte';
+	import SplitList from '../kit/split-list.svelte';
 	import SplitLoading from '../kit/split-loading.svelte';
 	import SplitRow from '../kit/split-row.svelte';
 	import SplitView from '../kit/split-view.svelte';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
+	import { platformsOf } from '../publish/post-views.ts';
 	import { savedRepliesQueryOptions } from '../replies/api.ts';
 	import SaveViewButton from '../views/save-view-button.svelte';
-	import { commentAction } from './actions.ts';
 	import CommentCard from './comment-card.svelte';
+	import { createCommentChanges, type CommentChange } from './comment-changes.svelte.ts';
 	import CommunityPostThumb from './community-post-thumb.svelte';
 	import {
 		channelsToReconnect,
@@ -43,12 +45,16 @@
 		isUnanswered,
 		mentionsAlone,
 		preparedReply,
+		shownThreads,
 		sortGroups,
 		type EngagementItem,
 		type PostGroup,
-		type PostSort
+		type PostSort,
+		type Thread,
+		type ThreadShown
 	} from './community.ts';
 	import { createInboxFilter, type Shown } from './inbox-filter.svelte.ts';
+	import ReplyBox from './reply-box.svelte';
 	import { createReplying } from './replying.svelte.ts';
 
 	let { kind }: { kind: 'comment' | 'mention' } = $props();
@@ -59,10 +65,20 @@
 	const workspaceId = $derived(workspace?.id ?? '');
 	const canEdit = $derived(Boolean(workspace?.can_edit));
 	const actorId = $derived($auth.user?.id ?? '');
-	const filter = createInboxFilter();
 
 	const accountsQuery = createQuery(() => workspaceAccountsQueryOptions(queryAPI, workspaceId));
 	const accounts = $derived(accountsQuery.data ?? []);
+	const groupsQuery = createQuery(() => ({
+		...channelGroupsQueryOptions(workspaceId),
+		enabled: workspaceId !== '' && canEdit
+	}));
+	const channelGroups = $derived(groupsQuery.data ?? []);
+	const filter = createInboxFilter(() => ({ accounts, groups: channelGroups }));
+	// Networks and groups are read as their channels, so those come first.
+	const choicesKnown = $derived(
+		(!filter.platforms.length || accountsQuery.isSuccess) &&
+			(!filter.groups.length || groupsQuery.isSuccess)
+	);
 	const accountByID = $derived(new Map(accounts.map((account) => [account.id, account])));
 	const nameOf = (accountId: string) => {
 		const account = accountByID.get(accountId);
@@ -70,17 +86,22 @@
 	};
 
 	const pageSize = 100;
-	const listQuery = createInfiniteQuery(() =>
-		engagementQueryOptions(inboxQueryAPI, workspaceId, {
+	const listQuery = createInfiniteQuery(() => ({
+		...engagementQueryOptions(inboxQueryAPI, workspaceId, {
 			kind,
-			accountId: filter.channel,
+			accountIds: filter.accountIds,
 			unreadOnly: filter.shown === '',
 			answeredOnly: filter.shown === 'answered',
+			oldestFirst: filter.sort === 'oldest',
 			limit: pageSize
-		})
-	);
+		}),
+		enabled: Boolean(workspaceId && choicesKnown)
+	}));
+	const changes = createCommentChanges(() => ({ actorId, workspaceId }));
 	const itemsOf = (pages: { items?: (EngagementItem | null)[] | null }[] | undefined) =>
-		(pages ?? []).flatMap((part) => (part.items ?? []).flatMap((item) => item ?? []));
+		(pages ?? [])
+			.flatMap((part) => (part.items ?? []).flatMap((item) => (item ? changes.shown(item) : [])))
+			.filter((item) => !item.deleted_at);
 	const items = $derived(itemsOf(listQuery.data?.pages));
 	const grouped = $derived(comments ? groupByPost : mentionsAlone);
 	const groups = $derived(sortGroups(grouped(items), filter.sort));
@@ -93,7 +114,12 @@
 	const listed = $derived(groups.find((group) => group.key === filter.open));
 	const publicationId = $derived(comments ? listed?.publicationId || filter.openPublication : '');
 	const threadQuery = createInfiniteQuery(() => ({
-		...engagementQueryOptions(inboxQueryAPI, workspaceId, { kind, publicationId, limit: pageSize }),
+		...engagementQueryOptions(inboxQueryAPI, workspaceId, {
+			kind,
+			publicationId,
+			includeOwn: true,
+			limit: pageSize
+		}),
 		enabled: Boolean(workspaceId && filter.open && publicationId)
 	}));
 	const current = $derived(
@@ -107,22 +133,33 @@
 			filter.open && !current && (listQuery.isPending || (publicationId && threadQuery.isPending))
 		)
 	);
+	const everyone = (thread: Thread<EngagementItem>) => [thread.comment, ...thread.replies];
 	const total = $derived(
-		(current?.threads ?? []).reduce((sum, thread) => sum + 1 + thread.replies.length, 0)
+		(current?.threads ?? []).flatMap(everyone).filter((item) => !item.is_ours).length
 	);
+	let threadShown = $state<ThreadShown>('');
+	const threads = $derived(shownThreads(current?.threads ?? [], threadShown));
 
 	const replying = createReplying(() => ({ actorId, workspaceId }));
 	const savedReplies = createQuery(() => savedRepliesQueryOptions(canEdit ? workspaceId : ''));
 	// The box opens by itself under the first comment that waits.
 	const firstWaiting = $derived(
-		current?.threads.find(
-			({ comment }) => isUnanswered(comment) && comment.can_reply && !preparedReply(comment)
-		)?.comment.id ?? ''
+		current?.threads
+			.flatMap(everyone)
+			.find((item) => isUnanswered(item) && item.can_reply && !preparedReply(item))?.id ?? ''
 	);
-	const replyOpen = $derived(replying.writingFor || firstWaiting);
+	const replyOpen = $derived(replying.writingFor || (replying.closed ? '' : firstWaiting));
+	// A new comment goes on the post any of its comments is on.
+	const onPost = $derived(
+		canEdit
+			? (current?.threads ?? []).flatMap(everyone).find((item) => item.can_comment_on_post)
+			: undefined
+	);
+	const postKey = $derived(`post:${filter.open}`);
 	function open(group: PostGroup<EngagementItem>) {
 		if (group.key === filter.open) return;
 		replying.clear();
+		threadShown = '';
 		// With its publication it stays open when its last comment is answered and
 		// it leaves the list.
 		filter.show(group.key, comments ? group.publicationId : '');
@@ -153,9 +190,35 @@
 	];
 	const sortOptions: PickOption<PostSort>[] = [
 		{ value: 'recent', label: m.postmovo_inbox_newest() },
+		{ value: 'oldest', label: m.postmovo_inbox_oldest() },
 		{ value: 'unanswered', label: m.postmovo_community_sort_unanswered() }
 	];
+	const threadOptions: PickOption<ThreadShown>[] = [
+		{ value: '', label: m.common_all() },
+		{ value: 'waiting', label: m.postmovo_community_unanswered() },
+		{ value: 'replied', label: m.postmovo_analytics_replied() }
+	];
+	const platforms = $derived(
+		platformsOf(accounts.map((account) => ({ platform: getPlatformKey(account.platform) })))
+	);
 	const filterGroups = $derived<FilterGroup[]>([
+		{
+			id: 'platform',
+			label: m.calendar_platform_filter(),
+			options:
+				platforms.length > 1
+					? platforms.map((id) => ({ value: id, label: getPlatformName(id), platform: id }))
+					: [],
+			chosen: filter.platforms,
+			onchange: (platform) => filter.set({ platform })
+		},
+		{
+			id: 'group',
+			label: m.postmovo_connections_groups(),
+			options: channelGroups.map((group) => ({ value: group.id, label: group.name })),
+			chosen: filter.groups,
+			onchange: (groups) => filter.set({ groups })
+		},
 		{
 			id: 'account',
 			label: m.postmovo_sidebar_channels(),
@@ -164,29 +227,24 @@
 				label: socialAccountName(account),
 				platform: account.platform
 			})),
-			chosen: filter.channel ? [filter.channel] : [],
-			single: true,
-			onchange: ([channel = '']) => filter.set({ channel })
+			chosen: filter.channels,
+			onchange: (channel) => filter.set({ channel })
 		}
 	]);
 
-	let hideItem = $state.raw<EngagementItem | null>(null);
-	let hideOpen = $state(false);
-	function askHide(item: EngagementItem) {
-		hideItem = item;
-		hideOpen = true;
+	// What can't be taken back is asked first. YouTube never shows a comment
+	// again that was hidden there.
+	let asked = $state.raw<{ item: EngagementItem; kind: 'hide' | 'delete' } | null>(null);
+	let askOpen = $state(false);
+	function change(item: EngagementItem, kind: CommentChange) {
+		if (kind === 'delete' || (kind === 'hide' && getPlatformKey(item.platform) === 'youtube')) {
+			asked = { item, kind };
+			askOpen = true;
+		} else void changes.make(item, kind);
 	}
-	async function confirmHide(): Promise<DestructiveActionOutcome> {
-		const item = hideItem;
-		if (!item) return { ok: false };
-		const result = await commentAction(actorId, workspaceId, item, 'hide');
-		if (!result.ok) {
-			return { ok: false, message: toUserMessage(result.error, m.engagement_action_failed()) };
-		}
-		return {
-			ok: true,
-			successMessage: m.engagement_hide_queued({ platform: getPlatformName(item.platform) })
-		};
+	function confirmAsked() {
+		if (asked) void changes.make(asked.item, asked.kind);
+		return { ok: true as const };
 	}
 
 	// Comments come from an account, so without one the page is about connecting it.
@@ -215,7 +273,7 @@
 			disabled={replying.busy}
 			aria-label={m.postmovo_community_answer_all()}
 			title={m.postmovo_community_answer_all()}
-			onclick={() => void replying.answerAll(kind, filter.channel)}
+			onclick={() => void replying.answerAll(kind, filter.accountIds)}
 			data-testid="community-answer-all"
 		>
 			<ThemeIcon role="check" class="size-4" />
@@ -279,7 +337,7 @@
 			testid="inbox-empty"
 		/>
 	{:else}
-		<ul data-testid="inbox-list">
+		<SplitList testId="inbox-list">
 			{#each groups as group (group.key)}
 				{@const account = accountByID.get(group.accountId)}
 				{@const mention = group.threads[0]?.comment}
@@ -311,7 +369,7 @@
 					{/snippet}
 				</SplitRow>
 			{/each}
-		</ul>
+		</SplitList>
 		<LoadMore
 			more={listQuery.hasNextPage}
 			loading={listQuery.isFetchingNextPage}
@@ -321,6 +379,15 @@
 {/snippet}
 
 {#snippet actions()}
+	{#if comments && (current?.threads.length ?? 0) > 1}
+		<PickMenu
+			label={m.postmovo_community_show()}
+			value={threadShown}
+			options={threadOptions}
+			onpick={(shown) => (threadShown = shown)}
+			testId="inbox-thread-show"
+		/>
+	{/if}
 	{#if current?.url}
 		<Button variant="outline" href={current.url} target="_blank" rel="noopener noreferrer">
 			<ThemeIcon role="external-link" class="size-4" />
@@ -376,20 +443,49 @@
 								])}
 							</p>
 						</div>
+						{#if onPost && replying.writingFor !== postKey}
+							<Button
+								variant="outline"
+								onclick={() => void replying.startOnPost(postKey)}
+								data-testid="inbox-comment-on-post">{m.postmovo_comment_write()}</Button
+							>
+						{/if}
 					</div>
+					{#if onPost && replying.writingFor === postKey}
+						<div data-slot="pane-part">
+							<ReplyBox
+								key={postKey}
+								heading={m.postmovo_comment_new({ platform: getPlatformName(current.platform) })}
+								placeholder={m.postmovo_comment_placeholder()}
+								sendLabel={m.postmovo_comment_send()}
+								{replying}
+								saved={savedReplies.data ?? []}
+								onsend={() => void replying.sendOnPost(postKey, onPost)}
+							/>
+						</div>
+					{/if}
 				{/if}
-				{#each current.threads as thread (thread.comment.id)}
+				{#each threads as thread (thread.comment.id)}
 					<CommentCard
 						item={thread.comment}
 						replies={thread.replies}
 						onPost={comments ? '' : current.title}
 						{canEdit}
 						{replying}
-						replyOpen={replyOpen === thread.comment.id}
+						openId={replyOpen}
 						saved={savedReplies.data ?? []}
-						onhide={() => askHide(thread.comment)}
+						onchange={change}
 					/>
 				{/each}
+				{#if threads.length === 0 && !threadQuery.hasNextPage}
+					<EmptyState
+						variant="muted"
+						themeIconRole="communications"
+						title={m.postmovo_inbox_no_match()}
+						actionLabel={m.common_clear_filters()}
+						onAction={() => (threadShown = '')}
+					/>
+				{/if}
 				<LoadMore
 					more={threadQuery.hasNextPage}
 					loading={threadQuery.isFetchingNextPage}
@@ -416,9 +512,11 @@
 </PageContainer>
 
 <DestructiveConfirmDialog
-	bind:open={hideOpen}
-	title={m.common_hide()}
-	description={m.engagement_hide_confirm_description()}
-	confirmLabel={m.common_hide()}
-	onConfirm={confirmHide}
+	bind:open={askOpen}
+	title={asked?.kind === 'hide' ? m.common_hide() : m.postmovo_comment_delete()}
+	description={asked?.kind === 'hide'
+		? m.postmovo_comment_hide_for_good()
+		: m.postmovo_comment_delete_hint({ platform: getPlatformName(asked?.item.platform ?? '') })}
+	confirmLabel={asked?.kind === 'hide' ? m.common_hide() : m.common_delete()}
+	onConfirm={confirmAsked}
 />

@@ -7,8 +7,8 @@ import { scorecardQueryKey } from '#lib/postmovo/scorecard/scorecard.ts';
 import { queryClient } from '#lib/query/client.ts';
 import type { EngagementItem } from './community.ts';
 
-export type CommentAction = 'reply' | 'hide';
-export type ActionResult = { ok: true } | { ok: false; error: unknown };
+export type CommentAction = 'reply' | 'comment' | 'hide' | 'unhide' | 'delete' | 'like' | 'unlike';
+export type ActionResult = { ok: true; jobId?: string } | { ok: false; error: unknown };
 
 // Settles once the comments on screen are up to date.
 async function refresh(workspaceId: string) {
@@ -17,9 +17,28 @@ async function refresh(workspaceId: string) {
 	await queryClient.invalidateQueries({ queryKey: inboxQueryKeys.engagementRoot(workspaceId) });
 }
 
-// The network answers a few seconds after a reply is queued. One it refuses
-// comes back as unanswered.
-const replySettledMs = 8_000;
+// When to look whether the network has answered; mostly it takes a second or two.
+const checksAfterMs = [1_000, 2_000, 4_000, 8_000, 15_000];
+
+// Waits for the network's answer to an action and brings the comments up to
+// date with it. Without an answer in that time it is left to the server, which
+// tells the person about a failure.
+export async function settled(workspaceId: string, jobId: string): Promise<'done' | 'failed' | ''> {
+	let outcome: 'done' | 'failed' | '' = '';
+	for (const wait of checksAfterMs) {
+		await new Promise((resolve) => setTimeout(resolve, wait));
+		try {
+			const { data } = await client.GET('/jobs/{id}', { params: { path: { id: jobId } } });
+			if (data?.status === 'completed') outcome = 'done';
+			if (data?.status === 'failed') outcome = 'failed';
+		} catch {
+			// The next look may get through.
+		}
+		if (outcome) break;
+	}
+	await refresh(workspaceId);
+	return outcome;
+}
 
 export async function commentAction(
 	actorId: string,
@@ -35,25 +54,27 @@ export async function commentAction(
 		`engagement:${item.id}:${action}`,
 		text
 	);
+	let jobId: string | undefined;
 	try {
-		const { error, response } = await client.POST('/engagement/{item_id}/actions', {
+		const { data, error, response } = await client.POST('/engagement/{item_id}/actions', {
 			params: { path: { item_id: item.id } },
 			body: {
 				workspace_id: workspaceId,
 				action,
 				client_operation_id: operation.id,
-				message: action === 'reply' ? text : undefined
+				message: text || undefined
 			}
 		});
 		if (error) return { ok: false, error: { ...error, status: response.status } };
+		jobId = data.job_id;
 	} catch (error) {
 		return { ok: false, error };
 	}
 	operation.complete();
-	// Queueing a reply marked the comment answered.
-	await refresh(workspaceId);
-	if (action === 'reply') setTimeout(() => void refresh(workspaceId), replySettledMs);
-	return { ok: true };
+	// Queueing a reply marked the comment answered; anything else shows once the
+	// network took it.
+	if (action === 'reply') await refresh(workspaceId);
+	return { ok: true, jobId };
 }
 
 // Marks comments answered (read) or brings them back as unanswered.
@@ -92,11 +113,11 @@ export async function discardPreparedReply(workspaceId: string, id: string): Pro
 export async function markAllAnswered(
 	workspaceId: string,
 	kind: 'comment' | 'mention',
-	accountId: string
+	accountIds: readonly string[]
 ): Promise<{ ok: true; ids: string[] } | { ok: false; error: unknown }> {
 	try {
 		const { data, error, response } = await client.POST('/engagement/read', {
-			body: { workspace_id: workspaceId, kind, account_id: accountId || undefined }
+			body: { workspace_id: workspaceId, kind, account_ids: [...accountIds] }
 		});
 		if (error) return { ok: false, error: { ...error, status: response.status } };
 		return { ok: true, ids: data.ids ?? [] };

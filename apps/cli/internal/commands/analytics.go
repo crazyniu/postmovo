@@ -34,7 +34,7 @@ type analyticsRange struct {
 }
 
 func (r *analyticsRange) register(cmd *cobra.Command, withTags bool) {
-	cmd.Flags().IntVar(&r.days, "days", 30, "period in days: 7, 30, 90, 365, or 0 for all time")
+	cmd.Flags().IntVar(&r.days, "days", 30, "period in days: 7, 30, 90, 180, 365, or 0 for all time")
 	cmd.Flags().StringVar(&r.from, "from", "", "first day as YYYY-MM-DD, together with --to; replaces --days")
 	cmd.Flags().StringVar(&r.to, "to", "", "last day as YYYY-MM-DD")
 	cmd.Flags().StringVar(&r.accounts, "accounts", "", "comma-separated account selectors; all accounts when omitted")

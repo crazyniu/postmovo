@@ -22,10 +22,13 @@
 	import type { Stat } from '../kit/stats.ts';
 	import { dayInZone } from '../publish/queue.ts';
 	import { tagsQueryOptions } from '../tags/api.ts';
+	import ChannelTable from './channel-table.svelte';
+	import { channelTotals, withoutPermission } from './channels.ts';
 	import EngagementCard from './engagement-card.svelte';
 	import InsightsToolbar from './insights-toolbar.svelte';
 	import { engagementRate, postListSize, rangeDays } from './insights.ts';
 	import { compact, dateRange, longDay, movedSince, rateText, signed } from './metrics.ts';
+	import PermissionNotice from './permission-notice.svelte';
 	import PlatformCards from './platform-cards.svelte';
 	import PlatformTable from './platform-table.svelte';
 	import PostDetails from './post-details.svelte';
@@ -63,6 +66,16 @@
 	});
 	const overview = $derived(overviewQuery.data?.pages[0]);
 	const accounts = $derived(overview?.accounts ?? []);
+	const channels = $derived(
+		channelTotals(accounts, overview?.breakdown?.channels ?? [], filter.accountIds)
+	);
+	const refused = $derived(
+		canEdit
+			? withoutPermission(accounts).flatMap(
+					({ id }) => connected.find((account) => account.id === id) ?? []
+				)
+			: []
+	);
 	const summary = $derived(overview?.summary);
 	const breakdown = $derived(overview?.breakdown);
 	const posted = $derived(breakdown?.days ?? []);
@@ -303,6 +316,7 @@
 			aria-busy={overviewQuery.isPlaceholderData}
 			data-testid="postmovo-insights"
 		>
+			<PermissionNotice channels={refused} />
 			<StatStrip {stats} testId="insights-kpi" />
 			{#if whole}
 				<PageNote>
@@ -337,6 +351,9 @@
 				/>
 				{@render results('formats')}
 			</div>
+			{#if channels.length > 1}
+				<ChannelTable rows={channels} {accountName} onpick={(channel) => filter.set({ channel })} />
+			{/if}
 			{#if posted.length}
 				<PlatformTable days={posted} onpick={(platform) => filter.set({ platform })} />
 			{/if}

@@ -156,13 +156,13 @@ func newInboxStateCmd() *cobra.Command {
 
 func newInboxActionCmd() *cobra.Command {
 	cmd := &cobra.Command{Use: "act <item-id>", Short: "Queue a supported reply or moderation action", Args: cobra.ExactArgs(1), Long: "Queue an action supported by the item's can_* capabilities. For a Google review, reply replaces the owner reply and delete_reply removes only that reply. Reviews cannot be deleted. Inspect the returned job and the item's moderation state before replacing a review reply again. Reuse --operation-id only for the same intent."}
-	cmd.Flags().String("action", "reply", "reply, delete_reply, hide, delete, like or unlike")
+	cmd.Flags().String("action", "reply", "reply, comment, delete_reply, hide, unhide, delete, like or unlike")
 	cmd.Flags().String("message", "", "reply text; Google owner replies allow 4096 UTF-8 bytes")
 	cmd.Flags().String("operation-id", "", "stable ID for this exact intent, required for safe retries")
 	_ = cmd.MarkFlagRequired("operation-id")
 	cmd.RunE = runInboxRequest(func(cmd *cobra.Command, client *api.Client, workspace string) (json.RawMessage, error) {
 		action, _ := cmd.Flags().GetString("action")
-		if !map[string]bool{"reply": true, "delete_reply": true, "hide": true, "delete": true, "like": true, "unlike": true}[action] {
+		if !map[string]bool{"reply": true, "delete_reply": true, "hide": true, "unhide": true, "comment": true, "delete": true, "like": true, "unlike": true}[action] {
 			return nil, fmt.Errorf("unsupported --action")
 		}
 		message, _ := cmd.Flags().GetString("message")
@@ -170,8 +170,8 @@ func newInboxActionCmd() *cobra.Command {
 		if strings.TrimSpace(operation) == "" || len(operation) > 128 {
 			return nil, fmt.Errorf("--operation-id must have 1 to 128 bytes")
 		}
-		if action == "reply" && strings.TrimSpace(message) == "" {
-			return nil, fmt.Errorf("--message is required for reply")
+		if (action == "reply" || action == "comment") && strings.TrimSpace(message) == "" {
+			return nil, fmt.Errorf("--message is required for %s", action)
 		}
 		var result json.RawMessage
 		err := client.PostJSON(cmd.Context(), "/api/v1/engagement/"+url.PathEscape(cmd.Flags().Args()[0])+"/actions", map[string]any{"workspace_id": workspace, "action": action, "message": message, "client_operation_id": operation}, &result)

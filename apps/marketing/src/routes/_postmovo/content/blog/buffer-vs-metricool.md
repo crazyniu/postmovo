@@ -40,7 +40,7 @@ This is the difference people notice in the second week.
 
 - **The queue you know from Buffer, on more than twice as many networks.** Set the times once per channel, and every new post takes the next one.
 - **LinkedIn and X on every plan,** with no extra line for each X account on the bill. Posts with a link on X cost extra, because X charges more for them.
-- **One draft, a version for each network.** Change the words in the LinkedIn channel's row, and Instagram keeps its own.
+- **One draft, a version for each network.** Change the words in the LinkedIn row, and Instagram keeps its own.
 - **Numbers and a report on every plan.** [Analytics](/features/insights) shows views, engagement and followers and exports a PDF with your logo. In Metricool, reports as a file begin with Starter.
 - **Comments with saved replies** in the [Inbox](/features/community), on every plan.
 - **Your own assistant.** [Claude and ChatGPT connect](/mcp) on every plan. They read the calendar and leave drafts.
