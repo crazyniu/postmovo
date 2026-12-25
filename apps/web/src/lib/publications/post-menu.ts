@@ -25,7 +25,8 @@ export function publicationAppUrl(origin: string, appPath: string): string {
 
 /**
  * Posts that were never delivered can be deleted. A published post only loses its OpenPost
- * record ("remove"); posts on social networks are untouched. Publishing posts and read-only
+ * record ("remove"); posts on social networks are untouched. A publishing post can be deleted
+ * too, which stops what still waits; the server refuses while it is being sent. Read-only
  * viewers get nothing.
  */
 export function publicationDeleteKind(
@@ -33,9 +34,19 @@ export function publicationDeleteKind(
 	canEdit: boolean
 ): PublicationDeleteKind {
 	if (!canEdit) return null;
-	if (['draft', 'scheduled', 'failed'].includes(publication.status)) return 'delete';
+	if (['draft', 'scheduled', 'publishing', 'failed'].includes(publication.status)) return 'delete';
 	if (publication.status === 'published') return 'remove';
 	return null;
+}
+
+/** Whether deleting this post stops some accounts while others already have it. */
+export function publicationPartlyOut(
+	publication: Pick<Publication, 'status' | 'renditions'>
+): boolean {
+	return (
+		publication.status !== 'published' &&
+		(publication.renditions ?? []).some((rendition) => rendition.status === 'published')
+	);
 }
 
 function publicationOpensReadOnly(publication: Pick<Publication, 'status'>): boolean {

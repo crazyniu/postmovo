@@ -20,6 +20,7 @@ import { publicationDeleteKind, publicationMenuEntries } from '#lib/publications
 import { showToast } from '#lib/toast.ts';
 import { openComposerDialog } from '../composer/composer-modal.ts';
 import { addToQueue, refreshPublishViews } from './api.ts';
+import { deleteEach } from './delete-each.ts';
 import { networkDeleteMenuEntry, withNetworkDeleteEntry } from './network-deletion.ts';
 import { postName } from './post-title.ts';
 import type { Publication, Rendition } from './queue.ts';
@@ -220,31 +221,24 @@ export class PostCommands {
 		const posts = this.deleting;
 		const [first] = posts;
 		if (!first) return { ok: false };
-		let deleted = 0;
-		let refused = '';
-		for (const post of posts) {
-			try {
-				await createComposerPublicationClient(post.workspace_id).delete(post.id, post.revision);
-				this.#context().close(post.id);
-				deleted += 1;
-			} catch (cause) {
-				refused = toUserMessage(cause, m.day_posts_delete_failed());
-			}
-		}
+		const { kept, cause } = await deleteEach(posts, async (post) => {
+			await createComposerPublicationClient(post.workspace_id).delete(post.id, post.revision);
+			this.#context().close(post.id);
+		});
 		refreshPublishViews(first.workspace_id);
-		if (deleted < posts.length)
-			return {
-				ok: false,
-				message:
-					posts.length === 1
-						? refused
-						: posts.length - deleted === 1
-							? m.postmovo_posts_delete_failed_one()
-							: m.postmovo_posts_delete_some_failed({ count: posts.length - deleted })
-			};
+		if (kept.length) {
+			const refused = toUserMessage(cause, m.day_posts_delete_failed());
+			// Another try is only about the posts that are still there.
+			this.deleting = kept;
+			const count =
+				kept.length === 1
+					? m.postmovo_posts_delete_failed_one()
+					: m.postmovo_posts_delete_some_failed({ count: kept.length });
+			return { ok: false, message: posts.length === 1 ? refused : `${count}: ${refused}` };
+		}
 		this.deleting = [];
-		if (deleted > 1)
-			return { ok: true, successMessage: m.postmovo_posts_deleted({ count: deleted }) };
+		if (posts.length > 1)
+			return { ok: true, successMessage: m.postmovo_posts_deleted({ count: posts.length }) };
 		const removed = publicationDeleteKind(first, true) === 'remove';
 		return {
 			ok: true,

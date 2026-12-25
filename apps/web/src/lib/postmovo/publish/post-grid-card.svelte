@@ -5,6 +5,7 @@
 	import type { Snippet } from 'svelte';
 	import { Badge } from '@openpost/ui/components/badge';
 	import * as CardGrid from '@openpost/ui/components/card-grid';
+	import { Checkbox } from '@openpost/ui/components/checkbox';
 	import SocialAccountAvatar from '#lib/components/social-account-avatar.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import TagChip from '../tags/tag-chip.svelte';
@@ -12,7 +13,7 @@
 	import PostIdChip from './post-id-chip.svelte';
 	import PostPicture from './post-picture.svelte';
 	import type { PostRow } from './post-views.ts';
-	import { excerptText, sharedTitle, titleAbove } from './post-title.ts';
+	import { excerptText, sharedTitle, shortName, titleAbove } from './post-title.ts';
 	import type { Publication } from './queue.ts';
 
 	let {
@@ -21,6 +22,9 @@
 		note = '',
 		tags = [],
 		onopen,
+		selected = false,
+		selecting = false,
+		onselect,
 		menu
 	}: {
 		row: PostRow<Publication>;
@@ -30,6 +34,11 @@
 		note?: string;
 		tags?: readonly Tag[];
 		onopen: () => void;
+		selected?: boolean;
+		/** Some post is chosen, so every card shows its box. */
+		selecting?: boolean;
+		/** Chooses the post for what is done with several; no box without it. */
+		onselect?: (on: boolean) => void;
 		menu?: Snippet;
 	} = $props();
 
@@ -40,7 +49,11 @@
 	const text = $derived(words || (title ? '' : m.common_untitled_post()));
 </script>
 
-<CardGrid.Item data-testid="post-grid-card" data-status={publication.status}>
+<CardGrid.Item
+	data-testid="post-grid-card"
+	data-status={publication.status}
+	data-state={selected ? 'selected' : undefined}
+>
 	<div class="flex min-h-8 items-start gap-1.5">
 		{#each row.channels.slice(0, shown) as channel (channel.id)}
 			<SocialAccountAvatar
@@ -57,7 +70,24 @@
 			>
 		{/if}
 		<span class="sr-only">{row.channels.map((channel) => channel.name).join(', ')}</span>
-		{#if menu}<span data-above class="ms-auto -me-1 flex shrink-0">{@render menu()}</span>{/if}
+		<span data-above class="ms-auto -me-1 flex shrink-0 items-center gap-1">
+			{#if onselect}
+				<span
+					class={[
+						'flex size-8 items-center justify-center',
+						!selecting &&
+							'opacity-0 group-focus-within/card:opacity-100 group-hover/card:opacity-100 [@media(pointer:coarse)]:opacity-100'
+					]}
+				>
+					<Checkbox
+						checked={selected}
+						onCheckedChange={(on) => onselect(on === true)}
+						aria-label={shortName(title || text)}
+					/>
+				</span>
+			{/if}
+			{@render menu?.()}
+		</span>
 	</div>
 	<div class="flex"><Badge variant={row.tone}>{row.status}</Badge></div>
 	<button

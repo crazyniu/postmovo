@@ -9,7 +9,11 @@
 		copyPublicationLink,
 		duplicatePublicationAsDraft
 	} from '#lib/publications/post-actions.ts';
-	import { publicationDeleteKind, publicationMenuEntries } from '#lib/publications/post-menu.ts';
+	import {
+		publicationDeleteKind,
+		publicationMenuEntries,
+		publicationPartlyOut
+	} from '#lib/publications/post-menu.ts';
 	import { writeClipboardText } from '#lib/clipboard.ts';
 	import { toUserMessage } from '#lib/errors.ts';
 	import { buildDeliveryReport } from '#lib/delivery-report.ts';
@@ -691,7 +695,9 @@
 	bind:open={removeDialogOpen}
 	title={removalKind === 'delete' ? m.day_posts_delete_confirm() : m.common_remove_from_openpost()}
 	description={removalKind === 'delete'
-		? m.day_posts_delete_body()
+		? pendingRemoval && publicationPartlyOut(pendingRemoval)
+			? m.postmovo_posts_delete_partly_out()
+			: m.day_posts_delete_body()
 		: m.publication_remove_description()}
 	confirmLabel={removalKind === 'delete' ? undefined : m.common_remove_from_openpost()}
 	onConfirm={removeLocalRecord}
