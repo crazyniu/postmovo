@@ -119,7 +119,6 @@
 	"Only drafts can be added to the queue.": "Solo los borradores se pueden añadir a la cola.",
 	"A channel of this post can't publish right now. Check it in the channel settings.": "Un canal de esta publicación no puede publicar ahora mismo. Revísalo en los ajustes de canales.",
 	"Only scheduled posts and drafts with a date can be moved.": "Solo se pueden mover las publicaciones programadas y los borradores con fecha.",
-	"A channel appears twice in the order.": "Hay un canal repetido en el orden.",
 	"cancel the schedule before sending this post for review": "Cancela la programación antes de enviar esta publicación a revisión.",
 	"this post changed; ask the author to send a new review": "Esta publicación cambió; pide al autor que la envíe de nuevo a revisión.",
 	"this post already has a review decision; refresh to see it": "Esta publicación ya tiene una decisión de revisión; actualiza la página para verla.",

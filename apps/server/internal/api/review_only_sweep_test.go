@@ -448,7 +448,7 @@ finish-passkey-registration generate-series-post get-external-authorization-requ
 get-link-preview get-publication-angle-plan get-publication-discovery-run
 get-telegram-connection-progress get-totp-recovery-code-status hide-comment
 issue-telegram-connection-code list-linkable-oidc-providers list-login-oidc-providers login
-logout-oidc-session mark-notifications-read plan-publication-angles queue-engagement-action
+mark-notifications-read plan-publication-angles queue-engagement-action
 reauthenticate-with-password register remove-passkey reply-to-comment request-password-reset
 resend-email-change resend-email-verification reset-password retry-publication-build
 save-publication-option search-stock-media select-stock-media set-engagement-state

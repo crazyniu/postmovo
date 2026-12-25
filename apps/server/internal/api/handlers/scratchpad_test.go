@@ -76,12 +76,13 @@ func TestScratchpadCapturePlanAndHandoff(t *testing.T) {
 		{ID: source.ID, ExpectedRevision: 1, PlannedDate: "2026-12-17"},
 		{ID: note.ID, ExpectedRevision: 1, PlannedDate: "2026-12-18"},
 	}
-	plan := map[string]any{"workspace_id": "studio", "items": changes}
-	call(http.MethodPut, "/plan", plan, 409, nil)
+	_, err = service.Plan(ctx, actor, "studio", changes)
+	require.ErrorIs(t, err, scratchpad.ErrConflict)
 	call(http.MethodGet, "?workspace_id=studio&planned_from=2026-12-17", nil, 200, &page)
 	require.Zero(t, page.Total)
 	changes[1].ExpectedRevision = 2
-	call(http.MethodPut, "/plan", plan, 200, &page)
+	page, err = service.Plan(ctx, actor, "studio", changes)
+	require.NoError(t, err)
 	require.Len(t, page.Items, 2)
 	require.Equal(t, source.ID, page.Items[0].ID)
 	require.Equal(t, 3, page.Items[1].Revision)
