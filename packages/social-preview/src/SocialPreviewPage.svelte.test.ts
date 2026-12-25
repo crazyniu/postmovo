@@ -2,7 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import { render } from "vitest-browser-svelte";
 import { page } from "vitest/browser";
 import SocialPreviewPage from "./SocialPreviewPage.svelte";
-import { createPreviewModel } from "./model";
+import { createPreviewModel, previewPlatforms } from "./model";
 
 const model = createPreviewModel({
   platform: "x",
@@ -16,6 +16,55 @@ const model = createPreviewModel({
 });
 let host: HTMLDivElement | undefined;
 afterEach(() => host?.remove());
+
+/** Words that can hardly be told from the colour behind them. */
+function paleWords(root: HTMLElement): string[] {
+  const pixel = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  const brightness = (colors: string[]) => {
+    for (const color of ["#fff", ...colors]) {
+      pixel.fillStyle = color;
+      pixel.fillRect(0, 0, 1, 1);
+    }
+    const [red, green, blue] = [...pixel.getImageData(0, 0, 1, 1).data].map((value) =>
+      value <= 10 ? value / 3294.6 : ((value / 255 + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const pale: string[] = [];
+  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const words = texts.currentNode.textContent!.trim();
+    const element = texts.currentNode.parentElement!;
+    if (!words || !element.checkVisibility()) continue;
+    const behind: string[] = [];
+    let onPicture = false;
+    for (let parent: Element | null = element; parent; parent = parent.parentElement) {
+      const style = getComputedStyle(parent);
+      onPicture ||= style.backgroundImage !== "none";
+      behind.unshift(style.backgroundColor);
+    }
+    if (onPicture) continue;
+    const back = brightness(behind);
+    const front = brightness([...behind, getComputedStyle(element).color]);
+    const contrast = (Math.max(back, front) + 0.05) / (Math.min(back, front) + 0.05);
+    if (contrast < 2.5) pale.push(`${words} ${contrast.toFixed(1)}`);
+  }
+  return pale;
+}
+
+it.each(["light", "dark"] as const)("keeps every page readable in the %s look", async (scheme) => {
+  await page.viewport(1440, 900);
+  host = document.createElement("div");
+  host.style.width = "1440px";
+  document.body.append(host);
+  const screen = await render(SocialPreviewPage, { target: host, props: { model, scheme } });
+  const pale: string[] = [];
+  for (const platform of previewPlatforms) {
+    await screen.rerender({ model: { ...model, platform, title: "A title" }, scheme });
+    pale.push(...paleWords(host).map((words) => `${platform}: ${words}`));
+  }
+  expect(pale).toEqual([]);
+});
 
 it("uses the preview width for navigation and keeps mobile chrome inside the preview", async () => {
   await page.viewport(1280, 900);

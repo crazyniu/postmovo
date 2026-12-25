@@ -89,7 +89,7 @@
     margin: 0 0.75rem 0.6rem;
     border-radius: 1.1rem;
     background: #f1f3f5;
-    color: #819099;
+    color: light-dark(#707579, #819099);
     padding: 0.55rem 1rem;
     font-size: 0.8rem;
   }

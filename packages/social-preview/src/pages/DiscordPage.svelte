@@ -99,7 +99,7 @@
     place-items: center;
     border-radius: 50%;
     background: var(--page-surface);
-    color: #dbdee1;
+    color: light-dark(#313338, #dbdee1);
     font-size: 0.72rem;
     font-weight: 700;
   }
@@ -117,7 +117,7 @@
   .channel-rail {
     position: relative;
     background: var(--page-soft);
-    color: #949ba4;
+    color: light-dark(#5c5e66, #949ba4);
     padding: 0.75rem 0.5rem;
   }
 
@@ -155,8 +155,8 @@
   }
 
   .channel-rail :global(.nav-item.active) {
-    background: #404249;
-    color: #fff;
+    background: light-dark(#d7d9dc, #404249);
+    color: light-dark(#060607, #fff);
   }
 
   .channel-rail :global(.nav-item > span) {
@@ -176,7 +176,7 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    background: #232428;
+    background: light-dark(#ebedef, #232428);
     padding: 0.45rem 0.5rem;
   }
 
@@ -186,6 +186,7 @@
   }
 
   .discord-user strong {
+    color: var(--page-fg);
     font-size: 0.72rem;
   }
 
@@ -226,7 +227,7 @@
   }
 
   .discord-chat > header span {
-    border-left: 1px solid #4e5058;
+    border-left: 1px solid light-dark(#d4d7dc, #4e5058);
     color: var(--page-muted);
     padding-left: 0.75rem;
     font-size: 0.875rem;
@@ -259,7 +260,7 @@
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    background: #41434a;
+    background: light-dark(#e3e5e8, #41434a);
     padding: 0.7rem;
   }
 

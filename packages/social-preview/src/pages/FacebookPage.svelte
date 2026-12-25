@@ -412,8 +412,8 @@
   :global(.preview-page[data-preview-shell="facebook"]) {
     --page-bg: light-dark(#f0f2f5, #18191a);
     --page-surface: light-dark(#fff, #242526);
-    --page-fg: #050505;
-    --page-muted: #65676b;
+    --page-fg: light-dark(#050505, #e4e6eb);
+    --page-muted: light-dark(#65676b, #b0b3b8);
     --page-border: light-dark(#dddfe2, #3e4042);
     --page-soft: light-dark(#f0f2f5, #3a3b3c);
     font-family:
