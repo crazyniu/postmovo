@@ -306,7 +306,8 @@
 	// PostMovo fork: back to Publish, or to the page under the dialog, unless the
 	// author wants to write the next post.
 	async function handleSuccess(createAnother = false) {
-		ui.triggerRefresh();
+		// A window that closes refreshes the page behind it.
+		if (createAnother || !modal) ui.triggerRefresh();
 		if (createAnother && modal) modal.startOver();
 		else if (createAnother && ui.startNewPost()) await goto(resolve('/'));
 		else if (modal) modal.close();
