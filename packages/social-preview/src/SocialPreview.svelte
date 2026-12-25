@@ -159,6 +159,16 @@
   .social-preview :global(*) {
     box-sizing: border-box;
   }
+  /* A name or a label runs in its own direction, is cut at its own end and stays on the
+     card's side. The post's own text brings dir="auto" and chooses its side too. */
+  :global(
+    :where(.social-preview, .preview-page)
+      :is(h2, h3, p, strong, b, small, span):not(:where([dir], [dir="auto"] *))
+  ) {
+    unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
   .social-preview :global(button:focus-visible) {
     outline: 2px solid light-dark(#0068b5, #8acbff);
     outline-offset: 3px;

@@ -66,9 +66,9 @@
         <h2>Suggested for you</h2>
         <b>See all</b>
       </div>
-      {@render followRow("OpenPost Image Editor Notes", "studionotes", "#2563eb")}
-      {@render followRow("Maya Chen", "mayac", "#7c3aed")}
-      {@render followRow("Open Design", "opendesign", "#0f766e")}
+      {@render followRow("Studio Notes", "@studionotes", "#2563eb")}
+      {@render followRow("Maya Chen", "@mayac", "#7c3aed")}
+      {@render followRow("Open Design", "@opendesign", "#0f766e")}
       <p class="native-footer" aria-hidden="true">
         About · Help · Press · API · Jobs · Privacy · Terms
       </p>

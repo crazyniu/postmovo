@@ -47,7 +47,7 @@
           {#if model.identity.verified}<VerifiedBadge {platform} />{/if}
         </div>
         {#if platform === "pixelfed"}
-          <span class="identity-meta">{model.createdAtLabel ?? t().now}{#if model.location} · {model.location}{/if}</span>
+          <span class="identity-meta">{model.createdAtLabel ?? t().now}{#if model.location} · <bdi>{model.location}</bdi>{/if}</span>
         {:else if model.location}
           <span>{model.location}</span>
         {/if}

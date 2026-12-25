@@ -29,8 +29,8 @@
 
 {#snippet display()}
       {#if source}<span class="source">{source}</span>{/if}
-      <strong>{card.title}</strong>
-      {#if card.description}<p>{card.description}</p>{/if}
+      <strong dir="auto">{card.title}</strong>
+      {#if card.description}<p dir="auto">{card.description}</p>{/if}
 {/snippet}
 
 <div
@@ -48,8 +48,8 @@
         <strong>{t().quotedPost}</strong>
       {/if}
     </div>
-    <p>{card.title}</p>
-    {#if card.description}<span>{card.description}</span>{/if}
+    <p dir="auto">{card.title}</p>
+    {#if card.description}<span dir="auto">{card.description}</span>{/if}
   {:else}
     {#if card.imageUrl}<img
         src={card.imageUrl}
