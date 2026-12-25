@@ -4,7 +4,7 @@ import {
 	ownTimesInZone,
 	ownTimesTooSoon,
 	queueTimes,
-	readQueueTimes
+	sameQueueRequest
 } from './own-times.ts';
 
 const now = Date.parse('2027-01-10T12:00:00Z');
@@ -64,38 +64,36 @@ describe('own times of accounts', () => {
 	});
 });
 
-describe('reading a queue for a submitted intent', () => {
-	const slots = [{ social_account_id: 'a', at: '2027-01-10T09:00:00Z' }];
-	function deferred() {
-		let resolve!: (value: typeof slots) => void;
-		const promise = new Promise<typeof slots>((done) => (resolve = done));
-		return { promise, resolve };
-	}
+describe('times read for a post that changed meanwhile', () => {
+	const read = {
+		workspaceId: 'w',
+		accountIds: ['a', 'b'],
+		publicationId: '',
+		delayMinutes: 10,
+		timing: 'queue',
+		timeZone: 'UTC'
+	};
 
-	it('returns the prepared slots for an unchanged request', async () => {
-		const response = deferred();
-		const pending = readQueueTimes(
-			['a'],
-			() => response.promise,
-			() => true
-		);
-		response.resolve(slots);
-		expect(await pending).toEqual({ first: slots[0].at, own: {}, without: [] });
+	it('fit while the choices stand, also when a new post got its ID', () => {
+		expect(sameQueueRequest(read, { ...read, accountIds: ['b', 'a'] })).toBe(true);
+		expect(sameQueueRequest(read, { ...read, publicationId: 'saved' })).toBe(true);
 	});
 
-	it.each(['channel', 'timing', 'workspace', 'delay', 'session'])(
-		'ignores a late response after a %s change',
-		async (change) => {
-			const response = deferred();
-			let current = 'original';
-			const pending = readQueueTimes(
-				['a'],
-				() => response.promise,
-				() => current === 'original'
-			);
-			current = change;
-			response.resolve(slots);
-			expect(await pending).toBeUndefined();
-		}
-	);
+	it.each([
+		{ workspaceId: 'other' },
+		{ accountIds: ['a'] },
+		{ accountIds: ['a', 'c'] },
+		{ accountIds: ['a', 'b', 'c'] },
+		{ delayMinutes: 0 },
+		{ timing: 'schedule' },
+		{ timeZone: 'Asia/Taipei' }
+	])('are dropped after a change to %o', (change) => {
+		expect(sameQueueRequest(read, { ...read, ...change })).toBe(false);
+	});
+
+	it('are dropped when another post is open', () => {
+		expect(
+			sameQueueRequest({ ...read, publicationId: 'one' }, { ...read, publicationId: 'two' })
+		).toBe(false);
+	});
 });

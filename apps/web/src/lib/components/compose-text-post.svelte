@@ -228,7 +228,7 @@
 		ownTimesInZone,
 		ownTimesTooSoon,
 		queueTimes,
-		readQueueTimes,
+		sameQueueRequest,
 		type OwnTimes
 	} from './compose/own-times';
 	import {
@@ -4293,13 +4293,16 @@
 		scheduleAutoSave();
 	}
 
+	const queueRequest = () => ({
+		workspaceId: selectedWorkspaceId,
+		accountIds: [...selectedAccountIds],
+		publicationId,
+		delayMinutes: effectiveRandomDelayMinutes,
+		timing,
+		timeZone: workspaceCtx.settings.timezone
+	});
 	/** Every chosen account's next free time in its own queue. */
-	const queueSlots = () =>
-		nextFreeSlotsQueryOptions(selectedWorkspaceId, {
-			accountIds: selectedAccountIds,
-			publicationId,
-			delayMinutes: effectiveRandomDelayMinutes
-		});
+	const queueSlots = () => nextFreeSlotsQueryOptions(selectedWorkspaceId, queueRequest());
 
 	/** Takes those times for the post. They are read again: someone else may have taken the
 	 *  ones on screen. */
@@ -4311,26 +4314,18 @@
 			return false;
 		}
 		const requestSequence = ++nextSlotRequestSequence;
-		const accountIds = [...selectedAccountIds];
-		const request = queueSlots();
-		const requestKey = JSON.stringify(request.queryKey);
-		const timeZone = workspaceCtx.settings.timezone;
+		const request = queueRequest();
 		const session = captureQueryMutationSession();
+		// The author can change the post while the times are read: then they are not for it.
 		const current = () =>
 			requestSequence === nextSlotRequestSequence &&
-			timing === 'queue' &&
-			selectedWorkspaceSettingsReady &&
-			workspaceCtx.settings.timezone === timeZone &&
 			queryMutationSessionIsCurrent(session) &&
-			JSON.stringify(queueSlots().queryKey) === requestKey;
+			sameQueueRequest(request, queueRequest());
 		suggestingSlot = true;
 		try {
-			const next = await readQueueTimes(
-				accountIds,
-				() => queryClient.fetchQuery({ ...request, staleTime: 0 }),
-				current
-			);
-			if (!next || !current()) return false;
+			const slots = await queryClient.fetchQuery({ ...queueSlots(), staleTime: 0 });
+			if (!current()) return false;
+			const next = queueTimes(slots, request.accountIds);
 			const first = workspaceScheduleFromISO(next.first, workspaceCtx.settings.timezone);
 			if (!first || next.without.length) {
 				error = noFreeTime(next.without);
