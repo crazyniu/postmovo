@@ -10,6 +10,14 @@ import PublishPage from './publish-page.svelte';
 import type { Publication } from './queue.ts';
 import '../../../routes/layout.css';
 
+const route = vi.hoisted(() => ({
+	url: new URL('https://app.example/posts'),
+	route: { id: '/posts' },
+	shallow: null
+}));
+// oxlint-disable-next-line anti-slop/no-module-mocking
+vi.mock('$app/state', () => ({ page: route }));
+
 const workspace = {
 	id: 'workspace-a',
 	name: 'Workspace A',
@@ -80,6 +88,7 @@ beforeEach(() => {
 	create.mockReset();
 	create.mockRejectedValue(new Error('Unexpected POST in selection test'));
 	list.mockReset();
+	route.url = new URL('https://app.example/posts');
 });
 afterEach(() => {
 	queryClient.clear();
@@ -183,4 +192,33 @@ it('keeps the previous selection when a later page fails after new rows arrived'
 	await expect.element(screen.getByRole('checkbox', { name: 'Late draft' })).not.toBeChecked();
 	expect(remove).not.toHaveBeenCalled();
 	expect(create).not.toHaveBeenCalled();
+});
+
+it('selects every draft although more sent posts are on the server than are read', async () => {
+	route.url = new URL('https://app.example/posts?status=draft');
+	const second = deferred<{ items: Publication[]; total: number; nextCursor: string }>();
+	list.mockImplementation(async (_id, bucket, { cursor }) => {
+		if (bucket === 'published') {
+			const sent = post(`Sent ${cursor || '1'}`);
+			return {
+				items: [{ ...sent, status: 'published', created_at: '2026-12-25T12:00:00Z' }],
+				total: 5000,
+				nextCursor: String(Number(cursor || '1') + 1)
+			};
+		}
+		if (bucket !== 'draft') return { items: [], total: 0, nextCursor: '' };
+		return cursor ? second.promise : { items: [post('First draft')], total: 2, nextCursor: 'next' };
+	});
+	const screen = await render(
+		PublishPage,
+		{},
+		{ wrapper: QueryClientProvider, wrapperProps: { client: queryClient } }
+	);
+	await screen.getByRole('checkbox', { name: 'First draft' }).click();
+	await screen.getByRole('button', { name: 'Select all matching posts' }).click();
+	second.resolve({ items: [post('Late draft')], total: 2, nextCursor: '' });
+	await expect.element(screen.getByRole('checkbox', { name: 'Late draft' })).toBeChecked();
+	await expect.element(screen.getByRole('checkbox', { name: 'First draft' })).toBeChecked();
+	const sentPages = list.mock.calls.filter(([, bucket]) => bucket === 'published');
+	expect(sentPages.map(([, , { cursor }]) => cursor ?? '')).toEqual(['']);
 });

@@ -58,9 +58,10 @@ export function createPostLists(workspaceId: () => string) {
 		get loadingMore() {
 			return published.isFetchingNextPage;
 		},
-		selectionProgress(publishedPageLimit: number) {
+		/** How far the lists are read that can hold a match: only the drafts' own, or all. */
+		selectionProgress(publishedPageLimit: number, draftsOnly: boolean) {
 			return matchingSelectionProgress(
-				lists.map((query) => ({
+				(draftsOnly ? [drafts] : lists).map((query) => ({
 					failed: query.isError || query.isFetchNextPageError,
 					pending: query.isPending || query.isFetching,
 					more: query.hasNextPage,

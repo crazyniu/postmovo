@@ -152,7 +152,9 @@
 			canEdit
 		])
 	);
-	const selectionProgress = $derived(lists.selectionProgress(pagesAtMost));
+	// Drafts are on a list of their own, so for them no sent posts have to be read.
+	const draftsOnly = $derived(filter.statuses.length === 1 && filter.statuses[0] === 'draft');
+	const selectionProgress = $derived(lists.selectionProgress(pagesAtMost, draftsOnly));
 	$effect(() => {
 		void selectionScope;
 		wanted = step;
@@ -166,11 +168,12 @@
 		)
 	);
 	const listed = $derived(
-		lists.completeSince && !oldestFirst(filter.sort)
+		lists.completeSince && !draftsOnly && !oldestFirst(filter.sort)
 			? found.filter((post) => sortDate(post, filter.sort) >= lists.completeSince)
 			: found
 	);
-	const moreToRead = $derived(lists.more && lists.pagesRead < pagesAtMost);
+	const moreSent = $derived(lists.more && !draftsOnly);
+	const moreToRead = $derived(moreSent && lists.pagesRead < pagesAtMost);
 	const readingOn = $derived(
 		view === 'list' && moreToRead && (oldestFirst(filter.sort) || listed.length < wanted)
 	);
@@ -499,7 +502,7 @@
 				/>
 			{/if}
 			<LoadMore
-				more={lists.more && !readingOn}
+				more={moreSent && !readingOn}
 				loading={lists.loadingMore}
 				onmore={() => {
 					wanted = listed.length + step;
