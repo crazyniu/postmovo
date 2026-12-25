@@ -588,7 +588,7 @@ func (p *PeerTubeAdapter) finalizePeerTubeThumbnail(ctx context.Context, accessT
 		if err := checkUploadWrite(ctx, req); err != nil {
 			return err
 		}
-		if err := settleExtra(p.uploadPeerTubeThumbnail(ctx, accessToken, uuid, thumbnail, req), "peertube:thumbnail_refused", &session.Refused); err != nil {
+		if err := settleExtra(p.uploadPeerTubeThumbnail(ctx, accessToken, uuid, thumbnail, req), "peertube:thumbnail_refused", req.LastTry, &session.Refused); err != nil {
 			return err
 		}
 	}
@@ -609,7 +609,7 @@ func (p *PeerTubeAdapter) finalizePeerTubeCaption(ctx context.Context, accessTok
 			return err
 		}
 		language := textutil.FirstNonEmpty(settingString(req.Settings, "caption_language"), settingString(req.Settings, "language"), "en")
-		if err := settleExtra(p.uploadPeerTubeCaption(ctx, accessToken, uuid, language, caption, req), "peertube:caption_refused", &session.Refused); err != nil {
+		if err := settleExtra(p.uploadPeerTubeCaption(ctx, accessToken, uuid, language, caption, req), "peertube:caption_refused", req.LastTry, &session.Refused); err != nil {
 			return err
 		}
 	}
