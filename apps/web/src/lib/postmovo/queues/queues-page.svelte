@@ -25,7 +25,7 @@
 	import DataTable from '../kit/data-table.svelte';
 	import type { PickOption } from '../kit/options.ts';
 	import PickMenu from '../kit/pick-menu.svelte';
-	import type { TableColumn } from '../kit/table.ts';
+	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import { channelFreeSlotsQueryOptions } from '../publish/api.ts';
 	import { createPostDates } from '../publish/post-dates.ts';
 	import { channelQueueCountsQueryOptions, queuePausesQueryOptions } from '../shell.ts';
@@ -123,11 +123,36 @@
 		resolveAppPath(`/publications?status=scheduled&channel=${encodeURIComponent(account.id)}`);
 	const next = (account: SocialAccount) => dates.moment(nextFree.get(account.id)) || '–';
 	const columns: TableColumn<SocialAccount>[] = $derived([
-		{ id: 'account', label: m.common_channel(), cell: accountCell, fill: true },
+		{
+			id: 'account',
+			label: m.common_channel(),
+			cell: accountCell,
+			fill: true,
+			by: socialAccountName
+		},
 		{ id: 'times', label: m.postmovo_queues_slots(), cell: times },
-		...(canEdit ? [{ id: 'next', label: m.postmovo_queues_next(), text: next }] : []),
-		{ id: 'waiting', label: m.common_queued(), cell: waiting },
-		{ id: 'status', label: m.common_status(), cell: status },
+		...(canEdit
+			? [
+					{
+						id: 'next',
+						label: m.postmovo_queues_next(),
+						text: next,
+						by: (account: SocialAccount) => timeOf(nextFree.get(account.id))
+					}
+				]
+			: []),
+		{
+			id: 'waiting',
+			label: m.common_queued(),
+			cell: waiting,
+			by: (account) => counts.get(account.id) ?? 0
+		},
+		{
+			id: 'status',
+			label: m.common_status(),
+			cell: status,
+			by: (account) => Number(paused.has(account.id))
+		},
 		{ id: 'configure', label: '', cell: configure, end: true }
 	]);
 </script>

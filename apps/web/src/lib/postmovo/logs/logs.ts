@@ -222,3 +222,36 @@ export function logDetails(
 export function logKindLabel(kind: LogKind): string {
 	return kind === 'webhook' ? m.postmovo_logs_kind_webhook() : m.postmovo_logs_kind_tool();
 }
+
+/** One entry as plain values, for a JSON file. */
+export const logRecord = (entry: LogEntry) => ({
+	time: entry.at,
+	status: entry.status,
+	activity: entry.activity,
+	type: entry.kind,
+	source: entry.source,
+	duration_ms: entry.duration ?? null,
+	error: entry.error || null
+});
+
+/** The entries as rows of cells under a row of names, for CSV and the clipboard. */
+export const logTable = (entries: readonly LogEntry[]): string[][] => [
+	[
+		m.batch_time(),
+		m.common_status(),
+		m.postmovo_post_record_activity(),
+		m.media_type(),
+		m.media_source(),
+		`${m.common_duration()} (ms)`,
+		m.postmovo_logs_error()
+	],
+	...entries.map((entry) => [
+		entry.at,
+		entry.status,
+		entry.activity,
+		logKindLabel(entry.kind),
+		entry.source,
+		entry.duration === undefined ? '' : String(entry.duration),
+		entry.error
+	])
+];

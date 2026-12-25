@@ -1831,6 +1831,7 @@
 	"postmovo_logs_cut_off": "每种类型只显示最新的 {limit} 条。",
 	"postmovo_logs_ok": "成功",
 	"postmovo_logs_error": "错误",
+	"postmovo_logs_copy_shown": "复制显示的日志",
 	"postmovo_logs_copy_all": "复制全部详情",
 	"postmovo_logs_kind_webhook": "Webhook 投递",
 	"postmovo_logs_kind_tool": "AI 工具调用",

@@ -6,6 +6,7 @@
 	import { mcpActivityQueryOptions } from '@openpost/query-catalog';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
+	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { page } from '$app/state';
@@ -23,11 +24,12 @@
 	import ApiButton from '../api/api-button.svelte';
 	import ActivityBars from '../kit/activity-bars.svelte';
 	import DataTable from '../kit/data-table.svelte';
+	import { copyText } from '../kit/copy.ts';
 	import FilterMenu from '../kit/filter-menu.svelte';
 	import type { FilterGroup, PickOption } from '../kit/options.ts';
 	import PageNote from '../kit/page-note.svelte';
 	import PickMenu from '../kit/pick-menu.svelte';
-	import type { TableColumn } from '../kit/table.ts';
+	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import {
 		resendDelivery,
 		webhookDeliveriesQueryOptions,
@@ -40,6 +42,8 @@
 		logDetails,
 		logEntries,
 		logKindLabel,
+		logRecord,
+		logTable,
 		logsCutOff,
 		periodStart,
 		type LogBar,
@@ -197,38 +201,40 @@
 		};
 	}
 
-	async function download() {
+	const file = (content: string, type: string, ending: string) =>
+		downloadBlob(new Blob([content], { type: `${type};charset=utf-8` }), `postmovo-logs.${ending}`);
+	async function exportCSV() {
 		const { writeCSV } = await import('#lib/tracked-links/csv.ts');
-		const csv = writeCSV([
-			[
-				m.batch_time(),
-				m.common_status(),
-				m.postmovo_post_record_activity(),
-				m.media_type(),
-				m.media_source(),
-				`${m.common_duration()} (ms)`,
-				m.postmovo_logs_error()
-			],
-			...shown.map((entry) => [
-				entry.at,
-				entry.status,
-				entry.activity,
-				logKindLabel(entry.kind),
-				entry.source,
-				entry.duration === undefined ? '' : String(entry.duration),
-				entry.error
-			])
-		]);
-		downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'postmovo-logs.csv');
+		file(writeCSV(logTable(shown)), 'text/csv', 'csv');
 	}
+	const exportJSON = () =>
+		file(JSON.stringify(shown.map(logRecord), null, 2), 'application/json', 'json');
+	const copyShown = () =>
+		void copyText(
+			logTable(shown)
+				.map((row) => row.join('\t'))
+				.join('\n')
+		);
 
 	const columns: TableColumn<LogEntry>[] = [
-		{ id: 'time', label: m.batch_time(), cell: timeCell },
-		{ id: 'status', label: m.common_status(), cell: statusCell },
-		{ id: 'activity', label: m.postmovo_post_record_activity(), cell: activityCell, fill: true },
-		{ id: 'type', label: m.media_type(), cell: typeCell },
-		{ id: 'source', label: m.media_source(), cell: sourceCell },
-		{ id: 'duration', label: m.common_duration(), cell: durationCell, end: true }
+		{ id: 'time', label: m.batch_time(), cell: timeCell, by: (entry) => timeOf(entry.at) },
+		{ id: 'status', label: m.common_status(), cell: statusCell, by: (entry) => entry.status },
+		{
+			id: 'activity',
+			label: m.postmovo_post_record_activity(),
+			cell: activityCell,
+			fill: true,
+			by: (entry) => entry.activity
+		},
+		{ id: 'type', label: m.media_type(), cell: typeCell, by: (entry) => logKindLabel(entry.kind) },
+		{ id: 'source', label: m.media_source(), cell: sourceCell, by: (entry) => entry.source },
+		{
+			id: 'duration',
+			label: m.common_duration(),
+			cell: durationCell,
+			end: true,
+			by: (entry) => entry.duration
+		}
 	];
 </script>
 
@@ -311,16 +317,26 @@
 			>
 				<ThemeIcon role="refresh" class="size-4" />
 			</Button>
-			<Button
-				variant="outline"
-				size="icon"
-				disabled={!shown.length}
-				aria-label={m.settings_audit_export_csv()}
-				title={m.settings_audit_export_csv()}
-				onclick={() => void download()}
-			>
-				<ThemeIcon role="download" class="size-4" />
-			</Button>
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props })}
+						<Button {...props} variant="outline" disabled={!shown.length} data-testid="logs-export">
+							<ThemeIcon role="download" class="size-4" />{m.common_export()}
+						</Button>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end">
+					<DropdownMenu.Item onSelect={copyShown}>
+						<ThemeIcon role="copy" class="size-4" />{m.postmovo_logs_copy_shown()}
+					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={() => void exportCSV()}>
+						<ThemeIcon role="file" class="size-4" />{m.analytics_export_format_csv()}
+					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={exportJSON}>
+						<ThemeIcon role="code" class="size-4" />{m.common_json()}
+					</DropdownMenu.Item>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
 		</Toolbar.Root>
 		{#if entries.length > 0}
 			<div class="grid gap-2">

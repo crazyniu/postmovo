@@ -32,6 +32,7 @@
 			const value = metricOf(total, key);
 			return value === undefined ? '–' : compact(value);
 		},
+		by: ({ total }) => metricOf(total, key),
 		end: true,
 		width: '13%'
 	});
@@ -41,12 +42,14 @@
 			label: m.calendar_platform_filter(),
 			cell: platform,
 			fill: true,
+			by: ({ platform }) => getPlatformName(platform),
 			min: '12rem'
 		},
 		{
 			id: 'posts',
 			label: m.common_posts(),
 			text: ({ total }) => compact(total.published),
+			by: ({ total }) => total.published,
 			end: true,
 			width: '13%'
 		},
@@ -54,6 +57,7 @@
 			id: 'engagement',
 			label: m.analytics_summary_engagement(),
 			text: ({ total }) => (total.engagement.measured ? compact(total.engagement.value) : '–'),
+			by: ({ total }) => (total.engagement.measured ? total.engagement.value : undefined),
 			end: true,
 			width: '13%'
 		},
@@ -64,6 +68,7 @@
 			id: 'rate',
 			label: m.analytics_engagement_rate(),
 			cell: rate,
+			by: ({ total }) => rateOf(total),
 			end: true,
 			width: '13%'
 		}

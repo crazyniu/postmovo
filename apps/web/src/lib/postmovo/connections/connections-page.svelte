@@ -46,7 +46,7 @@
 	import PickMenu from '../kit/pick-menu.svelte';
 	import SelectionBar from '../kit/selection-bar.svelte';
 	import ShortId from '../kit/short-id.svelte';
-	import type { TableColumn } from '../kit/table.ts';
+	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import { queuePausesQueryOptions } from '../shell.ts';
 	import ConnectionDrawer from './connection-drawer.svelte';
 	import ConnectionStatus from './connection-status.svelte';
@@ -281,14 +281,29 @@
 		}
 	]);
 
+	const groupNames = (account: SocialAccount) =>
+		accountGroups(groups, account.id)
+			.map((group) => group.name)
+			.join(', ');
 	const columns: TableColumn<SocialAccount>[] = $derived([
-		{ id: 'account', label: m.common_channel(), cell: accountCell, fill: true },
+		{
+			id: 'account',
+			label: m.common_channel(),
+			cell: accountCell,
+			fill: true,
+			by: socialAccountName
+		},
 		...(canEdit
-			? [{ id: 'groups', label: m.postmovo_connections_groups(), cell: groupsCell }]
+			? [{ id: 'groups', label: m.postmovo_connections_groups(), cell: groupsCell, by: groupNames }]
 			: []),
 		{ id: 'id', label: m.postmovo_connections_account_id(), cell: idCell },
-		{ id: 'status', label: m.common_status(), cell: statusCell },
-		{ id: 'connected', label: m.postmovo_tools_connected(), cell: connectedCell }
+		{ id: 'status', label: m.common_status(), cell: statusCell, by: statusOf },
+		{
+			id: 'connected',
+			label: m.postmovo_tools_connected(),
+			cell: connectedCell,
+			by: (account) => timeOf(account.connected_at)
+		}
 	]);
 	const day = (value: string) =>
 		new Intl.DateTimeFormat(getLocaleTag(), { dateStyle: 'medium' }).format(new Date(value));
@@ -302,11 +317,7 @@
 	</CellButton>
 {/snippet}
 {#snippet groupsCell(account: SocialAccount)}
-	<span class="block max-w-48 truncate"
-		>{accountGroups(groups, account.id)
-			.map((group) => group.name)
-			.join(', ') || '–'}</span
-	>
+	<span class="block max-w-48 truncate">{groupNames(account) || '–'}</span>
 {/snippet}
 {#snippet idCell(account: SocialAccount)}<ShortId id={account.id} />{/snippet}
 {#snippet statusCell(account: SocialAccount)}

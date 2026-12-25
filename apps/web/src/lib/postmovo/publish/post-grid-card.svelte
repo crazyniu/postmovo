@@ -87,18 +87,20 @@
 		</span>
 	</div>
 	<div class="flex"><Badge variant={row.tone}>{row.status}</Badge></div>
-	<button
-		type="button"
-		data-cover
-		class="flex min-h-15 min-w-0 items-start gap-2.5 text-start"
-		onclick={onopen}
-		data-testid="post-grid-open"
-	>
-		<PostPicture {publication} size={60} />
-		<span dir="auto" class="line-clamp-3 min-w-0 flex-1 leading-5 break-words"
-			>{#if title}<span class="me-1 font-medium">{title}</span>{/if}{text}</span
+	<div class="flex min-w-0 items-start gap-2.5">
+		<PostPicture {publication} size={60} name={shortName(title || text)} />
+		<button
+			type="button"
+			data-cover
+			class="flex min-h-15 min-w-0 flex-1 items-start text-start"
+			onclick={onopen}
+			data-testid="post-grid-open"
 		>
-	</button>
+			<span dir="auto" class="line-clamp-3 min-w-0 flex-1 leading-5 break-words"
+				>{#if title}<span class="me-1 font-medium">{title}</span>{/if}{text}</span
+			>
+		</button>
+	</div>
 	{#if row.error}
 		<p class="break-words text-destructive">{row.error}</p>
 	{:else if row.warning}

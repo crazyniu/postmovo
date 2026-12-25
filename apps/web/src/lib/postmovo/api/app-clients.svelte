@@ -16,7 +16,7 @@
 	import DataTable from '../kit/data-table.svelte';
 	import ListHeading from '../kit/list-heading.svelte';
 	import ShortId from '../kit/short-id.svelte';
-	import type { TableColumn } from '../kit/table.ts';
+	import { timeOf, type TableColumn } from '../kit/table.ts';
 	import {
 		appClientsQueryOptions,
 		deleteAppClient,
@@ -94,11 +94,22 @@
 	}
 
 	const columns: TableColumn<AppClient>[] = [
-		{ id: 'name', label: m.media_sort_name(), cell: nameCell, fill: true },
+		{
+			id: 'name',
+			label: m.media_sort_name(),
+			cell: nameCell,
+			fill: true,
+			by: (client) => client.name
+		},
 		{ id: 'client', label: m.settings_sso_client_id(), cell: idCell },
 		{ id: 'type', label: m.media_type(), cell: typeCell },
 		{ id: 'permissions', label: m.postmovo_connections_permissions(), cell: scopesCell, end: true },
-		{ id: 'created', label: m.media_created(), cell: createdCell }
+		{
+			id: 'created',
+			label: m.media_created(),
+			cell: createdCell,
+			by: (client) => timeOf(client.created_at)
+		}
 	];
 </script>
 
