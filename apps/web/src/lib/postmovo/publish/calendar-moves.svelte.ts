@@ -4,12 +4,15 @@
 import { CalendarDate } from '@internationalized/date';
 import { defaultDraftTime, draftScheduleAt } from '#lib/calendar/draft-plan.ts';
 import { planDraft } from '#lib/calendar/plan-draft.ts';
-import { workspaceScheduleMoveToDate } from '#lib/components/compose/schedule-timezone.ts';
+import {
+	workspaceScheduleDropToMinute,
+	workspaceScheduleMoveToDate
+} from '#lib/components/compose/schedule-timezone.ts';
 import { toUserMessage } from '#lib/errors.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { showToast } from '#lib/toast.ts';
 import { refreshPublishViews, rescheduleVariants, unplanDraft } from './api.ts';
-import { minutesFromOffset, minutesInZone, zonedInstant, type CalendarGroup } from './calendar.ts';
+import { minutesFromOffset, minutesInZone, type CalendarGroup } from './calendar.ts';
 import { dayInZone, type Publication } from './queue.ts';
 
 interface Context {
@@ -73,8 +76,8 @@ export class CalendarMoves {
 		const { timeZone } = this.#context();
 		let at = '';
 		if (minutes !== undefined) {
-			at = zonedInstant(day, minutes, timeZone).toISOString();
-			if (minutesInZone(at, timeZone) !== minutes) return '';
+			at =
+				workspaceScheduleDropToMinute(calendarDate(day), minutes, timeZone, this.entry?.at) ?? '';
 		} else if (this.entry) {
 			// On another day of the month a post keeps its time of day.
 			at = workspaceScheduleMoveToDate(this.entry.at, calendarDate(day), timeZone) ?? '';
@@ -135,7 +138,7 @@ export class CalendarMoves {
 	}
 	// Every network of the entry moves with it.
 	async #move(entry: CalendarGroup, at: string, undoing = false): Promise<void> {
-		if (at === entry.at) return;
+		if (Date.parse(at) === Date.parse(entry.at)) return;
 		await this.#run(
 			entry.key,
 			async () => {

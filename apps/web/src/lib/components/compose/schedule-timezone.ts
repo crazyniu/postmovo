@@ -112,13 +112,27 @@ export function workspaceScheduleMoveToDate(
 	const source = workspaceScheduleFromISO(value, timeZone);
 	if (!source) return undefined;
 
-	const moved = workspaceScheduleToISO(date, source.time, timeZone);
+	const moved = workspaceScheduleToISO(date, source.time, timeZone, value);
 	if (!moved) return undefined;
 
 	const sourceInstant = new Date(value);
 	const movedInstant = new Date(moved);
 	movedInstant.setUTCSeconds(sourceInstant.getUTCSeconds(), sourceInstant.getUTCMilliseconds());
 	return movedInstant.toISOString();
+}
+
+/** Resolves a week-calendar drop, keeping the saved instant for a drop onto the same wall time. */
+export function workspaceScheduleDropToMinute(
+	date: DateValue,
+	minutes: number,
+	timeZone: string,
+	previousInstant?: string
+): string | undefined {
+	if (!Number.isInteger(minutes) || minutes < 0 || minutes >= 24 * 60) return undefined;
+	const time = `${Math.floor(minutes / 60)
+		.toString()
+		.padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}`;
+	return workspaceScheduleToISO(date, time, timeZone, previousInstant);
 }
 
 export function parseScheduleDateParam(value: string | null): CalendarDate | undefined {
