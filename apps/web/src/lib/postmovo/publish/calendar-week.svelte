@@ -5,6 +5,7 @@
 	import type { Snippet } from 'svelte';
 	import * as Card from '@openpost/ui/components/card';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { andMore } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { CalendarDays } from './calendar-days.ts';
 	import type { CalendarMoves } from './calendar-moves.svelte.ts';
@@ -158,7 +159,8 @@
 								aria-label={label}
 								onclick={() => onday(day)}
 								data-testid="calendar-more"
-								><span data-wide>{label}</span><span data-narrow>+{place.more}</span></button
+								><span data-wide>{label}</span><span data-narrow>{andMore(place.more)}</span
+								></button
 							>
 						{/if}
 					</div>

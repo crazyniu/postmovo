@@ -3,6 +3,7 @@
 	// text starts. "line" is a month's single line, "card" a week's card. The
 	// time tells what needs a person by its colour, and the label in words.
 	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import { andMore } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import PlatformTile from '../platform-tile.svelte';
 	import { calendarGroupGone, calendarGroupText, type CalendarGroup } from './calendar.ts';
@@ -64,10 +65,10 @@
 				>
 			{/each}
 			{#if count > marks.length}
-				<span data-slot="calendar-entry-rest" data-wide>+{count - marks.length}</span>
+				<span data-slot="calendar-entry-rest" data-wide>{andMore(count - marks.length)}</span>
 			{/if}
 			{#if count > 2}
-				<span data-slot="calendar-entry-rest" data-narrow>+{count - 1}</span>
+				<span data-slot="calendar-entry-rest" data-narrow>{andMore(count - 1)}</span>
 			{/if}
 		</span>
 	</span>

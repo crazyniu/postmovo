@@ -1446,14 +1446,17 @@
 		.pm-home-hero {
 			padding-top: 64px;
 		}
+		/* The stage stands on the ground: a headline of three lines makes the band taller and
+		   PostMovo's tile stays below the text. */
 		.pm-home-hero-inner {
 			min-height: 500px;
 			padding-top: 34px;
+			padding-bottom: 72px;
 		}
 		.pm-home-wires,
 		.pm-home-float {
 			position: absolute;
-			top: 0;
+			bottom: 0;
 			left: 50%;
 			width: 1180px;
 			max-width: none;
@@ -1547,7 +1550,7 @@
 		.pm-home-source {
 			display: block;
 			position: absolute;
-			top: 448px;
+			bottom: -8px;
 			left: 50%;
 			translate: -50% 0;
 			border-radius: 17px;
