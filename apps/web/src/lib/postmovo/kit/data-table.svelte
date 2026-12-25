@@ -112,7 +112,7 @@
 							<Button
 								variant="ghost"
 								size="sm"
-								class={column.end ? '-me-2.5' : '-ms-2.5'}
+								class={['text-sm', column.end ? '-me-2.5' : '-ms-2.5']}
 								onclick={() =>
 									column.sort ? column.sort.run() : (order = nextOrder(rows, column, order))}
 							>
