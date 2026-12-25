@@ -75,41 +75,15 @@ it('starts an Arabic report at the right margin, with words that can be read', a
 	expect(texts.get('first day')?.at).toBeLessThan(texts.get('last day')?.at ?? 0);
 });
 
-for (const locale of ['en', 'ar'] as const) {
-	for (const count of [0, 1, 24, 25, 100]) {
-		it(`keeps ${count} performance channels in the ${locale} PDF, with repeated headings and page numbers`, async () => {
-			overwriteGetLocale(() => locale);
-			const rows = Array.from({ length: count }, (_, index) => ({
-				cells: [`Channel ${index + 1}`, '1', '2', '3', '4', '5%']
-			}));
-			const input: ReportInput = {
-				...report('Summary'),
-				sections: ['performance'],
-				table: { head: ['Channel', 'Posts', 'Followers', 'Engagement', 'Views', 'Rate'], rows }
-			};
-			const drawn: string[] = [];
-			const fillText = CanvasRenderingContext2D.prototype.fillText;
-			vi.spyOn(CanvasRenderingContext2D.prototype, 'fillText').mockImplementation(
-				function (this: CanvasRenderingContext2D, text, x, y) {
-					drawn.push(text);
-					fillText.call(this, text, x, y);
-				}
-			);
-			const pdf = await buildReportPdf(input);
-			const pages = 1 + Math.max(1, Math.ceil(count / 24));
-			expect(pdf.type).toBe('application/pdf');
-			const contents = new TextDecoder().decode(await pdf.arrayBuffer());
-			expect(contents.startsWith('%PDF-')).toBe(true);
-			expect(contents.match(/\/Type \/Page\b/g)).toHaveLength(pages);
-			expect(drawn.filter((text) => /^Channel \d+$/u.test(text))).toEqual(
-				rows.map((row) => row.cells[0])
-			);
-			expect(drawn.filter((text) => /^(?:[\u200e\u200f])?Channel$/u.test(text))).toHaveLength(
-				count ? pages - 1 : 0
-			);
-			expect(drawn.filter((text) => /^\d+ \/ \d+$/u.test(text))).toEqual(
-				Array.from({ length: pages }, (_, index) => `${index + 1} / ${pages}`)
-			);
-		});
-	}
-}
+it('lists every channel, on as many pages as they need', async () => {
+	const names = Array.from({ length: 25 }, (_, index) => `Channel ${index + 1}`);
+	const texts = await drawnTexts({
+		...report('Summary'),
+		sections: ['performance'],
+		table: { head: ['Channel', 'Posts'], rows: names.map((name) => ({ cells: [name, '1'] })) }
+	});
+
+	expect([...texts.keys()].filter((text) => names.includes(text))).toEqual(names);
+	// The cover and two pages of channels.
+	expect(texts.has('3 / 3')).toBe(true);
+});

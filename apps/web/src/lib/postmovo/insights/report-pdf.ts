@@ -292,7 +292,8 @@ function drawTop(input: ReportInput) {
 	return { canvas, ctx };
 }
 
-const performanceRowsPerPage = 24;
+/** What fits on a page above the footer. */
+const performanceRows = 24;
 
 function drawPerformance(input: ReportInput, rows: ReportRow[]) {
 	const { canvas, ctx } = newPage();
@@ -356,9 +357,9 @@ export async function buildReportPdf(input: ReportInput): Promise<Blob> {
 	if (input.sections.includes('top')) drawn.push(drawTop(input));
 	if (input.sections.includes('performance')) {
 		const { rows } = input.table;
-		// Keep the existing page layout and repeat its column headings instead of dropping rows.
-		for (let start = 0; start < Math.max(rows.length, 1); start += performanceRowsPerPage) {
-			drawn.push(drawPerformance(input, rows.slice(start, start + performanceRowsPerPage)));
+		// Without channels there is still one page, which says so.
+		for (let start = 0; start === 0 || start < rows.length; start += performanceRows) {
+			drawn.push(drawPerformance(input, rows.slice(start, start + performanceRows)));
 		}
 	}
 	drawn.forEach(({ ctx }, index) => {
