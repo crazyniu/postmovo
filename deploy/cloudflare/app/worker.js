@@ -63,14 +63,28 @@ export function forwardedRequest(request) {
 // What the container library answers itself while no server is running yet.
 const NOT_RUNNING =
   /^(Failed to start container|There is no Container instance|Container suddenly disconnected|Error proxying request to container)/;
+// Those of them that prove no server ever saw the request, so repeating it changes nothing twice.
+const NEVER_SENT =
+  /^(Failed to start container|There is no Container instance|Error proxying request to container: .*the container is not listening)/;
 const RESTART_WAIT = 25_000;
+// A change up to this size is kept while it waits. Files go to the storage and not through here.
+const KEPT_BODY = 1024 * 1024;
 
-/** True when the answer comes from the container library and not from the server. */
-export async function serverIsRestarting(response) {
-  if (response.status !== 500 && response.status !== 503) return false;
-  if (!(response.headers.get("Content-Type") ?? "text/plain").startsWith("text/plain"))
-    return false;
-  return NOT_RUNNING.test(await response.clone().text());
+/** What the container library says instead of the server, or nothing when the server answered. */
+async function restartingAnswer(response) {
+  if (response.status !== 500 && response.status !== 503) return "";
+  if (!(response.headers.get("Content-Type") ?? "text/plain").startsWith("text/plain")) return "";
+  const text = await response.clone().text();
+  return NOT_RUNNING.test(text) ? text : "";
+}
+
+/** The same request as often as it is needed, or nothing when its body can be sent only once. */
+async function repeatable(request) {
+  if (!request.body) return () => new Request(request);
+  const size = Number(request.headers.get("Content-Length") ?? Number.NaN);
+  if (!(size <= KEPT_BODY)) return undefined;
+  const body = await request.clone().arrayBuffer();
+  return () => new Request(request, { body });
 }
 
 /** Says that a new version is starting: a page that tries again by itself, or JSON for the app. */
@@ -91,16 +105,20 @@ export function restartingResponse(request) {
 }
 
 /**
- * Asks the server. A read waits while a new version starts; a write is sent only once, because the
- * old server may have carried it out before it stopped.
+ * Asks the server and waits while a new version starts. A read is repeated in any case. A change is
+ * repeated only when it never reached a server, because the old one may have carried it out before
+ * it stopped.
  */
 export async function askServer(request, send, { wait = RESTART_WAIT, pause = 1000 } = {}) {
-  const repeatable = request.method === "GET" || request.method === "HEAD";
-  const until = Date.now() + (repeatable ? wait : 0);
+  const read = request.method === "GET" || request.method === "HEAD";
+  const again = await repeatable(request);
+  const until = Date.now() + wait;
   for (;;) {
-    const response = await send(repeatable ? request.clone() : request);
-    if (!(await serverIsRestarting(response))) return response;
-    if (Date.now() + pause > until) return restartingResponse(request);
+    const response = await send(again ? again() : request);
+    const answer = await restartingAnswer(response);
+    if (!answer) return response;
+    const harmless = read || NEVER_SENT.test(answer);
+    if (!again || !harmless || Date.now() + pause > until) return restartingResponse(request);
     await new Promise((resolve) => setTimeout(resolve, pause));
   }
 }

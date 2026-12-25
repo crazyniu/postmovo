@@ -83,12 +83,37 @@ test("a page waits for the server that is starting", async () => {
   expect(await response.text()).toBe("ready");
 });
 
-test("a change is sent once, and the visitor learns that an update is running", async () => {
+const save = (init) => page({ method: "POST", body: '{"text":"Hello"}', ...init });
+const sized = { headers: { "Content-Length": "16" } };
+
+test("a change that never reached a server waits for the new one and arrives whole", async () => {
+  for (const words of [
+    "Failed to start container: the port did not open",
+    "There is no Container instance available at this time.",
+    "Error proxying request to container: the container is not listening in the TCP address 10.0.0.1:8080",
+  ]) {
+    const answers = [new Response(words, { status: 503 }), new Response(words, { status: 500 })];
+    const send = async (request) => answers.shift() ?? new Response(await request.text());
+    const response = await askServer(save(sized), send, { pause: 1 });
+    expect(await response.text()).toBe('{"text":"Hello"}');
+  }
+});
+
+test("a change that a server may have carried out is sent once", async () => {
   let sent = 0;
-  const send = async () => (sent++, down());
-  const response = await askServer(page({ method: "POST", body: "{}" }), send, { pause: 1 });
+  const lost = () => new Response("Container suddenly disconnected, try again", { status: 500 });
+  const send = async () => (sent++, lost());
+  const response = await askServer(save(sized), send, { pause: 1 });
   expect([sent, response.status, response.headers.get("Retry-After")]).toEqual([1, 503, "5"]);
   expect((await response.json()).detail).toContain("updating");
+});
+
+test("a change too large to keep, or of unknown size, is sent once", async () => {
+  for (const init of [{}, { headers: { "Content-Length": "2000000" } }]) {
+    let sent = 0;
+    const response = await askServer(save(init), async () => (sent++, down()), { pause: 1 });
+    expect([sent, response.status]).toEqual([1, 503]);
+  }
 });
 
 test("a page that waited too long tries again by itself", async () => {
