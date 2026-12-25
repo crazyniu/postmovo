@@ -12,13 +12,13 @@ Assistants discover the exact input schema from the server, so this page is for 
 
 | Group                                                              | Tools |
 | ------------------------------------------------------------------ | ----- |
-| [Workspaces and accounts](#workspaces-and-accounts)                | 11    |
+| [Workspaces and accounts](#workspaces-and-accounts)                | 16    |
 | [Scratchpad and writing](#scratchpad-and-writing)                  | 16    |
 | [Posts](#posts)                                                    | 12    |
 | [Queue and posting times](#queue-and-posting-times)                | 8     |
 | [Approvals](#approvals)                                            | 2     |
 | [Templates, saved texts and tags](#templates-saved-texts-and-tags) | 10    |
-| [Delivery and results](#delivery-and-results)                      | 9     |
+| [Delivery and results](#delivery-and-results)                      | 11    |
 | [Comments and Inbox](#comments-and-inbox)                          | 10    |
 | [Media](#media)                                                    | 10    |
 | [Tracked links](#tracked-links)                                    | 6     |
@@ -29,19 +29,24 @@ Assistants discover the exact input schema from the server, so this page is for 
 
 Find the workspace and the connected accounts a post can target, read what each channel accepts, and check whether each network is ready.
 
-| Tool                                                | Access                  | What it does                                                                                                                                                                                                                                           |
-| --------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`list_workspaces`](#list_workspaces)               | Read                    | List workspaces before any workspace-scoped task when no workspace ID is known.                                                                                                                                                                        |
-| [`list_accounts`](#list_accounts)                   | Read                    | List connected destinations before drafting or scheduling for a workspace.                                                                                                                                                                             |
-| [`create_connect_link`](#create_connect_link)       | Full                    | Create a page where a person connects a new channel, or reconnects one that list_accounts marks needs_reconnect.                                                                                                                                       |
-| [`get_connect_link`](#get_connect_link)             | Read                    | Check whether the person has finished connecting from a link made by create_connect_link.                                                                                                                                                              |
-| [`get_channel_settings`](#get_channel_settings)     | Read, reaches a network | Read what one channel accepts before writing a variant for it: its formats, text and media limits, and every settings key with its allowed values and the rules between settings, such as a Pinterest board, YouTube category or TikTok privacy level. |
-| [`list_channel_options`](#list_channel_options)     | Read, reaches a network | Find the values of a setting that only the network knows: Pinterest boards and sections, YouTube playlists and categories, Discord channels and roles, locations and others.                                                                           |
-| [`create_channel_option`](#create_channel_option)   | Full, reaches a network | Create a board on a Pinterest channel, or a section of a board.                                                                                                                                                                                        |
-| [`list_provider_catalog`](#list_provider_catalog)   | Read                    | Inspect the provider catalog before choosing a social platform.                                                                                                                                                                                        |
-| [`get_provider_readiness`](#get_provider_readiness) | Read                    | Check whether configured providers are ready before scheduling or publishing.                                                                                                                                                                          |
-| [`lookup_mentions`](#lookup_mentions)               | Read                    | Search people on Bluesky or Mastodon, look up an exact LinkedIn company page vanity name, or find mentions for a Discord bot.                                                                                                                          |
-| [`get_usage`](#get_usage)                           | Read                    | Read a workspace's plan, what it has used this month and what remains, before creating or publishing many posts.                                                                                                                                       |
+| Tool                                                  | Access                  | What it does                                                                                                                                                                                                                                           |
+| ----------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`list_workspaces`](#list_workspaces)                 | Read                    | List workspaces before any workspace-scoped task when no workspace ID is known.                                                                                                                                                                        |
+| [`list_accounts`](#list_accounts)                     | Read                    | List connected destinations before drafting or scheduling for a workspace.                                                                                                                                                                             |
+| [`create_connect_link`](#create_connect_link)         | Full                    | Create a page where a person connects a new channel, or reconnects one that list_accounts marks needs_reconnect.                                                                                                                                       |
+| [`get_connect_link`](#get_connect_link)               | Read                    | Check whether the person has finished connecting from a link made by create_connect_link.                                                                                                                                                              |
+| [`get_channel_settings`](#get_channel_settings)       | Read, reaches a network | Read what one channel accepts before writing a variant for it: its formats, text and media limits, and every settings key with its allowed values and the rules between settings, such as a Pinterest board, YouTube category or TikTok privacy level. |
+| [`list_channel_options`](#list_channel_options)       | Read, reaches a network | Find the values of a setting that only the network knows: Pinterest boards and sections, YouTube playlists and categories, Discord channels and roles, locations and others.                                                                           |
+| [`create_channel_option`](#create_channel_option)     | Full, reaches a network | Create a board on a Pinterest channel, or a section of a board.                                                                                                                                                                                        |
+| [`list_discord_events`](#list_discord_events)         | Read, reaches a network | List the coming and running events of a Discord server, with how many members are interested.                                                                                                                                                          |
+| [`save_discord_event`](#save_discord_event)           | Full, reaches a network | Create an event in a Discord server, or change one by its event_id.                                                                                                                                                                                    |
+| [`delete_discord_event`](#delete_discord_event)       | Full, reaches a network | Take an event off a Discord server for good.                                                                                                                                                                                                           |
+| [`list_discord_roles`](#list_discord_roles)           | Read, reaches a network | List the roles of a Discord server and whether PostMovo can give each one, with the reason when it can't.                                                                                                                                              |
+| [`set_discord_member_role`](#set_discord_member_role) | Full, reaches a network | Give a member of a Discord server a role, or take it away.                                                                                                                                                                                             |
+| [`list_provider_catalog`](#list_provider_catalog)     | Read                    | Inspect the provider catalog before choosing a social platform.                                                                                                                                                                                        |
+| [`get_provider_readiness`](#get_provider_readiness)   | Read                    | Check whether configured providers are ready before scheduling or publishing.                                                                                                                                                                          |
+| [`lookup_mentions`](#lookup_mentions)                 | Read                    | Search people on Bluesky or Mastodon, look up an exact LinkedIn company page vanity name, or find mentions for a Discord bot.                                                                                                                          |
+| [`get_usage`](#get_usage)                             | Read                    | Read a workspace's plan, what it has used this month and what remains, before creating or publishing many posts.                                                                                                                                       |
 
 ### list_workspaces
 
@@ -130,6 +135,73 @@ Access: Full, reaches a network.
 | `context`                 | string  | Board ID a section belongs to.                                       |
 | `description`             | string  | Text about a board.                                                  |
 | `secret`                  | boolean | Make a board only its owner can see. Defaults to false.              |
+
+### list_discord_events
+
+**List Discord events.** List the coming and running events of a Discord server, with how many members are interested. Returns structured operation data in the structured result.
+
+Access: Read, reaches a network.
+
+| Argument                  | Type   | Description                                                                    |
+| ------------------------- | ------ | ------------------------------------------------------------------------------ |
+| `account_id` (required)   | string | Discord channel connected with the PostMovo bot, by its ID from list_accounts. |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces.                                      |
+
+### save_discord_event
+
+**Save Discord event.** Create an event in a Discord server, or change one by its event_id. Members see it at once, so agree on it with the person first. A new event needs name, starts_at, and either location with ends_at or channel_id. After a failed call look with list_discord_events before you repeat it. Returns structured operation data in the structured result.
+
+Access: Full, reaches a network.
+
+| Argument                  | Type   | Description                                                                            |
+| ------------------------- | ------ | -------------------------------------------------------------------------------------- |
+| `account_id` (required)   | string | Discord channel connected with the PostMovo bot, by its ID from list_accounts.         |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces.                                              |
+| `channel_id`              | string | Voice or stage channel to hold the event in, as its Discord ID, instead of a location. |
+| `description`             | string | What the event is about.                                                               |
+| `ends_at`                 | string | End, RFC3339 with offset. An event with a location needs one.                          |
+| `event_id`                | string | Event to change, from list_discord_events. Leave it out to create one.                 |
+| `location`                | string | Place or link of an event outside Discord.                                             |
+| `name`                    | string | Name members see.                                                                      |
+| `starts_at`               | string | Start, RFC3339 with offset, in the future.                                             |
+
+### delete_discord_event
+
+**Delete Discord event.** Take an event off a Discord server for good. Needs confirm=true. Returns structured operation data in the structured result.
+
+Access: Full, reaches a network.
+
+| Argument                  | Type    | Description                                                                              |
+| ------------------------- | ------- | ---------------------------------------------------------------------------------------- |
+| `account_id` (required)   | string  | Discord channel connected with the PostMovo bot, by its ID from list_accounts.           |
+| `event_id` (required)     | string  | Event to delete, from list_discord_events.                                               |
+| `workspace_id` (required) | string  | Workspace ID returned by list_workspaces.                                                |
+| `confirm`                 | boolean | Must be true: a deleted event and its list of interested members cannot be brought back. |
+
+### list_discord_roles
+
+**List Discord roles.** List the roles of a Discord server and whether PostMovo can give each one, with the reason when it can't. Returns structured operation data in the structured result.
+
+Access: Read, reaches a network.
+
+| Argument                  | Type   | Description                                                                    |
+| ------------------------- | ------ | ------------------------------------------------------------------------------ |
+| `account_id` (required)   | string | Discord channel connected with the PostMovo bot, by its ID from list_accounts. |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces.                                      |
+
+### set_discord_member_role
+
+**Set Discord member role.** Give a member of a Discord server a role, or take it away. Only for workspace admins, and only roles list_discord_roles calls assignable. Find the member with list_channel_options and source discord_members. A role can open private channels, so ask the person first. Returns structured operation data in the structured result.
+
+Access: Full, reaches a network.
+
+| Argument                  | Type    | Description                                                                    |
+| ------------------------- | ------- | ------------------------------------------------------------------------------ |
+| `account_id` (required)   | string  | Discord channel connected with the PostMovo bot, by its ID from list_accounts. |
+| `member` (required)       | boolean | true gives the role, false takes it away.                                      |
+| `role_id` (required)      | string  | Role, from list_discord_roles.                                                 |
+| `user_id` (required)      | string  | Member, a value of discord_members.                                            |
+| `workspace_id` (required) | string  | Workspace ID returned by list_workspaces.                                      |
 
 ### list_provider_catalog
 
@@ -909,6 +981,8 @@ Follow what happened after publishing, retry what failed, and read results.
 | [`get_post_metrics`](#get_post_metrics)                 | Read                    | Read stored analytics for a post when performance per destination is needed.                                                                                |
 | [`get_reply_analytics`](#get_reply_analytics)           | Read                    | Read how a workspace answers its comments in a period: how many came in, how many were answered and how long answers took, in total, by day and by network. |
 | [`refresh_analytics`](#refresh_analytics)               | Full, reaches a network | Ask the networks for new numbers now, for the whole workspace or one post.                                                                                  |
+| [`get_audience`](#get_audience)                         | Read, reaches a network | Read who follows an Instagram or Threads channel: age, gender, country and city, with counts and percentages.                                               |
+| [`pin_post`](#pin_post)                                 | Full, reaches a network | Pin a published post to the top of its profile, site or channel, or take the pin away.                                                                      |
 | [`delete_post_from_network`](#delete_post_from_network) | Full, reaches a network | Delete a published post from one network.                                                                                                                   |
 
 ### list_post_events
@@ -1021,6 +1095,30 @@ Access: Full, reaches a network.
 | ------------------------- | ------ | ------------------------------------------ |
 | `workspace_id` (required) | string | Workspace ID returned by list_workspaces.  |
 | `post_id`                 | string | Only this post, by its ID from list_posts. |
+
+### get_audience
+
+**Get audience.** Read who follows an Instagram or Threads channel: age, gender, country and city, with counts and percentages. The network gives nothing below 100 followers; breakdowns is then empty. For follower counts and results of posts use get_analytics. Returns structured operation data in the structured result.
+
+Access: Read, reaches a network.
+
+| Argument                  | Type   | Description                               |
+| ------------------------- | ------ | ----------------------------------------- |
+| `account_id` (required)   | string | Channel, by its ID from list_accounts.    |
+| `workspace_id` (required) | string | Workspace ID returned by list_workspaces. |
+
+### pin_post
+
+**Pin post.** Pin a published post to the top of its profile, site or channel, or take the pin away. Works on Mastodon, Bluesky, WordPress, Discord and Telegram. Bluesky keeps one pinned post, so a new pin replaces the old one. Returns structured operation data in the structured result.
+
+Access: Full, reaches a network.
+
+| Argument                  | Type    | Description                                                      |
+| ------------------------- | ------- | ---------------------------------------------------------------- |
+| `account_id` (required)   | string  | Channel the post was published to, by its ID from list_accounts. |
+| `pinned` (required)       | boolean | true pins the post, false takes the pin away.                    |
+| `post_id` (required)      | string  | Post ID returned by list_posts.                                  |
+| `workspace_id` (required) | string  | Workspace ID returned by list_workspaces.                        |
 
 ### delete_post_from_network
 

@@ -33,6 +33,7 @@ Every command accepts these flags. Values you leave out come from the active pro
 | [`postmovo approval`](#postmovo-approval)       | Ask for a post's approval and read the answer                    |
 | [`postmovo auth`](#postmovo-auth)               | Sign in, sign out and manage API keys                            |
 | [`postmovo completion`](#postmovo-completion)   | Generate shell completion script                                 |
+| [`postmovo discord`](#postmovo-discord)         | Run the events and member roles of a Discord server              |
 | [`postmovo doctor`](#postmovo-doctor)           | Check local CLI configuration without contacting an instance     |
 | [`postmovo feed`](#postmovo-feed)               | Follow websites and read their articles for post ideas           |
 | [`postmovo idea`](#postmovo-idea)               | Collect ideas, move them on the board and turn them into drafts  |
@@ -204,6 +205,16 @@ postmovo account settings my-pinterest --format pinterest.image_pin
 Read post and channel numbers, and export them.
 
 Read the numbers PostMovo has collected from each network. A number a network does not report stays empty; it never counts as zero.
+
+### postmovo analytics audience
+
+Show who follows an Instagram or Threads account.
+
+Show the age, gender, country and city of the followers of an Instagram or Threads account. The network gives no numbers below 100 followers.
+
+```sh
+postmovo analytics audience <account>
+```
 
 ### postmovo analytics export
 
@@ -468,6 +479,101 @@ PowerShell:
 
 ```sh
 postmovo completion <bash|zsh|fish|powershell>
+```
+
+## postmovo discord
+
+Run the events and member roles of a Discord server.
+
+Run the events and member roles of a Discord server. The account must be connected with the PostMovo bot, not with a webhook.
+
+### postmovo discord event create
+
+Create an event.
+
+Create an event that members see at once. Give --location and --end for an event outside Discord, or --channel for one in a voice or stage channel.
+
+```sh
+postmovo discord event create <account> <name> [flags]
+```
+
+```sh
+postmovo discord event create community "Launch party" --start "2027-01-15T18:00:00+01:00" --end "2027-01-15T20:00:00+01:00" --location https://example.com/live
+```
+
+| Flag                     | Description                                                      |
+| ------------------------ | ---------------------------------------------------------------- |
+| `--channel <string>`     | ID of the voice or stage channel to hold the event in.           |
+| `--description <string>` | What the event is about, up to 1000 characters.                  |
+| `--end <string>`         | End; an event with a location needs one.                         |
+| `--location <string>`    | Place or link of an event outside Discord, up to 100 characters. |
+| `--start <string>`       | Start, as a time or in natural language.                         |
+
+### postmovo discord event delete
+
+Delete an event for good.
+
+```sh
+postmovo discord event delete <account> <event-id>
+```
+
+### postmovo discord event update
+
+Change an event.
+
+Change an event. Only what you name changes.
+
+```sh
+postmovo discord event update <account> <event-id> [flags]
+```
+
+```sh
+postmovo discord event update community <event-id> --start "2027-01-16T18:00:00+01:00" --end "2027-01-16T20:00:00+01:00"
+```
+
+| Flag                     | Description                                                      |
+| ------------------------ | ---------------------------------------------------------------- |
+| `--channel <string>`     | ID of the voice or stage channel to hold the event in.           |
+| `--description <string>` | What the event is about, up to 1000 characters.                  |
+| `--end <string>`         | End; an event with a location needs one.                         |
+| `--location <string>`    | Place or link of an event outside Discord, up to 100 characters. |
+| `--name <string>`        | New name.                                                        |
+| `--start <string>`       | Start, as a time or in natural language.                         |
+
+### postmovo discord events
+
+List the coming and running events of a server.
+
+```sh
+postmovo discord events <account>
+```
+
+### postmovo discord role add
+
+Give a member a role.
+
+Give a member a role. It needs a workspace admin. Find the member with `account options &lt;account&gt; discord_members --search &lt;name&gt;` and the role with `discord roles`.
+
+```sh
+postmovo discord role add <account> <member-id> <role-id>
+```
+
+### postmovo discord role remove
+
+Take a role from a member.
+
+Take a role from a member. It needs a workspace admin.
+
+```sh
+postmovo discord role remove <account> <member-id> <role-id>
+```
+
+### postmovo discord roles
+
+List the roles of a server and which ones PostMovo can give.
+
+```sh
+postmovo discord roles <account>
 ```
 
 ## postmovo doctor
@@ -1178,6 +1284,16 @@ postmovo post list [flags]
 | `--search <string>`          |         | Match the title or text.                                           |
 | `--status <string>`          |         | Filter by status: draft, scheduled, published, failed.             |
 
+### postmovo post pin
+
+Pin a published post on its network.
+
+Pin a published post to the top of its profile, site or channel. Works on Mastodon, Bluesky, WordPress, Discord and Telegram. On Bluesky the new pin replaces the old one.
+
+```sh
+postmovo post pin <post-id> <account>
+```
+
 ### postmovo post publish-now
 
 Queue a post for immediate publishing.
@@ -1255,6 +1371,16 @@ postmovo post schedule <post-id> [flags]
 | Flag            | Description                                    |
 | --------------- | ---------------------------------------------- |
 | `--at <string>` | Schedule time, natural language, or next-slot. |
+
+### postmovo post unpin
+
+Take the pin off a published post.
+
+Take the pin off a published post. The post stays on the network.
+
+```sh
+postmovo post unpin <post-id> <account>
+```
 
 ### postmovo post unpublish
 
