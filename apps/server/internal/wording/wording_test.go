@@ -56,6 +56,8 @@ func TestValuesKeepTheirOrderInArabic(t *testing.T) {
 	require.Contains(t, said, "\u2068@mia\u2069")
 	require.Contains(t, In("ar").Say("postmovo_mail_code_sentence", "code", "123456"), " 123456", "a code is copied without anything around it")
 	require.NotContains(t, In("de").Say("postmovo_notification_comment_by", "author", "@mia", "network", "Instagram"), "\u2068")
+	require.Equal(t, "\u200f\u2068X\u2069، \u2068Threads\u2069", In("ar").List([]string{"X", "Threads"}))
+	require.Empty(t, In("ar").List(nil))
 }
 
 func TestRequestedFollowsTheWebApp(t *testing.T) {

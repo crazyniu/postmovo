@@ -16,12 +16,24 @@ export async function readCatalogs(root) {
 }
 
 /**
- * A cut line and a `<bdi>` run the way their first letter does. An Arabic text that begins with a
- * Latin word or a value needs U+200F before it, or the whole text would run from the left.
+ * What makes an Arabic text read wrong, or "" when nothing does.
+ *
+ * - A cut line and a `<bdi>` run the way their first letter does. A text that begins with a Latin
+ *   word or a value needs U+200F before it, or the whole text would run from the left.
+ * - A value stands between U+2068 and U+2069, with the sign or unit that belongs to it: "25_cups"
+ *   would read "cups_25" otherwise. What people copy from a text stays bare, or they would copy the
+ *   marks too.
  */
-export function missesArabicMark(text) {
-  const first = text.match(/\{[^}]*\}|%[ds]|\$\d|[A-Za-z]|\p{Script=Arabic}|[\u200e\u200f]/u)?.[0];
-  return /\p{Script=Arabic}/u.test(text) && !/^[\p{Script=Arabic}\u200e\u200f]/u.test(first ?? "");
+export function arabicFault(text) {
+  if (!/\p{Script=Arabic}/u.test(text)) return "";
+  const first = text.match(/\{[^}]*\}|%[ds]|\$\d|[A-Za-z]|\p{Script=Arabic}|[\u200e\u200f]/u)[0];
+  if (!/^[\p{Script=Arabic}\u200e\u200f]/u.test(first)) {
+    return "begins with a Latin word or a value: put \\u200f before it";
+  }
+  const bare = text
+    .replace(/\u2068[^\u2069]*\u2069/gu, "")
+    .match(/\{(?!(?:code|guide|id|link|server|text)\})\w+\}|\$\d/u);
+  return bare ? `put \\u2068 before ${bare[0]} and \\u2069 after it` : "";
 }
 
 /**

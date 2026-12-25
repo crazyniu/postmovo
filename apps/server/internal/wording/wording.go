@@ -72,30 +72,21 @@ func (w Words) Say(key Key, pairs ...string) string {
 	}
 	for index := 0; index+1 < len(pairs); index += 2 {
 		pairs[index] = "{" + pairs[index] + "}"
-		if w.RightToLeft() {
-			pairs[index+1] = isolated(pairs[index+1])
-		}
 	}
 	return strings.NewReplacer(pairs...).Replace(message)
 }
 
-// isolated keeps the order inside a handle, an amount or a name that stands in
-// right-to-left text: @mia and $39.00 would read mia@ and 39.00$. A plain number
-// has no order to lose.
-func isolated(value string) string {
-	if strings.Trim(value, "0123456789") == "" {
-		return value
-	}
-	return "\u2068" + value + "\u2069"
-}
-
-// List joins names the way the language separates them.
+// List joins names the way the language separates them. In Arabic each name
+// keeps its own order and the first one stands on the right.
 func (w Words) List(names []string) string {
+	if len(names) == 0 {
+		return ""
+	}
 	switch w.language {
 	case "ja", "zh", "zh-TW":
 		return strings.Join(names, "、")
 	case "ar":
-		return strings.Join(names, "، ")
+		return "\u200f\u2068" + strings.Join(names, "\u2069، \u2068") + "\u2069"
 	}
 	return strings.Join(names, ", ")
 }
