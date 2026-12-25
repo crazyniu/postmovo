@@ -45,6 +45,15 @@ const (
 	// FailingAfter is the number of failed deliveries in a row that marks an
 	// endpoint as failing.
 	FailingAfter = 5
+	// sendTimeout bounds one request to an endpoint.
+	sendTimeout = 15 * time.Second
+	// sendingLease is how long an attempt keeps its message to itself: the
+	// request and time to write its result. When the server stops in between,
+	// the message is free again after it.
+	sendingLease = time.Minute
+	// SendingRetry is when an attempt that found another one on its way looks
+	// again.
+	SendingRetry = sendTimeout
 )
 
 // Events lists the event types an endpoint can subscribe to.
@@ -73,6 +82,9 @@ var (
 	ErrInvalid  = errors.New("invalid webhook")
 	ErrNotFound = errors.New("webhook not found")
 	ErrLimit    = fmt.Errorf("a workspace can have up to %d webhooks", MaxWebhooks)
+	// ErrSending is an attempt that waits because another one for the same
+	// message is on its way.
+	ErrSending = errors.New("another attempt to send this message is on its way")
 )
 
 var urlPolicy = netguard.URLPolicy{Label: "webhook URL", AllowedSchemes: []string{"https"}, AllowCustomPorts: true}
@@ -97,7 +109,7 @@ func (s *Service) WithNotifications(service *notifications.Service) *Service {
 func New(db *bun.DB, encryptor *servicecrypto.TokenEncryptor) *Service {
 	return &Service{
 		db: db, encryptor: encryptor,
-		httpClient: netguard.NewHTTPClient(15*time.Second, urlPolicy),
+		httpClient: netguard.NewHTTPClient(sendTimeout, urlPolicy),
 		now:        func() time.Time { return time.Now().UTC() },
 		validateURL: func(ctx context.Context, value *url.URL) error {
 			return netguard.ValidateURL(ctx, value, urlPolicy)
@@ -283,8 +295,8 @@ func (s *Service) Resend(ctx context.Context, workspaceID, deliveryID string) (m
 			}
 		}
 		now := s.now()
-		// An attempt on its way keeps its record. The job queued after it finds
-		// the message delivered and stops, or sends it again.
+		// An attempt on its way keeps its record. The job queued after it waits
+		// for the result, then stops or sends the message again.
 		if !sending {
 			delivery.Status, delivery.UpdatedAt = StatusPending, now
 			delivery.ResponseStatus, delivery.LastError, delivery.DeliveredAt = 0, "", time.Time{}
@@ -413,7 +425,7 @@ func enqueueToSubscribers(ctx context.Context, db bun.IDB, workspaceID, eventID,
 }
 
 // HandleJob sends one delivery. A failed send returns an error so the job
-// retries with backoff.
+// retries with backoff; ErrSending asks it to come back after SendingRetry.
 func (s *Service) HandleJob(ctx context.Context, payload string) error {
 	var job jobPayload
 	if json.Unmarshal([]byte(payload), &job) != nil || job.DeliveryID == "" {
@@ -443,6 +455,9 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 	if err != nil {
 		return err
 	}
+	if delivery, err = s.claim(ctx, delivery.ID); err != nil {
+		return err
+	}
 	status, sendErr := s.send(ctx, webhook.URL, secret, delivery)
 	if sendErr != nil {
 		if err := s.recordOutcome(ctx, webhook.ID, delivery, StatusFailed, status, sendErr.Error()); err != nil {
@@ -451,6 +466,23 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 		return sendErr
 	}
 	return s.recordOutcome(ctx, webhook.ID, delivery, StatusDelivered, status, "")
+}
+
+// claim keeps a message to one attempt until its result is written, so that a
+// resend during a slow request does not reach the endpoint a second time.
+func (s *Service) claim(ctx context.Context, deliveryID string) (models.WorkspaceWebhookDelivery, error) {
+	var delivery models.WorkspaceWebhookDelivery
+	now := s.now()
+	err := s.db.NewUpdate().Model(&delivery).
+		Set("sending_until = ?", now.Add(sendingLease)).
+		Where("id = ?", deliveryID).
+		Where("status NOT IN (?, ?)", StatusDelivered, StatusCancelled).
+		Where("sending_until IS NULL OR sending_until <= ?", now).
+		Returning("*").Scan(ctx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return delivery, ErrSending
+	}
+	return delivery, err
 }
 
 func (s *Service) send(ctx context.Context, endpoint, secret string, delivery models.WorkspaceWebhookDelivery) (int, error) {
@@ -486,7 +518,7 @@ func (s *Service) recordOutcome(ctx context.Context, webhookID string, delivery 
 		now := s.now()
 		query := tx.NewUpdate().Model((*models.WorkspaceWebhookDelivery)(nil)).
 			Set("status = ?", status).Set("response_status = ?", responseStatus).
-			Set("last_error = ?", message).Set("updated_at = ?", now).
+			Set("last_error = ?", message).Set("updated_at = ?", now).Set("sending_until = NULL").
 			Where("id = ?", delivery.ID)
 		if status == StatusDelivered {
 			query = query.Set("delivered_at = ?", now).Where("status <> ?", StatusDelivered)

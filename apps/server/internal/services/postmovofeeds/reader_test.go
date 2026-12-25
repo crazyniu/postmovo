@@ -2,13 +2,20 @@ package postmovofeeds
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/openpost/backend/internal/models"
+	"github.com/openpost/backend/internal/testdb"
 )
 
 type transportFunc func(*http.Request) (*http.Response, error)
@@ -120,4 +127,43 @@ func TestFeedExcerptKeepsShortPlainText(t *testing.T) {
 	require.True(t, strings.HasSuffix(long, "…"))
 	require.LessOrEqual(t, len(long), maxFeedExcerptBytes+len("…"))
 	require.True(t, strings.ToValidUTF8(long, "") == long, "a cut never splits a character")
+}
+
+func TestRefreshStoresItemsWithVeryLongIdentifiers(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	db := testdb.New(t)
+	_, err := db.NewInsert().Model(&models.Organization{ID: "org-1", Name: "Feeds"}).Exec(ctx)
+	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&models.Workspace{ID: "ws-1", OrganizationID: "org-1", Name: "Feeds"}).Exec(ctx)
+	require.NoError(t, err)
+	feed := models.ContentFeed{ID: "feed-1", WorkspaceID: "ws-1", URL: "https://8.8.8.8/feed"}
+	_, err = db.NewInsert().Model(&feed).Exec(ctx)
+	require.NoError(t, err)
+
+	// Digests, because PostgreSQL would shrink a repeated text below its limit.
+	var long strings.Builder
+	for i := range 100 {
+		digest := sha256.Sum256([]byte(strconv.Itoa(i)))
+		long.WriteString(hex.EncodeToString(digest[:]))
+	}
+	title := "First"
+	reader, _ := readerWith(func(*http.Request) *http.Response {
+		return feedResponse(http.StatusOK, strings.NewReader(fmt.Sprintf(`<rss version="2.0"><channel><title>Long names</title>
+<item><title>Ordinary</title><guid>ordinary</guid></item>
+<item><title>%[2]s</title><guid>%[1]sa</guid></item>
+<item><title>Second</title><guid>%[1]sb</guid></item>
+<item><title>Link only</title><link>https://devs.example/?%[1]s</link></item>
+</channel></rss>`, long.String(), title)), http.Header{})
+	})
+	service := New(db, reader)
+	titles := func() []string {
+		require.NoError(t, service.Refresh(ctx, &feed))
+		var stored []string
+		require.NoError(t, db.NewSelect().Model((*models.ContentFeedItem)(nil)).Column("title").Where("feed_id = ?", feed.ID).Order("title ASC").Scan(ctx, &stored))
+		return stored
+	}
+	require.Equal(t, []string{"First", "Link only", "Ordinary", "Second"}, titles())
+	title = "First, edited"
+	require.Equal(t, []string{"First, edited", "Link only", "Ordinary", "Second"}, titles(), "the next read finds the same items")
 }
