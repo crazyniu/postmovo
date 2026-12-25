@@ -62,7 +62,7 @@ func (m *MastodonAdapter) GetProfile(ctx context.Context, accessToken string) (*
 func (m *MastodonAdapter) AccountCapabilityKeyInput(AccountCapabilityInput) string { return "" }
 
 func (m *MastodonAdapter) ResolveAccountPublishingCapabilities(ctx context.Context, accessToken string, _ AccountCapabilityInput) (AccountCapabilityResult, error) {
-	return compatPublishingCapabilities(ctx, m.compat.instanceURL, accessToken, "Mastodon", "mastodon", true)
+	return compatPublishingCapabilities(ctx, m.compat.instanceURL, accessToken, "Mastodon", "mastodon")
 }
 
 func (m *MastodonAdapter) UploadMedia(ctx context.Context, accessToken, _ string, mimeType string, reader io.Reader) (string, error) {

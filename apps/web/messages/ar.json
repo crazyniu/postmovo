@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "حجم الصورة {size}؛ والحد الأقصى هو {limit}. صغّرها أو استبدلها لهذه القناة.",
 	"compose_remove_media": "إزالة الوسائط",
 	"compose_add_media_tag": "إضافة وسم",
-	"compose_media_tag_product": "معرّف المنتج",
 	"compose_remove_media_tag": "إزالة الوسم {number}",
 	"compose_remove_poll": "إزالة الاستطلاع",
 	"compose_remove_post": "إزالة المنشور",

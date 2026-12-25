@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "Das Bild ist {size} groß; maximal erlaubt sind {limit}. Verkleinere oder ersetze es für diesen Kanal.",
 	"compose_remove_media": "Medium entfernen",
 	"compose_add_media_tag": "Tag hinzufügen",
-	"compose_media_tag_product": "Produkt-ID",
 	"compose_remove_media_tag": "Tag {number} entfernen",
 	"compose_remove_poll": "Umfrage entfernen",
 	"compose_remove_post": "Beitrag entfernen",

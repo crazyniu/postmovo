@@ -1194,7 +1194,6 @@
 	"compose_image_size_limit": "Image is {size}; the maximum is {limit}. Resize or replace it for this channel.",
 	"compose_remove_media": "Remove media",
 	"compose_add_media_tag": "Add tag",
-	"compose_media_tag_product": "Product ID",
 	"compose_remove_media_tag": "Remove tag {number}",
 	"compose_remove_poll": "Remove poll",
 	"compose_remove_post": "Remove post",

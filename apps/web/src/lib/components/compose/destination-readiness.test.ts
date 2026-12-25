@@ -307,14 +307,9 @@ describe('provider setting options', () => {
 			expect(
 				loadableDestinationOptionSources([
 					setting(
-						'community_id',
-						'x_communities',
-						'X has not granted this account access to Community publishing options.'
-					),
-					setting(
 						'location_id',
-						'x_locations',
-						'X has not granted this account access to location publishing options.'
+						'instagram_locations',
+						'This setting requires an Instagram connection through Facebook.'
 					)
 				])
 			).toEqual([]);

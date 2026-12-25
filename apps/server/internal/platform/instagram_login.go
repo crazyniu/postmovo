@@ -37,7 +37,7 @@ func (i *InstagramAdapter) validateLoginSettings(req *PublishRequest) error {
 	for _, values := range settings {
 		for key := range values {
 			value := settingString(values, key)
-			if providerlimits.InstagramLoginSettingUnavailable(key) && value != "" && value != "[]" {
+			if providerlimits.InstagramLoginSettingUnavailable(key) && value != "" {
 				return fmt.Errorf("instagram setting %s requires a Facebook Login connection", key)
 			}
 		}

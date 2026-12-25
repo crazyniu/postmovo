@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "画像は{size}です。上限は{limit}です。このチャンネル用にサイズを変更するか、別の画像に置き換えてください。",
 	"compose_remove_media": "メディアを削除",
 	"compose_add_media_tag": "タグを追加",
-	"compose_media_tag_product": "商品ID",
 	"compose_remove_media_tag": "タグ{number}を削除",
 	"compose_remove_poll": "投票を削除",
 	"compose_remove_post": "投稿を削除",

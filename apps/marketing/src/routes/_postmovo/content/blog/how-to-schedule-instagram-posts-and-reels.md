@@ -7,8 +7,8 @@ To schedule an Instagram post or Reel, open the extra options on the caption scr
 | One post or Reel, from your phone                                | The Instagram app                                              |
 | A week of posts at a desk, with Facebook on the same calendar    | Meta Business Suite                                            |
 | Stories                                                          | [Meta Business Suite](/blog/how-to-schedule-instagram-stories) |
-| A collab post or product tags at a planned time                  | PostMovo                                                       |
-| A paid partnership or a fundraiser                               | Publish by hand in the app                                     |
+| A collab post at a planned time                                  | PostMovo                                                       |
+| Product tags, a paid partnership or a fundraiser                 | Publish by hand in the app                                     |
 | Instagram together with TikTok, YouTube Shorts or other networks | PostMovo                                                       |
 
 ## Schedule a post or Reel in the Instagram app
@@ -46,7 +46,7 @@ Both free ways ask for a date and an hour for every single post. In PostMovo you
 4. Open the Instagram row for its own settings: location, tagged people, up to three **Collaborators**, the **Cover image** of a Reel and a **First comment**.
 5. Choose **Queue** under **When to post**. The post takes the next free posting time, and the one after it takes the next.
 
-The first comment is the place for hashtags or a longer note, because it is written together with the post and goes out right after it. If you share a product, eligible shop accounts can tag it in the same row.
+The first comment is the place for hashtags or a longer note, because it is written together with the post and goes out right after it.
 
 Do you also post the clip on [TikTok](/channels/tiktok) or [YouTube](/channels/youtube)? Add those channels to the same post. Open the YouTube row and give it a title. The Reel keeps its caption, and all three go out from one draft.
 

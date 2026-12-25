@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "Görüntü boyutu {size}; üst sınır {limit}. Bu kanal için yeniden boyutlandır veya değiştir.",
 	"compose_remove_media": "Medyayı kaldır",
 	"compose_add_media_tag": "Etiket ekle",
-	"compose_media_tag_product": "Ürün Kimliği",
 	"compose_remove_media_tag": "{number} etiketini kaldır",
 	"compose_remove_poll": "Anketi kaldır",
 	"compose_remove_post": "Gönderiyi kaldır",

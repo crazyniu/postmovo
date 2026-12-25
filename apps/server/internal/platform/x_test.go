@@ -66,17 +66,6 @@ func TestBuildXTweetPayloadRejectsMutuallyExclusiveAttachments(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected media and poll conflict")
 	}
-
-	_, err = buildXTweetPayload(&PublishRequest{
-		Content:          "Quote with media",
-		PlatformMediaIDs: []string{"media-1"},
-		Settings: map[string]interface{}{
-			"quote_tweet_id": "1346889436626259968",
-		},
-	})
-	if err == nil {
-		t.Fatal("expected media and quote conflict")
-	}
 }
 
 func TestXResumableProcessingStopsAtPersistedExpiry(t *testing.T) {

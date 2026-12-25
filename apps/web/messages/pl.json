@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "Obraz ma rozmiar {size}; maksymalny rozmiar to {limit}. Zmień rozmiar obrazu lub zastąp go dla tego kanału.",
 	"compose_remove_media": "Usuń multimedia",
 	"compose_add_media_tag": "Dodaj oznaczenie",
-	"compose_media_tag_product": "ID produktu",
 	"compose_remove_media_tag": "Usuń oznaczenie {number}",
 	"compose_remove_poll": "Usuń ankietę",
 	"compose_remove_post": "Usuń post",

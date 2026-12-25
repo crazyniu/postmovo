@@ -1064,7 +1064,6 @@
 	"compose_image_size_limit": "图片大小为 {size}，上限为 {limit}。请为此渠道缩小或更换图片。",
 	"compose_remove_media": "移除媒体",
 	"compose_add_media_tag": "添加标签",
-	"compose_media_tag_product": "商品 ID",
 	"compose_remove_media_tag": "移除标签 {number}",
 	"compose_remove_poll": "移除投票",
 	"compose_remove_post": "移除帖子",

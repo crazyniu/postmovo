@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "L'immagine è di {size}; il massimo è {limit}. Ridimensionala o sostituiscila per questo canale.",
 	"compose_remove_media": "Rimuovi contenuto multimediale",
 	"compose_add_media_tag": "Aggiungi etichetta",
-	"compose_media_tag_product": "ID prodotto",
 	"compose_remove_media_tag": "Rimuovere l'etichetta {number}",
 	"compose_remove_poll": "Rimuovi sondaggio",
 	"compose_remove_post": "Rimuovi post",

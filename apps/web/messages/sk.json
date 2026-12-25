@@ -1186,7 +1186,6 @@
 	"compose_image_size_limit": "Obrázok má veľkosť {size}; maximum je {limit}. Pre tento kanál ho zmenšite alebo nahraďte.",
 	"compose_remove_media": "Odobrať médiá",
 	"compose_add_media_tag": "Pridať označenie",
-	"compose_media_tag_product": "Identifikátor produktu",
 	"compose_remove_media_tag": "Odstrániť označenie {number}",
 	"compose_remove_poll": "Odstrániť anketu",
 	"compose_remove_post": "Odobrať príspevok",
