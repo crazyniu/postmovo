@@ -2238,7 +2238,7 @@
 	"postmovo_publish_queue_failed": "無法將貼文加入佇列。",
 	"postmovo_publish_created_with": "使用 {app} 建立",
 	"postmovo_publish_reconnect_banner": "PostMovo 已失去 {channel} 的存取權限。重新整理連結前，該頻道的貼文無法發佈。",
-	"postmovo_publish_reconnect_warning": "請重新連結頻道，否則這篇貼文會發佈失敗",
+	"postmovo_publish_reconnect_waits": "等你重新連結頻道後發佈",
 	"postmovo_publish_reconnect_channel": "重新連結頻道",
 	"postmovo_publish_checking": "正在向 {platform} 確認",
 	"postmovo_publish_checking_hint": "{platform} 沒有確認結果。我們會先確認再重試，避免重複發佈。",

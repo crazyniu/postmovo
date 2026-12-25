@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "Impossible d’ajouter le post à la file d’attente.",
 	"postmovo_publish_created_with": "Créé avec {app}",
 	"postmovo_publish_reconnect_banner": "PostMovo n’a plus accès à {channel}. Ses posts ne peuvent pas être publiés tant que vous n’avez pas actualisé la connexion.",
-	"postmovo_publish_reconnect_warning": "Reconnectez le canal, sinon ce post échouera",
 	"postmovo_publish_reconnect_channel": "Reconnecter le canal",
 	"postmovo_publish_checking": "Vérification auprès de {platform}",
 	"postmovo_publish_checking_hint": "{platform} n’a pas confirmé le résultat. Nous vérifions avant de réessayer pour éviter une double publication.",

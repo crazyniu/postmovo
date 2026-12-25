@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "Príspevok sa nepodarilo pridať do fronty.",
 	"postmovo_publish_created_with": "Vytvorené pomocou {app}",
 	"postmovo_publish_reconnect_banner": "PostMovo stratilo prístup ku kanálu {channel}. Jeho príspevky sa nebudú zverejňovať, kým neobnovíte pripojenie.",
-	"postmovo_publish_reconnect_warning": "Znova pripojte kanál, inak tento príspevok zlyhá",
 	"postmovo_publish_reconnect_channel": "Znova pripojiť kanál",
 	"postmovo_publish_checking": "Overuje sa v službe {platform}",
 	"postmovo_publish_checking_hint": "{platform}: výsledok zatiaľ nie je potvrdený. Pred opakovaním ho overíme, aby sa príspevok nezverejnil dvakrát.",

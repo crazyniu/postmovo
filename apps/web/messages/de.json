@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "Der Beitrag konnte nicht zur Warteschlange hinzugefügt werden.",
 	"postmovo_publish_created_with": "Erstellt mit {app}",
 	"postmovo_publish_reconnect_banner": "PostMovo hat den Zugriff auf {channel} verloren. Die Beiträge können erst wieder veröffentlicht werden, wenn du die Verbindung aktualisierst.",
-	"postmovo_publish_reconnect_warning": "Verbinde den Kanal neu, sonst schlägt dieser Beitrag fehl",
 	"postmovo_publish_reconnect_channel": "Kanal neu verbinden",
 	"postmovo_publish_checking": "Wird bei {platform} geprüft",
 	"postmovo_publish_checking_hint": "{platform} hat das Ergebnis nicht bestätigt. Wir prüfen es vor dem nächsten Versuch, damit der Beitrag nicht doppelt veröffentlicht wird.",

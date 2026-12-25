@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "No se pudo añadir la publicación a la cola.",
 	"postmovo_publish_created_with": "Creada con {app}",
 	"postmovo_publish_reconnect_banner": "PostMovo perdió el acceso a {channel}. Sus publicaciones no podrán salir hasta que actualices la conexión.",
-	"postmovo_publish_reconnect_warning": "Vuelve a conectar el canal o esta publicación fallará",
 	"postmovo_publish_reconnect_channel": "Volver a conectar el canal",
 	"postmovo_publish_checking": "Comprobando con {platform}",
 	"postmovo_publish_checking_hint": "{platform} no confirmó el resultado. Comprobamos antes de reintentar para no publicar dos veces.",
