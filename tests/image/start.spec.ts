@@ -109,17 +109,23 @@ test.describe("when the first file does not arrive", () => {
   test.use({ serviceWorkers: "block" });
 
   test("the page loads once more by itself, then offers to", async ({ page }) => {
-    let lost = 1;
+    let loads = 0;
+    let refused = 1;
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) loads += 1;
+    });
     await page.route("**/_app/immutable/entry/start.*.js", (route) =>
-      lost-- > 0 ? route.abort() : route.continue(),
+      loads === refused ? route.abort() : route.continue(),
     );
     const email = page.locator('input[type="email"]');
     await page.goto("/login");
     await expect(email).toBeVisible({ timeout: 30_000 });
+    expect(loads).toBe(2);
 
-    lost = 1;
+    refused = 3;
     await page.goto("/login");
     await page.getByRole("button", { name: "Reload" }).click();
     await expect(email).toBeVisible({ timeout: 30_000 });
+    expect(loads).toBe(4);
   });
 });
