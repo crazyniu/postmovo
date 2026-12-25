@@ -54,7 +54,7 @@
       {#if model.identity.verified}<VerifiedBadge {platform} />{/if}
       {#if platform === "x" || platform === "bluesky" || platform === "devnull"}<span><bdi>@{handle}</bdi></span
         >{/if}
-      {#if platform !== "mastodon"}<span>· {model.createdAtLabel ?? t().now}</span>{/if}
+      {#if platform !== "mastodon"}<span class="author-time">· {model.createdAtLabel ?? t().now}</span>{/if}
     </div>
     {#if platform === "mastodon"}
       <span class="mastodon-handle"><bdi>@{handle}</bdi></span>
@@ -234,15 +234,25 @@
   }
 
   .name-line strong {
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
     max-width: 60%;
     color: var(--native-fg);
     font-weight: 700;
   }
 
-  /* A long handle gives way, the time does not. */
-  .name-line span:last-child {
+  /* The handle gives way first, then the name. The time only does when a very
+     narrow card has no room for a long date beside the menu. */
+  .name-line span {
+    flex-shrink: 999999;
+  }
+
+  .name-line .author-time {
     flex-shrink: 0;
+    max-width: calc(100% - 0.75rem);
+  }
+  .name-line:has(:global(.verified-badge)) .author-time {
+    max-width: calc(100% - 2.25rem);
   }
 
   .name-line span,
