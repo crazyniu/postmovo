@@ -34,7 +34,6 @@ The app keeps `youtube.svg`.
 | `devnull.svg`       | [dev/null favicon](https://dev-null.sh/favicon.svg) (fills normalized to `currentColor`, style block and metadata stripped)                                              |
 | `wordpress.svg`     | [Simple Icons: WordPress](https://simpleicons.org/?q=wordpress) (fill normalized to `currentColor`)                                                                      |
 | `devto.svg`         | [Simple Icons: dev.to](https://simpleicons.org/?q=dev.to) (fill normalized to `currentColor`)                                                                            |
-| `hashnode.svg`      | [Simple Icons: Hashnode](https://simpleicons.org/?q=hashnode) (fill normalized to `currentColor`)                                                                        |
 | `listmonk.svg`      | [Simple Icons: listmonk](https://simpleicons.org/?q=listmonk) (fill normalized to `currentColor`)                                                                        |
 | `tumblr.svg`        | [Simple Icons: Tumblr](https://simpleicons.org/?q=tumblr) (fill normalized to `currentColor`)                                                                            |
 | `twitch.svg`        | [Simple Icons: Twitch](https://simpleicons.org/?q=twitch) (fill normalized to `currentColor`)                                                                            |

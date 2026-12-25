@@ -87,7 +87,6 @@ const pages = {
 		tumblr: { title: 'Text, Photo & Video Posts', text: 'text, photo & video posts' },
 		wordpress: { title: 'Blog Posts', text: 'blog posts' },
 		devto: { title: 'Articles', text: 'articles' },
-		hashnode: { title: 'Articles', text: 'articles' },
 		nostr: { title: 'Notes & Photos', text: 'notes & photos' },
 		twitch: { title: 'Chat Messages', text: 'chat messages' },
 		kick: { title: 'Chat Messages', text: 'chat messages' },

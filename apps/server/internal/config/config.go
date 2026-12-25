@@ -441,7 +441,7 @@ func resolveMediaURL(mediaURL, publicURL string) string {
 
 func providerAppsFromLegacyConfig(cfg *Config) []platform.AppConfig {
 	apps := []platform.AppConfig{{Provider: "bluesky"}, {Provider: "devnull"}, {Provider: "discord"}, {Provider: "peertube"}, {Provider: "lemmy"}, {Provider: "piefed"},
-		{Provider: "wordpress"}, {Provider: "devto"}, {Provider: "hashnode"}, {Provider: "nostr"}, {Provider: "listmonk"}, {Provider: "whop"}}
+		{Provider: "wordpress"}, {Provider: "devto"}, {Provider: "nostr"}, {Provider: "listmonk"}, {Provider: "whop"}}
 	if cfg.TwitterClientID != "" || cfg.XOAuth2ClientID != "" {
 		apps = append(apps, platform.AppConfig{
 			Provider:           "x",

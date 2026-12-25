@@ -23,7 +23,7 @@ We make PostMovo, so read this page as a recommendation of our own product. The 
 | --------------------------------------- | ------------------------------- | --------------- |
 | Networks                                | 27                              | 12              |
 | Discord, Telegram, Tumblr, Twitch, Kick | Yes                             | No              |
-| WordPress, DEV and Hashnode articles    | Yes                             | No              |
+| WordPress and DEV articles              | Yes                             | No              |
 | YouTube                                 | Videos and Shorts               | Shorts          |
 | 5 channels                              | {{essentials}}                  | 5 x $6 = $30    |
 | 10 channels with approvals              | {{team}}, for up to 15 channels | 10 x $12 = $120 |

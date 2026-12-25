@@ -100,8 +100,6 @@ export function providerDescription(provider: ProviderEntry): string {
 			return m.postmovo_connect_wordpress();
 		case 'devto':
 			return m.postmovo_connect_devto();
-		case 'hashnode':
-			return m.postmovo_connect_hashnode();
 		case 'nostr':
 			return m.postmovo_connect_nostr();
 		case 'listmonk':

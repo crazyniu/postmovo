@@ -199,9 +199,9 @@ url = "${mcpUrl}"`
 			},
 			{
 				label: 'Article',
-				channels: ['devto', 'hashnode'],
+				channels: ['devto', 'wordpress'],
 				title: 'Publish a write-up',
-				text: 'Turn docs/caching.md into an article draft for DEV and Hashnode.'
+				text: 'Turn docs/caching.md into an article draft for DEV and WordPress.'
 			},
 			{
 				label: 'Queue check',
@@ -489,9 +489,9 @@ url = "${mcpUrl}"`
 		prompts: [
 			{
 				label: 'Markdown',
-				channels: ['devto', 'hashnode'],
+				channels: ['devto', 'wordpress'],
 				title: 'Publish the open file',
-				text: 'Save the open Markdown file as an article draft for DEV and Hashnode, with a title and tags.'
+				text: 'Save the open Markdown file as an article draft for DEV and WordPress, with a title and tags.'
 			},
 			{
 				label: 'Ideas',

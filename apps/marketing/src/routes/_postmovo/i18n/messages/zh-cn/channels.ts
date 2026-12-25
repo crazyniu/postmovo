@@ -221,10 +221,6 @@ const channels: typeof en = {
 				connect: '粘贴 DEV 的 Settings › Extensions 里的 API 密钥。',
 				rule: '文章需要标题，可以加标签。封面是图片的链接。'
 			},
-			hashnode: {
-				connect: '粘贴你的访问令牌。博客需要 Hashnode Pro。',
-				rule: '文章需要标题，并发布到你选择的博客。'
-			},
 			nostr: {
 				connect: '输入你的私钥，PostMovo 会加密保存。',
 				rule: '中继可以另设更短的上限。'

@@ -27,7 +27,7 @@ Prices are per month with yearly billing.
 | X, Bluesky, Mastodon         | Yes    | No    | Yes               |
 | Google Business Profile      | Yes    | No    | Yes               |
 | Discord, Telegram, Tumblr    | No     | No    | Yes               |
-| WordPress, DEV, Hashnode     | No     | No    | Yes               |
+| WordPress, DEV               | No     | No    | Yes               |
 | Twitch, Kick, Nostr          | No     | No    | Yes               |
 | Snapchat                     | No     | Yes   | No                |
 | Substack                     | Yes    | No    | No                |

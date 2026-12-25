@@ -86,10 +86,9 @@ var appBuilders = map[string]appBuilder{
 	providerListmonk: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
 		return NewListmonkAdapter(app.InstanceURL), nil
 	},
-	providerDevTo:    func(AppConfig, RegistryOptions) (Adapter, error) { return NewDevToAdapter(), nil },
-	providerHashnode: func(AppConfig, RegistryOptions) (Adapter, error) { return NewHashnodeAdapter(), nil },
-	providerNostr:    func(AppConfig, RegistryOptions) (Adapter, error) { return NewNostrAdapter(), nil },
-	providerWhop:     func(AppConfig, RegistryOptions) (Adapter, error) { return NewWhopAdapter(), nil },
+	providerDevTo: func(AppConfig, RegistryOptions) (Adapter, error) { return NewDevToAdapter(), nil },
+	providerNostr: func(AppConfig, RegistryOptions) (Adapter, error) { return NewNostrAdapter(), nil },
+	providerWhop:  func(AppConfig, RegistryOptions) (Adapter, error) { return NewWhopAdapter(), nil },
 	providerTumblr: func(app AppConfig, _ RegistryOptions) (Adapter, error) {
 		if err := requireOAuthApp(app); err != nil {
 			return nil, err

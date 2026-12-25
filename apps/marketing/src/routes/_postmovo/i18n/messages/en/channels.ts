@@ -236,10 +236,6 @@ const channels = {
 				connect: 'Paste an API key from Settings › Extensions on DEV.',
 				rule: 'An article needs a title and can have tags. Its cover is a link to a picture.'
 			},
-			hashnode: {
-				connect: 'Paste your access token. The blog needs Hashnode Pro.',
-				rule: 'An article needs a title and goes to the blog you choose.'
-			},
 			nostr: {
 				connect: 'Enter your private key. PostMovo keeps it encrypted.',
 				rule: 'A relay can set a shorter limit of its own.'

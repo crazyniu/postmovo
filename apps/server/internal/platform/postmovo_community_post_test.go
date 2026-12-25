@@ -123,24 +123,18 @@ func TestWordPressDescribesTheFeaturedImage(t *testing.T) {
 
 //nolint:paralleltest // Swaps the package HTTP client.
 func TestAClearRefusalIsNotAnUnknownOutcome(t *testing.T) {
-	kickAnswer, hashnodeCode := `{"data":{"is_sent":false}}`, "BAD_USER_INPUT"
+	kickAnswer := `{"data":{"is_sent":false}}`
 	base := networkServer(t, map[string]http.HandlerFunc{
 		"POST /chat/messages": answer(`{"data":[{"message_id":"","is_sent":false,"drop_reason":{"code":"msg_duplicate"}}]}`),
 		"POST /chat":          func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(kickAnswer)) },
-		"POST /graphql": func(w http.ResponseWriter, _ *http.Request) {
-			_, _ = w.Write([]byte(`{"data":null,"errors":[{"message":"secret detail","extensions":{"code":"` + hashnodeCode + `"}}]}`))
-		},
 	})
 	twitch := NewTwitchAdapter("client", "secret", "https://app.example/callback")
 	twitch.apiURL = base
 	kick := NewKickAdapter("client", "secret", "https://app.example/callback")
 	kick.apiURL = base
-	hashnode := NewHashnodeAdapter()
-	hashnode.apiURL = base + "/graphql"
 	status := func(adapter Adapter, account string) int {
-		_, err := adapter.Publish(t.Context(), "token", account, &PublishRequest{Title: "Title", Content: "Text", Settings: map[string]any{"publication": "b1"}})
+		_, err := adapter.Publish(t.Context(), "token", account, &PublishRequest{Title: "Title", Content: "Text"})
 		require.Error(t, err)
-		require.NotContains(t, err.Error(), "secret detail")
 		var httpErr *HTTPError
 		if errors.As(err, &httpErr) {
 			return httpErr.StatusCode
@@ -149,13 +143,9 @@ func TestAClearRefusalIsNotAnUnknownOutcome(t *testing.T) {
 	}
 	require.Equal(t, http.StatusUnprocessableEntity, status(twitch, "44"))
 	require.Equal(t, http.StatusUnprocessableEntity, status(kick, "44"))
-	require.Equal(t, http.StatusUnprocessableEntity, status(hashnode, ""))
-	hashnodeCode = "UNAUTHENTICATED"
-	require.Equal(t, http.StatusUnauthorized, status(hashnode, ""), "a revoked token asks for a new connection")
 
 	// These answers don't say whether the post went out.
-	hashnodeCode, kickAnswer = "INTERNAL_SERVER_ERROR", `<html>`
-	require.Zero(t, status(hashnode, ""))
+	kickAnswer = `<html>`
 	require.Zero(t, status(kick, "44"))
 	kickAnswer = `{"data":{}}`
 	require.Zero(t, status(kick, "44"))

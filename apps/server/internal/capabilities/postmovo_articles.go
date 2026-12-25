@@ -33,15 +33,6 @@ func devtoSettings() []SettingDefinition {
 	}
 }
 
-func hashnodeSettings() []SettingDefinition {
-	return []SettingDefinition{
-		{Key: "publication", Label: "Blog", Type: "select", Control: "remote_picker", OptionsSource: "hashnode_publications", Required: true},
-		articleTitleSetting("Title"),
-		{Key: "tags", Label: "Tags", Type: "tags", Constraints: SettingConstraint{MaxItems: providerlimits.HashnodeMaxTags}},
-		{Key: "canonical_url", Label: "Canonical link", Type: "url", Help: "The original address, if the article appeared elsewhere first."},
-	}
-}
-
 func listmonkSettings() []SettingDefinition {
 	return []SettingDefinition{
 		{Key: "list", Label: "List", Type: "select", Control: "remote_picker", OptionsSource: "listmonk_lists", Required: true, Help: "Everyone on this list receives the email."},

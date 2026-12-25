@@ -213,48 +213,6 @@ func TestDevToPublishesMarkdown(t *testing.T) {
 }
 
 //nolint:paralleltest // Swaps the package HTTP client.
-func TestHashnodePublishesToTheChosenBlog(t *testing.T) {
-	var input map[string]any
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		body := decodeJSONBody(t, r)
-		query, _ := body["query"].(string)
-		switch {
-		case r.Header.Get("Authorization") != "Bearer token":
-			_, _ = w.Write([]byte(`{"data":null,"errors":[{"message":"secret detail","extensions":{"code":"UNAUTHENTICATED"}}]}`))
-		case strings.Contains(query, "publishPost"):
-			variables, _ := body["variables"].(map[string]any)
-			input, _ = variables["input"].(map[string]any)
-			_, _ = w.Write([]byte(`{"data":{"publishPost":{"post":{"id":"p1","url":"https://ana.hashnode.dev/hello"}}}}`))
-		default:
-			_, _ = w.Write([]byte(`{"data":{"me":{"id":"u1","username":"ana","name":"Ana","publications":{"edges":[{"node":{"id":"b1","title":"Ana's blog"}}]}}}}`))
-		}
-	}))
-	defer server.Close()
-	useTestHTTPClient(t, server.Client())
-	hashnode := NewHashnodeAdapter()
-	hashnode.apiURL = server.URL
-
-	connection, err := hashnode.ConnectWithCredentials(t.Context(), map[string]string{"access_token": "token"})
-	require.NoError(t, err)
-	require.Equal(t, "u1", connection.Profile.ID)
-	_, err = hashnode.ConnectWithCredentials(t.Context(), map[string]string{"access_token": "bad"})
-	require.ErrorContains(t, err, "refused this access token")
-	require.NotContains(t, err.Error(), "secret detail")
-	options, err := hashnode.ListDestinationOptions(t.Context(), "token", DestinationOptionsInput{})
-	require.NoError(t, err)
-	require.Equal(t, []DestinationOption{{Value: "b1", Label: "Ana's blog"}}, options["hashnode_publications"])
-
-	result, err := hashnode.Publish(t.Context(), "token", "", &PublishRequest{Title: "Hello", Content: "Text", Settings: map[string]interface{}{"publication": "b1", "tags": []interface{}{"Web Dev"}}})
-	require.NoError(t, err)
-	require.Equal(t, "p1", result.ExternalID)
-	require.Equal(t, "https://ana.hashnode.dev/hello", result.ExternalURL)
-	require.Equal(t, "b1", input["publicationId"])
-	require.Equal(t, []any{map[string]any{"slug": "web-dev", "name": "Web Dev"}}, input["tags"])
-	_, err = hashnode.Publish(t.Context(), "token", "", &PublishRequest{Title: "Hello", Content: "Text"})
-	require.ErrorContains(t, err, "choose the Hashnode blog")
-}
-
-//nolint:paralleltest // Swaps the package HTTP client.
 func TestListmonkCreatesAndStartsACampaign(t *testing.T) {
 	var campaign map[string]any
 	var started bool

@@ -36,7 +36,6 @@ const (
 	providerPieFed         = "piefed"
 	providerWordPress      = "wordpress"
 	providerDevTo          = "devto"
-	providerHashnode       = "hashnode"
 	providerNostr          = "nostr"
 	providerListmonk       = "listmonk"
 	providerWhop           = "whop"

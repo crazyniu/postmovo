@@ -95,7 +95,6 @@ export function validateProviderMedia(
 		case 'nostr':
 			return validateImagesOnly(provider, media, 4);
 		case 'devto':
-		case 'hashnode':
 		case 'listmonk':
 		case 'twitch':
 		case 'kick':

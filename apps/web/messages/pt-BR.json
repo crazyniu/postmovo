@@ -2768,7 +2768,6 @@
 	"postmovo_connect_kind_communities": "Comunidades",
 	"postmovo_connect_wordpress": "Publique artigos no seu próprio site WordPress. Crie uma senha de aplicativo no WordPress em Usuários › Perfil.",
 	"postmovo_connect_devto": "Publique artigos no dev.to. Crie uma chave de API no DEV em Settings › Extensions.",
-	"postmovo_connect_hashnode": "Publique artigos no seu blog do Hashnode. O Hashnode disponibiliza a API apenas para blogs do plano Pro.",
 	"postmovo_connect_nostr": "Publique notas em relays públicos do Nostr. O PostMovo assina as notas com sua chave privada e a mantém criptografada.",
 	"postmovo_connect_listmonk": "Envie uma publicação como email pelo seu próprio servidor listmonk. Crie um usuário de API em Admin › Users.",
 	"postmovo_connect_kind_whop": "Fóruns",

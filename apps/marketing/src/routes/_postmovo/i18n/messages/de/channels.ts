@@ -227,10 +227,6 @@ const channels: typeof en = {
 				connect: 'Füge einen API-Schlüssel aus Settings › Extensions bei DEV ein.',
 				rule: 'Ein Artikel braucht einen Titel und kann Tags haben. Das Titelbild ist ein Link zu einem Bild.'
 			},
-			hashnode: {
-				connect: 'Füge dein Zugriffstoken ein. Der Blog braucht Hashnode Pro.',
-				rule: 'Ein Artikel braucht einen Titel und erscheint in dem Blog, den du wählst.'
-			},
 			nostr: {
 				connect: 'Gib deinen privaten Schlüssel ein. PostMovo speichert ihn verschlüsselt.',
 				rule: 'Ein Relay kann eine eigene, kürzere Grenze setzen.'

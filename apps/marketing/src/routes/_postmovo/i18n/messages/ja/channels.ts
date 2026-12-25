@@ -219,10 +219,6 @@ const channels: typeof en = {
 				connect: 'DEVのSettings › ExtensionsにあるAPIキーを貼り付けます。',
 				rule: '記事にはタイトルが必要で、タグも付けられます。カバーは画像へのリンクで指定します。'
 			},
-			hashnode: {
-				connect: 'アクセストークンを貼り付けます。ブログにはHashnode Proが必要です。',
-				rule: '記事にはタイトルが必要で、選んだブログに公開されます。'
-			},
 			nostr: {
 				connect: '秘密鍵を入力します。PostMovoは暗号化して保管します。',
 				rule: 'リレーが独自に短い上限を設けている場合があります。'
