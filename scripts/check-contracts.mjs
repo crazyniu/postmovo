@@ -82,12 +82,22 @@ try {
   ]);
   const expected = await generatedHashes(snapshot);
   changed = generatedPaths.filter((file) => currentHashes.get(file) !== expected.get(file));
+  // CI hands the fresh files over, so nobody has to compile the generators to get them.
+  const output = process.env.OPENPOST_CONTRACTS_OUT;
+  if (output) {
+    for (const file of changed.filter((name) => expected.get(name))) {
+      await cp(path.join(snapshot, file), path.join(output, file));
+    }
+  }
 } finally {
   await rm(snapshot, { recursive: true, force: true });
 }
 if (changed.length > 0) {
   console.error(`Generated contracts are stale: ${changed.join(", ")}`);
-  console.error("Run the owning generate command, review the diff, and commit the result.");
+  console.error(
+    "Run the owning generate command, or take the files from this CI run: " +
+      "gh run download <run id> -n generated-contracts -D . Review the diff and commit the result.",
+  );
   process.exit(1);
 }
 if (fastKey) await writeCacheHit(fastKey);

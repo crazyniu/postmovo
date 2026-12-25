@@ -17,6 +17,7 @@ PostMovo started as a fork of [OpenPost](https://github.com/getopenpost/openpost
 ## CI
 
 - `CI` runs lint, Go tests on PostgreSQL, web types, unit tests, the production web build, the repository checks (`bun run check -- policy`) and `bun test ./scripts`. Changes that touch only Markdown or `docs/` skip the code jobs.
+- When the generated API files are stale, the `Repository` job fails and attaches the fresh ones: `gh run download <run id> -n generated-contracts -D .` in the checkout, then commit them.
 - On the trunk a run deploys what changed since the live versions. The app and the site are built beside the tests, and `scripts/wait-for-ci-result.sh` holds every live change until `CI result` has passed. `deploy-app.yml` first starts the image and opens the main pages in a browser (`tests/image`).
 - A pull request that touches the web app or a package also runs the component tests (`*.svelte.test.ts`) in a browser, in two halves. Locally: `cd apps/web && node scripts/component-browser-tests.mjs <file>`.
 
