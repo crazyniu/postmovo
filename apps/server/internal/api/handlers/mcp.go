@@ -256,11 +256,25 @@ func (h *MCPHandler) checkToolRateLimit(principal *middleware.Principal) *mcpErr
 	if subject == "" {
 		return nil
 	}
-	if h.toolLimitPerMin > 0 && !h.limiter.Allow("mcp:tool:min:"+subject, h.toolLimitPerMin, time.Minute) {
-		return &mcpError{Code: -32000, Message: "MCP per-minute operation limit exceeded for this token; wait a moment and try again"}
-	}
-	if h.toolLimitPerHour > 0 && !h.limiter.Allow("mcp:tool:hour:"+subject, h.toolLimitPerHour, time.Hour) {
-		return &mcpError{Code: -32000, Message: "MCP hourly operation limit exceeded for this token; wait before retrying"}
+	for _, limit := range []struct {
+		key     string
+		calls   int
+		window  time.Duration
+		reached string
+	}{
+		{"mcp:tool:min:", h.toolLimitPerMin, time.Minute, "MCP per-minute operation limit exceeded for this token; wait a moment and try again"},
+		{"mcp:tool:hour:", h.toolLimitPerHour, time.Hour, "MCP hourly operation limit exceeded for this token; wait before retrying"},
+	} {
+		if limit.calls <= 0 {
+			continue
+		}
+		err := h.limiter.Check(limit.key+subject, limit.calls, limit.window)
+		if errors.Is(err, ratelimit.ErrUnavailable) {
+			return &mcpError{Code: -32000, Message: "PostMovo is busy. Try again in a moment."}
+		}
+		if err != nil {
+			return &mcpError{Code: -32000, Message: limit.reached}
+		}
 	}
 	return nil
 }

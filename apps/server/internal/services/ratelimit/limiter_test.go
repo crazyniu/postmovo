@@ -29,10 +29,14 @@ func TestSharedLimitAcrossReplicas(t *testing.T) {
 	var stored string
 	require.NoError(t, db.NewRaw("SELECT key_hash FROM auth_rate_limits").Scan(t.Context(), &stored))
 	require.NotContains(t, stored, "private")
+	require.ErrorIs(t, replicas[1].Check("login:email:private@example.com", 10, time.Minute), ErrLimited)
 	_, err := db.Exec("UPDATE auth_rate_limits SET expires_at = 0")
 	require.NoError(t, err)
 	require.True(t, replicas[0].Allow("login:email:private@example.com", 10, time.Minute))
 	_, err = db.Exec("DROP TABLE auth_rate_limits")
 	require.NoError(t, err)
 	require.False(t, replicas[0].Allow("other", 10, time.Minute))
+	err = replicas[0].Check("other", 10, time.Minute)
+	require.ErrorIs(t, err, ErrUnavailable)
+	require.NotErrorIs(t, err, ErrLimited)
 }

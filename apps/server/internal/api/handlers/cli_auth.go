@@ -119,8 +119,8 @@ func (h *CLIAuthHandler) RegisterRoutes(api huma.API) {
 		Middlewares: huma.Middlewares{middleware.RequestMetadataMiddleware()},
 		Errors:      []int{400, 429},
 	}, func(ctx context.Context, input *StartCLIAuthInput) (*StartCLIAuthOutput, error) {
-		if !h.allow(ctx, "cli-auth:start", 20, time.Minute) {
-			return nil, huma.Error429TooManyRequests("too many cli auth start attempts")
+		if err := h.limit(ctx, "cli-auth:start", 20, time.Minute, "too many cli auth start attempts"); err != nil {
+			return nil, err
 		}
 		started, err := h.auth.StartSession(ctx, cliauth.StartInput{
 			ClientName:      input.Body.ClientName,
@@ -155,8 +155,8 @@ func (h *CLIAuthHandler) RegisterRoutes(api huma.API) {
 		Middlewares: huma.Middlewares{middleware.RequestMetadataMiddleware()},
 		Errors:      []int{400, 404, 429},
 	}, func(ctx context.Context, input *PollCLIAuthInput) (*PollCLIAuthOutput, error) {
-		if !h.allow(ctx, "cli-auth:poll", 120, time.Minute) {
-			return nil, huma.Error429TooManyRequests("too many cli auth poll attempts")
+		if err := h.limit(ctx, "cli-auth:poll", 120, time.Minute, "too many cli auth poll attempts"); err != nil {
+			return nil, err
 		}
 		result, err := h.auth.PollSession(ctx, input.Body.DeviceCode)
 		return pollOutput(result, err)
@@ -267,12 +267,15 @@ func cliTokenPolicyError(err error) error {
 	}
 }
 
-func (h *CLIAuthHandler) allow(ctx context.Context, action string, limit int, window time.Duration) bool {
+func (h *CLIAuthHandler) limit(ctx context.Context, action string, limit int, window time.Duration, limited string) error {
 	ip := middleware.GetClientIP(ctx)
 	if ip == "" {
 		ip = "unknown"
 	}
-	return h.limiter.Allow(action+":"+ip, limit, window)
+	if err := h.limiter.Check(action+":"+ip, limit, window); err != nil {
+		return refusedByLimit(err, huma.Error429TooManyRequests(limited))
+	}
+	return nil
 }
 
 func (h *CLIAuthHandler) verificationURL(userCode string) string {

@@ -41,9 +41,11 @@ func (h *AuthHandler) ConfirmEmailVerification(api huma.API) {
 		if h.emailVerification == nil || !h.emailVerificationRequired {
 			return nil, huma.Error503ServiceUnavailable("email verification is not enabled for this instance")
 		}
-		if !h.allowAuthAttempt(clientIP(ctx), "email-verification:ip", 30, 15*time.Minute) ||
-			!h.allowAuthAttempt(strings.TrimSpace(input.Body.ChallengeID), "email-verification:challenge", 10, 15*time.Minute) {
-			return nil, huma.Error429TooManyRequests("too many email verification attempts")
+		if err := h.limitAttempt(clientIP(ctx), "email-verification:ip", 30, 15*time.Minute, "email verification"); err != nil {
+			return nil, err
+		}
+		if err := h.limitAttempt(strings.TrimSpace(input.Body.ChallengeID), "email-verification:challenge", 10, 15*time.Minute, "email verification"); err != nil {
+			return nil, err
 		}
 		user, err := h.emailVerification.Verify(ctx, input.Body.ChallengeID, input.Body.Code)
 		switch {
@@ -78,9 +80,11 @@ func (h *AuthHandler) ResendEmailVerification(api huma.API) {
 		if h.emailVerification == nil || h.emailSender == nil || !h.emailVerificationRequired {
 			return nil, huma.Error503ServiceUnavailable("email verification is not configured for this instance")
 		}
-		if !h.allowAuthAttempt(clientIP(ctx), "email-verification-resend:ip", 10, time.Hour) ||
-			!h.allowAuthAttempt(strings.TrimSpace(input.Body.ChallengeID), "email-verification-resend:challenge", 5, time.Hour) {
-			return nil, huma.Error429TooManyRequests("too many verification email requests")
+		if err := h.limitAttempt(clientIP(ctx), "email-verification-resend:ip", 10, time.Hour, "verification email"); err != nil {
+			return nil, err
+		}
+		if err := h.limitAttempt(strings.TrimSpace(input.Body.ChallengeID), "email-verification-resend:challenge", 5, time.Hour, "verification email"); err != nil {
+			return nil, err
 		}
 		pending, err := h.emailVerification.Resend(ctx, input.Body.ChallengeID)
 		if errors.Is(err, emailverification.ErrResendTooSoon) {

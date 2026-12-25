@@ -14,6 +14,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/openpost/backend/internal/services/externalapps"
 	"github.com/openpost/backend/internal/services/mcpoauth"
+	"github.com/openpost/backend/internal/services/ratelimit"
 )
 
 // oauthCapabilities is the single source of truth for what the authorization
@@ -103,7 +104,13 @@ func (h *MCPOAuthHandler) registerExternalApplication(c echo.Context, request dy
 	if h.externalApps == nil || !h.externalApps.DynamicRegistrationEnabled() {
 		return h.oauthError(c, http.StatusForbidden, "access_denied", "Dynamic client registration is disabled")
 	}
-	if h.limiter == nil || !h.limiter.Allow("oauth-register:"+registrationClientIP(c), dynamicClientRegistrationsPerHour, time.Hour) {
+	if h.limiter == nil {
+		return h.oauthError(c, http.StatusServiceUnavailable, "temporarily_unavailable", "Dynamic client registration is not available")
+	}
+	switch err := h.limiter.Check("oauth-register:"+registrationClientIP(c), dynamicClientRegistrationsPerHour, time.Hour); {
+	case errors.Is(err, ratelimit.ErrUnavailable):
+		return h.oauthError(c, http.StatusServiceUnavailable, "temporarily_unavailable", "PostMovo is busy. Try again in a moment.")
+	case err != nil:
 		return h.oauthError(c, http.StatusTooManyRequests, "temporarily_unavailable", "Dynamic client registration is rate limited")
 	}
 	registered, err := h.externalApps.RegisterDynamicApplication(c.Request().Context(), externalapps.RegisterApplicationInput{

@@ -11,6 +11,7 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/mfa"
+	"github.com/openpost/backend/internal/services/ratelimit"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
 )
@@ -38,6 +39,37 @@ func TestPasskeyLoginAttemptLimit(t *testing.T) {
 			require.Equal(t, "900", resp.Header().Get("Retry-After"))
 			require.Contains(t, resp.Body.String(), "Too many verification attempts. Try again in 15 minutes.")
 		}
+	}
+}
+
+// A counter that does not answer refuses the attempt, but it is no reached
+// limit: nobody has to wait 15 minutes for it.
+func TestUnansweredAttemptLimitSaysTryAgain(t *testing.T) {
+	t.Parallel()
+	db := testdb.New(t)
+	_, err := db.NewInsert().Model(&models.User{ID: "u", Email: "u@example.com", PasswordHash: "unused", CreatedAt: time.Now().UTC()}).Exec(t.Context())
+	require.NoError(t, err)
+	_, err = db.NewInsert().Model(&models.AuthChallenge{ID: "mfa", UserID: "u", Type: authChallengeLoginMFA, Payload: `{"methods":["passkey"]}`, ExpiresAt: time.Now().Add(time.Minute), CreatedAt: time.Now()}).Exec(t.Context())
+	require.NoError(t, err)
+	_, err = db.ExecContext(t.Context(), "DROP TABLE auth_rate_limits")
+	require.NoError(t, err)
+
+	e := echo.New()
+	api := humaecho.NewV4WithGroup(e, e.Group("/api/v1"), huma.DefaultConfig("test", "1"))
+	handler := NewAuthHandler(db, nil, nil, nil, nil, false)
+	handler.SetRateLimiter(ratelimit.NewShared(db))
+	handler.Login(api)
+	handler.Register(api)
+	handler.VerifyTOTPLogin(api)
+	for path, body := range map[string]map[string]any{
+		"/auth/login":      {"email": "u@example.com", "password": "a long password"},
+		"/auth/register":   {"email": "new@example.com", "password": "a long password"},
+		"/auth/login/totp": {"mfa_token": "mfa", "code": "123456"},
+	} {
+		resp := jsonRequest(t, e, http.MethodPost, "/api/v1"+path, body, "")
+		require.Equal(t, http.StatusServiceUnavailable, resp.Code, path+": "+resp.Body.String())
+		require.Equal(t, "5", resp.Header().Get("Retry-After"), path)
+		require.Contains(t, resp.Body.String(), "Try again in a moment.", path)
 	}
 }
 
