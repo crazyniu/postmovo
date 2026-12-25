@@ -175,13 +175,19 @@ export class ComposerMedia {
 		if (follows) this.followPost(accountId, post.key, ids, post.mediaIds);
 	};
 
-	/** A stored list with the same files as the post follows it again. */
-	followStoredLists = () => {
-		for (const [accountId, record] of this.host.variants) {
-			for (const post of this.host.posts) {
-				const variant = record[post.key];
-				if (variant?.mediaInherited === false && arraysEqual(variant.mediaIds, post.mediaIds))
-					this.followPost(accountId, post.key, variant.mediaIds, post.mediaIds);
+	/** The post's files an account's list was made from, for as long as the list follows them. */
+	madeFrom = (accountId: string, postKey: string): string[] | null =>
+		this.isFitDerived(accountId, postKey)
+			? (this.fitDerived.get(this.fitDerivedKey(accountId, postKey))?.source ?? null)
+			: null;
+
+	/** Stored lists that were made from the post's files follow it again; files somebody chose stay. */
+	followStoredLists = (madeFrom: Record<string, Record<string, string[]>>) => {
+		for (const [accountId, posts] of Object.entries(madeFrom)) {
+			for (const [postKey, source] of Object.entries(posts)) {
+				const variant = this.host.variants.get(accountId)?.[postKey];
+				if (variant?.mediaInherited === false)
+					this.followPost(accountId, postKey, variant.mediaIds, source);
 			}
 		}
 	};
