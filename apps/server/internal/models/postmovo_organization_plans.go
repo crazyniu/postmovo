@@ -36,6 +36,17 @@ type OrganizationPlan struct {
 	EndsAt time.Time `bun:"ends_at,nullzero"`
 }
 
+// EndedPlan is an organization that had a plan and has none now.
+type EndedPlan struct {
+	bun.BaseModel `bun:"table:ended_plans"`
+
+	OrganizationID string    `bun:"organization_id,pk"`
+	EndedAt        time.Time `bun:"ended_at,notnull"`
+	// MediaDeleteAt is the day the mail about it names, zero before that mail.
+	MediaDeleteAt  time.Time `bun:"media_delete_at,nullzero"`
+	MediaDeletedAt time.Time `bun:"media_deleted_at,nullzero"`
+}
+
 // XPostUse is a post on X that counts in the organization's plan. The operation
 // is the provider write that makes the post, so a repeated one counts once.
 type XPostUse struct {

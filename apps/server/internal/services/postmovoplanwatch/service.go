@@ -1,7 +1,7 @@
 // Package postmovoplanwatch does what follows from an organization's plan: it
 // writes the day before a free trial costs money, pauses people a smaller plan
-// has no seat for, lets planned posts go on that waited for a plan, and says how
-// many still wait.
+// has no seat for, lets planned posts go on that waited for a plan, says how many
+// still wait, and deletes media 90 days after a plan ended.
 package postmovoplanwatch
 
 import (
@@ -66,7 +66,7 @@ func (s *Service) HandleJob(ctx context.Context, jobType, payload string) error 
 	case s == nil:
 		return nil
 	case jobType == jobregistry.TypePostmovoPlanSweep:
-		return errors.Join(s.announceCharges(ctx), s.fitEverybody(ctx), s.resumePaid(ctx, ""), s.followFreeTrials(ctx))
+		return errors.Join(s.announceCharges(ctx), s.fitEverybody(ctx), s.resumePaid(ctx, ""), s.followFreeTrials(ctx), s.followEndedPlans(ctx))
 	}
 	var change postmovoplans.Change
 	if err := json.Unmarshal([]byte(payload), &change); err != nil {
@@ -75,7 +75,8 @@ func (s *Service) HandleJob(ctx context.Context, jobType, payload string) error 
 	if change.ChannelsOnly {
 		return s.resumePaid(ctx, change.OrganizationID)
 	}
-	return errors.Join(s.fitPeople(ctx, change.OrganizationID), s.resumePaid(ctx, change.OrganizationID), s.tellWhatWaits(ctx, change.OrganizationID))
+	return errors.Join(s.fitPeople(ctx, change.OrganizationID), s.resumePaid(ctx, change.OrganizationID),
+		s.tellWhatWaits(ctx, change.OrganizationID), s.followEndedPlan(ctx, change.OrganizationID))
 }
 
 // announceCharges writes to everybody whose free trial ends within a day and

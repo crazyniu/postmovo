@@ -273,4 +273,12 @@ func TestTrashedMediaPreviewsServeOnlyForTheTrashView(t *testing.T) {
 		require.Equal(t, "trashed media bytes", allowed.Body.String(), suffix)
 	}
 	require.Equal(t, http.StatusGone, request("/media/trashed?trash=1", true).Code)
+
+	_, err = srv.db.NewInsert().Model(&models.MediaAttachment{ID: "of-an-ended-plan", WorkspaceID: "ws-1", MimeType: "image/jpeg", FileHash: "deleted:of-an-ended-plan", AnalysisStatus: models.MediaFileDeleted}).Exec(t.Context())
+	require.NoError(t, err)
+	for _, suffix := range []string{"", "/thumb/md"} {
+		gone := request("/media/of-an-ended-plan"+suffix, true)
+		require.Equal(t, http.StatusGone, gone.Code, suffix)
+		require.Contains(t, gone.Body.String(), "deleted 90 days after your plan ended", suffix)
+	}
 }

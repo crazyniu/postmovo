@@ -281,5 +281,6 @@
 	"Your account still belongs to an old workspace. Contact support to remove it, then delete your account.": "你的帳號仍屬於舊工作區。請聯絡支援團隊將其移除，再刪除帳號。",
 	"Cancel your subscription under Settings › Plans and billing before deleting this account.": "請先在「設定 › 方案與帳單」中取消訂閱，再刪除帳號。",
 	"This is the only administrator. Make another account an administrator before deleting this one.": "這是唯一的管理員帳號。請先將另一個帳號設為管理員，再刪除此帳號。",
-	"Your account needs a repair before it can be deleted. Contact support.": "你的帳號需要先修復才能刪除。請聯絡支援。"
+	"Your account needs a repair before it can be deleted. Contact support.": "你的帳號需要先修復才能刪除。請聯絡支援。",
+	"This file was deleted 90 days after your plan ended. Choose another one.": "方案結束 90 天後，這個檔案已刪除。請選擇其他檔案。"
 }

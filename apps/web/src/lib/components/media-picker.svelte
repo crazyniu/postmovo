@@ -212,6 +212,10 @@
 
 	function toggleMedia(id: string): void {
 		const candidate = media.find((item) => item.id === id);
+		if (candidate?.analysis_status === 'deleted') {
+			error = m.media_file_deleted();
+			return;
+		}
 		if (
 			candidate?.mime_type.startsWith('video/') &&
 			(candidate.processing_status !== 'ready' || candidate.analysis_status !== 'ready')

@@ -88,6 +88,9 @@ func (h *MediaHandler) optimizeMediaImage(ctx context.Context, input *OptimizeMe
 }
 
 func (h *MediaHandler) readImageForPreparation(ctx context.Context, original models.MediaAttachment) ([]byte, error) {
+	if original.FileDeleted() {
+		return nil, huma.Error409Conflict(models.MediaFileDeletedMessage)
+	}
 	file, err := h.storage.Open(ctx, filepath.Base(original.FilePath))
 	if err != nil {
 		return nil, huma.Error500InternalServerError("Could not open image")

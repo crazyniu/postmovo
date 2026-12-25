@@ -2791,6 +2791,9 @@ func validateMastodonSettings(profile string, mediaCount int, settings map[strin
 //nolint:gocyclo
 func validateMediaItem(capability Capability, item MediaItem) []ValidationIssue {
 	issues := []ValidationIssue{}
+	if item.AnalysisStatus == models.MediaFileDeleted {
+		return append(issues, ValidationIssue{Severity: "error", Code: "media_file_deleted", Message: models.MediaFileDeletedMessage, Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
+	}
 	if len(capability.Media.AllowedMIMEs) > 0 && !mimeAllowed(item.MimeType, capability.Media.AllowedMIMEs) {
 		issues = append(issues, ValidationIssue{Severity: "error", Code: "media_mime", Message: fmt.Sprintf("%s is not accepted for %s", item.MimeType, capability.Label), Provider: capability.Provider, Profile: capability.Profile, MediaID: item.ID})
 	}

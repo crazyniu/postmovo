@@ -5,7 +5,7 @@
 	import MediaThumbnail from '#lib/components/media-thumbnail.svelte';
 	import { isAudio, isImage, isVideo, type MediaItem } from '#lib/media-presentation.ts';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
-	import { fileName } from './media-words.ts';
+	import { fileName, isGone } from './media-words.ts';
 
 	let {
 		media,
@@ -23,7 +23,9 @@
 	});
 </script>
 
-{#if isImage(media.mime_type) || isVideo(media.mime_type)}
+{#if isGone(media)}
+	<ThemeIcon role="delete" class="size-1/3 max-h-8 opacity-50" />
+{:else if isImage(media.mime_type) || isVideo(media.mime_type)}
 	<MediaThumbnail item={media} {still} fallbackAlt={fileName(media)} class={className}>
 		{#snippet noStill()}
 			{#if !trashed && isVideo(media.mime_type) && media.processing_status === 'ready'}
