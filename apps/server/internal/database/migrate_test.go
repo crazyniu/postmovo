@@ -2,6 +2,8 @@ package database_test
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"strings"
@@ -102,6 +104,12 @@ func TestMigrateRunsOnADatabaseInUse(t *testing.T) {
 	require.Equal(t, []string{"by-admin"}, approving)
 	_, err = db.ExecContext(t.Context(), "UPDATE publication_authorizations SET actor_approves = true")
 	require.ErrorContains(t, err, "receipts are immutable")
+
+	// 9057 names a feed's items as the next read looks for them.
+	var names []string
+	require.NoError(t, db.NewRaw("SELECT guid FROM content_feed_items ORDER BY id").Scan(t.Context(), &names))
+	digest := sha256.Sum256([]byte(strings.Repeat("long name ", 120)))
+	require.Equal(t, []string{"sha256:" + hex.EncodeToString(digest[:]), "short name"}, names)
 }
 
 func TestMigrateRollsBackAFailingFile(t *testing.T) {
