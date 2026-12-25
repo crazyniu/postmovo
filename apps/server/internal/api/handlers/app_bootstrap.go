@@ -43,9 +43,17 @@ type AppBootstrapOutput struct {
 		Authenticated             bool                           `json:"authenticated" doc:"Whether the request has a credential authorized for application bootstrap"`
 		User                      *AppBootstrapUserProfile       `json:"user"`
 		Workspaces                []WorkspaceResponse            `json:"workspaces" nullable:"false"`
+		PausedWorkspaces          []PausedWorkspace              `json:"paused_workspaces,omitempty" nullable:"false" doc:"Workspaces the person can't open for now because their plan covers fewer people"`
 		SelectedWorkspaceID       *string                        `json:"selected_workspace_id"`
 		SelectedWorkspaceSettings *AppBootstrapWorkspaceSettings `json:"selected_workspace_settings"`
 	}
+}
+
+// PausedWorkspace is one a smaller plan took from the person (PostMovo).
+type PausedWorkspace struct {
+	ID        string `json:"id" bun:"id"`
+	Name      string `json:"name" bun:"name"`
+	AvatarURL string `json:"avatar_url" bun:"avatar_url"`
 }
 
 type AppBootstrapHandler struct {
@@ -106,7 +114,13 @@ func (h *AppBootstrapHandler) handleBootstrap(
 		return nil, huma.Error500InternalServerError("failed to fetch workspaces")
 	}
 
+	paused, err := reads.pausedWorkspaces(ctx, userID)
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to fetch paused workspaces")
+	}
+
 	out.Body.Authenticated = true
+	out.Body.PausedWorkspaces = paused
 	out.Body.User = &AppBootstrapUserProfile{UserProfile: *profile}
 	out.Body.Workspaces = workspaces
 	selected := selectBootstrapWorkspace(workspaces, input.PreferredWorkspaceID)

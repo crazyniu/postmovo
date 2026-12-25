@@ -5,6 +5,7 @@
 	import { workspaceCtx } from '#lib/stores/workspace.svelte.ts';
 	import { getAuthenticatedMediaURL } from '#lib/media-url.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { Badge } from '@openpost/ui/components/badge';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import type { Workspace } from '#lib/api/client.ts';
@@ -39,7 +40,7 @@
 		return (Array.from(value.trim())[0] ?? 'P').toUpperCase();
 	}
 
-	function avatarURL(workspace: Workspace) {
+	function avatarURL(workspace: Pick<Workspace, 'avatar_url'>) {
 		return getAuthenticatedMediaURL(workspace.avatar_url.trim());
 	}
 
@@ -63,6 +64,22 @@
 	}
 </script>
 
+{#snippet mark(workspace: Pick<Workspace, 'name' | 'avatar_url'>)}
+	{@const imageURL = avatarURL(workspace)}
+	<!-- Two pixels wider than an icon on each side, so it stays readable without moving the text. -->
+	<span
+		data-menu-leading
+		class="-mx-0.5 flex size-5 shrink-0 items-center justify-center overflow-hidden rounded bg-foreground text-[11px] leading-none font-semibold text-background"
+		aria-hidden="true"
+	>
+		{#if imageURL}
+			<img src={imageURL} alt="" class="size-full object-cover" />
+		{:else}
+			{initial(workspace.name)}
+		{/if}
+	</span>
+{/snippet}
+
 <DropdownMenu.Label>{label}</DropdownMenu.Label>
 {#each workspaceCtx.workspaces as workspace (workspace.id)}
 	{@const current = workspace.id === workspaceCtx.currentWorkspace?.id}
@@ -71,23 +88,19 @@
 		aria-current={current ? 'true' : undefined}
 		onSelect={() => switchWorkspace(workspace)}
 	>
-		{@const imageURL = avatarURL(workspace)}
-		<!-- Two pixels wider than an icon on each side, so it stays readable without moving the text. -->
-		<span
-			data-menu-leading
-			class="-mx-0.5 flex size-5 shrink-0 items-center justify-center overflow-hidden rounded bg-foreground text-[11px] leading-none font-semibold text-background"
-			aria-hidden="true"
-		>
-			{#if imageURL}
-				<img src={imageURL} alt="" class="size-full object-cover" />
-			{:else}
-				{initial(workspace.name)}
-			{/if}
-		</span>
+		{@render mark(workspace)}
 		<span class="min-w-0 flex-1 truncate">{workspace.name}</span>
 		{#if current}
 			<ThemeIcon role="check" class="size-4 shrink-0 text-foreground" />
 		{/if}
+	</DropdownMenu.Item>
+{/each}
+<!-- PostMovo fork: closed by a smaller plan, so that nobody takes their posts for lost. -->
+{#each workspaceCtx.pausedWorkspaces as workspace (workspace.id)}
+	<DropdownMenu.Item class={itemClass} disabled reason={m.postmovo_mail_paused_body()}>
+		{@render mark(workspace)}
+		<span class="min-w-0 flex-1 truncate">{workspace.name}</span>
+		<Badge variant="secondary">{m.workflows_paused()}</Badge>
 	</DropdownMenu.Item>
 {/each}
 {#if workspaceCtx.workspaces.length === 0}

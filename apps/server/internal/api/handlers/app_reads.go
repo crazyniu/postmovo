@@ -175,6 +175,20 @@ func (r appReadModel) workspaces(ctx context.Context, userID string) ([]Workspac
 	return workspaces, nil
 }
 
+// pausedWorkspaces are those a smaller plan has no seat for the person in. A
+// key for one workspace learns nothing about the others.
+func (r appReadModel) pausedWorkspaces(ctx context.Context, userID string) ([]PausedWorkspace, error) {
+	if middleware.GetWorkspaceID(ctx) != "" {
+		return nil, nil
+	}
+	var paused []PausedWorkspace
+	err := r.db.NewSelect().TableExpr("workspaces AS w").ColumnExpr("w.id, w.name, w.avatar_url").
+		Join("JOIN workspace_members AS wm ON wm.workspace_id = w.id").
+		Where("wm.user_id = ? AND wm.plan_paused_at IS NOT NULL", userID).
+		OrderExpr("w.name ASC, w.id ASC").Scan(ctx, &paused)
+	return paused, err
+}
+
 func (r appReadModel) workspaceSettings(
 	ctx context.Context,
 	workspaceID string,

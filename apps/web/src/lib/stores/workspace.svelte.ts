@@ -51,6 +51,8 @@ interface WorkspaceSettings {
 	approver_review_only: boolean;
 }
 
+type PausedWorkspace = NonNullable<AppBootstrap['paused_workspaces']>[number];
+
 export interface WorkspaceSwitchRequest {
 	from: Workspace;
 	to: Workspace;
@@ -119,6 +121,8 @@ export class WorkspaceContext {
 
 	currentWorkspace = $state<Workspace | null>(null);
 	workspaces = $state<Workspace[]>([]);
+	/** PostMovo fork: workspaces closed to this person while the plan covers fewer people. */
+	pausedWorkspaces = $state<PausedWorkspace[]>([]);
 	settings = $state<WorkspaceSettings>(defaultWorkspaceSettings());
 	savedSettings = $state<WorkspaceSettings>(defaultWorkspaceSettings());
 	settingsLoading = $state(false);
@@ -222,6 +226,7 @@ export class WorkspaceContext {
 		this.initializePromise = null;
 		this.loading = false;
 		this.workspaces = [];
+		this.pausedWorkspaces = [];
 		this.clearWorkspaceState();
 	}
 
@@ -294,6 +299,7 @@ export class WorkspaceContext {
 	) {
 		const previousWorkspaces = this.workspaces;
 		this.workspaces = bootstrap.workspaces ?? [];
+		this.pausedWorkspaces = bootstrap.paused_workspaces ?? [];
 		this.pruneRevokedWorkspaceQueries(previousWorkspaces, this.workspaces);
 
 		if (
