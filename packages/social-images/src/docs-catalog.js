@@ -4,7 +4,7 @@ export const docsPageCatalog = Object.freeze([
   {
     "page": "api-reference/index.mdx",
     "title": "API reference",
-    "description": "Every PostMovo REST API operation you can call with an API key, grouped by workspaces, channels, posts, queue, ideas, tags, media, results and webhooks.",
+    "description": "The PostMovo REST API operation by operation, grouped by workspaces, channels, posts, queue, ideas, tags, media, results, comments and webhooks.",
     "route": "/api-reference",
     "agentRepresentation": {
       "membership": "ordinary"

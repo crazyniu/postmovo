@@ -104,8 +104,8 @@ func (h *APIAccessHandler) RegisterRoutes(api huma.API) {
 	auth := huma.Middlewares{middleware.AuthMiddleware(api, h.auth)}
 	huma.Register(api, huma.Operation{
 		OperationID: "get-api-usage", Method: http.MethodGet, Path: "/api-usage",
-		Summary:     "Get the caller's API usage",
-		Description: "Requests the caller's API keys and AI connections made in the last 15 minutes, 24 hours and 30 days, against their plan's limits.",
+		Summary:     "Get your API usage",
+		Description: "Requests your API keys and AI connections made in the last 15 minutes, 24 hours and 30 days, against your plan's limits.",
 		Tags:        []string{tagAuth}, Middlewares: auth,
 	}, h.usage)
 	huma.Register(api, huma.Operation{

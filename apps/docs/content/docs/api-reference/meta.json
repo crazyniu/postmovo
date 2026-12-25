@@ -13,6 +13,7 @@
     "analytics",
     "comments",
     "webhooks",
+    "webhooks-for-apps",
     "connect-links",
     "jobs"
   ],

@@ -4014,6 +4014,7 @@
 						"type": "string"
 					},
 					"event_types": {
+						"description": "Events of a post, such as published and failed, or * for all",
 						"items": {
 							"type": "string"
 						},
@@ -4022,13 +4023,16 @@
 						"uniqueItems": true
 					},
 					"installation_id": {
+						"description": "Leave it out: the access token names the connection",
 						"type": "string"
 					},
 					"url": {
+						"description": "A public https address",
 						"format": "uri",
 						"type": "string"
 					},
 					"workspace_id": {
+						"description": "A workspace the person approved for the app",
 						"type": "string"
 					}
 				},
@@ -6550,6 +6554,7 @@
 						"type": "string"
 					},
 					"event_types": {
+						"description": "The events, with a space between them",
 						"type": "string"
 					},
 					"id": {
@@ -23118,6 +23123,7 @@
 		},
 		"/analytics/refresh": {
 			"post": {
+				"description": "Asks for one post with publication_id, else for the whole workspace. The numbers are collected in the background.",
 				"operationId": "refresh-analytics",
 				"requestBody": {
 					"content": {
@@ -23181,7 +23187,7 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Queue analytics collection for a workspace or one post",
+				"summary": "Ask the networks for newer numbers",
 				"tags": ["Analytics"]
 			}
 		},
@@ -23347,7 +23353,7 @@
 		},
 		"/api-usage": {
 			"get": {
-				"description": "Requests the caller's API keys and AI connections made in the last 15 minutes, 24 hours and 30 days, against their plan's limits.",
+				"description": "Requests your API keys and AI connections made in the last 15 minutes, 24 hours and 30 days, against your plan's limits.",
 				"operationId": "get-api-usage",
 				"responses": {
 					"200": {
@@ -23371,7 +23377,7 @@
 						"description": "Error"
 					}
 				},
-				"summary": "Get the caller's API usage",
+				"summary": "Get your API usage",
 				"tags": ["Auth"]
 			}
 		},
@@ -28950,13 +28956,16 @@
 		},
 		"/external-webhooks": {
 			"get": {
+				"description": "Lists the webhooks of the connection the access token belongs to.",
 				"operationId": "list-external-webhooks",
 				"parameters": [
 					{
+						"description": "Leave it out: the access token names the connection",
 						"explode": false,
 						"in": "query",
 						"name": "installation_id",
 						"schema": {
+							"description": "Leave it out: the access token names the connection",
 							"type": "string"
 						}
 					}
@@ -28986,10 +28995,11 @@
 						"description": "Error"
 					}
 				},
-				"summary": "List external application webhooks",
+				"summary": "List an app's webhooks",
 				"tags": ["Integrations"]
 			},
 			"post": {
+				"description": "Sends your app the events of a workspace of the person who connected it. The access token needs events:subscribe. The signing secret is returned only in this response.",
 				"operationId": "create-external-webhook",
 				"requestBody": {
 					"content": {
@@ -29053,19 +29063,22 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Create a signed publication webhook",
+				"summary": "Add a webhook for an app",
 				"tags": ["Integrations"]
 			}
 		},
 		"/external-webhooks/deliveries": {
 			"get": {
+				"description": "Lists the newest deliveries with their state, attempts and your server's last answer.",
 				"operationId": "list-external-webhook-deliveries",
 				"parameters": [
 					{
+						"description": "Leave it out: the access token names the connection",
 						"explode": false,
 						"in": "query",
 						"name": "installation_id",
 						"schema": {
+							"description": "Leave it out: the access token names the connection",
 							"type": "string"
 						}
 					},
@@ -29107,12 +29120,13 @@
 						"description": "Error"
 					}
 				},
-				"summary": "List external webhook delivery attempts",
+				"summary": "List an app's webhook deliveries",
 				"tags": ["Integrations"]
 			}
 		},
 		"/external-webhooks/{id}": {
 			"delete": {
+				"description": "Ends a webhook. Nothing more is sent to it.",
 				"operationId": "delete-external-webhook",
 				"parameters": [
 					{
@@ -29166,7 +29180,7 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Revoke an external application webhook",
+				"summary": "Delete an app's webhook",
 				"tags": ["Integrations"]
 			}
 		},
@@ -35089,6 +35103,7 @@
 		},
 		"/provider-readiness": {
 			"get": {
+				"description": "For every network: whether it can be connected, and for each connected channel and kind of post whether it can go out now or later.",
 				"operationId": "get-provider-readiness",
 				"parameters": [
 					{
@@ -35155,7 +35170,7 @@
 						"description": "Internal Server Error"
 					}
 				},
-				"summary": "Inspect provider readiness for a workspace",
+				"summary": "Check what each channel can publish",
 				"tags": ["Provider Readiness"],
 				"x-openpost-automation": {
 					"access": "read",

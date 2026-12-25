@@ -1,10 +1,10 @@
 ---
 title: API reference
-description: Every PostMovo REST API operation you can call with an API key, grouped by workspaces, channels, posts, queue, ideas, tags, media, results and webhooks.
+description: The PostMovo REST API operation by operation, grouped by workspaces, channels, posts, queue, ideas, tags, media, results, comments and webhooks.
 icon: FileCode
 ---
 
-These pages are generated from PostMovo's OpenAPI description and list every operation an API key can call. Each page shows the parameters, request body, answers and a request you can copy.
+These pages are generated from PostMovo's OpenAPI description. Each one shows the parameters, request body, answers and a request you can copy.
 
 ## Base URL and authentication
 
@@ -27,7 +27,7 @@ Queue, ideas, tags, webhooks and connect links need a key with **CLI and automat
   <Card
     href="/api-reference/workspaces/list-workspaces"
     title="Workspaces"
-    description="The workspaces a key can reach."
+    description="The workspaces a key can reach, and its usage."
   />
   <Card
     href="/api-reference/channels/list-accounts"
@@ -69,6 +69,11 @@ Queue, ideas, tags, webhooks and connect links need a key with **CLI and automat
     href="/api-reference/webhooks/list-webhooks"
     title="Webhooks"
     description="Signed event deliveries."
+  />
+  <Card
+    href="/api-reference/webhooks-for-apps/create-external-webhook"
+    title="Webhooks for apps"
+    description="Events for an app that people connect."
   />
   <Card
     href="/api-reference/connect-links/create-connect-link"

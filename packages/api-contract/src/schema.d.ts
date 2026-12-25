@@ -644,7 +644,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Queue analytics collection for a workspace or one post */
+        /**
+         * Ask the networks for newer numbers
+         * @description Asks for one post with publication_id, else for the whole workspace. The numbers are collected in the background.
+         */
         post: operations["refresh-analytics"];
         delete?: never;
         options?: never;
@@ -695,8 +698,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get the caller's API usage
-         * @description Requests the caller's API keys and AI connections made in the last 15 minutes, 24 hours and 30 days, against their plan's limits.
+         * Get your API usage
+         * @description Requests your API keys and AI connections made in the last 15 minutes, 24 hours and 30 days, against your plan's limits.
          */
         get: operations["get-api-usage"];
         put?: never;
@@ -1980,10 +1983,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List external application webhooks */
+        /**
+         * List an app's webhooks
+         * @description Lists the webhooks of the connection the access token belongs to.
+         */
         get: operations["list-external-webhooks"];
         put?: never;
-        /** Create a signed publication webhook */
+        /**
+         * Add a webhook for an app
+         * @description Sends your app the events of a workspace of the person who connected it. The access token needs events:subscribe. The signing secret is returned only in this response.
+         */
         post: operations["create-external-webhook"];
         delete?: never;
         options?: never;
@@ -1998,7 +2007,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List external webhook delivery attempts */
+        /**
+         * List an app's webhook deliveries
+         * @description Lists the newest deliveries with their state, attempts and your server's last answer.
+         */
         get: operations["list-external-webhook-deliveries"];
         put?: never;
         post?: never;
@@ -2018,7 +2030,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Revoke an external application webhook */
+        /**
+         * Delete an app's webhook
+         * @description Ends a webhook. Nothing more is sent to it.
+         */
         delete: operations["delete-external-webhook"];
         options?: never;
         head?: never;
@@ -3095,7 +3110,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Inspect provider readiness for a workspace */
+        /**
+         * Check what each channel can publish
+         * @description For every network: whether it can be connected, and for each connected channel and kind of post whether it can go out now or later.
+         */
         get: operations["get-provider-readiness"];
         put?: never;
         post?: never;
@@ -7099,10 +7117,16 @@ export interface components {
              * @example https://example.com/api/v1/schemas/CreateExternalWebhookInputBody.json
              */
             readonly $schema?: string;
+            /** @description Events of a post, such as published and failed, or * for all */
             event_types: string[] | null;
+            /** @description Leave it out: the access token names the connection */
             installation_id?: string;
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @description A public https address
+             */
             url: string;
+            /** @description A workspace the person approved for the app */
             workspace_id: string;
         };
         CreateExternalWebhookOutputBody: {
@@ -8243,6 +8267,7 @@ export interface components {
         };
         ExternalWebhookResponse: {
             created_at: string;
+            /** @description The events, with a space between them */
             event_types: string;
             id: string;
             installation_id: string;
@@ -21515,6 +21540,7 @@ export interface operations {
     "list-external-webhooks": {
         parameters: {
             query?: {
+                /** @description Leave it out: the access token names the connection */
                 installation_id?: string;
             };
             header?: never;
@@ -21606,6 +21632,7 @@ export interface operations {
     "list-external-webhook-deliveries": {
         parameters: {
             query?: {
+                /** @description Leave it out: the access token names the connection */
                 installation_id?: string;
                 limit?: number;
             };

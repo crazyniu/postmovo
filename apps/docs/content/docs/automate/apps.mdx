@@ -129,7 +129,23 @@ PKCE with `S256` is required. A confidential client sends its secret in the form
 
 ## Webhooks for apps
 
-An app with `events:subscribe` creates its own subscriptions with `POST /v1/external-webhooks`. The signing rule is the one in [Verify the signature](/automate/webhooks#verify-the-signature). The header names differ: `X-OpenPost-Event`, `X-OpenPost-Delivery`, `X-OpenPost-Timestamp` and `X-OpenPost-Signature`.
+An app with `events:subscribe` adds its own webhook for each person who connected it:
+
+```sh
+curl https://api.postmovo.com/v1/external-webhooks \
+  -X POST \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "workspace_id": "ws_...",
+    "url": "https://example.com/postmovo",
+    "event_types": ["scheduled", "published", "failed"]
+  }'
+```
+
+The answer holds the `signing_secret` once. The events are those of a post's history: `draft_created`, `draft_updated`, `scheduled`, `schedule_changed`, `publish_queued`, `upload_started`, `provider_processing`, `published`, `failed`, `retried` and `cancelled`. `*` sends them all.
+
+Each request names the post in `publication_id` and the channel's version in `rendition_id`. The signing rule is the one in [Verify the signature](/automate/webhooks#verify-the-signature). The header names differ: `X-OpenPost-Event`, `X-OpenPost-Delivery`, `X-OpenPost-Timestamp` and `X-OpenPost-Signature`.
 
 ## When a person disconnects
 
