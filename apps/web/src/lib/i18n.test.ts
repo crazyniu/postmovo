@@ -19,6 +19,10 @@ it('lists names with the comma of the language, and from right to left in Arabic
 	expect(commaList([])).toBe('');
 });
 
+it('keeps Arabic names in their places in a line that runs from left to right', () => {
+	expect(commaList(['مقهى', 'مطعم', 'Bakery'])).toBe('\u2068مقهى\u2069, \u2068مطعم\u2069, Bakery');
+});
+
 it('keeps a sign before its number in Arabic, as the browser writes one', () => {
 	expect([withSign(25, '25%'), withSign(-3, '3'), withSign(0, '0')]).toEqual(['+25%', '−3', '0']);
 	overwriteGetLocale(() => 'ar');
