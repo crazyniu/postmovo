@@ -265,8 +265,8 @@
 							onclick={() => ondelete(file)}>{m.common_delete()}</Button
 						>
 						{#if !isGone(file)}
-								<Button onclick={() => commands.useInPost([file.id])}>{m.media_use_in_post()}</Button>
-							{/if}
+							<Button onclick={() => commands.useInPost([file.id])}>{m.media_use_in_post()}</Button>
+						{/if}
 					{/if}
 				</Drawer.Footer>
 			{/if}
