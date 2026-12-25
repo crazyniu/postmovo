@@ -652,6 +652,12 @@
     grid-template-columns: subgrid;
     align-items: center;
     min-height: var(--theme-control-height);
+    padding-block: calc((var(--theme-control-height) - 1lh) / 2);
+  }
+  /* A value of several lines stands as far from its neighbours as a single one. A button beside
+     it takes none of that room. */
+  [data-slot="panel-row"] button {
+    margin-block: calc((1lh - var(--theme-control-height)) / 2);
   }
   [data-slot="panel-row-label"] {
     display: inline-flex;
