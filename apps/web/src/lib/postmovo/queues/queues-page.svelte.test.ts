@@ -102,15 +102,25 @@ it('lists the next time and channels only for the queues that are shown', async 
 					}
 				]
 			},
-			{ ...post(9, 'b'), source_text: 'Shop first' }
+			{ ...post(9, 'b'), source_text: 'Shop first' },
+			{
+				...post(12, 'b'),
+				source_text: 'Failed elsewhere',
+				status: 'failed',
+				actual_run_at: '2027-01-01T08:00:00Z',
+				renditions: [
+					{ ...first.renditions[0], id: 'rendition-failed', status: 'failed' },
+					...post(12, 'b').renditions
+				]
+			}
 		],
 		'/posting-schedules': [],
 		'/posting-schedules/channel-settings': { effective_timezone: 'UTC' }
 	});
-	await expect.poll(waiting).toEqual(['Split post', 'Shop first']);
+	await expect.poll(waiting).toEqual(['Split post', 'Shop first', 'Failed elsewhere']);
 	await page.getByRole('searchbox', { name: 'Search' }).fill('shop');
-	await expect.poll(waiting).toEqual(['Shop first', 'Split post']);
-	const split = page.getByTestId('queues-waiting-post').nth(1);
+	await expect.poll(waiting).toEqual(['Shop first', 'Failed elsewhere', 'Split post']);
+	const split = page.getByTestId('queues-waiting-post').nth(2);
 	const dates = createPostDates(workspaceCtx.settings.timezone || 'UTC');
 	await expect.element(split).toHaveTextContent(dates.moment(post(20, 'b').scheduled_at));
 	await expect.element(split).toHaveTextContent('Joy Shop');
