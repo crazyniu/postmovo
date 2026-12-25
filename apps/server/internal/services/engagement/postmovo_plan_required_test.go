@@ -40,6 +40,8 @@ func TestAReplyNeedsAPlanAndModerationDoesNot(t *testing.T) {
 
 	_, err = s.QueueEngagementActionReceipt(t.Context(), actor, "c", "reply", "Thanks!", "operation-1")
 	require.ErrorIs(t, err, errNoPlan)
+	_, err = s.QueueEngagementActionReceipt(t.Context(), actor, "c", "comment", "News!", "operation-3")
+	require.ErrorIs(t, err, errNoPlan)
 	require.ErrorIs(t, provider("reply", "Thanks!"), errNoPlan)
 	requireNoJob(t, s)
 	require.True(t, storedComment(t, s).ReadAt.IsZero(), "the comment still waits for an answer")

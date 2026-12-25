@@ -19,6 +19,12 @@ type Comment struct {
 	Message   string `json:"message,omitempty"`
 }
 
+// PostComment is a new comment on a published post.
+type PostComment struct {
+	ExternalID string `json:"external_id"`
+	Message    string `json:"message"`
+}
+
 // Mention is what a person typed after the @.
 type Mention struct {
 	Query string `json:"query"`
@@ -77,6 +83,12 @@ var (
 	})
 	HideComment = writes("comment-hide", func(ctx context.Context, network platform.CommentAdapter, channel Channel, input Comment) (Nothing, error) {
 		return Nothing{}, network.HideComment(ctx, channel.AccessToken, channel.ExternalID, input.CommentID)
+	})
+	UnhideComment = writes("comment-unhide", func(ctx context.Context, network platform.CommentRestorer, channel Channel, input Comment) (Nothing, error) {
+		return Nothing{}, network.UnhideComment(ctx, channel.AccessToken, channel.ExternalID, input.CommentID)
+	})
+	CommentOnPost = writes("post-comment", func(ctx context.Context, network platform.CommentAdapter, channel Channel, input PostComment) (string, error) {
+		return platform.CommentOnPost(ctx, network, channel.AccessToken, channel.ExternalID, input.ExternalID, input.Message)
 	})
 	DeleteComment = writes("comment-delete", func(ctx context.Context, network platform.CommentAdapter, channel Channel, input Comment) (Nothing, error) {
 		return Nothing{}, network.DeleteComment(ctx, channel.AccessToken, channel.ExternalID, input.CommentID)

@@ -61,6 +61,9 @@ type EngagementItem struct {
 	CanUnlike            bool                   `bun:"can_unlike,notnull,default:false" json:"can_unlike"`
 	Liked                bool                   `bun:"liked,notnull,default:false" json:"liked"`
 	Hidden               bool                   `bun:",notnull,default:false" json:"hidden"`
+	LikeCount            *int64                 `bun:"like_count" json:"like_count,omitempty" doc:"Likes of this comment, where the network counts them"`
+	CanUnhide            bool                   `bun:"-" json:"can_unhide,omitempty" doc:"The comment is hidden and the network can show it again"`
+	CanCommentOnPost     bool                   `bun:"-" json:"can_comment_on_post,omitempty" doc:"The action comment writes a new comment on this item's post"`
 	ReadAt               time.Time              `bun:"read_at,nullzero" json:"read_at,omitempty,omitzero"`
 	ArchivedAt           time.Time              `bun:"archived_at,nullzero" json:"archived_at,omitempty,omitzero"`
 	FollowUpAt           time.Time              `bun:"follow_up_at,nullzero" json:"follow_up_at,omitempty,omitzero"`

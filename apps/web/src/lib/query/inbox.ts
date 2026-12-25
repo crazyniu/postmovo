@@ -46,10 +46,12 @@ function engagementQuery(
 	return {
 		workspace_id: workspaceId,
 		platform: filters.platform || undefined,
-		account_id: filters.accountId || undefined,
+		account_ids: filters.accountIds.join(',') || undefined,
 		publication_id: filters.publicationId || undefined,
 		kind: filters.kind,
 		search: filters.search || undefined,
+		include_own: filters.includeOwn || undefined,
+		order: filters.oldestFirst ? ('oldest' as const) : undefined,
 		unread_only: filters.unreadOnly,
 		answered_only: filters.answeredOnly || undefined,
 		follow_up_only: filters.followUpOnly || undefined,

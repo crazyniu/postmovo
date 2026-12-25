@@ -120,6 +120,15 @@ func (e engagement) HideComment(ctx context.Context, token, _, commentID string)
 	return err
 }
 
+func (e engagement) UnhideComment(ctx context.Context, token, _, commentID string) error {
+	_, err := through(ctx, e.cloud, token, relay.UnhideComment, relay.Comment{CommentID: commentID})
+	return err
+}
+
+func (e engagement) CommentOnPost(ctx context.Context, token, _, externalID, message string) (string, error) {
+	return through(ctx, e.cloud, token, relay.CommentOnPost, relay.PostComment{ExternalID: externalID, Message: message})
+}
+
 func (e engagement) DeleteComment(ctx context.Context, token, _, commentID string) error {
 	_, err := through(ctx, e.cloud, token, relay.DeleteComment, relay.Comment{CommentID: commentID})
 	return err

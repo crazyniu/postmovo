@@ -341,6 +341,9 @@ type piefedComment struct {
 type piefedCommentView struct {
 	Comment piefedComment `json:"comment"`
 	Creator piefedPerson  `json:"creator"`
+	Counts  struct {
+		Upvotes *int64 `json:"upvotes"`
+	} `json:"counts"`
 	// MyVote is the connected account's own vote on the reply: 1 for an
 	// upvote, -1 for a downvote, 0 for none. A pointer keeps a response
 	// that omits the field distinguishable from an explicit no-vote.
@@ -416,7 +419,7 @@ func (p *PieFedAdapter) ListComments(ctx context.Context, accessToken, accountID
 			CanReply:  true,
 			CanDelete: strings.TrimSpace(accountID) == strconv.FormatInt(view.Creator.ID, 10),
 			CanLike:   canLike, CanUnlike: canUnlike,
-			Liked: liked, LikeStateKnown: likeStateKnown,
+			Liked: liked, LikeStateKnown: likeStateKnown, LikeCount: view.Counts.Upvotes,
 		})
 	}
 	return comments, nil

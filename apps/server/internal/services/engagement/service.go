@@ -639,7 +639,7 @@ func loadOwnReplyIDs(ctx context.Context, tx bun.Tx, account models.SocialAccoun
 	err := tx.NewSelect().
 		Model((*models.ProviderWriteAttempt)(nil)).
 		Column("external_id").
-		Where("workspace_id = ? AND social_account_id = ? AND operation IN ('engagement_reply', 'comment_reply') AND status = 'accepted' AND external_id IN (?)",
+		Where("workspace_id = ? AND social_account_id = ? AND operation IN ('engagement_reply', 'engagement_comment', 'comment_reply') AND status = 'accepted' AND external_id IN (?)",
 			account.WorkspaceID, account.ID, bun.List(candidates)).
 		Scan(ctx, &externalIDs)
 	if err != nil {
@@ -696,37 +696,6 @@ func normalizeAccountHandle(value string) string {
 	return strings.ToLower(strings.TrimPrefix(strings.TrimSpace(value), "@"))
 }
 
-func reconcileOwnEngagementComment(
-	ctx context.Context,
-	tx bun.Tx,
-	account models.SocialAccount,
-	comment platform.Comment,
-	now time.Time,
-) error {
-	if comment.ParentID != "" {
-		repliedAt := platform.ProviderTime(comment.CreatedAt)
-		if repliedAt.IsZero() || repliedAt.After(now) {
-			repliedAt = now
-		}
-		// Every collection returns the same answer again, so only the first
-		// sighting dates it and takes the comment off the waiting list.
-		if _, err := tx.NewUpdate().Model((*models.EngagementItem)(nil)).
-			Set("replied_at = COALESCE(replied_at, ?)", repliedAt).
-			Set("read_at = CASE WHEN replied_at IS NULL THEN COALESCE(read_at, ?) ELSE read_at END", repliedAt).
-			Set("reply_body = CASE WHEN reply_body = '' THEN ? ELSE reply_body END", boundedText(comment.Text, 10000)).
-			Set("prepared_reply = CASE WHEN replied_at IS NULL THEN '' ELSE prepared_reply END").
-			Where("social_account_id = ? AND remote_id = ?", account.ID, comment.ParentID).
-			Where("(replied_at IS NULL OR reply_body = '')").Exec(ctx); err != nil {
-			return err
-		}
-	}
-	nativeID := inboxactivity.NativeIdentity(account.Platform, comment.ID)
-	_, err := tx.NewDelete().Model((*models.EngagementItem)(nil)).
-		Where("social_account_id = ? AND (remote_id = ? OR (native_remote_id <> '' AND native_remote_id = ?))", account.ID, comment.ID, nativeID).
-		Exec(ctx)
-	return err
-}
-
 func (s *Service) persistEngagementComment(
 	ctx context.Context,
 	tx bun.Tx,
@@ -739,7 +708,7 @@ func (s *Service) persistEngagementComment(
 		return models.EngagementItem{}, false, nil
 	}
 	if comment.IsOurs {
-		return models.EngagementItem{}, false, reconcileOwnEngagementComment(ctx, tx, account, comment, now)
+		return models.EngagementItem{}, false, s.storeOwnComment(ctx, tx, rendition, account, comment, now)
 	}
 	existing, existingErr := findEngagementIdentity(ctx, tx, account, comment.ID)
 	exists := existingErr == nil
@@ -788,6 +757,13 @@ func engagementItemFromComment(
 		canLike = comment.CanLike && !liked
 		canUnlike = comment.CanUnlike && liked
 	}
+	hidden, likeCount := comment.Hidden, comment.LikeCount
+	if comment.HiddenUnknown {
+		hidden = existing.Hidden
+	}
+	if likeCount == nil {
+		likeCount = existing.LikeCount
+	}
 	renditionID := textutil.FirstNonEmpty(rendition.ID, existing.RenditionID)
 	kind := textutil.FirstNonEmpty(existing.Kind, "comment")
 	if kind == "mention" && renditionID != "" {
@@ -824,7 +800,8 @@ func engagementItemFromComment(
 		CanLike:              canLike,
 		CanUnlike:            canUnlike,
 		Liked:                liked,
-		Hidden:               comment.Hidden,
+		Hidden:               hidden,
+		LikeCount:            likeCount,
 		ReadAt:               existing.ReadAt,
 		ArchivedAt:           existing.ArchivedAt,
 		EditedAt:             engagementEditedAt(existing, comment, attachments, now),
@@ -931,9 +908,15 @@ func validateEngagementAction(item models.EngagementItem, action, message string
 	switch action {
 	case "reply":
 		return validateCommentReply(item, message)
+	case "comment":
+		return validateNewComment(item, message)
 	case "hide":
 		if !item.CanHide {
 			return "", fmt.Errorf("this provider does not allow this item to be hidden")
+		}
+	case "unhide":
+		if !canUnhide(item) {
+			return "", fmt.Errorf("this item cannot be shown again on this provider")
 		}
 	case "delete":
 		if !item.CanDelete {
@@ -1158,7 +1141,7 @@ func (s *Service) executeEngagementAction(
 		operationOwner = item.ID + ":" + input.Action
 	}
 	operationID := "engagement:" + operationOwner
-	_, err = providerwrite.New(s.db).Execute(ctx, providerwrite.Input{
+	result, err := providerwrite.New(s.db).Execute(ctx, providerwrite.Input{
 		OperationID: operationID,
 		JobID:       execution.ID, WorkspaceID: item.WorkspaceID,
 		SocialAccountID: account.ID, TargetKey: engagementProviderKey(account),
@@ -1183,16 +1166,16 @@ func (s *Service) executeEngagementAction(
 		if err := control.Begin(platform.PublishResult{ProviderState: "engagement_" + input.Action, RetrySafety: platform.PublishRetryNever}); err != nil {
 			return platform.PublishResult{}, err
 		}
-		return sendEngagementAction(sendCtx, commenter, token, account, item, input)
+		return s.sendEngagementAction(sendCtx, commenter, token, account, item, input)
 	}, nil)
 	s.settleXReply(ctx, account, input, operationID)
 	if err != nil {
 		return err
 	}
-	return s.commitEngagementActionReceipt(ctx, item, input.Action, input.Message)
+	return s.commitEngagementActionReceipt(ctx, account, item, input, result.ExternalID)
 }
 
-func sendEngagementAction(
+func (s *Service) sendEngagementAction(
 	ctx context.Context,
 	commenter platform.CommentAdapter,
 	token string,
@@ -1203,8 +1186,19 @@ func sendEngagementAction(
 	switch input.Action {
 	case "reply":
 		return sendCommentReply(ctx, commenter, token, account, item, input)
+	case "comment":
+		return s.commentOnPost(ctx, commenter, token, account, item, input.Message)
 	case "hide":
 		if err := commenter.HideComment(ctx, token, account.AccountID, item.RemoteID); err != nil {
+			return platform.PublishResult{}, err
+		}
+		return platform.AcceptedPublishResult(item.RemoteID), nil
+	case "unhide":
+		restorer, supported := commenter.(platform.CommentRestorer)
+		if !supported {
+			return platform.PublishResult{}, fmt.Errorf("showing a hidden comment again is unsupported")
+		}
+		if err := restorer.UnhideComment(ctx, token, account.AccountID, item.RemoteID); err != nil {
 			return platform.PublishResult{}, err
 		}
 		return platform.AcceptedPublishResult(item.RemoteID), nil
@@ -1450,11 +1444,17 @@ type Cursor struct {
 }
 
 type Query struct {
-	Kind          string
-	WorkspaceID   string
-	Platform      string
-	AccountID     string
+	Kind        string
+	WorkspaceID string
+	Platform    string
+	AccountID   string
+	// AccountIDs keeps the items of any of these channels.
+	AccountIDs    []string
 	PublicationID string
+	// IncludeOwn also lists what the workspace itself wrote under its posts.
+	IncludeOwn bool
+	// OldestFirst turns the order around, also for the cursor.
+	OldestFirst bool
 	// Search matches the item text, author name or handle, ignoring case.
 	Search     string
 	UnreadOnly bool
@@ -1500,12 +1500,20 @@ func (s *Service) listEngagement(ctx context.Context, input Query) (Page, error)
 	query = s.db.NewSelect().Model(&items).Where("workspace_id = ?", input.WorkspaceID).Where("(platform <> ? OR last_seen_at > ?)", "youtube", s.now().Add(-dataretention.YouTubeCacheAge))
 	query = engagementFilters(query, input)
 	if input.Cursor != nil {
+		after := "<"
+		if input.OldestFirst {
+			after = ">"
+		}
 		query = query.Where(
-			"("+engagementOccurredAtSQL+" < ? OR ("+engagementOccurredAtSQL+" = ? AND (created_at < ? OR (created_at = ? AND id < ?))))",
-			input.Cursor.OccurredAt, input.Cursor.OccurredAt, input.Cursor.CreatedAt, input.Cursor.CreatedAt, input.Cursor.ID,
+			"("+engagementOccurredAtSQL+", created_at, id) "+after+" (?, ?, ?)",
+			input.Cursor.OccurredAt, input.Cursor.CreatedAt, input.Cursor.ID,
 		)
 	}
-	query = query.OrderExpr(engagementOccurredAtSQL+" DESC").Order("created_at DESC", "id DESC")
+	direction := "DESC"
+	if input.OldestFirst {
+		direction = "ASC"
+	}
+	query = query.OrderExpr(engagementOccurredAtSQL+" "+direction).Order("created_at "+direction, "id "+direction)
 	if input.Cursor == nil {
 		query = query.Offset(int64(max(0, input.Offset)))
 	}
@@ -1549,6 +1557,7 @@ func (s *Service) hydrateEngagementProviderURLs(ctx context.Context, items []mod
 			items[index].ReplyJobID, items[index].ReplyOperationState = operation.JobID, operation.State
 		}
 		decodeEngagementSubject(&items[index])
+		items[index].CanUnhide, items[index].CanCommentOnPost = canUnhide(items[index]), canCommentOnPost(items[index])
 		rendition, renditionOK := hydration.renditions[items[index].RenditionID]
 		account, accountOK := hydration.accounts[items[index].SocialAccountID]
 		if accountOK {
@@ -1675,7 +1684,9 @@ func (s *Service) resolveRenditionAccount(ctx context.Context, accountID string)
 }
 
 func engagementFilters(query *bun.SelectQuery, input Query) *bun.SelectQuery {
-	query = query.Where("is_ours = ?", false)
+	if !input.IncludeOwn {
+		query = query.Where("is_ours = ?", false)
+	}
 	if input.Kind != "" {
 		query = query.Where("kind = ?", input.Kind)
 	}
@@ -1684,6 +1695,9 @@ func engagementFilters(query *bun.SelectQuery, input Query) *bun.SelectQuery {
 	}
 	if input.AccountID != "" {
 		query = query.Where("social_account_id = ?", input.AccountID)
+	}
+	if len(input.AccountIDs) > 0 {
+		query = query.Where("social_account_id IN (?)", bun.List(input.AccountIDs))
 	}
 	if input.PublicationID != "" {
 		query = query.Where("rendition_id IN (SELECT id FROM renditions WHERE publication_id = ?)", input.PublicationID)
@@ -1702,7 +1716,8 @@ func engagementFilters(query *bun.SelectQuery, input Query) *bun.SelectQuery {
 		query = query.Where("follow_up_at IS NOT NULL")
 	}
 	if input.Archived {
-		query = query.Where("archived_at IS NOT NULL")
+		// What we wrote ourselves is not archived with the comments around it.
+		query = query.Where("(archived_at IS NOT NULL OR is_ours)")
 	} else {
 		query = query.Where("archived_at IS NULL")
 	}
@@ -2235,6 +2250,8 @@ func (s *Service) saveEngagementItem(ctx context.Context, tx bun.Tx, item models
 		Set("can_unlike = EXCLUDED.can_unlike").
 		Set("liked = EXCLUDED.liked").
 		Set("hidden = EXCLUDED.hidden").
+		Set("like_count = EXCLUDED.like_count").
+		Set("read_at = CASE WHEN EXCLUDED.is_ours THEN COALESCE(engagement_item.read_at, EXCLUDED.read_at) ELSE engagement_item.read_at END").
 		Set("edited_at = EXCLUDED.edited_at").
 		Set("deleted_at = EXCLUDED.deleted_at").
 		Set("remote_created_at = EXCLUDED.remote_created_at").
