@@ -120,6 +120,12 @@ export function planLockedChannels(workspaceId: string): ReadonlySet<string> {
 	return new Set(data?.locked_account_ids ?? []);
 }
 
+/** Whether another plan lifts a limit of the Free one, and this person can choose it, as last loaded. */
+export function canLeaveFreePlan(workspaceId: string): boolean {
+	const data = queryClient.getQueryData<PlanData>(planQueryOptions(workspaceId).queryKey);
+	return Boolean(data?.enabled && data.can_manage && data.plan === 'free');
+}
+
 export function createPlanStanding(workspaceId: () => string) {
 	const query = createQuery(() => planQueryOptions(workspaceId()));
 	const accounts = createQuery(() => ({
