@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"mime"
 	"net/http"
 	"net/url"
@@ -88,8 +89,9 @@ type MediaUsage struct {
 	Count int              `json:"count"`
 }
 
-func (c *Client) ListMedia(ctx context.Context, workspaceID string, limit int) ([]MediaListItem, error) {
+func (c *Client) ListMedia(ctx context.Context, workspaceID string, limit int, filters url.Values) ([]MediaListItem, error) {
 	v := url.Values{}
+	maps.Copy(v, filters)
 	v.Set("workspace_id", workspaceID)
 	if limit > 0 {
 		v.Set("limit", strconv.Itoa(limit))

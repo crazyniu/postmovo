@@ -104,25 +104,27 @@ func (h *AnalyticsHandler) RegisterRoutes(api huma.API) {
 		Tags:        []string{tagAnalytics},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 500},
-	}, func(ctx context.Context, input *RefreshAnalyticsInput) (*RefreshAnalyticsOutput, error) {
-		if err := h.requireWorkspaceAccess(ctx, input.Body.WorkspaceID, true); err != nil {
-			return nil, err
-		}
-		var queued int
-		var err error
-		if input.Body.PublicationID != "" {
-			queued, err = h.service.RefreshPost(ctx, input.Body.WorkspaceID, input.Body.PublicationID)
-		} else {
-			queued, err = h.service.RefreshWorkspace(ctx, input.Body.WorkspaceID)
-		}
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to queue analytics refresh")
-		}
-		output := &RefreshAnalyticsOutput{}
-		output.Body.Queued = queued
-		output.Body.Message = "Analytics refresh queued."
-		return output, nil
-	})
+	}, h.refresh)
+}
+
+func (h *AnalyticsHandler) refresh(ctx context.Context, input *RefreshAnalyticsInput) (*RefreshAnalyticsOutput, error) {
+	if err := h.requireWorkspaceAccess(ctx, input.Body.WorkspaceID, true); err != nil {
+		return nil, err
+	}
+	var queued int
+	var err error
+	if input.Body.PublicationID != "" {
+		queued, err = h.service.RefreshPost(ctx, input.Body.WorkspaceID, input.Body.PublicationID)
+	} else {
+		queued, err = h.service.RefreshWorkspace(ctx, input.Body.WorkspaceID)
+	}
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to queue analytics refresh")
+	}
+	output := &RefreshAnalyticsOutput{}
+	output.Body.Queued = queued
+	output.Body.Message = "Analytics refresh queued."
+	return output, nil
 }
 
 func (h *AnalyticsHandler) getOverview(ctx context.Context, input *GetAnalyticsOverviewInput) (*GetAnalyticsOverviewOutput, error) {

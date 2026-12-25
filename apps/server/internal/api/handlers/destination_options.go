@@ -96,55 +96,57 @@ func (h *DestinationOptionsHandler) RegisterRoutes(api huma.API) {
 		Tags:        []string{tagAccounts},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 404, 502},
-	}, func(ctx context.Context, input *DestinationOptionsInput) (*DestinationOptionsOutput, error) {
-		var account models.SocialAccount
-		if err := h.db.NewSelect().
-			Model(&account).
-			Where("id = ? AND is_active = ?", input.AccountID, true).
-			Scan(ctx); err != nil {
-			return nil, huma.Error404NotFound("connected account not found")
-		}
-		if err := requireWorkspaceLevel(ctx, h.db, account.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelRead); err != nil {
+	}, h.listDestinationOptions)
+}
+
+func (h *DestinationOptionsHandler) listDestinationOptions(ctx context.Context, input *DestinationOptionsInput) (*DestinationOptionsOutput, error) {
+	var account models.SocialAccount
+	if err := h.db.NewSelect().
+		Model(&account).
+		Where("id = ? AND is_active = ?", input.AccountID, true).
+		Scan(ctx); err != nil {
+		return nil, huma.Error404NotFound("connected account not found")
+	}
+	if err := requireWorkspaceLevel(ctx, h.db, account.WorkspaceID, middleware.GetUserID(ctx), workspaceaccess.LevelRead); err != nil {
+		return nil, err
+	}
+
+	if account.Platform == "telegram" {
+		options, err := h.connectedTelegramChatOptions(ctx, account)
+		if err != nil {
 			return nil, err
 		}
-
-		if account.Platform == "telegram" {
-			options, err := h.connectedTelegramChatOptions(ctx, account)
-			if err != nil {
-				return nil, err
-			}
-			output := &DestinationOptionsOutput{}
-			output.Body.Options = map[string][]platform.DestinationOption{"telegram_chats": options}
-			return output, nil
-		}
-
-		adapter := h.adapterForDestinationAccount(account)
-		if adapter == nil {
-			return nil, huma.Error400BadRequest("provider is not configured")
-		}
-		optionProvider, ok := adapter.(platform.DestinationOptionsProvider)
-		if !ok {
-			return nil, huma.Error400BadRequest("provider does not expose account-specific publishing options")
-		}
-		if h.tokenSource == nil {
-			return nil, huma.Error502BadGateway("provider access token service is unavailable")
-		}
-		accessToken, err := h.tokenSource.GetValidAccessToken(ctx, account.ID)
-		if err != nil {
-			return nil, huma.Error502BadGateway("failed to authorize provider options")
-		}
-		options, err := optionProvider.ListDestinationOptions(ctx, accessToken, platform.DestinationOptionsInput{
-			RegionCode: input.RegionCode,
-			Language:   input.Language,
-		})
-		if err != nil {
-			return nil, huma.Error502BadGateway("failed to load provider publishing options")
-		}
-
 		output := &DestinationOptionsOutput{}
-		output.Body.Options = options
+		output.Body.Options = map[string][]platform.DestinationOption{"telegram_chats": options}
 		return output, nil
+	}
+
+	adapter := h.adapterForDestinationAccount(account)
+	if adapter == nil {
+		return nil, huma.Error400BadRequest("provider is not configured")
+	}
+	optionProvider, ok := adapter.(platform.DestinationOptionsProvider)
+	if !ok {
+		return nil, huma.Error400BadRequest("provider does not expose account-specific publishing options")
+	}
+	if h.tokenSource == nil {
+		return nil, huma.Error502BadGateway("provider access token service is unavailable")
+	}
+	accessToken, err := h.tokenSource.GetValidAccessToken(ctx, account.ID)
+	if err != nil {
+		return nil, huma.Error502BadGateway("failed to authorize provider options")
+	}
+	options, err := optionProvider.ListDestinationOptions(ctx, accessToken, platform.DestinationOptionsInput{
+		RegionCode: input.RegionCode,
+		Language:   input.Language,
 	})
+	if err != nil {
+		return nil, huma.Error502BadGateway("failed to load provider publishing options")
+	}
+
+	output := &DestinationOptionsOutput{}
+	output.Body.Options = options
+	return output, nil
 }
 
 func (h *DestinationOptionsHandler) registerPublishingOptions(api huma.API) {
@@ -156,65 +158,67 @@ func (h *DestinationOptionsHandler) registerPublishingOptions(api huma.API) {
 		Tags:        []string{tagAccounts},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 404, 502},
-	}, func(ctx context.Context, input *PublishingOptionsInput) (*PublishingOptionsOutput, error) {
-		account, err := h.loadDestinationAccount(ctx, input.AccountID)
-		if err != nil {
-			return nil, err
-		}
-		if account.Platform == "telegram" {
-			return h.telegramPublishingOptions(ctx, account, input)
-		}
-		adapter := h.adapterForDestinationAccount(account)
-		if adapter == nil {
-			return nil, huma.Error400BadRequest("provider is not configured")
-		}
-		if input.Source == "threads_locations" && strings.TrimSpace(input.Search) == "" {
-			return &PublishingOptionsOutput{}, nil
-		}
-		if requiredScope := publishingOptionsRequiredScope(account.Platform, input.Source); requiredScope != "" && !accountHasGrantedScope(account, requiredScope) {
-			return nil, huma.Error403Forbidden("Reconnect this Threads account to grant threads_location_tagging and enable location search")
-		}
-		if h.tokenSource == nil {
-			return nil, huma.Error502BadGateway("provider access token service is unavailable")
-		}
-		accessToken, err := h.tokenSource.GetValidAccessToken(ctx, account.ID)
-		if err != nil {
-			return nil, huma.Error502BadGateway("failed to authorize provider options")
-		}
-		limit := publishingOptionsPageLimit(input.Limit)
+	}, h.searchPublishingOptions)
+}
 
-		var page platform.PublishingOptionsPage
-		if searchProvider, ok := adapter.(platform.PublishingOptionsProvider); ok {
-			page, err = searchProvider.SearchPublishingOptions(ctx, accessToken, platform.PublishingOptionsInput{
-				Source:     input.Source,
-				Search:     input.Search,
-				Locale:     input.Locale,
-				RegionCode: input.Region,
-				Cursor:     input.Cursor,
-				Context:    map[string]string{"value": input.Context},
-				Limit:      limit,
-			})
-		} else if broadProvider, ok := adapter.(platform.DestinationOptionsProvider); ok {
-			var groups map[string][]platform.DestinationOption
-			groups, err = broadProvider.ListDestinationOptions(ctx, accessToken, platform.DestinationOptionsInput{
-				RegionCode: input.Region,
-				Language:   localeLanguage(input.Locale),
-			})
-			if err == nil {
-				page = paginatePublishingOptions(groups[input.Source], input.Search, input.Cursor, limit)
-			}
-		} else {
-			return nil, huma.Error400BadRequest("provider does not expose account-specific publishing options")
+func (h *DestinationOptionsHandler) searchPublishingOptions(ctx context.Context, input *PublishingOptionsInput) (*PublishingOptionsOutput, error) {
+	account, err := h.loadDestinationAccount(ctx, input.AccountID)
+	if err != nil {
+		return nil, err
+	}
+	if account.Platform == "telegram" {
+		return h.telegramPublishingOptions(ctx, account, input)
+	}
+	adapter := h.adapterForDestinationAccount(account)
+	if adapter == nil {
+		return nil, huma.Error400BadRequest("provider is not configured")
+	}
+	if input.Source == "threads_locations" && strings.TrimSpace(input.Search) == "" {
+		return &PublishingOptionsOutput{}, nil
+	}
+	if requiredScope := publishingOptionsRequiredScope(account.Platform, input.Source); requiredScope != "" && !accountHasGrantedScope(account, requiredScope) {
+		return nil, huma.Error403Forbidden("Reconnect this Threads account to grant threads_location_tagging and enable location search")
+	}
+	if h.tokenSource == nil {
+		return nil, huma.Error502BadGateway("provider access token service is unavailable")
+	}
+	accessToken, err := h.tokenSource.GetValidAccessToken(ctx, account.ID)
+	if err != nil {
+		return nil, huma.Error502BadGateway("failed to authorize provider options")
+	}
+	limit := publishingOptionsPageLimit(input.Limit)
+
+	var page platform.PublishingOptionsPage
+	if searchProvider, ok := adapter.(platform.PublishingOptionsProvider); ok {
+		page, err = searchProvider.SearchPublishingOptions(ctx, accessToken, platform.PublishingOptionsInput{
+			Source:     input.Source,
+			Search:     input.Search,
+			Locale:     input.Locale,
+			RegionCode: input.Region,
+			Cursor:     input.Cursor,
+			Context:    map[string]string{"value": input.Context},
+			Limit:      limit,
+		})
+	} else if broadProvider, ok := adapter.(platform.DestinationOptionsProvider); ok {
+		var groups map[string][]platform.DestinationOption
+		groups, err = broadProvider.ListDestinationOptions(ctx, accessToken, platform.DestinationOptionsInput{
+			RegionCode: input.Region,
+			Language:   localeLanguage(input.Locale),
+		})
+		if err == nil {
+			page = paginatePublishingOptions(groups[input.Source], input.Search, input.Cursor, limit)
 		}
-		if err != nil {
-			log.Printf("failed to load provider publishing options account=%s provider=%s source=%s: %v", account.ID, account.Platform, input.Source, err)
-			return nil, huma.Error502BadGateway("failed to load provider publishing options")
-		}
-		output := &PublishingOptionsOutput{}
-		output.Body.Options = page.Options
-		output.Body.NextCursor = page.NextCursor
-		return output, nil
-	})
+	} else {
+		return nil, huma.Error400BadRequest("provider does not expose account-specific publishing options")
+	}
+	if err != nil {
+		log.Printf("failed to load provider publishing options account=%s provider=%s source=%s: %v", account.ID, account.Platform, input.Source, err)
+		return nil, huma.Error502BadGateway("failed to load provider publishing options")
+	}
+	output := &PublishingOptionsOutput{}
+	output.Body.Options = page.Options
+	output.Body.NextCursor = page.NextCursor
+	return output, nil
 }
 
 func (h *DestinationOptionsHandler) telegramPublishingOptions(ctx context.Context, account models.SocialAccount, input *PublishingOptionsInput) (*PublishingOptionsOutput, error) {

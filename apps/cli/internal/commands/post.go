@@ -159,16 +159,23 @@ func newPostCreateCmd() *cobra.Command {
 
 func newPostListCmd() *cobra.Command {
 	var input api.ListPublicationsInput
+	var from, before string
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List posts",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			cfg, client, workspaceID, _, err := postRuntime(cmd)
+			cfg, client, workspaceID, settings, err := postRuntime(cmd)
 			if err != nil {
 				return err
 			}
 			input.WorkspaceID = workspaceID
+			if input.CalendarFrom, err = listMoment("from", from, settings.Timezone); err != nil {
+				return err
+			}
+			if input.CalendarBefore, err = listMoment("before", before, settings.Timezone); err != nil {
+				return err
+			}
 			publications, err := client.ListPublications(cmd.Context(), input)
 			if err != nil {
 				return err
@@ -186,9 +193,27 @@ func newPostListCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&input.Status, "status", "", "filter by status: draft, scheduled, published, failed")
 	cmd.Flags().StringVar(&input.ContentProfile, "content-profile", "", "filter by content profile")
+	cmd.Flags().StringVar(&input.Search, "search", "", "match the title or text")
+	cmd.Flags().StringVar(&input.Platform, "platform", "", "only posts for this network, for example instagram")
+	cmd.Flags().StringVar(&from, "from", "", "only posts dated from this day or time on (YYYY-MM-DD or RFC 3339)")
+	cmd.Flags().StringVar(&before, "before", "", "only posts dated before this day or time")
 	cmd.Flags().IntVar(&input.Limit, "limit", 0, "maximum number of posts to return")
 	cmd.Flags().IntVar(&input.Offset, "offset", 0, "number of posts to skip")
 	return cmd
+}
+
+// listMoment reads a day in the workspace's time zone or an exact time.
+func listMoment(flag, value, timezone string) (string, error) {
+	if value == "" {
+		return "", nil
+	}
+	if day, err := time.ParseInLocation(time.DateOnly, value, schedule.MustLoadLocation(timezone)); err == nil {
+		return day.Format(time.RFC3339), nil
+	}
+	if _, err := time.Parse(time.RFC3339, value); err != nil {
+		return "", fmt.Errorf("--%s must be YYYY-MM-DD or an RFC 3339 time", flag)
+	}
+	return value, nil
 }
 
 func newPostViewCmd() *cobra.Command {
@@ -492,7 +517,7 @@ func resolveMedia(cmd *cobra.Command, client *api.Client, workspaceID string, me
 		return []string{}, nil
 	}
 	existing := map[string]bool{}
-	list, _ := client.ListMedia(cmd.Context(), workspaceID, 200)
+	list, _ := client.ListMedia(cmd.Context(), workspaceID, 200, nil)
 	for _, item := range list {
 		existing[item.ID] = true
 	}

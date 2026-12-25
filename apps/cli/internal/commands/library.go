@@ -395,7 +395,7 @@ func placeIdeas(cmd *cobra.Command, client *api.Client, workspaceID, columnID st
 
 func newIdeaCmd() *cobra.Command {
 	cmd := &cobra.Command{Use: "idea", Short: "Collect ideas, move them on the board and turn them into drafts"}
-	cmd.AddCommand(newIdeaListCmd(), newIdeaCreateCmd(), newIdeaMoveCmd(), newIdeaDraftCmd(), newIdeaDeleteCmd(), newIdeaColumnCmd())
+	cmd.AddCommand(newIdeaListCmd(), newIdeaViewCmd(), newIdeaCreateCmd(), newIdeaUpdateCmd(), newIdeaMoveCmd(), newIdeaDraftCmd(), newIdeaDeleteCmd(), newIdeaColumnCmd())
 	return cmd
 }
 
@@ -547,6 +547,74 @@ func newIdeaMoveCmd() *cobra.Command {
 func readIdea(cmd *cobra.Command, client *api.Client, workspaceID, id string) (*idea, error) {
 	_, item, err := api.Call[idea](cmd.Context(), client, http.MethodGet, workspaceItemPath("scratchpad", id), url.Values{"workspace_id": {workspaceID}}, nil)
 	return item, err
+}
+
+func newIdeaViewCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "view <idea-id>", Short: "Show an idea with its draft text", Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, client, workspaceID, err := workspaceRuntime(cmd)
+			if err != nil {
+				return err
+			}
+			raw, item, err := api.Call[idea](cmd.Context(), client, http.MethodGet, workspaceItemPath("scratchpad", args[0]), url.Values{"workspace_id": {workspaceID}}, nil)
+			if err != nil {
+				return err
+			}
+			rows := [][]string{
+				{"id", item.ID}, {"idea", emptyDash(item.Text)}, {"draft_text", emptyDash(item.DraftText)},
+				{"post", emptyDash(item.PublicationID)}, {"media", emptyDash(strings.Join(item.MediaIDs, ", "))},
+			}
+			return printerFrom(cfg).ResultTable(raw, []string{"FIELD", "VALUE"}, rows)
+		},
+	}
+}
+
+func newIdeaUpdateCmd() *cobra.Command {
+	var title, content, file string
+	cmd := &cobra.Command{
+		Use: "update <idea-id>", Short: "Change an idea's title or draft text", Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if !anyChanged(cmd, "title", "content", "file") {
+				return fmt.Errorf("pass --title, --content or --file")
+			}
+			draft, err := contentFromFlags(content, file)
+			if err != nil {
+				return err
+			}
+			cfg, client, workspaceID, err := workspaceRuntime(cmd)
+			if err != nil {
+				return err
+			}
+			// The API replaces the whole idea, so every field it returned goes back.
+			_, item, err := api.Call[map[string]any](cmd.Context(), client, http.MethodGet, workspaceItemPath("scratchpad", args[0]), url.Values{"workspace_id": {workspaceID}}, nil)
+			if err != nil {
+				return err
+			}
+			request := map[string]any{"workspace_id": workspaceID, "expected_revision": (*item)["revision"]}
+			for _, field := range []string{"text", "draft_text", "media_ids", "planned_date", "reference_ids", "source_author", "source_excerpt", "source_url", "voice_profile_id"} {
+				if value, known := (*item)[field]; known {
+					request[field] = value
+				}
+			}
+			if cmd.Flags().Changed("title") {
+				request["text"] = title
+			}
+			if anyChanged(cmd, "content", "file") {
+				request["draft_text"] = draft
+			}
+			raw, _, err := api.Call[idea](cmd.Context(), client, http.MethodPut, workspaceItemPath("scratchpad", args[0]), nil, request)
+			if err != nil {
+				return err
+			}
+			return printerFrom(cfg).Resultf(raw, "Updated idea %s.", args[0])
+		},
+	}
+	cmd.Flags().StringVar(&title, "title", "", "new title")
+	cmd.Flags().StringVar(&content, "content", "", "new text a draft post starts with")
+	cmd.Flags().StringVar(&file, "file", "", "read that text from a file or '-' for stdin")
+	cmd.MarkFlagsMutuallyExclusive("content", "file")
+	return cmd
 }
 
 func newIdeaDraftCmd() *cobra.Command {

@@ -125,7 +125,7 @@ func TestListMedia_WireFormat(t *testing.T) {
 	defer srv.Close()
 
 	c := New(srv.URL, "")
-	got, err := c.ListMedia(context.Background(), "ws_1", 50)
+	got, err := c.ListMedia(context.Background(), "ws_1", 50, nil)
 	if err != nil {
 		t.Fatalf("ListMedia returned error: %v", err)
 	}

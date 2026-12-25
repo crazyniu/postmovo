@@ -36,19 +36,21 @@ func (h *AnalyticsHandler) registerInboxRoute(api huma.API) {
 		Tags:        []string{tagAnalytics},
 		Middlewares: huma.Middlewares{middleware.AuthMiddleware(api, h.auth)},
 		Errors:      []int{400, 403, 500},
-	}, func(ctx context.Context, input *GetInboxAnalyticsInput) (*GetInboxAnalyticsOutput, error) {
-		if err := h.requireWorkspaceAccess(ctx, input.WorkspaceID, false); err != nil {
-			return nil, err
-		}
-		inbox, err := h.service.Inbox(ctx, input.WorkspaceID, analyticsservice.InboxOptions{
-			Days: input.Days, From: input.From, To: input.To, AccountIDs: strings.Split(input.AccountIDs, ","),
-		})
-		if errors.Is(err, analyticsservice.ErrInvalidRange) {
-			return nil, huma.Error400BadRequest(err.Error())
-		}
-		if err != nil {
-			return nil, huma.Error500InternalServerError("failed to load analytics")
-		}
-		return &GetInboxAnalyticsOutput{Body: inbox}, nil
+	}, h.getInboxAnalytics)
+}
+
+func (h *AnalyticsHandler) getInboxAnalytics(ctx context.Context, input *GetInboxAnalyticsInput) (*GetInboxAnalyticsOutput, error) {
+	if err := h.requireWorkspaceAccess(ctx, input.WorkspaceID, false); err != nil {
+		return nil, err
+	}
+	inbox, err := h.service.Inbox(ctx, input.WorkspaceID, analyticsservice.InboxOptions{
+		Days: input.Days, From: input.From, To: input.To, AccountIDs: strings.Split(input.AccountIDs, ","),
 	})
+	if errors.Is(err, analyticsservice.ErrInvalidRange) {
+		return nil, huma.Error400BadRequest(err.Error())
+	}
+	if err != nil {
+		return nil, huma.Error500InternalServerError("failed to load analytics")
+	}
+	return &GetInboxAnalyticsOutput{Body: inbox}, nil
 }

@@ -5,8 +5,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -37,6 +40,7 @@ func addPostActionCommands(cmd *cobra.Command) {
 	cmd.AddCommand(newPostReplyCmd())
 	cmd.AddCommand(newPostValidateCmd())
 	cmd.AddCommand(newPostScheduleCmd())
+	cmd.AddCommand(newPostRescheduleCmd())
 	cmd.AddCommand(newPostQueueCmd())
 	cmd.AddCommand(newPostUnpublishCmd())
 	cmd.AddCommand(newPostImportCmd())
@@ -203,6 +207,62 @@ func newPostScheduleCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&at, "at", "", "schedule time, natural language, or next-slot")
+	return cmd
+}
+
+func newPostRescheduleCmd() *cobra.Command {
+	var at string
+	cmd := &cobra.Command{
+		Use:   "reschedule <post-id> <account>...",
+		Short: "Move a post to another time on some accounts only",
+		Long:  "Move a post to another time on the named accounts. Its other accounts keep theirs. To move the whole post, use `post schedule`.",
+		Args:  cobra.MinimumNArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, client, workspaceID, settings, err := postRuntime(cmd)
+			if err != nil {
+				return err
+			}
+			accountIDs, _, err := resolveAccounts(cmd, client, workspaceID, args[1:])
+			if err != nil {
+				return err
+			}
+			scheduledAt, label, err := parseScheduleFlag(cmd, client, workspaceID, at, settings.Timezone)
+			if err != nil {
+				return err
+			}
+			if scheduledAt == nil {
+				return fmt.Errorf("--at is required")
+			}
+			if err := confirmNaturalSchedule(cfg.Yes, scheduledAt, label); err != nil {
+				return err
+			}
+			current, err := client.GetPublication(cmd.Context(), args[0])
+			if err != nil {
+				return err
+			}
+			variantIDs := []string{}
+			for _, accountID := range accountIDs {
+				found := false
+				for _, rendition := range current.Renditions {
+					if rendition.SocialAccountID == accountID {
+						variantIDs, found = append(variantIDs, rendition.ID), true
+					}
+				}
+				if !found {
+					return fmt.Errorf("post %s has no variant for account %s", args[0], accountID)
+				}
+			}
+			raw, _, err := api.Call[struct{}](cmd.Context(), client, http.MethodPost,
+				"/publications/"+url.PathEscape(args[0])+"/variants/"+url.PathEscape(variantIDs[0])+"/reschedule", nil,
+				map[string]any{"expected_revision": current.Revision, "scheduled_at": scheduledAt, "other_variant_ids": variantIDs[1:]})
+			if err != nil {
+				return err
+			}
+			return printerFrom(cfg).Resultf(raw, "Moved %d variant(s) of %s to %s.", len(variantIDs), args[0], scheduledAt.Format(time.RFC3339))
+		},
+	}
+	cmd.Flags().StringVar(&at, "at", "", "new time, natural language, or next-slot")
+	_ = cmd.MarkFlagRequired("at")
 	return cmd
 }
 
