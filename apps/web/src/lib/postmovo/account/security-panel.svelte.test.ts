@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { get } from 'svelte/store';
+import { z } from 'zod';
 import { client, type User } from '#lib/api/client.ts';
 import { auth } from '#lib/stores/auth.ts';
 import { accepted, clearPage, renderPage, type Answers } from '../kit/page.test-support.ts';
@@ -107,13 +108,11 @@ it('keeps both profile fields when independent saves finish in reverse response 
 	const stored = { ...user };
 	const finish: (() => void)[] = [];
 	const patch = vi.spyOn(client, 'PATCH').mockImplementation(async (_url, options) => {
-		const change = options?.body;
-		if (change && typeof change === 'object') {
-			if ('display_name' in change && typeof change.display_name === 'string')
-				stored.display_name = change.display_name;
-			if ('username' in change && typeof change.username === 'string')
-				stored.username = change.username;
-		}
+		const change = z
+			.object({ display_name: z.string().optional(), username: z.string().optional() })
+			.parse(options?.body);
+		if (change.display_name !== undefined) stored.display_name = change.display_name;
+		if (change.username !== undefined) stored.username = change.username;
 		const result = accepted({ ...stored });
 		return new Promise((resolve) => finish.push(() => resolve(result)));
 	});
