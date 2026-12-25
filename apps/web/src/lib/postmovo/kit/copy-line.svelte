@@ -13,7 +13,7 @@
 	<Button
 		type="button"
 		variant="ghost"
-		size="icon-xs"
+		size="icon-sm"
 		aria-label={`${m.common_copy()}: ${label}`}
 		title={m.common_copy()}
 		onclick={() => void copyText(value)}

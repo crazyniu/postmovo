@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The workspace's short links. A link's numbers and the report about all of
 	// them open in a drawer with an address of its own.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
@@ -239,10 +240,8 @@
 {#snippet linkCell(link: TrackedLink)}
 	<div class="flex min-w-0 items-center gap-2">
 		<div class="min-w-0" data-quiet>
-			<button
-				type="button"
-				class="block max-w-full truncate rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-				onclick={() => openDrawer(link.id)}><bdi>{link.title || shortLabel(link)}</bdi></button
+			<CellButton onclick={() => openDrawer(link.id)}
+				><bdi>{link.title || shortLabel(link)}</bdi></CellButton
 			>
 			<p class="truncate text-muted-foreground" title={link.destination}>
 				<bdi>{link.title ? shortLabel(link) : destinationLabel(link.destination)}</bdi>
@@ -250,7 +249,7 @@
 		</div>
 		<Button
 			variant="ghost"
-			size="icon-sm"
+			size="icon"
 			aria-label={`${m.common_copy_link()}: ${shortLabel(link)}`}
 			title={m.common_copy_link()}
 			onclick={() => void copyShortLink(link)}
@@ -327,11 +326,11 @@
 				</Button>
 				<ApiButton page="links" />
 				{#if canEdit && hasDomain}
-					<Button variant="focal" onclick={() => edit()} data-testid="links-new">
+					<Button onclick={() => edit()} data-testid="links-new">
 						<ThemeIcon role="add" class="size-4" />{m.links_new()}
 					</Button>
 				{:else if library.can_administer && library.cname}
-					<Button variant="focal" onclick={() => (domainsOpen = true)}>
+					<Button onclick={() => (domainsOpen = true)}>
 						<ThemeIcon role="add" class="size-4" />{m.settings_sso_add_domain()}
 					</Button>
 				{/if}

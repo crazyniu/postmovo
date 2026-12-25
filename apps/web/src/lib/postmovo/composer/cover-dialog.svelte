@@ -2,9 +2,10 @@
 	// PostMovo fork: one place to choose a video's cover: a moment of the video,
 	// or a picture from this device or the media library.
 	import { Button } from '@openpost/ui/components/button';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Slider } from '@openpost/ui/components/slider';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { untrack } from 'svelte';
 	import FileUploadButton from '#lib/components/file-upload-button.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
@@ -183,7 +184,7 @@
 						{@const at = Math.round((durationMs * (index + 0.5)) / STRIP)}
 						<button
 							type="button"
-							class="min-w-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+							class="min-w-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
 							aria-label={m.compose_cover_frame_choose({ time: formatCoverFrameTimestamp(at) })}
 							disabled={!durationMs || saving}
 							onclick={() => showMoment(at)}
@@ -238,10 +239,7 @@
 				>{m.common_cancel()}</Button
 			>
 			<Button disabled={saving || !changed} aria-busy={saving} onclick={() => save()}>
-				{#if saving}<ProtectedIcon
-						icon="loading"
-						class="animate-spin motion-reduce:animate-none"
-					/>{/if}
+				{#if saving}<Spinner />{/if}
 				{m.common_save()}
 			</Button>
 		</Dialog.Footer>

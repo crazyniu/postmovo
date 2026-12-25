@@ -33,7 +33,7 @@
 {#snippet titleCell(snippet: Snippet)}
 	<span class="flex items-center gap-2">
 		<span class="max-w-60 truncate font-medium">{snippet.title}</span>
-		{#if snippet.auto_add}<Badge tone="info">{m.postmovo_snippets_auto_badge()}</Badge>{/if}
+		{#if snippet.auto_add}<Badge variant="info">{m.postmovo_snippets_auto_badge()}</Badge>{/if}
 	</span>
 {/snippet}
 {#snippet textCell(snippet: Snippet)}

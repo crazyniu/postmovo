@@ -2,6 +2,7 @@
 	// What a network offers for a post on one account: its own fields, with the
 	// values already chosen, in place under the account.
 	import type { SocialAccount } from '#lib/api/client.ts';
+	import { Label } from '@openpost/ui/components/label';
 	import type { components } from '#lib/api/types.js';
 	import { Button } from '@openpost/ui/components/button';
 	import { Checkbox } from '@openpost/ui/components/checkbox';
@@ -504,17 +505,17 @@
 					/>
 				{:else}
 					{#if control === 'structured_editor'}
-						<p class="text-muted-foreground">{settingLabel(setting)}</p>
+						<p class="font-medium">{settingLabel(setting)}</p>
 					{:else}
-						<div data-slot="form-section-label">
-							<label for={fieldId(setting.key)}>
+						<div class="flex items-center justify-between gap-2">
+							<Label for={fieldId(setting.key)} class="gap-1">
 								{settingLabel(setting)}
 								{#if setting.required}
 									<span class="text-destructive" aria-hidden="true">*</span>
 								{/if}
-							</label>
+							</Label>
 							{#if countsCharacters(setting)}
-								<span class="text-xs tabular-nums">
+								<span class="text-xs text-muted-foreground tabular-nums">
 									{m.postmovo_setting_character_count({
 										count: Array.from(valueAsString(setting.key)).length,
 										limit: setting.constraints?.max_length ?? 0
@@ -571,7 +572,6 @@
 										<Button
 											type="button"
 											variant="outline"
-											size="sm"
 											class="min-h-8"
 											aria-label={m.compose_remove_tag({ tag: selectedLabel })}
 											onclick={() => removeRemoteChoice(setting, selected)}
@@ -951,7 +951,7 @@
 		<InlineNotice tone="error" message={optionsError}>
 			{#snippet actions()}
 				{#if onRetry}
-					<Button type="button" variant="outline" size="sm" onclick={onRetry}>
+					<Button type="button" variant="outline" onclick={onRetry}>
 						<ThemeIcon role="refresh" class="size-3.5" />
 						{m.common_retry()}
 					</Button>

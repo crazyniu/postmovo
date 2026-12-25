@@ -23,5 +23,5 @@
 	{...restProps}
 >
 	{@render children?.()}
-	<ThemeIcon role="chevron-right" class="ms-auto text-muted-foreground" />
+	<ThemeIcon role="chevron-right" class="ms-auto" />
 </ContextMenuPrimitive.SubTrigger>

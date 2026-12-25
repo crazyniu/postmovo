@@ -58,7 +58,7 @@
 		<span class="sr-only">{row.channels.map((channel) => channel.name).join(', ')}</span>
 		{#if menu}<span data-above class="ms-auto -me-1 flex shrink-0">{@render menu()}</span>{/if}
 	</div>
-	<div class="flex"><Badge tone={row.tone}>{row.status}</Badge></div>
+	<div class="flex"><Badge variant={row.tone}>{row.status}</Badge></div>
 	<button
 		type="button"
 		data-cover

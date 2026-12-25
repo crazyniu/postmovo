@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '@openpost/ui/components/button';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -15,14 +16,9 @@
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger>
 		{#snippet child({ props })}
-			<button
-				{...props}
-				type="button"
-				class="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-sm text-foreground transition-colors hover:border-foreground/30"
-				aria-label={m.common_language()}
-			>
+			<Button variant="outline" size="icon" {...props} aria-label={m.common_language()}>
 				<ThemeIcon role="language" class="h-4 w-4" />
-			</button>
+			</Button>
 		{/snippet}
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content class="w-44" align="end">

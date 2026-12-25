@@ -25,7 +25,6 @@
   "Read": ["notifications_filter_read", "notifications_status_read"],
   "Scheduled": ["activity_report_scheduled", "activity_status_scheduled"],
   "Search media": ["image_editor_search_media", "media_search_filename_alt"],
-  "Share": ["chart_share", "preview_share"],
   "Source": ["media_source", "workflows_utm_source"],
   "Table": ["analytics_export_table", "workflows_table"],
   "Unread": ["notifications_filter_unread", "notifications_status_unread"],

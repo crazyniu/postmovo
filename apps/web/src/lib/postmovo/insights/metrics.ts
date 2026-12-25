@@ -60,10 +60,10 @@ export function movedSince(
 	if (!now || before === undefined || !period) return undefined;
 	const change = changeSince(now, before);
 	const good = better === 'more' ? 1 : -1;
-	if (change === null) return { text: m.sidebar_new(), tone: good > 0 ? 'success' : 'neutral' };
+	if (change === null) return { text: m.sidebar_new(), tone: good > 0 ? 'success' : 'secondary' };
 	return {
 		text: changeText(change),
-		tone: change === 0 ? 'neutral' : Math.sign(change) === good ? 'success' : 'destructive',
+		tone: change === 0 ? 'secondary' : Math.sign(change) === good ? 'success' : 'destructive',
 		title: m.postmovo_analytics_before({ range: period, value: write(before ?? 0) })
 	};
 }

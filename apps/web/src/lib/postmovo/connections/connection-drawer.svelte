@@ -82,9 +82,9 @@
 			{/snippet}
 			{#snippet badge()}
 				{#if needsReconnect}
-					<Badge tone="warning">{m.postmovo_connections_needs_reconnect()}</Badge>
+					<Badge variant="warning">{m.postmovo_connections_needs_reconnect()}</Badge>
 				{:else}
-					<Badge tone="success">{m.postmovo_connections_healthy()}</Badge>
+					<Badge variant="success">{m.postmovo_connections_healthy()}</Badge>
 				{/if}
 			{/snippet}
 			{#snippet actions()}
@@ -154,7 +154,9 @@
 					<Panel title={m.postmovo_connections_permissions()}>
 						<ul class="flex flex-wrap gap-2">
 							{#each details.permissions as permission (permission)}
-								<li class="max-w-full"><Badge class="break-all">{permission}</Badge></li>
+								<li class="max-w-full">
+									<Badge variant="secondary" class="break-all">{permission}</Badge>
+								</li>
 							{/each}
 						</ul>
 					</Panel>

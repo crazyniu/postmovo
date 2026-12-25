@@ -41,7 +41,7 @@
 		<Button
 			type="button"
 			variant="ghost"
-			size="icon-sm"
+			size="icon"
 			class="absolute end-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
 			aria-label={visible ? m.auth_password_hide() : m.auth_password_show()}
 			aria-pressed={visible}

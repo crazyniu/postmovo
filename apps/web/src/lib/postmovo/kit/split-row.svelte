@@ -41,7 +41,7 @@
 			{#if detail}<span class="block truncate text-muted-foreground">{detail}</span>{/if}
 		</span>
 		{#if count > 0}
-			<Badge tone="info" title={countLabel} aria-label={countLabel}>{count}</Badge>
+			<Badge variant="info" title={countLabel} aria-label={countLabel}>{count}</Badge>
 		{/if}
 	</button>
 </li>

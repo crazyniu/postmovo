@@ -81,7 +81,6 @@
 				{#each [null, 320, 390, 768, 1200] as width (width)}
 					<Button
 						variant={previewWidth === width ? 'secondary' : 'ghost'}
-						size="sm"
 						aria-pressed={previewWidth === width}
 						onclick={() => (previewWidth = width)}
 						>{width === null ? m.preview_fit() : `${width}px`}</Button
@@ -92,7 +91,6 @@
 				{#each [{ value: 'system', label: m.sidebar_appearance_system() }, { value: 'light', label: m.sidebar_appearance_light() }, { value: 'dark', label: m.common_dark() }] as option (option.value)}
 					<Button
 						variant={scheme === option.value ? 'secondary' : 'ghost'}
-						size="sm"
 						aria-pressed={scheme === option.value}
 						onclick={() => (scheme = option.value as PreviewScheme)}>{option.label}</Button
 					>
@@ -153,7 +151,7 @@
 		border-radius: var(--theme-radius-md);
 		background: var(--popover);
 		color: var(--popover-foreground);
-		box-shadow: var(--theme-shadow-popover);
+		box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 		padding: 0.75rem 0.85rem;
 		font-family: var(--theme-font-sans);
 	}

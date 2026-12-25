@@ -103,12 +103,10 @@
 						: m.media_upload_discard_many({ count: discardCount })}
 				>
 					{#snippet actions()}
-						<Button variant="outline" size="sm" onclick={() => (discardCount = 0)}
+						<Button variant="outline" onclick={() => (discardCount = 0)}
 							>{m.media_upload_keep()}</Button
 						>
-						<Button variant="destructive" size="sm" onclick={close}
-							>{m.media_upload_discard_action()}</Button
-						>
+						<Button variant="destructive" onclick={close}>{m.media_upload_discard_action()}</Button>
 					{/snippet}
 				</InlineNotice>
 			{/if}

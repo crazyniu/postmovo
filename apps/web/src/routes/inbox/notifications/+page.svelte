@@ -276,7 +276,6 @@
 			{#snippet actions()}
 				<Button
 					variant="outline"
-					size="sm"
 					disabled={inbox.loading}
 					onclick={() => void notificationInbox.refresh(workspaceId)}
 				>
@@ -315,7 +314,6 @@
 				</Tabs.Root>
 				<Button
 					variant="ghost"
-					size="sm"
 					class="text-destructive"
 					disabled={bulkActionPending !== ''}
 					onclick={() => (deleteDialogOpen = true)}
@@ -389,7 +387,7 @@
 													<button
 														type="button"
 														class={[
-															'min-h-0! min-w-0 flex-1 rounded-sm text-start text-sm break-words hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+															'min-h-0! min-w-0 flex-1 rounded-sm text-start text-sm break-words outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50',
 															unread ? 'font-semibold' : 'font-medium'
 														]}
 														disabled={readPending === notification.id}
@@ -438,7 +436,6 @@
 													{#each notification.actions ?? [] as action (`${action.label}:${action.href}:${action.operation}`)}
 														<Button
 															variant="outline"
-															size="sm"
 															disabled={actionPending !== ''}
 															onclick={() => void runNotificationAction(notification, action)}
 														>
@@ -448,7 +445,6 @@
 													{#if unread}
 														<Button
 															variant="ghost"
-															size="sm"
 															class={[
 																'text-muted-foreground',
 																!notification.actions?.length && '-ms-2.5'
@@ -477,12 +473,7 @@
 					class="mt-5"
 				>
 					{#snippet actions()}
-						<Button
-							variant="outline"
-							size="sm"
-							disabled={inbox.loadingMore}
-							onclick={() => void loadMore()}
-						>
+						<Button variant="outline" disabled={inbox.loadingMore} onclick={() => void loadMore()}>
 							{m.common_retry()}
 						</Button>
 					{/snippet}

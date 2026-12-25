@@ -63,13 +63,11 @@
 	<Popover.Root {open} onOpenChange={openChange}>
 		<Popover.Trigger>
 			{#snippet child({ props })}
-				<button
+				<Button
+					variant="ghost"
+					size="icon"
 					{...props}
-					type="button"
-					class={[
-						'inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:size-11',
-						saved ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-					]}
+					class={saved ? 'text-primary' : 'text-muted-foreground'}
 					aria-label={label}
 					title={label}
 					data-testid="save-view"
@@ -80,7 +78,7 @@
 					{:else}
 						<Bookmark class="size-4" aria-hidden="true" />
 					{/if}
-				</button>
+				</Button>
 			{/snippet}
 		</Popover.Trigger>
 		<Popover.Content align="start" class="w-72" data-testid="save-view-popover">
@@ -89,12 +87,8 @@
 					{m.postmovo_views_saved_as({ name: saved.name })}
 				</p>
 				<p class="mt-1 text-sm text-muted-foreground">{m.postmovo_views_saved_hint()}</p>
-				<Button
-					class="mt-3"
-					variant="outline"
-					size="sm"
-					disabled={busy}
-					onclick={() => void remove()}>{m.postmovo_views_remove()}</Button
+				<Button class="mt-3" variant="outline" disabled={busy} onclick={() => void remove()}
+					>{m.postmovo_views_remove()}</Button
 				>
 			{:else}
 				<form
@@ -109,7 +103,7 @@
 						<Input bind:value={name} maxlength={60} required data-testid="save-view-name" />
 					</label>
 					<p class="text-xs text-muted-foreground">{m.postmovo_views_hint()}</p>
-					<Button type="submit" size="sm" class="self-start" disabled={!trimmed || busy}
+					<Button type="submit" class="self-start" disabled={!trimmed || busy}
 						>{m.postmovo_views_save()}</Button
 					>
 				</form>

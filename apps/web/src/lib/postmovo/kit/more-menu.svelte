@@ -33,7 +33,7 @@
 			{#snippet child({ props })}
 				<Button
 					{...props}
-					size="icon-sm"
+					size="icon"
 					variant="ghost"
 					aria-label={label}
 					onclick={(event: MouseEvent) => event.stopPropagation()}

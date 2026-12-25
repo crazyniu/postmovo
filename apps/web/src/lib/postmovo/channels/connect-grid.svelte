@@ -36,7 +36,7 @@
 			<button
 				type="button"
 				data-testid={`provider-card-${provider.platform}`}
-				class="flex h-full min-h-16 w-full items-center gap-3 rounded-xl border bg-card p-3 text-start transition-colors hover:border-primary/40 hover:bg-navigation-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-card"
+				class="flex h-full min-h-16 w-full items-center gap-3 rounded-xl border bg-card p-3 text-start transition-colors outline-none hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-card"
 				disabled={!enabled(provider)}
 				onclick={() => onselect(provider)}
 			>

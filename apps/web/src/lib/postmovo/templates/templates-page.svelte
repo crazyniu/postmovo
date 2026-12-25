@@ -195,7 +195,7 @@
 			/>
 			{#if !mine}<FilterMenu {groups} testId="templates-filter" />{/if}
 			{#if mine || madeFor || category || network}<SaveViewButton />{/if}
-			<Button variant="focal" onclick={() => openEditor()}>
+			<Button onclick={() => openEditor()}>
 				<ThemeIcon role="add" class="size-4" />{m.postmovo_tpl_new()}
 			</Button>
 		</Toolbar.Root>
@@ -204,10 +204,8 @@
 	<div data-slot="page-stack">
 		{#if !mine}
 			{#each sections as section (section.id)}
-				<section data-slot="form-section" aria-labelledby={`templates-${section.id}`}>
-					<div data-slot="form-section-label">
-						<h2 id={`templates-${section.id}`}>{categoryLabel(section.id)}</h2>
-					</div>
+				<section class="grid gap-2" aria-labelledby={`templates-${section.id}`}>
+					<h2 id={`templates-${section.id}`} class="font-medium">{categoryLabel(section.id)}</h2>
 					<CardGrid.Root>
 						{#each section.templates as template (template.id)}
 							<TemplateCard

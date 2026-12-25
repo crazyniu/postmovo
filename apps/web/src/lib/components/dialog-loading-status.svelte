@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
+	import { Spinner } from '@openpost/ui/components/spinner';
 </script>
 
 <!--
@@ -13,5 +13,5 @@
 	role="status"
 	aria-label={m.common_loading()}
 >
-	<ProtectedIcon icon="loading" class="size-5 animate-spin motion-reduce:animate-none" />
+	<Spinner class="size-5" />
 </div>

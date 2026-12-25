@@ -15,7 +15,7 @@
 	bind:this={ref}
 	dir="ltr"
 	data-slot="context-menu-shortcut"
-	class={cn(menuShortcutClass, 'group-focus/context-menu-item:text-accent-foreground', className)}
+	class={cn(menuShortcutClass, 'text-muted-foreground group-focus/context-menu-item:text-accent-foreground ms-auto text-xs tracking-widest', className)}
 	{...restProps}
 >
 	{@render children?.()}

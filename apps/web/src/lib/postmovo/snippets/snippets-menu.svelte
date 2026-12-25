@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: the composer's snippets button. Picking one inserts its
 	// text where the cursor is.
+	import { Button } from '@openpost/ui/components/button';
 	import { goto } from '$app/navigation';
 	import { createQuery } from '@tanstack/svelte-query';
 	import * as DropdownMenu from '@openpost/ui/components/dropdown-menu';
@@ -24,16 +25,17 @@
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger {disabled}>
 		{#snippet child({ props })}
-			<button
+			<Button
+				variant="ghost"
+				size="icon-sm"
 				{...props}
-				type="button"
-				data-slot="content-tool"
+				class="text-muted-foreground"
 				aria-label={m.postmovo_snippets_insert()}
 				title={m.postmovo_snippets_insert()}
 				data-testid="composer-snippets"
 			>
 				<ThemeIcon role="file" class="size-4" />
-			</button>
+			</Button>
 		{/snippet}
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="start" class="w-72">

@@ -91,7 +91,7 @@
 						<button
 							{...handle}
 							type="button"
-							class="absolute -start-3 top-1/2 z-10 flex h-6 w-3 -translate-y-1/2 cursor-grab items-center justify-center rounded-sm text-muted-foreground opacity-0 group-focus-within/view:opacity-100 group-hover/view:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none [@media(pointer:coarse)]:hidden"
+							class="absolute -start-3 top-1/2 z-10 flex h-6 w-3 -translate-y-1/2 cursor-grab items-center justify-center rounded-sm text-muted-foreground opacity-0 outline-none group-focus-within/view:opacity-100 group-hover/view:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-sidebar-ring/50 [@media(pointer:coarse)]:hidden"
 							aria-label={m.image_editor_reorder_layer({ name: view.name })}
 							title={m.common_drag_to_reorder()}
 						>
@@ -117,15 +117,16 @@
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger>
 							{#snippet child({ props })}
-								<button
+								<Button
+									variant="ghost"
+									size="icon-sm"
 									{...props}
-									type="button"
-									class="absolute end-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground opacity-0 group-focus-within/view:opacity-100 group-hover/view:opacity-100 hover:bg-navigation-hover hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
+									class="absolute end-1 top-1/2 -translate-y-1/2 text-muted-foreground opacity-0 group-focus-within/view:opacity-100 group-hover/view:opacity-100 focus-visible:opacity-100 active:-translate-y-1/2! data-[state=open]:opacity-100"
 									aria-label={m.common_actions_for({ name: view.name })}
 									data-testid="sidebar-view-menu"
 								>
 									<ThemeIcon role="more-horizontal" class="size-4" />
-								</button>
+								</Button>
 							{/snippet}
 						</DropdownMenu.Trigger>
 						<DropdownMenu.Content align="start" class="w-40">

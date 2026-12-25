@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { toUserMessage } from '#lib/errors.ts';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { onDestroy } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
@@ -7,7 +8,6 @@
 	import { Input } from '@openpost/ui/components/input';
 	import { Label } from '@openpost/ui/components/label';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import DialogLoadingStatus from '#lib/components/dialog-loading-status.svelte';
 	import {
 		oidcIdentitiesQueryOptions,
@@ -354,7 +354,7 @@
 				{#if previewError}
 					<InlineNotice tone="error" message={previewError}>
 						{#snippet actions()}
-							<Button variant="outline" size="sm" onclick={() => void reloadPreview()}
+							<Button variant="outline" onclick={() => void reloadPreview()}
 								>{m.common_retry()}</Button
 							>
 						{/snippet}
@@ -366,7 +366,7 @@
 				{#if capabilityError && !hasPassword && manageReauthCapabilities}
 					<InlineNotice tone="warning" message={capabilityError}>
 						{#snippet actions()}
-							<Button variant="outline" size="sm" onclick={retryCapabilities}>
+							<Button variant="outline" onclick={retryCapabilities}>
 								{m.common_retry()}
 							</Button>
 						{/snippet}
@@ -412,10 +412,7 @@
 				disabled={!canDelete}
 				onclick={deleteEntity}
 			>
-				{#if pending}<ProtectedIcon
-						icon="loading"
-						class="size-4 animate-spin motion-reduce:animate-none"
-					/>{/if}
+				{#if pending}<Spinner />{/if}
 				{pending && pendingButtonLabel ? pendingButtonLabel : confirmButtonLabel}
 			</Button>
 		</Dialog.Footer>

@@ -93,7 +93,7 @@
 		x={name}
 		xMark={mark}
 		series={[{ label: m.common_posts(), value: (row) => row.total.published, color }]}
-		labels="all"
+		labels
 		format={compact}
 		{height}
 		{locale}
@@ -112,7 +112,7 @@
 		data={steps}
 		x={(step) => stepName(step.start, length)}
 		series={[{ label: m.common_posts(), value: (step) => step.total.published, color }]}
-		labels="all"
+		labels
 		format={compact}
 		{height}
 		{locale}
@@ -134,7 +134,7 @@
 		x={name}
 		xMark={mark}
 		series={[{ label: metricLabel(metric), value: 'value', color }]}
-		labels="all"
+		labels
 		format={compact}
 		{height}
 		{locale}
@@ -160,7 +160,7 @@
 				color
 			}
 		]}
-		labels="all"
+		labels
 		format={compact}
 		{height}
 		{locale}

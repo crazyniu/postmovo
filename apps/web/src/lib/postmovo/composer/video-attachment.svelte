@@ -59,7 +59,7 @@
 	<div class="flex gap-3">
 		<button
 			type="button"
-			class="relative h-24 shrink-0 overflow-hidden rounded-lg bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			class="relative h-24 shrink-0 overflow-hidden rounded-lg bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 			style:width="{width}px"
 			aria-label={m.preview_video_play()}
 			onclick={(event) => onPlay(event.currentTarget)}
@@ -83,7 +83,7 @@
 				</div>
 				<Button
 					variant="ghost"
-					size="icon-sm"
+					size="icon"
 					class="-mt-1 text-muted-foreground"
 					aria-label={m.media_upload_remove({ name })}
 					onclick={onRemove}><ThemeIcon role="close" class="size-4" /></Button
@@ -96,14 +96,13 @@
 				{#if upload?.status !== 'failed'}
 					<div class="flex min-h-8 flex-wrap gap-2">
 						{#if cover?.channels.length}
-							<Button variant="outline" size="sm" onclick={() => cover.edit()}>
+							<Button variant="outline" onclick={() => cover.edit()}>
 								<ThemeIcon role="image" class="size-3.5" />{m.compose_cover()}
 							</Button>
 						{/if}
 						{#if mediaId}
 							<Button
 								variant="outline"
-								size="sm"
 								aria-expanded={editingAlt}
 								onclick={() => (media.editingAltMediaId = editingAlt ? null : mediaId)}
 							>

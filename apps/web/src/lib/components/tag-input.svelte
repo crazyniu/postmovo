@@ -101,7 +101,7 @@
 </script>
 
 <div
-	class="mt-1 flex min-h-[var(--theme-control-height)] flex-wrap items-center gap-1.5 rounded-md border border-field-border bg-field px-2 py-0.5 transition-[border-color,box-shadow] duration-100 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
+	class="mt-1 flex min-h-[var(--theme-control-height)] flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2 py-0.5 transition-[border-color,box-shadow] duration-100 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
 >
 	{#each tags as tag, index (tag)}
 		<span

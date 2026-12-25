@@ -58,7 +58,6 @@
 					{:else}
 						<Button
 							variant="outline"
-							size="sm"
 							disabled={adding !== ''}
 							aria-busy={adding === feed.url}
 							aria-label={m.postmovo_feeds_add_named({ name: feed.name })}

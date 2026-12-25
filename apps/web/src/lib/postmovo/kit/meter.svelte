@@ -1,6 +1,7 @@
 <script lang="ts">
 	// How much of a limit is used, or how one thing compares with the best.
-	import { meterPercent, meterTone } from './meter.ts';
+	import { Progress } from '@openpost/ui/components/progress';
+	import { meterTone } from './meter.ts';
 
 	let {
 		label,
@@ -14,16 +15,17 @@
 		/** A comparison: reaching the end is no warning. */
 		plain?: boolean;
 	} = $props();
+
+	const tones = {
+		ok: '',
+		near: '*:data-[slot=progress-indicator]:bg-warning-foreground',
+		full: '*:data-[slot=progress-indicator]:bg-destructive'
+	};
 </script>
 
-<div
-	data-slot="meter"
-	data-tone={plain ? 'ok' : meterTone(used, limit)}
-	role="progressbar"
+<Progress
+	class={tones[plain ? 'ok' : meterTone(used, limit)]}
 	aria-label={label}
-	aria-valuemin={0}
-	aria-valuemax={limit}
-	aria-valuenow={Math.min(used, limit)}
->
-	<span style:width="{meterPercent(used, limit)}%"></span>
-</div>
+	value={Math.max(0, Math.min(used, limit))}
+	max={Math.max(limit, 1)}
+/>

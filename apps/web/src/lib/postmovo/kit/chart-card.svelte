@@ -1,6 +1,8 @@
 <script lang="ts">
 	// The frame of one chart: its name, what it shows, the total and a choice.
 	import type { Component, Snippet } from 'svelte';
+	import * as Card from '@openpost/ui/components/card';
+	import * as Empty from '@openpost/ui/components/empty';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -36,34 +38,40 @@
 	const uid = $props.id();
 </script>
 
-<section
-	data-slot="chart-card"
-	data-wide={wide || undefined}
+<Card.Root
+	role="region"
+	class={wide ? 'col-span-full' : undefined}
 	aria-labelledby="{uid}-title"
 	data-testid={testId}
 >
-	<header data-slot="chart-card-head">
-		<div class="min-w-0 flex-1">
-			<h2 id="{uid}-title" class="flex items-center gap-1.5 font-medium">
-				{#if Icon}<Icon class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />{/if}
-				<span class="truncate">{title}</span>
-			</h2>
-			{#if description}<p class="text-muted-foreground">{description}</p>{/if}
-		</div>
-		{#if total && !empty}
-			<p class="text-end">
-				<span class="block font-semibold tabular-nums">{total}</span>
-				{#if totalLabel}<span class="text-muted-foreground">{totalLabel}</span>{/if}
-			</p>
+	<Card.Header>
+		<Card.Title id="{uid}-title" role="heading" aria-level={2} class="flex items-center gap-1.5">
+			{#if Icon}<Icon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />{/if}
+			<span class="truncate">{title}</span>
+		</Card.Title>
+		{#if description}<Card.Description>{description}</Card.Description>{/if}
+		{#if tools || (total && !empty)}
+			<Card.Action class="flex items-start gap-4">
+				{#if total && !empty}
+					<p class="text-end">
+						<span class="block font-semibold tabular-nums">{total}</span>
+						{#if totalLabel}<span class="text-muted-foreground">{totalLabel}</span>{/if}
+					</p>
+				{/if}
+				{@render tools?.()}
+			</Card.Action>
 		{/if}
-		{@render tools?.()}
-	</header>
-	{#if empty}
-		<div data-slot="chart-card-empty">
-			<ThemeIcon role="analytics" class="size-5 text-muted-foreground" />
-			<p>{emptyText}</p>
-		</div>
-	{:else}
-		{@render children()}
-	{/if}
-</section>
+	</Card.Header>
+	<Card.Content class="flex flex-1 flex-col gap-4">
+		{#if empty}
+			<Empty.Root class="min-h-60">
+				<Empty.Header>
+					<Empty.Media variant="icon"><ThemeIcon role="analytics" /></Empty.Media>
+					<Empty.Description>{emptyText}</Empty.Description>
+				</Empty.Header>
+			</Empty.Root>
+		{:else}
+			{@render children()}
+		{/if}
+	</Card.Content>
+</Card.Root>

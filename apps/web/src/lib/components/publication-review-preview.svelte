@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Disclosure from '#lib/components/disclosure.svelte';
 	import type { components } from '#lib/api/types.js';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { buildComposerPreview, destinationTitle } from '#lib/compose-preview.ts';
@@ -210,13 +211,9 @@
 				{/each}
 			{/snippet}
 			{#if settingsDisclosure}
-				<details class="rounded-lg border bg-card text-sm">
-					<summary
-						class="cursor-pointer rounded-lg px-3 py-2 font-medium select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						>{m.compose_post_settings()}</summary
-					>
-					<div class="grid gap-3 border-t px-3 py-3">{@render settingLists()}</div>
-				</details>
+				<Disclosure summary={m.compose_post_settings()} boxed>
+					<div class="grid gap-3 px-3 pb-3 text-sm">{@render settingLists()}</div>
+				</Disclosure>
 			{:else}
 				{@render settingLists()}
 			{/if}

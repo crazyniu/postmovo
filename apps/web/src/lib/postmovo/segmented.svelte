@@ -14,6 +14,7 @@
 
 <script lang="ts" generics="T extends string | number">
 	// The one control for a few choices side by side, such as views and periods.
+	import * as ToggleGroup from '@openpost/ui/components/toggle-group';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	let {
@@ -46,46 +47,53 @@
 		optionLabels === 'never' ? 'sr-only' : optionLabels === 'wide' ? 'max-sm:sr-only' : ''
 	);
 	const width = $derived(fill ? 'max-sm:w-full' : undefined);
+
+	function choose(next: string) {
+		// Pressing the chosen one again changes nothing.
+		const option = options.find((candidate) => String(candidate.value) === next);
+		if (option) onchange?.(option.value);
+	}
 </script>
 
 {#snippet content(option: SegmentedOption<T>)}
-	{#if option.icon}<ThemeIcon role={option.icon} class="size-4" />{/if}
+	{#if option.icon}<ThemeIcon role={option.icon} />{/if}
 	<span class={option.icon ? hidden : ''}>{option.label}</span>
-	{#if option.note}<span class="text-xs">{option.note}</span>{/if}
+	{#if option.note}<span class="text-xs text-muted-foreground">{option.note}</span>{/if}
 {/snippet}
 
-<div
-	data-slot="segmented"
-	data-marks={optionLabels === 'never' || undefined}
-	class={width}
-	data-testid={testid}
->
-	{#if named}<span aria-hidden="true">{label}</span>{/if}
-	<div role="group" aria-label={label} data-slot="segmented-options" class={width}>
+<div class={['inline-flex flex-none items-center gap-2.5', width]} data-testid={testid}>
+	{#if named}<span class="text-muted-foreground" aria-hidden="true">{label}</span>{/if}
+	<ToggleGroup.Root
+		type="single"
+		variant="outline"
+		aria-label={label}
+		class={width}
+		bind:value={() => String(value), choose}
+	>
 		{#each options as option (option.value)}
 			{@const chosen = value === option.value}
-			{@const title = option.icon && optionLabels !== 'always' ? option.label : undefined}
-			{#if option.href}
-				<a
-					href={option.href}
-					data-slot="segmented-option"
-					aria-current={chosen ? 'page' : undefined}
-					{title}
-					data-value={option.value}
-					data-testid={optionTestid ? `${optionTestid}-${option.value}` : undefined}
-					onclick={() => onchange?.(option.value)}>{@render content(option)}</a
-				>
-			{:else}
-				<button
-					type="button"
-					data-slot="segmented-option"
-					aria-pressed={chosen}
-					{title}
-					data-value={option.value}
-					data-testid={optionTestid ? `${optionTestid}-${option.value}` : undefined}
-					onclick={() => onchange?.(option.value)}>{@render content(option)}</button
-				>
-			{/if}
+			<ToggleGroup.Item
+				value={String(option.value)}
+				class={fill ? 'max-sm:flex-1' : undefined}
+				title={option.icon && optionLabels !== 'always' ? option.label : undefined}
+				data-value={option.value}
+				data-testid={optionTestid && `${optionTestid}-${option.value}`}
+			>
+				{#snippet child({ props })}
+					{#if option.href}
+						<a
+							{...props}
+							role={undefined}
+							aria-checked={undefined}
+							type={undefined}
+							href={option.href}
+							aria-current={chosen ? 'page' : undefined}>{@render content(option)}</a
+						>
+					{:else}
+						<button {...props}>{@render content(option)}</button>
+					{/if}
+				{/snippet}
+			</ToggleGroup.Item>
 		{/each}
-	</div>
+	</ToggleGroup.Root>
 </div>

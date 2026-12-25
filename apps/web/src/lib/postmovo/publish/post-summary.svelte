@@ -3,6 +3,8 @@
 	// plays the video or shows the picture at full size, and a long text is
 	// folded so what is below stays in reach.
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { Button } from '@openpost/ui/components/button';
+	import * as Card from '@openpost/ui/components/card';
 	import MediaPreviewImage from '#lib/components/media-preview-image.svelte';
 	import { formatVideoDuration } from '#lib/media-presentation.ts';
 	import { getAuthenticatedMediaByID } from '#lib/media-url.ts';
@@ -97,12 +99,12 @@
 	>
 {/snippet}
 
-<div data-slot="panel" class="p-3">
-	<div class="grid justify-items-start gap-3">
+<Card.Root size="sm">
+	<Card.Content class="grid justify-items-start gap-3">
 		{#if single}
 			<button
 				type="button"
-				class="relative overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				class="relative overflow-hidden rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 				style:width="{width}px"
 				style:height="{height}px"
 				onclick={(event) => viewer?.open(single.key, event.currentTarget)}
@@ -140,44 +142,44 @@
 				{/if}
 			</div>
 			{#if long}
-				<button
-					type="button"
-					class="mt-1 rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				<Button
+					variant="link"
+					class="mt-1 h-auto p-0"
 					aria-expanded={unfolded}
 					onclick={() => (unfolded = !unfolded)}
-					>{unfolded ? m.links_show_less() : m.common_show_more()}</button
+					>{unfolded ? m.links_show_less() : m.common_show_more()}</Button
 				>
 			{/if}
 		</div>
-	</div>
-	{#if media.length > 1}
-		<ul class="mt-3 flex flex-wrap gap-2">
-			{#each media as item (item.key)}
-				<li>
-					<button
-						type="button"
-						class="relative block size-20 overflow-hidden rounded-lg border bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						onclick={(event) => viewer?.open(item.key, event.currentTarget)}
-						data-testid="post-summary-media"
-					>
-						{@render still(item)}
-						{@render play(item, 28)}
-						{@render openLabel(item)}
-					</button>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-	{#each files as file (file.key)}
-		<a
-			href={file.src}
-			target="_blank"
-			rel="noopener"
-			class="mt-3 flex w-fit max-w-full items-center gap-2 rounded-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		>
-			<ThemeIcon role="file" class="size-4 shrink-0 text-muted-foreground" />
-			<span class="truncate">{file.name || m.compose_uploaded_media()}</span>
-		</a>
-	{/each}
-</div>
+		{#if media.length > 1}
+			<ul class="flex flex-wrap gap-2">
+				{#each media as item (item.key)}
+					<li>
+						<button
+							type="button"
+							class="relative block size-20 overflow-hidden rounded-lg border bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+							onclick={(event) => viewer?.open(item.key, event.currentTarget)}
+							data-testid="post-summary-media"
+						>
+							{@render still(item)}
+							{@render play(item, 28)}
+							{@render openLabel(item)}
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		{#each files as file (file.key)}
+			<a
+				href={file.src}
+				target="_blank"
+				rel="noopener"
+				class="flex w-fit max-w-full items-center gap-2 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+			>
+				<ThemeIcon role="file" class="size-4 shrink-0 text-muted-foreground" />
+				<span class="truncate">{file.name || m.compose_uploaded_media()}</span>
+			</a>
+		{/each}
+	</Card.Content>
+</Card.Root>
 <MediaViewer bind:this={viewer} items={media} />

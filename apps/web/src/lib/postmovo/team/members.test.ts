@@ -81,7 +81,7 @@ describe('isLastAdmin', () => {
 
 describe('invitationState', () => {
 	it('marks the invitations that need another link', () => {
-		expect(invitationState('delivered').tone).toBe('neutral');
+		expect(invitationState('delivered').tone).toBe('secondary');
 		for (const status of ['expired', 'delivery_failed', 'delivery_unavailable'] as const)
 			expect(invitationState(status).tone).toBe('warning');
 	});

@@ -2,6 +2,7 @@
 	// The posts that wait for this person's approval, as a table. A click opens
 	// one as it will look on its networks, with the decision at the foot;
 	// chosen ones, or all, are approved together after a question.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { onDestroy } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import {
@@ -173,11 +174,7 @@
 </svelte:head>
 
 {#snippet content(review: PublicationReview)}
-	<button
-		type="button"
-		class="flex w-full min-w-0 items-center gap-2 rounded-sm text-start focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		onclick={() => open(review)}
-	>
+	<CellButton class="flex w-full items-center gap-2" onclick={() => open(review)}>
 		<PostPicture publication={review.snapshot} size={32} />
 		<span dir="auto" class="min-w-0 flex-1 truncate">{textOf(review)}</span>
 		{#if !inbox.canDecide(review)}
@@ -185,7 +182,7 @@
 				>{m.review_changed_after_sent()}</span
 			>
 		{/if}
-	</button>
+	</CellButton>
 {/snippet}
 {#snippet networks(review: PublicationReview)}<PostNetworks
 		channels={channelsOf(review)}
@@ -255,10 +252,8 @@
 						/>
 					</Toolbar.Fill>
 					{#if inbox.approvable.length > 1}
-						<Button
-							variant="focal"
-							disabled={inbox.busy}
-							onclick={() => askToApprove(inbox.approvable)}>{m.review_approve_all()}</Button
+						<Button disabled={inbox.busy} onclick={() => askToApprove(inbox.approvable)}
+							>{m.review_approve_all()}</Button
 						>
 					{/if}
 				</Toolbar.Root>
@@ -310,7 +305,7 @@
 		</Dialog.Header>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (confirmOpen = false)}>{m.common_cancel()}</Button>
-			<Button variant="focal" disabled={inbox.busy} onclick={() => void approveAsked()}
+			<Button disabled={inbox.busy} onclick={() => void approveAsked()}
 				>{m.review_approve_all()}</Button
 			>
 		</Dialog.Footer>

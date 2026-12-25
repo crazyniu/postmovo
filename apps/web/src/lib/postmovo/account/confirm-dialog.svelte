@@ -2,10 +2,10 @@
 	// Asks who someone is before a sensitive change: the password, or what they
 	// sign in with instead. Fields the change needs stand above it.
 	import { untrack, type Snippet } from 'svelte';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Input } from '@openpost/ui/components/input';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import FormField from '#lib/components/form-field.svelte';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -103,13 +103,10 @@
 				>
 				<Button
 					type="submit"
-					variant={destructive ? 'destructive' : 'focal'}
+					variant={destructive ? 'destructive' : 'default'}
 					disabled={busy || !ready || !security.canConfirm(password)}
 				>
-					{#if busy}<ProtectedIcon
-							icon="loading"
-							class="size-4 animate-spin motion-reduce:animate-none"
-						/>{/if}{confirmLabel}</Button
+					{#if busy}<Spinner />{/if}{confirmLabel}</Button
 				>
 			</Dialog.Footer>
 		</form>

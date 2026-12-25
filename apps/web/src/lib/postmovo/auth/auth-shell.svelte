@@ -5,7 +5,6 @@
 	// whatever scheme the visitor uses; the style block then sets Postiz's own
 	// neutrals, purple action, field and typeface for these pages only.
 	// Props match StandaloneShell.
-	import '@fontsource-variable/plus-jakarta-sans/wght.css';
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Logo from '#lib/components/Logo.svelte';
@@ -49,7 +48,7 @@
 			{#if logoHref}
 				<a
 					href={resolve(logoHref as '/')}
-					class="inline-flex min-h-11 items-center gap-2 self-start rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+					class="inline-flex min-h-11 items-center gap-2 self-start rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 				>
 					<Logo width={28} height={28} decorative />
 					<PostmovoWordmark class="text-[1.0625rem] font-bold tracking-tight" />
@@ -118,23 +117,8 @@
 		--muted-foreground: #9c9c9c;
 		--primary: #612bd3;
 		--primary-foreground: #ffffff;
-		--action-primary: #612bd3;
-		--action-primary-foreground: #ffffff;
-		--action-primary-hover: #7236f1;
-		--action-primary-active: #5423ba;
-		--action-focal: #612bd3;
-		--action-focal-foreground: #ffffff;
-		--action-focal-hover: #7236f1;
-		--action-focal-active: #5423ba;
-		--field: #1a1919;
-		--field-foreground: #ffffff;
-		--field-border: #2b2b2b;
-		--field-hover: #201f1f;
-		--field-focus: #1a1919;
+		--input: #2b2b2b;
 		--theme-control-height: 42px;
-		--theme-font-sans: 'Plus Jakarta Sans Variable', 'Inter Variable', system-ui, sans-serif;
-		--theme-font-display: var(--theme-font-sans);
-		font-family: var(--theme-font-sans);
 		font-weight: 500;
 	}
 

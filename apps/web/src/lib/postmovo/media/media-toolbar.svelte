@@ -199,7 +199,7 @@
 	{/if}
 	<ApiButton page="media" />
 	{#if canUpload && !first}
-		<Button variant="focal" onclick={onupload} data-testid="media-add">
+		<Button onclick={onupload} data-testid="media-add">
 			<ThemeIcon role="add" class="size-4" />{m.media_picker_add_media()}
 		</Button>
 	{/if}

@@ -58,7 +58,6 @@
 			<Button
 				{...props}
 				variant="outline"
-				size="sm"
 				class="h-9 max-w-56 shrink-0 gap-1.5 md:h-8"
 				{disabled}
 				data-testid="composer-tags"

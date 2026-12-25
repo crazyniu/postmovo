@@ -108,7 +108,7 @@
 	 keeps its width and the sidebar brand beside it stays whole. -->
 <Popover.Root bind:open>
 	<Popover.Trigger
-		class="relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-md px-1 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:h-8 md:min-w-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11"
+		class="relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-md px-1 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:h-8 md:min-w-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:min-w-11"
 		aria-label={m.notifications_bell_label({ count: unreadCount })}
 		data-testid="sidebar-notifications"
 	>
@@ -140,7 +140,7 @@
 			</div>
 			<Button
 				variant="ghost"
-				size="icon-sm"
+				size="icon"
 				aria-label={m.common_close()}
 				onclick={() => (open = false)}><ThemeIcon role="close" class="size-4" /></Button
 			>
@@ -155,7 +155,6 @@
 						{#snippet actions()}
 							{#if inbox.error}<Button
 									variant="outline"
-									size="sm"
 									disabled={inbox.loading}
 									onclick={() => void notificationInbox.refresh(workspaceId)}
 									>{m.common_retry()}</Button
@@ -184,7 +183,7 @@
 							{#if localHref(notification)}
 								<button
 									type="button"
-									class="block min-h-11 w-full rounded-md text-start hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+									class="block min-h-11 w-full rounded-md text-start outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
 									disabled={pending !== ''}
 									onclick={() => void openNotification(notification)}
 								>
@@ -207,7 +206,6 @@
 									{#each notification.actions ?? [] as action (`${action.label}:${action.href}:${action.operation}`)}
 										<Button
 											variant="outline"
-											size="sm"
 											disabled={pending !== ''}
 											onclick={() => void runAction(notification, action)}>{action.label}</Button
 										>
@@ -228,7 +226,6 @@
 								</Tip>
 								<Button
 									variant="ghost"
-									size="sm"
 									disabled={pending !== ''}
 									onclick={() => void markRead({ ids: [notification.id] })}
 									>{m.notifications_mark_read()}</Button
@@ -242,7 +239,6 @@
 				<div class="p-3">
 					<Button
 						variant="outline"
-						size="sm"
 						class="w-full"
 						disabled={inbox.loadingMore}
 						onclick={() => void notificationInbox.loadMore(workspaceId)}
@@ -258,13 +254,11 @@
 		<div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t p-3">
 			<Button
 				variant="ghost"
-				size="sm"
 				disabled={unreadCount === 0 || pending !== ''}
 				onclick={() => void markRead({ all: true })}>{m.common_mark_all_read()}</Button
 			>
 			<Button
 				variant="outline"
-				size="sm"
 				href={resolve('/inbox/notifications?status=all' as '/')}
 				onclick={() => (open = false)}>{m.notifications_reset_filter()}</Button
 			>

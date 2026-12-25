@@ -109,7 +109,8 @@
 		<SettingRow label={deviceName(session.user_agent)} description={line(session)} testId="session">
 			{#snippet lead()}<Device class="size-4 shrink-0" aria-hidden="true" />{/snippet}
 			{#snippet badge()}
-				{#if session.current}<Badge>{m.postmovo_settings_this_device()}</Badge>{/if}
+				{#if session.current}<Badge variant="secondary">{m.postmovo_settings_this_device()}</Badge
+					>{/if}
 			{/snippet}
 			<Button
 				variant="outline"

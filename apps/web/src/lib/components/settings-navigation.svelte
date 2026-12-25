@@ -32,7 +32,7 @@
 					<li>
 						<a
 							href={resolveAppPath(entry.href)}
-							class="flex min-h-12 items-center gap-3 px-4 text-sm hover:bg-navigation-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+							class="flex min-h-12 items-center gap-3 px-4 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
 							data-settings-tab={entry.id}
 						>
 							<ThemeIcon

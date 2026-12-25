@@ -107,7 +107,7 @@ describe('notification inbox store', () => {
 		const failed = await store.markRead('workspace-a', {
 			ids: ['notification-001']
 		});
-		expect(failed).toEqual({ ok: false, detail: 'Forced failure' });
+		expect(failed).toEqual({ ok: false, detail: 'PostMovo could not load notifications.' });
 		expect(store.snapshot('workspace-a').unreadCount).toBe(1);
 		expect(store.snapshot('workspace-a').items[0]?.read_at).toBe('');
 
@@ -177,7 +177,7 @@ describe('notification inbox store', () => {
 		await store.ensureLoaded('workspace-a');
 
 		const failed = await store.loadMore('workspace-a');
-		expect(failed).toEqual({ ok: false, detail: 'Cursor unavailable' });
+		expect(failed).toEqual({ ok: false, detail: 'PostMovo could not load notifications.' });
 		expect(store.snapshot('workspace-a').items).toHaveLength(30);
 		expect(store.snapshot('workspace-a').nextCursor).toBe('30');
 
@@ -209,12 +209,12 @@ describe('notification inbox store', () => {
 
 		expect(await store.refresh('workspace-a')).toEqual({
 			ok: false,
-			detail: 'Background refresh failed'
+			detail: 'PostMovo could not load notifications.'
 		});
 		expect(store.snapshot('workspace-a')).toMatchObject({
 			items: [item],
 			initialized: true,
-			error: 'Background refresh failed'
+			error: 'PostMovo could not load notifications.'
 		});
 
 		expect(await store.refresh('workspace-a')).toEqual({

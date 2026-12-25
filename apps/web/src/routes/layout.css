@@ -18,7 +18,6 @@
 @custom-variant dark (&:is(.dark *));
 @custom-variant rtl (&:where(:dir(rtl)));
 @custom-variant ltr (&:where(:dir(ltr)));
-@plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
 @import '@openpost/ui/style.css';
@@ -30,34 +29,6 @@
 @layer utilities {
 	:root:lang(ar) :is(body, body *):not([dir='ltr'], [dir='ltr'] *) {
 		letter-spacing: normal;
-	}
-}
-
-@layer components {
-	/*
-	 * Shared pasteboard checkerboard behind the image-editor canvas stage
-	 * and the template preview frame. Defined once here (not scoped) so the
-	 * two surfaces cannot drift apart; tokens follow the active color scheme.
-	 */
-	.pasteboard-checker {
-		--image-editor-checker-light: color-mix(
-			in oklch,
-			var(--canvas-pasteboard) 82%,
-			var(--canvas-grid)
-		);
-		--image-editor-checker-dark: var(--canvas-grid);
-		background-color: var(--image-editor-checker-light);
-		background-image:
-			linear-gradient(45deg, var(--image-editor-checker-dark) 25%, transparent 25%),
-			linear-gradient(-45deg, var(--image-editor-checker-dark) 25%, transparent 25%),
-			linear-gradient(45deg, transparent 75%, var(--image-editor-checker-dark) 75%),
-			linear-gradient(-45deg, transparent 75%, var(--image-editor-checker-dark) 75%);
-		background-position:
-			0 0,
-			0 8px,
-			8px -8px,
-			-8px 0;
-		background-size: 16px 16px;
 	}
 }
 
@@ -74,14 +45,6 @@
 	p {
 		text-wrap: pretty;
 	}
-}
-
-/* One title size for every dialog and sheet. */
-[data-slot='dialog-title']:not(.sr-only),
-[data-slot='sheet-title']:not(.sr-only) {
-	font-size: 1rem;
-	line-height: 1.5rem;
-	font-weight: 600;
 }
 
 /* The phone workspace shell scrolls the document, so give back pull to refresh. Editors and

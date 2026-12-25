@@ -1,9 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { cn } from '#lib/utils.ts';
 	import AIAngleGrid from './ai-angle-grid.svelte';
 	import AIGenerationProgress from './ai-generation-progress.svelte';
@@ -142,7 +143,7 @@
 				>
 					{#snippet actions()}
 						{#if onRetry}
-							<Button type="button" variant="ghost" size="sm" onclick={onRetry}>
+							<Button type="button" variant="ghost" onclick={onRetry}>
 								{copy.retry}
 							</Button>
 						{/if}
@@ -197,10 +198,7 @@
 							onclick={onFindMore}
 							aria-busy={findingMore}
 						>
-							{#if findingMore}<ProtectedIcon
-									icon="loading"
-									class="size-4 animate-spin motion-reduce:animate-none"
-								/>{/if}
+							{#if findingMore}<Spinner />{/if}
 							{findingMore ? copy.findingMore : copy.findMore}
 						</Button>
 					{/if}
@@ -223,10 +221,7 @@
 						onclick={onFindMore}
 						aria-busy={loadingOpportunities || findingMore}
 					>
-						{#if loadingOpportunities || findingMore}<ProtectedIcon
-								icon="loading"
-								class="size-4 animate-spin motion-reduce:animate-none"
-							/>{/if}
+						{#if loadingOpportunities || findingMore}<Spinner />{/if}
 						{findingMore ? copy.findingMore : copy.retry}
 					</Button>
 				{:else if step === 'angles'}
@@ -249,10 +244,7 @@
 						onclick={onCancel}
 						aria-busy={cancelling}
 					>
-						{#if cancelling}<ProtectedIcon
-								icon="loading"
-								class="size-4 animate-spin motion-reduce:animate-none"
-							/>{/if}
+						{#if cancelling}<Spinner />{/if}
 						{cancelling ? copy.cancelling : copy.cancel}
 					</Button>
 				{/if}

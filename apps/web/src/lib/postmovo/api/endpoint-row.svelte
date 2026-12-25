@@ -2,7 +2,7 @@
 	// One thing the API can do: its name and address, and on opening a request to
 	// copy. Beside it a prompt for an agent and its page in the reference.
 	import { BookOpen } from '@lucide/svelte';
-	import { Badge, type BadgeTone } from '@openpost/ui/components/badge';
+	import { Badge, type BadgeVariant } from '@openpost/ui/components/badge';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Collapsible from '@openpost/ui/components/collapsible';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -31,7 +31,7 @@
 		POST: 'success',
 		PATCH: 'warning',
 		DELETE: 'destructive'
-	} satisfies Record<EndpointMethod, BadgeTone>;
+	} satisfies Record<EndpointMethod, BadgeVariant>;
 	let open = $state(false);
 	const docs = $derived(endpointDocsURL(endpoint));
 	const prompt = $derived(
@@ -49,11 +49,11 @@
 			<ThemeIcon role={open ? 'chevron-down' : 'chevron-right'} class="size-4" />
 			<span class="font-medium">{endpoint.title()}</span>
 			<code class="font-mono" dir="ltr">{endpoint.path}</code>
-			<Badge tone={tones[endpoint.method]} class="font-mono">{endpoint.method}</Badge>
+			<Badge variant={tones[endpoint.method]} class="font-mono">{endpoint.method}</Badge>
 		</Collapsible.Trigger>
 		<Button
 			variant="ghost"
-			size="icon-sm"
+			size="icon"
 			aria-label={`${m.postmovo_settings_copy_prompt()}: ${endpoint.title()}`}
 			title={m.postmovo_settings_copy_prompt()}
 			onclick={() => void copyText(prompt)}
@@ -62,7 +62,7 @@
 		</Button>
 		<Button
 			variant="ghost"
-			size="icon-sm"
+			size="icon"
 			href={docs}
 			target="_blank"
 			rel="noreferrer"

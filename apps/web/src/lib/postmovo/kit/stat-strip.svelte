@@ -2,6 +2,7 @@
 	// A row of numbers in one frame: the name, the number, how it moved. With a
 	// chart under it, a number is also the choice of what the chart draws.
 	import type { Snippet } from 'svelte';
+	import * as Card from '@openpost/ui/components/card';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -37,7 +38,7 @@
 	{/if}
 {/snippet}
 
-<div data-slot="stat-frame">
+<Card.Root data-slot="stat-frame">
 	<dl data-slot="stat-strip" data-testid={testId}>
 		{#each stats as stat (stat.id)}
 			{@const choice = onchoose && !stat.fixed}
@@ -64,7 +65,7 @@
 						{@render value(stat)}
 					{/if}
 					{#if stat.change}
-						<Badge tone={stat.change.tone} title={stat.change.title}>{stat.change.text}</Badge>
+						<Badge variant={stat.change.tone} title={stat.change.title}>{stat.change.text}</Badge>
 					{/if}
 				</dd>
 				{#if stat.note}<dd data-slot="stat-note">{stat.note}</dd>{/if}
@@ -72,4 +73,4 @@
 		{/each}
 	</dl>
 	{#if chart}<div data-slot="stat-chart">{@render chart()}</div>{/if}
-</div>
+</Card.Root>

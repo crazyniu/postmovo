@@ -2,6 +2,7 @@
 	// PostMovo fork: the result of a post that goes out now, in place of the editor:
 	// what happened, one row per channel, and the two ways on.
 	import { createQuery } from '@tanstack/svelte-query';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { workspaceAccountsQueryOptions } from '@openpost/query-catalog';
 	import type { components } from '#lib/api/types.js';
 	import { queryAPI } from '#lib/query/api.ts';
@@ -72,10 +73,7 @@
 		{#if problems}
 			<ProtectedIcon icon="warning" class="size-9 text-destructive" />
 		{:else if summary.pending}
-			<ProtectedIcon
-				icon="loading"
-				class="size-9 animate-spin text-muted-foreground motion-reduce:animate-none"
-			/>
+			<Spinner class="size-9 text-muted-foreground" />
 		{:else}
 			<ProtectedIcon icon="success" class="size-9 text-success-foreground" />
 		{/if}

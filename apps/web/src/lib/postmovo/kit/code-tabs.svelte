@@ -34,7 +34,7 @@
 		/>
 		<Button
 			variant="ghost"
-			size="icon-sm"
+			size="icon"
 			aria-label={m.common_copy()}
 			title={m.common_copy()}
 			onclick={() => void copyText(lines)}

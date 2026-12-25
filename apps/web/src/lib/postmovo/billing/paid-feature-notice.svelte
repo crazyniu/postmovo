@@ -27,7 +27,7 @@
 		<p class="text-sm text-muted-foreground">{body}</p>
 	</div>
 	{#if canManage}
-		<Button variant="focal" size="sm" onclick={() => planDialog.show()}>
+		<Button onclick={() => planDialog.show()}>
 			{trialAvailable ? m.postmovo_plan_trial_start() : m.postmovo_plan_upgrade()}
 		</Button>
 	{:else}

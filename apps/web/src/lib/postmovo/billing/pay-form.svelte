@@ -3,10 +3,10 @@
 	// that pays it with the plan's payment method. Every dialog that charges at
 	// once shows it.
 	import type { CreateQueryResult } from '@tanstack/svelte-query';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Skeleton } from '@openpost/ui/components/skeleton';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { errorStatus, toUserMessage } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -78,9 +78,7 @@
 	<InlineNotice tone="error" message={failure}>
 		{#snippet actions()}
 			{#if !amount}
-				<Button variant="outline" size="sm" onclick={() => cost.refetch()}
-					>{m.common_retry()}</Button
-				>
+				<Button variant="outline" onclick={() => cost.refetch()}>{m.common_retry()}</Button>
 			{/if}
 		{/snippet}
 	</InlineNotice>
@@ -90,16 +88,12 @@
 		>{m.common_cancel()}</Button
 	>
 	<Button
-		variant="focal"
 		class="w-full sm:w-auto"
 		disabled={!amount || paying}
 		onclick={pay}
 		data-testid="{testId}-pay"
 	>
-		{#if paying}<ProtectedIcon
-				icon="loading"
-				class="size-4 animate-spin motion-reduce:animate-none"
-			/>{/if}
+		{#if paying}<Spinner />{/if}
 		{m.postmovo_pay_amount({ amount: amount || '…' })}</Button
 	>
 </Dialog.Footer>

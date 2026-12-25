@@ -148,7 +148,7 @@
 						<button
 							{...tipProps}
 							type="button"
-							class="relative aspect-square min-h-9 overflow-hidden rounded-md ring-1 ring-foreground/15 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:min-h-11"
+							class="relative aspect-square min-h-9 overflow-hidden rounded-md ring-1 ring-foreground/15 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [@media(pointer:coarse)]:min-h-11"
 							style:background={color.value}
 							onclick={() => change(color.value, true)}
 							aria-label={color.name === color.value
@@ -179,8 +179,8 @@
 				{id}
 				type="button"
 				class={variant === 'field'
-					? `flex h-9 w-full min-w-0 items-stretch overflow-hidden rounded-md border border-input bg-background text-start text-xs transition-colors hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 ${triggerClass}`
-					: `relative flex size-8 min-w-8 items-center justify-center overflow-hidden rounded-md border border-input bg-background p-1 transition-colors hover:border-foreground/35 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 [@media(pointer:coarse)]:size-11 [@media(pointer:coarse)]:min-w-11 ${triggerClass}`}
+					? `flex h-9 w-full min-w-0 items-stretch overflow-hidden rounded-md border border-input bg-background text-start text-xs transition-colors hover:border-foreground/25 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 ${triggerClass}`
+					: `relative flex size-8 min-w-8 items-center justify-center overflow-hidden rounded-md border border-input bg-background p-1 transition-colors hover:border-foreground/35 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [@media(pointer:coarse)]:size-11 [@media(pointer:coarse)]:min-w-11 ${triggerClass}`}
 				{disabled}
 				aria-label={label}
 			>
@@ -259,7 +259,7 @@
 				{#each ['hsl', 'rgb'] as colorMode (colorMode)}
 					<button
 						type="button"
-						class="h-8 rounded px-2 text-xs font-medium uppercase focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [@media(pointer:coarse)]:h-11 {mode ===
+						class="h-8 rounded px-2 text-xs font-medium uppercase outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [@media(pointer:coarse)]:h-11 {mode ===
 						colorMode
 							? 'bg-background shadow-sm'
 							: 'text-muted-foreground'}"

@@ -116,10 +116,10 @@
 	>
 		<TriangleAlert class="size-4 shrink-0 text-destructive" aria-hidden="true" />
 		<p class="min-w-0 flex-1 truncate">{trouble.message}</p>
-		<Button variant="outline" size="sm" onclick={trouble.mend}>{trouble.action}</Button>
+		<Button variant="outline" onclick={trouble.mend}>{trouble.action}</Button>
 		<Button
 			variant="ghost"
-			size="icon-sm"
+			size="icon"
 			aria-label={m.common_dismiss()}
 			onclick={() => (closed = new Set([...closed, ...trouble.about]))}
 		>

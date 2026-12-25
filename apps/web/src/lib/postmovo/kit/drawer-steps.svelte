@@ -25,7 +25,7 @@
 	<!-- At either end the button keeps the focus, so the keyboard can turn back. -->
 	<Button
 		variant="ghost"
-		size="icon-xs"
+		size="icon-sm"
 		class={go ? undefined : 'opacity-40'}
 		aria-label={label}
 		title={label}

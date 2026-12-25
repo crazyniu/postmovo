@@ -160,11 +160,10 @@
 				<div class="flex flex-wrap gap-1" aria-label={m.saved_mentions_title()}>
 					{#each entries as entry (entry.id)}<Button
 							variant={editingID === entry.id ? 'secondary' : 'ghost'}
-							size="sm"
 							disabled={busy}
 							onclick={() => edit(entry)}>{entry.name}</Button
 						>{/each}
-					<Button variant="ghost" size="sm" disabled={busy} onclick={() => edit()}
+					<Button variant="ghost" disabled={busy} onclick={() => edit()}
 						>{m.saved_mentions_new()}</Button
 					>
 				</div>

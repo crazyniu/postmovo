@@ -81,7 +81,7 @@
 		{/each}
 	</div>
 	{#if term && !exact}
-		<Button variant="ghost" size="sm" class="w-full justify-start" disabled={busy} onclick={create}>
+		<Button variant="ghost" class="w-full justify-start" disabled={busy} onclick={create}>
 			<ThemeIcon role="add" class="size-4" />{m.postmovo_tags_create_named({ name: term })}
 		</Button>
 	{:else if !tags.length}

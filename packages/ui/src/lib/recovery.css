@@ -26,11 +26,11 @@
 }
 .op-recovery h1 {
   margin: 0;
-  font-family: var(--theme-type-display-family);
+  font-family: var(--theme-font-sans);
   font-size: clamp(2rem, 4.5vw, 3.5rem);
-  font-weight: var(--theme-type-display-weight);
+  font-weight: 600;
   line-height: 1.08;
-  letter-spacing: var(--theme-type-display-tracking);
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .op-recovery-copy {

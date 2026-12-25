@@ -51,7 +51,7 @@ content, so keep the single track shrinkable for long localized strings. -->
 		{#if logoHref}
 			<a
 				href={resolve(logoHref as '/')}
-				class="inline-flex min-h-11 items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+				class="inline-flex min-h-11 items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 			>
 				<Logo width={28} height={28} decorative />
 				<PostmovoWordmark class="text-[1.0625rem] font-bold tracking-tight" />

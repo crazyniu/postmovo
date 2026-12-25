@@ -1,24 +1,26 @@
 <script lang="ts" generics="T">
+	import { BarChart, Highlight, Labels, type ChartState } from 'layerchart';
 	import type { Snippet } from 'svelte';
-	import CartesianChart from './cartesian-chart.svelte';
+	import ChartFrame from './chart-frame.svelte';
+	import ChartReadout from './chart-readout.svelte';
 	import {
+		chartRows,
 		niceScale,
-		readValue,
+		plotSeries,
+		shownValues,
 		toFormatter,
 		type Accessor,
-		type ChartContext,
+		type ChartRow,
 		type ChartSeries,
-		type NonEmpty,
 		type ValueFormat
-	} from './cartesian.js';
+	} from './plot.js';
 
-	/** A bar chart. Several series stack, each leaving a thin gap above the one below. */
+	/** One number for each name or day, as bars. */
 	let {
 		data,
 		x,
 		series,
-		labels = 'none',
-		legend,
+		labels = false,
 		xMark,
 		height = 240,
 		format,
@@ -27,11 +29,9 @@
 	}: {
 		data: readonly T[];
 		x: Accessor<T, string | number>;
-		series: NonEmpty<ChartSeries<T>>;
-		/** Writes the total above every bar, or above the last one while nothing is read out. */
-		labels?: 'none' | 'last' | 'all';
-		/** Leave the legend out where the page names the series itself. */
-		legend?: boolean;
+		series: readonly [ChartSeries<T>];
+		/** Writes the number above every bar, where the bars leave room for it. */
+		labels?: boolean;
 		/** Stands under a bar instead of its written x label, such as a logo. */
 		xMark?: Snippet<[T]>;
 		height?: number;
@@ -40,92 +40,68 @@
 		ariaLabel: string;
 	} = $props();
 
-	/** Widest a bar gets, so wide charts keep air between bars. */
-	const MAX_WIDTH = 36;
-	const GAP = 2;
+	/** Widest a bar gets, so two bars do not fill a whole card. */
+	const maxWidth = 64;
+	const labelRoom = 34;
+	const markSize = 24;
 
+	let context = $state<ChartState<ChartRow>>();
+	let width = $state(0);
 	const formatValue = $derived(toFormatter(format, locale));
-	const values = $derived(
-		data.map((datum) => series.map((entry) => Math.max(0, readValue(datum, entry.value))))
-	);
-	const totals = $derived(values.map((row) => row.reduce((sum, value) => sum + value, 0)));
-	/** Totals stand above their bars only where the bars leave room for them. */
-	const LABEL_ROOM = 34;
-
-	type Bar = { seriesIndex: number; x: number; y: number; width: number; height: number };
-
-	const barsAt = (index: number, { band, xAt, yAt }: ChartContext): Bar[] => {
-		const width = Math.max(2, Math.round(Math.min(MAX_WIDTH, band * 0.65)));
-		const left = Math.round(xAt(index) - width / 2);
-		const zero = Math.round(yAt(0));
-		let top = zero;
-		let running = 0;
-		return (values[index] ?? []).flatMap((value, seriesIndex) => {
-			if (value === 0) return [];
-			running += value;
-			const y = Math.round(yAt(running));
-			const height = (top === zero ? zero : top - GAP) - y;
-			top = y;
-			return height > 0 ? [{ height, seriesIndex, width, x: left, y }] : [];
-		});
-	};
+	const rows = $derived(chartRows(data, x, series));
+	const scale = $derived(niceScale(shownValues(rows)));
+	const band = $derived(width / Math.max(1, rows.length));
+	const bandPadding = $derived(band ? Math.max(0.25, 1 - maxWidth / band) : 0.25);
 </script>
 
-{#snippet marks(context: ChartContext)}
-	{@const last = data.length - 1}
-	{@const every = labels === 'all' && context.band >= LABEL_ROOM}
-	{#each data as _, index (index)}
-		{#each barsAt(index, context) as bar (bar.seriesIndex)}
-			<rect
-				x={bar.x}
-				y={bar.y}
-				width={bar.width}
-				height={bar.height}
-				fill={series[bar.seriesIndex]?.color}
-				opacity={context.opacityOf(bar.seriesIndex)}
-				shape-rendering="crispEdges"
-				class="bar"
-			/>
-		{/each}
-	{/each}
-	{#each totals as total, index (index)}
-		{#if total > 0 && (every || (labels !== 'none' && index === last && !context.scrubbing))}
-			<text x={context.xAt(index)} y={context.yAt(total) - 6} text-anchor="middle" class="total"
-				>{formatValue(total)}</text
-			>
-		{/if}
-	{/each}
+{#snippet logo({ props, index }: { props: { x?: number | string; y?: number | string }; index: number })}
+	{@const datum = data[index]}
+	{#if xMark && datum !== undefined}
+		<foreignObject
+			x={Number(props.x) - markSize / 2}
+			y={Number(props.y)}
+			width={markSize}
+			height={markSize}
+		>
+			<span class="grid size-6 place-items-center">{@render xMark(datum)}</span>
+		</foreignObject>
+	{/if}
 {/snippet}
 
-<CartesianChart
-	{data}
-	{x}
-	{series}
-	scale={niceScale(totals)}
-	layout="band"
-	{height}
-	{formatValue}
-	pointsAt={(index, context) => barsAt(index, context)}
-	{marks}
-	{legend}
-	{xMark}
-	{ariaLabel}
-/>
-
-<style>
-	.bar {
-		transition: opacity 200ms ease-out;
-	}
-	.total {
-		fill: var(--foreground);
-		font-family: var(--theme-font-sans);
-		font-size: 0.8125rem;
-		font-weight: 500;
-		font-variant-numeric: tabular-nums;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.bar {
-			transition: none;
-		}
-	}
-</style>
+<ChartFrame {rows} {series} {context} {height} {formatValue} {ariaLabel}>
+	<BarChart
+		bind:context
+		data={rows}
+		x="x"
+		yDomain={[scale.min, scale.max]}
+		{bandPadding}
+		series={plotSeries(rows, series)}
+		rule={false}
+		padding={{ top: labels ? 20 : 8, right: 0, bottom: xMark ? markSize + 8 : 'auto', left: 'auto' }}
+		onResize={(size) => (width = size.width)}
+		props={{
+			bars: { stroke: 'none', radius: 6 },
+			highlight: { area: { fill: 'none' } },
+			xAxis: {
+				tickOcclusion: xMark ? false : { padding: 8 },
+				format: (at: number) => rows[at]?.label ?? '',
+				tickLabel: xMark ? logo : undefined
+			},
+			yAxis: { ticks: [...scale.ticks], format: formatValue }
+		}}
+	>
+		{#snippet belowMarks()}<Highlight area={{ class: 'fill-muted' }} />{/snippet}
+		{#snippet aboveMarks()}
+			{#if labels && band >= labelRoom}
+				<Labels
+					seriesKey="s0"
+					data={rows.filter((row) => row.values[0])}
+					offset={6}
+					format={formatValue}
+					class="font-medium"
+				/>
+			{/if}
+		{/snippet}
+		{#snippet tooltip()}<ChartReadout {rows} {formatValue} />{/snippet}
+	</BarChart>
+</ChartFrame>

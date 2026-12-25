@@ -3,7 +3,9 @@
 	// switch, where you are, the search box, and Feedback, Docs and Support.
 	import { BookOpen, MessageCircle, PanelLeft, Search } from '@lucide/svelte';
 	import { page } from '$app/state';
+	import * as Breadcrumb from '@openpost/ui/components/breadcrumb';
 	import { Button } from '@openpost/ui/components/button';
+	import { Kbd } from '@openpost/ui/components/kbd';
 	import * as Sidebar from '@openpost/ui/components/sidebar';
 	import { isConfinedApprover } from '#lib/app-navigation.ts';
 	import { commandPalette } from '#lib/components/command-palette/palette-store.svelte.ts';
@@ -26,39 +28,42 @@
 	class="hidden h-14 shrink-0 items-center gap-2 border-b bg-background px-3 md:flex"
 	data-testid="top-bar"
 >
-	<button
-		type="button"
-		class="grid size-8 shrink-0 place-items-center rounded-[4px] text-muted-foreground hover:bg-navigation-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+	<Button
+		variant="ghost"
+		size="icon"
 		aria-label={m.common_toggle_sidebar()}
 		aria-expanded={sidebar.open}
 		title={m.common_toggle_sidebar()}
 		data-testid="sidebar-collapse"
 		onclick={() => sidebar.toggle()}
 	>
-		<PanelLeft class="size-4 rtl:-scale-x-100" aria-hidden="true" />
-	</button>
+		<PanelLeft class="rtl:-scale-x-100" aria-hidden="true" />
+	</Button>
 	<!-- The page's own heading says the same to a screen reader. -->
-	<p
-		class="min-w-0 flex-1 truncate text-sm font-medium"
-		aria-hidden="true"
-		data-testid="top-bar-title"
-	>
-		{#if section}<span class="font-normal text-muted-foreground">{`${section.label()} / `}</span
-			>{/if}{title}
-	</p>
+	<Breadcrumb.Root class="min-w-0 flex-1" aria-hidden="true" data-testid="top-bar-title">
+		<Breadcrumb.List class="flex-nowrap">
+			{#if section}
+				<Breadcrumb.Item class="shrink-0">{section.label()}</Breadcrumb.Item>
+				<Breadcrumb.Separator />
+			{/if}
+			<Breadcrumb.Item class="min-w-0">
+				<Breadcrumb.Page class="truncate">{title}</Breadcrumb.Page>
+			</Breadcrumb.Item>
+		</Breadcrumb.List>
+	</Breadcrumb.Root>
 	<div class="flex shrink-0 items-center gap-1.5">
 		{#if searchable}
-			<button
-				type="button"
-				class="flex h-8 w-56 items-center gap-2 border bg-card px-2.5 text-sm text-muted-foreground hover:bg-navigation-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-lg:w-40"
+			<Button
+				variant="outline"
+				class="w-56 justify-start pe-1.5 font-normal text-muted-foreground max-lg:w-40"
 				aria-haspopup="dialog"
 				data-testid="top-bar-search"
 				onclick={() => commandPalette.open()}
 			>
-				<Search class="size-4 shrink-0" aria-hidden="true" />
+				<Search aria-hidden="true" />
 				<span class="min-w-0 flex-1 truncate text-start">{m.common_search()}</span>
-				<kbd class="font-sans text-xs">{formatShortcut('mod+k')}</kbd>
-			</button>
+				<Kbd>{formatShortcut('mod+k')}</Kbd>
+			</Button>
 		{/if}
 		<FeedbackButton />
 		<Button variant="outline" href={DOCS_URL} target="_blank" rel="noopener">

@@ -43,7 +43,6 @@
 		{#if newHref}
 			<Drawer.Footer>
 				<Button
-					variant="focal"
 					href={newHref}
 					onclick={(event: MouseEvent) => {
 						onnew(event);

@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { toUserMessage } from '#lib/errors.ts';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Button } from '@openpost/ui/components/button';
 	import type { OIDCProvider } from '#lib/api/client.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { currentArrival } from '#lib/postmovo/sign-up-origin.ts';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	let {
 		providers,
@@ -64,7 +65,7 @@ light provider buttons that each name only the provider. -->
 				onclick={() => void start(provider)}
 			>
 				{#if loadingProviderID === provider.id}
-					<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+					<Spinner />
 				{:else if provider.id === 'google'}
 					<svg class="size-5" viewBox="0 0 18 18" aria-hidden="true">
 						<path

@@ -2,6 +2,7 @@
 	// A post waiting for approval beside the list: who sent it with what words,
 	// how it will look on each network, and the decision at the foot.
 	import { tick } from 'svelte';
+	import * as Card from '@openpost/ui/components/card';
 	import type { PublicationReview } from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Drawer from '@openpost/ui/components/drawer';
@@ -97,9 +98,13 @@
 					{/if}
 					{#if shown.note}
 						<FormSection label={m.review_note()}>
-							<div data-slot="panel" class="p-3">
-								<p dir="auto" class="[overflow-wrap:anywhere] whitespace-pre-wrap">{shown.note}</p>
-							</div>
+							<Card.Root size="sm">
+								<Card.Content>
+									<p dir="auto" class="[overflow-wrap:anywhere] whitespace-pre-wrap">
+										{shown.note}
+									</p>
+								</Card.Content>
+							</Card.Root>
 						</FormSection>
 					{/if}
 					<PublicationReviewPreview publication={shown.snapshot} {accounts} approving />
@@ -123,7 +128,7 @@
 						<Button variant="outline" disabled={busy} onclick={askForChanges}
 							>{m.review_request_changes()}</Button
 						>
-						<Button variant="focal" disabled={busy} onclick={() => ondecide('approved')}
+						<Button disabled={busy} onclick={() => ondecide('approved')}
 							>{approveLabel(shown.snapshot)}</Button
 						>
 					</div>

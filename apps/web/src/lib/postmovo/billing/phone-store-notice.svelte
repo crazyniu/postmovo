@@ -17,7 +17,6 @@
 	{#snippet actions()}
 		<Button
 			variant="outline"
-			size="sm"
 			class="[@media(pointer:coarse)]:min-h-11"
 			href={store.href}
 			target="_blank"

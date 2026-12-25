@@ -10,9 +10,9 @@ export function deliveryLabel(delivery: WebhookDelivery): string {
 	return m.activity_status_failed();
 }
 
-export function deliveryTone(delivery: WebhookDelivery): 'success' | 'neutral' | 'destructive' {
+export function deliveryTone(delivery: WebhookDelivery): 'success' | 'secondary' | 'destructive' {
 	if (delivery.status === 'delivered') return 'success';
-	if (delivery.status === 'pending') return 'neutral';
+	if (delivery.status === 'pending') return 'secondary';
 	return 'destructive';
 }
 

@@ -1,45 +1,53 @@
 <script lang="ts" module>
-	import type { HTMLAttributes } from 'svelte/elements';
-	import type { WithElementRef } from '../../utils.js';
+	import { type VariantProps, tv } from 'tailwind-variants';
 
-	export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'destructive';
+	export const badgeVariants = tv({
+		base: 'h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none',
+		variants: {
+			variant: {
+				default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
+				secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80',
+				destructive: 'bg-destructive/10 [a]:hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 text-destructive dark:bg-destructive/20',
+				outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
+				ghost: 'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
+				link: 'text-primary underline-offset-4 hover:underline',
+				// PostMovo: states the library has no colour for.
+				success: 'bg-success text-success-foreground',
+				warning: 'bg-warning text-warning-foreground',
+				info: 'bg-info text-info-foreground',
+			},
+		},
+		defaultVariants: {
+			variant: 'default',
+		},
+	});
 
-	export const badgeToneClasses: Record<BadgeTone, string> = {
-		neutral: 'border-border bg-muted text-foreground',
-		info: 'border-info-foreground/20 bg-info text-info-foreground',
-		success: 'border-success-foreground/20 bg-success text-success-foreground',
-		warning: 'border-warning-foreground/25 bg-warning text-warning-foreground',
-		destructive:
-			'border-action-destructive-foreground/20 bg-action-destructive text-action-destructive-foreground'
-	};
-
-	export type BadgeProps = WithElementRef<HTMLAttributes<HTMLSpanElement>> & {
-		tone?: BadgeTone;
-	};
+	export type BadgeVariant = VariantProps<typeof badgeVariants>['variant'];
 </script>
 
 <script lang="ts">
-	import { cn } from '../../utils.js';
+	import { cn, type WithElementRef } from '../../utils.js';
+	import type { HTMLAnchorAttributes } from 'svelte/elements';
 
 	let {
 		ref = $bindable(null),
+		href,
 		class: className,
-		tone = 'neutral',
+		variant = 'default',
 		children,
 		...restProps
-	}: BadgeProps = $props();
+	}: WithElementRef<HTMLAnchorAttributes> & {
+		variant?: BadgeVariant;
+	} = $props();
 </script>
 
-<span
+<svelte:element
+	this={href ? "a" : "span"}
 	bind:this={ref}
 	data-slot="badge"
-	data-tone={tone}
-	class={cn(
-		'inline-flex items-center rounded-[4px] border px-1.5 py-0.5 text-xs font-medium',
-		badgeToneClasses[tone],
-		className
-	)}
+	{href}
+	class={cn(badgeVariants({ variant }), className)}
 	{...restProps}
 >
 	{@render children?.()}
-</span>
+</svelte:element>

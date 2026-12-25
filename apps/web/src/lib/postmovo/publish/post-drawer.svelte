@@ -91,12 +91,12 @@
 	let content = $state<HTMLElement | null>(null);
 </script>
 
-{#snippet state()}{#if row}<Badge tone={row.tone}>{row.status}</Badge>{/if}{/snippet}
+{#snippet state()}{#if row}<Badge variant={row.tone}>{row.status}</Badge>{/if}{/snippet}
 {#snippet step(label: string, icon: 'chevron-left' | 'chevron-right', go: (() => void) | undefined)}
 	<!-- At either end the button keeps the focus, so the keyboard can turn back. -->
 	<Button
 		variant="ghost"
-		size="icon-xs"
+		size="icon-sm"
 		class={go ? undefined : 'opacity-40'}
 		aria-label={label}
 		title={label}

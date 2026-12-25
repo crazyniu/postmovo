@@ -1,9 +1,8 @@
 <script lang="ts">
 	import type { ComposerWorkspaceSwitchState } from '#lib/composer/session.ts';
-	import { Button } from '@openpost/ui/components/button';
-	import * as Dialog from '@openpost/ui/components/dialog';
+	import { Spinner } from '@openpost/ui/components/spinner';
+	import * as AlertDialog from '@openpost/ui/components/alert-dialog';
 	import { m } from '#lib/paraglide/messages.js';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 
 	interface Props {
 		/** The pending switch; the dialog is open while one exists. */
@@ -18,49 +17,50 @@
 	let { state, editMode, onStay, onDiscard, onSave }: Props = $props();
 </script>
 
-<Dialog.Root
+<AlertDialog.Root
 	open={state !== null}
 	onOpenChange={(open) => {
 		if (!open && state && !state.intent) onStay();
 	}}
 >
-	<Dialog.Content class="sm:max-w-lg" data-testid="composer-workspace-switch-dialog">
-		<Dialog.Header>
-			<Dialog.Title>{m.compose_workspace_switch_title()}</Dialog.Title>
-			<Dialog.Description>
+	<AlertDialog.Content
+		class="data-[size=default]:sm:max-w-lg"
+		data-testid="composer-workspace-switch-dialog"
+	>
+		<AlertDialog.Header>
+			<AlertDialog.Title>{m.compose_workspace_switch_title()}</AlertDialog.Title>
+			<AlertDialog.Description>
 				{m.compose_workspace_switch_body({
 					workspace: state?.toWorkspaceName ?? ''
 				})}
-			</Dialog.Description>
-		</Dialog.Header>
+			</AlertDialog.Description>
+		</AlertDialog.Header>
 		{#if state?.error}
 			<p class="text-sm text-destructive" role="alert">{state.error}</p>
 		{/if}
-		<Dialog.Footer class="gap-2 sm:justify-between">
-			<Button type="button" variant="ghost" onclick={onStay} disabled={Boolean(state?.intent)}>
+		<AlertDialog.Footer class="gap-2 sm:justify-between">
+			<AlertDialog.Cancel variant="ghost" disabled={Boolean(state?.intent)}>
 				{m.compose_workspace_switch_stay()}
-			</Button>
+			</AlertDialog.Cancel>
 			<div class="flex flex-col-reverse gap-2 sm:flex-row">
-				<Button
-					type="button"
+				<AlertDialog.Action
 					variant="destructive"
 					onclick={onDiscard}
 					disabled={Boolean(state?.intent)}
 				>
 					{m.compose_workspace_switch_discard()}
-				</Button>
-				<Button
-					type="button"
+				</AlertDialog.Action>
+				<AlertDialog.Action
 					onclick={onSave}
 					disabled={Boolean(state?.intent)}
 					aria-busy={state?.intent === 'save'}
 				>
 					{#if state?.intent === 'save'}
-						<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+						<Spinner />
 					{/if}
 					{editMode ? m.common_save_changes() : m.common_save_draft()}
-				</Button>
+				</AlertDialog.Action>
 			</div>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

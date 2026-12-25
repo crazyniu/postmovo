@@ -55,7 +55,7 @@
 			publication,
 			channels: [],
 			status: gone || publicationStatusLabel(publication.status),
-			tone: gone ? 'neutral' : postTone(publication.status),
+			tone: gone ? 'secondary' : postTone(publication.status),
 			at: postDate(publication),
 			error: '',
 			warning: ''

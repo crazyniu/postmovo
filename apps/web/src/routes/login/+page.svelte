@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { toUserMessage } from '#lib/errors.ts';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { auth } from '#lib/stores/auth.ts';
-	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Button } from '@openpost/ui/components/button';
@@ -289,7 +290,6 @@
 				<Button
 					type="button"
 					variant="outline"
-					size="sm"
 					onclick={() =>
 						void Promise.all([authConfigurationQuery.refetch(), oidcProvidersQuery.refetch()])}
 				>
@@ -309,7 +309,7 @@
 					disabled={isLoading}
 				>
 					{#if isLoading}
-						<ProtectedIcon icon="loading" class="h-4 w-4 animate-spin motion-reduce:animate-none" />
+						<Spinner class="h-4 w-4" />
 						{m.auth_login_passkey_loading()}
 					{:else}
 						<ThemeIcon role="key" class="h-4 w-4" />
@@ -340,10 +340,7 @@
 						class="w-full gap-2"
 					>
 						{#if isLoading}
-							<ProtectedIcon
-								icon="loading"
-								class="h-4 w-4 animate-spin motion-reduce:animate-none"
-							/>
+							<Spinner class="h-4 w-4" />
 							{m.common_verifying()}
 						{:else}
 							<ThemeIcon role="security" class="h-4 w-4" />
@@ -376,10 +373,7 @@
 						class="w-full gap-2"
 					>
 						{#if isLoading}
-							<ProtectedIcon
-								icon="loading"
-								class="h-4 w-4 animate-spin motion-reduce:animate-none"
-							/>
+							<Spinner class="h-4 w-4" />
 							{m.common_verifying()}
 						{:else}
 							<ThemeIcon role="security" class="h-4 w-4" />
@@ -448,9 +442,9 @@
 				autocomplete="current-password"
 			/>
 
-			<Button type="submit" variant="focal" disabled={isLoading} class="mt-4 w-full gap-2">
+			<Button type="submit" disabled={isLoading} class="mt-4 w-full gap-2">
 				{#if isLoading}
-					<ProtectedIcon icon="loading" class="h-4 w-4 animate-spin motion-reduce:animate-none" />
+					<Spinner class="h-4 w-4" />
 					{m.auth_login_loading()}
 				{:else}
 					{m.common_sign_in()}

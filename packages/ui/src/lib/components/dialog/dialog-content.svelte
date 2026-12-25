@@ -62,7 +62,7 @@
 		data-slot="dialog-content"
 		onOpenAutoFocus={handleOpenAutoFocus}
 		class={cn(
-			'fixed inset-x-0 z-50 mx-auto grid w-full gap-4 overflow-y-auto overscroll-contain bg-background p-4 text-xs/relaxed ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+			'fixed inset-x-0 z-50 mx-auto grid w-full gap-4 overflow-y-auto overscroll-contain bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
 			mobileLayouts[mobileLayout],
 			'sm:max-w-sm',
 			className
@@ -77,7 +77,7 @@
 				{#snippet child({ props })}
 					<Button
 						variant="ghost"
-						class="absolute top-2 end-2 min-h-11 min-w-11 sm:min-h-8 sm:min-w-8"
+						class="absolute top-2 end-2"
 						size="icon-sm"
 						{...props}
 					>

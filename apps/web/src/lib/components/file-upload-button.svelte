@@ -1,8 +1,9 @@
 <!-- An outline button that opens the file chooser; replaces the browser's raw file input. -->
 <script lang="ts">
 	import { buttonVariants } from '@openpost/ui/components/button';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { Input } from '@openpost/ui/components/input';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 
 	let {
 		id,
@@ -27,17 +28,16 @@
 </script>
 
 <label
-	data-action-intent="ordinary"
 	aria-disabled={disabled || busy || undefined}
 	class={[
 		buttonVariants({ variant: 'outline' }),
-		'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+		'has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
 		disabled || busy ? 'pointer-events-none cursor-not-allowed opacity-50' : 'cursor-pointer',
 		className
 	]}
 >
 	{#if busy}
-		<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+		<Spinner />
 	{:else}
 		<ThemeIcon role="upload" class="size-4" />
 	{/if}

@@ -1,6 +1,6 @@
 import { m } from '#lib/paraglide/messages.js';
 
-export type PublicationStatusTone = 'neutral' | 'info' | 'success' | 'destructive';
+export type PublicationStatusTone = 'secondary' | 'info' | 'success' | 'destructive';
 
 export function publicationStatusLabel(status: string): string {
 	switch (status) {
@@ -33,7 +33,7 @@ export function publicationStatusTone(status: string): PublicationStatusTone {
 		case 'ready':
 			return 'info';
 		default:
-			return 'neutral';
+			return 'secondary';
 	}
 }
 

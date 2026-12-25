@@ -1,5 +1,6 @@
 <script lang="ts">
 	// An id for the API and for support: short on the page, whole when copied.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { copyText } from './copy.ts';
 
@@ -13,10 +14,9 @@
 	}
 </script>
 
-<button
-	type="button"
-	class="rounded-sm font-mono text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+<CellButton
+	class="font-mono text-muted-foreground hover:text-foreground"
 	aria-label={`${label}: ${id}`}
 	title={label}
-	onclick={copy}>{short}</button
+	onclick={copy}>{short}</CellButton
 >

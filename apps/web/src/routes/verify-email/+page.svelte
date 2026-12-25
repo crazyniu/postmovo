@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { ThemeIcon, ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { Spinner } from '@openpost/ui/components/spinner';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { resolve } from '$app/paths';
 	import { resolveAppPath } from '#lib/app-path.ts';
 	import { page } from '$app/state';
@@ -165,7 +166,7 @@
 				disabled={!canVerify || isVerifying || isResending}
 			>
 				{#if isVerifying}
-					<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+					<Spinner />
 					{m.common_verifying()}
 				{:else}
 					{m.auth_verify_email_submit()}
@@ -181,7 +182,7 @@
 			onclick={() => void resend()}
 		>
 			{#if isResending}
-				<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+				<Spinner />
 				{m.auth_forgot_loading()}
 			{:else if resendSeconds > 0}
 				{m.auth_verify_email_resend_in({ seconds: resendSeconds })}

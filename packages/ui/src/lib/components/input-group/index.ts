@@ -1,5 +1,6 @@
-import Root from "./input-group.svelte";
 import Addon from "./input-group-addon.svelte";
+import Button from "./input-group-button.svelte";
 import Input from "./input-group-input.svelte";
+import Root from "./input-group.svelte";
 
-export { Root, Addon, Input };
+export { Addon, Button, Input, Root };

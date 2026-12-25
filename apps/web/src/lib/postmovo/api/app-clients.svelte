@@ -1,6 +1,7 @@
 <script lang="ts">
 	// OAuth clients a developer registers so that other people can connect their
 	// PostMovo accounts to the developer's app. The plan decides how many.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Button } from '@openpost/ui/components/button';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -102,11 +103,7 @@
 </script>
 
 {#snippet nameCell(client: AppClient)}
-	<button
-		type="button"
-		class="block max-w-full truncate rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		onclick={() => show(client)}>{client.name}</button
-	>
+	<CellButton onclick={() => show(client)}>{client.name}</CellButton>
 {/snippet}
 {#snippet idCell(client: AppClient)}
 	<ShortId id={client.client_id} label={m.settings_sso_client_id()} />

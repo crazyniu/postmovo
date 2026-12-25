@@ -84,7 +84,7 @@
 				<CopyLine value={link.url} label={m.postmovo_team_invite_link()} />
 			</div>
 			<Dialog.Footer>
-				<Button variant="focal" onclick={() => (open = false)}>{m.common_done()}</Button>
+				<Button onclick={() => (open = false)}>{m.common_done()}</Button>
 			</Dialog.Footer>
 		{:else}
 			<form class="grid gap-4" novalidate onsubmit={send}>
@@ -126,7 +126,7 @@
 					<Button type="button" variant="outline" onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
-					<Button type="submit" variant="focal" disabled={busy || !email.trim()}>
+					<Button type="submit" disabled={busy || !email.trim()}>
 						<ThemeIcon role="send" class="size-4" />{m.settings_send_invite()}
 					</Button>
 				</Dialog.Footer>

@@ -60,11 +60,11 @@
 
 {#snippet pageBody()}
 	{#if navigation}
-		<div data-slot="page-navigation" data-theme-type="body" class="min-w-0 empty:hidden">
+		<div data-slot="page-navigation" class="min-w-0 empty:hidden">
 			{@render navigation()}
 		</div>
 	{/if}
-	<div data-slot="page-content" data-theme-type="body" class="min-w-0" aria-busy={loading}>
+	<div data-slot="page-content" class="min-w-0" aria-busy={loading}>
 		{#if loading && loadingPlaceholder.current}
 			<PageLoading
 				layout={loadingLayout}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Label } from '@openpost/ui/components/label';
+	import * as Field from '@openpost/ui/components/field';
 	import FieldFeedback from '#lib/components/field-feedback.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -41,17 +41,17 @@
 	const invalid = $derived<true | undefined>(errorVisible ? true : undefined);
 </script>
 
-<div class="space-y-2 {className}">
-	<Label for={id}>
+<Field.Root class={className} data-invalid={invalid}>
+	<Field.Label for={id}>
 		{label}{#if required}
 			<span class="text-destructive" aria-hidden="true">*</span><span class="sr-only">
 				{m.common_this_field_is_required()}</span
 			>
 		{/if}
-	</Label>
+	</Field.Label>
 	{@render children({ id, describedBy, invalid })}
 	{#if description}
-		<p id={descriptionId} class="text-xs leading-5 text-muted-foreground">{description}</p>
+		<Field.Description id={descriptionId}>{description}</Field.Description>
 	{/if}
 	<FieldFeedback id={feedbackId} {error} {touched} />
-</div>
+</Field.Root>

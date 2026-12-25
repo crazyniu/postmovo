@@ -387,7 +387,7 @@
 				/>
 				<ApiButton page="posts" />
 				{#if canEdit}
-					<Button variant="focal" onclick={newPost} data-testid="posts-new">
+					<Button onclick={newPost} data-testid="posts-new">
 						<ThemeIcon role="add" class="size-4" />{m.common_create_post()}
 					</Button>
 				{/if}
@@ -398,9 +398,7 @@
 	{#if lists.failed && view === 'list'}
 		<InlineNotice tone="error" message={m.activity_failed_posts()}>
 			{#snippet actions()}
-				<Button variant="outline" size="sm" onclick={() => lists.refetch()}
-					>{m.common_refresh()}</Button
-				>
+				<Button variant="outline" onclick={() => lists.refetch()}>{m.common_refresh()}</Button>
 			{/snippet}
 		</InlineNotice>
 	{/if}

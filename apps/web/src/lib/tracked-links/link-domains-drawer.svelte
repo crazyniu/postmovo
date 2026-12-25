@@ -183,7 +183,6 @@
 							scopeKey={`${type}:${item.label}`}
 							errorMessage={m.interaction_copy_failed()}
 							variant="ghost"
-							size="sm"
 						/>
 					</div>
 				</div>
@@ -212,11 +211,11 @@
 										<bdi dir="ltr">{domain.hostname}</bdi>
 									</p>
 									{#if domain.hostname === library.default_domain}
-										<Badge>{m.social_set_default()}</Badge>
+										<Badge variant="secondary">{m.social_set_default()}</Badge>
 									{:else if domain.status === 'pending'}
-										<Badge tone="warning">{m.settings_sso_unverified()}</Badge>
+										<Badge variant="warning">{m.settings_sso_unverified()}</Badge>
 									{:else if domain.status === 'disabled'}
-										<Badge>{m.settings_value_disabled()}</Badge>
+										<Badge variant="secondary">{m.settings_value_disabled()}</Badge>
 									{/if}
 								</div>
 								{#if menu.length}
@@ -245,11 +244,8 @@
 										label={m.links_domain_copy_records()}
 										errorMessage={m.interaction_copy_failed()}
 										variant="outline"
-										size="sm"
 									/>
 									<AsyncActionButton
-										intent="primary"
-										size="sm"
 										state={busy === `verify:${domain.hostname}` ? 'pending' : 'idle'}
 										disabled={Boolean(busy)}
 										label={m.settings_sso_verify()}
@@ -264,8 +260,6 @@
 											: m.links_domain_default_missing()}
 									</p>
 									<AsyncActionButton
-										intent="primary"
-										size="sm"
 										state={busy === `default:${domain.hostname}` ? 'pending' : 'idle'}
 										disabled={Boolean(busy)}
 										label={m.links_domain_make_default()}

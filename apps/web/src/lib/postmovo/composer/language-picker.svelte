@@ -54,7 +54,6 @@
 			<Button
 				type="button"
 				variant="outline"
-				size="sm"
 				aria-label={m.compose_remove_tag({ tag: nameOf(code) })}
 				onclick={() => onChange(chosen.filter((item) => item !== code).join(', '))}
 			>

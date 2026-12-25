@@ -2,7 +2,7 @@
 	// What can be done about one network of a post: try again, sign in again,
 	// approve its video, or how its deletion from the network stands.
 	import { Button } from '@openpost/ui/components/button';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import type { SocialAccount } from '#lib/api/client.ts';
 	import { triesAgain } from '#lib/delivery-outcome.ts';
 	import { deliveryNeedsEdit, deliveryRecoveryAction } from '#lib/delivery-presentation.ts';
@@ -54,14 +54,11 @@
 		{#if signIn || needsEdit || recovery === 'retry'}
 			<div class="flex flex-wrap gap-2">
 				{#if signIn}
-					<Button variant="focal" size="sm" onclick={signIn}
-						>{m.postmovo_publish_reconnect_channel()}</Button
-					>
+					<Button onclick={signIn}>{m.postmovo_publish_reconnect_channel()}</Button>
 				{/if}
 				{#if needsEdit}
 					<Button
 						variant="outline"
-						size="sm"
 						onclick={() => void commands.editAndRetry(publication, rendition)}
 						>{m.publication_delivery_edit_retry()}</Button
 					>
@@ -69,7 +66,6 @@
 					<!-- After signing in again the same post can go out. -->
 					<Button
 						variant="outline"
-						size="sm"
 						disabled={commands.busy !== ''}
 						onclick={() => void commands.retry(publication, rendition)}
 						>{m.publication_delivery_retry()}</Button
@@ -83,10 +79,7 @@
 {:else if presence !== 'live'}
 	<p class="flex items-center gap-1.5 text-muted-foreground" data-testid="network-presence">
 		{#if presence === 'deleting'}
-			<ProtectedIcon
-				icon="loading"
-				class="size-3.5 animate-spin motion-reduce:animate-none"
-			/>{m.postmovo_deleting_from_network({ network })}
+			<Spinner class="size-3.5" />{m.postmovo_deleting_from_network({ network })}
 		{:else if presence === 'deleted'}
 			{at
 				? m.postmovo_deleted_from_network_at({ network, time: formatDateTime(at) })

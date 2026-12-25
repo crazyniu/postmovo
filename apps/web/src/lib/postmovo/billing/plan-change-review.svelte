@@ -98,13 +98,12 @@
 			<InlineNotice tone="error" message={failure}>
 				{#snippet actions()}
 					{#if !change}
-						<Button variant="outline" size="sm" onclick={load}>{m.common_retry()}</Button>
+						<Button variant="outline" onclick={load}>{m.common_retry()}</Button>
 					{/if}
 				{/snippet}
 			</InlineNotice>
 		{/if}
 		<Button
-			variant="focal"
 			class="mt-auto min-h-11 w-full text-sm"
 			disabled={!change || changing}
 			onclick={confirm}

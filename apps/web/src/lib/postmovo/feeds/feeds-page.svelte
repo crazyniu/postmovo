@@ -178,10 +178,10 @@
 	>{/snippet}
 {#snippet use(item: FeedItem)}
 	<span class="inline-flex gap-1">
-		<Button variant="outline" size="sm" disabled={Boolean(busy)} onclick={() => saveIdea(item)}
+		<Button variant="outline" disabled={Boolean(busy)} onclick={() => saveIdea(item)}
 			>{m.postmovo_feeds_save_idea()}</Button
 		>
-		<Button variant="outline" size="sm" disabled={Boolean(busy)} onclick={() => createPost(item)}
+		<Button variant="outline" disabled={Boolean(busy)} onclick={() => createPost(item)}
 			>{m.common_create_post()}</Button
 		>
 	</span>
@@ -226,7 +226,7 @@
 				]}
 			/>
 		{/if}
-		<Button variant="focal" onclick={() => (addOpen = true)}>
+		<Button onclick={() => (addOpen = true)}>
 			<ThemeIcon role="add" class="size-4" />{m.postmovo_feeds_add()}
 		</Button>
 	</Toolbar.Root>

@@ -51,7 +51,7 @@
 	}
 
 	const tabClass =
-		'flex min-h-[var(--theme-touch-target)] w-full flex-col items-center justify-center gap-1 rounded-md px-1 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+		'flex min-h-[var(--theme-touch-target)] w-full flex-col items-center justify-center gap-1 rounded-md px-1 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 </script>
 
 <nav
@@ -67,7 +67,6 @@
 			<li>
 				<a
 					href={resolveAppPath('/home')}
-					data-theme-navigation-item
 					data-active={homeActive}
 					class={[tabClass, homeActive ? 'text-primary' : 'text-muted-foreground']}
 					aria-current={homeActive ? 'page' : undefined}
@@ -84,7 +83,6 @@
 			<li>
 				<a
 					href={resolveAppPath(id === 'publications' ? publicationView.href : item.href)}
-					data-theme-navigation-item
 					data-active={active}
 					class={[tabClass, active ? 'text-primary' : 'text-muted-foreground']}
 					aria-current={active ? 'page' : undefined}
@@ -103,7 +101,6 @@
 						<button
 							{...props}
 							type="button"
-							data-theme-navigation-item
 							data-active={moreActive}
 							class={[tabClass, moreActive ? 'text-primary' : 'text-muted-foreground']}
 							aria-current={moreActive ? 'page' : undefined}

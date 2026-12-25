@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Button } from '@openpost/ui/components/button';
-	import { Input } from '@openpost/ui/components/input';
+	import * as InputGroup from '@openpost/ui/components/input-group';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { cn } from '#lib/utils.ts';
 
@@ -19,38 +18,22 @@
 		clearLabel = label,
 		class: className
 	}: Props = $props();
-
-	const clearShown = $derived(value !== '');
 </script>
 
-<div class={cn('relative min-w-0', onclear && 'list-search-field', className)}>
-	<ThemeIcon
-		role="search"
-		class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-	/>
-	<Input
+<InputGroup.Root class={cn('min-w-0', className)}>
+	<InputGroup.Addon><ThemeIcon role="search" /></InputGroup.Addon>
+	<InputGroup.Input
 		type="search"
 		bind:value
 		placeholder={label}
 		aria-label={label}
-		class={cn('ps-9', onclear && clearShown && 'pe-10')}
+		class={onclear && '[&::-webkit-search-cancel-button]:hidden'}
 	/>
-	{#if onclear && clearShown}
-		<Button
-			type="button"
-			variant="ghost"
-			size="icon-sm"
-			class="absolute end-0.5 top-1/2 -translate-y-1/2"
-			aria-label={clearLabel}
-			onclick={onclear}
-		>
-			<ThemeIcon role="close" class="size-4" />
-		</Button>
+	{#if onclear && value !== ''}
+		<InputGroup.Addon align="inline-end">
+			<InputGroup.Button size="icon-xs" aria-label={clearLabel} onclick={onclear}>
+				<ThemeIcon role="close" />
+			</InputGroup.Button>
+		</InputGroup.Addon>
 	{/if}
-</div>
-
-<style>
-	.list-search-field :global(input::-webkit-search-cancel-button) {
-		display: none;
-	}
-</style>
+</InputGroup.Root>

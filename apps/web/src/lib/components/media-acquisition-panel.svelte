@@ -1,5 +1,6 @@
 <script lang="ts">
 	import TruncatedText from '#lib/components/truncated-text.svelte';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { untrack } from 'svelte';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
@@ -438,7 +439,7 @@
 		<button
 			type="button"
 			class={[
-				'group flex w-full items-center justify-center rounded-2xl border border-dashed text-center transition-[border-color,background-color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-ring',
+				'group flex w-full items-center justify-center rounded-2xl border border-dashed text-center transition-[border-color,background-color,transform] duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
 				queue.length > 0 ? 'min-h-16 gap-3 px-4 py-3' : 'min-h-52 flex-col px-5 py-8',
 				dragging
 					? 'scale-[1.005] border-primary bg-primary/7'
@@ -502,7 +503,7 @@
 						</p>
 					</div>
 					{#if successfulCount > 0}
-						<Button variant="ghost" size="sm" onclick={clearFinished} disabled={busy}>
+						<Button variant="ghost" onclick={clearFinished} disabled={busy}>
 							{m.common_clear_finished()}
 						</Button>
 					{/if}
@@ -566,7 +567,6 @@
 										class="mt-2"
 										fraction={item.progressIndeterminate ? null : item.progress}
 										label={`${item.file.name}: ${uploadStage(item)}`}
-										phase={item.stage}
 									/>
 								{/if}
 							</div>
@@ -574,7 +574,7 @@
 								{#if item.status === 'uploading'}
 									<Button
 										variant="ghost"
-										size="icon-sm"
+										size="icon"
 										onclick={() => cancelUpload(item.id)}
 										aria-label={m.video_upload_cancel()}
 									>
@@ -591,7 +591,7 @@
 								{:else if item.status === 'error' && !validateFile(item.file)}
 									<Button
 										variant="ghost"
-										size="icon-sm"
+										size="icon"
 										onclick={() => retryItem(item.id)}
 										aria-label={m.common_retry()}
 									>
@@ -601,7 +601,7 @@
 								{#if item.status !== 'uploading'}
 									<Button
 										variant="ghost"
-										size="icon-sm"
+										size="icon"
 										onclick={() => removeItem(item.id)}
 										aria-label={m.media_upload_remove({ name: item.file.name })}
 									>
@@ -618,10 +618,7 @@
 		{#if readyCount > 0 && !busy}
 			<div class="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 bg-background py-2">
 				<Button onclick={uploadReady} disabled={readyCount === 0 || !workspaceId}>
-					{#if busy}<ProtectedIcon
-							icon="loading"
-							class="size-4 animate-spin motion-reduce:animate-none"
-						/>{:else}<ThemeIcon role="upload" />{/if}
+					{#if busy}<Spinner />{:else}<ThemeIcon role="upload" />{/if}
 					{readyCount === 1
 						? m.media_upload_one_file_action()
 						: m.media_upload_files_action({ count: readyCount })}
@@ -634,7 +631,7 @@
 		<CameraCapture onCapture={capturePhoto} />
 		{#if busy}
 			<p class="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status">
-				<ProtectedIcon icon="loading" class="size-4 animate-spin motion-reduce:animate-none" />
+				<Spinner />
 				{m.common_uploading()}
 			</p>
 		{/if}

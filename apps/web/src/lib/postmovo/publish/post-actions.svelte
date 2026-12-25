@@ -70,7 +70,7 @@
 	{/if}
 {/if}
 {#if commands.editable(publication)}
-	<Button variant="focal" onclick={() => commands.edit(publication)}
+	<Button onclick={() => commands.edit(publication)}
 		><ThemeIcon role="edit" class="size-4" />{m.common_edit()}</Button
 	>
 {/if}

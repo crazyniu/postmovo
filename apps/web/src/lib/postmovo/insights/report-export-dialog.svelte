@@ -173,15 +173,13 @@
 						onchange={chooseLogo}
 						data-testid="report-logo-input"
 					/>
-					<Button type="button" variant="outline" size="sm" onclick={() => fileInput?.click()}>
+					<Button type="button" variant="outline" onclick={() => fileInput?.click()}>
 						<ThemeIcon role="upload" class="size-4" />{logo
 							? m.common_replace()
 							: m.common_upload()}
 					</Button>
 					{#if logo}
-						<Button type="button" variant="ghost" size="sm" onclick={removeLogo}
-							>{m.common_remove()}</Button
-						>
+						<Button type="button" variant="ghost" onclick={removeLogo}>{m.common_remove()}</Button>
 					{/if}
 				</div>
 			</div>
@@ -202,7 +200,7 @@
 				<Button type="button" variant="outline" onclick={() => (open = false)}
 					>{m.common_cancel()}</Button
 				>
-				<Button type="submit" variant="focal" disabled={busy || !name.trim()}>
+				<Button type="submit" disabled={busy || !name.trim()}>
 					<ThemeIcon role="download" class="size-4" />{m.postmovo_report_download()}
 				</Button>
 			</Dialog.Footer>

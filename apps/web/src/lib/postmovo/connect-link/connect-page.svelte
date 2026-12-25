@@ -160,15 +160,13 @@
 
 	<div class="grid gap-4" data-testid="connect-page" data-status={data?.status ?? loadFailure}>
 		{#if loadFailure === 'error'}
-			<Button variant="focal" class="min-h-11 w-full" onclick={load}>{m.common_retry()}</Button>
+			<Button class="min-h-11 w-full" onclick={load}>{m.common_retry()}</Button>
 		{:else if data?.status === 'expired'}
-			<Button variant="focal" class="min-h-11 w-full" onclick={goBack}
+			<Button class="min-h-11 w-full" onclick={goBack}
 				>{m.postmovo_connect_back({ site: host })}</Button
 			>
 		{:else if data?.status === 'connected'}
-			<Button variant="focal" class="min-h-11 w-full" onclick={goBack}
-				>{m.postmovo_connect_return_now()}</Button
-			>
+			<Button class="min-h-11 w-full" onclick={goBack}>{m.postmovo_connect_return_now()}</Button>
 		{:else if data?.status === 'selecting'}
 			<ul class="max-h-96 divide-y overflow-y-auto rounded-xl border">
 				{#each data.options ?? [] as option (option.id)}
@@ -197,7 +195,6 @@
 			</ul>
 			{#if actionFailure}<InlineNotice tone="error" message={actionFailure} />{/if}
 			<Button
-				variant="focal"
 				class="min-h-11 w-full"
 				disabled={!chosen.length || busy !== ''}
 				onclick={submitChoice}>{m.common_connect()}</Button
@@ -209,12 +206,7 @@
 				</div>
 			{/if}
 			{#if platforms.length === 1}
-				<Button
-					variant="focal"
-					class="min-h-11 w-full"
-					disabled={busy !== ''}
-					onclick={() => start(platforms[0])}
-				>
+				<Button class="min-h-11 w-full" disabled={busy !== ''} onclick={() => start(platforms[0])}>
 					{m.postmovo_connect_continue({ network: getPlatformName(platforms[0]) })}
 				</Button>
 			{:else if platforms.length}
@@ -229,7 +221,6 @@
 							<span class="flex-1 text-sm font-medium">{getPlatformName(platform)}</span>
 							<Button
 								variant="outline"
-								size="sm"
 								disabled={busy !== ''}
 								aria-label={m.postmovo_connect_continue({ network: getPlatformName(platform) })}
 								onclick={() => start(platform)}>{m.common_connect()}</Button

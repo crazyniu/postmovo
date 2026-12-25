@@ -3,6 +3,7 @@
 	// a "…" menu. Clicking a row opens it; its first cell holds a button that
 	// does the same for the keyboard.
 	import { Checkbox } from '@openpost/ui/components/checkbox';
+	import { Button } from '@openpost/ui/components/button';
 	import * as Table from '@openpost/ui/components/table';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
@@ -97,10 +98,15 @@
 						aria-sort={column.sort?.on ? 'descending' : undefined}
 					>
 						{#if column.sort}
-							<button type="button" data-on={column.sort.on || undefined} onclick={column.sort.run}>
+							<Button
+								variant="ghost"
+								size="sm"
+								class={column.end ? '-me-2.5' : '-ms-2.5'}
+								onclick={column.sort.run}
+							>
 								{column.label}
-								{#if column.sort.on}<ThemeIcon role="arrow-down" class="size-3" />{/if}
-							</button>
+								<ThemeIcon role={column.sort.on ? 'arrow-down' : 'sort'} />
+							</Button>
 						{:else}{column.label}{/if}
 					</Table.Head>
 				{/each}

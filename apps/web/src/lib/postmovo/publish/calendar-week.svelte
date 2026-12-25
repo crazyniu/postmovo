@@ -3,6 +3,7 @@
 	// cover one another stand side by side. A click on a free time to come
 	// starts a post there.
 	import type { Snippet } from 'svelte';
+	import * as Card from '@openpost/ui/components/card';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { CalendarDays } from './calendar-days.ts';
@@ -87,7 +88,7 @@
 	});
 </script>
 
-<div data-slot="calendar" data-view="week" data-testid="calendar-week">
+<Card.Root data-slot="calendar" data-view="week" data-testid="calendar-week">
 	<div data-slot="calendar-head">
 		<div></div>
 		{#each days as day (day)}
@@ -157,4 +158,4 @@
 			</div>
 		{/each}
 	</div>
-</div>
+</Card.Root>

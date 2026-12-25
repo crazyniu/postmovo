@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The last webhook deliveries and AI tool calls in one table. Members without
 	// edit rights have no webhooks, so they see the calls.
+	import CellButton from '#lib/postmovo/kit/cell-button.svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { mcpActivityQueryOptions } from '@openpost/query-catalog';
 	import { Badge } from '@openpost/ui/components/badge';
@@ -136,7 +137,7 @@
 			options: [
 				{ value: 'success', label: m.postmovo_logs_ok() },
 				{ value: 'destructive', label: m.activity_status_failed() },
-				...(webhookWorkspaceId ? [{ value: 'neutral', label: m.common_pending() }] : [])
+				...(webhookWorkspaceId ? [{ value: 'secondary', label: m.common_pending() }] : [])
 			],
 			chosen: filter.tones,
 			onchange: (next) => (filter.tones = next)
@@ -227,16 +228,12 @@
 		{clockFormat.format(at)}
 	</span>
 {/snippet}
-{#snippet statusCell(entry: LogEntry)}<Badge tone={entry.tone}>{entry.status}</Badge>{/snippet}
+{#snippet statusCell(entry: LogEntry)}<Badge variant={entry.tone}>{entry.status}</Badge>{/snippet}
 {#snippet activityCell(entry: LogEntry)}
-	<button
-		type="button"
-		class="flex max-w-full gap-3 rounded-sm font-mono focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-		onclick={() => show(entry)}
-	>
+	<CellButton class="flex gap-3 font-mono" onclick={() => show(entry)}>
 		<span class="shrink-0">{entry.activity}</span>
 		{#if entry.error}<span class="truncate text-muted-foreground">{entry.error}</span>{/if}
-	</button>
+	</CellButton>
 {/snippet}
 {#snippet typeCell(entry: LogEntry)}{logKindLabel(entry.kind)}{/snippet}
 {#snippet sourceCell(entry: LogEntry)}

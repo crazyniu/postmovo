@@ -134,10 +134,10 @@
 				{/snippet}
 			</FormField>
 			<div class="flex flex-wrap gap-2">
-				<Button type="button" variant="outline" size="sm" disabled={busy} onclick={resend}
+				<Button type="button" variant="outline" disabled={busy} onclick={resend}
 					>{m.common_send_a_new_code()}</Button
 				>
-				<Button type="button" variant="ghost" size="sm" disabled={busy} onclick={cancel}
+				<Button type="button" variant="ghost" disabled={busy} onclick={cancel}
 					>{m.settings_cancel_email_change()}</Button
 				>
 			</div>
@@ -146,7 +146,7 @@
 				<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}
 					>{m.common_close()}</Button
 				>
-				<Button type="submit" variant="focal" disabled={busy || code.length !== 6}
+				<Button type="submit" disabled={busy || code.length !== 6}
 					>{m.settings_confirm_email_change()}</Button
 				>
 			</Dialog.Footer>

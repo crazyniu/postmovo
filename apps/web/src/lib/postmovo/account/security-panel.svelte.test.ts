@@ -89,7 +89,10 @@ it('ends this session last when signing out everywhere', async () => {
 	renderPage(SecurityPanel, answers);
 
 	await page.getByTestId('sign-out-everywhere').click();
-	await dialogButton('Sign out everywhere').click();
+	await page
+		.getByRole('alertdialog')
+		.getByRole('button', { name: 'Sign out everywhere', exact: true })
+		.click();
 
 	await expect.poll(() => leave.mock.calls.length).toBe(1);
 	expect(end).toHaveBeenCalledTimes(3);

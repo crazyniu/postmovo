@@ -20,11 +20,11 @@
 	data-size={size}
 	data-cuelume-toggle="toggle"
 	class={cn(
-		"flex w-fit items-center justify-between gap-2 rounded-lg border border-field-border bg-field px-2.5 py-1.5 text-sm whitespace-nowrap text-field-foreground transition-[background-color,border-color] [transition-duration:var(--theme-duration-fast)] [transition-timing-function:var(--theme-easing)] outline-none hover:bg-field-hover focus-visible:border-primary focus-visible:bg-field-focus focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-field-disabled disabled:text-field-disabled-foreground aria-expanded:border-ring aria-expanded:bg-field-focus aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-11 data-[size=sm]:h-11 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 md:data-[size=default]:h-[var(--theme-control-height)] md:data-[size=sm]:h-[var(--theme-compact-control-height)] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 [@media(pointer:coarse)]:h-11",
+		"border-input data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 gap-1.5 rounded-lg border bg-transparent py-2 pe-2 ps-2.5 text-sm transition-colors select-none focus-visible:ring-3 aria-invalid:ring-3 data-[size=default]:h-8 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] *:data-[slot=select-value]:flex *:data-[slot=select-value]:gap-1.5 [&_svg:not([class*='size-'])]:size-4 flex w-fit items-center justify-between whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
 		className
 	)}
 	{...restProps}
 >
 	{@render children?.()}
-	<ThemeIcon role="chevron-down" class="pointer-events-none size-3.5 text-muted-foreground" />
+	<ThemeIcon role="chevron-down" class="text-muted-foreground size-4 pointer-events-none" />
 </SelectPrimitive.Trigger>

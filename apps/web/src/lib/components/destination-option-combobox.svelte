@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { Spinner } from '@openpost/ui/components/spinner';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { Button } from '@openpost/ui/components/button';
 	import * as Command from '@openpost/ui/components/command';
 	import * as Popover from '@openpost/ui/components/popover';
@@ -115,10 +116,7 @@
 					<div
 						class="flex min-h-16 items-center justify-center gap-2 px-3 text-xs text-muted-foreground"
 					>
-						<ProtectedIcon
-							icon="loading"
-							class="size-3.5 animate-spin motion-reduce:animate-none"
-						/>
+						<Spinner class="size-3.5" />
 						{loadingLabel}
 					</div>
 				{:else}

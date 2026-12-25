@@ -158,12 +158,12 @@
 				<ul class={['flex flex-wrap justify-end gap-1.5', !on && 'opacity-50']}>
 					{#each daySlots as slot (slot.id)}
 						<li>
-							<Badge class="tabular-nums">
+							<Badge variant="secondary" class="tabular-nums">
 								{timeName(slot)}
 								{#if canManage}
 									<button
 										type="button"
-										class="-me-1 grid size-4 place-items-center rounded-[4px] hover:bg-navigation-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+										class="-me-1 grid size-4 place-items-center rounded-[4px] outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
 										disabled={saving.busy}
 										aria-label={m.postmovo_channel_remove_time({
 											time: timeName(slot),

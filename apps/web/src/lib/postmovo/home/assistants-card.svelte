@@ -50,7 +50,7 @@
 				</a>
 				<Button
 					variant="ghost"
-					size="icon-sm"
+					size="icon"
 					aria-label={m.postmovo_home_copy_setup_prompt({ agent: agent.name })}
 					title={m.postmovo_home_copy_setup_prompt({ agent: agent.name })}
 					data-testid="home-assistant-copy-{agent.id}"

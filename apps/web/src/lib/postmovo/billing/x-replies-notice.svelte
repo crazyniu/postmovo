@@ -18,14 +18,12 @@
 </script>
 
 {#snippet change()}
-	<Button variant="outline" size="sm" onclick={() => planDialog.show()}
+	<Button variant="outline" onclick={() => planDialog.show()}
 		>{m.settings_instance_change_plan()}</Button
 	>
 {/snippet}
 {#snippet start()}
-	<Button variant="outline" size="sm" onclick={() => (starting = true)}
-		>{m.postmovo_plan_pay_now()}</Button
-	>
+	<Button variant="outline" onclick={() => (starting = true)}>{m.postmovo_plan_pay_now()}</Button>
 {/snippet}
 
 {#if x && x.replies_read >= x.replies_limit}

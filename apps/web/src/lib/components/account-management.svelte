@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { UserFacingError, toUserMessage } from '#lib/errors.ts';
+	import * as Field from '@openpost/ui/components/field';
 	import { onDestroy, untrack } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { auth, type AuthIdentityToken } from '#lib/stores/auth.ts';
@@ -942,7 +943,6 @@
 					{#snippet actions()}
 						<Button
 							variant="outline"
-							size="sm"
 							onclick={() => void loadProviders()}
 							disabled={providersLoading}
 						>
@@ -958,20 +958,19 @@
 					{#snippet actions()}
 						<div class="flex gap-2">
 							{#if lastFailedProvider && providerCanConnect(lastFailedProvider)}
-								<Button size="sm" onclick={() => handleProviderAction(lastFailedProvider!)}>
+								<Button onclick={() => handleProviderAction(lastFailedProvider!)}>
 									{m.common_retry()}
 								</Button>
 							{:else}
 								<Button
 									variant="outline"
-									size="sm"
 									onclick={() => void loadProviders()}
 									disabled={providersLoading}
 								>
 									{m.common_retry()}
 								</Button>
 							{/if}
-							<Button variant="ghost" size="sm" onclick={clearConnectionFailure}>
+							<Button variant="ghost" onclick={clearConnectionFailure}>
 								{m.common_dismiss()}
 							</Button>
 						</div>
@@ -1214,11 +1213,9 @@
 			<Button class="w-full" type="button" onclick={connectDiscordBot}>
 				{m.accounts_connect_discord_bot()}
 			</Button>
-			<p
-				class="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
+			<Field.Separator class="*:data-[slot=field-separator-content]:bg-popover"
+				>{m.accounts_discord_webhook_alternative()}</Field.Separator
 			>
-				{m.accounts_discord_webhook_alternative()}
-			</p>
 		{/if}
 	{/snippet}
 </CredentialConnectDialog>

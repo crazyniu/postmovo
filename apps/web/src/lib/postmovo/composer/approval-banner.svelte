@@ -71,7 +71,7 @@
 					>{/if}
 			{/if}
 			{#snippet actions()}
-				<Button variant="ghost" size="sm" onclick={onOpen}>{status.action}</Button>
+				<Button variant="ghost" onclick={onOpen}>{status.action}</Button>
 			{/snippet}
 		</InlineNotice>
 	</div>

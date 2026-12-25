@@ -99,7 +99,7 @@ export function postRow(
 	return {
 		...row,
 		status: off || publicationStatusLabel(state),
-		tone: off ? 'neutral' : postTone(state),
+		tone: off ? 'secondary' : postTone(state),
 		warning
 	};
 }

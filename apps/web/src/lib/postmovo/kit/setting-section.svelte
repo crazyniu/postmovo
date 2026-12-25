@@ -1,6 +1,7 @@
 <script lang="ts">
 	// A part of Settings: its name, a line about it, and one box of rows.
 	import type { Snippet } from 'svelte';
+	import * as Card from '@openpost/ui/components/card';
 
 	let {
 		id,
@@ -43,6 +44,6 @@
 		</div>
 		{@render tools?.()}
 	</div>
-	<div data-slot="setting-box" data-tone={tone}>{@render children()}</div>
+	<Card.Root data-slot="setting-box" data-tone={tone}>{@render children()}</Card.Root>
 	{@render after?.()}
 </section>

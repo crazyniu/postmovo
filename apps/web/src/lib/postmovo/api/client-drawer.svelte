@@ -131,7 +131,7 @@
 				{/if}
 			</Drawer.Body>
 			<Drawer.Footer>
-				<Button variant="focal" onclick={() => (open = false)}>{m.common_done()}</Button>
+				<Button onclick={() => (open = false)}>{m.common_done()}</Button>
 			</Drawer.Footer>
 		{:else if client}
 			<Drawer.Header
@@ -154,7 +154,9 @@
 				<Panel title={m.postmovo_connections_permissions()}>
 					<ul class="flex flex-wrap gap-2">
 						{#each client.allowed_scopes ?? [] as scope (scope)}
-							<li class="max-w-full"><Badge class="break-all">{scope}</Badge></li>
+							<li class="max-w-full">
+								<Badge variant="secondary" class="break-all">{scope}</Badge>
+							</li>
 						{/each}
 					</ul>
 				</Panel>
@@ -218,11 +220,8 @@
 					<Button type="button" variant="outline" onclick={() => (open = false)}
 						>{m.common_cancel()}</Button
 					>
-					<Button
-						type="submit"
-						variant="focal"
-						disabled={busy || !ready}
-						data-testid="api-client-create">{m.postmovo_api_client_create()}</Button
+					<Button type="submit" disabled={busy || !ready} data-testid="api-client-create"
+						>{m.postmovo_api_client_create()}</Button
 					>
 				</Drawer.Footer>
 			</form>

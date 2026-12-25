@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ApiProblem, toUserMessage, UserFacingError } from '#lib/errors.ts';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { onDestroy } from 'svelte';
 	import * as Dialog from '@openpost/ui/components/dialog';
 	import { Button } from '@openpost/ui/components/button';
@@ -15,7 +16,7 @@
 	import { heicToJpeg, isHeicFile } from '#lib/media/heic.ts';
 	import { MEDIA_IMAGE_MAX_BYTES } from '#lib/media-input.ts';
 	import { formatBytes } from '#lib/video/constraints.ts';
-	import { ProtectedIcon, ThemeIcon } from '@openpost/ui/themes/icons/index';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let {
@@ -321,16 +322,16 @@
 			{:else}
 				<button
 					type="button"
-					class="flex min-h-52 w-full flex-col items-center justify-center rounded-xl border border-dashed bg-muted/15 px-5 text-center hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring"
+					class="flex min-h-52 w-full flex-col items-center justify-center rounded-xl border border-dashed bg-muted/15 px-5 text-center outline-none hover:bg-muted/30 focus-visible:ring-3 focus-visible:ring-ring/50"
 					disabled={opening}
 					onclick={() => fileInput?.click()}
 				>
 					<span
 						class="mb-3 flex size-11 items-center justify-center rounded-lg bg-background ring-1 ring-border"
-						>{#if opening}<ProtectedIcon
-								icon="loading"
-								class="size-5 animate-spin text-primary motion-reduce:animate-none"
-							/>{:else}<ThemeIcon role="image" class="size-5 text-primary" />{/if}</span
+						>{#if opening}<Spinner class="size-5 text-primary" />{:else}<ThemeIcon
+								role="image"
+								class="size-5 text-primary"
+							/>{/if}</span
 					>
 					<span class="font-medium">{m.avatar_upload_title()}</span>
 					<span class="mt-1 text-sm text-muted-foreground">{m.avatar_upload_limits()}</span>
@@ -355,7 +356,7 @@
 								percent: Math.round(progress * 100)
 							})}</span
 						>
-						<Button variant="ghost" size="sm" onclick={() => controller?.abort()}
+						<Button variant="ghost" onclick={() => controller?.abort()}
 							>{m.video_upload_cancel()}</Button
 						>
 					</div>
@@ -374,10 +375,7 @@
 				>{m.common_cancel()}</Button
 			>
 			<Button onclick={upload} disabled={!file || uploading}>
-				{#if uploading}<ProtectedIcon
-						icon="loading"
-						class="animate-spin motion-reduce:animate-none"
-					/>{:else}<ThemeIcon role="upload" />{/if}
+				{#if uploading}<Spinner />{:else}<ThemeIcon role="upload" />{/if}
 				{m.avatar_upload_action()}
 			</Button>
 		</Dialog.Footer>

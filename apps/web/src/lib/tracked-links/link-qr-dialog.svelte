@@ -72,9 +72,7 @@
 				<InlineNotice tone="error" message={error}>
 					{#snippet actions()}
 						{#if !preview}
-							<Button size="sm" variant="outline" onclick={() => (attempt += 1)}
-								>{m.common_retry()}</Button
-							>
+							<Button variant="outline" onclick={() => (attempt += 1)}>{m.common_retry()}</Button>
 						{/if}
 					{/snippet}
 				</InlineNotice>

@@ -53,7 +53,7 @@
 			message={due ? m.postmovo_youtube_waits_due() : m.postmovo_youtube_waits()}
 		>
 			{#snippet actions()}
-				<Button variant="focal" size="sm" disabled={busy} onclick={() => void approve()}
+				<Button disabled={busy} onclick={() => void approve()}
 					>{due ? m.postmovo_youtube_approve_now() : m.postmovo_youtube_approve()}</Button
 				>
 			{/snippet}

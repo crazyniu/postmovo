@@ -82,7 +82,7 @@
 		) {
 			return 'info' as const;
 		}
-		return 'neutral' as const;
+		return 'secondary' as const;
 	});
 </script>
 
@@ -103,7 +103,7 @@
 		<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 			<p class="min-w-0 truncate font-medium">{projectedName}</p>
 			<span class="text-xs text-muted-foreground">{platformName}</span>
-			<Badge {tone} class="shrink-0">{deliveryStateLabel(presentedState)}</Badge>
+			<Badge variant={tone} class="shrink-0">{deliveryStateLabel(presentedState)}</Badge>
 		</div>
 		{#if reason}
 			<p class={['mt-1.5 text-sm', failed ? 'text-destructive' : 'text-muted-foreground']}>
@@ -111,17 +111,16 @@
 			</p>
 		{/if}
 		{#if recoveryAction === 'retry' && needsEdit && onEdit}
-			<Button class="mt-3" size="sm" onclick={() => onEdit?.(rendition.id)}>
+			<Button class="mt-3" onclick={() => onEdit?.(rendition.id)}>
 				{m.publication_delivery_edit_retry()}
 			</Button>
 		{:else if recoveryAction === 'retry' && onRetry}
 			<div class="mt-3 flex flex-wrap gap-2">
 				{#if onReconnect}
-					<Button size="sm" onclick={onReconnect}>{m.postmovo_publish_reconnect_channel()}</Button>
+					<Button onclick={onReconnect}>{m.postmovo_publish_reconnect_channel()}</Button>
 				{/if}
 				<Button
 					variant={onReconnect ? 'outline' : 'default'}
-					size="sm"
 					disabled={retrying}
 					onclick={() => onRetry?.(rendition.id)}
 				>
@@ -135,16 +134,11 @@
 				{m.publication_delivery_manual_resolution_help()}
 			</p>
 			{#if onEdit}
-				<Button class="mt-3" variant="outline" size="sm" onclick={() => onEdit(rendition.id)}>
+				<Button class="mt-3" variant="outline" onclick={() => onEdit(rendition.id)}>
 					{m.publication_delivery_edit_retry()}
 				</Button>
 			{:else if onManualResolution}
-				<Button
-					class="mt-3"
-					variant="outline"
-					size="sm"
-					onclick={() => onManualResolution(rendition.id)}
-				>
+				<Button class="mt-3" variant="outline" onclick={() => onManualResolution(rendition.id)}>
 					{m.publication_delivery_review_destination()}
 				</Button>
 			{/if}
@@ -156,7 +150,6 @@
 			target="_blank"
 			rel="noreferrer"
 			variant="ghost"
-			size="sm"
 			class="shrink-0 text-muted-foreground"
 		>
 			{m.publication_view_on_platform({ platform: platformName })}

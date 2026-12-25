@@ -6,6 +6,7 @@
 <script lang="ts">
 	// When the post goes out: at a time, at once, in the next free slot, or not yet.
 	import type { CalendarDate } from '@internationalized/date';
+	import * as Field from '@openpost/ui/components/field';
 	import TimezoneSelect from '#lib/components/timezone-select.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import ChoiceBar from '../kit/choice-bar.svelte';
@@ -70,13 +71,11 @@
 	</FormSection>
 	{#if timing === 'schedule' || timing === 'draft'}
 		<div class="grid scroll-mb-3 grid-cols-2 gap-3" {@attach reveal}>
-			<div data-slot="form-section">
-				<label data-slot="form-section-label" for="{id}-date"
-					><span
-						>{m.postmovo_when_date()}{timing === 'draft'
-							? ` ${m.postmovo_when_optional()}`
-							: ''}</span
-					></label
+			<Field.Root>
+				<Field.Label for="{id}-date"
+					>{m.postmovo_when_date()}{#if timing === 'draft'}<span
+							class="font-normal text-muted-foreground">{m.postmovo_when_optional()}</span
+						>{/if}</Field.Label
 				>
 				<DateTimeField
 					id="{id}-date"
@@ -88,12 +87,12 @@
 					bind:open={pickerOpen}
 					onchange={onDate}
 				/>
-			</div>
-			<div data-slot="form-section">
-				<label data-slot="form-section-label" for="{id}-zone">{m.common_timezone()}</label>
+			</Field.Root>
+			<Field.Root>
+				<Field.Label for="{id}-zone">{m.common_timezone()}</Field.Label>
 				<TimezoneSelect id="{id}-zone" value={timeZone} {disabled} onchange={onTimeZone} />
-			</div>
+			</Field.Root>
 		</div>
-		{#if error}<p class="text-destructive" role="alert">{error}</p>{/if}
+		{#if error}<Field.Error>{error}</Field.Error>{/if}
 	{/if}
 </div>

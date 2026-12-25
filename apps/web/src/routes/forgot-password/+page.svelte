@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import { Button } from '@openpost/ui/components/button';
 	import { Input } from '@openpost/ui/components/input';
@@ -56,12 +57,7 @@
 		description={m.auth_forgot_success_description()}
 		icon={successIcon}
 	>
-		<a
-			href={resolve('login')}
-			class="inline-flex h-13 w-full items-center justify-center rounded-[10px] bg-primary px-4 text-base font-medium text-primary-foreground hover:bg-primary/90"
-		>
-			{m.common_sign_in()}
-		</a>
+		<Button href={resolve('login')} class="h-13 w-full text-base">{m.common_sign_in()}</Button>
 	</AuthShell>
 {:else}
 	<AuthShell title={m.auth_forgot_heading()} description={m.auth_forgot_description()} logoHref="/">
@@ -120,10 +116,7 @@
 					class="w-full gap-2"
 					disabled={loading || configurationLoading || !authConfiguration?.password_reset_enabled}
 				>
-					{#if loading}<ProtectedIcon
-							icon="loading"
-							class="size-4 animate-spin motion-reduce:animate-none"
-						/>{/if}
+					{#if loading}<Spinner />{/if}
 					{loading ? m.auth_forgot_loading() : m.auth_forgot_submit()}
 				</Button>
 			</form>

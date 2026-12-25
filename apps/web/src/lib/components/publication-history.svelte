@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Disclosure from '#lib/components/disclosure.svelte';
 	import type { components } from '#lib/api/types.js';
 	import { createInfiniteQuery } from '@tanstack/svelte-query';
 	import { publicationEventsInfiniteQueryOptions } from '@openpost/query-catalog';
@@ -225,7 +226,7 @@
 	{:else if error && events.length === 0}
 		<InlineNotice tone="error" message={error}>
 			{#snippet actions()}
-				<Button size="sm" variant="outline" onclick={() => refreshHistory()}>
+				<Button variant="outline" onclick={() => refreshHistory()}>
 					{m.common_retry()}
 				</Button>
 			{/snippet}
@@ -324,15 +325,15 @@
 								{serverWords(event.error.message ?? '') || m.activity_unknown_failure()}
 							</p>
 							{#if event.error.media_failure}
-								<details class="mt-1 text-xs text-muted-foreground">
-									<summary class="w-fit cursor-pointer font-medium"
-										>{m.activity_delivery_details()}</summary
-									>
-									<p class="mt-1 font-mono wrap-anywhere">
+								<Disclosure
+									summary={m.activity_delivery_details()}
+									summaryClass="text-xs text-muted-foreground"
+								>
+									<p class="font-mono text-xs wrap-anywhere text-muted-foreground">
 										{#if event.error.message && event.error.code}{event.error.code}{/if}
 										{mediaFailureDetails(event.error.media_failure)}
 									</p>
-								</details>
+								</Disclosure>
 							{/if}
 							{#if errorActionLabel(event.error.action)}
 								<p class="mt-1 text-xs font-medium text-destructive">
@@ -353,7 +354,6 @@
 			<div class="mt-4 flex justify-center">
 				<Button
 					variant="outline"
-					size="sm"
 					disabled={historyInfinite.isFetchingNextPage}
 					onclick={() => loadMoreHistory()}
 				>

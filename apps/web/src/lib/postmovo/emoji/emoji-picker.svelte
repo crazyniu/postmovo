@@ -1,6 +1,7 @@
 <script lang="ts">
 	// PostMovo fork: the composer's emoji picker. Search, recently used,
 	// categories and skin tone; picking keeps it open so several can go in.
+	import { Button } from '@openpost/ui/components/button';
 	import { Smile } from '@lucide/svelte';
 	import { Input } from '@openpost/ui/components/input';
 	import * as Popover from '@openpost/ui/components/popover';
@@ -149,7 +150,7 @@
 		type="button"
 		tabindex="-1"
 		data-emoji={unicode}
-		class="flex size-9 items-center justify-center rounded-md text-xl leading-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+		class="flex size-9 items-center justify-center rounded-md text-xl leading-none outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
 		title={emoji.label}
 		aria-label={emoji.label}
 		onclick={() => pick(unicode)}>{unicode}</button
@@ -159,13 +160,14 @@
 <Popover.Root bind:open>
 	<Popover.Trigger {disabled}>
 		{#snippet child({ props })}
-			<button
+			<Button
+				variant="ghost"
+				size="icon-sm"
 				{...props}
-				type="button"
-				data-slot="content-tool"
+				class="text-muted-foreground"
 				aria-label={m.postmovo_emoji_insert()}
 				title={m.postmovo_emoji_insert()}
-				data-testid="composer-emoji"><Smile class="size-4" aria-hidden="true" /></button
+				data-testid="composer-emoji"><Smile class="size-4" aria-hidden="true" /></Button
 			>
 		{/snippet}
 	</Popover.Trigger>
@@ -180,13 +182,14 @@
 				onkeydown={searchKeydown}
 			/>
 			<div class="relative">
-				<button
-					type="button"
-					class="flex size-8 items-center justify-center rounded-md text-lg leading-none hover:bg-muted [@media(pointer:coarse)]:size-11"
+				<Button
+					variant="ghost"
+					size="icon"
+					class="text-lg leading-none"
 					aria-label={m.postmovo_emoji_skin_tone()}
 					aria-expanded={tonesOpen}
 					title={m.postmovo_emoji_skin_tone()}
-					onclick={() => (tonesOpen = !tonesOpen)}>{toneSwatches[tone]}</button
+					onclick={() => (tonesOpen = !tonesOpen)}>{toneSwatches[tone]}</Button
 				>
 				{#if tonesOpen}
 					<div
@@ -195,14 +198,12 @@
 						aria-label={m.postmovo_emoji_skin_tone()}
 					>
 						{#each toneSwatches as swatch, index (swatch)}
-							<button
-								type="button"
-								class={[
-									'flex size-8 items-center justify-center rounded-md text-lg leading-none hover:bg-muted',
-									index === tone && 'bg-muted'
-								]}
+							<Button
+								variant="ghost"
+								size="icon"
+								class={['text-lg leading-none', index === tone && 'bg-muted']}
 								aria-pressed={index === tone}
-								onclick={() => pickTone(index)}>{swatch}</button
+								onclick={() => pickTone(index)}>{swatch}</Button
 							>
 						{/each}
 					</div>
@@ -213,22 +214,24 @@
 		{#if !searching && groups.length}
 			<div class="flex justify-between border-b pb-1" role="toolbar">
 				{#if recent.length}
-					<button
-						type="button"
-						class="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+					<Button
+						variant="ghost"
+						size="icon"
+						class="text-muted-foreground"
 						aria-label={m.media_recently_used()}
 						title={m.media_recently_used()}
-						onclick={() => showGroup('recent')}><ThemeIcon role="history" class="size-4" /></button
+						onclick={() => showGroup('recent')}><ThemeIcon role="history" class="size-4" /></Button
 					>
 				{/if}
 				{#each groups as group (group.key)}
-					<button
-						type="button"
-						class="flex size-8 items-center justify-center rounded-md text-base leading-none grayscale hover:bg-muted hover:grayscale-0"
+					<Button
+						variant="ghost"
+						size="icon"
+						class="text-base leading-none grayscale hover:grayscale-0"
 						aria-label={group.label}
 						title={group.label}
 						onclick={() => showGroup(group.key)}
-						>{groupIcons.get(group.key) ?? group.emojis[0]?.unicode}</button
+						>{groupIcons.get(group.key) ?? group.emojis[0]?.unicode}</Button
 					>
 				{/each}
 			</div>
@@ -271,7 +274,7 @@
 									type="button"
 									tabindex="-1"
 									data-emoji={unicode}
-									class="flex size-9 items-center justify-center rounded-md text-xl leading-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+									class="flex size-9 items-center justify-center rounded-md text-xl leading-none outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
 									title={labels.get(unicode)}
 									aria-label={labels.get(unicode) ?? unicode}
 									onclick={() => pick(unicode)}>{unicode}</button

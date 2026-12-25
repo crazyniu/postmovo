@@ -296,7 +296,6 @@
 					{#snippet actions()}
 						<Button
 							variant="outline"
-							size="sm"
 							disabled={publicationsQuery.isFetching}
 							onclick={() => void publicationsQuery.refetch()}>{m.common_retry()}</Button
 						>

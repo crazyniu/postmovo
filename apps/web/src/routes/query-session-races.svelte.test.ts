@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userProfileDefaults } from '#lib/test-fixtures/user-profile.ts';
 import { render } from 'vitest-browser-svelte';
+import { page } from 'vitest/browser';
 import { QueryClientProvider } from '@tanstack/svelte-query';
 import { client, type User, type Workspace } from '#lib/api/client.ts';
 import type { components } from '#lib/api/types.js';
@@ -20,6 +21,11 @@ function deferred<T>() {
 		resolve = done;
 	});
 	return { promise, resolve };
+}
+
+async function openTrash() {
+	await page.getByTestId('media-place').click();
+	await page.getByRole('menuitemradio', { name: 'Trash' }).click();
 }
 
 async function settleLateResponse(response: Promise<unknown>) {
@@ -85,7 +91,7 @@ describe('route mutation sessions', () => {
 		);
 
 		const screen = await renderWithQuery(MediaPage);
-		await screen.getByRole('tab', { name: 'Trash', exact: true }).click();
+		await openTrash();
 		await expect.element(screen.getByText('actor-a.png')).toBeVisible();
 		await screen.getByRole('button', { name: 'Restore', exact: true }).click();
 		await vi.waitFor(() => expect(postMock).toHaveBeenCalledOnce());
@@ -95,7 +101,7 @@ describe('route mutation sessions', () => {
 		auth.setUser(user('user-b'));
 		restoreWorkspace();
 		const currentScreen = await renderWithQuery(MediaPage);
-		await currentScreen.getByRole('tab', { name: 'Trash', exact: true }).click();
+		await openTrash();
 		await expect.element(currentScreen.getByText('actor-b.png')).toBeVisible();
 		const mediaGetsBeforeStaleRestore = mediaGets;
 

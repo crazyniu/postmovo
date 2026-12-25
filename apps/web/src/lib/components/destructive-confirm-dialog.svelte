@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { toUserMessage } from '#lib/errors.ts';
-	import * as Dialog from '@openpost/ui/components/dialog';
-	import { Button } from '@openpost/ui/components/button';
+	import { Spinner } from '@openpost/ui/components/spinner';
+	import * as AlertDialog from '@openpost/ui/components/alert-dialog';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
-	import { ProtectedIcon } from '@openpost/ui/themes/icons/index';
 	import {
 		completeDestructiveAction,
 		type DestructiveActionOutcome
@@ -55,35 +54,19 @@
 	}
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content
-		aria-busy={pending}
-		escapeKeydownBehavior={pending ? 'ignore' : 'close'}
-		interactOutsideBehavior={pending ? 'ignore' : 'close'}
-		showCloseButton={false}
-		class="sm:max-w-md"
-	>
-		<Dialog.Header>
-			<Dialog.Title>{title}</Dialog.Title>
-			<Dialog.Description>{description}</Dialog.Description>
-		</Dialog.Header>
+<AlertDialog.Root bind:open>
+	<AlertDialog.Content aria-busy={pending} escapeKeydownBehavior={pending ? 'ignore' : 'close'}>
+		<AlertDialog.Header>
+			<AlertDialog.Title>{title}</AlertDialog.Title>
+			<AlertDialog.Description>{description}</AlertDialog.Description>
+		</AlertDialog.Header>
 		{#if failure}<InlineNotice tone="error" message={failure} />{/if}
-		<Dialog.Footer>
-			<Button
-				variant="outline"
-				class="w-full sm:w-auto"
-				disabled={pending}
-				onclick={() => (open = false)}
-			>
-				{cancelLabel}
-			</Button>
-			<Button variant="destructive" class="w-full sm:w-auto" disabled={pending} onclick={confirm}>
-				{#if pending}<ProtectedIcon
-						icon="loading"
-						class="size-4 animate-spin motion-reduce:animate-none"
-					/>{/if}
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel disabled={pending}>{cancelLabel}</AlertDialog.Cancel>
+			<AlertDialog.Action variant="destructive" disabled={pending} onclick={confirm}>
+				{#if pending}<Spinner />{/if}
 				{confirmLabel}
-			</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

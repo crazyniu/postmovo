@@ -153,7 +153,7 @@
 	>
 		<a
 			href={resolve('/home')}
-			class="flex h-8 min-w-0 items-center gap-2 rounded-[4px] px-1 text-lg font-bold tracking-tight focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
+			class="flex h-8 min-w-0 items-center gap-2 rounded-[4px] px-1 text-lg font-bold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/50"
 			aria-label={m.app_branding_home({ name: 'PostMovo' })}
 			data-testid="sidebar-home-brand"
 		>
@@ -252,7 +252,7 @@
 					</Sidebar.MenuButton>
 				{/snippet}
 			</DropdownMenu.Trigger>
-			<DropdownMenu.Content class="w-72 rounded-none p-1" side="top" align="start" sideOffset={6}>
+			<DropdownMenu.Content class="w-72" side="top" align="start" sideOffset={6}>
 				<AccountMenu
 					onNavigate={() => {
 						accountMenuOpen = false;

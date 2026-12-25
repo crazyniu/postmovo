@@ -3,6 +3,7 @@
 	// readable column (what was posted, its numbers, how it went on each channel,
 	// its links) beside a compact preview, with the activity log closed until
 	// asked for.
+	import * as Collapsible from '@openpost/ui/components/collapsible';
 	import type { Snippet } from 'svelte';
 	import { Badge } from '@openpost/ui/components/badge';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
@@ -103,7 +104,7 @@
 
 		<section class="rounded-xl border bg-card p-4 sm:p-5" data-testid="post-record-summary">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-				<Badge tone={publicationStatusTone(status)}>{publicationStatusLabel(status)}</Badge>
+				<Badge variant={publicationStatusTone(status)}>{publicationStatusLabel(status)}</Badge>
 				<span>{when}</span>
 			</div>
 			<div class="mt-3 space-y-4">
@@ -149,25 +150,23 @@
 
 		{@render results?.()}
 
-		<details
-			class="group rounded-xl border bg-card"
+		<Collapsible.Root
 			bind:open={historyOpen}
+			class="group rounded-xl bg-card ring-1 ring-foreground/10"
 			data-testid="post-record-activity"
 		>
-			<summary
-				class="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+			<Collapsible.Trigger
+				class="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-start text-sm font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
 			>
 				<ThemeIcon role="history" class="size-4 text-muted-foreground" />
 				<span class="flex-1">{m.postmovo_post_record_activity()}</span>
 				<ThemeIcon
 					role="chevron-down"
-					class="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+					class="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
 				/>
-			</summary>
-			{#if historyOpen}
-				<div class="border-t px-4 py-4">{@render history()}</div>
-			{/if}
-		</details>
+			</Collapsible.Trigger>
+			<Collapsible.Content class="border-t px-4 py-4">{@render history()}</Collapsible.Content>
+		</Collapsible.Root>
 	</div>
 
 	{#if preview}

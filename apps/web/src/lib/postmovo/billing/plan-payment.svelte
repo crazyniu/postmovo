@@ -366,10 +366,8 @@
 					{:else if step === 'failed'}
 						<InlineNotice tone="error" message={failure}>
 							{#snippet actions()}
-								<Button
-									variant="outline"
-									size="sm"
-									onclick={() => void (paid ? confirm() : start())}>{m.common_retry()}</Button
+								<Button variant="outline" onclick={() => void (paid ? confirm() : start())}
+									>{m.common_retry()}</Button
 								>
 							{/snippet}
 						</InlineNotice>

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// Under a list that comes in pages: which rows these are, and one page back
 	// or on.
-	import { Button } from '@openpost/ui/components/button';
+	import * as Pagination from '@openpost/ui/components/pagination';
+	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { getLocaleTag } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -29,7 +30,13 @@
 </script>
 
 {#if total > size || offset > 0}
-	<nav class="flex items-center justify-between gap-3" aria-label={label}>
+	<Pagination.Root
+		aria-label={label}
+		class="mx-0 items-center justify-between gap-3"
+		count={total}
+		perPage={size}
+		bind:page={() => Math.floor(offset / size) + 1, (page) => onoffset((page - 1) * size)}
+	>
 		<p class="text-muted-foreground tabular-nums" aria-live="polite">
 			{m.links_page_range({
 				from: number.format(shown ? offset + 1 : 0),
@@ -37,17 +44,17 @@
 				total: number.format(total)
 			})}
 		</p>
-		<div class="flex gap-2">
-			<Button
-				variant="outline"
-				disabled={offset === 0}
-				onclick={() => onoffset(Math.max(0, offset - size))}>{m.common_previous()}</Button
-			>
-			<Button
-				variant="outline"
-				disabled={offset + shown >= total}
-				onclick={() => onoffset(offset + size)}>{m.common_next()}</Button
-			>
-		</div>
-	</nav>
+		<Pagination.Content>
+			<Pagination.Item>
+				<Pagination.PrevButton aria-label={m.common_previous()}>
+					<ThemeIcon role="chevron-left" />{m.common_previous()}
+				</Pagination.PrevButton>
+			</Pagination.Item>
+			<Pagination.Item>
+				<Pagination.NextButton aria-label={m.common_next()}>
+					{m.common_next()}<ThemeIcon role="chevron-right" />
+				</Pagination.NextButton>
+			</Pagination.Item>
+		</Pagination.Content>
+	</Pagination.Root>
 {/if}

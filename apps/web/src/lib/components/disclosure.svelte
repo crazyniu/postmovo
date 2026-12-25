@@ -1,13 +1,12 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	import type { HTMLDetailsAttributes } from 'svelte/elements';
+	import type { ComponentProps, Snippet } from 'svelte';
+	import * as Collapsible from '@openpost/ui/components/collapsible';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { cn } from '#lib/utils.ts';
 
-	type Props = Omit<HTMLDetailsAttributes, 'open' | 'class'> & {
+	type Props = Omit<ComponentProps<typeof Collapsible.Root>, 'class' | 'children' | 'child'> & {
 		/** Sentence-case label; never rendered uppercase. */
 		summary: string;
-		open?: boolean;
 		class?: string;
 		summaryClass?: string;
 		/** Bordered row treatment for grouped settings. */
@@ -29,24 +28,24 @@
 	}: Props = $props();
 </script>
 
-<details bind:open class={cn('group', boxed && 'rounded-lg border', className)} {...restProps}>
-	<summary
+<Collapsible.Root bind:open class={cn(boxed && 'rounded-lg border', className)} {...restProps}>
+	<Collapsible.Trigger
 		class={cn(
-			'flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md py-2 text-sm font-medium text-foreground select-none focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden',
-			boxed && 'px-4 py-3',
+			'group/disclosure flex w-full items-center gap-1.5 rounded-lg py-2 text-start text-sm font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50',
+			boxed && 'px-3',
 			summaryClass
 		)}
 	>
 		<ThemeIcon
 			role="chevron-down"
-			class="size-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+			class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/disclosure:rotate-180 motion-reduce:transition-none"
 		/>
 		<span class="min-w-0 flex-1 truncate">{summary}</span>
 		{#if summaryEnd}
 			<span class="ms-auto shrink-0">{@render summaryEnd()}</span>
 		{/if}
-	</summary>
-	<div class="pt-2">
+	</Collapsible.Trigger>
+	<Collapsible.Content class="pt-2">
 		{@render children()}
-	</div>
-</details>
+	</Collapsible.Content>
+</Collapsible.Root>

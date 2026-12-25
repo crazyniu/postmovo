@@ -36,7 +36,7 @@ it('revokes the key it asked about, and leaves connected assistants out', async 
 	await page.getByRole('menuitem', { name: 'Revoke' }).click();
 	await expect.element(page.getByText('Revoke “Weekly report”?')).toBeVisible();
 	expect(remove).not.toHaveBeenCalled();
-	await page.getByRole('dialog').getByRole('button', { name: 'Revoke' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Revoke' }).click();
 	await expect.poll(() => remove.mock.calls.length).toBe(1);
 	expect(remove).toHaveBeenCalledWith('/api-tokens/{id}', { params: { path: { id: 'report' } } });
 });

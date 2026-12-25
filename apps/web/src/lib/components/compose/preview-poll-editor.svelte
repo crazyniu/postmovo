@@ -178,8 +178,10 @@
 				>{/if}
 		{/each}
 		<div class="flex flex-wrap justify-end gap-2">
-			<Button variant="outline" size="sm" onclick={() => toggle(false)}>{m.common_cancel()}</Button
-			><Button size="sm" disabled={disabled || !canSave} onclick={save}>{m.common_save()}</Button>
+			<Button variant="outline" onclick={() => toggle(false)}>{m.common_cancel()}</Button><Button
+				disabled={disabled || !canSave}
+				onclick={save}>{m.common_save()}</Button
+			>
 		</div>
 	</div>
 {:else}
@@ -189,17 +191,15 @@
 			message={native ? m.compose_poll_decision() : m.compose_poll_account_unsupported()}
 		/>
 		<div class="flex flex-wrap gap-2">
-			{#if native}<Button variant="outline" size="sm" onclick={() => setMode('native')}
+			{#if native}<Button variant="outline" onclick={() => setMode('native')}
 					>{m.compose_poll_native()}</Button
-				>{/if}<Button variant="outline" size="sm" onclick={() => setMode('omit')}
+				>{/if}<Button variant="outline" onclick={() => setMode('omit')}
 				>{m.compose_poll_omit()}</Button
-			><Button variant="ghost" size="sm" onclick={() => setMode('text')}
-				>{m.compose_poll_text()}</Button
-			>
+			><Button variant="ghost" onclick={() => setMode('text')}>{m.compose_poll_text()}</Button>
 		</div>
 	{:else}
 		<div class="flex flex-wrap items-center justify-between gap-2">
-			{#if preview}<Button variant="ghost" size="sm" {disabled} bind:ref={editButton} onclick={edit}
+			{#if preview}<Button variant="ghost" {disabled} bind:ref={editButton} onclick={edit}
 					>{m.compose_poll_edit()}</Button
 				>{:else}<span class="text-xs text-muted-foreground">{m.compose_poll_title()}</span>{/if}
 			{#if value}<Select.Root value={mode} onValueChange={setMode}
@@ -221,7 +221,7 @@
 		{#if mode === 'text'}<p class="text-xs text-muted-foreground" role="status">
 				{m.compose_poll_text_notice()}
 			</p>
-			<Button variant="ghost" size="sm" class="w-fit" onclick={onCustomizeText}
+			<Button variant="ghost" class="w-fit" onclick={onCustomizeText}
 				>{m.compose_poll_customize_text()}</Button
 			>{/if}
 	{/if}

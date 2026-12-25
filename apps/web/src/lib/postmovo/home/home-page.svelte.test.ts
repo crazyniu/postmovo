@@ -40,5 +40,5 @@ it('starts a post and sets the first goal once there is a channel', async () => 
 	await expect.element(page.getByTestId('home-new-post')).toHaveAttribute('href', '/');
 	await expect
 		.element(page.getByTestId('home-set-goal'))
-		.toHaveAttribute('href', '/channels/channel-1?goal=set');
+		.toHaveAttribute('href', '/queues?channel=channel-1&goal=set');
 });

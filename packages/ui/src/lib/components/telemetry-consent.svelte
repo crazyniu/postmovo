@@ -117,7 +117,7 @@
 		<div class="relative mt-1 text-sm">
 			<details class="group">
 				<summary
-					class="flex min-h-11 w-fit max-w-[calc(100%-5rem)] cursor-pointer items-center gap-2 rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+					class="flex min-h-11 w-fit max-w-[calc(100%-5rem)] cursor-pointer items-center gap-2 rounded-md text-muted-foreground hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 				>
 					{optionsLabel}
 					<ThemeIcon role="chevron-down" class="size-3.5 group-open:rotate-180" />
@@ -134,7 +134,7 @@
 			</details>
 			<a
 				href={privacyHref}
-				class="absolute end-0 top-0 inline-flex min-h-11 items-center rounded-md underline underline-offset-4 hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+				class="absolute end-0 top-0 inline-flex min-h-11 items-center rounded-md underline underline-offset-4 hover:text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 				>{privacyLabel}</a
 			>
 		</div>

@@ -87,11 +87,12 @@
 		<Popover.Root {open} onOpenChange={openChange}>
 			<Popover.Trigger>
 				{#snippet child({ props })}
-					<button
+					<Button
+						variant="ghost"
+						size="sm"
 						{...props}
-						type="button"
-						class="-ms-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-						data-testid="channel-goal">{@render label()}</button
+						class="-ms-2 text-muted-foreground"
+						data-testid="channel-goal">{@render label()}</Button
 					>
 				{/snippet}
 			</Popover.Trigger>
@@ -108,14 +109,10 @@
 						<Input type="number" min="1" max="100" step="1" bind:value={draft} required />
 					</label>
 					<div class="flex items-center gap-2">
-						<Button type="submit" size="sm" disabled={!valid || saving}>{m.common_save()}</Button>
+						<Button type="submit" disabled={!valid || saving}>{m.common_save()}</Button>
 						{#if goal}
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								disabled={saving}
-								onclick={() => void save(0)}>{m.postmovo_goal_remove()}</Button
+							<Button type="button" variant="ghost" disabled={saving} onclick={() => void save(0)}
+								>{m.postmovo_goal_remove()}</Button
 							>
 						{/if}
 					</div>

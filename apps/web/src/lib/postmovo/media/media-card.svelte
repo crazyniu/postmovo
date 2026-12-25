@@ -79,7 +79,7 @@
 		<span data-slot="card-corner" data-end data-above data-shown={media.is_favorite || undefined}>
 			<Button
 				variant="secondary"
-				size="icon-xs"
+				size="icon-sm"
 				aria-label={media.is_favorite
 					? m.media_unfavorite_named({ name })
 					: m.common_favorite({ name })}
@@ -124,7 +124,7 @@
 		<p class="line-clamp-2 text-destructive">{problem}</p>
 		{#if changeable && isVideo(media.mime_type)}
 			<span data-above class="flex"
-				><Button variant="outline" size="sm" onclick={onretry}>{m.common_retry()}</Button></span
+				><Button variant="outline" onclick={onretry}>{m.common_retry()}</Button></span
 			>
 		{/if}
 	{/if}

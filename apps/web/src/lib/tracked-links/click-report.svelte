@@ -177,7 +177,7 @@
 				{#if days > 30}
 					<AreaChart data={report.daily} {...chart} />
 				{:else}
-					<BarChart data={report.daily} {...chart} labels="all" />
+					<BarChart data={report.daily} {...chart} labels />
 				{/if}
 			</ChartCard>
 		{/if}

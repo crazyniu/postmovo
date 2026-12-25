@@ -75,7 +75,6 @@
 					<Button
 						type="button"
 						variant="secondary"
-						size="sm"
 						class="mt-1 w-full"
 						disabled={shortening}
 						aria-busy={shortening}

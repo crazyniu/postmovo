@@ -2,6 +2,7 @@
 	// A template's full text before using it. "Use template" opens a new post
 	// with the text; the workspace's own templates can be edited or deleted.
 	import { Button } from '@openpost/ui/components/button';
+	import * as Card from '@openpost/ui/components/card';
 	import * as Drawer from '@openpost/ui/components/drawer';
 	import InlineNotice from '#lib/components/inline-notice.svelte';
 	import { toUserMessage } from '#lib/errors.ts';
@@ -49,9 +50,11 @@
 	<Drawer.Content data-testid="template-drawer">
 		<Drawer.Header {title} description={m.postmovo_tpl_fill_hint()} />
 		<Drawer.Body>
-			<div data-slot="panel" class="p-3">
-				<p dir="auto" class="leading-6 break-words whitespace-pre-line">{text}</p>
-			</div>
+			<Card.Root size="sm">
+				<Card.Content>
+					<p dir="auto" class="leading-6 break-words whitespace-pre-line">{text}</p>
+				</Card.Content>
+			</Card.Root>
 			{#if networks.length}
 				<FormSection label={m.postmovo_tpl_suits()}>
 					<ul class="flex flex-wrap gap-2">
@@ -78,7 +81,7 @@
 			{#if onedit}
 				<Button variant="outline" onclick={onedit}>{m.common_edit()}</Button>
 			{/if}
-			<Button variant="focal" disabled={busy} onclick={use}>{m.workflows_use_template()}</Button>
+			<Button disabled={busy} onclick={use}>{m.workflows_use_template()}</Button>
 		</Drawer.Footer>
 	</Drawer.Content>
 </Drawer.Root>

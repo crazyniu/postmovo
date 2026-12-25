@@ -170,7 +170,6 @@
 		<Button
 			type="button"
 			variant="outline"
-			size="sm"
 			class="h-11 gap-2 sm:h-9"
 			disabled={disabled || tags.length >= maximum}
 			onclick={addTag}
