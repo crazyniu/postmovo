@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "Pozrieť video",
   "postmovo_notice_webhook_body": "PostMovo viackrát po sebe nedoručilo udalosti na {host}. Skontrolujte koncový bod a neúspešné doručenia pošlite znova.",
   "postmovo_notice_webhook_open": "Otvoriť webhooky",
+  "postmovo_notice_webhook_paused": "Webhook pozastavený",
+  "postmovo_notice_webhook_paused_body": "{host} celý deň neprijal žiadnu udalosť, preto PostMovo prestalo odosielať. Odstráňte problém a potom webhook znova zapnite.",
   "postmovo_notification_at_risk_body": "Pred ďalším naplánovaným príspevkom znova pripojte kanál.",
   "postmovo_notification_at_risk_on": "Pred ďalším naplánovaným príspevkom znova pripojte {channel}.",
   "postmovo_notification_at_risk_title": "Naplánovaný príspevok je ohrozený",

@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "Ver el vídeo",
   "postmovo_notice_webhook_body": "PostMovo no pudo entregar eventos a {host} varias veces seguidas. Revisa el endpoint y vuelve a enviar las entregas fallidas.",
   "postmovo_notice_webhook_open": "Abrir webhooks",
+  "postmovo_notice_webhook_paused": "Webhook en pausa",
+  "postmovo_notice_webhook_paused_body": "{host} no aceptó ningún evento durante un día, así que PostMovo dejó de enviarle. Arréglalo y vuelve a activarlo.",
   "postmovo_notification_at_risk_body": "Vuelve a conectar el canal antes de su próxima publicación programada.",
   "postmovo_notification_at_risk_on": "Vuelve a conectar {channel} antes de su próxima publicación programada.",
   "postmovo_notification_at_risk_title": "La publicación programada está en riesgo",

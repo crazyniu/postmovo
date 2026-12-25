@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "Посмотреть видео",
   "postmovo_notice_webhook_body": "PostMovo несколько раз подряд не смог доставить события на {host}. Проверьте эндпоинт и отправьте неудачные доставки ещё раз.",
   "postmovo_notice_webhook_open": "Открыть вебхуки",
+  "postmovo_notice_webhook_paused": "Вебхук приостановлен",
+  "postmovo_notice_webhook_paused_body": "{host} за сутки не принял ни одного события, поэтому PostMovo перестал их отправлять. Устраните проблему и снова включите вебхук.",
   "postmovo_notification_at_risk_body": "Подключите канал заново до следующего запланированного поста.",
   "postmovo_notification_at_risk_on": "Подключите {channel} заново до следующего запланированного поста.",
   "postmovo_notification_at_risk_title": "Запланированный пост под угрозой",

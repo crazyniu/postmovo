@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "動画を見る",
   "postmovo_notice_webhook_body": "PostMovoから {host} へのイベント配信が続けて失敗しました。エンドポイントを確認してから、失敗した配信を再送してください。",
   "postmovo_notice_webhook_open": "Webhookを開く",
+  "postmovo_notice_webhook_paused": "Webhookを一時停止しました",
+  "postmovo_notice_webhook_paused_body": "{host}が1日間イベントを受け付けなかったため、PostMovoは送信を停止しました。問題を解決してから、もう一度有効にしてください。",
   "postmovo_notification_at_risk_body": "次の予約投稿までにチャンネルを再接続してください。",
   "postmovo_notification_at_risk_on": "次の予約投稿までに{channel}を再接続してください。",
   "postmovo_notification_at_risk_title": "予約投稿が失敗する可能性があります",

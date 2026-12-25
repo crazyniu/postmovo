@@ -80,6 +80,8 @@
   "postmovo_notice_video_open": "동영상 보기",
   "postmovo_notice_webhook_body": "PostMovo가 {host}(으)로 이벤트를 연속해서 전송하지 못했습니다. 엔드포인트를 확인한 뒤 실패한 전송을 다시 보내세요.",
   "postmovo_notice_webhook_open": "웹훅 열기",
+  "postmovo_notice_webhook_paused": "Webhook 일시 중지됨",
+  "postmovo_notice_webhook_paused_body": "{host}이(가) 하루 동안 이벤트를 받지 않아 PostMovo가 전송을 중단했습니다. 문제를 해결한 뒤 다시 켜세요.",
   "postmovo_notification_at_risk_body": "다음 예약 게시물 전에 채널을 다시 연결하세요.",
   "postmovo_notification_at_risk_on": "다음 예약 게시물 전에 {channel}을(를) 다시 연결하세요.",
   "postmovo_notification_at_risk_title": "예약 게시물에 문제 발생 가능",
