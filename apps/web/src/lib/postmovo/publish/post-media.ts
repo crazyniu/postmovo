@@ -2,13 +2,11 @@ import { formatVideoDuration } from '#lib/media-presentation.ts';
 import { getAuthenticatedMediaByID } from '#lib/media-url.ts';
 import type { Publication } from './queue.ts';
 
-/** Everything attached to a post and its thread, each file once. */
-export function postAttachments(publication: Publication) {
+type AttachmentMedia = NonNullable<Publication['media']>[number];
+
+function attachments(media: readonly AttachmentMedia[]) {
 	const seen = new Set<string>();
-	return [
-		...(publication.media ?? []),
-		...(publication.segments ?? []).flatMap((segment) => segment.media ?? [])
-	]
+	return media
 		.filter((item) => !seen.has(item.id) && seen.add(item.id))
 		.map((item) => ({
 			key: item.id,
@@ -22,8 +20,25 @@ export function postAttachments(publication: Publication) {
 			height: item.height
 		}));
 }
+/** Everything attached to the shared post and its thread, each file once. */
+export function postAttachments(publication: Publication) {
+	return attachments([
+		...(publication.media ?? []),
+		...(publication.segments ?? []).flatMap((segment) => segment.media ?? [])
+	]);
+}
 export type PostAttachment = ReturnType<typeof postAttachments>[number];
 
-/** The pictures and videos among them, which open at full size. */
+/** Pictures and videos from every account and the shared post, without duplicates. */
 export const postViewables = (publication: Publication) =>
-	postAttachments(publication).filter((item) => item.video || item.image);
+	attachments([
+		...(publication.renditions ?? []).flatMap((rendition) => [
+			...(rendition.segments ?? []).flatMap((segment) => [
+				...(segment.output_media ?? []),
+				...(segment.media ?? [])
+			]),
+			...(rendition.media ?? [])
+		]),
+		...(publication.media ?? []),
+		...(publication.segments ?? []).flatMap((segment) => segment.media ?? [])
+	]).filter((item) => item.video || item.image);
