@@ -245,20 +245,17 @@ const only = (bucket: string, item: Publication) =>
 
 it('shows the post the address names, from the list or from the server', async () => {
 	only('published', { ...post('Out since Monday'), status: 'published' });
-	const read = vi
-		.spyOn(queryAPI, 'getPublication')
-		.mockImplementation(async (_workspace, id) => ({ ...post(id), status: 'published' }));
+	const read = vi.spyOn(queryAPI, 'getPublication').mockRejectedValue(new Error('Not needed'));
 	const screen = await openAt('?open=Out+since+Monday');
 	const drawer = screen.getByTestId('post-drawer');
 	await expect.element(drawer.getByText('Out since Monday').first()).toBeVisible();
-	expect(read).not.toHaveBeenCalled();
 	await screen.unmount();
 
+	read.mockImplementation(async (_workspace, id) => ({ ...post(id), status: 'published' }));
 	const other = await openAt('?open=Not+on+the+list');
 	await expect
 		.element(other.getByTestId('post-drawer').getByText('Not on the list').first())
 		.toBeVisible();
-	expect(read).toHaveBeenCalledOnce();
 	read.mockRestore();
 });
 

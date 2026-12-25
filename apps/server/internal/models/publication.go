@@ -128,8 +128,11 @@ type Rendition struct {
 	ErrorRetryable   bool      `bun:"error_retryable,notnull,default:false" json:"error_retryable"`
 	ErrorRetryAt     time.Time `bun:"error_retry_at,nullzero" json:"error_retry_at"`
 	ErrorAction      string    `bun:"error_action,notnull,default:''" json:"error_action"`
-	CreatedAt        time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
-	UpdatedAt        time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
+	// ReconnectWaitAt is since when a planned destination waits because its
+	// channel has to be reconnected (PostMovo).
+	ReconnectWaitAt time.Time `bun:"reconnect_wait_at,nullzero" json:"-"`
+	CreatedAt       time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"created_at"`
+	UpdatedAt       time.Time `bun:",nullzero,notnull,default:current_timestamp" json:"updated_at"`
 }
 
 type RenditionSegment struct {

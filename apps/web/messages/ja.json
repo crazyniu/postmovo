@@ -2128,7 +2128,6 @@
 	"postmovo_publish_queue_failed": "投稿をキューに追加できませんでした。",
 	"postmovo_publish_created_with": "{app}で作成",
 	"postmovo_publish_reconnect_banner": "PostMovoは{channel}にアクセスできなくなりました。接続を更新するまで、そのチャンネルの投稿は公開できません。",
-	"postmovo_publish_reconnect_warning": "チャンネルを再接続しないと、この投稿は失敗します",
 	"postmovo_publish_reconnect_channel": "チャンネルを再接続",
 	"postmovo_publish_checking": "{platform}に確認しています",
 	"postmovo_publish_checking_hint": "{platform}から結果の確認が取れませんでした。二重公開を防ぐため、再試行前に確認します。",
