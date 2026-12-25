@@ -90,8 +90,7 @@ func (h *MCPHandler) listMCPApprovals(ctx context.Context, args map[string]any) 
 		return nil, "", errClientReviewsDisabled()
 	}
 	userID := middleware.GetUserID(ctx)
-	reviewOnly, err := requireReviewScope(ctx, h.db, input.WorkspaceID, userID)
-	if err != nil {
+	if err := requireWorkspaceLevel(ctx, h.db, input.WorkspaceID, userID, workspaceaccess.LevelRead); err != nil {
 		return nil, "", err
 	}
 	list := mcpApprovalList{Approvals: []mcpApproval{}, Reviewers: []mcpReviewer{}}
@@ -106,27 +105,22 @@ func (h *MCPHandler) listMCPApprovals(ctx context.Context, args map[string]any) 
 			}
 			list.Approvals = append(list.Approvals, mcpApprovalFrom(review))
 		}
-	} else if err := h.loadMCPPendingApprovals(ctx, input.WorkspaceID, userID, reviewOnly, &list); err != nil {
+	} else if err := h.loadMCPPendingApprovals(ctx, input.WorkspaceID, &list); err != nil {
 		return nil, "", err
 	}
-	if !reviewOnly {
-		if list.Reviewers, err = h.mcpReviewers(ctx, input.WorkspaceID, userID); err != nil {
-			return nil, "", err
-		}
+	if list.Reviewers, err = h.mcpReviewers(ctx, input.WorkspaceID, userID); err != nil {
+		return nil, "", err
 	}
 	return list, fmt.Sprintf("%d approval request(s).", len(list.Approvals)), nil
 }
 
-func (h *MCPHandler) loadMCPPendingApprovals(ctx context.Context, workspaceID, userID string, reviewOnly bool, list *mcpApprovalList) error {
+func (h *MCPHandler) loadMCPPendingApprovals(ctx context.Context, workspaceID string, list *mcpApprovalList) error {
 	failed := huma.Error500InternalServerError("failed to load the approvals")
 	var reviews []models.PublicationReview
 	query := h.db.NewSelect().Model(&reviews).
 		Join("JOIN publications AS publication ON publication.review_id = publication_review.id AND publication.review_epoch = publication_review.epoch").
 		Where("publication_review.workspace_id = ? AND publication.workspace_id = ?", workspaceID, workspaceID).
 		Where("publication_review.decision = '' AND publication.review_state = 'pending'")
-	if reviewOnly {
-		query = query.Where("publication_review.reviewer_id = ?", userID)
-	}
 	if err := query.Order("publication_review.created_at ASC", "publication_review.id ASC").Limit(mcpApprovalsPage + 1).Scan(ctx); err != nil {
 		return failed
 	}
