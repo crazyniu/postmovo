@@ -18,10 +18,12 @@ func newAccountCmd() *cobra.Command {
 		Use:   "account",
 		Short: "Manage connected social accounts",
 		Long: "List, rename, and disconnect social accounts. Account slugs are the\n" +
-			"preferred selector for --accounts. New accounts are connected in the\n" +
-			"PostMovo web UI at <instance>/settings?tab=accounts.",
+			"preferred selector for --accounts. Connect a new one with `account connect`,\n" +
+			"which prints a link to open in a browser.",
 	}
 	cmd.AddCommand(newAccountListCmd())
+	cmd.AddCommand(newAccountConnectCmd())
+	cmd.AddCommand(newAccountConnectionCmd())
 	cmd.AddCommand(newAccountMentionsCmd())
 	cmd.AddCommand(newAccountRenameCmd())
 	cmd.AddCommand(newAccountDisconnectCmd())
@@ -50,7 +52,7 @@ func newAccountListCmd() *cobra.Command {
 				accounts = slices.DeleteFunc(accounts, func(a api.SocialAccount) bool { return a.Platform != platform })
 			}
 
-			return printList(cfg, accounts, []string{"ID", "SLUG", "PLATFORM", "USERNAME", "LABEL", "INSTANCE", "ACTIVE"}, emptyAccountsMessage(platform, cfg.Instance), func(acc api.SocialAccount) []string {
+			return printList(cfg, accounts, []string{"ID", "SLUG", "PLATFORM", "USERNAME", "LABEL", "INSTANCE", "ACTIVE", "RECONNECT"}, emptyAccountsMessage(platform, cfg.Instance), func(acc api.SocialAccount) []string {
 				return []string{
 					acc.ID,
 					emptyDash(acc.Slug),
@@ -59,12 +61,20 @@ func newAccountListCmd() *cobra.Command {
 					emptyDash(acc.Alias),
 					emptyDash(acc.InstanceURL),
 					yesNo(acc.IsActive),
+					reconnectLabel(acc),
 				}
 			})
 		},
 	}
 	cmd.Flags().StringVar(&platform, "platform", "", "filter by platform")
 	return cmd
+}
+
+func reconnectLabel(account api.SocialAccount) string {
+	if account.NeedsReconnect {
+		return "needed"
+	}
+	return "-"
 }
 
 func newAccountRenameCmd() *cobra.Command {
@@ -137,7 +147,7 @@ func accountSettingsURL(instance string) string {
 		return ""
 	}
 	u.Path = strings.TrimRight(u.Path, "/") + "/settings"
-	u.RawQuery = "tab=accounts"
+	u.RawQuery = "tab=channels"
 	u.Fragment = ""
 	return u.String()
 }
@@ -146,7 +156,7 @@ func emptyAccountsMessage(platform, instance string) string {
 	if platform != "" {
 		platform += " "
 	}
-	message := "No " + platform + "accounts are connected for this workspace. Connect one in the web UI"
+	message := "No " + platform + "accounts are connected for this workspace. Connect one with `postmovo account connect` or in the web UI"
 	if u := accountSettingsURL(instance); u != "" {
 		return message + ": " + u
 	}

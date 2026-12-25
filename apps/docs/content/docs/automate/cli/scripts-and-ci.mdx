@@ -74,9 +74,36 @@ jobs:
 
 `--schedule draft` saves the post without a time, so a person can review it in PostMovo before it goes out.
 
-## Avoid duplicate drafts
+## Avoid duplicate posts
 
-Store the post ID in your job output and check it before a rerun creates anything. If `post create --schedule` reports a saved draft and a failed schedule, schedule the existing post. Do not run `post create` again.
+Give each post a request ID that stays the same when the job runs again:
+
+```sh
+postmovo --json post create \
+  --content "Release $VERSION is out." \
+  --accounts discord \
+  --request-id "release-$VERSION"
+```
+
+Within 24 hours, the same request ID returns the first post instead of making a second one. The same ID with different content is refused. `thread create` takes the flag too. Without it, the tool makes an ID itself and names it if the connection breaks before the answer arrives.
+
+## Handle errors
+
+A failed command exits with `1`. With `--json`, standard error holds the reason:
+
+```json
+{
+  "error": {
+    "message": "HTTP 422: Check the post.",
+    "status": 422,
+    "code": "validation_failed",
+    "issues": [{ "location": "body.source_text", "message": "too long" }],
+    "retryable": false
+  }
+}
+```
+
+Run the command again only when `retryable` is `true`. If a create reports a `request_id`, pass it with `--request-id`.
 
 In a script, give an exact time such as `2026-12-28T14:00:00+01:00`. A time in words waits for a confirmation prompt unless you pass `--yes`.
 
@@ -93,7 +120,7 @@ generate-release-copy | \
 
 ## Review and revoke keys
 
-`postmovo auth token list` shows each key's access level, last use and expiration. Revoke one with `postmovo auth token revoke <id>`, or under **Settings → API** in the app.
+`postmovo auth token create "Nightly report" --scope api:read` makes a key for this workspace and prints it once. `postmovo auth token list` shows each key's access level, last use and expiration. Revoke one with `postmovo auth token revoke <id>`, or under **Settings → API** in the app.
 
 ## Stay inside the request limit
 

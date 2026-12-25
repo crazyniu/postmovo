@@ -177,9 +177,9 @@
 /mcp/skills/install /mcp/skills#install-the-command-line-tool 301
 /mcp/skills/install/ /mcp/skills#install-the-command-line-tool 301
 /mcp/skills/install.md /mcp/skills/index.md#install-the-command-line-tool 301
-/mcp/skills/openpost-cli /mcp/skills#give-the-agent-its-rules 301
-/mcp/skills/openpost-cli/ /mcp/skills#give-the-agent-its-rules 301
-/mcp/skills/openpost-cli.md /mcp/skills/index.md#give-the-agent-its-rules 301
+/mcp/skills/openpost-cli /mcp/skills#install-the-postmovo-skill 301
+/mcp/skills/openpost-cli/ /mcp/skills#install-the-postmovo-skill 301
+/mcp/skills/openpost-cli.md /mcp/skills/index.md#install-the-postmovo-skill 301
 /mcp/skills/use-cases /mcp/skills#try-a-task 301
 /mcp/skills/use-cases/ /mcp/skills#try-a-task 301
 /mcp/skills/use-cases.md /mcp/skills/index.md#try-a-task 301

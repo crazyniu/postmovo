@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.postmovo/postmovo",
+  "title": "PostMovo",
+  "description": "Write, schedule, publish and measure social media posts from one workspace.",
+  "version": "1.0.0",
+  "websiteUrl": "https://postmovo.com",
+  "repository": {
+    "url": "https://github.com/crazyniu/postmovo",
+    "source": "github"
+  },
+  "icons": [{ "src": "https://postmovo.com/icon.svg", "mimeType": "image/svg+xml" }],
+  "remotes": [{ "type": "streamable-http", "url": "https://mcp.postmovo.com" }]
+}

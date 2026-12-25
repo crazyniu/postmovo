@@ -1,0 +1,100 @@
+---
+title: Read analytics and manage ideas from the terminal
+description: Read post and channel numbers with the postmovo command, export them as CSV or Excel, manage queues, ideas, tags and templates, and send events to a server.
+icon: ChartColumn
+---
+
+<BeforeYouStart>
+
+- The tool signed in, with a workspace chosen, as in [Social media CLI](/automate/cli)
+
+</BeforeYouStart>
+
+## Read your numbers
+
+```sh
+postmovo analytics overview --days 30
+postmovo analytics overview --from 2026-12-01 --to 2026-12-31 --accounts youtube --tags Launch
+postmovo analytics post <post-id>
+postmovo analytics replies --days 7
+```
+
+`overview` prints the totals of the period, each channel and the best posts. `post` prints one post's numbers on every channel. `replies` shows how many comments came in and how fast they were answered. A dash means the network did not report that number.
+
+PostMovo collects numbers on its own. To ask for new ones now, run `postmovo analytics refresh`, or add a post ID to ask for one post.
+
+## Export a report
+
+```sh
+postmovo analytics export --days 90 --group-by week --output report.csv
+postmovo analytics export --format xlsx --output report.xlsx
+```
+
+An Excel file holds every table with its charts. A CSV or JSON file holds one table. Choose it with `--dataset` and `--group-by`. Without `--output`, CSV and JSON go to standard output.
+
+## Pause a channel's queue
+
+```sh
+postmovo queue status
+postmovo queue pause discord
+postmovo queue resume discord
+```
+
+`status` shows how many posts wait on each channel. Paused posts keep their order.
+
+## Collect ideas
+
+```sh
+postmovo idea create "Behind the scenes" --content "How we test a release" --column "To do"
+postmovo idea list --column "To do"
+postmovo idea move <idea-id> --column "In progress"
+postmovo idea draft <idea-id>
+```
+
+`idea draft` makes a draft post from the text in `--content`. `postmovo idea column list` shows the columns of your board.
+
+## Tags and templates
+
+```sh
+postmovo tag create Launch --color green
+postmovo tag set Launch Video --post-id <post-id>
+postmovo template create --title "Release" --file ./release.md
+postmovo template view <template-id>
+```
+
+`tag set` replaces every tag on a post or an idea. Tags you leave out come off.
+
+## Send events to your server
+
+```sh
+postmovo webhook list
+postmovo webhook create https://example.com/hooks --events post.published,post.failed
+postmovo webhook deliveries
+```
+
+`webhook list` also prints the events you can choose. The signing secret appears once, when you create the webhook. See [webhooks](/automate/webhooks) for the format and the signature.
+
+## Check your limits
+
+`postmovo usage` shows your API requests, channels and members next to your plan's limits.
+
+<WhatsNext>
+  <Card
+    href="/automate/cli/scripts-and-ci"
+    icon="ScrollText"
+    title="Scripts and CI"
+    description="JSON output and a key from a secret store."
+  />
+  <Card
+    href="/automate/cli/reference"
+    icon="ListTree"
+    title="Command reference"
+    description="Every command and flag."
+  />
+  <Card
+    href="/automate/rate-limits"
+    icon="Gauge"
+    title="Rate limits"
+    description="Requests each plan includes."
+  />
+</WhatsNext>

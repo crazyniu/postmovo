@@ -5,7 +5,7 @@
   $ProgressPreference = 'SilentlyContinue'
 
   # Kept equal to packages/cli/package.json by scripts/postmovo-cli-release.test.mjs.
-  $version = '1.1.0'
+  $version = '1.2.0'
   $downloads = "https://github.com/crazyniu/postmovo/releases/download/cli-v$version"
 
   if (-not [Environment]::Is64BitOperatingSystem) {

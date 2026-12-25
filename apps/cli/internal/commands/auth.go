@@ -171,6 +171,7 @@ func newAuthTokenCmd() *cobra.Command {
 		Use:   "token",
 		Short: "Manage API tokens",
 	}
+	cmd.AddCommand(newAuthTokenCreateCmd())
 	cmd.AddCommand(&cobra.Command{
 		Use:   "list",
 		Short: "List API tokens",

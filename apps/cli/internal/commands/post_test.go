@@ -183,7 +183,7 @@ func TestPostCreateScheduleFailureRecovery(t *testing.T) {
 		case "POST /api/v1/publications/post-1/schedule":
 			schedules++
 			if schedules == 1 {
-				http.Error(w, `{"detail":"queue unavailable"}`, http.StatusServiceUnavailable)
+				http.Error(w, `{"detail":"queue unavailable"}`, http.StatusConflict)
 				return
 			}
 			_, _ = w.Write([]byte(`{"message":"Scheduled","job_id":"job-1"}`))

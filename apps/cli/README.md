@@ -81,11 +81,9 @@ postmovo account rename x --slug main-x
 postmovo account disconnect <account-id> --yes
 ```
 
-New accounts are connected in the PostMovo web UI at `<instance>/settings?tab=accounts`.
-The CLI does not have a `connect` subcommand by design: provider credentials
-live on the server, and the web UI is the only place to authorize a new social
-account. Running `account list` against a workspace with no accounts prints
-the instance's account settings URL so the path is discoverable.
+`account connect` prints a one-time link where the owner of a new channel signs
+in at the network; provider credentials stay on the server. Add `--wait` to wait
+for the result. Running it again for the same channel reconnects it.
 
 Upload and list workspace media:
 
