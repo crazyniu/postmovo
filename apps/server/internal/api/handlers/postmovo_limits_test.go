@@ -3,10 +3,13 @@ package handlers
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/url"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -73,4 +76,41 @@ func TestAnOutageHoldsUpNoPost(t *testing.T) {
 	require.Equal(t, limitsUnknown, check(status(http.StatusBadRequest), nil))
 	require.Equal(t, limitsUnknown, check(errors.New("decoding instance configuration: invalid character"), nil))
 	require.Equal(t, platform.TikTokPostingUnavailable.Error(), check(platform.TikTokPostingUnavailable, nil))
+}
+
+// silentNetwork accepts the question and never answers it.
+type silentNetwork struct{ platform.Adapter }
+
+func (silentNetwork) ResolveAccountPublishingCapabilities(ctx context.Context, _ string, _ platform.AccountCapabilityInput) (platform.AccountCapabilityResult, error) {
+	<-ctx.Done()
+	return platform.AccountCapabilityResult{}, ctx.Err()
+}
+
+func TestSilentNetworksKeepAPostWaitingOnlyOnce(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		asked := 0
+		networks := []platform.Adapter{
+			silentNetwork{},
+			silentNetwork{},
+			// The answer of a network that does speak still counts.
+			unreadLimits{err: platform.NewHTTPError(http.StatusUnauthorized, http.Header{}, nil), asked: &asked},
+		}
+		handler := &PublicationHandler{providers: map[string]platform.Adapter{}, tokenSource: capabilityResolverTokenSource{}}
+		var snapshot publicationValidationSnapshot
+		for i, network := range networks {
+			instance := fmt.Sprintf("https://pixelfed-%d.example", i)
+			handler.providers["pixelfed:"+instance] = network
+			snapshot.destinations = append(snapshot.destinations, validationDestination{
+				account:   models.SocialAccount{ID: instance, Platform: "pixelfed", InstanceURL: instance},
+				rendition: models.Rendition{ID: instance, Platform: "pixelfed"},
+			})
+		}
+
+		started := time.Now()
+		issues, err := handler.validateDynamicPublicationCapabilities(t.Context(), snapshot)
+		require.NoError(t, err)
+		require.Equal(t, limitsWait, time.Since(started))
+		require.Len(t, issues, 1)
+		require.Equal(t, "Reconnect this channel, then publish again.", issues[0].Message)
+	})
 }

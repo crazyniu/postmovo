@@ -53,8 +53,11 @@ func (h *PublicationHandler) validatePublicationByID(ctx context.Context, public
 	if err != nil {
 		return nil, err
 	}
-	issues := validatePublicationSnapshot(snapshot)
-	return append(issues, h.validateDynamicPublicationCapabilities(ctx, snapshot)...), nil
+	live, err := h.validateDynamicPublicationCapabilities(ctx, snapshot)
+	if err != nil {
+		return nil, err
+	}
+	return append(validatePublicationSnapshot(snapshot), live...), nil
 }
 
 func (h *PublicationHandler) refreshPublicationPublicMedia(ctx context.Context, publicationID string) error {
@@ -79,20 +82,26 @@ func (h *PublicationHandler) refreshPublicationPublicMedia(ctx context.Context, 
 	return nil
 }
 
-func (h *PublicationHandler) validateDynamicPublicationCapabilities(ctx context.Context, snapshot publicationValidationSnapshot) []capabilities.ValidationIssue {
-	var issues []capabilities.ValidationIssue
-	for i := range snapshot.destinations {
+func (h *PublicationHandler) validateDynamicPublicationCapabilities(ctx context.Context, snapshot publicationValidationSnapshot) ([]capabilities.ValidationIssue, error) {
+	type answer struct {
+		limits  *platform.AccountCapabilityResult
+		problem *capabilities.ValidationIssue
+	}
+	answers := make([]answer, len(snapshot.destinations))
+	if err := askSideBySide(ctx, len(answers), 4, func(i int) {
 		destination := &snapshot.destinations[i]
 		// PostMovo: no network limits apply through the API when a person posts it.
-		if destination.rendition.ByPerson() {
-			continue
+		if !destination.rendition.ByPerson() && destination.account.ID != "" {
+			answers[i].limits, answers[i].problem = h.refreshDestinationCapabilities(ctx, destination)
 		}
-		if destination.account.ID == "" {
-			continue
-		}
-		result, problem := h.refreshDestinationCapabilities(ctx, destination)
-		if problem != nil {
-			issues = append(issues, *problem)
+	}); err != nil {
+		return nil, err
+	}
+	var issues []capabilities.ValidationIssue
+	for i, destination := range snapshot.destinations {
+		result := answers[i].limits
+		if answers[i].problem != nil {
+			issues = append(issues, *answers[i].problem)
 		}
 		if result == nil {
 			continue
@@ -103,7 +112,7 @@ func (h *PublicationHandler) validateDynamicPublicationCapabilities(ctx context.
 			issues = append(issues, validateDynamicConstraints(destination.rendition, segment, position, settings, result.Constraints)...)
 		}
 	}
-	return issues
+	return issues, nil
 }
 
 func (h *PublicationHandler) refreshDestinationCapabilities(ctx context.Context, destination *validationDestination) (*platform.AccountCapabilityResult, *capabilities.ValidationIssue) {
@@ -140,7 +149,7 @@ func (h *PublicationHandler) refreshDestinationCapabilities(ctx context.Context,
 	if err != nil {
 		return unread("account_capability_authorization_failed", "authorization", limitsCredentialError{err})
 	}
-	result, err := provider.ResolveAccountPublishingCapabilities(ctx, token, platform.AccountCapabilityInput{
+	result, err := readLimits(ctx, provider, token, platform.AccountCapabilityInput{
 		WorkspaceID:   account.WorkspaceID,
 		Intent:        publishingIntentForProfile(rendition.Profile),
 		OutputProfile: rendition.OutputProfile,
