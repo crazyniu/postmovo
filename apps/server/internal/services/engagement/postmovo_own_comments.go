@@ -73,12 +73,13 @@ func markAnsweredByOwn(ctx context.Context, tx bun.Tx, account models.SocialAcco
 	return err
 }
 
-// markAlreadyAnswered finds a stored, still-present answer when the parent
-// is collected later than the answer. Only the earliest surviving reply dates it.
-func markAlreadyAnswered(ctx context.Context, tx bun.Tx, account models.SocialAccount, parentID string, now time.Time) error {
+// markAlreadyAnswered takes a new comment off the waiting list when our answer to
+// it was stored first: X lists the newest replies first, and only once.
+func markAlreadyAnswered(ctx context.Context, tx bun.Tx, account models.SocialAccount, item models.EngagementItem, now time.Time) error {
 	var answer models.EngagementItem
 	err := tx.NewSelect().Model(&answer).Column("body", "remote_created_at", "created_at").
-		Where("social_account_id = ? AND parent_remote_id = ? AND is_ours AND deleted_at IS NULL", account.ID, parentID).
+		Where("rendition_id = ? AND social_account_id = ? AND parent_remote_id = ?", item.RenditionID, account.ID, item.RemoteID).
+		Where("is_ours AND deleted_at IS NULL").
 		OrderExpr("COALESCE(remote_created_at, created_at) ASC, id ASC").Limit(1).Scan(ctx)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
@@ -87,7 +88,7 @@ func markAlreadyAnswered(ctx context.Context, tx bun.Tx, account models.SocialAc
 		return err
 	}
 	return markAnsweredByOwn(ctx, tx, account, platform.Comment{
-		ParentID: parentID, Text: answer.Body,
+		ParentID: item.RemoteID, Text: answer.Body,
 		CreatedAt: firstNonZeroTime(answer.RemoteCreatedAt, answer.CreatedAt).Format(time.RFC3339Nano),
 	}, now)
 }
