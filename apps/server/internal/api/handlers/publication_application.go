@@ -559,6 +559,16 @@ func (commands publicationApplication) ReplaceRenditions(
 	})
 }
 
+// deletablePublicationStatuses are the states a post can be deleted in besides
+// draft and scheduled. A publishing post may wait hours for a destination's next
+// try; deleting it stops that try. The job guards still refuse a post while a
+// worker sends it or a network's answer is outstanding.
+var deletablePublicationStatuses = []string{
+	models.PublicationStatusPublished,
+	models.PublicationStatusFailed,
+	models.PublicationStatusPublishing,
+}
+
 func (commands publicationApplication) Delete(
 	ctx context.Context,
 	userID string,
@@ -574,7 +584,7 @@ func (commands publicationApplication) Delete(
 		return err
 	}
 	return commands.handler.db.RunInTx(ctx, &sql.TxOptions{}, func(txCtx context.Context, tx bun.Tx) error {
-		current, err := commands.handler.loadPublicationForDeleteTx(txCtx, tx, publication.ID, models.PublicationStatusPublished, models.PublicationStatusFailed)
+		current, err := commands.handler.loadPublicationForDeleteTx(txCtx, tx, publication.ID, deletablePublicationStatuses...)
 		if err != nil {
 			return err
 		}
@@ -595,7 +605,7 @@ func (commands publicationApplication) Delete(
 			return fmt.Errorf("delete publication: %w", err)
 		}
 		if affected, _ := result.RowsAffected(); affected == 0 {
-			latest, loadErr := commands.handler.loadPublicationForDeleteTx(txCtx, tx, current.ID, models.PublicationStatusPublished, models.PublicationStatusFailed)
+			latest, loadErr := commands.handler.loadPublicationForDeleteTx(txCtx, tx, current.ID, deletablePublicationStatuses...)
 			if loadErr != nil {
 				return loadErr
 			}

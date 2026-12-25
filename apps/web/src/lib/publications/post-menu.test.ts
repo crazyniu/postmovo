@@ -52,7 +52,7 @@ describe('publicationDeleteKind', () => {
 		['scheduled', true, 'delete'],
 		['failed', true, 'delete'],
 		['published', true, 'remove'],
-		['publishing', true, null],
+		['publishing', true, 'delete'],
 		['draft', false, null]
 	])('%s with canEdit=%s gives %s', (status, canEdit, expected) => {
 		expect(publicationDeleteKind({ status }, canEdit)).toBe(expected);
@@ -70,7 +70,7 @@ describe('publicationMenuEntries', () => {
 		]);
 	});
 
-	it('labels a published post link as a post link and never offers delete while publishing', () => {
+	it('labels a published post link as a post link and offers delete while others still wait', () => {
 		const published = publicationMenuEntries(
 			{
 				status: 'published',
@@ -83,7 +83,7 @@ describe('publicationMenuEntries', () => {
 		expect(link?.kind === 'item' && link.label).toMatch(/post link/i);
 		expect(
 			ids(publicationMenuEntries({ status: 'publishing', renditions: [] }, options))
-		).not.toContain('delete');
+		).toContain('delete');
 	});
 
 	it('hides duplicate and delete for read-only viewers and keeps extras after copy link', () => {

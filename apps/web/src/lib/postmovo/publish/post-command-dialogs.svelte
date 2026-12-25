@@ -3,7 +3,7 @@
 	import PlanDraftDialog from '#lib/calendar/plan-draft-dialog.svelte';
 	import DestructiveConfirmDialog from '#lib/components/destructive-confirm-dialog.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { publicationDeleteKind } from '#lib/publications/post-menu.ts';
+	import { publicationDeleteKind, publicationPartlyOut } from '#lib/publications/post-menu.ts';
 	import PostTagsDialog from '../tags/post-tags-dialog.svelte';
 	import type { Tag } from '../tags/tags.ts';
 	import { refreshPublishViews } from './api.ts';
@@ -48,7 +48,9 @@
 	description={removes
 		? m.publication_remove_description()
 		: one
-			? m.day_posts_delete_body()
+			? publicationPartlyOut(one)
+				? m.postmovo_posts_delete_partly_out()
+				: m.day_posts_delete_body()
 			: m.postmovo_posts_delete_selected_body()}
 	confirmLabel={removes ? m.common_remove_from_openpost() : undefined}
 	onConfirm={() => commands.confirmDelete()}

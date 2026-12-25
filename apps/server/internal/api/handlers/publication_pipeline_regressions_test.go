@@ -180,6 +180,44 @@ func TestDeletePublicationWithUnknownOutcome(t *testing.T) {
 	}
 }
 
+// A post that is out on one network and waits for its next try on another could
+// not be deleted, so nothing stopped what was still to go out.
+func TestDeletePublishingPublication(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name, jobStatus, attemptStatus string
+		wantDeleted                    bool
+	}{
+		{name: "waits for its next try", jobStatus: jobStatusPending, wantDeleted: true},
+		{name: "a worker sends it", jobStatus: jobStatusProcessing},
+		{name: "the network has not answered", jobStatus: jobStatusPending, attemptStatus: providerwrite.StatusAccepted},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			srv := newMCPTestServer(t)
+			ctx := t.Context()
+			seedPipelinePublication(t, srv.db, models.PublicationStatusPublishing)
+			seedPipelineRendition(t, srv.db, "rendition-out", "x:out", models.RenditionStatusPublished, 0, time.Time{})
+			seedPipelineRendition(t, srv.db, "rendition-waiting", "x:waiting", models.RenditionStatusPublishing, 1, time.Time{})
+			seedPipelineJob(t, srv.db, "job-waiting", "", tc.jobStatus, time.Now().UTC().Add(time.Hour))
+			if tc.attemptStatus != "" {
+				seedPipelineAttempt(t, srv.db, "attempt-waiting", "job-waiting", "rendition-waiting", tc.attemptStatus)
+			}
+
+			err := srv.handler.publicationHandler().publicationApplication().Delete(ctx, "user-1", pipelinePublicationID, 1)
+			require.Equal(t, !tc.wantDeleted, pipelineJobExists(t, srv.db, "job-waiting"))
+			exists, existsErr := srv.db.NewSelect().Model((*models.Publication)(nil)).Where("id = ?", pipelinePublicationID).Exists(ctx)
+			require.NoError(t, existsErr)
+			require.Equal(t, !tc.wantDeleted, exists)
+			if tc.wantDeleted {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorContains(t, err, errPublicationAlreadyProcessing.Error())
+		})
+	}
+}
+
 // installationScopedAuthenticator carries an installation identity past the
 // REST scope map, which today refuses these operations to external-app tokens
 // outright. The handler guard must still hold if that map later admits them.

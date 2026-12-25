@@ -1451,7 +1451,6 @@
 	"video_editor_queue_resume": "Reanudar la cola",
 	"common_cancelled": "Cancelado",
 	"video_editor_shortcuts_unassigned": "Sin asignar",
-	"video_editor_media_clear_selection": "Borrar selección",
 	"video_editor_no_results": "Ningún recurso de archivo coincide con esa búsqueda.",
 	"video_editor_shape_primitive_star": "Estrella",
 	"video_editor_export_failed": "La exportación no pudo terminar.",

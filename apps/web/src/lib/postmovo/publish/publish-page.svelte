@@ -9,6 +9,7 @@
 	} from '@openpost/query-catalog';
 	import { Button } from '@openpost/ui/components/button';
 	import * as CardGrid from '@openpost/ui/components/card-grid';
+	import { Spinner } from '@openpost/ui/components/spinner';
 	import * as Toolbar from '@openpost/ui/components/toolbar';
 	import { ThemeIcon } from '@openpost/ui/themes/icons/index';
 	import { onDestroy } from 'svelte';
@@ -136,9 +137,11 @@
 	const step = 40;
 	const pagesAtMost = 25;
 	let wanted = $state(step);
+	let choosingAll = $state(false);
 	$effect(() => {
 		void [workspaceId, page.url.search, filter.search];
 		wanted = step;
+		choosingAll = false;
 	});
 	const found = $derived(
 		sortPosts(
@@ -151,11 +154,9 @@
 			? found.filter((post) => sortDate(post, filter.sort) >= lists.completeSince)
 			: found
 	);
+	const moreToRead = $derived(lists.more && lists.pagesRead < pagesAtMost);
 	const readingOn = $derived(
-		view === 'list' &&
-			lists.more &&
-			lists.pagesRead < pagesAtMost &&
-			(oldestFirst(filter.sort) || listed.length < wanted)
+		view === 'list' && moreToRead && (oldestFirst(filter.sort) || listed.length < wanted)
 	);
 	$effect(() => {
 		if (readingOn && !lists.loadingMore) lists.loadMore();
@@ -246,7 +247,27 @@
 	);
 
 	let selected = $state<string[]>([]);
-	const chosen = $derived(listed.filter((post) => selected.includes(post.id)));
+	const chosenIds = $derived(new Set(selected));
+	const chosen = $derived(listed.filter((post) => chosenIds.has(post.id)));
+	function choose(id: string, on: boolean) {
+		selected = on ? [...selected, id] : selected.filter((other) => other !== id);
+	}
+	// First the posts on the page, then all that match, once the older ones are read.
+	function chooseAll() {
+		if (chosen.length === listed.length) wanted = Infinity;
+		choosingAll = true;
+	}
+	$effect(() => {
+		if (!choosingAll || readingOn) return;
+		choosingAll = false;
+		wanted = listed.length;
+		selected = listed.map((post) => post.id);
+	});
+	function clearChosen() {
+		if (choosingAll) wanted = listed.length;
+		choosingAll = false;
+		selected = [];
+	}
 
 	// Older links name a post as ?publication=<id>: they go to its own page.
 	$effect(() => {
@@ -326,6 +347,8 @@
 		note={madeWith(post)}
 		tags={tagsOf(post)}
 		{onopen}
+		selected={chosenIds.has(post.id)}
+		onselect={canEdit && view === 'list' ? (on) => choose(post.id, on) : undefined}
 	>
 		{#snippet menu()}{@render menuOf(post)}{/snippet}
 	</PostGridCard>
@@ -341,10 +364,20 @@
 <PageContainer title={m.common_all_posts()} themeIconRole="calendar" {loading} loadingLayout="list">
 	{#snippet navigation()}
 		{#if chosen.length && view === 'list'}
-			<SelectionBar count={chosen.length} onclear={() => (selected = [])}>
+			<SelectionBar count={chosen.length} onclear={clearChosen}>
+				{#snippet more()}
+					{#if choosingAll || chosen.length < listed.length || moreToRead}
+						<Button variant="outline" disabled={choosingAll} onclick={chooseAll}>
+							{#if choosingAll}<Spinner />{/if}{choosingAll || chosen.length === listed.length
+								? m.postmovo_posts_select_matching()
+								: m.common_select_all()}
+						</Button>
+					{/if}
+				{/snippet}
 				<Button
 					variant="outline"
 					class="text-destructive"
+					disabled={choosingAll}
 					onclick={() => commands.deleteMany(chosen)}
 				>
 					<ThemeIcon role="delete" class="size-4" />{m.common_delete()}
