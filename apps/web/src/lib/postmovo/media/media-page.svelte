@@ -34,6 +34,7 @@
 	import MediaTagsDrawer from './media-tags-drawer.svelte';
 	import MediaToolbar from './media-toolbar.svelte';
 	import MediaUploadDrawer from './media-upload-drawer.svelte';
+	import { isGone } from './media-words.ts';
 
 	const actorID = $derived($auth.user?.id ?? '');
 	const library = new MediaLibrary(() => ({
@@ -111,6 +112,7 @@
 
 	const chosen = $derived(library.selectedItems());
 	const allFavorites = $derived(chosen.length > 0 && chosen.every((item) => item.is_favorite));
+	const unavailable = $derived(chosen.some(isGone) ? m.media_file_deleted() : '');
 	const tooMany = $derived(
 		chosen.length > MEDIA_POST_LIMIT ? m.media_use_in_post_limit({ count: MEDIA_POST_LIMIT }) : ''
 	);
@@ -167,8 +169,8 @@
 			icon: 'download',
 			run: () => void commands.download(media)
 		};
-		if (!canEdit) return [download];
-		return [
+		if (!canEdit) return isGone(media) ? [] : [download];
+		const actions: MoreAction[] = [
 			{
 				id: 'use',
 				label: m.media_use_in_post(),
@@ -205,6 +207,9 @@
 				run: () => void moveToTrash([media])
 			}
 		];
+		return isGone(media)
+			? actions.filter(({ id }) => !['use', 'download', 'duplicate'].includes(id))
+			: actions;
 	}
 
 	function openUpload(files: File[] = []) {
@@ -300,8 +305,8 @@
 				{/if}
 				<Button
 					variant="outline"
-					disabled={Boolean(tooMany)}
-					title={tooMany || undefined}
+					disabled={Boolean(unavailable || tooMany)}
+					title={unavailable || tooMany || undefined}
 					onclick={() => commands.useInPost(chosen.map((item) => item.id))}
 				>
 					<ThemeIcon role="compose" class="size-4" />{m.media_use_in_post()}

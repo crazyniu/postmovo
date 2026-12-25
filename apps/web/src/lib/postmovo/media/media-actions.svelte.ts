@@ -34,6 +34,7 @@ import { soundPreferences } from '#lib/stores/sound-preferences.svelte.ts';
 import { ui } from '#lib/stores/ui.svelte.ts';
 import { dismissToast, showToast } from '#lib/toast.ts';
 import type { MediaLibrary } from './media-library.svelte';
+import { isGone } from './media-words.ts';
 
 interface MutationContext {
 	session: QueryMutationSession;
@@ -330,6 +331,10 @@ export class MediaActions {
 	}
 
 	async retryAnalysis(media: MediaItem): Promise<void> {
+		if (isGone(media)) {
+			showToast(m.media_file_deleted(), 'error');
+			return;
+		}
 		const context = this.#capture();
 		try {
 			const { error, response } = await client.POST('/media/{id}/analysis/retry', {
@@ -351,6 +356,10 @@ export class MediaActions {
 	}
 
 	async download(media: MediaItem): Promise<void> {
+		if (isGone(media)) {
+			showToast(m.media_file_deleted(), 'error');
+			return;
+		}
 		try {
 			const response = await fetch(getAuthenticatedMediaURL(media.url), { credentials: 'include' });
 			if (!response.ok) throw response;
@@ -361,6 +370,10 @@ export class MediaActions {
 	}
 
 	async duplicate(media: MediaItem): Promise<void> {
+		if (isGone(media)) {
+			showToast(m.media_file_deleted(), 'error');
+			return;
+		}
 		const context = this.#capture();
 		// The copy is downloaded and uploaded again, which takes some seconds.
 		const progress = showToast(m.media_duplicating(), 'neutral', { duration: Infinity });
@@ -440,6 +453,10 @@ export class MediaActions {
 	useInPost(ids: string[]): void {
 		const workspaceID = this.#library.workspaceID;
 		if (!workspaceID || ids.length === 0) return;
+		if (this.#library.items.some((item) => ids.includes(item.id) && isGone(item))) {
+			showToast(m.media_file_deleted(), 'error');
+			return;
+		}
 		const query = new URLSearchParams({ workspace_id: workspaceID });
 		for (const id of ids.slice(0, MEDIA_POST_LIMIT)) query.append('media_id', id);
 		if (!ui.startNewPost()) return;

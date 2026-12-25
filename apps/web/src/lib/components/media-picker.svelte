@@ -211,6 +211,10 @@
 	}
 
 	function toggleMedia(id: string): void {
+		if (selectedIDs.includes(id)) {
+			selectedIDs = selectedIDs.filter((item) => item !== id);
+			return;
+		}
 		const candidate = media.find((item) => item.id === id);
 		if (candidate?.analysis_status === 'deleted') {
 			error = m.media_file_deleted();
@@ -227,10 +231,6 @@
 					: m.video_upload_processing());
 			return;
 		}
-		if (selectedIDs.includes(id)) {
-			selectedIDs = selectedIDs.filter((item) => item !== id);
-			return;
-		}
 		if (!multiple) {
 			selectedIDs = [id];
 			return;
@@ -243,6 +243,10 @@
 	}
 
 	async function confirm(): Promise<void> {
+		if (media.some((item) => selectedIDs.includes(item.id) && item.analysis_status === 'deleted')) {
+			error = m.media_file_deleted();
+			return;
+		}
 		actionLoading = true;
 		error = '';
 		try {
