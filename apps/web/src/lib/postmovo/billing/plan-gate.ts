@@ -3,6 +3,10 @@
 // answers 402 and says what is lacking. The dialog that sells it opens, and the
 // same request goes out again once it is there, so nobody presses Publish
 // twice. Living in the API client, it covers every page that sends something.
+import {
+	captureQueryMutationSession,
+	queryMutationSessionIsCurrent
+} from '#lib/query/authorization-boundary.ts';
 import { planDialog, type Lack } from './plan-dialog-state.svelte.ts';
 
 interface Answer {
@@ -21,10 +25,13 @@ export function withPlanChoice<TMethod extends (...args: never[]) => Promise<Ans
 	// SAFETY: the wrapper forwards the original arguments unchanged and returns
 	// one of the method's own results, so it satisfies the declared signature.
 	return (async (...args: Parameters<TMethod>) => {
+		// Paying takes a while. What one person sent never goes out for the next one signed in.
+		const session = captureQueryMutationSession();
+		const samePerson = () => queryMutationSessionIsCurrent(session);
 		for (;;) {
 			const result = await send(...args);
 			const lack = result.response?.status === 402 && lacks.get(result.error?.code);
-			if (!lack || !(await planDialog.ask(lack))) return result;
+			if (!lack || !samePerson() || !(await planDialog.ask(lack)) || !samePerson()) return result;
 		}
 	}) as TMethod;
 }

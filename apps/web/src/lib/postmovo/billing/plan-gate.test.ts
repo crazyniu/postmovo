@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSettlingApiClient } from '#lib/api/client.ts';
+import { registerQueryAuthorizationBoundary } from '#lib/query/authorization-boundary.ts';
 import { planDialog } from './plan-dialog-state.svelte.ts';
 
 // A server that lets nothing out until the organization has a plan.
@@ -131,6 +132,47 @@ describe('sending something without a plan', () => {
 		expect(planDialog.waiting).toBe(true);
 		server.addLinks();
 		expect(await published).toBe(200);
+	});
+
+	describe('when somebody else has signed in meanwhile', () => {
+		let signedIn = 0;
+		let leave = () => {};
+		beforeEach(() => {
+			signedIn = 1;
+			leave = registerQueryAuthorizationBoundary({
+				captureIdentity: () => ({ userID: 'ana', epoch: signedIn }),
+				isIdentityCurrent: (identity) => identity?.epoch === signedIn,
+				settleUnauthorized: () => {}
+			});
+		});
+		afterEach(() => leave());
+
+		it('sends nothing again once the plan has started', async () => {
+			const server = serverWithoutPlan();
+			const published = server.publish();
+			await opened();
+
+			signedIn += 1;
+			server.startPlan();
+			expect(await published).toBe(402);
+			expect(server.sent).toHaveLength(1);
+		});
+
+		it('does not ask them for a plan', async () => {
+			const published = serverWithoutPlan().publish();
+			signedIn += 1;
+			expect(await published).toBe(402);
+			expect(planDialog.open).toBe(false);
+		});
+
+		it('still sends it again for the same person', async () => {
+			const server = serverWithoutPlan();
+			const published = server.publish();
+			await opened();
+
+			server.startPlan();
+			expect(await published).toBe(200);
+		});
 	});
 
 	it('leaves the other limits of a plan alone', async () => {
