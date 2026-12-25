@@ -13,7 +13,7 @@
 	import ScoreRow from '../scorecard/score-row.svelte';
 	import ChannelsCard from './channels-card.svelte';
 	import StartCard from './start-card.svelte';
-	import WriteCard from './write-card.svelte';
+	import TryCard from './try-card.svelte';
 	import { followLinkWorkspace } from '../link-workspace.svelte.ts';
 
 	followLinkWorkspace();
@@ -48,9 +48,9 @@
 					none={standing.none}
 					canConnect={Boolean(workspace?.can_connect)}
 				/>
-				{#if canEdit && standing.some}<WriteCard />{/if}
+				<TryCard {canEdit} />
 			</div>
-			<StartCard {connected} {canEdit} />
+			<StartCard {connected} canPost={canEdit && standing.some} />
 		</div>
 		{#if standing.some}<ScoreRow goalChannelId={goalChannel?.id} />{/if}
 	</div>
