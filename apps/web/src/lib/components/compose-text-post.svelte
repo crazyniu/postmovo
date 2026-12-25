@@ -3148,6 +3148,14 @@
 		}, 2000);
 	}
 
+	// PostMovo fork: the time is mostly the last choice before "Schedule". Stored as soon
+	// as its picker closes, the button has less to wait for.
+	function saveChosenTime() {
+		if (!autoSaveTimer) return;
+		clearAutoSaveTimer();
+		if (autoSavesDraft && hasContent && getSaveSnapshot() !== lastSavedSnapshot) void saveDraft();
+	}
+
 	// The save under way, if any. A draft saves itself while its author goes on
 	// working, so sending waits for this one instead of locking the buttons.
 	let runningSave: Promise<string | null> = Promise.resolve(null);
@@ -5831,7 +5839,13 @@
 					nextSlot={queueSlotLabel}
 					error={scheduleInputError || scheduleProblem}
 					disabled={isSubmitting || savingEdits}
-					bind:pickerOpen={schedulePickerOpen}
+					bind:pickerOpen={
+						() => schedulePickerOpen,
+						(open) => {
+							schedulePickerOpen = open;
+							if (!open) saveChosenTime();
+						}
+					}
 					onTiming={chooseTiming}
 					onDate={chooseDate}
 					onTimeZone={chooseTimeZone}
