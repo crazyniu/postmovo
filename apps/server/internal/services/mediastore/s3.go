@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -46,6 +47,7 @@ type S3Config struct {
 type s3ObjectClient interface {
 	s3ObjectReader
 	PutObject(context.Context, *s3.PutObjectInput, ...func(*s3.Options)) (*s3.PutObjectOutput, error)
+	CopyObject(context.Context, *s3.CopyObjectInput, ...func(*s3.Options)) (*s3.CopyObjectOutput, error)
 	DeleteObject(context.Context, *s3.DeleteObjectInput, ...func(*s3.Options)) (*s3.DeleteObjectOutput, error)
 }
 
@@ -161,6 +163,12 @@ func newS3StorageWithClients(client s3ObjectClient, presignClient s3PresignClien
 	}
 	return storage
 }
+
+var s3CopyClient = func() *http.Client {
+	client := s3HTTPClient()
+	client.Transport.(*http.Transport).ResponseHeaderTimeout = 0
+	return client
+}()
 
 func s3HTTPClient() *http.Client {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
@@ -591,6 +599,17 @@ func (s *S3Storage) CreateDirectUploadSession(ctx context.Context, input DirectU
 		Key:       key,
 		ExpiresAt: time.Now().UTC().Add(expiresIn),
 	}, nil
+}
+
+// Copy leaves its deadline to the caller: the storage answers when the copy is
+// done, which takes a file of several gigabytes longer than any other request.
+func (s *S3Storage) Copy(ctx context.Context, from, to string) error {
+	_, err := s.client.CopyObject(ctx, &s3.CopyObjectInput{
+		Bucket:     aws.String(s.bucket),
+		Key:        aws.String(cleanObjectKey(to)),
+		CopySource: aws.String(s.bucket + "/" + (&url.URL{Path: cleanObjectKey(from)}).EscapedPath()),
+	}, func(options *s3.Options) { options.HTTPClient = s3CopyClient })
+	return err
 }
 
 func directUploadHeaders(header http.Header) map[string]string {

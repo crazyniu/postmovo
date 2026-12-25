@@ -27,6 +27,13 @@ type DirectUploadStorage interface {
 	CreateDirectUploadSession(context.Context, DirectUploadInput) (*DirectUploadSession, error)
 }
 
+// CopyStorage copies a stored object inside the storage, its content type
+// included, without the bytes passing through here.
+type CopyStorage interface {
+	BlobStorage
+	Copy(ctx context.Context, from, to string) error
+}
+
 type ContentTypeStorage interface {
 	BlobStorage
 	SaveWithContentType(context.Context, string, io.Reader, string) (string, error)

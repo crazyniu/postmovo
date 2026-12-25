@@ -27,6 +27,7 @@ import (
 	"github.com/openpost/backend/internal/services/entitlements"
 	"github.com/openpost/backend/internal/services/medialifecycle"
 	"github.com/openpost/backend/internal/services/mediastore"
+	"github.com/openpost/backend/internal/services/mediauploadverify"
 	"github.com/openpost/backend/internal/services/usage"
 	"github.com/openpost/backend/internal/testdb"
 	"github.com/stretchr/testify/require"
@@ -73,6 +74,17 @@ func (s *fakeDirectUploadStorage) Delete(_ context.Context, id string) error {
 	defer s.saving.Unlock()
 	delete(s.objects, id)
 	s.deleted = append(s.deleted, id)
+	return nil
+}
+
+func (s *fakeDirectUploadStorage) Copy(_ context.Context, from, to string) error {
+	s.saving.Lock()
+	defer s.saving.Unlock()
+	data, ok := s.objects[from]
+	if !ok {
+		return errors.New("media not found")
+	}
+	s.objects[to] = data
 	return nil
 }
 
@@ -318,7 +330,7 @@ func TestDirectUploadAdmissionHidesDatabaseFailures(t *testing.T) {
 			mediaID := ""
 			if operation == "complete" {
 				mediaID = srv.createUploadSession(t, "copy.txt", "text/plain", 12)
-				storage.objects[mediaID+".txt"] = []byte("hello direct")
+				storage.objects[mediauploadverify.IncomingKey(mediaID+".txt")] = []byte("hello direct")
 			}
 			failRowsWith(t, srv.db, "media_attachments", "BEFORE INSERT OR UPDATE", "", "private media admission database detail")
 			var response *httptest.ResponseRecorder
@@ -339,7 +351,7 @@ func TestInvalidSignedUploadRetainsAccountingUntilCapabilityExpiry(t *testing.T)
 	quota := entitlements.NewStaticService(entitlements.PlanSnapshot{Limits: map[entitlements.LimitKey]int64{entitlements.LimitMediaBytesStored: 13}})
 	srv := newMediaDirectUploadTestServer(t, storage, quota)
 	mediaID := srv.createUploadSession(t, "copy.png", "image/png", 12)
-	key := mediaID + ".png"
+	key := mediauploadverify.IncomingKey(mediaID + ".png")
 	storage.objects[key] = []byte("<svg></svg>!")
 	response := srv.postJSON(t, "/api/v1/media/upload-session/"+mediaID+"/complete", map[string]any{"workspace_id": "ws-1"})
 	require.Equal(t, http.StatusBadRequest, response.Code, response.Body.String())
@@ -388,7 +400,7 @@ func TestStreamingImageUploadPersistsDimensionsBeforeReady(t *testing.T) {
 	require.NoError(t, png.Encode(&encoded, image.NewRGBA(image.Rect(0, 0, 23, 17))))
 	content := encoded.Bytes()
 	mediaID := srv.createUploadSession(t, "gallery.png", "image/png", int64(len(content)))
-	storage.objects[mediaID+".png"] = content
+	storage.objects[mediauploadverify.IncomingKey(mediaID+".png")] = content
 
 	resp := srv.postJSON(t, "/api/v1/media/upload-session/"+mediaID+"/complete", map[string]any{
 		"workspace_id": "ws-1",
@@ -456,7 +468,7 @@ func assertLegacyDuplicateDimensionsRepaired(t *testing.T, ext, mimeType string,
 	storage.objects["legacy-gallery-image."+ext] = content
 
 	mediaID := srv.createUploadSession(t, "gallery."+ext, mimeType, int64(len(content)))
-	storage.objects[mediaID+"."+ext] = content
+	storage.objects[mediauploadverify.IncomingKey(mediaID+"."+ext)] = content
 	response := srv.postJSON(t, "/api/v1/media/upload-session/"+mediaID+"/complete", map[string]any{
 		"workspace_id": "ws-1",
 	})
@@ -474,7 +486,7 @@ func assertLegacyDuplicateDimensionsRepaired(t *testing.T, ext, mimeType string,
 	require.Equal(t, 23, stored.Width)
 	require.Equal(t, 17, stored.Height)
 	require.Equal(t, mediaReadyStatus, stored.ProcessingStatus)
-	require.Contains(t, storage.deleted, mediaID+"."+ext)
+	requireNoFileOf(t, storage, mediaID)
 }
 
 func TestMediaUploadSessionReusesOnlyImagesWithDimensions(t *testing.T) {
@@ -539,7 +551,7 @@ func TestDeduplicatedUploadSessionLeavesOnlyTheExistingMediaInTheLibrary(t *test
 
 	// Without a client hash the server reserves a new row and only dedupes on complete.
 	mediaID := srv.createUploadSession(t, "again.png", "image/png", int64(len(content)))
-	storage.objects[mediaID+".png"] = content
+	storage.objects[mediauploadverify.IncomingKey(mediaID+".png")] = content
 	response := srv.postJSON(t, "/api/v1/media/upload-session/"+mediaID+"/complete", map[string]any{"workspace_id": "ws-1"})
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	var completed MediaUploadResult

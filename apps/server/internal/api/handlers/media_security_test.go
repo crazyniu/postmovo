@@ -24,6 +24,7 @@ import (
 
 	"github.com/openpost/backend/internal/models"
 	"github.com/openpost/backend/internal/services/entitlements"
+	"github.com/openpost/backend/internal/services/mediauploadverify"
 	"github.com/openpost/backend/internal/services/sessions"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/image/bmp"
@@ -54,7 +55,7 @@ func TestMediaUploadRejectsActiveContent(t *testing.T) {
 						require.NoError(t, err)
 					}
 					id := srv.createUploadSession(t, "proof.bin", "application/octet-stream", int64(len(payload.content)))
-					storage.objects[id+".bin"] = []byte(payload.content)
+					storage.objects[mediauploadverify.IncomingKey(id+".bin")] = []byte(payload.content)
 					response := srv.postJSON(t, "/api/v1/media/upload-session/"+id+"/complete", map[string]any{"workspace_id": "ws-1"})
 					require.Equal(t, http.StatusBadRequest, response.Code, response.Body.String())
 					require.Empty(t, storage.objects, "rejected direct-upload bytes must be removed")
@@ -242,7 +243,7 @@ func TestMediaUploadRequiresDecodedImagePixels(t *testing.T) {
 				var response *httptest.ResponseRecorder
 				if transport == "session" {
 					id := srv.createUploadSession(t, "pixels.png", declaredType, int64(len(payload.content)))
-					storage.objects[id+".png"] = payload.content
+					storage.objects[mediauploadverify.IncomingKey(id+".png")] = payload.content
 					response = srv.postJSON(t, "/api/v1/media/upload-session/"+id+"/complete", map[string]any{"workspace_id": "ws-1"})
 				} else {
 					var body bytes.Buffer

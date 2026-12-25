@@ -105,6 +105,17 @@ func TestS3CompatibleStorageIntegration(t *testing.T) {
 	require.NoError(t, directReader.Close())
 	require.Equal(t, directContent, string(directStored))
 
+	const copiedKey = "integration/copied file.txt"
+	require.NoError(t, storage.Copy(t.Context(), directKey, copiedKey))
+	require.NoError(t, storage.Delete(t.Context(), directKey))
+	copiedReader, err := storage.Open(t.Context(), copiedKey)
+	require.NoError(t, err)
+	copied, err := io.ReadAll(copiedReader)
+	require.NoError(t, err)
+	require.NoError(t, copiedReader.Close())
+	require.Equal(t, directContent, string(copied))
+	require.NoError(t, storage.Delete(t.Context(), copiedKey))
+
 	const largeKey = "integration/multipart.bin"
 	largeContent := bytes.Repeat([]byte("m"), s3MultipartPartSize+17)
 	_, err = storage.Save(t.Context(), largeKey, bytes.NewReader(largeContent))

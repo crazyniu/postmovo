@@ -122,7 +122,7 @@ func TestDeferredUploadVerification(t *testing.T) {
 		require.NoError(t, err)
 
 		mediaID := srv.createUploadSession(t, "again.mp4", "video/mp4", int64(len(content)))
-		storage.objects[mediaID+".mp4"] = content
+		storage.objects[mediauploadverify.IncomingKey(mediaID+".mp4")] = content
 		requireVerifying(t, completeUpload(t, srv, mediaID, true), mediaID)
 		require.Equal(t, 1, runVerifyJobs(t, srv, mediaID))
 		complete := completeUpload(t, srv, mediaID, true)
@@ -139,7 +139,7 @@ func TestDeferredUploadVerification(t *testing.T) {
 		srv := newMediaDirectUploadTestServer(t, storage, entitlements.NewSelfHostedService())
 		content := deferredTestVideo(4096)
 		mediaID := srv.createUploadSession(t, "short.mp4", "video/mp4", int64(len(content)))
-		storage.objects[mediaID+".mp4"] = content[:3000]
+		storage.objects[mediauploadverify.IncomingKey(mediaID+".mp4")] = content[:3000]
 		requireVerifying(t, completeUpload(t, srv, mediaID, true), mediaID)
 		require.Equal(t, 1, runVerifyJobs(t, srv, mediaID))
 		complete := completeUpload(t, srv, mediaID, true)
@@ -148,7 +148,7 @@ func TestDeferredUploadVerification(t *testing.T) {
 		row := loadUploadRow(t, srv, mediaID)
 		require.Equal(t, mediaFailedStatus, row.ProcessingStatus)
 		require.True(t, strings.HasPrefix(row.FileHash, "pending:"))
-		require.Contains(t, storage.deleted, mediaID+".mp4")
+		requireNoFileOf(t, storage, mediaID)
 	})
 
 	t.Run("a job that lost its lease records nothing", func(t *testing.T) {
@@ -156,7 +156,7 @@ func TestDeferredUploadVerification(t *testing.T) {
 		srv := newMediaDirectUploadTestServer(t, storage, entitlements.NewSelfHostedService())
 		content := deferredTestVideo(4096)
 		mediaID := srv.createUploadSession(t, "clip.mp4", "video/mp4", int64(len(content)))
-		storage.objects[mediaID+".mp4"] = content
+		storage.objects[mediauploadverify.IncomingKey(mediaID+".mp4")] = content
 		requireVerifying(t, completeUpload(t, srv, mediaID, true), mediaID)
 		var job models.Job
 		require.NoError(t, srv.db.NewUpdate().Model(&job).
@@ -174,7 +174,7 @@ func TestDeferredUploadVerification(t *testing.T) {
 		srv := newMediaDirectUploadTestServer(t, storage, entitlements.NewSelfHostedService())
 		content := deferredTestVideo(4096)
 		mediaID := srv.createUploadSession(t, "clip.mp4", "video/mp4", int64(len(content)))
-		storage.objects[mediaID+".mp4"] = content
+		storage.objects[mediauploadverify.IncomingKey(mediaID+".mp4")] = content
 		complete := completeUpload(t, srv, mediaID, false)
 		require.Equal(t, http.StatusOK, complete.Code, complete.Body.String())
 		require.Empty(t, complete.Header().Get("Retry-After"))

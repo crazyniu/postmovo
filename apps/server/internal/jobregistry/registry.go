@@ -195,6 +195,23 @@ func EnqueueStorageDeletes(ctx context.Context, db bun.IDB, objectKeys []string)
 	return EnqueueStorageCleanup(ctx, db, objectKeys, nil)
 }
 
+// EnqueueStorageDeleteAt deletes one object at a later time, when nobody can
+// write to it any more.
+func EnqueueStorageDeleteAt(ctx context.Context, db bun.IDB, objectKey string, at time.Time) error {
+	payload, err := json.Marshal(StorageDeletePayload{Keys: []string{objectKey}})
+	if err != nil {
+		return fmt.Errorf("encode storage deletion payload: %w", err)
+	}
+	job, err := NewJob(TypeStorageDelete, string(payload), at.UTC())
+	if err != nil {
+		return err
+	}
+	if _, err := db.NewInsert().Model(job).Exec(ctx); err != nil {
+		return fmt.Errorf("enqueue storage deletion: %w", err)
+	}
+	return nil
+}
+
 // EnqueueStorageCleanup also aborts incomplete multipart uploads. Each upload
 // travels in the job that deletes its object key.
 func EnqueueStorageCleanup(ctx context.Context, db bun.IDB, objectKeys []string, uploads []StorageMultipartUpload) ([]string, error) {
