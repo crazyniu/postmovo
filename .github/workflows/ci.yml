@@ -65,8 +65,8 @@ jobs:
           site=$(curl -fsS -m 20 --retry 3 https://postmovo.com/revision.txt || true)
           docs='\.md$|^docs/|^tests/|^\.github/|^apps/mobile/'
           needs_deploy app "$app" "($docs|^apps/(marketing|docs)/)"
-          # Blog and news Markdown is published content, not repository documentation.
-          needs_deploy site "$site" "($docs|^deploy/)" '^apps/marketing/src/routes/_postmovo/content/(blog|news)/.*\.md$'
+          # Blog/news and installable agent skills are published, not repository documentation.
+          needs_deploy site "$site" "($docs|^deploy/)" '(^apps/marketing/src/routes/_postmovo/content/(blog|news)/.*\.md$|^skills/[^/]+/SKILL\.md$)'
       - id: filter
         env:
           EVENT: ${{ github.event_name }}
