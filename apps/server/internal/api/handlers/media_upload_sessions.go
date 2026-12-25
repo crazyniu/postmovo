@@ -278,7 +278,7 @@ func (h *MediaHandler) createMediaUploadTarget(ctx context.Context, input *Creat
 	}
 	if directStorage, ok := h.storage.(mediastore.DirectUploadStorage); ok && input.Body.Size <= MaxDirectMediaUploadBytes {
 		session, err := directStorage.CreateDirectUploadSession(ctx, mediastore.DirectUploadInput{
-			Key:         objectKey,
+			Key:         mediauploadverify.IncomingKey(objectKey),
 			ContentType: params.mimeType,
 			Size:        input.Body.Size,
 			ExpiresIn:   sessionTTL,
@@ -430,6 +430,10 @@ func (h *MediaHandler) inspectStoredDirectUpload(ctx context.Context, media *mod
 		}
 		return mediaUploadInspection{}, errDirectUploadVerifying
 	default:
+		if err := mediauploadverify.Seal(ctx, h.db, h.storage, media); err != nil {
+			log.Printf("failed to take over media upload %s: %v", media.ID, err)
+			return mediaUploadInspection{}, huma.Error500InternalServerError("failed to access uploaded media")
+		}
 		inspection, err = h.inspectDirectMediaUpload(ctx, *media)
 	}
 	if err != nil {

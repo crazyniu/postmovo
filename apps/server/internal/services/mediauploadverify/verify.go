@@ -118,6 +118,12 @@ func HandleJob(ctx context.Context, db *bun.DB, storage mediastore.BlobStorage, 
 	if !awaitingVerification(media) {
 		return nil
 	}
+	if err := Seal(ctx, db, storage, &media); err != nil {
+		return err
+	}
+	if !awaitingVerification(media) {
+		return nil
+	}
 	result, err := verify(ctx, storage, media, payload.SizeLimit)
 	var validation *ValidationError
 	switch {
