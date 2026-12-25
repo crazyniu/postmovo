@@ -86,15 +86,14 @@ func channelPostingSchedules(ctx context.Context, db bun.IDB, workspaceID, socia
 // happened to its post's other destinations.
 func channelQueuedTimes(ctx context.Context, db bun.IDB, workspaceID, socialAccountID, excludePublicationID string, now time.Time) ([]models.Publication, error) {
 	var taken []struct {
-		ScheduledAt         time.Time `bun:"scheduled_at"`
-		RandomDelayMinutes  int       `bun:"random_delay_minutes"`
-		RandomDelayExplicit bool      `bun:"random_delay_explicit"`
+		ScheduledAt        time.Time `bun:"scheduled_at"`
+		RandomDelayMinutes int       `bun:"random_delay_minutes"`
 	}
 	err := db.NewSelect().
 		TableExpr("renditions AS r").
 		Join("JOIN publications AS p ON p.id = r.publication_id").
 		ColumnExpr("COALESCE(r.schedule_override, p.scheduled_at) AS scheduled_at").
-		ColumnExpr("p.random_delay_minutes, p.random_delay_explicit").
+		ColumnExpr("p.random_delay_minutes").
 		Where("p.workspace_id = ?", workspaceID).
 		Where("r.social_account_id = ?", socialAccountID).
 		Where("(p.status = ? AND r.status <> ? OR r.status IN (?, ?))",
@@ -108,7 +107,7 @@ func channelQueuedTimes(ctx context.Context, db bun.IDB, workspaceID, socialAcco
 	}
 	out := make([]models.Publication, 0, len(taken))
 	for _, t := range taken {
-		out = append(out, models.Publication{ScheduledAt: t.ScheduledAt, RandomDelayMinutes: t.RandomDelayMinutes, RandomDelayExplicit: t.RandomDelayExplicit})
+		out = append(out, models.Publication{ScheduledAt: t.ScheduledAt, RandomDelayMinutes: t.RandomDelayMinutes})
 	}
 	return out, nil
 }
@@ -150,7 +149,7 @@ func loadChannelNextSlotExcluding(
 		return nil, time.Time{}, suggested, err
 	}
 	for _, at := range reserved {
-		taken = append(taken, models.Publication{ScheduledAt: at})
+		taken = append(taken, models.Publication{ScheduledAt: at, RandomDelayMinutes: randomDelayMinutes})
 	}
 	slot, at := findNextConfiguredScheduleSlotTime(now, loc, schedules, taken, randomDelayMinutes)
 	return slot, at, suggested, nil
