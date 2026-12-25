@@ -578,6 +578,10 @@ func (h *PostingScheduleHandler) SuggestSchedule(api huma.API) {
 		}
 		defer func() { _ = tx.Rollback() }()
 
+		// Share the MCP posting-time lock before checking or replacing slots.
+		if err := lockPostingTimes(ctx, tx, input.Body.WorkspaceID); err != nil {
+			return nil, huma.Error500InternalServerError("failed to lock the posting times")
+		}
 		existing, err := existingScheduleSlots(ctx, tx, input.Body.WorkspaceID, input.Body.SocialAccountID, input.Body.Replace)
 		if err != nil {
 			return nil, err
