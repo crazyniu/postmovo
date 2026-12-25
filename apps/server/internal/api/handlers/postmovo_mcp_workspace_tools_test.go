@@ -3,7 +3,6 @@ package handlers
 import (
 	"context"
 	"fmt"
-	"sync"
 	"testing"
 	"time"
 
@@ -261,17 +260,39 @@ func TestMCPChannelSettingsPreservesConditionalRules(t *testing.T) {
 	require.Nil(t, validateMCPToolOutput(mcpToolChannelSettings, map[string]any{"structuredContent": out}))
 }
 
+// Another save holds the workspace's times and adds Monday. This call has to
+// wait for it and then find that Monday, instead of adding a second one.
 func TestMCPPostingTimesSavedAtOnceStaySingle(t *testing.T) {
 	t.Parallel()
 	c := newMCPToolCaller(t)
-	var calls sync.WaitGroup
-	for range 6 {
-		calls.Go(func() {
-			mcpCallOperation(t, c.srv, "full", "save_posting_times", "save_posting_times", map[string]any{"workspace_id": "ws-1", "days": []any{"monday", "friday"}, "time": "09:30"})
-		})
-	}
-	calls.Wait()
-	require.Len(t, c.ok("list_posting_times", map[string]any{})["times"], 2)
+	other, err := c.srv.db.BeginTx(t.Context(), nil)
+	require.NoError(t, err)
+	defer func() { _ = other.Rollback() }()
+	require.NoError(t, lockPostingTimes(t.Context(), other, "ws-1"))
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		mcpCallOperation(t, c.srv, "full", "save_posting_times", "save_posting_times", map[string]any{"workspace_id": "ws-1", "days": []any{"monday", "friday"}, "time": "09:30"})
+	}()
+	require.Eventually(t, func() bool {
+		select {
+		case <-done:
+			return true
+		default:
+		}
+		waiting, err := c.srv.db.NewSelect().TableExpr("pg_locks").
+			Where("locktype = 'advisory' AND NOT granted AND database = (SELECT oid FROM pg_database WHERE datname = current_database())").Exists(t.Context())
+		return err == nil && waiting
+	}, 10*time.Second, 10*time.Millisecond)
+	_, err = other.NewInsert().Model(&models.PostingSchedule{ID: "monday-first", WorkspaceID: "ws-1", DayOfWeek: 1, UTCHour: 9, UTCMinute: 30, IsActive: true, CreatedAt: time.Now().UTC()}).Exec(t.Context())
+	require.NoError(t, err)
+	require.NoError(t, other.Commit())
+	<-done
+
+	times := c.ok("list_posting_times", map[string]any{})["times"].([]any)
+	require.Len(t, times, 2)
+	require.Equal(t, "monday-first", times[0].(map[string]any)["time_id"])
 }
 
 func TestMCPApprovalsReadPageByPage(t *testing.T) {

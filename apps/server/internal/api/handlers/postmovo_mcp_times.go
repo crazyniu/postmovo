@@ -276,7 +276,7 @@ func (h *MCPHandler) addMCPPostingTimes(ctx context.Context, input mcpPostingTim
 	}
 	saved := mcpPostingTimesSaved{Times: make([]mcpPostingTime, 0, len(days))}
 	err := h.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
-		if _, err := tx.NewRaw("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "posting-times:"+input.WorkspaceID).Exec(ctx); err != nil {
+		if err := lockPostingTimes(ctx, tx, input.WorkspaceID); err != nil {
 			return err
 		}
 		var present []models.PostingSchedule
@@ -309,6 +309,11 @@ func (h *MCPHandler) addMCPPostingTimes(ctx context.Context, input mcpPostingTim
 		return mcpPostingTimesSaved{}, huma.Error500InternalServerError("failed to save the posting times")
 	}
 	return saved, nil
+}
+
+func lockPostingTimes(ctx context.Context, tx bun.Tx, workspaceID string) error {
+	_, err := tx.NewRaw("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "posting-times:"+workspaceID).Exec(ctx)
+	return err
 }
 
 func (h *MCPHandler) deleteMCPPostingTime(ctx context.Context, args map[string]any) (any, string, error) {
