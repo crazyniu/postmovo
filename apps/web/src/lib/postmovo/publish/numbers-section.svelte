@@ -81,8 +81,9 @@
 	</div>
 {/snippet}
 
-<!-- Of a post on several channels, each channel says itself that it gives no numbers. -->
-{#if missing || !analytics.none}
+<!-- Of a post on several channels, each channel says itself that it gives no numbers.
+     Previously measured totals still belong to the post. -->
+{#if missing || any || !analytics.none}
 	<section
 		aria-labelledby="{uid}-numbers"
 		aria-busy={analytics.refreshing}
