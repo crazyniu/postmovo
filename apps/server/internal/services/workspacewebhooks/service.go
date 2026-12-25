@@ -511,6 +511,11 @@ func (s *Service) HandleJob(ctx context.Context, payload string) error {
 		if err := s.recordOutcome(ctx, webhook.ID, delivery, StatusFailed, status, sendErr.Error()); err != nil {
 			return err
 		}
+		// An explicit test resend gets its answer, but a failed test is not
+		// another production attempt to retry.
+		if delivery.EventType == TestEvent {
+			return nil
+		}
 		return sendErr
 	}
 	return s.recordOutcome(ctx, webhook.ID, delivery, StatusDelivered, status, "")
@@ -585,6 +590,11 @@ func (s *Service) recordOutcome(ctx context.Context, webhookID string, delivery 
 		rows, err := result.RowsAffected()
 		if err != nil || rows == 0 {
 			return err
+		}
+		// Keep a test's own delivery result without changing production
+		// endpoint health, including when someone resends it.
+		if delivery.EventType == TestEvent {
+			return nil
 		}
 		switch status {
 		case StatusFailed:
