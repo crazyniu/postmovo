@@ -254,6 +254,7 @@ type tiktok struct {
 	channels
 	analytics
 	limits
+	choices
 	words interface {
 		AnalyticsFailureMessage(status platform.AnalyticsStatus, code string) string
 	}
@@ -343,7 +344,7 @@ func (c *Cloud) Adapters() map[string]platform.Adapter {
 		capabilities.ProviderThreads: threads{
 			channels: on(capabilities.ProviderThreads), engagement: engagement{c, th}, analytics: analytics{c, th}, links: links{c}, search: search{c}, activity: activity{c, th},
 		},
-		capabilities.ProviderTikTok: tiktok{channels: on(capabilities.ProviderTikTok), analytics: analytics{c, tt}, limits: limits{c, tt}, words: tt},
+		capabilities.ProviderTikTok: tiktok{channels: on(capabilities.ProviderTikTok), analytics: analytics{c, tt}, limits: limits{c, tt}, choices: choices{c}, words: tt},
 		capabilities.ProviderGoogleBusiness: googleBusiness{
 			channels: on(capabilities.ProviderGoogleBusiness), analytics: analytics{c, business}, measurements: measurements{c}, limits: limits{c, business},
 			choices: choices{c}, search: search{c}, links: links{c}, activity: activity{c, business}, reviews: reviews{c},
